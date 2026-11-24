@@ -257,13 +257,14 @@ CH32_IO = {
 
 # ── +24V NEVER OVER 28 V AT A TMC2209 (user, 2026-11-24) ─────────────────────────────────────
 # The SERVO42Ds are gone (user + brenner, 2026-11-24: raw NEMA17s, ten TMC2209s and a CH32V203
-# on the connector board, $33 an instrument). The TMC2209's VS is 28 V in operation on one ADI
-# page, 29 V on another: 28 is the design ceiling. Two ways over it, one guard each, in an order
+# on the connector board, $33 an instrument). The TMC2209's VS (TMC2209-LA-T datasheet, LCSC
+# C2150710, PDF p.72 "Absolute Maximum Ratings"): 5.5-29 V operating, -0.5..32 V with an
+# inductive load, 33 V for supply ringing. 28 V is the design ceiling: a volt under operating. Two ways over it, one guard each, in an order
 # that never lets one guard trip another (lead, 2026-11-24: written as a check, with tolerances):
 #   regulation   LM5122 FB 1.2 V +-1 % (SNVS954H EC table), R103-R105 1 %, + the load-release
 #                overshoot dI / (2 pi fc Cout) = 4.5 / (2 pi 1.5 k 715 u) = 0.67 V (fc: the loop note)
-#   U15 OVP      TLV6700 INB- (SNVSAV2B, Pin Functions: OUTB LOW when INB- > VITP), VITP 0.400 V
-#                +-1.0 % over temperature (Features), R39 / R45 0.1 %: pulls the LM5122's UVLO low,
+#   U15 OVP      TLV6700 INB- (SNVSAV2B, Pin Functions: OUTB LOW when INB- > VITP), VIT+ 396-404 mV
+#                over temperature (LCSC C2868382, PDF p.5, 7.5 EC table), R39 / R45 0.1 %: pulls the LM5122's UVLO low,
 #                switching stops; the rail then falls to VIN (<= 20 V PD) through Q9's body
 #   the clamp    the CONNECTOR BOARD's active shunt at the drivers' VM bulk (TL431-class 0.5 % ref,
 #                0.1 % divider): the drivers push the motors' braking energy back into VM (TI
