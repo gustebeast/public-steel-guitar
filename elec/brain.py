@@ -306,11 +306,16 @@ def v24_stack(k=V24_STACK, say=False):
 
 
 # The clamp's load (lead, 2026-11-24: the worst braking energy, ten motors at once from top speed).
-# ASSUMED, to measure: rotor + pulley 100 g cm^2 (a 48 mm NEMA17's rotor is ~82), top speed the
-# SERVO42D's 3000 rpm (the bench default, docs/control-path.md), a string's tension giving back
-# 0.15 J on a whole-tone drop (0.010" plain, 120 N, 0.6 m: 1/2 T stretch x (1 - 0.8^2)). Nothing
-# credited to the windings' own I^2 R: worst case.
-REGEN = {"motors": 10, "J": 100e-7, "rpm": 3000.0, "string_J": 0.15, "cbulk": 715e-6, "v0": 24.0}
+# Rotor: the 17HM19-2004S, 82 g cm^2 (StepperOnline's figure as the Voron wiki's stepper table and
+# klipper_tmc_autotune's motor_database carry it; the official PDF sits behind a bot check) + the
+# Tr8x2 screw, ~3 g cm^2 (steel, d 8, 100 mm): 85. Top speed: what the bench's whole tone needs
+# (lead, 2026-11-24): 0.52 turn (a whole tone, string 1's model, bench 11-02) in 39 ms is, on a
+# triangular profile, a 2 x 0.52 / 0.039 s peak = 26.7 rev/s = 1600 rpm. (Above what this motor
+# reaches at 24 V: Ke ~ 0.46 N m / (2 sqrt2 A) = 0.163 V s, so its back-EMF meets the rail near
+# 1400 rpm -- the speed bounds the regen from above.) A string's tension gives back 0.15 J on a
+# whole-tone drop (0.010" plain, 120 N, 0.6 m: 1/2 T stretch x (1 - 0.8^2)). Nothing credited to
+# the windings' own I^2 R: worst case. 2.6 J into the clamp.
+REGEN = {"motors": 10, "J": 85e-7, "rpm": 1600.0, "string_J": 0.15, "cbulk": 715e-6, "v0": 24.0}
 
 
 def regen_energy(k=REGEN, v_clamp=27.6):
@@ -1060,10 +1065,13 @@ def brain(merged=None):
     # targets can never be on the lane at once whatever firmware does. Each switch carries USB
     # on 1D and CAN on 2D, so its S LOW = USB: Y0 (00) is "none" and stays unwired.
     #   B A   00 none   01 pedal (U9)   10 lever (U10)   11 bus A (U13)
-    # ⚠ THE CM5'S GPIO4 / GPIO7 PULL UP AT POWER-ON (BCM defaults: GPIO0-8 pull-up, ~50 k;
-    # ASSUMED to hold on the CM5's RP1 -- check on the bench). 100 k pull-downs would lose and
-    # read ~2 V: both arms on USB until Linux set the pins. 4.7 k holds A and B at ~0.28 V (LVC
-    # VIL 0.8 V at 3.3 V): reset = 00 = no target.
+    # ⚠ THE CM5'S GPIO4 / GPIO7 POWER-ON PULL IS NOT PUBLISHED. RP1 Peripherals (RP-008370-DS-1)
+    # 3.1.4, PADS_BANK0 GPIOn (pp. 34-35): PUE and PDE reset "varies", no per-pin table, no
+    # resistor value. The BCM habit (GPIO0-8 pull up, ~50 k) is the risk: a 100 k pull-down
+    # would lose to it and read ~2 V -- both arms on USB until Linux set the pins. So the
+    # pull-downs do not lean on the default: 4.7 k reads under the LVC VIL (0.8 V at 3.3 V)
+    # against any internal pull-up of 16 k or weaker -- floating, pulled down, or a
+    # BCM-like 50 k pull-up (0.28 V) all give 00 = no target. To bench: scope A / B at power-on.
     u14 = _fix("U14", "SN74LVC1G139DCTR", "flash-lane decoder: one target at a time (TI SCES602E; "
                "LCSC C2653260)", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm", range(1, 9))
     io["SEL_PED"] += u14[1]                    # A: address bit 0 (was the pedal arm's select)
