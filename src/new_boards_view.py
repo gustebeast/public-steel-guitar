@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+import math
 import os
 import sys
 
@@ -156,6 +157,47 @@ CM5_STEP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "elec", "models", "CM5R5-3dsteps.step")
 
 
+def _cm5_seat():
+    """The pin-1-side CM5 hole AS THE BOARD HAS IT (cm5_mech.check_fit on the brain board's
+    geom.json): the view draws the module on the board's own holes, never on cm5_mech.HOLE0.
+
+    ⚠ WHY (user, 2026-11-25: "enforce that the render places the CM5 accurately"): the routed
+    board's CM5 group (J201/J202 and the four holes) sat 8.4 mm -X of HOLE0, the view drew the
+    module at HOLE0, and J201 showed bare beside the module. A board the module cannot fit
+    (holes not one CM5IO rectangle, or a DF40 pad > 0.1 mm off its seat on them) STOPS the
+    view rather than drawing a module where it would not go."""
+    import json as _json
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec"))
+    import cm5_mech as CM5
+    g = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec", "geom",
+                     "brain_board.geom.json")
+    h0, bad = CM5.check_fit(_json.load(open(g)))
+    if bad:
+        raise SystemExit("new_boards_view: the CM5 does not fit the brain board -- %s" % "; ".join(bad))
+    return h0
+
+
+def _plugs_on_receptacles(plugs, tol=0.15):
+    """The STEP's two DF40 plugs (already moved into the board frame) must sit centred on J201 /
+    J202's receptacles: a wrong turn or offset in _cm5_step stops the view."""
+    have = []
+    for s in plugs:
+        b = s.BoundingBox()
+        have.append(((b.xmin + b.xmax) / 2.0, (b.ymin + b.ymax) / 2.0))
+    for ref in ("J201", "J202"):
+        fx0, fx1, fy0, fy1 = BG.footprint("brain_board", ref)["fab"]
+        cx, cy = (fx0 + fx1) / 2.0, (fy0 + fy1) / 2.0
+        near = [p for p in have if abs(p[0] - cx) < 5.0 and abs(p[1] - cy) < 15.0]
+        if len(near) != 1:
+            raise SystemExit("new_boards_view: no CM5 STEP plug over %s at (%.2f, %.2f); plugs at %s"
+                             % (ref, cx, cy, [(round(x, 2), round(y, 2)) for x, y in have]))
+        px = sum(p[0] for p in near) / len(near)
+        py = sum(p[1] for p in near) / len(near)
+        if math.hypot(px - cx, py - cy) > tol:
+            raise SystemExit("new_boards_view: the CM5 STEP's plug over %s is %.2f mm off it (%.2f, %.2f vs %.2f, %.2f)"
+                             % (ref, math.hypot(px - cx, py - cy), px, py, cx, cy))
+
+
 def _cm5_step(t):
     """(pcb, top parts, plugs) of Raspberry Pi's CM5 STEP in the brain board's frame, or None.
 
@@ -170,13 +212,20 @@ def _cm5_step(t):
         return None
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec"))
     import cm5_mech as CM5
-    x0, y0, x1, y1 = CM5.outline()
+    x0, y0, x1, y1 = CM5.outline(_cm5_seat())
     z0 = t + CM5.STANDOFF_H
     sols = cq.importers.importStep(CM5_STEP).solids().vals()
     pcb = max(sols, key=lambda s: s.Volume())
     move = lambda s: s.rotate((0, 0, 0), (0, 0, 1), 90).translate((x1, y0, z0 - 0.03))
-    plugs = [move(s) for s in sols if s is not pcb and s.BoundingBox().zmax < 0.05]
-    tops = [move(s) for s in sols if s is not pcb and s.BoundingBox().zmax >= 0.05]
+    # the two DF40 plugs: the solids hanging to the stack's full depth (z -1.11) and 21.5 long; the
+    # module's ~400 other underside parts (passives, z > -0.85) ride with the top parts
+    is_plug = lambda s: (s is not pcb and s.BoundingBox().zmin < -1.0
+                         and max(s.BoundingBox().xlen, s.BoundingBox().ylen) > 15.0)
+    plugs = [move(s) for s in sols if is_plug(s)]
+    if len(plugs) != 2:
+        raise SystemExit("new_boards_view: the CM5 STEP has %d DF40 plug(s), not 2" % len(plugs))
+    _plugs_on_receptacles(plugs)
+    tops = [move(s) for s in sols if s is not pcb and not is_plug(s)]
     W = lambda ss: cq.Workplane("XY").newObject([cq.Compound.makeCompound(ss)])
     return cq.Workplane("XY").newObject([move(pcb)]), W(tops), W(plugs)
 
@@ -193,11 +242,12 @@ def _cm5(t):
     import os as _os
     _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "elec"))
     import cm5_mech as CM5
-    x0, y0, x1, y1 = CM5.outline()
+    h0 = _cm5_seat()
+    x0, y0, x1, y1 = CM5.outline(h0)
     z0 = t + CM5.STANDOFF_H
     mod = (cq.Workplane("XY").box(x1 - x0, y1 - y0, CM5.MODULE_PCB_T, centered=False)
            .edges("|Z").fillet(3.0).translate((x0, y0, z0)))
-    for hx, hy in CM5.holes():
+    for hx, hy in CM5.holes(h0):
         mod = mod.cut(cq.Workplane("XY").circle(CM5.HOLE_D / 2).extrude(5.0).translate((hx, hy, z0 - 1.0)))
     sx, sy, ss, sh = x1 - 16.975, y0 + 31.9875, 15.0, 2.2
     soc = cq.Workplane("XY").box(ss, ss, sh).translate((sx, sy, z0 + CM5.MODULE_PCB_T + sh / 2))
