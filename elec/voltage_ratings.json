@@ -4611,6 +4611,24 @@
    "ohm": 10000.0,
    "case": "0603",
    "src": "JLCPCB parts API for C95204 (RT0603BRD0710KL, YAGEO): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, fetched 2026-11-26 (brain R245, the +24V OVP divider bottom)"
+  },
+  "C33360": {
+   "mpn": "0402WGF2741TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 2740.0,
+   "case": "0402",
+   "src": "JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+  },
+  "C27006": {
+   "mpn": "0402WGF3653TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 365000.0,
+   "case": "0402",
+   "src": "JLCPCB parts API search for C27006 (UniOhm 0402WGF3653TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
   }
  }
 }

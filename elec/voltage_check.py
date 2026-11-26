@@ -941,6 +941,7 @@ SEEDS["brain_board"].update({
                                                "the part ('Internally Limited', SLVSFC9 s6.1); 2 V an assumed "
                                                "bound, as U221's U21_ILM")),
     "SVC_EN": ("ratio", "V5_PRE", 100.0 / 200.0, "R64 / R65 off V5_PRE into U36 EN/UVLO"),
+    "SVC_OVLO": ("ratio", "SVC_ID", 365.0 / 1365.0, "R66 / R67 off SVC_ID into U36 OVLO (active-low enable)"),
     **{n: ("like", "V5_PRE", 0.0, "service CC: our Rp / VCONN from U35's VDD (V5_PRE); against a PC's Rp "
                                   "the node sits at Rd's ~0.4-2 V")
        for n in ("SVC_CC1", "SVC_CC2")},

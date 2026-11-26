@@ -344,6 +344,7 @@ PASSIVES = {
     ("15k 1%", "R_0402_1005Metric"):         "C25756",   # UniOhm 0402WGF1502TCE, 1 %; basic
     ("910k", "R_0402_1005Metric"):           "C25800",   # UniOhm 0402WGF9103TCE, 1 %; 30,482 on 2026-10-30. TI's 900k is 8 pieces at JLC
     ("5mR 1W", "R_0805_2012Metric"):         "C6351848",  # Yageo PA0805FRF870R005L, 1 %; 10,923 on 2026-10-30 -- R2 inlet shunt
+    ("365k 1%", "R_0402_1005Metric"):        "C27006",   # UniOhm 0402WGF3653TCE; 60,641 on 2026-11-26 (U36 OVLO)
     ("2k74 1%", "R_0402_1005Metric"):        "C33360",   # UniOhm 0402WGF2741TCE; 7,294 on 2026-11-26 (U36 ILM)
     ("100k", "R_0402_1005Metric"):           "C25741",   # UniOhm 0402WGF1003TCE, 1 %; basic
     ("100k 1%", "R_0402_1005Metric"):        "C25741",

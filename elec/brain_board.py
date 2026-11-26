@@ -691,9 +691,11 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     # current with its BFET (SLVSFC9 p6, p9, p21), so a PC's 5 V or the clamp on OUT is inside rating
     # while it is off. +$0.72 per instrument at 10; the user's terms: drop back to the TPS2552 if it
     # ever blocks routing or ordering.
-    #   OVLO (2) is the ACTIVE-LOW ENABLE (p4 Table 6-1: "can also be used as an Active Low Enable"):
-    #     straight on SVC_ID as the TPS2552's EN was -- above VOV(R) 1.223 V max it is off, so ID's
-    #     pull-up (V5_PRE) turns it off and the TUSB321 pulling ID low turns it on. Abs max 6.5 V.
+    #   OVLO (2) is the ACTIVE-LOW ENABLE (p4 Table 6-1: "can also be used as an Active Low Enable"),
+    #     on SVC_ID through R66 / R67 (1M / 365k): ID high (V5_PRE 4.75-5.5 V via R42, 0.7 % lost to
+    #     the 1.365 M load) puts 1.24-1.48 V on it with 1 % parts -- over VOV(R) 1.223 V max, so off,
+    #     and under the 1.5 V recommended maximum (p7) the bare ID level (5.2 V) broke; the TUSB321
+    #     pulling ID low turns it on. Leakage 0.1 uA max (p8): 0.1 mV across 1M.
     #   EN/UVLO (1): 100 k / 100 k off V5_PRE -- 2.5-2.75 V, over VUVLO(R) 1.223 V, under the 5 V
     #     recommended (V5_PRE reaches 5.5 V, so not tied straight to IN).
     #   ILM (9): 2k74 1% -> ILIM 1.03 / 1.22 / 1.39 A (p8: 3.32 k gives 0.850 / 1.007 / 1.150 A;
@@ -706,7 +708,8 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     ilim = Net("SVC_ILIM")
     sen = Net("SVC_EN")
     sen += u36[1]
-    sid += u36[2]
+    sovlo = Net("SVC_OVLO")
+    sovlo += u36[2]
     Net("U36_NC_AUXOFF").connect(u36[3])
     Net("U36_NC_FLT").connect(u36[4])
     v5_pre += u36[5]
@@ -719,6 +722,8 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
          ilim, pgnd)
     _res("R64", "100k", "U36 EN/UVLO divider top off V5_PRE: 2.5-2.75 V", v5_pre, sen)
     _res("R65", "100k", "U36 EN/UVLO divider bottom", sen, pgnd)
+    _res("R66", "1M", "U36 OVLO (active-low enable) divider top, off SVC_ID", sid, sovlo)
+    _res("R67", "365k 1%", "U36 OVLO divider bottom: ID high -> 1.24-1.48 V, off", sovlo, pgnd)
     _cap("C50", "100nF", "U36 IN bypass", v5_pre, pgnd)
     _cap("C51", "4.7uF/25V", "service VBUS bulk -- small, so the bleeder empties it at detach; "
          "25 V for D25's 10.3 V clamp", svbus, pgnd, C0805)
@@ -2728,7 +2733,7 @@ IC_PINOUTS = {
         "2 OVLO, 3 AUXOFF, 4 FLT, 5 IN, 6 OUT, 7 DVDT, 8 GND, 9 ILM, 10 ITIMER; pads as "
         "Steel:Texas_RPW0010A (p.73 land pattern 4225183/A) -- U221: 1 EN5, 2 U21_OVLO, 3 U21_AUXOFF, "
         "4 FLT open, 5 +5V_RAW, 6 +5V_CM5, 7 DVDT open, 8 GND, 9 U21_ILM, 10 ITIMER open (read 2026-11-22); "
-        "U36: 1 SVC_EN, 2 SVC_ID (OVLO as active-low enable, Table 6-1), 3 AUXOFF open, 4 FLT open, "
+        "U36: 1 SVC_EN, 2 SVC_OVLO (active-low enable off SVC_ID, Table 6-1), 3 AUXOFF open, 4 FLT open, "
         "5 V5_PRE, 6 SVC_VBUS, 7 DVDT open, 8 GND, 9 SVC_ILIM, 10 ITIMER open (read 2026-11-26)"),
     "TPS22965DSGR": (
         "TI TPS22965 datasheet SLVSBJ0F p.4 s6 (DSG top view) + Pin Functions: 1/2 VIN, 3 ON, "

@@ -1794,6 +1794,11 @@
    "v": 19.4,
    "why": "LM74700 GATE: from VCAP, at most ANODE + 13.9 V [= SVC_VBUS+13.9]"
   },
+  "SVC_OVLO": {
+   "peak": 1.453,
+   "v": 1.383,
+   "why": "R66 / R67 off SVC_ID into U36 OVLO (active-low enable)"
+  },
   "SVC_VBUS": {
    "peak": 10.3,
    "v": 5.5,
@@ -7313,6 +7318,10 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
+  "R43.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF2741TCE (C33360): JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+  },
   "R44.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7424,6 +7433,18 @@
   "R65.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R66.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1004TCE (C26083): JLCPCB parts API attributes for C26083 (0402WGF1004TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R66.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1004TCE (C26083): JLCPCB parts API attributes for C26083 (0402WGF1004TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R67.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF3653TCE (C27006): JLCPCB parts API search for C27006 (UniOhm 0402WGF3653TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
   },
   "R7.1": {
    "max": 50.0,
