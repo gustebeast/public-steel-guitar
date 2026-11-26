@@ -8004,25 +8004,12 @@
   "hold": "physical",
   "ref": "Q209",
   "xy": [
-   62.076,
+   62.385,
    -18.1
   ],
   "rot": 0.0,
   "hard": true,
   "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
-  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along Q209's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece)"
- },
- {
-  "kind": "fixed",
-  "hold": "physical",
-  "ref": "F204",
-  "xy": [
-   16.885,
-   -24.5
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
-  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along F204's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece)"
+  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along Q209's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece). Held at place_init's seat 62.385 (fold6 legalised it to 62.076 later; a hold there is BROKEN against init's grid). F204 is NOT held: a F204 hold reordered place_init round J240 and left U1 no room (fold7b, xV3), and place_init seats it the same without one"
  }
 ]
