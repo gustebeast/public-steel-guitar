@@ -3237,11 +3237,13 @@
   "key": "eco_c Q202.3 via array",
   "frozen": true,
   "src": "bronner 2026-11-24",
-  "why": "Q202.3's 1.2 x 2.2 lead is too small for a via array (q2s: one 0.67 mm barrel, CHOKE POINT): a 2.61 F.Cu stub east into the free strip before C313, six vias down to the frozen B.Cu band (power-via-necks gate), and the band's B.Cu end back under the lead",
+  "why": "Q202.3's 1.2 x 2.2 lead is too small for a via array (q2s: one 0.67 mm barrel, CHOKE POINT): a 2.61 F.Cu stub east into the free strip before C313, six vias down to the frozen B.Cu band (power-via-necks gate), and the band's B.Cu end back under the lead. fold7d (2026-11-26): the gate counts a barrel only where the copper round it is >= the path's width on both layers, and the rows 0.6 off a 2.61 stub read 1.41 -- none counted (WARN 1.44). A 3.65 F+B pad over the array (F: north to 145.85 short of R239.1 / the OVP_SENSE via, south to 149.5 inside the edge) and the rows at -47.17 / -48.18 (each >= 1.31 from an edge) put 4 barrels in full width; with eco_e at 2.70: PASS 2.64 / 2.61, DRC 0 (ECO f7d_q202d)",
   "on": [
    "Q202.3"
   ],
   "tracks": [
+   {"layer": "F.Cu", "width": 3.65, "pts": [[44.0, -47.675], [45.8, -47.675]]},
+   {"layer": "B.Cu", "width": 3.65, "pts": [[44.0, -47.675], [45.8, -47.675]]},
    {
     "layer": "F.Cu",
     "width": 2.61,
@@ -3274,27 +3276,27 @@
   "vias": [
    [
     44.8,
-    -47.0
+    -47.17
    ],
    [
     44.8,
-    -48.2
+    -48.18
    ],
    [
     45.8,
-    -47.0
+    -47.17
    ],
    [
     45.8,
-    -48.2
+    -48.18
    ],
    [
     46.8,
-    -47.0
+    -47.17
    ],
    [
     46.8,
-    -48.2
+    -48.18
    ]
   ]
  },
@@ -3304,14 +3306,14 @@
   "key": "eco_e R112.2 B.Cu land",
   "frozen": true,
   "src": "bronner 2026-11-24",
-  "why": "ec2: VIN_BRAIN WARN 1.44 (ecb 1.33). The flow's 4 pour vias in R112.2 (y 121.7-124.1) sit near the B.Cu band's end cap, so widepath reads the B.Cu width at the outer vias as narrow and only ~2 barrels count. A 2.61 mm B.Cu land along the whole pad +-2.5 mm puts all 4 in full-width copper (4 x 0.67 = 2.69). No declared vias: eco_d's doubled the flow's 0.2 mm apart.",
+  "why": "ec2: VIN_BRAIN WARN 1.44 (ecb 1.33). The flow's 4 pour vias in R112.2 (y 121.7-124.1) sit near the B.Cu band's end cap, so widepath reads the B.Cu width at the outer vias as narrow and only ~2 barrels count. A 2.61 mm B.Cu land along the whole pad +-2.5 mm puts all 4 in full-width copper (4 x 0.67 = 2.69). No declared vias: eco_d's doubled the flow's 0.2 mm apart. 2.61 -> 2.70 (2026-11-26): drawn at the bare need it read 2.60 / 2.61 once the Q202.3 end passed; drawn width = need + a raster step (copper.drawn_width_mm).",
   "on": [
    "R112.2"
   ],
   "tracks": [
    {
     "layer": "B.Cu",
-    "width": 2.61,
+    "width": 2.7,
     "pts": [
      [
       -26.05,
@@ -3325,7 +3327,7 @@
    },
    {
     "layer": "B.Cu",
-    "width": 2.61,
+    "width": 2.7,
     "pts": [
      [
       -26.05,
