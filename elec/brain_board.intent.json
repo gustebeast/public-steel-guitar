@@ -956,7 +956,7 @@
  },
  {
   "kind": "in_region",
-  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18)",
+  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
@@ -1003,7 +1003,8 @@
    "U16",
    "U17",
    "U18",
-   "U19"
+   "U19",
+   "D11"
   ],
   "region": "pd"
  },
@@ -1196,7 +1197,7 @@
  },
  {
   "kind": "in_region",
-  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18)",
+  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | C325 R314 U221 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
@@ -1225,7 +1226,10 @@
    "U211",
    "U212",
    "U5",
-   "C244"
+   "C244",
+   "C325",
+   "R314",
+   "U221"
   ],
   "region": "power"
  },
