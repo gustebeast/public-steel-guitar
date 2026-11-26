@@ -557,6 +557,10 @@ def _move_audio_grounds(gnd, agnd):
 TS3USB221_FP = "Package_DFN_QFN:Texas_UQFN-10_1.5x2mm_P0.5mm"
 # the service port's parts, read 2026-11-17 (quality: every IC's pin map cites its sheet)
 SERVICE_PINOUTS = {
+    'USBLC6-2SC6': (
+        'ST USBLC6-2 Doc ID 11265 Rev 5 (Oct 2011) p.1 Figure 1 functional diagram (top view), '
+        'SOT23-6L: 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1; KiCad SOT-23-6 as numbered -- '
+        'U44: 1/6 SVC_DP, 3/4 SVC_DM, 2 GND, 5 V5_PRE (read 2026-11-26)'),
     'TUSB321RWBR': (
         'TI SLLSEO6C (TUSB321, rev. Aug 2018) p.3 s5 Pin Functions, RWB X2QFN-12: 1 CC1, 2 CC2, 3 '
         'CURRENT_MODE, 4 PORT (NC = DRP), 5 VBUS_DET, 6 VCONN_FAULT (OD), 7 OUT1, 8 OUT2, 9 ID '
@@ -2424,8 +2428,8 @@ BOARD_NOTES = {
     "stitch_scope": "exposed",
     "qty_per_instrument": 1,
     "panel_edge": "-X",
-    # A17: twenty unnamed 1.27 mm ways -- the labeller prints a pinout block beside J4
-    "silk_pinout": ["J4"],
+    # A17: the ribbon headers have unnamed 1.27 mm ways -- the labeller prints a pinout block beside each
+    "silk_pinout": ["J4", "J205", "J240"],
     # J8 is NOT an edge part any more (2026-11-16): the pickup terminals sit down the board
     # face, pads centre (-24.3, 24.54) rot 180, plug +Y to board y 41.5 (instrument z -16.7)
     "edge_parts": {"-X": ["J1", "J2", "J5"], "+X": ["J3", "J9"]},
@@ -2709,6 +2713,16 @@ def _merged_quality(paths, q):
 # A4: the merged board's ICs, each pinout read against the maker's sheet (2026-11-18). U221's
 # reading found pad 8 (VOUT) on GND -- fixed in brain.py the same day.
 IC_PINOUTS = {
+    "SN74LVC1G139DCTR": (
+        "TI SN74LVC1G139 ZHCSHF2E (Jan 2018, the Chinese edition of SCES602E) p.3 s5 DCT SM8 Top View "
+        "+ Pin Functions: 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC; KiCad "
+        "SSOP-8_2.95x2.8mm_P0.65mm as numbered -- U214: 1 SEL_PED, 2 SEL_LEV, 3 FLSEL_MOT_N, 4 GND, "
+        "5 FLSEL_LEV_N, 6 FLSEL_PED_N, 7 open (Y0 = none), 8 +3V3D (read 2026-11-26)"),
+    "TLV6700DDCR": (
+        "TI TLV6700 ZHCSHH1B (Nov 2019, the Chinese edition of SNVSAV2B) p.3 s6 DDC SOT-23-6 Top View "
+        "+ Pin Functions: 1 OUTA (OD), 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (OD); KiCad TSOT-23-6 as "
+        "numbered -- U215: 1 open (OUTA unused), 2 GND, 3 INA+ held at VDD, 4 OVP_SENSE, 5 V5_PRE, "
+        "6 BST_UVLO (read 2026-11-26)"),
     "ISO7710FDR": (
         "TI ISO7710 datasheet SLLSER9E (Dec 2024) p.3 s4 Fig 4-2 (D, SOIC-8) + Pin Functions: 1 VCC1, "
         "2 IN, 3 VCC1, 4 GND1, 5 GND2, 6 OUT, 7 NC, 8 VCC2; pads as KiCad's SOIC-8 -- U34: 1/3 +3V3D, "
@@ -2975,6 +2989,17 @@ if __name__ == "__main__":
         "C238/U210": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
         "C262/U213": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
     }.items()})
+    # A22, as brain.py's J1 (lost in the merge's renumbering, 2026-11-26): the CM5 fixes J201's
+    # way order, and its 3V3 outputs sit between its 5 V inputs.
+    q["waive"]["A22:J201"] = ("the CM5's own pinout (RP-008180-DS-7): its 3V3 OUTPUT pins (78, 84, "
+                              "86) sit beside its 5 V inputs on the module, and a carrier cannot "
+                              "reorder a DF40 it mates with")
+    # A17: the CM5's two DF40 sockets are a board-to-board mate, not a plug a person wires.
+    _df40 = ("Hirose DF40 board-to-board socket: the CM5 module mates it, nobody plugs a wire into "
+             "it. The module seats one way only, on its four M2.5 holes (cm5_mech.py checks every "
+             "pad against them), so neither the way names nor the way-1 end is read off the silk")
+    q["connector_labels"] = dict(q.get("connector_labels") or {},
+                                 J201={"standard": _df40}, J202={"standard": _df40})
     if LAYERS == 6:
         # VIA IN PAD (user decision 2026-11-23): the pins' congestion is decongested by dropping
         # each pin's via INTO its own land and spreading the escapes over the layers. JLC fills and
@@ -3072,6 +3097,10 @@ if __name__ == "__main__":
         "U18": {"6": "ANODE"}, "U19": {"6": "ANODE"},
         "U16": {"6": "VS"},
         "U17": {"10": "VCC"}, "U209": {"10": "VCC"},
+        # brain.py's U13 / U14 / U15 (2026-11-24) as merged. TS3USB221 SCDS220M p.3: 10 VCC.
+        # SN74LVC1G139 ZHCSHF2E p.3: 8 VCC. TLV6700 ZHCSHH1B p.3: 5 VDD ("0.1-uF ceramic
+        # capacitor close to this pin"); U215.3 on V5_PRE is INA+ held high, a strap.
+        "U213": {"10": "VCC"}, "U214": {"8": "VCC"}, "U215": {"5": "VDD"},
         # batch 2 (2026-11-17). TS5A3159 SCDS174D p.3: 5 V+. TCAN3413 SLLSFS8A p.3 Table 4-1
         # (D): 3 VCC, 5 VIO. SN65HVD230 SLOS346O p.5: 3 VCC. LP2985 SLVS522S p.3 Table 4-1
         # (DBV): 1 VIN (>= 1 uF), 5 VOUT (>= 2.2 uF); 4 BYPASS is a noise cap, not a supply.
