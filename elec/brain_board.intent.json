@@ -657,7 +657,8 @@
    "R311.1"
   ],
   "width_mm": 7.2,
-  "why": "auto_pour: BST_LMID at 10.0 A -- brain.py's rail (merged)",
+  "why": "auto_pour: BST_LMID at 10.0 A -- brain.py's rail (merged) -- priority 11, above +24V's 10 (rRE_on2 ECO, 2026-11-25): +24V's whole F.Cu pour filled the strip between R309.2 and L204.1 first, leaving the 6.54 A boost input a 0.47 mm neck round it (gate FAIL, wants 2.63); with BST_LMID filled first the path passes on the routed board, +24V Q209 > F204 unchanged",
+  "priority": 11,
   "src": "brain.py",
   "hard": false,
   "auto_amps": 10.0,
