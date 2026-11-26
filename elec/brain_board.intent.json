@@ -7595,7 +7595,7 @@
   "cap": "C323",
   "pin": "U205.19",
   "max_mm": 1.8,
-  "why": "BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5); 1.8 (was 1.5) since C323 turned in place so its SW pad faces the SW2 band (lead 2026-11-25): 1.74 to pin 19, bootstrap loop ~4.2 mm, not longer than before",
+  "why": "BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5); 1.8 (was 1.5): set by the 11-25 ECO placement (C323 turned in place so its SW pad faces the SW2 band; 1.74 to pin 19); hot loop measured no longer than before (bootstrap ~4.2 mm, was ~4.5 ideal); lead 2026-11-25",
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"
@@ -7615,7 +7615,7 @@
   "cap": "C218",
   "pin": "U205.7",
   "max_mm": 3.45,
-  "why": "VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in; 3.45 (was 3.2) since C218 sits 0.4 off the bars for VIN_CM5's foot (lead 2026-11-25; turning it could not fit): 3.41, HF loop 5.1 mm with the F.Cu GND link",
+  "why": "VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in; 3.45 (was 3.2): set by the 11-25 ECO placement (C218 0.4 off the bars for VIN_CM5's 0.45 foot; turning it could not fit; 3.41 to pin 7); hot loop measured no longer than before (5.1 mm with the F.Cu GND link, was 8.15); lead 2026-11-25",
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"

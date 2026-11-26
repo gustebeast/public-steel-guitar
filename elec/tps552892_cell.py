@@ -74,9 +74,9 @@ CELL = {   # member -> (dx, dy, rot)
 }
 RULES = [
     dict(kind="decap", cap="C220", pin="U205.20", max_mm=1.5, why="BOOT1 cap 'close to the IC', direct to BOOT1 / SW1 (8.4.1 item 5)"),
-    dict(kind="decap", cap="C323", pin="U205.19", max_mm=1.8, why="BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5); 1.8 (was 1.5) since C323 turned in place so its SW pad faces the SW2 band (lead 2026-11-25): 1.74 to pin 19, bootstrap loop ~4.2 mm, not longer than before"),
+    dict(kind="decap", cap="C323", pin="U205.19", max_mm=1.8, why="BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5); 1.8 (was 1.5): set by the 11-25 ECO placement (C323 turned in place so its SW pad faces the SW2 band; 1.74 to pin 19); hot loop measured no longer than before (bootstrap ~4.2 mm, was ~4.5 ideal); lead 2026-11-25"),
     dict(kind="decap", cap="C219", pin="U205.18", max_mm=2.5, why="VCC cap 'close to the IC with wide and short trace' (8.4.1 item 6)"),
-    dict(kind="decap", cap="C218", pin="U205.7", max_mm=3.45, why="VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in; 3.45 (was 3.2) since C218 sits 0.4 off the bars for VIN_CM5's foot (lead 2026-11-25; turning it could not fit): 3.41, HF loop 5.1 mm with the F.Cu GND link"),
+    dict(kind="decap", cap="C218", pin="U205.7", max_mm=3.45, why="VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in; 3.45 (was 3.2): set by the 11-25 ECO placement (C218 0.4 off the bars for VIN_CM5's 0.45 foot; turning it could not fit; 3.41 to pin 7); hot loop measured no longer than before (5.1 mm with the F.Cu GND link, was 8.15); lead 2026-11-25"),
     dict(kind="decap", cap="C230", pin="U205.11", max_mm=3.2, why="VOUT HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 11 is a bar, centre 1.7 in"),
     dict(kind="near", ref="L202", target="U205.8", max_mm=4.0, why="'Minimize the SW1 and SW2 loop areas' (8.4.1 item 3); bar centre 1.7 in"),
     dict(kind="near", ref="L202", target="U205.10", max_mm=4.0, why="'Minimize the SW1 and SW2 loop areas' (8.4.1 item 3); bar centre 1.7 in"),
@@ -91,8 +91,12 @@ RULES = [
 OUTER = []
 REACH = {}
 GAP_MM = 0.15
-GAP_EXCEPT = {("U205", "C230"): (0.10, "C230 at the VOUT bar's end, turned (lead 2026-11-25): 0.11 courtyard to "
-                                      "courtyard, no overlap, DRC clean on q6c; the HF loop is the reason it is there")}
+GAP_EXCEPT = {("U205", "C230"): (0.10, "C230 at the VOUT bar's end, turned (lead 2026-11-25): accepted ONLY because "
+                                      "the courtyards do not overlap (0.11 apart) and DRC is clean (q6c); the HF loop "
+                                      "(SLVSGT7 8.4.1 item 1) is the reason it is there. Assembly: 0.56 pad-to-body "
+                                      "extent to U205 against JLC's RECOMMENDED 1.0 for 0402-QFN (jlcpcb.com/help/"
+                                      "article/minimum-spacing-for-smd-components, measured extent to extent) -- "
+                                      "under it, as C220 / C323 (0.61, TI's own cell) and 10 more decaps on this board")}
 
 
 def intent_rules():
