@@ -1366,7 +1366,7 @@ def brain_board():
     _res("R88", "100k", "OPT_VBUS_EN down: the optical board is off until the MCU says",
          io["OPT_VBUS_EN"], gnd)
     _cap("C118", "100nF", "U15 IN bypass", v5_pre, gnd)
-    _cap("C119", "10uF/16V", "J4 ribbon 5 V output, at the switch", opt_5v, gnd, C0805)
+    _cap("C119", "10uF/16V", "J4 ribbon 5 V output, at U15 (the switch)", opt_5v, gnd, C0805)
 
     # ── U21: +3V3D, the logic's own LDO -- the optical board's U8 and its input resistor ──
     # From V5_PRE (the buck side of FB1), as on the optical board, so the MCU's current never

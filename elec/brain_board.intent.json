@@ -1484,19 +1484,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "C119",
-  "xy": [
-   -22.115,
-   -7.9
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C135",
   "xy": [
    24.985,
@@ -1607,19 +1594,6 @@
    -13.8
   ],
   "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C21",
-  "xy": [
-   -31.115,
-   19.9
-  ],
-  "rot": 0.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -1841,19 +1815,6 @@
    17.6
   ],
   "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C81",
-  "xy": [
-   -51.815,
-   1.0
-  ],
-  "rot": 90.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
