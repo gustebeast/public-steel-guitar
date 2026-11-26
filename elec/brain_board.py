@@ -2902,6 +2902,10 @@ if __name__ == "__main__":
     notes = dict(BOARD_NOTES)
     q, match = quality_notes(net_path)
     notes["match"], notes["quality"] = match, q
+    # the copper we ORDER (JLCPCB 6-layer: 1 oz outer, 0.5 oz inner = 0.035 / 0.0152 mm finished,
+    # jlcpcb.com/impedance), stated here so quality's defaults never decide a power width. A
+    # 1 oz inner order is a fab cost change -- the user's call; nothing needs it (lead 2026-11-25).
+    q["copper_oz"], q["inner_oz"] = 1.0, 0.5
     if LAYERS == 6:
         # VIA IN PAD (user decision 2026-11-23): the pins' congestion is decongested by dropping
         # each pin's via INTO its own land and spreading the escapes over the layers. JLC fills and
