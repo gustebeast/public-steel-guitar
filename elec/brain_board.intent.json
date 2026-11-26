@@ -7961,5 +7961,67 @@
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"
+ },
+ {
+  "kind": "copper",
+  "net": "+24V",
+  "key": "eco +24V Q209>F203 leg vias",
+  "frozen": false,
+  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
+  "why": "+24V Q209.5 > F203.1 (3 A) changes layer four times between the pieces of its F.Cu pour and the B.Cu leg; the router leaves a pour net's vias at 0.3 / 0.6, whose barrel (0.673 mm) is under the 0.898 mm need: gate FAIL 0.67/0.90. These four at 0.45 drill / 0.95 (barrel 1.01) with the leg's tracks at 0.95 (widened by the ECO on fold6_s2; the router draws 0.95 itself since cadkit 1357e15) read WARN 0.89/0.90, neck 0.00, DRC 0 on fold6_s2 (and on rRE_on2). Not frozen: +24V is a pour net and the router may join them as it likes",
+  "on": [],
+  "tracks": [],
+  "vias": [
+   [
+    61.19,
+    -19.95,
+    0.45,
+    0.95
+   ],
+   [
+    38.13,
+    -25.15,
+    0.45,
+    0.95
+   ],
+   [
+    15.69,
+    -25.6,
+    0.45,
+    0.95
+   ],
+   [
+    10.58,
+    -23.8,
+    0.45,
+    0.95
+   ]
+  ]
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "Q209",
+  "xy": [
+   62.076,
+   -18.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
+  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along Q209's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece)"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "F204",
+  "xy": [
+   16.885,
+   -24.5
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
+  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along F204's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece)"
  }
 ]
