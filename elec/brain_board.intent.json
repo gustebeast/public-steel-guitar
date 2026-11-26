@@ -1796,19 +1796,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "C65",
-  "xy": [
-   -8.215,
-   -13.5
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C7",
   "xy": [
    -30.515,
@@ -7909,7 +7896,6 @@
  {"kind": "decap", "cap": "C17", "pin": "U5.2", "max_mm": 5.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C17, U5's second 10 uF VIN bulk; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 17 mm off"},
  {"kind": "near", "ref": "L1", "target": "U5.8", "max_mm": 3.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "L1 at U5's SW pin: ZHCSKF5C p31 s11.1 item 9 'Keep switch area small' -- SW copper to the inductor short and wide (quality A27: 5.2 mm edge to edge on p11, over 5)"},
  {"kind": "decap", "cap": "C68", "pin": "U44.5", "max_mm": 2.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C68, U44's VBUS (the ESD clamp's rail) bypass: ST DocID11265 Rev 5 p5 s2.3, the track from VCC to the VBUS pin as short as possible"},
- {"kind": "decap", "cap": "C160", "pin": "U30.2", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C160 on V5_ISO at U30.2: quality A2 read 6.6 mm on p11 (the auto rule only asked 8 mm to the part)"},
  {"kind": "decap", "cap": "C90", "pin": "U19.6", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C90 on PB_VOUT at U19.6: quality A2 read 5.9 mm on p11; its mP0 snapshot hold is removed (a remembered seat, lead 2026-11-22)"},
  {"kind": "near", "ref": "U211", "target": "J240.23", "max_mm": 18.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "U211 (the lever bus's 5 V switch) toward the ribbon way it feeds, so C240 at U211.6 is within quality A2's 25 mm of J240.23 (29.1 on p11, U211 held by an mP0 snapshot, now removed)"},
  {"kind": "apart", "a": ["C227"], "b": ["TP6"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, C227 was 0.69 on p11"}

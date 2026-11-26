@@ -1973,7 +1973,7 @@ def brain_board():
     _cap("C4", "100nF/50V", "buck bootstrap", boot, sw)
     for tag in ("C5", "C6", "C64"):
         _cap(tag, "22uF/16V", "5 V bulk, BUCK SIDE of the bead", v5_pre, bgnd, C0805)
-    _cap("C65", "100nF/50V", "buck output HF bypass", v5_pre, bgnd)
+    _cap("C65", "100nF/50V", "U5 buck output HF bypass, at L1", v5_pre, bgnd)
     if not MERGED:                     # merged: one ground, no star tie
         _res("R60", "0R", "ground tie, PWR_GND to GND -- the instrument's star point. 1206: it "
              "carries the buck's input current home (<= ~1.3 A on a 5 V contract)",
