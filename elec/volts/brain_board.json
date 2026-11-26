@@ -1776,9 +1776,9 @@
    "why": "USB 2.0 data on the service port; FAULT = a cable's VBUS onto a data way"
   },
   "SVC_EN": {
-   "peak": 2.716,
-   "v": 2.587,
-   "why": "R64 / R65 off V5_PRE into U36 EN/UVLO"
+   "peak": 1.95,
+   "v": 1.857,
+   "why": "R64 / R65 off V5_PRE into U36 EN/UVLO (Q20 pulls it low)"
   },
   "SVC_ID": {
    "peak": 5.432,
@@ -1793,11 +1793,6 @@
    "peak": 24.2,
    "v": 19.4,
    "why": "LM74700 GATE: from VCAP, at most ANODE + 13.9 V [= SVC_VBUS+13.9]"
-  },
-  "SVC_OVLO": {
-   "peak": 1.453,
-   "v": 1.383,
-   "why": "R66 / R67 off SVC_ID into U36 OVLO (active-low enable)"
   },
   "SVC_VBUS": {
    "peak": 10.3,
@@ -6393,6 +6388,14 @@
    "max": 30.0,
    "src": "VDS -- AO3400A (C20917): AOS AO3400A datasheet p.1 absolute maximum ratings: VDS 30 V, VGS +/-12 V, ID 5.7 A"
   },
+  "Q20.1": {
+   "max": 20.0,
+   "src": "VGS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
+  },
+  "Q20.3": {
+   "max": 60.0,
+   "src": "VDS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
+  },
   "Q202.1": {
    "max": "none",
    "src": "SQD50P06-15L_GE3 (C3281500): Vishay SQD50P06-15L datasheet p.1 absolute maximum ratings: VDS -60 V, VGS +/-20 V, ID -50 A",
@@ -7432,19 +7435,7 @@
   },
   "R65.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R66.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1004TCE (C26083): JLCPCB parts API attributes for C26083 (0402WGF1004TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R66.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1004TCE (C26083): JLCPCB parts API attributes for C26083 (0402WGF1004TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R67.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF3653TCE (C27006): JLCPCB parts API search for C27006 (UniOhm 0402WGF3653TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+   "src": "element V -- 0402WGF5602TCE (C25796): JLCPCB parts API attributes for C25796 (0402WGF5602TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R7.1": {
    "max": 50.0,
@@ -9444,10 +9435,6 @@
    "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U36.10": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
-  },
-  "U36.2": {
    "max": 6.5,
    "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },

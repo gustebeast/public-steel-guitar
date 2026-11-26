@@ -4620,15 +4620,6 @@
    "ohm": 2740.0,
    "case": "0402",
    "src": "JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
-  },
-  "C27006": {
-   "mpn": "0402WGF3653TCE",
-   "kind": "res",
-   "p": 0.0625,
-   "v": 50.0,
-   "ohm": 365000.0,
-   "case": "0402",
-   "src": "JLCPCB parts API search for C27006 (UniOhm 0402WGF3653TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
   }
  }
 }
