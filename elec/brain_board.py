@@ -700,6 +700,13 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     #     while OVLO stayed under VOV(R) until ~4.5 V -- the eFuse sourced 2.5-4.5 V into the port for
     #     the length of the ramp. Here EN's divider cannot cross 1.183 V before V5_PRE reaches 3.3 V,
     #     and Q20's gate (ID = V5_PRE) passes its 2.5 V Vgs(th) max (CJ 2N7002 p.1) first.
+    #     Below the TUSB321's own supply (VDD 4.5 V min, ZHCSDT2A p4) ID still reads RELEASED: it
+    #     is an open-drain output asserted low only "when the CC pins detect device attachment" as
+    #     a source (p3 pin table), and after POR the part comes up as Unattached.SNK (p11 s8.4.1,
+    #     p14 power-up steps 2-3), so its pull-down is off and R42 (10 k to V5_PRE) holds Q20's gate
+    #     at V5_PRE through the ramp. An unpowered open-drain NMOS has no gate drive to sink with.
+    #     If ID did read low early, that needs an attached sink -- the case where sourcing is wanted --
+    #     and EN still waits for V5_PRE ~3.3 V. No added part: R42 is Q20's gate pull-up.
     #   OVLO (2): to GND -- no overvoltage lockout on a regulated 5 V input (must not float, p4).
     #   ILM (9): 2k74 1% -> ILIM 1.03 / 1.22 / 1.39 A (p8: 3.32 k gives 0.850 / 1.007 / 1.150 A;
     #     scaled by 3.32 / 2.74), over the TPS2552's 1.03 A min it replaces.
