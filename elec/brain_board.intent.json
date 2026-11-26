@@ -1197,7 +1197,7 @@
  },
  {
   "kind": "in_region",
-  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | C325 R314 U221 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
+  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | C325 R314 U221 C329 R319 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
@@ -1229,7 +1229,9 @@
    "C244",
    "C325",
    "R314",
-   "U221"
+   "U221",
+   "C329",
+   "R319"
   ],
   "region": "power"
  },
