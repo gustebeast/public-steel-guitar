@@ -670,6 +670,10 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     gnd += u44[2]
     sdm += u44[3], u44[4]
     v5_pre += u44[5]
+    # the clamp's own rail: a rail-to-rail array dumps an ESD strike into VBUS, so ST asks the
+    # track from VCC to the VBUS pin "as short as possible" (DocID11265 Rev 5 p5 s2.3). V5_PRE's
+    # nearest cap was C50, 12.9 mm off (quality A2, p11 2026-11-26): this one sits at pin 5.
+    _cap("C68", "100nF", "U44 VBUS bypass: the ESD clamp's return to V5_PRE at the pin", v5_pre, gnd)
 
     # U35: the CC logic, DRP, default current (CURRENT_MODE low)
     u35 = _fix("U35", "TUSB321RWBR", "service port CC logic: DRP, GPIO only, no firmware "
@@ -1963,8 +1967,8 @@ def brain_board():
     _cap("C2", "10uF/50V", "buck input bulk (VSTBY, 5-20 V) -- 1206 for the DC-bias "
          "derating", vstby, bgnd, C1206)
     _cap("C3", "100nF/50V", "buck input HF bypass", vstby, bgnd)
-    _cap("C17", "10uF/50V", "buck input bulk, the buck cell's second", vstby, bgnd, C1206)
-    _cap("C18", "100nF/50V", "buck input HF bypass, pins 10 and 11", vstby, bgnd)
+    _cap("C17", "10uF/50V", "buck input bulk, the second (U5.2 VIN)", vstby, bgnd, C1206)
+    _cap("C18", "100nF/50V", "buck input HF bypass, the second (U5.2 VIN / U5.1 PGND)", vstby, bgnd)
     _cap("C63", "1uF/25V", "buck VCC bypass", buck_vcc, bgnd)
     _cap("C4", "100nF/50V", "buck bootstrap", boot, sw)
     for tag in ("C5", "C6", "C64"):
@@ -2988,6 +2992,8 @@ if __name__ == "__main__":
         "C117/U17": ("0.80 mm", "TS3USB221 bypass 'as close as possible to the supply pin VCC', SCDS220 p.15"),
         "C238/U210": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
         "C262/U213": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
+        "C50/U36": ("0.79 mm", "TPS25947 IN bypass 'closest to the IN and GND terminals', minimum loop "
+                               "area, SLVSFC9 p.60 s11.1 (p11, 2026-11-26)"),
     }.items()})
     # A22, as brain.py's J1 (lost in the merge's renumbering, 2026-11-26): the CM5 fixes J201's
     # way order, and its 3V3 outputs sit between its 5 V inputs.
@@ -2998,8 +3004,17 @@ if __name__ == "__main__":
     _df40 = ("Hirose DF40 board-to-board socket: the CM5 module mates it, nobody plugs a wire into "
              "it. The module seats one way only, on its four M2.5 holes (cm5_mech.py checks every "
              "pad against them), so neither the way names nor the way-1 end is read off the silk")
+    # The three 1.27 mm two-row ribbon headers (silk_pinout): a word per way does not fit at
+    # 1.27 pitch, so the labeller prints each pinout block on the back (kicad_silk "on the back
+    # for choice") and the way-1 mark on the part's own side -- read on p11 (2026-11-26):
+    # "J205 pinout (back), J240 pinout (back), J4 pinout (back)", every way-1 mark front.
+    _ribbon = ("1.27 mm two-row ribbon header: a word per way cannot be printed legibly at 1.27 mm "
+               "pitch, so the pinout block is on the back (kicad_silk, silk_pinout) and the way-1 "
+               "mark is on this side, which is what the person seating the ribbon needs; the "
+               "way names are harness.py's way lists (UI_RIBBON, CONN_RIBBON)")
     q["connector_labels"] = dict(q.get("connector_labels") or {},
-                                 J201={"standard": _df40}, J202={"standard": _df40})
+                                 J201={"standard": _df40}, J202={"standard": _df40},
+                                 **{r: {"back_only": _ribbon} for r in ("J4", "J205", "J240")})
     if LAYERS == 6:
         # VIA IN PAD (user decision 2026-11-23): the pins' congestion is decongested by dropping
         # each pin's via INTO its own land and spreading the escapes over the layers. JLC fills and

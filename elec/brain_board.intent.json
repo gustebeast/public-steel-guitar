@@ -957,15 +957,11 @@
  },
  {
   "kind": "in_region",
-  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
+  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK) | C2 C3 C17 C18 out (bronner 2026-11-26): U5's input caps, not the chargers' -- they belong at U5.2",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
    "C119",
-   "C17",
-   "C18",
-   "C2",
-   "C3",
    "C81",
    "C84",
    "C85",
@@ -1605,45 +1601,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "C17",
-  "xy": [
-   -20.515,
-   -22.9
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C18",
-  "xy": [
-   -23.615,
-   -23.1
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C2",
-  "xy": [
-   -22.415,
-   -25.6
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C202",
   "xy": [
    -27.015,
@@ -1739,19 +1696,6 @@
   "xy": [
    -2.415,
    -16.3
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C3",
-  "xy": [
-   -21.815,
-   -20.9
   ],
   "rot": 180.0,
   "hard": true,
@@ -1947,19 +1891,6 @@
   "xy": [
    -69.715,
    -15.2
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C90",
-  "xy": [
-   -46.215,
-   -35.1
   ],
   "rot": 180.0,
   "hard": true,
@@ -2987,19 +2918,6 @@
   "xy": [
    -3.515,
    -13.8
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "U211",
-  "xy": [
-   -9.115,
-   -11.0
   ],
   "rot": 180.0,
   "hard": true,
@@ -8023,5 +7941,15 @@
  {"kind": "copper", "net": "+5V_CM5", "key": "band joint +5V_CM5 U221 foot", "frozen": true, "src": "bronner 2026-11-26", "why": "U221.6's foot via (24.6, -32.95) sat 1.3 mm outside the B.Cu band, which leaves the pin north-east (fold9 placement): a 1.45 B.Cu tie from the via into the band body (2.6 wide at 23.5, -31.85)", "on": [], "tracks": [{"layer": "B.Cu", "width": 1.45, "pts": [[24.6, -32.95], [23.5, -31.85]]}], "vias": []},
  {"kind": "copper", "net": "+5V_OPT", "key": "band joint +5V_OPT U15.6", "frozen": true, "src": "bronner 2026-11-26", "why": "U15.6 (1.3 x 0.6, boxed by R86 / R124) to the In3 band: a 0.5 F.Cu stub east to a 0.3 / 0.6 via (barrel 0.67, need 0.44 at 1.8 A) clear of R86 and R124.2, and a 1.1 In3 tie into the band", "on": ["U15.6"], "tracks": [{"layer": "F.Cu", "width": 0.5, "pts": [[-20.978, -3.95], [-19.8, -3.6]]}, {"layer": "In3.Cu", "width": 1.1, "pts": [[-19.8, -3.6], [-20.1, -3.3]]}], "vias": [[-19.8, -3.6, 0.3, 0.6]]},
  {"kind": "copper", "net": "+5V_OPT", "key": "band joint +5V_OPT J4.1", "frozen": true, "src": "bronner 2026-11-26", "why": "J4.1 to the In3 band: a 0.6 F.Cu stub north to a 0.45 / 0.95 via (clear of C153.2 GND) and a 1.1 In3 tie into the band (2.0 wide at -5.16, 37.0)", "on": ["J4.1"], "tracks": [{"layer": "F.Cu", "width": 0.6, "pts": [[-5.065, 37.015], [-5.065, 38.1]]}, {"layer": "In3.Cu", "width": 1.1, "pts": [[-5.065, 38.1], [-5.16, 37.0]]}], "vias": [[-5.065, 38.1, 0.45, 0.95]]},
- {"kind": "pour", "net": "+5V_OPT", "layer": "In3.Cu", "along": ["U15.6", "J4.1"], "width_mm": 1.1, "src": "bronner 2026-11-26", "why": "+5V_OPT U15.6>J4.1/J4.2 (TPS2553 limit, 1.8 A out on the ribbon) runs 44 mm; OPEN on every fold. Declared copper (lead 2026-11-26). In3: on B.Cu the band cut the audio moat's corner and filled in two pieces (fold9: the gate read it OPEN on frozen copper); with the moat a wall (cadkit 5236646) B.Cu has no room beside VIN_BUS and U30. On In3 it draws 42.8 mm at neck 1.10 of 1.10 (inner drawn width at 1.8 A). no_escape U15.6 / J4.1: their auto stubs crossed R124.2 (GND) and U43.4 (VIN_BUS) on fold8's placement (t8b); the joints are declared ('band joint +5V_OPT ...')", "hard": false, "auto_amps": 1.8, "max_frac": 0.25, "whole": true, "around": true, "frozen": true, "no_escape": ["U15.6", "J4.1"]}
+ {"kind": "pour", "net": "+5V_OPT", "layer": "In3.Cu", "along": ["U15.6", "J4.1"], "width_mm": 1.1, "src": "bronner 2026-11-26", "why": "+5V_OPT U15.6>J4.1/J4.2 (TPS2553 limit, 1.8 A out on the ribbon) runs 44 mm; OPEN on every fold. Declared copper (lead 2026-11-26). In3: on B.Cu the band cut the audio moat's corner and filled in two pieces (fold9: the gate read it OPEN on frozen copper); with the moat a wall (cadkit 5236646) B.Cu has no room beside VIN_BUS and U30. On In3 it draws 42.8 mm at neck 1.10 of 1.10 (inner drawn width at 1.8 A). no_escape U15.6 / J4.1: their auto stubs crossed R124.2 (GND) and U43.4 (VIN_BUS) on fold8's placement (t8b); the joints are declared ('band joint +5V_OPT ...')", "hard": false, "auto_amps": 1.8, "max_frac": 0.25, "whole": true, "around": true, "frozen": true, "no_escape": ["U15.6", "J4.1"]},
+ {"kind": "decap", "cap": "C3", "pin": "U5.2", "max_mm": 1.5, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C3, U5's VIN HF bypass: the hot loop VIN-CIN-PGND (quality hot_loops 'U5 VIN loop', 2.0 mm); LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was held 19 mm off by an mP0 snapshot after U5 moved"},
+ {"kind": "decap", "cap": "C18", "pin": "U5.2", "max_mm": 3.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C18, U5's second VIN HF bypass, beside C3; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 18 mm off"},
+ {"kind": "decap", "cap": "C2", "pin": "U5.2", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C2, U5's 10 uF VIN bulk (1206), next out from the HF caps; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 15 mm off (quality A2: U5.2 VSTBY nearest cap 14.1 mm)"},
+ {"kind": "decap", "cap": "C17", "pin": "U5.2", "max_mm": 5.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C17, U5's second 10 uF VIN bulk; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 17 mm off"},
+ {"kind": "near", "ref": "L1", "target": "U5.8", "max_mm": 3.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "L1 at U5's SW pin: ZHCSKF5C p31 s11.1 item 9 'Keep switch area small' -- SW copper to the inductor short and wide (quality A27: 5.2 mm edge to edge on p11, over 5)"},
+ {"kind": "decap", "cap": "C68", "pin": "U44.5", "max_mm": 2.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C68, U44's VBUS (the ESD clamp's rail) bypass: ST DocID11265 Rev 5 p5 s2.3, the track from VCC to the VBUS pin as short as possible"},
+ {"kind": "decap", "cap": "C160", "pin": "U30.2", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C160 on V5_ISO at U30.2: quality A2 read 6.6 mm on p11 (the auto rule only asked 8 mm to the part)"},
+ {"kind": "decap", "cap": "C90", "pin": "U19.6", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C90 on PB_VOUT at U19.6: quality A2 read 5.9 mm on p11; its mP0 snapshot hold is removed (a remembered seat, lead 2026-11-22)"},
+ {"kind": "near", "ref": "U211", "target": "J240.23", "max_mm": 18.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "U211 (the lever bus's 5 V switch) toward the ribbon way it feeds, so C240 at U211.6 is within quality A2's 25 mm of J240.23 (29.1 on p11, U211 held by an mP0 snapshot, now removed)"},
+ {"kind": "apart", "a": ["C227"], "b": ["TP6"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, C227 was 0.69 on p11"}
 ]
