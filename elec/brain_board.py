@@ -563,10 +563,6 @@ SERVICE_PINOUTS = {
         '(OD), 10 GND, 11 DIR, 12 VDD; Steel:Texas_RWB0012A pads 1-12 match the RWB0012A example '
         'board layout (4221631/B p.23) by number and position -- U35: 1/2 SVC_CC1/2, 3 GND, 4 '
         'open (DRP), 5 SVC_VBUS_DET, 9 SVC_ID, 10 GND, 12 V5_PRE (read 2026-11-18)'),
-    'TPS2552DBVR': (
-        'TI SLVS841G p.4 Figure 5-1 / Table 5-1, DBV SOT-23-6: 1 IN, 2 GND, 3 EN (active low on '
-        'the TPS2552), 4 FAULT (OD), 5 ILIM, 6 OUT; KiCad SOT-23-6 as numbered -- U36: 1 V5_PRE, '
-        '2 GND, 3 SVC_ID, 5 SVC_ILIM (23k2, inside 15k-232k), 6 SVC_VBUS (read 2026-11-18)'),
     'CH334P': (
         'WCH CH334/CH335 datasheet V2.91 p.2 Figure 1-1 (CH334P, QFN16 3x3): 1 XO, 2 XI, 3 DM4, 4 '
         'DP4, 5 DM3, 6 DP3, 7 DM2, 8 DP2, 9 DM1, 10 DP1, 11 DMU, 12 DPU, 13 RESET#/CDP, 14 PGANG, '
@@ -605,7 +601,7 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     in the chassis bottom, near the +X -Y body adapter) plugs its male end in. Two jobs:
       * NORMAL: a later expansion board (headphone jack + two XLR inputs) on the +X -Y body
         adapter. We are the SOURCE: U35 (TUSB321, DRP) sees its Rd and pulls ID low; ID
-        enables U36 (1.0 A current-limited 5 V) and the data rides the CH334P hub (_hub) on
+        enables U36 (eFuse, 1.03 A min current-limited 5 V) and the data rides the CH334P hub (_hub) on
         the CM5's lever-flash lane.
       * FLASH: a PC. Its Rp and VBUS make us the SINK, ID stays released, and FLASH_MODE =
         (service VBUS present) AND (ID released), debounced ~60 ms. FLASH_MODE then
@@ -629,8 +625,9 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
         it presents Rd (9.3, Initialization: "configured internally in UFP mode with Rds") --
         the PC turns its VBUS on into a dead board. NOT the TUSB320: its DRP needs an I2C
         write after power-up to present Rp (SLLSEN9F 7.4.3), firmware on the path.
-      TPS2552DBVR (LCSC C46506), TI SLVS841E: 1 IN, 2 GND, 3 EN (ACTIVE LOW), 4 FAULT, 5 ILIM,
-        6 OUT; IOS(min) = 25230 / R^1.016 mA (R in k); 1 uA reverse leakage disabled.
+      TPS259470ARPWR (LCSC C3662799), TI SLVSFC9: 1 EN/UVLO, 2 OVLO (active-low enable), 3 AUXOFF,
+        4 FLT, 5 IN, 6 OUT, 7 DVDT, 8 GND, 9 ILM, 10 ITIMER; OUT to min(28, VIN + 21) V, reverse
+        blocking BFET (replaced the TPS2552 on 2026-11-26: OUT 7 V abs max under D25's 10.3 V).
       LM74700QDBVRQ1: PD_PINOUTS (as the panel ports'). EN: 2.6 V max VIH, 0.5 V min VIL.
       TS3USB221: as U17 -- D+ (8) pairs with 1 / 3, D- (7) with 2 / 4; 6 OE#, 9 S, 10 VCC.
       SN74LVC1G17DBV: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC. SN74LVC06APW: nA = 1/3/5/9/11/13, nY =
@@ -688,18 +685,40 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     _cap("C48", "100nF", "U35 VDD bypass", v5_pre, pgnd)
 
     # U36: 5 V OUT to the expansion board, only while ID is low (we are the source)
-    u36 = _fix("U36", "TPS2552DBVR", "service port 5 V source switch, 1.0 A min limit, active-"
-               "low EN on ID (LCSC C46506)", "Package_TO_SOT_SMD:SOT-23-6", range(1, 7))
+    # ⚠ AN eFUSE, NOT THE TPS2552 (user, 2026-11-26; lead's option b): SVC_VBUS's transient is D25's
+    # 10.3 V clamp (a hot-plug ring or a hit on the port), over the TPS2552's 7 V OUT abs max. The
+    # TPS259470A (U221's part, no new BOM line) rates OUT to min(28, VIN + 21) V and blocks reverse
+    # current with its BFET (SLVSFC9 p6, p9, p21), so a PC's 5 V or the clamp on OUT is inside rating
+    # while it is off. +$0.72 per instrument at 10; the user's terms: drop back to the TPS2552 if it
+    # ever blocks routing or ordering.
+    #   OVLO (2) is the ACTIVE-LOW ENABLE (p4 Table 6-1: "can also be used as an Active Low Enable"):
+    #     straight on SVC_ID as the TPS2552's EN was -- above VOV(R) 1.223 V max it is off, so ID's
+    #     pull-up (V5_PRE) turns it off and the TUSB321 pulling ID low turns it on. Abs max 6.5 V.
+    #   EN/UVLO (1): 100 k / 100 k off V5_PRE -- 2.5-2.75 V, over VUVLO(R) 1.223 V, under the 5 V
+    #     recommended (V5_PRE reaches 5.5 V, so not tied straight to IN).
+    #   ILM (9): 2k74 1% -> ILIM 1.03 / 1.22 / 1.39 A (p8: 3.32 k gives 0.850 / 1.007 / 1.150 A;
+    #     scaled by 3.32 / 2.74), over the TPS2552's 1.03 A min it replaces.
+    #   AUXOFF (3) / FLT (4): open-drain outputs, unused; DVDT (7) open: fastest rise into C51's
+    #     4.7 uF; ITIMER (10) open: default blanking (as U221).
+    u36 = _fix("U36", "TPS259470ARPWR", "service port 5 V source eFuse: 1.03 A min limit, OVLO as "
+               "active-low enable on ID, OUT rated to 26 V (LCSC C3662799)",
+               "Steel:Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm", range(1, 11))
     ilim = Net("SVC_ILIM")
-    v5_pre += u36[1]
-    pgnd += u36[2]
-    sid += u36[3]
-    Net("U36_NC_FAULT").connect(u36[4])
-    ilim += u36[5]
+    sen = Net("SVC_EN")
+    sen += u36[1]
+    sid += u36[2]
+    Net("U36_NC_AUXOFF").connect(u36[3])
+    Net("U36_NC_FLT").connect(u36[4])
+    v5_pre += u36[5]
     svbus += u36[6]
-    _res("R43", "23k2 1%", "U36 ILIM: IOS(min) 1.03 A, max 1.20 (SLVS841E eq. 1; 23k2 as R213 -- "
-         "23k7 is not stocked)",
+    Net("U36_NC_DVDT").connect(u36[7])
+    pgnd += u36[8]
+    ilim += u36[9]
+    Net("U36_NC_ITIMER").connect(u36[10])
+    _res("R43", "2k74 1%", "U36 ILM: ILIM 1.03 / 1.22 / 1.39 A (SLVSFC9 p8, scaled from 3.32 k)",
          ilim, pgnd)
+    _res("R64", "100k", "U36 EN/UVLO divider top off V5_PRE: 2.5-2.75 V", v5_pre, sen)
+    _res("R65", "100k", "U36 EN/UVLO divider bottom", sen, pgnd)
     _cap("C50", "100nF", "U36 IN bypass", v5_pre, pgnd)
     _cap("C51", "4.7uF/25V", "service VBUS bulk -- small, so the bleeder empties it at detach; "
          "25 V for D25's 10.3 V clamp", svbus, pgnd, C0805)
@@ -2436,7 +2455,7 @@ _AMPS_AUDIT = [
     ("VIN_BUS", "Q8.", "R112", (1.5, 1, "the service port's PC 5 V: the Type-C 1.5 A Rp advertisement we accept")),
     ("VIN_BUS", "Q8.", "D24", (0.5, 3, "the standby feed's share: declared, unmeasured")),
     ("SVC_VBUS", "J7.", None, (1.5, 1, "Type-C 1.5 A Rp advertisement accepted from a PC")),
-    ("SVC_VBUS", "U36.", None, (1.2, 1, "U36 TPS2552 ILIM R43 23k2: IOS max 1.20 A (SLVS841E eq. 1)")),
+    ("SVC_VBUS", "U36.", None, (1.4, 1, "U36 TPS259470A ILM R43 2k74: ILIM max 1.39 A (SLVSFC9 p8, scaled)")),
     ("VIN_BRAIN", None, None, (6.5, 1, "the two ports' 3.25 A contracts ORed (LM74700) -- " + _PD)),
     ("VIN_SW", None, "R309", (6.5, 1, "the boost's input: all of VIN_BRAIN")),
     ("VIN_SW", None, "R308", (None, 2, "LM5122 VIN filter: microamps")),
@@ -2467,7 +2486,7 @@ _AMPS_AUDIT = [
 ]) + [
     ("V5_PRE", None, "U15", (1.8, 1, "U15 ILIM R86 15k: 1.61-1.80 A; the optical board's real draw unmeasured")),
     ("+5V_OPT", None, None, (1.8, 1, "U15 ILIM R86 15k: 1.61-1.80 A")),
-    ("V5_PRE", None, "U36", (1.2, 1, "U36 TPS2552 ILIM: 1.20 A max")),
+    ("V5_PRE", None, "U36", (1.4, 1, "U36 TPS259470A ILM: 1.39 A max")),
     ("V5_PRE", None, "U206", (0.57, 1, "U206 TPS2553 limit 0.565 A; measured load 0.255 A (pedal arm)")),
     ("V5_PRE", None, "U211", (0.57, 1, "U211 TPS2553 limit 0.565 A; measured load 0.30 A (lever arm)")),
     ("+5V_BUSB_PED", None, None, (0.57, 1, "U206 TPS2553 limit 0.565 A")),
@@ -2708,7 +2727,9 @@ IC_PINOUTS = {
         "TI TPS25947 datasheet SLVSFC9C (May 2026) p.5 s5 Fig 5-1 (RPW top view) + Table 5-1: 1 EN/UVLO, "
         "2 OVLO, 3 AUXOFF, 4 FLT, 5 IN, 6 OUT, 7 DVDT, 8 GND, 9 ILM, 10 ITIMER; pads as "
         "Steel:Texas_RPW0010A (p.73 land pattern 4225183/A) -- U221: 1 EN5, 2 U21_OVLO, 3 U21_AUXOFF, "
-        "4 FLT open, 5 +5V_RAW, 6 +5V_CM5, 7 DVDT open, 8 GND, 9 U21_ILM, 10 ITIMER open (read 2026-11-22)"),
+        "4 FLT open, 5 +5V_RAW, 6 +5V_CM5, 7 DVDT open, 8 GND, 9 U21_ILM, 10 ITIMER open (read 2026-11-22); "
+        "U36: 1 SVC_EN, 2 SVC_ID (OVLO as active-low enable, Table 6-1), 3 AUXOFF open, 4 FLT open, "
+        "5 V5_PRE, 6 SVC_VBUS, 7 DVDT open, 8 GND, 9 SVC_ILIM, 10 ITIMER open (read 2026-11-26)"),
     "TPS22965DSGR": (
         "TI TPS22965 datasheet SLVSBJ0F p.4 s6 (DSG top view) + Pin Functions: 1/2 VIN, 3 ON, "
         "4 VBIAS, 5 GND, 6 CT, 7/8 VOUT, thermal pad GND; pads as KiCad's Texas_DSG0008A (EP = 9) "
@@ -2776,7 +2797,10 @@ def quality_notes(net_path):
         unc["U35.7"] = "TUSB321 OUT1: current advertisement unread (U36 sets the limit)"
         unc["U35.8"] = "TUSB321 OUT2: as OUT1"
         unc["U35.11"] = "TUSB321 DIR: plug orientation unread (USB 2.0 needs none)"
-        unc["U36.4"] = "TPS2552 FAULT#: unread, the switch limits by itself"
+        unc["U36.3"] = "TPS259470 AUXOFF: open drain, unused (SLVSFC9 Table 6-1)"
+        unc["U36.4"] = "TPS259470 FLT: open drain, unused; the eFuse limits by itself"
+        unc["U36.7"] = "TPS259470 DVDT open: fastest rise into C51 (SLVSFC9 Table 6-1)"
+        unc["U36.10"] = "TPS259470 ITIMER open: default blanking (as U221)"
         unc["U37.[3-6]"] = "CH334P DS3 / DS4 (DM4 DP4 DM3 DP3): two downstream ports unused"
         unc["U37.1[34]"] = "CH334P RESET#/CDP and PGANG: internal pull-ups, float (WCH V2.91 Fig 1-1)"
         unc["U39.1"] = "SN74LVC1G17 DBV pin 1 is NC (SCES351V)"
@@ -2816,8 +2840,8 @@ def quality_notes(net_path):
             {"net": "VIN_BUS", "from": "Q8.5", "to": ["D24.2"], "amps": 0.5},
             {"net": "VSTBY", "from": "D24.1", "to": ["U5.2", "U5.3"], "amps": 0.5,
              "split": True},
-            {"net": "V5_PRE", "from": "L1.2", "to": ["U36.1"], "amps": 1.2},
-            {"net": "SVC_VBUS", "from": "U36.6", "to": ["J7.A4"], "amps": 1.2},
+            {"net": "V5_PRE", "from": "L1.2", "to": ["U36.5"], "amps": 1.4},
+            {"net": "SVC_VBUS", "from": "U36.6", "to": ["J7.A4"], "amps": 1.4},
         ]
     paths += [
         {"net": "+5V_OPT", "from": "U15.6", "to": ["J4.1", "J4.2"], "amps": 1.8, "split": True},
@@ -3005,7 +3029,7 @@ if __name__ == "__main__":
         # the service port (2026-11-17). U43 LM74700 is biased from ANODE (6); its CATHODE (4)
         # is VIN_BUS but only a sense input -- undeclared, auto_decaps ruled C96 (VIN_BUS HF
         # bypass, held by U16) and both VIN_BUS bulks at U43.4, 55 mm off (mV20). TUSB321
-        # ZHCSDT2A: 12 VDD. TPS2552 SLVS841E: 1 IN. CH334P: 15 V5, 16 VDD33. TS3USB221: 10
+        # ZHCSDT2A: 12 VDD. TPS259470A SLVSFC9: 5 IN. CH334P: 15 V5, 16 VDD33. TS3USB221: 10
         # VCC. LVC1G17 SCES351V / LVC2G06 SCES307J: 5 VCC. LVC06A SCAS596N: 14 VCC.
         # TPS22918: 1 VIN.
         "U43": {"6": "ANODE"},
@@ -3013,7 +3037,7 @@ if __name__ == "__main__":
         # 2 GND (quality A31 found U44 undeclared, so every SVC_VBUS pin counted, 2026-11-21)
         "U44": {"5": "VBUS"},
         "U35": {"12": "VDD"},
-        "U36": {"1": "IN"},
+        "U36": {"5": "IN"},
         "U37": {"15": "V5", "16": "VDD33"},
         "U38": {"10": "VCC"},
         "U39": {"5": "VCC"},

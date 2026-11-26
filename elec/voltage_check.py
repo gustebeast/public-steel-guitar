@@ -827,9 +827,6 @@ _QOD_NOTE = (
     "6.3^2 / 220 = 0.18 W peak, falling with tau ~22 ms, on a 125 mW / 150 V 0805 with pulse headroom.")
 REVIEW_NOTES.setdefault("brain", {})[("R122", "FAULT")] = _QOD_NOTE
 REVIEW_NOTES["brain_board"][("R322", "FAULT")] = _QOD_NOTE
-REVIEW_NOTES["brain_board"][("U36", "SUSPECT")] = (
-    "Accepted (bronner, 2026-11-17): the 10.3 V is D25's clamp at its full 19.4 A surge, a hit on the service "
-    "port's VBUS; steady is 5.5 V on a 7 V part. The panel ports' USB parts take their surges the same way.")
 # ── the brain BUILT ONTO the brain board (brain_board.MERGED, 2026-11-13) ───────────────
 # brain.py's parts are renumbered +200 there (U5 -> U205), its colliding net names get a B_
 # prefix, its +5V_AUX buck is gone (V5_PRE feeds it) and, with the CH32 folded into the H743,
@@ -935,12 +932,15 @@ SEEDS["brain_board"].update({
        for n in ("CANA_H", "CANA_L", "CANA_T_H", "CANA_T_L")},
     # THE SERVICE PORT AND FLASH MODE (brain_board._service_port, 2026-11-17)
     "SVC_VBUS": ("abs", dict(v=5.5, vt=10.3, why="the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) "
-                                                "or our own V5_PRE through U36; transient = D25 (SMF6.0A) at 10.3 V")),
+                                                "or our own V5_PRE through U36 (TPS259470A eFuse); transient = D25 "
+                                                "(SMF6.0A) at 10.3 V")),
     "SVC_VBUS_DET": ("ratio", "SVC_VBUS", 95.0 / (887.0 + 95.0), "R41 into the TUSB321's 95 k pull-down"),
     "SVC_VCAP": ("like", "SVC_VBUS", 13.9, "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max"),
     "SVC_ORGATE": ("like", "SVC_VBUS", 13.9, "LM74700 GATE: from VCAP, at most ANODE + 13.9 V"),
-    "SVC_ILIM": ("abs", dict(v=1.0, vt=1.0, why="TPS2552 ILIM: the part's own current-reference node; 1 V an "
-                                               "assumed bound")),
+    "SVC_ILIM": ("abs", dict(v=2.0, vt=2.0, why="U36 TPS259470 ILM: current-monitor output into R43, driven by "
+                                               "the part ('Internally Limited', SLVSFC9 s6.1); 2 V an assumed "
+                                               "bound, as U221's U21_ILM")),
+    "SVC_EN": ("ratio", "V5_PRE", 100.0 / 200.0, "R64 / R65 off V5_PRE into U36 EN/UVLO"),
     **{n: ("like", "V5_PRE", 0.0, "service CC: our Rp / VCONN from U35's VDD (V5_PRE); against a PC's Rp "
                                   "the node sits at Rd's ~0.4-2 V")
        for n in ("SVC_CC1", "SVC_CC2")},
@@ -1954,15 +1954,9 @@ def run(elec, names, write):
 # stays hard, prints it every run, and fails it again past `v`. One pin each; the net's
 # conservative model stays for every other pin on it.
 ACCEPTED = {
+    # brain_board U36.6 (TPS2552 OUT under D25's 10.3 V, lead 2026-11-21) left with the part: U36 is a
+    # TPS259470A eFuse since 2026-11-26, OUT rated to 26 V.
     "brain_board": {
-        "U36.6": {
-            "v": 10.3, "by": "lead (brain board R1 review)", "date": "2026-11-21",
-            "why": "TPS2552 OUT (abs max 7 V, SLVS841G 6.1) on SVC_VBUS, whose 10.3 V transient is D25 "
-                   "(SMF6.0A) at its full 19.4 A 10/1000 us surge rating -- not a credible event on an "
-                   "internal service USB-C port. ESD on OUT is covered by SLVS841G 6.2 (IEC 61000-4-2 "
-                   "+-8 kV contact / +-15 kV air, output terminals, with external capacitance). No hardware "
-                   "fix exists: no TVS clamps under 7 V at that current, and a series R does not fit a "
-                   "1.2 A path. Steady is 5.5 V. Supersedes the 2026-11-17 review note."},
     },
 }
 

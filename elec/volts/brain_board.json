@@ -1775,14 +1775,19 @@
    "v": 3.6,
    "why": "USB 2.0 data on the service port; FAULT = a cable's VBUS onto a data way"
   },
+  "SVC_EN": {
+   "peak": 2.716,
+   "v": 2.587,
+   "why": "R64 / R65 off V5_PRE into U36 EN/UVLO"
+  },
   "SVC_ID": {
    "peak": 5.432,
    "v": 5.174,
    "why": "through R42"
   },
   "SVC_ILIM": {
-   "v": 1.0,
-   "why": "TPS2552 ILIM: the part's own current-reference node; 1 V an assumed bound"
+   "v": 2.0,
+   "why": "U36 TPS259470 ILM: current-monitor output into R43, driven by the part ('Internally Limited', SLVSFC9 s6.1); 2 V an assumed bound, as U221's U21_ILM"
   },
   "SVC_ORGATE": {
    "peak": 24.2,
@@ -1792,7 +1797,7 @@
   "SVC_VBUS": {
    "peak": 10.3,
    "v": 5.5,
-   "why": "the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) or our own V5_PRE through U36; transient = D25 (SMF6.0A) at 10.3 V"
+   "why": "the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) or our own V5_PRE through U36 (TPS259470A eFuse); transient = D25 (SMF6.0A) at 10.3 V"
   },
   "SVC_VBUS_DET": {
    "peak": 0.996,
@@ -2430,7 +2435,19 @@
    "v": 0.0,
    "why": "not connected"
   },
-  "U36_NC_FAULT": {
+  "U36_NC_AUXOFF": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U36_NC_DVDT": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U36_NC_FLT": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U36_NC_ITIMER": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -3737,23 +3754,35 @@
    "n": "ID"
   },
   "U36.1": {
-   "n": "IN"
+   "n": "EN/UVLO"
+  },
+  "U36.10": {
+   "n": "ITIMER"
   },
   "U36.2": {
-   "gnd": true,
-   "n": "GND"
+   "n": "OVLO"
   },
   "U36.3": {
-   "n": "EN"
+   "n": "AUXOFF"
   },
   "U36.4": {
-   "n": "FAULT"
+   "n": "FLT"
   },
   "U36.5": {
-   "n": "ILIM"
+   "n": "IN"
   },
   "U36.6": {
    "n": "OUT"
+  },
+  "U36.7": {
+   "n": "DVDT"
+  },
+  "U36.8": {
+   "gnd": true,
+   "n": "GND"
+  },
+  "U36.9": {
+   "n": "ILM"
   },
   "U37.1": {
    "n": "XO"
@@ -7284,10 +7313,6 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
-  "R43.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF2322TCE (C25873): JLCPCB parts API search for C25873 (UniOhm 0402WGF2322TCE; 1/16 W, 50 V as the series), fetched 2026-11-17"
-  },
   "R44.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7387,6 +7412,18 @@
   "R60.1": {
    "max": 200.0,
    "src": "element V -- 1206W4F1201T5E (C17891): JLCPCB parts API attributes for C17891 (1206W4F1201T5E, UNI-ROYAL: 1.2 kOhm 1 % 250 mW 1206), fetched 2026-11-14; 200 V working voltage from UniOhm's 1206 series table (the same as this file's other 1206 entries)"
+  },
+  "R64.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R64.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R65.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R7.1": {
    "max": 50.0,
@@ -9382,30 +9419,40 @@
    "src": "abs max -- TUSB321RWBR (C139392): TI TUSB321 ZHCSDT2A s7.1: VDD 6 V; CC1, CC2, PORT, CURRENT_MODE, ID, DIR, VCONN_FAULT, OUT1, OUT2 VDD+0.3; VBUS_DET 4 V (900 k from VBUS); s7.3 VDD 4.5-5.5 V"
   },
   "U36.1": {
-   "max": 7.0,
-   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+  },
+  "U36.10": {
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+  },
+  "U36.2": {
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U36.3": {
-   "max": 7.0,
-   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U36.4": {
-   "max": 7.0,
-   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U36.5": {
-   "max": 7.0,
-   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
+   "max": 28.0,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U36.6": {
-   "accepted": {
-    "by": "lead (brain board R1 review)",
-    "date": "2026-11-21",
-    "v": 10.3,
-    "why": "TPS2552 OUT (abs max 7 V, SLVS841G 6.1) on SVC_VBUS, whose 10.3 V transient is D25 (SMF6.0A) at its full 19.4 A 10/1000 us surge rating -- not a credible event on an internal service USB-C port. ESD on OUT is covered by SLVS841G 6.2 (IEC 61000-4-2 +-8 kV contact / +-15 kV air, output terminals, with external capacitance). No hardware fix exists: no TVS clamps under 7 V at that current, and a series R does not fit a 1.2 A path. Steady is 5.5 V. Supersedes the 2026-11-17 review note."
-   },
-   "max": 7.0,
-   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
+   "max": 28.0,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+  },
+  "U36.7": {
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+  },
+  "U36.9": {
+   "max": 6.5,
+   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
   },
   "U37.1": {
    "max": 3.85,
