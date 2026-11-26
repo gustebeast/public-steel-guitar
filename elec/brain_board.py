@@ -2906,6 +2906,31 @@ if __name__ == "__main__":
     # jlcpcb.com/impedance), stated here so quality's defaults never decide a power width. A
     # 1 oz inner order is a fab cost change -- the user's call; nothing needs it (lead 2026-11-25).
     q["copper_oz"], q["inner_oz"] = 1.0, 0.5
+    # ASSEMBLY SPACING, ACCEPTED EXCEPTION (quality A34; lead ruling 2026-11-25). JLC RECOMMENDS
+    # 1.0 mm between an 0402 / 0603 and a QFN, and QFN to QFN, extent to extent (jlcpcb.com/help/
+    # article/minimum-spacing-for-smd-components, 2026-09-09) -- room for AOI and hand rework. These
+    # pairs are under it on purpose: datasheet HF-loop placement, the cap at the pin (each IC's
+    # layout section below, tools/datasheet.py). JLC's 1.0 mm is a recommendation; JLC's DFM review
+    # is the check, and a part it flags moves. Spacings measured on q6c (2026-11-25). A34's HARD
+    # floor -- IPC-7351B medium density, JLC's assembly terms -- has no exception and none is needed:
+    # brain_board reads 0 under it (U13 / C82 is 0.83 by polygon; 0.35 was a bounding-box artefact).
+    _a34 = "datasheet HF-loop placement; JLC 1.0 mm is a recommendation; JLC DFM review is the check, and a flagged part moves"
+    q["waive"] = dict(q.get("waive") or {}, **{"A34:" + k: "%s (%s) -- %s" % (v[0], v[1], _a34) for k, v in {
+        "C230/U205": ("0.56 mm", "TPS552892 VOUT HF 0402 at the VOUT bar, SLVSGT7 8.4.1 item 1, fig. 8-13"),
+        "C220/U205": ("0.61 mm", "TPS552892 BOOT1 cap 'close to the IC', SLVSGT7 8.4.1 item 5"),
+        "C323/U205": ("0.61 mm", "TPS552892 BOOT2 cap 'close to the IC', SLVSGT7 8.4.1 item 5"),
+        "C315/Q208": ("0.64 mm", "LM5122 output HF cap in the primary switching loop, SNVS954H 10.1 p.44"),
+        "Q208/Q209": ("0.61 mm", "LM5122 power MOSFETs in the primary switching loop, SNVS954H 10.1 p.44 / SNVU197 figs. 12-15"),
+        "C82/U13": ("0.83 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 p.18 item 1"),
+        "C88/U14": ("0.74 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 p.18 item 1"),
+        "C329/U221": ("0.79 mm", "TPS259470A input ceramic bypass, SLVSFC9 p.58"),
+        "C48/U35": ("0.84 mm", "TUSB321 '100-nF capacitor ... as close as possible to the VDD pin', p.14 item 2"),
+        "C52/U37": ("0.81 mm", "CH334P 0.1 uF + 10 uF decoupling at the supply pin, datasheet p.4 pin table"),
+        "C55/U38": ("0.79 mm", "TS3USB221 bypass 'as close as possible to the supply pin VCC', SCDS220 p.15"),
+        "C117/U17": ("0.80 mm", "TS3USB221 bypass 'as close as possible to the supply pin VCC', SCDS220 p.15"),
+        "C238/U210": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
+        "C262/U213": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
+    }.items()})
     if LAYERS == 6:
         # VIA IN PAD (user decision 2026-11-23): the pins' congestion is decongested by dropping
         # each pin's via INTO its own land and spreading the escapes over the layers. JLC fills and
