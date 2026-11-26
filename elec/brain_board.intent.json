@@ -2235,19 +2235,6 @@
  {
   "kind": "fixed",
   "hold": "mate",
-  "ref": "J240",
-  "xy": [
-   9.885,
-   -16.0
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "held: mate: the connector ribbon's IDC plug from the component side (was: mR: held where mP0 put it)",
-  "src": "mP0 placement, bronner 2026-11-15"
- },
- {
-  "kind": "fixed",
-  "hold": "mate",
   "ref": "J4",
   "xy": [
    -3.115,
@@ -2318,19 +2305,6 @@
    -1.8
   ],
   "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R112",
-  "xy": [
-   -29.015,
-   -22.9
-  ],
-  "rot": 0.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -6747,7 +6721,7 @@
   "key": "eco +24V_LED F203.2 drop at 0.8 / 0.5",
   "frozen": true,
   "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
-  "why": "+24V_LED (3 A) drawn whole: the F203.2 drop to B.Cu through 0.8 / 0.5 vias (was 0.7 / 0.4: each barrel under the need at the band, FAIL 0.89 / 0.90); 1.40 tracks",
+  "why": "+24V_LED (3 A) drawn whole: the F203.2 drop to B.Cu through 0.8 / 0.5 vias (was 0.7 / 0.4: each barrel under the need at the band, FAIL 0.89 / 0.90); 1.40 tracks; the 1.40 run ends 0.15 short of the (7.985,-21.35) via and a 0.95 bridge (need 0.90) meets it, so D201.2's pad corner clears by 0.34 (place_flow reads pads as rectangles: 0.114 against 0.127 at full width)",
   "on": [
    "C244.1",
    "C245.1",
@@ -6839,20 +6813,6 @@
      [
       7.345,
       -17.12
-     ]
-    ]
-   },
-   {
-    "layer": "F.Cu",
-    "width": 1.4,
-    "pts": [
-     [
-      7.985,
-      -20.15
-     ],
-     [
-      7.985,
-      -21.35
      ]
     ]
    },
@@ -7065,6 +7025,34 @@
       -21.7
      ]
     ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.985,
+      -20.15
+     ],
+     [
+      7.985,
+      -21.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.95,
+    "pts": [
+     [
+      7.985,
+      -21.2
+     ],
+     [
+      7.985,
+      -21.35
+     ]
+    ]
    }
   ],
   "vias": [
@@ -7221,6 +7209,253 @@
    }
   ],
   "vias": []
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C244",
+  "xy": [
+   7.885,
+   -29.7
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C245",
+  "xy": [
+   9.885,
+   -25.2
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C293",
+  "xy": [
+   57.385,
+   -33.2
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_SW R308.1 stub): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C325",
+  "xy": [
+   4.685,
+   -27.7
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco COMP5 via off the VIN_BRAIN band): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C329",
+  "xy": [
+   22.985,
+   -30.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "D11",
+  "xy": [
+   -70.315,
+   -8.8
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco PA_VBUS_J B.Cu leg): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "F201",
+  "xy": [
+   -7.415,
+   -19.6
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_CM5 C218 shifted 0.4): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "F203",
+  "xy": [
+   6.785,
+   -25.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "FL1",
+  "xy": [
+   -59.115,
+   -5.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco PA_VBUS_J B.Cu leg): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "Q202",
+  "xy": [
+   40.5,
+   -43.1
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco_c Q202.3 via array): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R112",
+  "xy": [
+   -29.015,
+   -22.9
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco_e R112.2 B.Cu land): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R210",
+  "xy": [
+   -7.915,
+   -31.1
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_BB C230 at the pin): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R308",
+  "xy": [
+   69.485,
+   -40.9
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_SW R308.1 stub): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R314",
+  "xy": [
+   6.985,
+   -27.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco COMP5 via off the VIN_BRAIN band): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R319",
+  "xy": [
+   19.585,
+   -36.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U205",
+  "xy": [
+   -8.115,
+   -26.0
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_BB C230 at the pin, eco +5V_RAW U221 stepped foot, eco BOOT5_2 with C323 turned, eco COMP5 via off the VIN_BRAIN band, eco GND links at C218 / C230, eco ISN5 via clear of +5V_BB, eco ISP5 round C230, eco SW5_1 stepped exit, eco SW5_2 stepped exit, eco VIN_CM5 C218 shifted 0.4): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on; anchor of its cell, whose members carry the same copper"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U220",
+  "xy": [
+   65.685,
+   -33.2
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "anchor of its switcher cell: its members' pads carry declared copper drawn at fixed coordinates, so the cell (and this anchor) holds the seat that copper was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U221",
+  "xy": [
+   21.985,
+   -32.7
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "mate",
+  "ref": "J240",
+  "xy": [
+   9.885,
+   -16.0
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "why": "held: mate: the connector ribbon's IDC plug from the component side (was: mR: held where mP0 put it)",
+  "src": "mP0 placement, bronner 2026-11-15"
  },
  {
   "kind": "group",
