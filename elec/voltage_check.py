@@ -921,6 +921,18 @@ SEEDS["brain_board"].update({
                                           "trigger is a slow-source figure, and no conductor in the arm cable "
                                           "is above 5 V short of the declared fault"))
        for n in ("CANB_H", "CANB_L", "PED_H", "PED_L", "LEV_H", "LEV_L")},
+    # bus A AT ITS SWITCH (bronner, 2026-11-26): brain.py's D22 (D222, PESD2USB5UX) sits on U13's
+    # (U213's) ribbon-side pins exactly as D219 / D220 do on bus B. CAN_A's 32 V transient is the
+    # NUP2105L's breakdown on motor_ctrl's SERVO42D trunk, a part the merged board does not carry:
+    # here bus A ends at the connector board over CONN_RIBBON (ways 3 / 4; check_ways keeps every
+    # V24 / V24L way off a signal's neighbours), so a hit reaches U213 as D222's residue. The
+    # 24 V conductor in the same cable stays as the declared FAULT level.
+    **{n: ("abs", dict(v=5.0, vt=5.0, vf=V24_STEADY,
+                       why="bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's "
+                           "dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and "
+                           "3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of "
+                           "CONN_RIBBON shorted on (none is beside ways 3 / 4)"))
+       for n in ("CANA_H", "CANA_L", "CANA_T_H", "CANA_T_L")},
     # THE SERVICE PORT AND FLASH MODE (brain_board._service_port, 2026-11-17)
     "SVC_VBUS": ("abs", dict(v=5.5, vt=10.3, why="the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) "
                                                 "or our own V5_PRE through U36; transient = D25 (SMF6.0A) at 10.3 V")),
@@ -936,6 +948,12 @@ SEEDS["brain_board"].update({
                                                  "onto a data way"))
        for n in ("SVC_DP", "SVC_DM", "HUB2_DP", "HUB2_DM")},
     **{n: ("like", "+3V3D", 0.0, "U39 (on +3V3D) and its outputs' loads") for n in ("FLASH_MODE", "FLASH_EN_D")},
+    # THE BUS A FLASH LANE AND THE +24V OVP (brain.py, 2026-11-24): U214 decodes one flash target
+    # at a time onto the TS3USB221As' S pins; R239 / R245 put a fraction of +24V on U215 INB-
+    **{n: ("like", "+3V3D", 0.0, "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S")
+       for n in ("FLSEL_PED_N", "FLSEL_LEV_N", "FLSEL_MOT_N")},
+    "OVP_SENSE": ("ratio", "+24V", (10.0 * 1.001) / (649.0 * 0.999 + 10.0 * 1.001),
+                  "R239 / R245 (649k / 10k, 0.1 %) into U215 INB-, at the divider's high-side worst case"),
     **{n: ("like", "+3V3D", 0.0, "the CH334P's crystal pins, on its +3V3D") for n in ("HUB_XI", "HUB_XO")},
     "V5_ISO": ("like", "V5_PRE", 0.0, "behind U42, the audio supply's switch"),
     "RELAY_COIL": ("like", "V5_PRE", 1.25, "coil turn-off: V5_PRE (the coil is on the charger side) plus "

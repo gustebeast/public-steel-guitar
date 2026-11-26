@@ -131,10 +131,20 @@
    "v": 21.0,
    "why": "current sense, R109's inductor side [= VIN_BRAIN+0]"
   },
+  "BST_CSN_K": {
+   "peak": 37.425,
+   "v": 21.0,
+   "why": "through NT208; through R311"
+  },
   "BST_CSPF": {
    "peak": 37.425,
    "v": 21.0,
    "why": "current sense, R109's input side [= VIN_BRAIN+0]"
+  },
+  "BST_CSP_K": {
+   "peak": 37.425,
+   "v": 21.0,
+   "why": "through NT207; through R310"
   },
   "BST_FB": {
    "peak": 1.881,
@@ -241,14 +251,20 @@
    "why": "U1.93 (io) can reach its supply +3V3D"
   },
   "CANA_H": {
-   "peak": 32.0,
    "v": 5.0,
-   "why": "bus A: dominant level of a 5 V transceiver in a SERVO42D (assumed, not known); transient = the NUP2105L's maximum breakdown either way (24 V stand-off, so the +24 V conductor beside it in the same 4-wire trunk is a level it stands, not one it clamps); FAULT = that conductor shorted on"
+   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
   },
   "CANA_L": {
-   "peak": 32.0,
    "v": 5.0,
-   "why": "bus A: dominant level of a 5 V transceiver in a SERVO42D (assumed, not known); transient = the NUP2105L's maximum breakdown either way (24 V stand-off, so the +24 V conductor beside it in the same 4-wire trunk is a level it stands, not one it clamps); FAULT = that conductor shorted on"
+   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
+  },
+  "CANA_T_H": {
+   "v": 5.0,
+   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
+  },
+  "CANA_T_L": {
+   "v": 5.0,
+   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
   },
   "CANB_H": {
    "v": 5.0,
@@ -967,6 +983,25 @@
    "v": 3.3,
    "why": "divider off SVC_VBUS: x 0.6000"
   },
+  "FLSEL_LEV_N": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
+  },
+  "FLSEL_MOT_N": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
+  },
+  "FLSEL_NONE_NC": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "FLSEL_PED_N": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
+  },
   "FSW5": {
    "v": 3.0,
    "why": "driven by the TPS552892's own low-voltage circuitry; rated VCC+0.3; 3 V an assumed bound"
@@ -1225,6 +1260,15 @@
    "peak": 5.279,
    "v": 5.125,
    "why": "AC-coupled onto VMID: VMID +/- 2.6 V, bounded by the 5 V rail [= +5V_A+0]"
+  },
+  "OVP_OUTA_NC": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "OVP_SENSE": {
+   "peak": 0.572,
+   "v": 0.391,
+   "why": "R239 / R245 (649k / 10k, 0.1 %) into U215 INB-, at the divider's high-side worst case"
   },
   "PA_CC1": {
    "peak": 5.5,
@@ -3257,6 +3301,81 @@
   "U212.6": {
    "n": "OUT"
   },
+  "U213.1": {
+   "n": "IO"
+  },
+  "U213.10": {
+   "n": "VCC"
+  },
+  "U213.2": {
+   "n": "IO"
+  },
+  "U213.3": {
+   "n": "IO"
+  },
+  "U213.4": {
+   "n": "IO"
+  },
+  "U213.5": {
+   "gnd": true,
+   "n": "GND"
+  },
+  "U213.6": {
+   "n": "OE"
+  },
+  "U213.7": {
+   "n": "IO"
+  },
+  "U213.8": {
+   "n": "IO"
+  },
+  "U213.9": {
+   "n": "S"
+  },
+  "U214.1": {
+   "n": "A"
+  },
+  "U214.2": {
+   "n": "B"
+  },
+  "U214.3": {
+   "n": "Y3"
+  },
+  "U214.4": {
+   "gnd": true,
+   "n": "GND"
+  },
+  "U214.5": {
+   "n": "Y2"
+  },
+  "U214.6": {
+   "n": "Y1"
+  },
+  "U214.7": {
+   "n": "Y0"
+  },
+  "U214.8": {
+   "n": "VCC"
+  },
+  "U215.1": {
+   "n": "OUTA"
+  },
+  "U215.2": {
+   "gnd": true,
+   "n": "GND"
+  },
+  "U215.3": {
+   "n": "INA+"
+  },
+  "U215.4": {
+   "n": "INB-"
+  },
+  "U215.5": {
+   "n": "VDD"
+  },
+  "U215.6": {
+   "n": "OUTB"
+  },
   "U220.1": {
    "n": "SYNCOUT"
   },
@@ -4331,6 +4450,18 @@
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C260.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C261.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C262.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
   "C27.1": {
    "max": 25.0,
    "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
@@ -4944,6 +5075,18 @@
   "D221.2": {
    "max": 30.0,
    "src": "VRRM -- BAT54WS-7-F (C124205): Diodes Inc BAT54WS datasheet DS30098 Rev. 14-2 p.2 maximum ratings: VRRM/VRWM/VR 30 V, IO 100 mA (IF continuous 200 mA, IFSM 600 mA), PD 200 mW"
+  },
+  "D222.1": {
+   "max": 7.2,
+   "peak": "none",
+   "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
+   "why": "this part IS the clamp on CANA_H: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
+  },
+  "D222.2": {
+   "max": 7.2,
+   "peak": "none",
+   "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
+   "why": "this part IS the clamp on CANA_L: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
   },
   "D23.1": {
    "max": "none",
@@ -6168,6 +6311,26 @@
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
    "why": "bare copper"
   },
+  "NT207.1": {
+   "max": "none",
+   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
+   "why": "bare copper"
+  },
+  "NT207.2": {
+   "max": "none",
+   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
+   "why": "bare copper"
+  },
+  "NT208.1": {
+   "max": "none",
+   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
+   "why": "bare copper"
+  },
+  "NT208.2": {
+   "max": "none",
+   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
+   "why": "bare copper"
+  },
   "NT21.1": {
    "max": "none",
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
@@ -6679,11 +6842,11 @@
   },
   "R228.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R229.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R23.1": {
    "max": 50.0,
@@ -6753,6 +6916,14 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
+  "R239.1": {
+   "max": 75.0,
+   "src": "element V -- ARG03BTC6493 (C5266147): JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
+  },
+  "R239.2": {
+   "max": 75.0,
+   "src": "element V -- ARG03BTC6493 (C5266147): JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
+  },
   "R24.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -6796,6 +6967,10 @@
   "R244.1": {
    "max": 50.0,
    "src": "element V -- RC0402FR-0749K9L (C137969): YAGEO RC0402FR-07 series, the series C163455 / C138058 / C138027 / C138045 / C274897 / C327251 are read from (JLCPCB parts API, 2026-10-06: 50 V, 62.5 mW for every value); fab.py's R22 from 2026-11-01"
+  },
+  "R245.1": {
+   "max": 75.0,
+   "src": "element V -- RT0603BRD0710KL (C95204): JLCPCB parts API for C95204 (RT0603BRD0710KL, YAGEO): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, fetched 2026-11-26 (brain R245, the +24V OVP divider bottom)"
   },
   "R25.1": {
    "max": 50.0,
@@ -8772,6 +8947,86 @@
   "U212.6": {
    "max": 7.0,
    "src": "abs max -- TPS2553DBVR (C55266): TI TPS2552/3 datasheet p.3 absolute maximum ratings: IN, OUT, EN, ILIM, FAULT -0.3..7 V; p.4 recommended VIN 2.5-6.5 V"
+  },
+  "U213.1": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.10": {
+   "max": 4.6,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.2": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.3": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.4": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.7": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.8": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U213.9": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
+  },
+  "U214.1": {
+   "max": 6.5,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.2": {
+   "max": 6.5,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.3": {
+   "max": 3.8,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.5": {
+   "max": 3.8,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.6": {
+   "max": 3.8,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.7": {
+   "max": 3.8,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U214.8": {
+   "max": 6.5,
+   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "U215.1": {
+   "max": 20.0,
+   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "U215.3": {
+   "max": 7.0,
+   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "U215.4": {
+   "max": 7.0,
+   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "U215.5": {
+   "max": 20.0,
+   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "U215.6": {
+   "max": 20.0,
+   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
   },
   "U220.1": {
    "max": 7.0,

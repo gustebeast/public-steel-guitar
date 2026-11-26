@@ -4511,6 +4511,106 @@
    "ohm": 220.0,
    "case": "0805",
    "src": "JLCPCB parts API attributes for C17557 (0805W8F2200T5E, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-22"
+  },
+  "C5266147": {
+   "mpn": "ARG03BTC6493",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 649000.0,
+   "case": "0603",
+   "src": "JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
+  },
+  "C2653260": {
+   "mpn": "SN74LVC1G139DCTR",
+   "kind": "ic",
+   "supply": {
+    "VCC": "8"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 5.5,
+   "pins": {
+    "1": {
+     "n": "A",
+     "max": 6.5
+    },
+    "2": {
+     "n": "B",
+     "max": 6.5
+    },
+    "3": {
+     "n": "Y3",
+     "max": 3.8
+    },
+    "4": {
+     "n": "GND",
+     "gnd": true
+    },
+    "5": {
+     "n": "Y2",
+     "max": 3.8
+    },
+    "6": {
+     "n": "Y1",
+     "max": 3.8
+    },
+    "7": {
+     "n": "Y0",
+     "max": 3.8
+    },
+    "8": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 5.5
+    }
+   },
+   "src": "TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "C2868382": {
+   "mpn": "TLV6700DDCR",
+   "kind": "ic",
+   "supply": {
+    "VDD": "5"
+   },
+   "supply_max": 20.0,
+   "supply_rec": 18.0,
+   "pins": {
+    "1": {
+     "n": "OUTA",
+     "max": 20.0
+    },
+    "2": {
+     "n": "GND",
+     "gnd": true
+    },
+    "3": {
+     "n": "INA+",
+     "max": 7.0
+    },
+    "4": {
+     "n": "INB-",
+     "max": 7.0
+    },
+    "5": {
+     "n": "VDD",
+     "max": 20.0,
+     "rec": 18.0
+    },
+    "6": {
+     "n": "OUTB",
+     "max": 20.0
+    }
+   },
+   "src": "TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "C95204": {
+   "mpn": "RT0603BRD0710KL",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 10000.0,
+   "case": "0603",
+   "src": "JLCPCB parts API for C95204 (RT0603BRD0710KL, YAGEO): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, fetched 2026-11-26 (brain R245, the +24V OVP divider bottom)"
   }
  }
 }

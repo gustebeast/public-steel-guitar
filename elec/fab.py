@@ -237,6 +237,8 @@ LCSC = {
     "MX15EDGK-3.5-04P": "C5188251",   # its plug, M2 slotted screws, 28-16 AWG; 9,319 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "KF350-3.5-2P": "C474892",      # Cixi Kefa 3.5 mm 2-way screw terminal, M2 slot, 300 V 10 A; 10,892 stock
     "TS3USB221ARSER": "C128396",    # TI USB 2:1 switch, 5.5 V tolerant I/O, UQFN-10 -- lever pair select; 74,249 on 2026-11-03
+    "SN74LVC1G139DCTR": "C2653260", # TI 2-to-4 decoder, SM8 -- bus A flash-lane target select (brain U214); 2,569 on 2026-11-26
+    "TLV6700DDCR": "C2868382",      # TI window comparator, 18 V -- the +24V OVP (brain U215); 1,175 on 2026-11-26
     "LMV331IDBVR": "C34731",        # TI comparator, open drain, SOT-23-5 -- lever BOOT0 detector; 194,411 on 2026-11-03
     # -- the UI board, 2026-09-25, every line read off the LCSC listing itself ------
     "RKJXT1F42001": "C160841",      # Alps 4-way stick + encoder + push, 7,354 in stock.
@@ -346,11 +348,13 @@ PASSIVES = {
     ("100k 1%", "R_0402_1005Metric"):        "C25741",
     ("100k 0.1%", "R_0402_1005Metric"):      "C136979",  # Yageo RT0402BRE07100KL, thin film 0.1 % 50 ppm; 60,888 on 2026-11-22 (brain R120, U21 OVLO)
     ("374k 0.1%", "R_0603_1608Metric"):      "C861356",  # Yageo RT0603BRD07374KL, thin film 0.1 % 25 ppm; 19,796 on 2026-11-22 (brain R119, U21 OVLO)
+    ("649k 0.1%", "R_0603_1608Metric"):      "C5266147", # Viking ARG03BTC6493, thin film 0.1 % 25 ppm, 75 V; 365 on 2026-11-26 (brain R239, +24V OVP divider top; Yageo RT0603BRD07649KL had 6)
     ("750R", "R_0402_1005Metric"):           "C25132",   # UniOhm 0402WGF7500TCE, 1 %; 963,949 on 2026-11-22 (brain R121, U21 RILM)
     ("220R", "R_0805_2012Metric"):           "C17557",   # UniOhm 0805W8F2200T5E, 1 % 125 mW; basic (brain R122, +5V_CM5 discharge)
     ("10k", "R_0402_1005Metric"):            "C25744",   # UniOhm 0402WGF1002TCE, 1 %; basic
     ("10k 1%", "R_0402_1005Metric"):         "C25744",
     ("10k 0.1%", "R_0402_1005Metric"):       "C190095",   # Yageo RT0402BRD0710KL, thin film 0.1 % 25 ppm; 729,784 in stock
+    ("10k 0.1%", "R_0603_1608Metric"):       "C95204",   # Yageo RT0603BRD0710KL, thin film 0.1 % 25 ppm, 75 V; 1,949,343 on 2026-11-26 (brain R245, +24V OVP divider bottom)
     ("12k 1%", "R_0402_1005Metric"):         "C25752",   # UniOhm 0402WGF1202TCE, 1 %; basic
     ("137k 1%", "R_0402_1005Metric"):        "C138058",   # Yageo RC0402FR-07137KL, 1 %; 27,854 in stock
     ("0R", "R_0402_1005Metric"):             "C17168",   # UniOhm 0402WGF0000TCE, 0 ohm jumper; basic
