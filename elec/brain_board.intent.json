@@ -1744,51 +1744,12 @@
  },
  {
   "kind": "fixed",
-  "ref": "C5",
-  "xy": [
-   -3.815,
-   -46.6
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C6",
-  "xy": [
-   -3.815,
-   -36.8
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C62",
   "xy": [
    -32.115,
    30.7
   ],
   "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C64",
-  "xy": [
-   -9.615,
-   -41.7
-  ],
-  "rot": 90.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -2316,19 +2277,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "R219",
-  "xy": [
-   -9.115,
-   15.6
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "R22",
   "xy": [
    -39.715,
@@ -2504,19 +2452,6 @@
    24.4
   ],
   "rot": 270.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R37",
-  "xy": [
-   -9.115,
-   14.2
-  ],
-  "rot": 180.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -7894,9 +7829,15 @@
  {"kind": "decap", "cap": "C18", "pin": "U5.2", "max_mm": 3.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C18, U5's second VIN HF bypass, beside C3; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 18 mm off"},
  {"kind": "decap", "cap": "C2", "pin": "U5.2", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C2, U5's 10 uF VIN bulk (1206), next out from the HF caps; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 15 mm off (quality A2: U5.2 VSTBY nearest cap 14.1 mm)"},
  {"kind": "decap", "cap": "C17", "pin": "U5.2", "max_mm": 5.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "C17, U5's second 10 uF VIN bulk; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 17 mm off"},
- {"kind": "near", "ref": "L1", "target": "U5.8", "max_mm": 3.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "L1 at U5's SW pin: ZHCSKF5C p31 s11.1 item 9 'Keep switch area small' -- SW copper to the inductor short and wide (quality A27: 5.2 mm edge to edge on p11, over 5)"},
+ {"kind": "near", "ref": "L1", "target": "U5.8", "max_mm": 3.0, "hard": true, "src": "bronner 2026-11-26, p11 quality A27/A28/A2", "why": "L1 at U5's SW pin: ZHCSKF5C p31 s11.1 item 9 'Keep switch area small' -- SW copper to the inductor short and wide (quality A27: 5.2 mm edge to edge on p11, over 5; soft, p13 left it 10.2 mm off with U5's SW pin turned away from it, so hard)"},
  {"kind": "decap", "cap": "C68", "pin": "U44.5", "max_mm": 2.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C68, U44's VBUS (the ESD clamp's rail) bypass: ST DocID11265 Rev 5 p5 s2.3, the track from VCC to the VBUS pin as short as possible"},
  {"kind": "decap", "cap": "C90", "pin": "U19.6", "max_mm": 4.0, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "C90 on PB_VOUT at U19.6: quality A2 read 5.9 mm on p11; its mP0 snapshot hold is removed (a remembered seat, lead 2026-11-22)"},
  {"kind": "near", "ref": "U211", "target": "J240.23", "max_mm": 18.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "U211 (the lever bus's 5 V switch) toward the ribbon way it feeds, so C240 at U211.6 is within quality A2's 25 mm of J240.23 (29.1 on p11, U211 held by an mP0 snapshot, now removed)"},
- {"kind": "apart", "a": ["C227"], "b": ["TP6"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, C227 was 0.69 on p11"}
+ {"kind": "apart", "a": ["C227"], "b": ["TP6"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p11 quality A2/A33", "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, C227 was 0.69 on p11"},
+ {"kind": "fixed", "hold": "physical", "ref": "C160", "xy": [-11.1, 14.84], "rot": 0.0, "hard": true, "src": "bronner 2026-11-26 (lead: C160 seat off U1's room)", "why": "C160 V5_ISO bulk at U30.2 on the charger side, north of U30's pins between U34 and U30, along the pin row (0805 courtyard intent x -12.79..-9.41, y 13.86..15.82: 0.21 clear of the moat keep-out edge x -13.0, 0.48 off U30 and U34; R37 / R219 mP0 snapshots released from the strip): the decap rule at U30.2 pulled it south under U30 into compute and p12 found NO ROOM for U1; the only seat within 3 mm of U30.2 that is on the charger side (moat rule area x -14..-13) and outside compute (board y >= 95) is this strip"},
+ {"kind": "decap", "cap": "C160", "pin": "U30.2", "max_mm": 3.0, "hard": false, "src": "bronner 2026-11-26, p11 quality A2 U30.2 6.6", "why": "C160 bulk at the B0509S input pin it decouples (the fixed seat puts pad 1 2.85 mm off U30.2)"},
+ {"kind": "apart", "a": ["R233"], "b": ["TP207"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p13 quality A33", "why": "probe room at TP207 (CM5_nRPIBOOT): quality A33 wants 0.75 mm clear round the pad, R233 was 0.70 on p13"},
+ {"kind": "apart", "a": ["C228"], "b": ["TP5"], "min_mm": 0.4, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p13 quality A33", "why": "probe room at TP5 (+3V3D): quality A33 wants 0.75 mm clear round the pad, C228 was 0.75 (at the limit) on p13"},
+ {"kind": "apart", "a": ["C87"], "b": ["U14"], "min_mm": 0.55, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p13 quality A34", "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C87 / U14 were 0.74 with courtyards 0.25 apart on p13"},
+ {"kind": "apart", "a": ["C81"], "b": ["U13"], "min_mm": 0.55, "hard": false, "weight": 1.0, "src": "bronner 2026-11-26, p13 quality A34", "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C81 / U13 were 0.74 with courtyards 0.25 apart on p13"}
 ]
