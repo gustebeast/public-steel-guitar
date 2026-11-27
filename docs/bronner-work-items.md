@@ -1,5 +1,19 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-27: BRAIN BOARD fold13 / p21 STATE
+
+- fold13 (srcPS44 + p20b, cadkit 69ea54e) routing. Placement: overflow 21.82 over 43 squares (fold12 22.99/47). The (130,113) U209/C238/U210 square is unchanged at 3.0. TWIST FLASH is gone.
+- Remaining twists, causes (lead-approved fixes):
+  - GADGET U38->U17, USBA FL3->U17, USBB FL4->U17: U17's pins were mirrored, carried over from the two-board design. Put back on the datasheet order (MERGED only): de3e9eaf1.
+  - USBB_J FL4->J2: a checker false positive. A USB-C land offers both pin orders. Fixed in cadkit bronner/twist-pick 910461f (test_pair_twist_lands); awaiting ff.
+  - MCU J202->U1: both pinouts are fixed (the CM5's DF40, the STM32's OTG_FS). Goes on the router list below.
+- po21 = srcPS45 (U17 change) + intent_p21 (= p20b), place-only on ck_tw. fold14 runs after fold13 is judged.
+- ROUTER LIST, in order:
+  1. BST_VCC/BST_BST link on B.Cu (EVM SNVU197 fig. 15).
+  2. BST_SS re-join running out of time.
+  3. Seed-only opens.
+  4. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
+
 ## 2026-11-19: BRAIN BOARD PLACEMENT LIST + FINISH-TOOLING DECISIONS
 
 ### 14:30 update: replays are reproducible; seeds are the only variance knob
