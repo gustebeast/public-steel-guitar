@@ -7,12 +7,17 @@
   - GADGET U38->U17, USBA FL3->U17, USBB FL4->U17: U17's pins were mirrored, carried over from the two-board design. Put back on the datasheet order (MERGED only): de3e9eaf1.
   - USBB_J FL4->J2: a checker false positive. A USB-C land offers both pin orders. Fixed in cadkit bronner/twist-pick 910461f (test_pair_twist_lands); awaiting ff.
   - MCU J202->U1: both pinouts are fixed (the CM5's DF40, the STM32's OTG_FS). Goes on the router list below.
+- fold13 judged (28 unconnected / 1 violation / 89 FAIL vs fold12 25/0/53):
+  - zones_intersect: two In3 V5_PRE legs overlapped at U211.1 at the same priority, so close_last skipped V5_PRE. Fixed in cadkit bronner/pour-union 4e325c4 (one outline, or POUR OVERLAP refused).
+  - The B.Cu leg strands U42/U15 (no via room).
+  - U36.5 has no F-to-In3 via: add pad_vias on the north leg (pour_spill_small is on).
 - po21 = srcPS45 (U17 change) + intent_p21 (= p20b), place-only on ck_tw. fold14 runs after fold13 is judged.
 - ROUTER LIST, in order:
   1. BST_VCC/BST_BST link on B.Cu (EVM SNVU197 fig. 15).
   2. BST_SS re-join running out of time.
-  3. Seed-only opens.
-  4. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
+  3. close_last honours its budget (fold13: 600 s budget, 1208 s wall).
+  4. Seed-only opens.
+  5. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
 
 ## 2026-11-19: BRAIN BOARD PLACEMENT LIST + FINISH-TOOLING DECISIONS
 
