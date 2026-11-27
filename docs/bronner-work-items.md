@@ -21,6 +21,9 @@
   2. BST_SS re-join running out of time.
   3. close_last honours its budget (fold13: 600 s budget, 1208 s wall).
   4. Seed-only opens.
+  6. A signal on a reference-plane layer must not cut the return under a declared pair (fold14_s2 A15: PWR_SW_UP / HUB2 on In3 under GADGET_DP at (128.10,90.07)).
+- CADKIT LIST (lead 11-27, correctness, no flag): a net tie declared kelvin on a shunt is seated on that shunt's land automatically (anchored group, the land's sense edge), and place_flow refuses a kelvin tie that is not on its land. Then p22's hand rules for NT11/12/21/22 come out. (fold12-14: all four ties NOT ON, and R75's hold reason was never true.)
+- p22 = p21b + NT11/NT12 group on R70, NT21/NT22 fixed on R75 (bound in region pd), and a PB_VBUS_J B.Cu leg J2 VBUS -> FL2.1. po22 place-only, then a U36.5 ECO via on po22's placement, then fold15 at seeds 1 and 2.
   5. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
 
 ## 2026-11-19: BRAIN BOARD PLACEMENT LIST + FINISH-TOOLING DECISIONS
