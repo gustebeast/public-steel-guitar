@@ -11,7 +11,11 @@
   - zones_intersect: two In3 V5_PRE legs overlapped at U211.1 at the same priority, so close_last skipped V5_PRE. Fixed in cadkit bronner/pour-union 4e325c4 (one outline, or POUR OVERLAP refused).
   - The B.Cu leg strands U42/U15 (no via room).
   - U36.5 has no F-to-In3 via: add pad_vias on the north leg (pour_spill_small is on).
-- po21 = srcPS45 (U17 change) + intent_p21 (= p20b), place-only on ck_tw. fold14 runs after fold13 is judged.
+- po21b = srcPS45 (U17 change) + intent_p21b: 471 placed, 0 no-room, 0 hard rules broken; only TWIST MCU is left.
+- fold14 s1 / s2 (srcPS45 + p21b, cadkit 4e325c4) routing. The In3 legs are joined into one pour (25 corners), no POUR OVERLAP. Routability: s1 24.94/44 (hot 4.0), s2 25.60/45 (hot 3.0); fold13 was 21.82/43.
+- AFTER fold14 (lead 11-27):
+  - U36.5: the land is 0.3 x 2.4 mm, so pad_vias fits no via. Declare a via just off the pad end with a pad-width F.Cu stub, sized by copper.py for U36's current (pin_escapes / declared via).
+  - C118.2 (GND) sits inside the F.Cu leg U42.1-U15.1, 0.38 mm off the centreline; a 0.47 mm neck is left. If the power gate fails it, route the leg round C118 (soft near, or a pour_poly with the GND land outside). Don't widen it.
 - ROUTER LIST, in order:
   1. BST_VCC/BST_BST link on B.Cu (EVM SNVU197 fig. 15).
   2. BST_SS re-join running out of time.
