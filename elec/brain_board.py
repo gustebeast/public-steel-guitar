@@ -1115,17 +1115,27 @@ def brain_board():
     u17 = _fix("U17", "TS3USB221RSER", "which panel port's data reaches the CM5 "
                "(LCSC C130085)", "Package_DFN_QFN:Texas_UQFN-10_1.5x2mm_P0.5mm", range(1, 11))
     (a_dp, a_dm), (b_dp, b_dm) = usb_pair["A"], usb_pair["B"]
-    a_dm += u17[1]                             # 1D- / 1D+: J1, S low (at rest)
-    a_dp += u17[2]
-    b_dm += u17[3]                             # 2D- / 2D+: J2
-    b_dp += u17[4]
+    # ⚠ U17 RUNS THE DATASHEET PIN ORDER ON THE MERGED BOARD (bronner 2026-11-27, fold13):
+    # the two-board design wired all three pairs mirrored (1D- / 1D+ on 1 / 2, D+ on 7), and
+    # every hop through U17 had the same pin order at both ends -- a coupled pair cannot make
+    # that hop on one layer (place_flow TWIST GADGET U38 -> U17, USBA FL3 -> U17, USBB FL4 ->
+    # U17). The switch is symmetric (SCDS277C: the "+" and "-" sides are the same pass FETs);
+    # on its "+" pins 1 / 3 / 8 the order flips at U17 and all three hops run straight. Each
+    # signal still meets its own rail at J1 / J2 / the CM5.
+    # INTENDED, NOT A WIRING SLIP: do not put U17 back on the mirrored pins (the twists return).
+    # Merged only: the two-board design's output board is locked.
+    pos, neg = (1, 2) if MERGED else (2, 1)
+    a_dp += u17[pos]                           # 1D+ / 1D-: J1, S low (at rest)
+    a_dm += u17[neg]
+    b_dp += u17[pos + 2]                       # 2D+ / 2D-: J2
+    b_dm += u17[neg + 2]
     gnd += u17[5]
     # OE#: FLASH_MODE (merged) -- in flash mode the CM5's OTG pair belongs to the bottom
     # service port (U38), so the panel ports' switch lets go of it
     flash_mode = Net("FLASH_MODE") if MERGED else gnd
     flash_mode += u17[6]
-    gad_dp += u17[7]
-    gad_dm += u17[8]
+    gad_dp += u17[8 if MERGED else 7]          # D+ / D-: the CM5's gadget pair (see above)
+    gad_dm += u17[7 if MERGED else 8]
     io["DATA_SEL"] += u17[9]
     v3d += u17[10]
     _res("R92", "100k", "DATA_SEL down: J1 is the data port until the MCU says", io["DATA_SEL"], gnd)
