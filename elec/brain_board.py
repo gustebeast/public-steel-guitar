@@ -1046,7 +1046,7 @@ def brain_board():
                 (refs_c[1], "100nF", v18, "V18 LDO output", C0402),
                 (refs_c[2], "1uF/10V", v5v, "V5V LDO output", C0402),
                 (refs_c[3], "100nF", ifb, "IFB, the current-measurement filter", C0402),
-                (refs_c[4], "10uF/35V", vout, "switched VOUT bulk", C1206)):
+                (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)
         # the ideal diode: ANODE = this port's VOUT, CATHODE = the shared bus
         ui_p = _fix(ui, "LM74700QDBVRQ1", "port %s ideal-diode controller, SOT-23-6 "
@@ -1972,20 +1972,20 @@ def brain_board():
     _cap("C63", "1uF/25V", "buck VCC bypass", buck_vcc, bgnd)
     _cap("C4", "100nF/50V", "buck bootstrap", boot, sw)
     for tag in ("C5", "C6", "C64"):
-        _cap(tag, "22uF/16V", "5 V bulk, BUCK SIDE of the bead", v5_pre, bgnd, C0805)
+        _cap(tag, "22uF/16V", "5 V bulk at L1, BUCK SIDE of the bead", v5_pre, bgnd, C0805)
     _cap("C65", "100nF/50V", "U5 buck output HF bypass, at L1", v5_pre, bgnd)
     if not MERGED:                     # merged: one ground, no star tie
         _res("R60", "0R", "ground tie, PWR_GND to GND -- the instrument's star point. 1206: it "
              "carries the buck's input current home (<= ~1.3 A on a 5 V contract)",
              pgnd, gnd, "Resistor_SMD:R_1206_3216Metric")   # GND: AGND is isolated
     for tag, val, net, ref, desc in (
-            ("C7", "10uF", v5, agnd, "5 V bulk, board side of the bead"),
-            ("C8", "100nF", v5, agnd, "5 V HF bypass"),
+            ("C7", "10uF", v5, agnd, "5 V audio bulk, at U31 VOUT (the rail's source)"),
+            ("C8", "100nF", v5, agnd, "5 V audio HF bypass, at U31 VOUT"),
             ("C9", "10uF", v3v3, gnd, "3V3 (converters) bulk"),
-            ("C58", "1uF", v5, gnd, "LDO input -- AP2112 asks for 1 uF at IN"),
+            ("C58", "1uF", v5, gnd, "U6 LDO input -- AP2112 asks for 1 uF at IN"),
             ("C59", "100nF", v5, agnd, "U8 bypass"),
             ("C60", "100nF", v5, agnd, "U7 bypass"),
-            ("C13", "100nF", v5, agnd, "ADC analog bypass"),
+            ("C13", "100nF", v5, agnd, "ADC analog bypass, at U2 VCC"),
             ("C14", "100nF", v3v3, agnd, "DAC AVDD bypass -- 3V3, never 5 V (abs max 3.9)")):
         _cap(tag, val, desc, net, ref, C0805 if val == "10uF" else C0402)
 

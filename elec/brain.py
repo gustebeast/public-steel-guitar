@@ -920,7 +920,7 @@ def brain(merged=None):
             Net("CM5_NC_%d" % n).connect(cpin(n))
     for tag in ("C26", "C27", "C28"):
         _cap(tag, "100nF", "+5V_CM5 HF at the module", v5c, gnd)
-    _cap("C29", "1uF", "CM5_3V3 bypass", cm5_3v3, gnd)
+    _cap("C29", "1uF", "CM5_3V3 bypass" + (", at U12 IN" if merged else ""), cm5_3v3, gnd)
     _small("Q14", "the CH32 presses the CM5's PWR_Button (pulled up to 5 V on the module)",
            pwrbut, io["CM5_PWRBTN"], gnd)
     _res("R24", "100k", "CM5_PWRBTN down: no press through reset", io["CM5_PWRBTN"], gnd)
@@ -1093,12 +1093,23 @@ def brain(merged=None):
             ("U10", (lev_h, lev_l), (b_h, b_l), s_lev, "C38", "lever arm: CAN (U3)"),
             ("U13", (a_h, a_l), (at_h, at_l), s_mot, "C62", "bus A: CAN (U2)")):
         u = _ts3usb221a(tag, "%s or the CM5's flash lane (USB3-1); S low = USB, from U14" % what)
-        fl_p += u["1D+"]
-        fl_n += u["1D-"]
-        ch += u["2D+"]
-        cl += u["2D-"]
-        ah += u["D+"]
-        al += u["D-"]
+        # ⚠ U10 (U210 on the brain board) RUNS ITS RAILS MIRRORED (bronner 2026-11-27, fold11):
+        # the three switches are one part with FLASH on 1D+ / 1D-, so every hop between two of
+        # them has the same pin order at both ends -- a coupled pair cannot make that hop on one
+        # layer (place_flow TWIST FLASH U209 -> U210 and U210 -> U213), and FLASH_DP carried no
+        # copper in both route seeds. The switch is symmetric (SCDS277C: D+ / 1D+ / 2D+ and the
+        # D- side are the same pass FETs), so U10 takes every pair on its "-" pins and the
+        # other on "+": FLASH_DP -> 1D- -> D- -> lever H, CAN B H -> 2D- -> D- -> lever H. Each
+        # signal still meets its own rail; U10's pin order flips and both hops run straight.
+        # INTENDED, NOT A WIRING SLIP: do not put U10 back on its "+" pins (the twists return).
+        # Merged only: R1 boards are locked.
+        pos, neg = ("-", "+") if (merged and tag == "U10") else ("+", "-")
+        fl_p += u["1D" + pos]
+        fl_n += u["1D" + neg]
+        ch += u["2D" + pos]
+        cl += u["2D" + neg]
+        ah += u["D" + pos]
+        al += u["D" + neg]
         gnd += u["GND"], u["OE"]
         v33 += u["VCC"]
         s_n += u["S"]
@@ -1127,7 +1138,9 @@ def brain(merged=None):
     _res("R38", "10k", "BUSB_FAULT_N pull-up", io["BUSB_FAULT_N"], v33)
     _arm_caps = [("C39", v5_ped, "1uF/16V", "U6 OUT", C0402),
                  ("C40", v5_lev, "1uF/16V", "U11 OUT", C0402),
-                 ("C41", v5a, "100nF", "U6 / U11 IN", C0402)]
+                 ("C41", v5a, "100nF", "U6 IN" if merged else "U6 / U11 IN", C0402)]
+    if merged:     # the brain board seats the two arms ~26 mm apart (fold11): each IN gets its own
+        _arm_caps += [("C35", v5a, "100nF", "U11 IN", C0402)]
     if not merged:                     # the arms' bulk sits at their headers: the connector board's
         _arm_caps += [("C42", v5_ped, "10uF/16V", "pedal arm bulk at J15", C0805),
                       ("C43", v5_lev, "10uF/16V", "lever arm bulk at J16", C0805)]
