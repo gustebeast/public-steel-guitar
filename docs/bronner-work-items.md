@@ -1,5 +1,15 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
+
+- fold16 (p23): SVC_VBUS U36.6 fixed on both seeds (WARN 0.31/0.31), D20 error gone. s1 28 unc / 0 viol / 60 FAIL; s2 20 / 0 / 61. V5_PRE opens are a PRE-ROUTE cut (identical in fold15), not seed spread: +24V's frozen In3 band cuts the In3 north leg; the frozen +5V_RAW stepped foot cuts the B.Cu west leg. PA_VOUT Q4.1>Q6.1 (s2) pinched by a PA_ORGATE signal via inside the strip.
+- Landed in cadkit (lead ff): pour_gate 1e4622d (layout stops on POUR CUT before routing), pourtry 421309d (pours + layout on a finished placement, minutes), decap-face 4c0b138 (a crossed supply/GND cap turned 180; 53 caps turn on fold16's placement).
+- cadkit bronner/copper-held (off 4c0b138): place_flow refuses declared copper on a part that is not held (place_intent.unheld_copper). fold17 on p25c stopped at layout: U38's rot-180 hold turned U36 to 90 under its eco copper.
+- CADKIT LIST, LATER (lead 11-28): ECO copper drawn PAD-RELATIVE, so it moves with its part and needs no hold (replaces the unheld_copper holds).
+- ROUTER LIST (lead 11-28): a signal via may not land inside a declared power pour / strip (PA_ORGATE in PA_VOUT, fold16_s2); then p25b's PA_VOUT spine can go back to a plain pour.
+- p25 -> po25 NO ROOM U1 (C129 fixed crowded U1) -> p25c (C129 hold + stopgap via out) -> fold17 refused at layout (U36 turned) -> p25d (U36 held). fold17 s1/s2 on p25d, cadkit 2375453 (ck_mn, pre-gate: p25d still has the +24V F204.1, +24V_LED J240.20 and V5_PRE U206>U42 cuts).
+- LAYER PLAN (lead approved): In2 = V5_PRE west leg + +24V_LED (with VIN_BUS / PA/PB_VCC in the west); north V5_PRE leg STAYS In3 with its 9 mm In2 bridge (fold16 In2 capacity: SVC's only In2 run is there); +24V In3 band along Q209.5-F204.1-F203.1. p26a keeps a narrow +24V_RIB In2 leg, p26b drops it; judged by pourtry on fold17's placement (POUR CUT count + +24V_RIB worst neck at its 2 A). fold18 = the winner + decap-face, on cadkit main.
+
 ## 2026-11-27: BRAIN BOARD fold13 / p21 STATE
 
 - fold13 (srcPS44 + p20b, cadkit 69ea54e) routing. Placement: overflow 21.82 over 43 squares (fold12 22.99/47). The (130,113) U209/C238/U210 square is unchanged at 3.0. TWIST FLASH is gone.
