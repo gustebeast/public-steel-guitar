@@ -1,5 +1,13 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-28 (late): p27, decap-snapshot MERGED, fold19 = VIA-WALL A/B
+
+- p27 = p26b + U36.5 eco stub (F.Cu 0.35 -> via 125.5,61.75, second via dropped: no effect) + a LOCAL In3 V5_PRE pour along U36.5, 7 mm (5 mm left the strip's west lane by the SVC_VBUS via void at 0.31). pourtry 0 cuts; pregate U36.5 PASS 0.33 (wants 0.31); forced WHERE: only limit is the F.Cu stub (U36.5's own 1.4 A), In3 lanes >= 2.4 mm.
+- fold18 (p26b on 2672654) STOPPED both seeds at BROKEN: face_decaps turned 8 snapshot-held caps (hard: true). Fix cadkit 9ce2605 (snapshot turned + RELEASED via hand-off; any other hold keeps the cap) -- MERGED by lead, vendored f5ae4d1c2. fold18 relaunched on ck_dz (9ce2605).
+- ROUTER LIST item done as a FLAG: cadkit bronner/via-whole-wall eb06276 (on 9ce2605), OWNROUTE_WHOLE_VIA_WALL default 0: another net's via walled out of a whole pour (r + zone clearance; own SMD land exempt). 8.3 % of brain cells closed. All 3 fold16_s2 PA_ORGATE vias walled (they sat in VIN_BUS In2 too).
+- fold19 = A/B on p27, ck_ts eb06276: fold19_off_s1/s2 (flag 0) vs fold19_on_s1/s2 (flag 1). Judge joins_open + power gate; win only if both seeds agree. Win -> lead merges with default flipped; loss -> delete flag + branch. DON'T touch canonical during the A/B.
+- Still running: fold17 (p25d, 2375453).
+
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
 - fold16 (p23): SVC_VBUS U36.6 fixed on both seeds (WARN 0.31/0.31), D20 error gone. s1 28 unc / 0 viol / 60 FAIL; s2 20 / 0 / 61. V5_PRE opens are a PRE-ROUTE cut (identical in fold15), not seed spread: +24V's frozen In3 band cuts the In3 north leg; the frozen +5V_RAW stepped foot cuts the B.Cu west leg. PA_VOUT Q4.1>Q6.1 (s2) pinched by a PA_ORGATE signal via inside the strip.
