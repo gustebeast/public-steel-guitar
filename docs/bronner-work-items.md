@@ -23,6 +23,8 @@
   4. Seed-only opens.
   6. A signal on a reference-plane layer must not cut the return under a declared pair (fold14_s2 A15: PWR_SW_UP / HUB2 on In3 under GADGET_DP at (128.10,90.07)).
 - CADKIT LIST (lead 11-27, correctness, no flag): a net tie declared kelvin on a shunt is seated on that shunt's land automatically (anchored group, the land's sense edge), and place_flow refuses a kelvin tie that is not on its land. Then p22's hand rules for NT11/12/21/22 come out. (fold12-14: all four ties NOT ON, and R75's hold reason was never true.)
+- CADKIT LIST (lead 11-27, correctness, no flag): place_flow checks fixed holds against each other (courtyard overlap) and refuses by name. fold15_s2: my NT21/NT22 holds overlapped D20's mP0 hold -> D20.2-NT22.2 clearance 0.0015 mm, uncaught until DRC.
+- p23 (lead approved 11-27) = p22e + D20 0.6 north (intent y -17.4) + eco U36.6 declared 0.35 stub + via (fold15_s2 SVC_VBUS U36.6 0.19 FAIL, J7>Q8 OPEN). Netclass clearance 0.127 all classes, no .dru; ECO-only DRC on fold15_s2 unrouted + refill: 0 errors. fold16 = p23 x 2 seeds after fold15_s1.
 - p22 = p21b + NT11/NT12 group on R70, NT21/NT22 fixed on R75 (bound in region pd), and a PB_VBUS_J B.Cu leg J2 VBUS -> FL2.1. po22 place-only, then a U36.5 ECO via on po22's placement, then fold15 at seeds 1 and 2.
   5. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
 
