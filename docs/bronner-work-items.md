@@ -7958,3 +7958,13 @@ geometry and texture/color/material. Then use the same model for the first flash
   waits 30 s for the loader (it gave up in about 4 s, inside the 8 s watchdog of an application hung with USB up).
 - 2026-11-02 optical: start-up checks each lane for a half-buffer of exact zeros and re-runs the converter setup, up to 3 times; `?` reports what stays silent (`silent=<lanes>`). Five parts on one address give no per-part ACK or read, so the data is the only evidence. The check and the report are tested by forcing a lane silent; a real silent converter has not been caught, and its cause is still unknown. Messages said on connect can be lost (a forced one never arrived), so the state is in `?`.
 - 2026-11-02 motor, unloaded, 500 kbit/s, encoder polled (python3 -m publicbench.motorquality): 0.52 turn (a whole tone on string 1's model) at 3000 rpm, acc 0: 90 % in 39 ms, arrived in 70 ms. acc 255: 54 / 77 ms, overshoot 181 counts. The acc 240 used in the first demo takes 224 / 285 ms: acc, not the motor, set those numbers. 240 arrivals: random scatter sd 0.44 counts, worst 1.6; repeatable error against angle -41..+5, two cycles a turn; direction 10-25 counts. 38 counts is 1 cent there. All of it is the motor's own encoder, unloaded: load and true shaft angle are unmeasured. Disabling let it relax 40 counts.
+
+## 2026-11-27 fold15 common opens (both seeds, same pads -> structure, not luck)
+- cadkit merged 263857c: bronner/kelvin-seat (auto-seat + held-part overlap refusal) and bronner/close-clock (close_last clock counts widepath child CPU; fold15_s1 600 s budget ran 1268 s).
+- VIN_BRAIN C97.1: snapshot rot 180 puts pad 1 away from U16.8, boxed (In2 PDB_SDA under, GND F both sides) -> C97 rot 0.
+- BST_VIN U220.5-C297.1: C297 seated past pin 6 (BST_UVLO) -> seat pad 1 under pin 5.
+- EN5 U221.1: corner pin east of OVLO pin 2, both ends NW; B +5V_CM5 / In3 V5_PRE under -> declared off-pad via (U36.5 pattern).
+- GND U1.126-C129.2: inner signals (In2 PWR_Q3_SRC, In3 CM5_PWRBTN, In2 VCAP2) took the via sites -> declared GND via; ROUTER LIST: plane-pin via sites before signals.
+- HUB2_DP / GADGET_DM at U38: all four pins face U36 across 1.6 mm (SVC_VBUS B, ECO vias, V5_PRE) -> U38 rot 180.
+- FLASH_DP U209-U210-U213: hot spot 1, U210.3 CANB_L beside the pair -> judge U210 rot/room from a place-only run.
+- Proposed fold17 = p25 (po24 + the above) on 263857c. Low priority after: the ten board-arg tests get a fixture or SKIP exit.
