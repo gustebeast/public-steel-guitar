@@ -10,6 +10,9 @@
 - fold18 relaunch (9ce2605) passed BROKEN, then POUR CUT on both seeds: C118 turned (right for the cap) put C118.2 GND on V5_PRE's straight F.Cu leg U42.1-U15.1. p27b = p27 with that leg along U42.1, C118.1, U15.1 (pourtry 0 cuts). fold19 relaunched on p27b; fold18 not re-run (fold19 off arms cover it).
 - CADKIT LIST (lead 11-28): face_decaps refuses a turn that puts a foreign pad on a declared pour leg's line, reported DECAP CROSSED (pour leg).
 - HABIT (lead 11-28): pourtry on a recent placement of the same intent BEFORE every fold launch.
+- fold17 JUDGED (p25d): s1 joins_open 21, gate 3 FAIL / 3 OPEN (re-gated: s1 hit the 6 h cap, exit 124, after the route; FAILs V5_PRE U36.5 neck x2 = p27's fix, PA_VCC R70.2>Q4.5 0.66/1.00 via barrel; OPENs VSTBY D14/D16/D24>U5). s2 joins_open 24, 0 FAIL / 3 OPEN. fold16_s2 was 20. Does not change the fold19 question (lead).
+- fold19_off_s2 OOM'd at 114 min (5 jobs up): router/search.py astar_turn allocates g/par/done over L*h*w*9 states PER SEARCH -- par int64 205 MiB + g f32 102 MiB + done 27 MiB = ~335 MiB for a 2.98 M-cell window (26.9 M states), fresh each call. Renamed *_oom_dead, relaunched. If it OOMs again: run that arm ALONE (memgate --max 1), don't shrink the board (lead).
+- CADKIT FIX FIRST (lead 11-28, ahead of router items, no flag): memgate logged dead arms "done rc 0" (off_s2 exit 1, fold17_s1 exit 124). Cause: memgate reported its job's status, but routePS2.sh ended on grep|tail and exited 0. cadkit bronner/memgate-rc c2f69a2 (on 9ce2605): nonzero -> "FAIL rc N"; test_memgate_rc.py (exit 1 -> FAIL rc 1 and rc 1 in peaks.json; exit 0 -> done; a status-keeping wrapper -> rc 1). FAILs on the parent (no "FAIL"). Wrapper: scratchpad mV/routePS3.sh keeps place_flow's status (rc=$?; ...; exit $rc) -- routePS2.sh not edited (running bashes read it). Side effect of the bug: peaks.json learnt those dead arms as rc 0 samples.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
