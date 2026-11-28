@@ -7,6 +7,9 @@
 - ROUTER LIST item done as a FLAG: cadkit bronner/via-whole-wall eb06276 (on 9ce2605), OWNROUTE_WHOLE_VIA_WALL default 0: another net's via walled out of a whole pour (r + zone clearance; own SMD land exempt). 8.3 % of brain cells closed. All 3 fold16_s2 PA_ORGATE vias walled (they sat in VIN_BUS In2 too).
 - fold19 = A/B on p27, ck_ts eb06276: fold19_off_s1/s2 (flag 0) vs fold19_on_s1/s2 (flag 1). Judge joins_open + power gate; win only if both seeds agree. Win -> lead merges with default flipped; loss -> delete flag + branch. DON'T touch canonical during the A/B.
 - Still running: fold17 (p25d, 2375453).
+- fold18 relaunch (9ce2605) passed BROKEN, then POUR CUT on both seeds: C118 turned (right for the cap) put C118.2 GND on V5_PRE's straight F.Cu leg U42.1-U15.1. p27b = p27 with that leg along U42.1, C118.1, U15.1 (pourtry 0 cuts). fold19 relaunched on p27b; fold18 not re-run (fold19 off arms cover it).
+- CADKIT LIST (lead 11-28): face_decaps refuses a turn that puts a foreign pad on a declared pour leg's line, reported DECAP CROSSED (pour leg).
+- HABIT (lead 11-28): pourtry on a recent placement of the same intent BEFORE every fold launch.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
