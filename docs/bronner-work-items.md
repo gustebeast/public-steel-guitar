@@ -7972,3 +7972,4 @@ geometry and texture/color/material. Then use the same model for the first flash
 - EN5 / U221.1: declared F.Cu-only route (east of C329, back west north of the +5V_RAW foot); no through via fits (frozen B.Cu +5V_CM5 under the corner; C329 0.79 mm north).
 - CADKIT LIST (correctness): the placer never seats a decap crossed against its pin pair (C129 vs U1.126/127, C97 vs U16 on fold15).
 - cadkit bronner/test-skips 2375453: board-arg tests SKIP cleanly.
+- cadkit small (any later branch): test_quality_a32 -- move _testargs.need() above the quality/pcbnew import so it SKIPs under py -3.12 too (lead 11-27, main 2375453).
