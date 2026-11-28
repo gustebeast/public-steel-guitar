@@ -7968,3 +7968,7 @@ geometry and texture/color/material. Then use the same model for the first flash
 - HUB2_DP / GADGET_DM at U38: all four pins face U36 across 1.6 mm (SVC_VBUS B, ECO vias, V5_PRE) -> U38 rot 180.
 - FLASH_DP U209-U210-U213: hot spot 1, U210.3 CANB_L beside the pair -> judge U210 rot/room from a place-only run.
 - Proposed fold17 = p25 (po24 + the above) on 263857c. Low priority after: the ten board-arg tests get a fixture or SKIP exit.
+- AFTER fold17 (netlist pass, lead 11-27): LM5122 VIN RC filter per SNVU197 (R17 3.3R / C23): R 3.3R 0402 BST_VIN -> new BST_VCCIN on U220.5, C297 the filter C. lm5122_cell + brain.py (merged-only), prices.json. Note in the cell: VIN worst-case I (VCC reg at max Qg(Q208+Q209) x fsw) x 3.3R vs UVLO margin at min input.
+- EN5 / U221.1: declared F.Cu-only route (east of C329, back west north of the +5V_RAW foot); no through via fits (frozen B.Cu +5V_CM5 under the corner; C329 0.79 mm north).
+- CADKIT LIST (correctness): the placer never seats a decap crossed against its pin pair (C129 vs U1.126/127, C97 vs U16 on fold15).
+- cadkit bronner/test-skips 2375453: board-arg tests SKIP cleanly.
