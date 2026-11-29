@@ -28,6 +28,7 @@
 - cells-pour-gate MERGED (main ca7a851, vendored bd354c7e3). R70 stopgap kept for the p28c fold, released the fold after (lead). KICAD_PY glob: place_refine._find_kicad_py ($KICAD_PYTHON, newest KiCad/*/bin/python.exe, else 10.0), place_cells imports it -- MERGED (main 59cc7ba, vendored 7f00f4c3d).
 - face_decaps pour-leg refusal (DECAP CROSSED (pour leg)): cadkit bronner/decap-pour-leg b0dd66e on 59cc7ba, test_decap_face case 8, suite = baseline. Sent to lead. Unit-test proof only (fold18's dirs hold the post-turn state).
 - decap-pour-leg MERGED (main b0dd66e, vendored 3f38435a1). p28c fold runs on canonical b0dd66e (ck_dz checked out at main). FOLD REPORT MUST LIST every DECAP CROSSED (pour leg) line from place_init (cap + leg) -- a refused turn leaves the cap crossed; lead decides re-route leg vs move cap.
+- a32-skip MERGED (main 284678c, vendored 07e85e329). p28c READY: ck_dz detached at main 284678c (carries cells pour gate + decap pour-leg refusal -- state that as the cadkit baseline in the fold report). pourtry on fold19_on_s1 with 284678c: layout rc 0, no POUR CUT; pregate PA_VCC 1.65 PASS, PA_VBUS 1.24 PASS, 0 FAIL / 8 WARN. Launch when the seed 2 pair ends: routePS3, CK=ck_dz, --max 2, s1 pair then s2 pair.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
