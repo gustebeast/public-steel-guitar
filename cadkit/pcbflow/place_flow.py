@@ -357,7 +357,10 @@ def _raise_widths(notes, parts, pl, keep=False):
                        "power_width)%s" % (n, nw[n], src, ",".join(live[:3]) + ("..." if len(live) > 3 else ""), amps, w,
                                            " -- kept (--keep-widths)" if keep else " -- raised"))
             if not keep:
-                nw[n] = w
+                # raised to the DRAWN width, a raster step over the need (copper.draw_mm), as
+                # the router draws a power net it sizes itself (lead ruling 2026-11-26)
+                import copper
+                nw[n] = min(POWER_W_MAX, copper.draw_mm(w))
     return out
 
 
@@ -414,6 +417,35 @@ def _near_broken(rules, P, notes):
     return nb
 
 
+def _snapshot_broken(rules, P, notes):
+    """[line] for every SNAPSHOT hold (pi.is_snapshot) whose own part breaks a near / decap /
+    in_region rule by more than STRANDED_MM on this placement, the hold and the rule named.
+
+    ⚠ A SNAPSHOT IS A WARM START, NOT A REASON (lead 2026-11-22 / 11-23 / 11-26). brain_board p11:
+    U5's four input caps (C2 C3 C17 C18) were snapshot-held where mP0 left them, 15-19 mm from U5
+    after U5 moved, and quality A2 / A28 failed the laid-out board. A snapshot that keeps its part
+    off the part's own rule is a stale memory holding the board against its design; the author
+    removes the hold (the rule then places the part)."""
+    snap = {r["ref"]: r for r in rules if pi.is_snapshot(r) and r.get("ref")}
+    out = []
+    for r in rules:
+        if r["kind"] not in ("near", "decap", "in_region"):
+            continue
+        try:
+            res = pi.check(r, P, notes)
+        except (KeyError, ValueError, TypeError):
+            continue
+        for s, ref, det in res:
+            if ref in snap and s < -STRANDED_MM:
+                h = snap[ref]
+                what = ("decap %s at %s <= %g" % (r["cap"], r["pin"], r.get("max_mm", 1.5)) if r["kind"] == "decap"
+                        else "near %s to %s <= %g" % (r["ref"], r["target"], r["max_mm"]) if r["kind"] == "near"
+                        else "in_region %s" % r.get("region"))
+                out.append("%s held by a snapshot at (%.2f, %.2f) [%s] breaks %s by %.1f mm (%s) [%s]"
+                           % (ref, h["xy"][0], h["xy"][1], h.get("src", "?"), what, -s, det, r.get("src", "?")))
+    return out
+
+
 def _near_gate(nb, place_only):
     """⚠ A BROKEN HARD `near` STOPS THE FLOW (lead 2026-11-21): the placer seated C222 17.2 mm
     from U205 against a hard 8 and C230 2.54 from U205.11 against a hard 1.5, said WARN and went
@@ -464,7 +496,10 @@ def _copper(notes, P, rules):
         for t in r.get("tracks", ()):
             notes.setdefault("tracks", []).append([r["net"], t["layer"], float(t["width"]), t["pts"]])
         for v in r.get("vias", ()):
-            notes.setdefault("vias", []).append([r["net"], float(v[0]), float(v[1])])
+            # [x, y] or [x, y, drill, d] -> notes [net, x, y(, drill, d)], what layout lays.
+            # ⚠ The size went missing here (brain_board 2026-11-25): every declared via was laid
+            # at 0.3 / 0.6, so +24V_LED's 0.8 / 0.5 ECO vias could not be declared.
+            notes.setdefault("vias", []).append([r["net"]] + [float(e) for e in v[:4]])
         if r.get("frozen"):
             fz = notes.setdefault("frozen_nets", [])
             if r["net"] not in fz:
@@ -474,10 +509,188 @@ def _copper(notes, P, rules):
     return lines
 
 
+def pour_priorities(zones):
+    """Number the pours that declared no priority (priority None), in place; return
+    [(layer, [(net, priority), ...] lowest first)] for the report.
+
+    ⚠ A DECLARED PRIORITY IS A FIXED POINT (brain_board fold6, 2026-11-26). The old rule put
+    each undeclared pour one above the highest taken on its layer, so BST_LMID's declared 11
+    ("above +24V's 10") pushed the later BST_SW to 12 and +24V to 13: +24V filled over the boost
+    input again (gate FAIL 0.79/2.63) with nothing in the intent saying so. Now, per layer:
+    the undeclared pours keep their relative (rule) order and are numbered 1, 2, ... BELOW the
+    lowest declared priority -- 1 and up so each still wins its region over a board-wide plane
+    at 0, one number per net so two rails meeting at a fuse never share one (motor_ctrl
+    +5V_RAW/+5V, 2026-11-11: DRC zones_intersect). If they do not fit under it, the declared
+    pours rise as one block, keeping their order and gaps."""
+    report = []
+    for lyr in sorted({z["layer"] for z in zones}, key=str):
+        on = [z for z in zones if z["layer"] == lyr]
+        auto = []                                   # undeclared nets in rule order
+        for z in on:
+            if z["priority"] is None and z["net"] not in auto:
+                auto.append(z["net"])
+        decl = [z["priority"] for z in on if z["priority"] is not None]
+        lift = max(0, len(auto) + 1 - min(decl)) if decl and auto else 0
+        num = {n: i + 1 for i, n in enumerate(auto)}
+        for z in on:
+            z["priority"] = num[z["net"]] if z["priority"] is None else z["priority"] + lift
+        seen, order = set(), []
+        for z in sorted(on, key=lambda z: z["priority"]):
+            if (z["net"], z["priority"]) not in seen:
+                seen.add((z["net"], z["priority"]))
+                order.append((z["net"], z["priority"]))
+        report.append((lyr, order))
+    return report
+
+
+def _seg_x(p, q, a, b):
+    """The parameter t on p->q where it properly crosses a->b, or None."""
+    rx, ry, sx, sy = q[0] - p[0], q[1] - p[1], b[0] - a[0], b[1] - a[1]
+    den = rx * sy - ry * sx
+    if abs(den) < 1e-12:
+        return None
+    t = ((a[0] - p[0]) * sy - (a[1] - p[1]) * sx) / den
+    u = ((a[0] - p[0]) * ry - (a[1] - p[1]) * rx) / den
+    return t if (1e-9 < t < 1 - 1e-9 and -1e-9 <= u <= 1 + 1e-9) else None
+
+
+def _inside(pt, poly):
+    """Even-odd point in polygon."""
+    x, y, c = pt[0], pt[1], False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def _ccw(poly):
+    a = sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))
+    return poly if a > 0 else poly[::-1]
+
+
+def poly_union(pa, pb):
+    """The outline of two overlapping simple polygons as one, or None when they do not overlap
+    or the union is not one simple outline (it would enclose a hole). Board mm, [[x, y], ...].
+    Two legs round one shared pin share that pin's circle corners exactly, which the edge walk
+    cannot order: then the second is grown by 0.2 um about its centre and walked again."""
+    u = _union_walk(pa, pb)
+    if u is None:
+        cx = sum(p[0] for p in pb) / len(pb)
+        cy = sum(p[1] for p in pb) / len(pb)
+        for k in (2e-4, 5e-4):
+            g = [(cx + (p[0] - cx) * (1 + k / max(math.hypot(p[0] - cx, p[1] - cy), 1e-9)),
+                  cy + (p[1] - cy) * (1 + k / max(math.hypot(p[0] - cx, p[1] - cy), 1e-9))) for p in pb]
+            u = _union_walk(pa, g)
+            if u is not None:
+                break
+    return u
+
+
+def _union_walk(pa, pb):
+    A, B = _ccw([tuple(map(float, p)) for p in pa]), _ccw([tuple(map(float, p)) for p in pb])
+
+    def pieces(P, Q):
+        out = []
+        for i in range(len(P)):
+            p, q = P[i - 1], P[i]
+            ts = sorted({t for j in range(len(Q)) for t in [_seg_x(p, q, Q[j - 1], Q[j])] if t is not None})
+            pts = [p] + [(p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])) for t in ts] + [q]
+            out.extend(zip(pts, pts[1:]))
+        return out
+    pa_, pb_ = pieces(A, B), pieces(B, A)
+    crosses = len(pa_) > len(A)
+    if not crosses:
+        if all(_inside(p, B) for p in A):
+            return [list(p) for p in B]
+        if all(_inside(p, A) for p in B):
+            return [list(p) for p in A]
+        return None                                   # apart
+    keep = [e for e in pa_ if not _inside(((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2), B)]
+    keep += [e for e in pb_ if not _inside(((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2), A)]
+    key = lambda p: (round(p[0], 6), round(p[1], 6))
+    nxt = {}
+    for s, e in keep:
+        if key(s) in nxt:
+            return None                               # two edges leave one point: not simple
+        nxt[key(s)] = (s, e)
+    s0 = keep[0][0]
+    loop, k = [s0], key(keep[0][1])
+    while k != key(s0):
+        if k not in nxt or len(loop) > len(keep):
+            return None
+        s, e = nxt[k]
+        loop.append(s)
+        k = key(e)
+    if len(loop) != len(keep):
+        return None                                   # a second loop: the union has a hole
+    out = []
+    for x, y in loop:
+        q = [round(x, 3), round(y, 3)]
+        if not out or q != out[-1]:
+            out.append(q)
+    while len(out) > 1 and out[0] == out[-1]:
+        out.pop()
+    return out
+
+
+def merge_same_net_pours(zones):
+    """One zone per net, layer and priority where pours overlap: (zones, report lines).
+
+    ⚠ TWO LEGS OF ONE RAIL ARE ONE POUR (brain_board fold13, 2026-11-27). A long rail is
+    written as legs -- a hull round distant pins covers everything between them -- and p20's
+    V5_PRE north leg (U211.1-U36.5-R98.1) met its In3 leg (L1.2-U211.1-U215.3) at U211.1.
+    pour_priorities numbers one priority per net, so both were In3.Cu priority 3, and KiCad
+    DRC failed them (zones_intersect: two zones of one net, one priority, overlapping) --
+    and close_last then left V5_PRE alone as a net "touched by a violation", so four of its
+    branches stayed open. Overlapping pours of one net that agree on priority, whole and
+    frozen are now one outline; ones that differ are refused by name here, not found by DRC."""
+    out, res = [], []
+    for z in zones:
+        if not isinstance(z, dict) or not z.get("poly"):
+            res.append(z)
+            continue
+        for i, y in enumerate(res):
+            if not (isinstance(y, dict) and y.get("poly") and y["net"] == z["net"] and y["layer"] == z["layer"]):
+                continue
+            if not _touch(y["poly"], z["poly"]):
+                continue                              # apart: two pours, no conflict
+            u = poly_union(y["poly"], z["poly"])
+            same = (y.get("priority"), bool(y.get("whole")), bool(y.get("frozen"))) == \
+                   (z.get("priority"), bool(z.get("whole")), bool(z.get("frozen")))
+            if not same or u is None:
+                raise SystemExit(
+                    "POUR OVERLAP: two %s pours on %s overlap and cannot be one zone (%s) -- "
+                    "KiCad DRC would fail them as zones_intersect. Give them one priority and "
+                    "the same whole / frozen, or move one leg off the other." % (
+                        z["net"], z["layer"],
+                        "priority %s vs %s, whole %s vs %s, frozen %s vs %s" % (
+                            y.get("priority"), z.get("priority"), bool(y.get("whole")), bool(z.get("whole")),
+                            bool(y.get("frozen")), bool(z.get("frozen"))) if not same
+                        else "their union is not one simple outline"))
+            res[i] = dict(y, poly=u)
+            if y.get("legs") or z.get("legs"):
+                res[i]["legs"] = list(y.get("legs") or []) + list(z.get("legs") or [])
+            out.append("%s on %s: overlapping legs joined into one pour (%d corners)" % (z["net"], z["layer"], len(u)))
+            break
+        else:
+            res.append(z)
+    if out and len(res) > 1:                          # a joined pour may now meet another
+        res, more = merge_same_net_pours(res)
+        out += more
+    return res, out
+
+
+def _touch(pa, pb):
+    """Any edge of one crosses the other's, or a corner of one lies inside the other."""
+    return (any(_seg_x(pa[i - 1], pa[i], pb[j - 1], pb[j]) is not None for i in range(len(pa)) for j in range(len(pb)))
+            or any(_inside(p, pb) for p in pa) or any(_inside(p, pa) for p in pb))
+
+
 def _pours(notes, parts, pl, rules, base_zones):
     """notes["zones"] = the input's own zones + one per `pour` rule at the placed pins
-    (place_intent.pour_poly), priority 1 by default so it wins its region over a board-wide
-    ground pour on the same layer. Returns the POUR lines for the report."""
+    (place_intent.pour_poly); a pour that declares no priority is numbered by pour_priorities
+    (1 and up, below every declared one on its layer). Returns the POUR lines for the report."""
     P = pi.Placed(parts, pl)
     cl = _copper(notes, P, rules)
     notes_r = dict(notes, _regions={r["name"]: r["poly"] for r in rules if r["kind"] == "region"})
@@ -507,7 +720,7 @@ def _pours(notes, parts, pl, rules, base_zones):
             if ar is not None:
                 bands.append((r["net"], r["layer"], ar))
                 # fine-pitch end pins get a declared escape stub the band takes over from
-                for e_ in pi.pin_escapes(r, P, notes, band=ar):
+                for e_ in pi.pin_escapes(r, P, notes):
                     if any(x_["key"] == e_["key"] for x_ in notes.get("band_escapes", ())):
                         continue                 # _pours runs twice: declare a stub once
                     notes.setdefault("tracks", []).append([e_["net"], e_["layer"], e_["width"], e_["pts"]])
@@ -540,16 +753,11 @@ def _pours(notes, parts, pl, rules, base_zones):
             out.append("%s on %s: NO OUTLINE (region %r unknown, no pins along) -- not poured"
                        % (r["net"], r["layer"], r.get("region")))
             continue
-        # ⚠ TWO POURS OF DIFFERENT NETS ON ONE LAYER NEED DIFFERENT PRIORITIES (motor_ctrl,
-        # 2026-11-11): +5V_RAW (L2-F2) and +5V (F2-J5) both on F.Cu at priority 1 met at F2:
-        # DRC zones_intersect, and the fill gave neither a clean edge. A later pour on a layer
-        # that already holds one goes a step above it; KiCad fills the higher first and keeps
-        # clearance, which is what two rails meeting at a fuse want.
-        pr = int(r.get("priority", 1))
-        taken = [z["priority"] for z in zones[len(base_zones):] if z["layer"] == r["layer"] and z["net"] != r["net"]]
-        if "priority" not in r and pr in taken:
-            pr = max(taken) + 1
+        # priority: declared, or None = numbered by pour_priorities() once every pour is in
+        pr = int(r["priority"]) if "priority" in r else None
         zones.append({"net": r["net"], "layer": r["layer"], "poly": poly, "priority": pr,
+                      # the pins this pour must join, for layout's pre-route pour gate (pour_gate.py)
+                      **({"legs": [list(r["along"])]} if len(r.get("along") or ()) >= 2 else {}),
                       **({"whole": True} if r.get("whole") else {}),
                       **({"frozen": True} if r.get("frozen") else {})})
         # opt-in (`pad_vias`, set by auto_pour): the pour's big lands on another layer get a
@@ -563,6 +771,12 @@ def _pours(notes, parts, pl, rules, base_zones):
             r["net"], r["layer"], ("region " + r["region"]) if r.get("region") else "along " + "-".join(r["along"]),
             len(poly), ("%d other net pad(s) inside -- the layer may not have room: %s" % (len(f), " ".join(f[:8])))
             if f else "no other net's pad inside"))
+    mine_z = zones[len(base_zones):]
+    for lyr, order in pour_priorities(mine_z):
+        out.append("pour order on %s (fills first last): %s" % (lyr, " < ".join("%s %d" % o for o in order)))
+    mine_z, merged = merge_same_net_pours(mine_z)
+    out.extend(merged)
+    zones = zones[:len(base_zones)] + mine_z
     notes["zones"] = zones
     if pv:
         notes["pour_vias"] = pv
@@ -656,6 +870,27 @@ def flow(d, intent_path, auto=True, soft=False, skip_finish=False, fold=False, k
         notes["back_refs"] = sorted(set(notes.get("back_refs", ())) | set(back))
         print("place_flow: two-sided: %d part(s) on the back (B.Cu)" % len(back))
         log.write("## two-sided: %s on the back\n" % " ".join(back))
+    # a kelvin tie sits on its shunt's land (place_intent.kelvin_seats): seated as a group member
+    # when no rule places it, refused when a rule holds it off the land; then no two held parts
+    # may overlap (place_intent.hold_overlaps) -- both before any placement is spent
+    _vals = pi.read_values(stem + ".net") if os.path.exists(stem + ".net") else {}
+    rules, klines_, kbad_ = pi.kelvin_seats(rules, parts, _vals)
+    for k_ in klines_:
+        print("place_flow: KELVIN " + k_)
+        log.write("## kelvin: %s\n" % k_)
+    if kbad_:
+        raise SystemExit("place_flow: intent refused -- %d kelvin tie(s) not on their shunt land:\n  %s"
+                         % (len(kbad_), "\n  ".join(kbad_)))
+    hov_ = pi.hold_overlaps(rules, parts, _vals)
+    if hov_:
+        raise SystemExit("place_flow: intent refused -- %d pair(s) of held parts overlap (two holds the "
+                         "placer seats as told):\n  %s" % (len(hov_), "\n  ".join(hov_[:20])))
+    # declared copper rides on held parts only (place_intent.unheld_copper): an unheld part the
+    # copper names is turned or moved by the placement, and layout refuses the board an hour in
+    uc_ = pi.unheld_copper(rules)
+    if uc_:
+        raise SystemExit("place_flow: intent refused -- %d declared-copper pad(s) on parts that are not "
+                         "held:\n  %s" % (len(uc_), "\n  ".join(uc_[:20])))
     # an `access` / `mate` part's courtyard holds its reach (tool circle, plug stroke), ON DISK like the back side above, so
     # place_init, place_cells and every check keep neighbours out of the probe's reach
     parts, grown_ = pi.grow_reach(parts, rules)
@@ -758,6 +993,15 @@ def flow(d, intent_path, auto=True, soft=False, skip_finish=False, fold=False, k
         say("REGION LEAK -- the flow stops before placement (PCBFLOW_REGION_LEAK_STOP=1)")
         return 2
     say("intent: %d rules%s" % (len(rules), (" (+ " + ", ".join(added) + ")") if added else ""))
+    # ⚠ A GUESSED PART IS SAID BY NAME (lead 2026-11-26, brain_board C65 / C119): every cap
+    # auto_decaps assigned by fallback -- no part named in its description -- with the part it
+    # picked, so a wrong guess shows on the first run, not 27 mm off on a laid-out board
+    _desc = pi.read_descriptions(stem + ".net") or {}
+    for r_ in rules:
+        if str(r_.get("assigned", "")).startswith("fallback"):
+            c_ = r_.get("cap") or r_.get("ref")
+            say("auto_decaps FALLBACK %s -> %s (%s; description %r)"
+                % (c_, r_.get("pin") or r_.get("target"), r_["assigned"], _desc.get(c_, "")))
     if widened:
         say("net widths from `current`: " + ", ".join(widened))
 
@@ -885,6 +1129,16 @@ def flow(d, intent_path, auto=True, soft=False, skip_finish=False, fold=False, k
         floor.append(w_)
     if len(nb) > 12:
         floor.append("NEAR BROKEN (hard): %d more" % (len(nb) - 12))
+    sb = _snapshot_broken(rules, P_k, dict(notes_k, _regions={r_["name"]: r_["poly"] for r_ in rules
+                                                              if r_["kind"] == "region"}))
+    for w_ in sb:
+        say("SNAPSHOT BROKEN " + w_)
+        floor.append("SNAPSHOT BROKEN " + w_)
+    if sb and not place_only:
+        say("SNAPSHOT HOLDS BREAK RULES -- the flow stops before layout: remove these holds")
+        _report(fd, base, rules, init_log, [], [], None, None, None, why, T,
+                refused="intent check: SNAPSHOT BROKEN\n" + "\n".join(sb[:20]), floor=floor, room=room)
+        return 2
     if _near_gate(nb, place_only):
         say("NEAR BROKEN hard rules -- the flow stops before layout: " + " | ".join(x[1] for x in sorted(nb)[:8]))
         _report(fd, base, rules, init_log, [], [], None, None, None, why, T,

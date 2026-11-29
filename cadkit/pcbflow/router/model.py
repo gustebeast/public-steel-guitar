@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import repair_search as RS  # noqa: E402  (the battle-tested parsers: pads, tracks, edges)
+import copper  # noqa: E402  (the one copper width / via need model)
 
 FAR = np.float32(1e3)
 SIGNAL_W = 0.2           # a signal's track width (wide nets neck to it at their lands)
@@ -63,6 +64,7 @@ class Model:
         _attach_custom(txt, self.pads)
         _attach_drills(txt, self.pads)
         _attach_clearance(txt, self.pads)
+        self.fp_cu = _fp_copper(txt)
         self.segs = RS._segments(txt)
         self.vias = RS._vias(txt)
         self.edges = RS._edges(txt)
@@ -96,7 +98,7 @@ class Model:
         at = {p["name"]: (p["gx"], p["gy"]) for p in self.pads if p.get("name")}
         need = {}
         for pp in q.get("power_paths", ()) or ():
-            w = power_width(pp, q, at)
+            w = power_width(pp, q, at, ndigits=None)     # unrounded: copper.draw_mm rounds up
             need[pp["net"]] = max(need.get(pp["net"], 0.0), w)
         widths = notes.get("net_widths", {}) or {}
         # ⚠ THE 1.0 mm CAP IS A DEFAULT, NOT A LAW (brain_board ws1, 2026-11-20): with it, a
@@ -108,9 +110,19 @@ class Model:
         # HARD -- never relaxed (negotiate.Net.layers_hard). The brain keeps every power_paths
         # net off its 0.5 oz inner layers, where IPC asks 5.2x the outer width.
         self.net_layers = dict(notes.get("net_layers") or {})
+        # ⚠ POWER COPPER IS DRAWN AT copper.draw_mm, NOT AT ITS NEED (lead ruling 2026-11-26,
+        # after the 11-25 one for every other drawn power width). The gate rasterises at
+        # 0.025 mm and reads a track ~0.02-0.05 under nominal, so a track routed AT its need is
+        # a WARN, and at a 45-degree joint or a via land under it, a FAIL: brain_board
+        # rRE_on2's +24V Q209 > F203 leg was 0.90 tracks for a 0.898 need, and with its vias
+        # sized it still read 0.78 at a joint. The router draws and keeps clear at the drawn
+        # width (self.width); the bare need stays in self.need for what judges a net by its
+        # current (the rails-early rail set, negotiate._rail_w).
+        # (a net with a stated width, net_widths, is judged on that, as before: no entry here)
+        self.need = {n: min(_wmax, round(w, 2)) for n, w in need.items() if w > 0 and n not in widths}
         self.width = {}
         for n in names:
-            w = max(default_w, min(_wmax, need.get(n, 0.0)))
+            w = max(default_w, min(_wmax, copper.draw_mm(need[n]))) if need.get(n, 0.0) > 0 else default_w
             self.width[n] = float(widths.get(n, w))
         # ⚠ A POWER NET'S VIA CARRIES ITS CURRENT (brain_board mV0, 2026-11-16) --
         # OWNROUTE_POWER_VIA_SIZE=1 while measured. Every layer change was one 0.3 mm via, a
@@ -124,17 +136,18 @@ class Model:
         # the annulus the board's default via has. via_size[net] = (diameter, drill).
         self.via_size = {}
         if os.environ.get("OWNROUTE_POWER_VIA_SIZE") == "1":
-            ipc = {}
-            dt_ = float(q.get("temp_rise_c", 10.0))
-            oz_ = float(q.get("copper_oz", 1.0))
+            # the need and the drill come from copper.py, as the gate's do (copper.via_drill_mm)
+            amps = {}
             for pp in q.get("power_paths", ()) or ():
                 a_ = float(pp.get("amps", 0.0))
                 if a_ > 0:
-                    w_ = (a_ / (0.048 * dt_ ** 0.44)) ** (1.0 / 0.725) / (oz_ * 1.378) * 0.0254
-                    ipc[pp["net"]] = max(ipc.get(pp["net"], 0.0), w_)
+                    amps[pp["net"]] = max(amps.get(pp["net"], 0.0), a_)
             ann = self.via_d - self.via_drill
-            for n, w_ in ipc.items():
-                if n not in self.width or w_ <= math.pi * self.via_drill * 25.0 / 35.0 + 0.005:
+            for n, a_ in amps.items():
+                if n not in self.width:
+                    continue
+                d_ = copper.via_drill_mm(a_, q, max_mm=POWER_VIA_DRILL_MAX)
+                if d_ <= self.via_drill + 1e-6:
                     continue
                 # ⚠ NOT A POURED NET (mV3, 2026-11-16): sized on +24V, VIN_* and the USB-C stage
                 # too, 115 vias up to 0.8 mm drill -- each a 2 mm hole in every plane it passed:
@@ -144,7 +157,6 @@ class Model:
                 # lays as TRACK gets a bigger via.
                 if n in getattr(self, "pours", {}):
                     continue
-                d_ = min(POWER_VIA_DRILL_MAX, math.ceil(w_ / (math.pi * 25.0 / 35.0) / 0.05 - 1e-6) * 0.05)
                 self.via_size[n] = (round(d_ + ann, 3), round(d_, 3))
 
         # ---- grid over the outline
@@ -276,6 +288,26 @@ class Model:
                      - hr - hole_extra).astype(np.float32)
                 for k in range(L):
                     put(k, win, d, -1 if p.get("npth") else net)
+        # ⚠ A FOOTPRINT'S OWN COPPER IS COPPER (brain_board fold11, 2026-11-26): NT22's
+        # net-tie bridge is an fp_poly on F.Cu, not a pad, and the model read pads only, so a
+        # PB_VCC via went down with its hole 0.12 mm from the bridge (DRC hole_clearance, wants
+        # 0.25) and its copper over it. Each cell of the graphic belongs to the net of the
+        # footprint's nearest pad -- a tie's two nets each reach their own pad across it -- and
+        # to no net (-1) on a footprint with no netted pad. Vias keep off it below.
+        for g in self.fp_cu:
+            if g["layer"] not in lid:
+                continue
+            xs_, ys_ = [q[0] for q in g["pts"]], [q[1] for q in g["pts"]]
+            win = self._window(min(xs_), min(ys_), max(xs_), max(ys_), reach)
+            X, Y = grid(win)
+            d = _poly_dist(X, Y, g["pts"]).astype(np.float32)
+            owners = [(self.net_id.get(n, -1), x_, y_) for n, x_, y_ in g["pads"]]
+            if not owners:
+                put(lid[g["layer"]], win, d, -1)
+                continue
+            near = np.argmin(np.stack([np.hypot(X - x_, Y - y_) for _n, x_, y_ in owners]), axis=0)
+            for k_, (nid_, _x, _y) in enumerate(owners):
+                put(lid[g["layer"]], win, np.where(near == k_, d, FAR).astype(np.float32), nid_)
         for s in self.segs:
             if s["layer"] not in lid:
                 continue
@@ -375,6 +407,17 @@ class Model:
         # unrouted board, OPEN routed. frozen_d[k] = mm from each cell to the nearest frozen
         # cell on that layer, frozen_nn[k] the net that band keeps; negotiate bans a foreign
         # track (via) wherever frozen_d < its half width (radius) + the band's zone clearance.
+        # ⚠ TO THE BAND'S EDGE, NOT ITS NEAREST CELL CENTRE (brain_board fold10, 2026-11-26): a band
+        # cell is one whose centre lies in the outline, so the outline itself can sit up to one
+        # pitch nearer than the nearest band cell. Measured cell to cell, two CM5_PWRBTN vias
+        # passed r 0.3 + zc 0.5 at 0.778 mm from +5V_CM5's B.Cu outline; the refill knocked the
+        # band back 0.022 there, and a 1.45 band drawn 0.115 over its 1.335 need read a 2.25 mm
+        # neck at the gate (FAIL against its 1.70 declaration; 1.60 on the unrouted board).
+        # frozen_d / frozen_d2 are lower bounds on the distance to the edge: sqrt(2) pitch less.
+        # Not one pitch: at a band's corner the nearest band cell centre can sit half a cell
+        # diagonal off the corner point (one pitch left 0.012 mm over on the 30-degree band of
+        # testdata/frozen_bands).
+        _edge_d = lambda d: np.where(d > 0, np.maximum(d - math.sqrt(2.0), 0.0), 0.0)
         self.frozen_d = self.frozen_nn = self.frozen_d2 = self.frozen_nn2 = None
         if self.frozen_any:
             from scipy.ndimage import distance_transform_edt
@@ -389,7 +432,7 @@ class Model:
                 if not self.frozen_net[k].any():
                     continue
                 d, (ii, jj) = distance_transform_edt(self.frozen_net[k] == 0, return_indices=True)
-                self.frozen_d[k] = (d * self.pitch).astype(np.float32)
+                self.frozen_d[k] = (_edge_d(d) * self.pitch).astype(np.float32)
                 self.frozen_nn[k] = self.frozen_net[k][ii, jj]
                 del d, ii, jj
             # ⚠ A NET'S OWN BAND HIDES ITS NEIGHBOUR'S (brain_board rPS_11k1 / rPS_12k5,
@@ -417,7 +460,7 @@ class Model:
                         continue
                     d, (ii, jj) = distance_transform_edt(~other, return_indices=True)
                     mine = self.frozen_nn[k, i0:i1, j0:j1] == nid_
-                    self.frozen_d2[k, i0:i1, j0:j1][mine] = (d * self.pitch).astype(np.float32)[mine]
+                    self.frozen_d2[k, i0:i1, j0:j1][mine] = (_edge_d(d) * self.pitch).astype(np.float32)[mine]
                     self.frozen_nn2[k, i0:i1, j0:j1][mine] = sub[ii, jj][mine]
                     del d, ii, jj
         # ⚠ A POURED LAND NEEDS ROOM TO BREATHE (optical R33.2 GND, 2026-11-08: a foreign
@@ -507,7 +550,19 @@ class Model:
             if z["vias"] or (z["tracks"] and names & set(self.layers)):
                 i0, i1, j0, j1 = win
                 self.via_ban[i0:i1, j0:j1] |= dist < rv
+        # ...and no via over or beside footprint copper, of any net (NT22, above): its hole
+        # holds the hole rule off the graphic, its pad the copper rule (a tie is both nets).
+        rg = max(self.via_d / 2.0 + self.clear, self.via_drill / 2.0 + self.hole_clear) + self.margin
+        fp_ban = np.zeros((ny, nx), bool)
+        for g in self.fp_cu:
+            xs_, ys_ = [q[0] for q in g["pts"]], [q[1] for q in g["pts"]]
+            win = self._window(min(xs_), min(ys_), max(xs_), max(ys_), rg + 0.1)
+            X, Y = grid(win)
+            i0, i1, j0, j1 = win
+            _hb = _poly_dist(X, Y, g["pts"]) < rg
+            fp_ban[i0:i1, j0:j1] |= _hb
         self.via_ban_pad = pad_near < self.via_d / 2.0 + self.clear + self.margin
+        self.via_ban |= fp_ban
         self.via_ban_hard = self.via_ban.copy()          # keep-outs, then (below) holes and vias
         self.via_ban |= self.via_ban_pad
         # ⚠ AND NO NEW DRILL INSIDE AN OLD ONE'S HOLE-TO-HOLE, OF ANY NET: a layer change
@@ -663,7 +718,7 @@ def _rail_volts(net):
 POWER_VIA_DRILL_MAX = 0.8     # mm: the largest drill a power net's via takes (OWNROUTE_POWER_VIA_SIZE)
 
 
-def power_width(pp, q, at):
+def power_width(pp, q, at, ndigits=2):
     """The track width one power_paths entry needs, judged as quality judges it.
 
     The larger of IPC-2221's heating width (outer layer, quality.temp_rise_c, copper_oz)
@@ -671,14 +726,13 @@ def power_width(pp, q, at):
     budget (max_drop_mv on the path or board, else max_drop_pct of the rail's named
     volts, else 50 mV -- quality's rule). Length is Manhattan from the source to each
     load, times DETOUR. Outer copper is assumed: a power net the router puts inside runs
-    on half the copper, and quality says so if that costs the budget."""
+    on half the copper, and quality says so if that costs the budget. Rounded to ndigits
+    (None: unrounded, as the router's own sizing takes it before copper.draw_mm)."""
     amps = float(pp.get("amps", 0.0))
     if amps <= 0:
         return 0.0
     oz = float(q.get("copper_oz", 1.0))
-    dt = float(q.get("temp_rise_c", 10.0))
-    area_mil2 = (amps / (0.048 * dt ** 0.44)) ** (1.0 / 0.725)
-    w = area_mil2 / (oz * 1.378) * 0.0254
+    w = copper.required_width_mm(amps, "F.Cu", q)                  # the gate's need (copper.py)
     limit = pp.get("max_drop_mv", q.get("max_drop_mv"))
     if limit is None:
         volts = _rail_volts(pp["net"])
@@ -691,7 +745,7 @@ def power_width(pp, q, at):
         L = (abs(at[d][0] - src[0]) + abs(at[d][1] - src[1])) * DETOUR
         r_max = DROP_SHARE * float(limit) / 1000.0 / amps            # ohm
         w = max(w, 1.72e-5 * L / (r_max * oz * 0.035))               # mm, as quality's
-    return round(w, 2)
+    return w if ndigits is None else round(w, ndigits)
 
 def via_ban_for(m, net_id, win, via_d):
     """The via-centre ban in window win for net net_id with a via of via_d: m.via_ban, less the
@@ -771,6 +825,69 @@ def _attach_custom(txt, pads):
                 if len(pts) >= 3:
                     polys.append(pts)
             p["circles"], p["polys"] = circles, polys
+
+
+def _fp_copper(txt):
+    """Every footprint's copper GRAPHIC -- fp_poly / fp_rect / fp_circle on a copper layer (a
+    net tie's bridge, a shield's printed land) -- in board coordinates: [{"layer", "pts",
+    "pads": [(net, x, y), ...] the footprint's netted pads on that layer}]. Pads are read by
+    repair_search._pads; this is the copper they leave out. A circle is a 24-gon."""
+    out = []
+    for f in re.findall(r"\(footprint\b(.*?)\n\t\)", txt, re.S):
+        if not re.search(r"\n\t\t\(fp_(?:poly|rect|circle)\b", f):
+            continue
+        at = re.search(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", f)
+        if not at:
+            continue
+        fx, fy = float(at.group(1)), float(at.group(2))
+        rot = -math.radians(float(at.group(3)) if at.group(3) else 0.0)
+        ca, sa = math.cos(rot), math.sin(rot)
+        world = lambda u, v: (fx + u * ca - v * sa, fy + u * sa + v * ca)
+        pads = []
+        for m in re.finditer(r'\(pad "[^"]*"(.*?)\n\t\t\)', f, re.S):
+            body = m.group(1)
+            pa = re.search(r"\(at ([-\d.]+) ([-\d.]+)", body)
+            nt = re.search(r'\(net (?:\d+ )?"([^"]*)"\)', body)
+            ly = re.search(r"\(layers ([^)]*)\)", body)
+            if pa and nt and nt.group(1):
+                pads.append((nt.group(1), ly.group(1) if ly else "",
+                             world(float(pa.group(1)), float(pa.group(2)))))
+        for g in re.finditer(r"\n\t\t\((fp_poly|fp_rect|fp_circle)\b(.*?)\n\t\t\)", f, re.S):
+            kind, body = g.group(1), g.group(2)
+            ly = re.search(r'\(layer "([^"]*\.Cu)"\)', body)
+            if not ly:
+                continue
+            if kind == "fp_poly":
+                pts = [world(float(a), float(b))
+                       for a, b in re.findall(r"\(xy ([-\d.]+) ([-\d.]+)\)", body)]
+            elif kind == "fp_rect":
+                st = re.search(r"\(start ([-\d.]+) ([-\d.]+)\)", body)
+                en = re.search(r"\(end ([-\d.]+) ([-\d.]+)\)", body)
+                (x1, y1), (x2, y2) = map(float, st.groups()), map(float, en.groups())
+                pts = [world(x1, y1), world(x2, y1), world(x2, y2), world(x1, y2)]
+            else:
+                c = re.search(r"\(center ([-\d.]+) ([-\d.]+)\)", body)
+                en = re.search(r"\(end ([-\d.]+) ([-\d.]+)\)", body)
+                u, v = map(float, c.groups())
+                r_ = math.hypot(float(en.group(1)) - u, float(en.group(2)) - v)
+                pts = [world(u + r_ * math.cos(math.radians(15 * k)),
+                             v + r_ * math.sin(math.radians(15 * k))) for k in range(24)]
+            if len(pts) < 3:
+                continue
+            L_ = ly.group(1)
+            on = [(n, x_, y_) for n, lys, (x_, y_) in pads
+                  if L_ in lys or "*.Cu" in lys or ("F&B.Cu" in lys and L_ in ("F.Cu", "B.Cu"))]
+            out.append({"layer": L_, "pts": pts, "pads": on})
+    return out
+
+
+def _poly_dist(X, Y, pts):
+    """Distance from each (X, Y) to the filled polygon pts: 0 inside."""
+    edge = np.full(np.shape(X), FAR)
+    for k in range(len(pts)):
+        (xa, ya), (xb, yb) = pts[k], pts[(k + 1) % len(pts)]
+        np.minimum(edge, _d_pts_seg(X, Y, xa, ya, xb, yb), out=edge)
+    return np.where(_in_poly(X, Y, pts), 0.0, edge)
 
 
 def _attach_clearance(txt, pads):

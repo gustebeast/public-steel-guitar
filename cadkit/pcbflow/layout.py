@@ -32,6 +32,7 @@ import pcbnew
 
 import stable_fill  # noqa: E402  (PCBFLOW_STABLE_FILL)
 import frozen_wall  # noqa: E402  (the one frozen-band wall for post-route copper)
+import outline_room  # noqa: E402  (the board edge, for post-route copper)
 import wx
 # ⚠ NO MODAL DIALOGS IN A BUILD STEP. KiCad's Python is a wxWidgets application, and a
 # failed internal assertion pops a GUI alert -- "Do you want to stop the program?" -- and
@@ -1177,9 +1178,12 @@ def add_missing_vias(board, eps_mm=0.05, via_d=0.6, via_drill=0.3, clr=0.14):
                          t.GetWidth() / 2.0, t.GetNetname()))
 
     wall = frozen_wall.FrozenWall(board)     # a via is walled by a band on any layer
+    room = outline_room.OutlineRoom(board)
 
     def clear(x, y, net):
         if wall and not wall.via_ok(x, y, net, pcbnew.FromMM(via_d / 2.0)):
+            return False
+        if not room.via_ok(x, y, pcbnew.FromMM(via_d / 2.0)):
             return False
         for bb, onet in pads:
             if onet == net:
@@ -2105,6 +2109,9 @@ def _path_clear(board, a, z, net, layer, w, step_mm=0.1):
     # clearance -- the router's rule (router.model frozen_d).
     # (frozen_wall.FrozenWall: the one wall every post-route writer asks)
     frz = frozen_wall.FrozenWall(board)
+    # ...nor come nearer the board edge than its copper-to-edge rule (outline_room, fold11)
+    if not outline_room.for_board(board).seg_ok((a.x, a.y), (z.x, z.y), w / 2.0):
+        return False
     for i in range(n + 1):
         p = pcbnew.VECTOR2I(int(a.x + (z.x - a.x) * i / n),
                             int(a.y + (z.y - a.y) * i / n))
@@ -2388,9 +2395,12 @@ def _via_on_piece(board, net, uuids, zs, via_d=0.6, drill=0.3, step_mm=0.05):
               for m in board.GetFootprints() for pd in m.Pads() if pd.GetDrillSizeX() > 0 and _near(pd)]
     own = [(z, l) for z in zs for l in z.GetLayerSet().CuStack()]
     wall = frozen_wall.FrozenWall(board)    # a fill test is not a band wall (frozen_wall)
+    room = outline_room.OutlineRoom(board)
 
     def _fits(pt, tl):
         if wall and not wall.via_ok(pt.x, pt.y, net, r):
+            return False
+        if not room.via_ok(pt.x, pt.y, r):
             return False
         for hp, hd in holes:
             if (hp - pt).EuclideanNorm() < pcbnew.FromMM(drill / 2.0) + hd / 2.0 + h2h:
@@ -2479,28 +2489,54 @@ def _vias_on_piece(board, net, uuids, zs, n, via_d=0.6, drill=0.3, step_mm=0.05)
                 if d <= reach:
                     cands.append((d, x, y, t.GetLayer()))
     cands.sort()
+    # ⚠ BUCKET THE OBSTACLES (brain_board fold12, 2026-11-27): a 102-track V5_PRE piece spanned
+    # half the board, and every 0.05 mm candidate was tested against every other-net shape in
+    # that box -- repair_planes ran 2159 s twice (fold11: 37 s) and found no site. Each obstacle
+    # is filed under the 1 mm cells its reach covers; a candidate asks only its own cell's.
+    # Same answers: the reach is each test's own interaction distance.
+    G = pcbnew.FromMM(1.0)
+
+    def _grid(items, bbox_of, reach_of):
+        g = {}
+        for it in items:
+            bb, rr = bbox_of(it), reach_of(it)
+            for gx in range(int((bb[0] - rr) // G), int((bb[2] + rr) // G) + 1):
+                for gy in range(int((bb[1] - rr) // G), int((bb[3] + rr) // G) + 1):
+                    g.setdefault((gx, gy), []).append(it)
+        return lambda q: g.get((int(q.x // G), int(q.y // G)), ())
+
+    def _sbb(t):
+        b_ = t[2].BBox()
+        return (b_.GetLeft(), b_.GetTop(), b_.GetRight(), b_.GetBottom())
+    others_at = _grid(others, _sbb, lambda t: r + clr + 2)
+    lands_at = _grid(lands, _sbb, lambda t: dr / 2.0 + pcbnew.FromMM(0.05) + 2)
+    holes_at = _grid(holes, lambda h: (h[0].x, h[0].y, h[0].x, h[0].y),
+                     lambda h: dr / 2.0 + h[1] / 2.0 + h2h + 2)
     got = []
     seen = set()
     # other nets' FILL is no obstacle, but their frozen band OUTLINES are (frozen_wall)
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
     for d, x, y, tl in cands:
         if (x, y) in seen:
             continue
         seen.add((x, y))
         if wall and not wall.via_ok(x, y, net, r):
             continue
+        if not room.via_ok(x, y, r):
+            continue
         pt = pcbnew.VECTOR2I(x, y)
-        if any((hp - pt).EuclideanNorm() < dr / 2.0 + hd / 2.0 + h2h for hp, hd in holes):
+        if any((hp - pt).EuclideanNorm() < dr / 2.0 + hd / 2.0 + h2h for hp, hd in holes_at(pt)):
             continue
         if any((g - pt).EuclideanNorm() < dr + h2h for g in got):
             continue
         circ = pcbnew.SHAPE_CIRCLE(pt, r)
-        if any(sh.Collide(circ, clr) for _o, _L, sh in others):
+        if any(sh.Collide(circ, clr) for _o, _L, sh in others_at(pt)):
             continue
         # quality's test is the HOLE in the land (pad.HitTest(pos, drill/2)); a ring that only
         # touches a land is allowed there, so the hole is kept 0.05 mm clear of every land
         hole = pcbnew.SHAPE_CIRCLE(pt, int(dr / 2))
-        if any(sh.Collide(hole, pcbnew.FromMM(0.05)) for _o, _L, sh in lands):
+        if any(sh.Collide(hole, pcbnew.FromMM(0.05)) for _o, _L, sh in lands_at(pt)):
             continue
         landed = False
         for z, L in own:
@@ -2650,6 +2686,7 @@ def _move_plane_joins(board, vias, ends, poured, clr_mm=0.2, hole_mm=0.25):
     out = []
     F = pcbnew.FromMM
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
     for v in vias:
         nc, net = v.GetNetCode(), v.GetNetname()
         planes = [L for L in poured.get(nc, ()) if v.TopLayer() <= L <= v.BottomLayer()]
@@ -2688,6 +2725,8 @@ def _move_plane_joins(board, vias, ends, poured, clr_mm=0.2, hole_mm=0.25):
             # the via on any layer, the stub on its own: off other nets' frozen bands
             if wall and (not wall.via_ok(q.x, q.y, nc, r)
                          or not wall.seg_ok((p0.x, p0.y), (q.x, q.y), nc, w_stub / 2.0, L_stub)):
+                return False
+            if not (room.via_ok(q.x, q.y, r) and room.seg_ok((p0.x, p0.y), (q.x, q.y), w_stub / 2.0)):
                 return False
             for (hp, hd) in holes:
                 if math.hypot(q.x - hp.x, q.y - hp.y) < (drill + hd) / 2.0 + F(hole_mm):
@@ -3175,9 +3214,12 @@ def rescue_stray_stitches(board, notes, via_d=0.6, clr=0.2):
     # this saw nothing -- and the refill knocked 2.2 % out of the band. The via is walled on
     # every layer, its feed track on the track's own (frozen_wall).
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
 
     def clear(x, y, net, margin, via=False, layer=None):
         if wall and wall.hits(x, y, net, margin - pcbnew.FromMM(clr), None if via else layer):
+            return False
+        if not room.via_ok(x, y, margin - pcbnew.FromMM(clr)):     # the copper's own radius
             return False
         for bb, onet, smd in pads:
             if onet == net:
@@ -4569,7 +4611,8 @@ def _inside_many(outline, X, Y, margin):
 
 
 def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.45, filled=False,
-                   zone_clr=None, outline=None, small_spill=False, escapes=(), bands=()):
+                   zone_clr=None, outline=None, small_spill=False, escapes=(), bands=(),
+                   declared_vias=(), declared_tracks=()):
     """A via ARRAY in each big land that feeds a current-carrying pour on another layer.
 
     ⚠ ONE VIA IS A CHOKE POINT (output_power, 2026-11-13). auto_pour moved the 5-10 A nets
@@ -4613,6 +4656,27 @@ def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.4
         if tr.GetClass() == "PCB_VIA":
             holes.append((tr.GetPosition().x, tr.GetPosition().y, tr.GetDrillValue() / 2.0))
         foreign.append(tr)
+    # ⚠ DECLARED COPPER IS LAID AFTER THIS PASS, SO IT MUST BE SEEN HERE (brain_board ec2, lead
+    # 2026-11-25): eco_d's three declared vias in R112.2 went down 0.2 mm from the four this pass had
+    # put in the same land -- overlapping 0.3 mm holes. The notes' vias are holes and the notes'
+    # tracks are foreign copper to every site below (and to _spill_vias, which shares both lists);
+    # the tracks are built off-board, never added. declared_hole_faults stays as the backstop.
+    nets_ = {n.GetNetname(): n for n in board.GetNetInfo().NetsByName().values()}
+    decl_ = []                     # (net, IU point): a declared via in a land counts toward its array
+    for v_ in declared_vias:
+        q_ = _to_board(v_[1], v_[2])
+        decl_.append((v_[0], q_))
+        holes.append((q_.x, q_.y, pcbnew.FromMM(float(v_[3]) if len(v_) > 3 else 0.3) / 2.0))
+    for net_, layer_, width_, pts_ in declared_tracks:
+        for a_, b_ in zip(pts_, pts_[1:]):
+            t_ = pcbnew.PCB_TRACK(board)
+            t_.SetStart(_to_board(*a_))
+            t_.SetEnd(_to_board(*b_))
+            t_.SetWidth(pcbnew.FromMM(width_))
+            t_.SetLayer(_LAYERS[layer_])
+            if net_ in nets_:
+                t_.SetNet(nets_[net_])
+            foreign.append(t_)
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     thick = pcbnew.ToMM(board.GetDesignSettings().GetBoardThickness()) or 1.6
     one = math.pi * (via_drill / 2.0) ** 2 * thick         # mm3 one barrel holds
@@ -4699,7 +4763,7 @@ def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.4
             y0 = bb.GetCenter().y - (ny - 1) * pitch / 2.0
             sites = sorted(((x0 + i * pitch, y0 + j * pitch) for i in range(nx) for j in range(ny)),
                            key=lambda q: math.hypot(q[0] - c.x, q[1] - c.y))
-            made = 0
+            made = sum(1 for n_, q_ in decl_ if n_ == s["net"] and pad.HitTest(q_, 0))
             for x, y in sites:
                 if made >= min(want, cap):
                     break
@@ -5943,6 +6007,83 @@ def _add_track(board, net, layer, width, pts):
         board.Add(t)
 
 
+def _hole_d_seg(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def declared_hole_faults(board, vias):
+    """[str] for each declared via whose drill breaks the board's own fab rules (the
+    .kicad_pro design settings DRC uses): hole_to_hole (m_HoleToHoleMin) against EVERY other
+    drill -- the flow's vias (pour, stitch, escape), the other declared vias, PTH/NPTH holes --
+    and hole_clearance (m_HoleClearance) against other nets' pad copper on any copper layer.
+
+    ⚠ WHY (brain_board ec2, lead 2026-11-25): eco_d declared three vias in R112.2's land 0.2 mm
+    from the four pour vias layout had already put there (pour vias run BEFORE declared copper
+    and never see it). 0.3 mm drills, centres 0.2 apart: overlapping holes, on a routed board.
+    No flag, no off-switch: a declared hole that the fab rejects stops the run."""
+    if not vias:
+        return []
+    ds = board.GetDesignSettings()
+    h2h = ds.m_HoleToHoleMin or pcbnew.FromMM(0.25)
+    hclr = ds.m_HoleClearance or pcbnew.FromMM(0.25)
+    mine = {v.m_Uuid.AsString() for v in vias}
+    holes = []            # (who, ax, ay, bx, by, radius) in IU
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()
+            holes.append((t.m_Uuid.AsString(), "via %s (%.2f, %.2f)" % (t.GetNetname(), p.x / 1e6, p.y / 1e6),
+                          p.x, p.y, p.x, p.y, t.GetDrillValue() / 2.0))
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            if pd.GetAttribute() not in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+                continue
+            h = pd.GetEffectiveHoleShape()
+            s = h.GetSeg()
+            holes.append(("pad", "hole %s.%s" % (fp.GetReference(), pd.GetNumber()),
+                          s.A.x, s.A.y, s.B.x, s.B.y, h.GetWidth() / 2.0))
+    cu = list(board.GetEnabledLayers().CuStack())
+    out, seen = [], set()
+    for v in vias:
+        c, r, uid = v.GetPosition(), v.GetDrillValue() / 2.0, v.m_Uuid.AsString()
+        here = "declared via %s (%.2f, %.2f) drill %.2f" % (v.GetNetname(), c.x / 1e6, c.y / 1e6, 2 * r / 1e6)
+        for hid, who, ax, ay, bx, by, hr in holes:
+            if hid == uid:
+                continue
+            gap = _hole_d_seg(c.x, c.y, ax, ay, bx, by) - r - hr
+            if gap < h2h - 1000:              # 1 um: the fab's number, not a hair under it
+                key = tuple(sorted((uid, hid))) if hid in mine else (uid, hid)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append("%s: hole_to_hole %.3f mm to %s (min %.3f)"
+                           % (here, gap / 1e6, who, h2h / 1e6))
+        circ = pcbnew.SHAPE_CIRCLE(c, int(r))
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetname() == v.GetNetname() and pd.GetNetname():
+                    continue
+                for L in cu:
+                    if pd.IsOnLayer(L) and pd.GetEffectiveShape(L).Collide(circ, int(hclr) - 1000):
+                        out.append("%s: hole_clearance under %.3f mm to %s.%s (%s) on %s"
+                                   % (here, hclr / 1e6, fp.GetReference(), pd.GetNumber(),
+                                      pd.GetNetname() or "no net", board.GetLayerName(L)))
+                        break
+    return out
+
+
+def _declared_hole_check(board, vias):
+    faults = declared_hole_faults(board, vias)
+    if faults:
+        raise SystemExit("layout: %d declared via hole fault(s) against the fab rules -- move the "
+                         "declared via (intent `copper` / notes vias), the fab will not drill this:\n  %s"
+                         % (len(faults), "\n  ".join(faults)))
+    if vias:
+        print("      declared via holes: %d checked, hole_to_hole and hole_clearance clear" % len(vias))
+
+
 def _declared_copper_clear(board, items, clr=0.127):
     """Refuse the board if declared copper touches or crowds a pad of another net.
 
@@ -6155,7 +6296,8 @@ def _add_zone(board, net, layer, inset, w, h, poly=None, priority=0, clearance=N
     # (output_panel, 2026-11-07). Nobody chose it: against a 0.127 mm track rule it cuts a
     # 1.6 mm hole round every 0.6 mm via, and seven vias by the MCU merged into a 5.2 mm
     # slot in the In1 plane that A15 failed signals for straddling. notes["zone_clearance"]
-    # (mm) sets it for every pour on the board; left out, the old 0.5 stays.
+    # (mm) sets it for every pour on the board; left out, the old 0.5 stays and
+    # zone_clearance_check says so loudly (or refuses, where the project opts in).
     if clearance is not None:
         zone.SetLocalClearance(pcbnew.FromMM(float(clearance)))
     if poly:
@@ -6238,19 +6380,50 @@ def _slug_rings(board, slug_max, via_d=0.6):
 CRTYD_MIN_MM2 = 1e-4                  # an intersection smaller than this is a rounding sliver
 
 
-def _declared_fn(stem):
-    """The project's `declared(board, vtype, refs)` (pcb_declared.py beside the generator),
-    bound to this board; else nothing is declared. finish.py reads the same file."""
+def _project_module(stem):
+    """The project's pcb_declared.py (beside the generator) as a module, or None."""
     pd = project_dir(stem)
     path = os.path.join(pd, "pcb_declared.py") if pd else ""
     if not path or not os.path.isfile(path):
-        return lambda t, r: False
+        return None
     import importlib.util
     spec = importlib.util.spec_from_file_location("pcb_declared", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def _declared_fn(stem):
+    """The project's `declared(board, vtype, refs)` (pcb_declared.py beside the generator),
+    bound to this board; else nothing is declared. finish.py reads the same file."""
+    mod = _project_module(stem)
+    if mod is None:
+        return lambda t, r: False
     name = os.path.basename(stem)
     return lambda t, r: bool(mod.declared(name, t, r))
+
+
+def zone_clearance_check(stem, notes):
+    """A board's pour clearance must be a choice, not KiCad's 0.5 mm default (lead, 2026-11-24).
+
+    ⚠ LOST IN A MERGE, AND NOTHING SAID SO (brain_board, 2026-11-24). output_panel set 0.2 with
+    its reasons (0.127 mm track rule; IPC-2221 GND vs 24 V); the merged brain_board never set it,
+    so every pour ran at 0.5. At 0.5 an other-net via cuts a 0.8 mm-radius antipad, and the
+    router's GND vias 0.77-0.82 mm from signal vias sat in voids: stranded GND on every run.
+
+    Unset: a loud warning naming the board. A project whose pcb_declared.py sets
+    REQUIRE_ZONE_CLEARANCE = True gets a refusal instead. Canonical cadkit is shared by several
+    projects, so the hard fail is opt-in and the default only warns. Returns the message, or None."""
+    if notes.get("zone_clearance") is not None:
+        return None
+    name = os.path.basename(stem)
+    msg = ("layout: %s: zone_clearance unset, KiCad 0.5 used, nobody chose it -- set "
+           "notes[\"zone_clearance\"] (mm) with the reason" % name)
+    mod = _project_module(stem)
+    if mod is not None and getattr(mod, "REQUIRE_ZONE_CLEARANCE", False):
+        raise SystemExit(msg + " (this project sets REQUIRE_ZONE_CLEARANCE in pcb_declared.py)")
+    print("!" * 78 + "\n!! " + msg + "\n" + "!" * 78, flush=True)
+    return msg
 
 
 def courtyard_overlaps(board):
@@ -6301,6 +6474,7 @@ def build(stem):
     """stem = the path prefix shared by <stem>.net and <stem>.board.json."""
     comps, nets = read_netlist(stem + ".net")
     notes = json.load(open(stem + ".board.json", encoding="utf-8"))
+    zone_clearance_check(stem, notes)
     placements = notes["placements"]
     # A NUDGE, for robustness runs on any board: PCBFLOW_NUDGE names a json {ref: [dx, dy]}
     # in this file's frame (mm; y up, as the placements). A full reroute is deterministic, so
@@ -6555,7 +6729,8 @@ def build(stem):
                 (((notes.get("quality") or {}).get("fab")) or {}).get("via_in_pad")),
                 zone_clr=notes.get("zone_clearance"), outline=_outline_pts(notes),
                 small_spill=bool(notes.get("pour_spill_small")), escapes=notes.get("band_escapes") or (),
-                bands=[z for z in notes.get("zones", ()) if isinstance(z, dict) and z.get("frozen")]):
+                bands=[z for z in notes.get("zones", ()) if isinstance(z, dict) and z.get("frozen")],
+                declared_vias=notes.get("vias", ()), declared_tracks=notes.get("tracks", ())):
             print("  pour vias: " + _l)
 
 
@@ -6601,8 +6776,9 @@ def build(stem):
         _add_via(board, nets_by_name[_net], _vx, _vy, _drill, _dia)
     if notes.get("vias"):
         print("      placed %d explicit via(s)" % len(notes["vias"]))
-    _declared_copper_clear(board, [t for t in board.GetTracks()
-                                   if t.m_Uuid.AsString() not in _before])
+    _new = [t for t in board.GetTracks() if t.m_Uuid.AsString() not in _before]
+    _declared_hole_check(board, [t for t in _new if t.GetClass() == "PCB_VIA"])
+    _declared_copper_clear(board, _new)
 
     if notes.get("local_nets"):
         # NOT `skipped` -- that name already holds the single-pad net count this
@@ -6820,6 +6996,16 @@ def build(stem):
         board.BuildConnectivity()
         stable_fill.fill(board, board.Zones())
         _check_stitches_landed(board, notes)
+        # every declared pour leg's pins in one copper body, before the router (pour_gate.py;
+        # brain_board fold15/16: V5_PRE cut by +24V's In3 band and a frozen +5V_RAW track, pre-route,
+        # bridged by luck in one fold and lost in the next)
+        import pour_gate
+        _cuts = pour_gate.check(board, pour_gate.legs(notes))
+        if _cuts:
+            raise SystemExit("layout: %d pour leg(s) cut before routing:\n      %s\n"
+                             "    Move or bridge the copper that cuts it (declared copper), or give the "
+                             "leg a layer of its own -- the router's bridges are luck, not a joint."
+                             % (len(_cuts), "\n      ".join(_cuts)))
 
     n_junk = drop_degenerate(board)
     if n_junk:
@@ -6846,6 +7032,10 @@ def build(stem):
             print("  could not preserve the previous board: %s" % _e)
     board.Save(out)
     _canonical_uuids(out)
+    # what this board was built FROM, by hash: quality and the power gate say STALE BOARD when
+    # those inputs move on (build_stamp.py; lead 2026-11-25, the A34 audit on 7-week-old boards)
+    import build_stamp
+    build_stamp.stamp(stem)
     print("%s: %d parts, %d nets%s, %.1f x %.1f mm"
           % (os.path.basename(out), len(comps), len(nets) - skipped,
              (" (+%d single-pad, not placed)" % skipped) if skipped else "",

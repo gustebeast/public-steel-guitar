@@ -25,6 +25,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -257,6 +258,183 @@ def _pin_cap(rule, parts):
 
 
 def place(parts, notes, rules, keep=()):
+    """_place_cells_whole (cells whole, the bus, two-sided), then every crossed decap turned to face its pins
+    (face_decaps)."""
+    pl, log, why = _place_cells_whole(parts, notes, rules, keep)
+    for line, ref in face_decaps(parts, rules, pl):
+        log.append(line)
+        if ref:
+            why[ref] = why.get(ref, "") + "; turned 180 to face its pins (face_decaps)"
+    return pl, log, why
+
+
+GROUND = re.compile(r"^(A|P|D|S)?GND(_.*)?$|_GND$")
+FACE_REACH = 6.0     # mm: a decap with no rule serves the nearest IC pad of its supply net this close
+
+
+def face_decaps(parts, rules, pl):
+    """A two-pad supply / ground part beside the pin it serves is turned 180 when its ground pad,
+    not its supply pad, is the one nearer the supply pin. Returns
+    [(log line, ref turned or None)]; pl is changed in place.
+
+    ⚠ A DECAP SEATED CROSSED IS AN OPEN, NOT A STYLE POINT (brain_board fold15, 2026-11-27).
+    C129 (U1.127's 100 nF) sat at rot 0 with its +3V3D pad under U1.126 (GND) and its GND pad
+    under U1.127 (+3V3D): the two links crossed and GND U1.126-C129.2 came back open on both
+    seeds; C97 (VIN_BRAIN, a snapshot at rot 180) pointed pad 1 away from U16.8 and VIN_BRAIN
+    C97.1 went open the same way. place_init turns free parts by their nets' centroids, and a
+    wide net (GND, +3V3D) has none, so a cap's two turns tie and it keeps the first. A hand
+    hold (fixed C129 rot 180) then crowded U1 out of compute (po25 NO ROOM). The turn is
+    about the part's own centre, so a two-pad courtyard symmetric about it is unchanged: no new
+    overlap. Group members (a designed cell) and held parts are never turned -- a held crossed
+    decap is said by name, for the hold to be fixed -- except a snapshot, which is turned and
+    released (RELEASED_REFS, the hand-off).
+
+    The served pin is the rule's own (near / decap target or pin, on the supply net), else the
+    nearest pad of the supply net on a part of 3+ pads within FACE_REACH; the ground pin is that
+    part's ground pad nearest the served pin."""
+    out = []
+    P = pi.Placed(parts, pl)
+    held, snap = {}, set()
+    for r in rules:
+        if r.get("kind") in ("fixed", "pin", "panel", "rot") and r.get("ref"):
+            if pi.is_snapshot(r):
+                snap.add(r["ref"])
+            else:
+                held[r["ref"]] = r.get("hold") or r["kind"]
+    members = {m for r in rules if r.get("kind") == "group" for m in r.get("members", {})}
+    want = {}
+    for r in rules:
+        if r.get("kind") in ("near", "decap"):
+            c = r.get("cap") or r.get("ref")
+            t = r.get("pin") or r.get("target")
+            if c and isinstance(t, str) and "." in t:
+                want.setdefault(c, []).append(t)
+    for ref in sorted(pl):
+        p = parts.get(ref)
+        if not p or len(p["pads"]) != 2 or ref in members or re.sub(r"\d+$", "", ref) != "C":
+            continue                      # capacitors only: a resistor to ground has no "supply pin"
+        nets = [q["net"] for q in p["pads"]]
+        g = [i for i, n in enumerate(nets) if n and GROUND.search(n)]
+        if len(g) != 1 or not nets[1 - g[0]]:
+            continue
+        gi, si = g[0], 1 - g[0]
+        S, G = nets[si], nets[gi]
+        here = np.asarray(pl[ref][:2], float)
+        spin = None
+        for t in want.get(ref, ()):
+            a, num = t.split(".", 1)
+            if a in pl and a in parts and any(q["num"] == num and q["net"] == S for q in parts[a]["pads"]):
+                spin = (a, num)
+                break
+        if spin is None:
+            best = None
+            for a in pl:
+                if a == ref or a not in parts or len(parts[a]["pads"]) < 3:
+                    continue
+                if np.hypot(*(np.asarray(pl[a][:2], float) - here)) > 40:
+                    continue
+                for q in parts[a]["pads"]:
+                    if q["net"] == S:
+                        d = float(np.hypot(*(P.pad(a, q["num"]) - here)))
+                        if d <= FACE_REACH and (best is None or d < best[0]):
+                            best = (d, a, q["num"])
+            if best is None:
+                continue
+            spin = best[1:]
+        a, num = spin
+        sp = P.pad(a, num)
+        gp = [P.pad(a, q["num"]) for q in parts[a]["pads"] if q["net"] == G]
+        if not gp:
+            continue
+        gpin = min(gp, key=lambda v: float(np.hypot(*(v - sp))))
+        cs, cg = P.pad(ref, p["pads"][si]["num"]), P.pad(ref, p["pads"][gi]["num"])
+        # CROSSED = the two links (supply pad -> supply pin, ground pad -> ground pin) cross each
+        # other (C129 / U1.126-127: the pads are 1.90 / 1.88 from U1.127, a tie, but the links
+        # cross), or the supply pad is plainly the far one from the supply pin -- that link has to
+        # route round the cap, the ground pad drops to the plane anywhere (C97 / U16.8: 4.24 / 3.68;
+        # the ground pin across the cap's axis ties a two-link sum, 7.50 / 7.56). A 180 turn swaps
+        # the pads; it is taken when it uncrosses the links without taking the supply pad further, or
+        # when it brings the supply pad plainly nearer (the ground pin is only the nearest of several).
+        now, swap = float(np.hypot(*(cs - sp))), float(np.hypot(*(cg - sp)))
+        uncross = _segs_cross(cs, sp, cg, gpin) and not _segs_cross(cg, sp, cs, gpin) and swap <= now + 0.05
+        if not (uncross or swap < now - 0.05):
+            continue
+        cy = np.asarray(p["crtyd"] or [[0, 0]], float)
+        sym = np.allclose(cy.min(axis=0), -cy.max(axis=0), atol=0.02)
+        # ⚠ EVERY HOLD BUT A SNAPSHOT KEEPS ITS TURN (brain_board fold18, 2026-11-28): only the four
+        # hard classes were skipped, so C165 / C202 / C224 -- snapshot-held at rot 90, hard: true --
+        # were turned to 270 and place_flow's BROKEN gate stopped both seeds before layout. A
+        # snapshot is a remembered seat a re-placement may change: the cap is turned and its
+        # snapshot RELEASED through the hand-off (RELEASED_REFS), as _release_snapshots releases
+        # one under a hard rule. Any other hold (class, pin, panel, rot) keeps it, said by name.
+        if ref in held:
+            out.append(("DECAP CROSSED (held %s): %s at rot %g faces %s.%s (%s) the wrong way -- turn the "
+                        "hold 180" % (held[ref], ref, pl[ref][2], a, num, S), None))
+            continue
+        if not sym:
+            out.append(("DECAP CROSSED: %s at rot %g faces %s.%s the wrong way, and its courtyard is not "
+                        "symmetric -- not turned" % (ref, pl[ref][2], a, num), None))
+            continue
+        old = pl[ref][2]
+        turned = dict(pl)
+        turned[ref] = [pl[ref][0], pl[ref][1], (old + 180.0) % 360.0] + list(pl[ref][3:])
+        # ⚠ A TURN MUST NOT PUT A PAD ON A DECLARED POUR LEG (brain_board fold18 relaunch,
+        # 2026-11-28): C118 turned to face its pins, which was right for the cap, and put C118.2
+        # (GND) on V5_PRE's straight F.Cu leg U42.1-U15.1 -- layout's pour gate (POUR CUT) then
+        # stopped both seeds after 57 min of placement. A turn that brings one of the cap's pads
+        # into a pour of another net, which the unturned cap kept clear, is refused and said
+        # by name: the leg (or the cap's seat) is the author's to move.
+        hit = _pour_leg_hits(parts, rules, pl, turned, ref)
+        if hit:
+            out.append(("DECAP CROSSED (pour leg): %s at rot %g faces %s.%s (%s) the wrong way, but the turn "
+                        "puts %s -- not turned; route the leg round the cap or move the cap"
+                        % (ref, pl[ref][2], a, num, S, "; ".join(hit)), None))
+            continue
+        pl[ref] = turned[ref]
+        P = pi.Placed(parts, pl)
+        out.append(("DECAP FACED: %s %g -> %g (its %s pad %.2f -> %.2f mm from %s.%s; %s pad toward %s.%s's %s pin)"
+                    % (ref, old, pl[ref][2], S, now, swap, a, num, G, a, num, G), ref))
+        if ref in snap:
+            line = "SNAPSHOT RELEASED: %s turned 180 to face %s.%s (face_decaps)" % (ref, a, num)
+            out.append((line, None))
+            _RELEASED.append(line)
+            if ref not in RELEASED_REFS:
+                RELEASED_REFS.append(ref)
+    return out
+
+
+def _pour_leg_hits(parts, rules, before, after, ref):
+    """The declared pour legs (`pour` rules with 2+ pins `along`) that one of ref's pads lands
+    in under the placements `after` but not under `before`:
+    ["C118.2 (GND) in V5_PRE's F.Cu leg U42.1-C118.1-U15.1", ...]. The outline and the foreign
+    pads are pour_poly / pour_foreign's, as place_flow's POUR lines and layout's gate read them."""
+    out = []
+    Pb, Pa = pi.Placed(parts, before), pi.Placed(parts, after)
+    for r in rules:
+        al = r.get("along") or ()
+        if r.get("kind") != "pour" or len(al) < 2 or r.get("region"):
+            continue
+        if any(x.split(".", 1)[0] not in after for x in al):
+            continue
+        pb, pa = pi.pour_poly(r, Pb, {}), pi.pour_poly(r, Pa, {})
+        if pa is None:
+            continue
+        was = set(pi.pour_foreign(r, Pb, pb, refs={ref})) if pb is not None else set()
+        for x in pi.pour_foreign(r, Pa, pa, refs={ref}):
+            if x not in was:
+                net = next((q["net"] for q in parts[ref]["pads"] if q["num"] == x.split(".", 1)[1]), "?")
+                out.append("%s (%s) in %s's %s leg %s" % (x, net, r["net"], r["layer"], "-".join(al)))
+    return out
+
+
+def _segs_cross(a, b, c, d):
+    """Do segments ab and cd cross (proper intersection)?"""
+    def o(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return (o(a, b, c) * o(a, b, d) < 0) and (o(c, d, a) * o(c, d, b) < 0)
+
+
+def _place_cells_whole(parts, notes, rules, keep=()):
     """Free-anchor `group` cells are placed whole: each becomes one composite part (its
     anchor's ref) for every stage, its members expanded from the anchor's pose at the end.
 
@@ -1202,6 +1380,7 @@ def _place(parts, notes, rules, keep=(), hint_out=None):
     sat = {r_.get("cap") or r_.get("ref") for v in decaps.values() for r_ in v}
     order = sorted((r for r in free if r not in sat), key=lambda r: -area[r])
     placed_sat = set()
+    sat_of = {}         # satellite -> the anchor it was seated for (turn_for_hard lifts the group)
     miss = []
     # ⚠ A TIGHT LOOP'S PATH IS RESERVED BEFORE THE DECAPS TAKE IT (motor_ctrl from
     # footprints, 2026-11-11): satellites seated by radius, so U4's decaps (1.5 mm) went
@@ -1312,10 +1491,130 @@ def _place(parts, notes, rules, keep=(), hint_out=None):
                                               fb if f0 is None else (fb | f0), ref, r, near_mm=nm_))
                     or (nm_ is not None and _drop_sat(G, parts, c, t, rots(c, rot[c]), pl, f0, ref, r, near_mm=nm_))
                     or (nm_ is not None and evict(c, t, ref, r, f0))
+                    or (nm_ is not None and pi.is_hard(r) and evict_soft(c, t, ref, r, f0))
                     or stranded(c, t, ref, r, f0)):
                 placed_sat.add(c)
+                sat_of[c] = ref
                 why[c] = "%s at %s [%s]" % (r["kind"], r.get("pin") or r.get("target"), r.get("src", ""))
                 seat(c)
+
+    # ⚠ A HARD SATELLITE MOVES WHAT HOLDS ITS ROOM (brain_board po18, 2026-11-26): C3 (U5's VIN
+    # HF cap, hard 2.55 mm to U5.2 AND U5.1, quality A28) found NO ROOM. U5 was first dropped
+    # turned 90 with pins 1/2 2.3 mm off the board's -Y edge: no seat within 2.55 of both, so C3
+    # was skipped -- and never tried again after the local pass turned U5 to 180, where its
+    # soft sibling C18 (3.0) then held the one seat. A hard rule is the datasheet's; a soft
+    # neighbour or the anchor's first turn is only a guess. So, for a hard satellite with no
+    # room: (1) a placed SOFT-only satellite on its pin's patch is lifted, the hard one seated,
+    # and the soft one re-seated by its own rule (evict_soft); (2) failing that, its free
+    # anchor is lifted with its satellites and tried at its other turns, kept at the first
+    # where every hard satellite seats (turn_for_hard). Neither found: the old NO ROOM.
+    def evict_soft(c, t, ref, r, f0):
+        P = pi.Placed(parts, pl)
+        mm = float(r["max_mm"])
+        tp = np.asarray(t, float)[None]
+        soft = {}
+        for rs_ in decaps.values():
+            for q in rs_:
+                x = q.get("cap") or q.get("ref")
+                if x in placed_sat and x in pl and x not in fixed and x != c and not _HARD.get(x):
+                    soft.setdefault(x, q)
+        cand = sorted((pi._poly_dist(P.crtyd(x), tp), x) for x in soft)
+        for d, x in [q for q in cand if q[0] < mm][:EVICT_TRIES]:
+            pose = _lift(G, parts, pl, x)
+            placed_sat.discard(x)
+            if _drop_sat(G, parts, c, t, rots(c, rot[c]), pl, f0, ref, r, near_mm=mm):
+                rx = soft[x]
+                ax = (rx.get("pin") or rx.get("target")).split(".")[0]
+                tx = _seat(rx, pi.Placed(parts, pl), pl, ax) if ax in pl else pose[:2]
+                if _drop_sat(G, parts, x, tx, rots(x, pose[2]), pl, inreg.get(x), ax, rx):
+                    placed_sat.add(x)
+                    s_ = _slack(rx, parts, pl)
+                    log.append("HARD SATELLITE ROOM: %s (soft) lifted off %s's pin patch for hard %s; "
+                               "re-seated by its rule, slack %.2f" % (x, ref, c, s_))
+                    why[x] = (why.get(x, "") + "; moved for hard %s" % c).lstrip("; ")
+                    return True
+                _lift(G, parts, pl, c)
+            _put_back(G, parts, pl, x, pose)
+            placed_sat.add(x)
+        return False
+
+    def hard_left(ref):
+        return [r for r in decaps.get(ref, ()) if pi.is_hard(r)
+                and (r.get("cap") or r.get("ref")) in idx
+                and (r.get("cap") or r.get("ref")) not in placed_sat
+                and (r.get("cap") or r.get("ref")) not in fixed]
+
+    def group(ref):
+        out = []
+        for c, a in list(sat_of.items()):
+            if a == ref and c in pl and c in placed_sat:
+                out += [c] + group(c)
+        return out
+
+    def turn_for_hard(ref):
+        # ...with its HARD PARTNERS (po18 diagnosis): L1, a part placed before U5 and held by a
+        # hard `near` to U5.8, pinned U5's turn -- at 0 / 180 / 270 no seat kept U5.8 within 3
+        # mm of where L1 already stood ("no seat" at every turn). The free parts a hard rule ties
+        # to the anchor (outside its satellite group) are lifted too and re-dropped round each
+        # new turn, nearest their old seat, under their own hard rules.
+        left = sorted({r.get("cap") or r.get("ref") for r in hard_left(ref)})
+        g0 = group(ref)
+        mates = sorted({x for r in _HARD.get(ref, ()) for x in _rule_refs(r)
+                        if x != ref and x in pl and x in idx and x not in fixed and x not in g0})
+        old = {x: list(pl[x]) for x in [ref] + g0 + mates}
+        old_of = {x: sat_of[x] for x in g0}
+
+        def undo():
+            for x in group(ref):
+                _lift(G, parts, pl, x)
+                placed_sat.discard(x)
+                sat_of.pop(x, None)
+            for x in mates:
+                if x in pl:
+                    _lift(G, parts, pl, x)
+            if ref in pl:
+                _lift(G, parts, pl, ref)
+
+        undo()
+        f0 = inreg.get(ref)
+        tried = []
+        # each other turn, first round the anchor's own seat (its neighbourhood already fits it),
+        # then round its net-graph target
+        turns = [a for a in rots(ref, rot[ref]) if abs((a - old[ref][2] + 180.0) % 360.0 - 180.0) > 0.5]
+        for a, t0, at in [(a, t0, at) for a in turns for t0, at in ((old[ref][:2], "its seat"), (target[ref], "target"))]:
+            fb = _apart_forbid(G, parts, pl, ref, rules)
+            if not ((fb is not None and _drop(G, parts, ref, t0, [a], pl, fb if f0 is None else (fb | f0)))
+                    or _drop(G, parts, ref, t0, [a], pl, f0)):
+                tried.append("%g by %s: no seat" % (a, at))
+                continue
+            lost = [x for x in mates if not _drop(G, parts, x, old[x][:2], rots(x, old[x][2]), pl, inreg.get(x))]
+            if lost:
+                tried.append("%g by %s: no seat for %s" % (a, at, " ".join(lost)))
+                undo()
+                continue
+            seat(ref)
+            tried.append("%g by %s at (%.1f, %.1f): %s still without room" % (
+                a, at, pl[ref][0], pl[ref][1], " ".join(sorted({r.get("cap") or r.get("ref") for r in hard_left(ref)})) or "none"))
+            if not hard_left(ref):
+                log.append("HARD SATELLITE ROOM: %s turned %g -> %g (%.1f mm from its first seat%s) so its hard "
+                           "satellite(s) %s seat at their pins" % (ref, old[ref][2], a,
+                                                                   math.dist(old[ref][:2], pl[ref][:2]),
+                                                                   ", re-seated with " + " ".join(mates) if mates else "",
+                                                                   " ".join(left)))
+                why[ref] = why.get(ref, "") + "; turned %g -> %g for hard %s" % (old[ref][2], a, " ".join(left))
+                rot[ref] = a
+                return True
+            undo()
+        log.append("HARD SATELLITE NO ROOM: %s (at %g) turned for %s -- %s" % (ref, old[ref][2], " ".join(left),
+                                                                             "; ".join(tried) or "no other turn allowed"))
+        _put_back(G, parts, pl, ref, old[ref])
+        for x in mates:
+            _put_back(G, parts, pl, x, old[x])
+        for x in g0:
+            _put_back(G, parts, pl, x, old[x])
+            placed_sat.add(x)
+            sat_of[x] = old_of[x]
+        return False
 
     for ref in sorted(fixed) + order:
         if ref not in fixed:
@@ -1341,6 +1640,8 @@ def _place(parts, notes, rules, keep=(), hint_out=None):
             if ref in promoted:
                 why[ref] += " (constrained: placed before the satellites)"
         seat(ref)
+        if ref not in fixed and ref in pl and hard_left(ref):
+            turn_for_hard(ref)
     for c in sorted(sat - placed_sat - fixed):
         if c in idx:
             if _drop(G, parts, c, target[c], rots(c, rot[c]), pl, inreg.get(c)):

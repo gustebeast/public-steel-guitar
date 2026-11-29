@@ -42,9 +42,52 @@ import time as _time_mod    # noqa: E402
 # 2026-11-18): with three jobs on the machine close_last ran out of its 1200 s after half its
 # list -- 16 nets left open that a quiet run would have tried. The router moved to CPU time
 # for the same reason (negotiate._clock, 2026-11-14): the same board does the same work
-# whatever runs beside it. Nothing here runs in a subprocess, so CPU time is its own work.
-# CLOSE_LAST_CPU_CLOCK=0 restores the wall clock.
-_clock = _time_mod.process_time if os.environ.get("CLOSE_LAST_CPU_CLOCK", "1") == "1" else _time_mod.time
+# whatever runs beside it. CLOSE_LAST_CPU_CLOCK=0 restores the wall clock.
+# ⚠ AND ITS CHILDREN'S CPU IS ITS WORK TOO (brain_board fold13 / fold15_s1, 2026-11-27): the
+# pour guard measures power paths in widepath.py, a subprocess (KiCad's python has no scipy),
+# and process_time never saw it -- "out of time after 600 s" on an attempt that ran 1268 s,
+# the other 668 s in widepath. Every child close_last runs goes through _run_child, which adds
+# the child's own CPU seconds to the clock (CHILD_CPU), and main says the split at the end so
+# finish's CLOSE_TOTAL_S counts it as well.
+CHILD_CPU = [0.0]
+
+
+def _child_seconds(proc):
+    """User + kernel CPU seconds of a finished subprocess (0.0 where it cannot be read)."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            ft = [wintypes.FILETIME() for _ in range(4)]
+            if not ctypes.windll.kernel32.GetProcessTimes(
+                    wintypes.HANDLE(int(proc._handle)), *[ctypes.byref(f) for f in ft]):
+                return 0.0
+            return sum((f.dwHighDateTime << 32 | f.dwLowDateTime) for f in ft[2:]) / 1e7
+        import resource                     # posix: children's totals, as a delta
+        r = resource.getrusage(resource.RUSAGE_CHILDREN)
+        tot = r.ru_utime + r.ru_stime
+        d, _child_seconds.last = tot - getattr(_child_seconds, "last", 0.0), tot
+        return d
+    except Exception:
+        return 0.0
+
+
+def _run_child(cmd):
+    """subprocess.run(cmd, check=True) whose CPU seconds go on close_last's clock."""
+    import subprocess
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    out, err = proc.communicate()
+    CHILD_CPU[0] += _child_seconds(proc)
+    if proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, cmd, out, err)
+    return out
+
+
+def _cpu_clock():
+    return _time_mod.process_time() + CHILD_CPU[0]
+
+
+_clock = _cpu_clock if os.environ.get("CLOSE_LAST_CPU_CLOCK", "1") == "1" else _time_mod.time
 # ⚠ ONE NET MUST NOT EAT THE CLOCK (brain_board mV40, 2026-11-18): UI_ENC_B was taken up and
 # put back 25 times through _rip_one's first/stay retries, 600 s spent, and ten nets later
 # in the list were never tried at all. With CLOSE_LAST_NET_SHARE=k a net's search ends at
@@ -73,11 +116,14 @@ RIP_VERIFY = os.environ.get("CLOSE_RIP_VERIFY", "0") == "1"
 # quality.power_paths (R70 is port A's 5 mR sense resistor). Its pour island at R70.1 was
 # "closed" with 3.2 mm of 0.2 mm track -- IPC-2221 asks ~2.8 mm at 5 A -- and the unconnected
 # count went down while quality's count stayed level (the open FAIL became a choke FAIL):
-# connected on paper, a fuse in practice. With CLOSE_POWER_GUARD=1 a power-path net's width
-# ladder stops at quality.required_width_mm(amps) on an outer layer, the rip-up (which lays
-# at signal width) is skipped for it, and it is left open saying it cannot carry the current
-# -- an open the board must fix in its copper, not a thin closure that hides it (flag while A/B'd).
-POWER_GUARD = os.environ.get("CLOSE_POWER_GUARD", "0") == "1"
+# connected on paper, a fuse in practice. A power-path net's width ladder stops at its drawn
+# width (copper.drawn_width_mm(amps) on an outer layer), the rip-up (which lays at signal
+# width) is skipped for it, and it is left open saying it cannot carry the current -- an open
+# the board must fix in its copper, not a thin closure that hides it.
+# ALWAYS ON (brain_board fold7c, 2026-11-26): it was a flag, off by default, and the fold runs
+# never set it -- +24V Q209>F203 (3 A) was "closed" with 6.78 mm of 0.20 mm track on In2,
+# KiCad read the net as connected and the power gate read it OPEN. A fake connection is a
+# correctness bug, not a tuning choice, so there is no switch.
 # ⚠ ANOTHER NET'S CLOSURE MUST NOT CUT A POWER POUR (brain_board W48w seed 1, 2026-11-20).
 # Pours are not obstacles to the search (repair_search.track_ok says why: the fill retreats
 # round whatever is laid). For a power pour that retreat IS the damage: with PA_VOUT_SNS's
@@ -141,14 +187,19 @@ def _scipy_py():
     if os.environ.get("CADKIT_SCIPY_PY"):
         return [os.environ["CADKIT_SCIPY_PY"]]
     if _sh.which("py"):
-        return [_sh.which("py"), "-3.12"]
+        # ⚠ THE INTERPRETER ITSELF, NOT THE LAUNCHER: py.exe starts python.exe as ITS child, so
+        # the CPU _run_child reads off the process it started was the launcher's -- ~0 s
+        if not getattr(_scipy_py, "exe", None):
+            import subprocess
+            _scipy_py.exe = subprocess.run([_sh.which("py"), "-3.12", "-c", "import sys; print(sys.executable)"],
+                                           capture_output=True, text=True, check=True).stdout.strip()
+        return [_scipy_py.exe]
     return [_sh.which("python3") or "python"]
 
 
 def _path_widths(board, ents):
     """{name: widest-path mm} for power_paths entries `ents`, on `board`'s copper as filled.
     Each net is rasterised alone (copper of other nets never touches it) over its own bbox."""
-    import subprocess
     import tempfile
     import numpy as np
     from PIL import Image, ImageDraw
@@ -260,9 +311,7 @@ def _path_widths(board, ents):
                  holes=np.array(hp) if hp else np.zeros((0, 3)),
                  scale=json.dumps(_SCALE), specs=json.dumps(specs),
                  **{"mask_" + k: m for k, m in masks.items()})
-        subprocess.run(_scipy_py() + [os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                   "widepath.py"), npz, js],
-                       check=True, capture_output=True, text=True)
+        _run_child(_scipy_py() + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "widepath.py"), npz, js])
         out.update({n_: r_["width"] for n_, r_ in json.load(open(js)).items()})
         for f_ in (npz, js):
             try:
@@ -445,8 +494,16 @@ def _zone_point(board, net, layer, toward, inset=0.35):
 
 
 def _island_retarget(board, net, layer, p, inset=0.35):
-    """((layer, start), (layer, target)) joining the pour island at `p` on `layer` to the
-    nearest same-net copper outside it, or None when `p` is in no piece of the net's pour."""
+    """((layer, start), (layer, target), pads) joining the pour island at `p` on `layer` to the
+    nearest same-net copper outside it, or None when `p` is in no piece of the net's pour.
+    `pads` are the island's own pads ("U220.18"), for the current the join must carry.
+
+    ⚠ THE JOIN STARTS AT THE ISLAND'S COPPER NEAREST THE REST, NOT AT ITS FIRST PAD
+    (brain_board fold12, 2026-11-27). BST_SW's pour broke into the switch node (115.7 mm2:
+    L204, Q208/Q209, C299) and a 0.8 mm2 sliver on U220.18, 0.2 mm below it. The piece
+    nearest DRC's point was the big one and the join started at its first pad, 15.1 mm from
+    the sliver: a ROUTER OPEN over a 0.2 mm gap. The start is now the island point (pad or
+    inset fill vertex) nearest any outside copper."""
     lid = board.GetLayerID(layer)
     P = pcbnew.VECTOR2I(pcbnew.FromMM(p[0]), pcbnew.FromMM(p[1]))
     pieces = []
@@ -467,35 +524,42 @@ def _island_retarget(board, net, layer, p, inset=0.35):
     isl = pieces[min(near)[1]]
     others = [pc for i, pc in enumerate(pieces) if i != min(near)[1]]
     inside = lambda q: isl.Contains(q) or isl.Collide(q, pcbnew.FromMM(0.05))
-    start = None
+    pads, starts = [], []
     for f in board.GetFootprints():
         for q in f.Pads():
             if q.GetNetname() == net and q.IsOnLayer(lid) and inside(q.GetPosition()):
-                start = (layer, (pcbnew.ToMM(q.GetPosition().x), pcbnew.ToMM(q.GetPosition().y)))
+                pads.append("%s.%s" % (f.GetReference(), q.GetNumber()))
+                starts.append(q.GetPosition())
+    d = pcbnew.FromMM(inset)
+    o = isl.Outline(0)
+    for i in range(o.PointCount()):
+        v = o.CPoint(i)
+        for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            q = pcbnew.VECTOR2I(v.x + dx, v.y + dy)
+            if isl.Contains(q):
+                starts.append(q)
                 break
-        if start:
-            break
-    if start is None:
-        start = (layer, _zone_point(board, net, layer, p, inset) or p)
-    sx, sy = pcbnew.FromMM(start[1][0]), pcbnew.FromMM(start[1][1])
+    if not starts:
+        P0 = pcbnew.VECTOR2I(*[pcbnew.FromMM(c) for c in (_zone_point(board, net, layer, p, inset) or p)])
+        starts.append(P0)
     cands = []
     for f in board.GetFootprints():
         for q in f.Pads():
             c = q.GetPosition()
-            if q.GetNetname() == net and not inside(c):
+            if q.GetNetname() == net and not isl.Collide(c, pcbnew.FromMM(0.3)):
                 L = layer if q.IsOnLayer(lid) else ("F.Cu" if q.IsOnLayer(pcbnew.F_Cu) else "B.Cu")
                 cands.append((L, c))
     for t in board.GetTracks():
         if t.GetNetname() != net:
             continue
+        # copper touching the island is the island's own (0.3 mm: a track end on its edge)
         if t.GetClass() == "PCB_VIA":
-            if not inside(t.GetPosition()):
+            if not isl.Collide(t.GetPosition(), pcbnew.FromMM(0.3)):
                 cands.append((layer, t.GetPosition()))
         else:
             for c in (t.GetStart(), t.GetEnd()):
-                if not inside(c):
+                if not isl.Collide(c, pcbnew.FromMM(0.3)):
                     cands.append((board.GetLayerName(t.GetLayer()), c))
-    d = pcbnew.FromMM(inset)
     for piece in others:
         o = piece.Outline(0)
         for i in range(o.PointCount()):
@@ -507,8 +571,21 @@ def _island_retarget(board, net, layer, p, inset=0.35):
                     break
     if not cands:
         return None
-    L, c = min(cands, key=lambda lc: (lc[1].x - sx) ** 2 + (lc[1].y - sy) ** 2)
-    return start, (L, (pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)))
+    # the island's own copper nearest each candidate: its outline's nearest point, stepped
+    # `inset` into the fill (a rectangle's corners alone left a 0.2 mm gap joined from 6 mm off)
+    oc = isl.Outline(0)
+    for _L, c in cands:
+        e = oc.NearestPoint(c)
+        dx, dy = e.x - c.x, e.y - c.y
+        h = math.hypot(dx, dy)
+        if h > 0:
+            q = pcbnew.VECTOR2I(int(e.x + dx / h * d), int(e.y + dy / h * d))
+            if isl.Contains(q):
+                starts.append(q)
+    S, (L, c) = min(((s_, lc) for s_ in starts for lc in cands),
+                    key=lambda t: (t[1][1].x - t[0].x) ** 2 + (t[1][1].y - t[0].y) ** 2)
+    mm = lambda v: (pcbnew.ToMM(v.x), pcbnew.ToMM(v.y))
+    return (layer, mm(S)), (L, mm(c)), pads
 
 
 def _open_count(board, net):
@@ -1049,7 +1126,7 @@ def _rip_one(board, stem, net, model, layers, layer_id, named, gap, tries, close
     if _clock() > deadline:
         print("close_last: %s -- out of time before the way through was looked for" % net)
         return board, 0
-    W_ = nw or WIDTH            # a power net (CLOSE_POWER_GUARD) is laid at the width its current needs
+    W_ = nw or WIDTH            # a power net is laid at the width its current needs
     res = search(model, tries, W_)
     if res is None:
         print("close_last: %s -- no path even through other nets' track" % net)
@@ -1161,9 +1238,137 @@ def _rip_one(board, stem, net, model, layers, layer_id, named, gap, tries, close
     return board, 0
 
 
+# ⚠ THE GUARD SIZES A BREAK BY THE CURRENT THAT CROSSES IT, NOT THE NET'S BIGGEST PATH
+# (brain_board fold7d, 2026-11-26). Sized by the net's max, VIN_BRAIN's 6.5 A asked 2.70 mm
+# of every joint, and six were left open as CAN'T CARRY -- C202.1, C97.1, C248.1 (caps),
+# U16.8/9 (sense), D201.1 / D212.1 (TVS): branches no stated current flows through, while
+# the 6.5 A trunk R112.2>Q202.3 was already joined. DRC's unconnected pairs are the
+# ratsnest, a tree over the net's copper islands, so the current through one break is the
+# sum of the quality.power_paths whose ends fall on opposite sides of that tree edge. A
+# break with an end that cannot be placed on an island keeps the net's max (unjudged).
+def _island_pads(board, conn, net, it):
+    p = pcbnew.VECTOR2I(pcbnew.FromMM(it["pos"]["x"]), pcbnew.FromMM(it["pos"]["y"]))
+    tol = pcbnew.FromMM(0.005)
+    o = None
+    for f in board.GetFootprints():
+        for q in f.Pads():
+            if q.GetNetname() == net and q.HitTest(p):
+                o = q
+                break
+        if o is not None:
+            break
+    if o is None:
+        for t in board.GetTracks():
+            if t.GetNetname() != net:
+                continue
+            ends = (t.GetPosition(),) if t.GetClass() == "PCB_VIA" else (t.GetStart(), t.GetEnd())
+            if any((e - p).EuclideanNorm() <= tol for e in ends):
+                o = t
+                break
+    if o is None:
+        for z in board.Zones():
+            if z.GetNetname() == net and any(z.HitTestFilledArea(L_, p) for L_ in z.GetLayerSet().Seq()):
+                o = z
+                break
+    if o is None:
+        return None
+    seen, todo, pads = {o.m_Uuid.AsString()}, [o], set()
+    while todo:
+        x = todo.pop()
+        if x.GetClass() == "PAD":
+            pads.add("%s.%s" % (x.GetParentFootprint().GetReference(), x.GetNumber()))
+        for y in conn.GetConnectedItems(x):
+            k = y.m_Uuid.AsString()
+            if k not in seen and y.GetNetname() == net:
+                seen.add(k)
+                todo.append(y)
+    return frozenset(pads) or None
+
+
+def _cut_amps(board, net, pads, paths):
+    """The stated current between a pour island (its pads, and those its tracks reach) and the
+    rest of the net: the quality.power_paths with an end on each side.
+
+    ⚠ A ZONE-TO-ZONE BREAK WAS SIZED AT THE NET'S BIGGEST CURRENT (brain_board fold11/12,
+    2026-11-27). DRC names both ends of an island break by one zone corner, _island_pads
+    finds no copper there, and the break kept the net's max: BST_SW's 6.5 A asked 2.70 mm
+    (6.15 inner) to join U220.18 -- the LM5122's SW pin, the high-side gate drive's return,
+    which carries the driver's gate charge, not switch current -- and it was left open as
+    CAN'T CARRY. The island is placed by _island_retarget, so its current is judged too."""
+    board.BuildConnectivity()
+    conn = board.GetConnectivity()
+    by = {"%s.%s" % (f.GetReference(), q.GetNumber()): q for f in board.GetFootprints()
+          for q in f.Pads() if q.GetNetname() == net}
+    todo = [by[k] for k in pads if k in by]
+    seen = {x.m_Uuid.AsString() for x in todo}
+    left = set()
+    while todo:
+        x = todo.pop()
+        if x.GetClass() == "PAD":
+            left.add("%s.%s" % (x.GetParentFootprint().GetReference(), x.GetNumber()))
+        for y in conn.GetConnectedItems(x):
+            k = y.m_Uuid.AsString()      # pads, tracks and vias only: the pour is what is split
+            if k not in seen and y.GetNetname() == net and y.GetClass() != "ZONE":
+                seen.add(k)
+                todo.append(y)
+    del conn
+    amps = 0.0
+    for p_ in paths:
+        if p_["net"] != net or not float(p_.get("amps", 0) or 0) > 0:
+            continue
+        ends = [p_["from"]] + (p_["to"] if isinstance(p_["to"], list) else [p_["to"]])
+        ends = [e for x in ends for e in x.split("+")]
+        if any(e in left for e in ends) and any(e not in left for e in ends):
+            amps += float(p_["amps"])
+    print("close_last: %s island %s carries %.2f A of stated current"
+          % (net, ",".join(sorted(left))[:40], amps))
+    return amps
+
+
+def _break_amps(board, todo, raw, paths):
+    """The stated current through each todo break (None = unjudged: use the net's max)."""
+    paths = [p_ for p_ in paths if float(p_.get("amps", 0) or 0) > 0]
+    pnets = {p_["net"] for p_ in paths}
+    out = [None] * len(todo)
+    if not pnets:
+        return out
+    board.BuildConnectivity()
+    conn = board.GetConnectivity()
+    sides = {}
+    for k, (t, (ia, ib)) in enumerate(zip(todo, raw)):
+        if t[0] in pnets:
+            a, b = _island_pads(board, conn, t[0], ia), _island_pads(board, conn, t[0], ib)
+            if a and b:
+                sides[k] = (a, b)
+    del conn
+    for k, (A, B) in sides.items():
+        net = todo[k][0]
+        es = [(j, s_) for j, s_ in sides.items() if todo[j][0] == net and j != k]
+        comp, grow = {A}, True
+        while grow:
+            grow = False
+            for _j, (X, Y) in es:
+                for P_, Q_ in ((X, Y), (Y, X)):
+                    if P_ in comp and Q_ not in comp:
+                        comp.add(Q_)
+                        grow = True
+        left = set().union(*comp)
+        amps = 0.0
+        for p_ in paths:
+            if p_["net"] != net:
+                continue
+            ends = [p_["from"]] + (p_["to"] if isinstance(p_["to"], list) else [p_["to"]])
+            if any(e in left for e in ends) and any(e not in left for e in ends):
+                amps += float(p_["amps"])
+        out[k] = amps
+        print("close_last: %s break %s | %s carries %.2f A of stated current"
+              % (net, ",".join(sorted(A))[:40], ",".join(sorted(B))[:40], amps))
+    return out
+
+
 def main(stem):
     d = json.load(open(stem + ".finish.drc.json", encoding="utf-8"))
-    todo = []
+    todo, raw = [], []
     for u in d.get("unconnected_items", []):
         if len(u.get("items", [])) != 2:
             continue
@@ -1171,12 +1376,14 @@ def main(stem):
         if na and na == nb:
             za, zb = (i["description"].startswith("Zone") for i in u["items"][:2])
             todo.append((na, la, pa, ta, lb, pb, tb, za, zb))
+            raw.append(u["items"][:2])
     # nets finish.py asks to leave alone on this attempt: a closure of theirs broke a rule
     # last time, and one bad closure must not cost the board the good ones (see finish.py)
     skip = {s for s in os.environ.get("CLOSE_LAST_SKIP", "").split(",") if s}
     if skip:
         print("close_last: leaving %s open on this attempt" % ", ".join(sorted(skip)))
-        todo = [t for t in todo if t[0] not in skip]
+        keep = [k for k, t in enumerate(todo) if t[0] not in skip]
+        todo, raw = [todo[k] for k in keep], [raw[k] for k in keep]
     if not todo:
         print("close_last: nothing to close")
         return 0
@@ -1196,6 +1403,7 @@ def main(stem):
     for _p in ((_notes.get("quality") or {}).get("power_paths") or ()):
         amps_of[_p["net"]] = max(amps_of.get(_p["net"], 0.0), float(_p.get("amps", 0) or 0))
     _GUARD_NETS.update(n for n, a in amps_of.items() if a > 0)
+    brk_amps = _break_amps(board, todo, raw, (_notes.get("quality") or {}).get("power_paths") or ())
     if POUR_GUARD == "2":
         global _REQ
         from quality import required_width_mm as _rw
@@ -1207,8 +1415,8 @@ def main(stem):
             if float(_p.get("amps", 0) or 0) > 0:
                 _t = _p["to"][0] if isinstance(_p["to"], list) else _p["to"]
                 _PATHS.append(dict(_p, _name="%s %s>%s" % (_p["net"], _p["from"], _t)))
-    if POWER_GUARD and amps_of:
-        from quality import required_width_mm as _req_w
+    if amps_of:
+        from copper import drawn_width_mm as _drawn_w     # the need + one raster step (copper.py)
         _qn = _notes.get("quality") or {}
     layers = [L for L in LAYERS if L in have and L not in plane]
     _NET_LAYERS.update({n: set(v) for n, v in (_notes.get("net_layers") or {}).items()})
@@ -1252,8 +1460,11 @@ def main(stem):
         if za and zb and abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) < 0.05:
             rt = _island_retarget(board, net, la, pa)
             if rt:
-                (la, pa), (lb, pb) = rt
+                (la, pa), (lb, pb), _ipads = rt
                 za = zb = ta = tb = False
+                if brk_amps[_i] is None and _ipads:
+                    brk_amps[_i] = _cut_amps(board, net, _ipads,
+                                             (_notes.get("quality") or {}).get("power_paths") or ())
                 print("close_last: %s -- pour island at (%.2f, %.2f): joining it from (%.2f, %.2f) "
                       "to the net's copper at (%.2f, %.2f) on %s" % (net, rt[0][1][0], rt[0][1][1],
                                                                        pa[0], pa[1], pb[0], pb[1], lb))
@@ -1347,27 +1558,45 @@ def main(stem):
             _ladder.append(round((want_w + WIDTH) / 2.0, 2))
         if want_w > WIDTH:
             _ladder.append(WIDTH)
-        _need = 0.0
-        if POWER_GUARD and amps_of.get(net):
-            _need = round(_req_w(amps_of[net], "F.Cu", _qn), 2)
+        _need = _need_all = 0.0
+        _steps = [(w_, None) for w_ in _ladder]      # (width, layers): None = _lays as asked
+        _amps = brk_amps[_i] if brk_amps[_i] is not None else amps_of.get(net, 0.0)
+        if _amps:
+            _need = _drawn_w(_amps, "F.Cu", _qn)
             if _need <= WIDTH:          # signal width already carries it: no guard
                 _need = 0.0
             else:
                 _ladder = [w_ for w_ in sorted(set(_ladder + [_need]), reverse=True) if w_ >= _need]
-        for _i, width in enumerate(_ladder):
+                # ⚠ AN INNER LAYER CARRIES LESS AT THE SAME WIDTH (brain_board fold7d, 2026-11-26):
+                # the guard sized +24V's closure for F.Cu (0.95 mm at 3 A) and the search laid it
+                # on In2, where 0.95 mm reads 0.41 mm outer-equivalent -- the gate's FAIL at 0.39 /
+                # 0.90. maze3d takes one width for every layer, so a power net is searched on the
+                # outer layers at the outer need first, then on every layer at the widest need any
+                # of them has (the rip-up likewise): never narrower than the layer it lands on.
+                _out = [L_ for L_ in layers if L_ in ("F.Cu", "B.Cu")]
+                _need_all = max([_need] + [_drawn_w(_amps, L_, _qn) for L_ in layers])
+                _steps = [(w_, _out) for w_ in _ladder] if _out else []
+                if _need_all > _need or not _out:
+                    _steps.append((max(_ladder[-1], _need_all), None))
+        for _i, (width, _only) in enumerate(_steps):
             for (la, pa), (lb, pb), step in tries:
                 # the clock again: one net's pairings can outlast the whole budget
                 if _clock() > _end:
                     break
-                res = RS.maze3d(model, _lays(net, layers, la, lb), pa, la, pb, lb, w=width, step=step,
-                                reach=REACH)
+                if _only is not None and (la not in _only or lb not in _only):
+                    continue
+                _ls = _lays(net, layers, la, lb)
+                if _only is not None:
+                    _ls = [L_ for L_ in _ls if L_ in _only]
+                res = RS.maze3d(model, _ls, pa, la, pb, lb, w=width, step=step, reach=REACH)
                 if res is not None:
                     break
             if res is not None:
                 break
-            if width > WIDTH and _i + 1 < len(_ladder):
-                print("close_last: %s -- no path at %.2f mm, trying %.2f"
-                      % (net, width, _ladder[_i + 1]))
+            if width > WIDTH and _i + 1 < len(_steps):
+                print("close_last: %s -- no path at %.2f mm%s, trying %.2f%s"
+                      % (net, width, " (outer layers)" if _only is not None else "", _steps[_i + 1][0],
+                         " (outer layers)" if _steps[_i + 1][1] is not None else ""))
         if res is None:
             print("close_last: %s -- no path between (%.2f, %.2f) and (%.2f, %.2f)"
                   % (net, pa[0], pa[1], pb[0], pb[1]))
@@ -1378,12 +1607,12 @@ def main(stem):
                 ok = 0
                 if _clock() < _end and not (MAX_RESTORES and _RESTORES.get(net, 0) >= MAX_RESTORES):
                     board, ok = _rip_one(board, stem, net, model, layers, layer_id, named, gap,
-                                         tries[:4] + tries[-2:], close_w, _end, nw=_need)
+                                         tries[:4] + tries[-2:], close_w, _end, nw=_need_all)
                 made += ok
                 if not ok:
-                    print("close_last: %s -- CAN'T CARRY: %.1f A wants %.2f mm and no path is that "
+                    print("close_last: %s -- CAN'T CARRY: %.1f A wants %.2f mm (%.2f on an inner layer) and no path is that "
                           "wide, even taking others up; left open (fix the copper, not a thin "
-                          "closure)" % (net, amps_of[net], _need))
+                          "closure)" % (net, _amps, _need, _need_all))
                 continue
             if _clock() < _end:
                 # then a way that keeps clear of other nets' track wherever it can: a longer
@@ -1430,4 +1659,9 @@ def main(stem):
 
 
 if __name__ == "__main__":
-    main(os.path.abspath(sys.argv[1]))
+    try:
+        main(os.path.abspath(sys.argv[1]))
+    finally:
+        # finish adds the CHILD_CPU figure to close_last.py's own (its CLOSE_TOTAL_S)
+        print("close_last: CPU %.0f s own, CHILD_CPU %.1f s in child processes"
+              % (_time_mod.process_time(), CHILD_CPU[0]), flush=True)
