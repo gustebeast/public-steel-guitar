@@ -43,3 +43,22 @@ M17 FB1 damping (Q ~8 near 150 kHz est.); M20 I2C2 rate / pull-ups across J4, SA
 far-end short vs U5's 3.9 A limit; M41 PWR_BTN firmware debounce or 100 nF on BTN_OUT_G; M23 ESD behind the
 CMCs; M40 "do not substitute" parts. Plus M11 (board M4 mount, CAD fit on the current placement), M29-M31,
 M37, M38 (see build.md).
+
+## Update 2026-11-29 (later): what was fixed, signed and recorded
+
+| item | outcome | commit |
+|---|---|---|
+| M7/M23 R41 | 900k 0.1 % 1206 (C871499): no E96 1 % value stays in 891-909k | 6dcbaab20 |
+| M7 U13/U14 VCC | C330/C331 2.2 uF 50 V 0805 at pin 24 (~1 uF at 20 V bias) | 6dcbaab20 |
+| M42 U220 | value LM5122MHX/NOPB (C77241) | 6dcbaab20 |
+| M18 CM5 back-feed | CONFIRMED (CM5 datasheet 4.2.1 p.23): BSS138 pass gates Q230/Q231 on GPIO25/GPIO9, hub U37 behind U45 (ON = CM5_3V3), R227 on CM5_3V3, firmware rule for PA9/PA10/OTG D+; M43 re-signed | 1328cef67 |
+| M18 I2C2 / optical | CONFIRMED (ADC3140 7.1, IOVDD + 0.3): U16 to I2C1, R84/R85 removed, J4 contract (optical side pulls up to its IOVDD), firmware rule | 061497bb4 |
+| M16 Q202 inrush | CONFIRMED (~814 uF, 33 V/ms, ~27 A): C249 470 nF (~1.3 A, inside the SOA) | e14f8298c |
+| M24 Y2 | CONFIRMED (CL ~11-13 pF from 16 pF/pin in series + stray): X322512MOB4SI C70565, 12 pF | e14f8298c |
+| M4/M7 C219/C298 | CONFIRMED (nominal = minimum, under it at bias): 10 uF 25 V 0805 | e14f8298c |
+| M18 | SIGNED (brain_manual.py), with Q230/Q231 orientation vs DS30144 | 99b2be778 |
+| M2 D18/D218 | KENTO numbers the anode pin 1, KiCad pad 1 is the cathode: PART_NOTES for C12624 / C2286 (green cathode corner on pad 1). M2 stays OPEN for the other polarised parts | 99b2be778 |
+| M35 ES0392 | Rev 16 read; the rev-V items in what this board uses are in FIRMWARE_NOTES (FDCAN 2.24.3/4, USART 2.20.3/4, I2C 2.19.3/4/9, ADC injected/dual, TIM 2.16.2, OTG 2.25.6/7, backup domain 2.2.32). M35 stays OPEN for the non-ST parts (AD8402, AP33772S, AP211x, USBLC6, CH334P, B0509S, CM5) | this commit |
+| M1/M32 J4 | NOT KEYED, by record: no keyed part in the HX PZ1.27 family; a turned plug hurts the optical side only; BH127VS-20P-H49 (C42462829) is the keyed option if wanted | this commit |
+
+Cost, steps 1+2, per instrument at qty 10: about +$0.62 in parts, plus two new extended types (BSS138-7-F, C70565) at about $0.30 each. A basic N-FET was checked first: JLC's only two basic SOT-23 N-FETs are the 2N7002 (Vth up to 2.5 V) and the AO3400A (Ciss 630 pF, which would slow M43's SWD flash path to about 30 kHz).

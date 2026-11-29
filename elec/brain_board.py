@@ -1204,6 +1204,15 @@ def brain_board():
                      (14, io["SAI_SD5"]), (15, gnd), (16, io["OPT_EMIT"]), (17, gnd),
                      (18, io["I2C2_SDA"]), (19, io["I2C2_SCL"]), (20, gnd)):
         net += j4[pin]
+    # J4 IS NOT KEYED, by record (brain manual review M1 / M32, 2026-11-29). The HX PZ1.27 family has
+    # no shrouded or keyed 2x10 (JLC lists the PZ pin headers and PM sockets only); a box header
+    # exists in another family (BH127VS-20P-H49, C42462829, 2791 on 2026-11-29: not adopted -- its
+    # land and shroud are not drawn yet, and the optical board's end would change with it). A plug
+    # turned 180 deg puts ways 1/2 (+5V_OPT) on 20 (GND) and 19 (SCL): this side survives it (U15's
+    # 1.61-1.80 A limit with OPT_FAULT_N; PF1 is FT_f, DS12110 pin table), the OPTICAL side does not
+    # (5 V on converter SCL pins rated to IOVDD + 0.3 V). Relied on instead: the ribbon is assembled
+    # once, inside the instrument, both ends marked -- J4's silk pinout block (silk_pinout) and the
+    # cable's pin-1 stripe -- and the optical board is plugged before the first power-up.
     # J4 CONTRACT (brain manual review M18 / M20, 2026-11-29): the optical board pulls SDA / SCL
     # (ways 18 / 19) up to ITS OWN IOVDD, once, and this board has none -- so nothing drives the
     # converters' I2C pins while +5V_OPT is off. SAI_SCK / SAI_FS / OPT_EMIT are MCU outputs that
@@ -2422,6 +2431,23 @@ FIRMWARE_NOTES = [
     "DMA buffers in non-cacheable RAM (MPU) or with explicit cache maintenance: the H7's "
     "classic stale-data fault.",
     "No interrupts-off critical sections around the motor weight table: swap a pointer.",
+    # ES0392 Rev 16 (STM32H742/743/750/753 errata, read 2026-11-29, brain manual review M35): the
+    # limitations its Table 3 marks for silicon rev V in what THIS board uses. Rev Y/W-only items
+    # (2.2.13 OTG_FS PHY drive, 2.2.14 I/O leakage above VDD, 2.2.21 no 480 MHz) do not apply to rev V;
+    # no SAI limitation is listed for rev V.
+    "STM32H743 errata (ES0392 Rev 16, rev V): FDCAN 2.24.3 -- keep edge filtering OFF (CCCR.EFBI = 0); "
+    "2.24.4 -- use the Tx FIFO alone, or give dedicated Tx buffers no higher priority than the FIFO. "
+    "USART1 2.20.3 -- a sub-half-bit glitch in the stop bit can corrupt a byte: frame the CM5 link "
+    "with a CRC and retry; 2.20.4 -- see the DMA-stream note there if USART1 uses DMA. I2C 2.19.4 "
+    "-- clear a spurious BERR in controller mode and carry on; 2.19.9 -- keep the I2C kernel clock "
+    "out of the APB/kernel ratio 1.5-3, or pre-load TXDR; 2.19.3 -- an I2C kernel clock period shorter "
+    "than the bus's minimum tSU;DAT (250 ns standard, 100 ns fast mode: above 10 MHz). ADC1 2.9.2-2.9.6 / 2.9.12-13 concern "
+    "injected conversions, context queues and dual mode: use regular single-ADC conversions only. "
+    "TIM 2.16.2 -- do not change a compare value to one that matches on the very next counter tick "
+    "(OPT_EMIT's TIM2_CH2). USB device 2.25.6 (false CIDSCHG after reset: check the mode before "
+    "acting) and 2.25.7 (zero-length packets: the sheet's DIEPCTL sequence) if the OTG core shows "
+    "them. 2.2.32 -- VBAT is tied to +3V3D: the backup domain is not used; if it ever is, erase it "
+    "in the boot code after a power-on reset.",
     "The optical ribbon (J4): PF0/PF1 (I2C2), the SAI1-3 clock and data pins and OPT_EMIT stay "
     "analog until OPT_VBUS_EN (PD13, U15 EN) is high and +5V_OPT is up (OPT_FAULT_N, PG2, high), and "
     "go back to analog before it is switched off -- the converters' inputs are rated to IOVDD + "
