@@ -29,6 +29,9 @@
 - face_decaps pour-leg refusal (DECAP CROSSED (pour leg)): cadkit bronner/decap-pour-leg b0dd66e on 59cc7ba, test_decap_face case 8, suite = baseline. Sent to lead. Unit-test proof only (fold18's dirs hold the post-turn state).
 - decap-pour-leg MERGED (main b0dd66e, vendored 3f38435a1). p28c fold runs on canonical b0dd66e (ck_dz checked out at main). FOLD REPORT MUST LIST every DECAP CROSSED (pour leg) line from place_init (cap + leg) -- a refused turn leaves the cap crossed; lead decides re-route leg vs move cap.
 - a32-skip MERGED (main 284678c, vendored 07e85e329). p28c READY: ck_dz detached at main 284678c (carries cells pour gate + decap pour-leg refusal -- state that as the cadkit baseline in the fold report). pourtry on fold19_on_s1 with 284678c: layout rc 0, no POUR CUT; pregate PA_VCC 1.65 PASS, PA_VBUS 1.24 PASS, 0 FAIL / 8 WARN. Launch when the seed 2 pair ends: routePS3, CK=ck_dz, --max 2, s1 pair then s2 pair.
+- fold19 seed 2 JUDGED (p27b, ck_ts eb06276): off_s2 joins 32, 2 FAIL (PA_VBUS FL1.4>R70.1 0.45, V5_PRE L1.2>R98.1 0.07) / 4 OPEN, place_init 2382 s, cells 10345 s, finish 5957 s, peak commit 17.56 GB. on_s2 joins 44, 1 FAIL (PA_VBUS 0.60) / 7 OPEN, cells 8679 s, peak commit 12.00 GB (CAP HIT). Wall loses on both seeds (s1 23 vs 54, s2 32 vs 44).
+- via wall DELETED: bronner/via-whole-wall (was eb06276) branch deleted, ck_ts detached at main 284678c; OWNROUTE_WHOLE_VIA_WALL never reached main.
+- p28c first launch stopped at REGION LEAK pd: R70 (STOPGAP physical hold, inside pd, netlist-owned) unbound -- pourtry runs layout only, so it cannot see this. Fix: R70 added to the pd in_region refs (intent_p28c + intent_p28; region_leaks -> []). fold20_a_s1 / fold20_a_s2 relaunched 2026-11-29 on ck_dz 284678c, routePS3, --max 2 (one arm per seed, both seeds together).
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
