@@ -145,4 +145,18 @@ MANUAL = {
         'low). Bidirectional, either way round: LESD5L5.0CT1G (D2/D3/D12/D13) and TPD1E10B06 (D5/D7). '
         'C313/C314 MA50V330M10X12: + on +24V, + side marked by the chamfered base corners (sheet p.2).'
     ),
+    # ratings (2026-11-29)
+    "M5": (
+        'voltage_check.py --declare on the 2026-11-29 netlist: 1839 pins, 1657 checked, FAIL 0, SUSPECT 0, '
+        'UNVERIFIED 0. The 14 FAULT lines are fault-only levels (a shorted conductor), not steady or transient. '
+        'Fixed in this review: +5V_A at LP2985 non-A +-4 % (SLVS522O p.5: 5.20 / 5.36 V); VIN_BRAIN at the '
+        'port clamps D11/D15 SMBJ22A (29.1 V at 4.3 A), since R112 4 mR ties it to VIN_BUS, so L202 FXL0630 '
+        '(VW 30 V max, cjiang p.14) holds; ISO9_RAW 10.8 / 11.5 V against the YLPTEC sheet (+-15 % envelope, '
+        '+-1.2 % line, 0.03 %/C: 10.6 V worst); +3V3_HUB seeded; R41 (C871499, 200 V), Q230/Q231 (BSS138 '
+        '50 V / 20 V) and Y2 now rated. Caps: C92/C93 22 uF 35 V on VIN_BUS at 29.1 V peak (83 %), 21 V '
+        'steady (60 %); every 50 V part <= 75 %. Currents: J1/J2 and FL1/FL2 5 A against 3.25 A; R112 '
+        '0.26 W at 8 A; F203 1.70 / 3 A; J240 1 A per contact against 0.5-0.75 A per way. F201 (4 A) carries '
+        'the CM5 input and limits a soft fault; it opens only at 10 A (JDT p.2), so a hard U205 short is '
+        "the chargers' OCP. The description now says so."
+    ),
 }

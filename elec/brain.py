@@ -662,8 +662,9 @@ def brain(merged=None):
     vcc5, fb5, en5, comp5, comp5_z, fsw5 = (Net("VCC5"), Net("FB5"), Net("EN5"), Net("COMP5"),
                                            Net("COMP5_Z"), Net("FSW5"))
     vin_f = Net("VIN_CM5")
-    _two("F1", "Fuse", "JFC1206-1400FS", "4 A 63 V: a shorted U5 must not take VIN_BRAIN down "
-         "(25 W at a 9 V contract is 3.1 A in)", "Fuse:Fuse_1206_3216Metric", vin, vin_f)
+    _two("F1", "Fuse", "JFC1206-1400FS", "4 A 63 V: carries 25 W at a 9 V contract (3.1 A in) and protects the copper "
+         "against a soft fault; it opens only at 2.5 x In (10 A, JDT C136349 p.2), which two 3.25 A "
+         "contracts cannot supply, so a hard U5 short is caught by the chargers' OCP, not by F1", "Fuse:Fuse_1206_3216Metric", vin, vin_f)
     u5 = _part("U5", "TPS552892-Q1", "TPS552892QWRYQRQ1",
                "36 V 8 A fully integrated buck-boost, VIN_BRAIN 4-20 V -> 5.19 V for the CM5; "
                "resistor-set, no I2C (LCSC C22375748; TI SLVSGT7)",

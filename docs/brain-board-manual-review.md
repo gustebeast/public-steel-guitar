@@ -21,7 +21,7 @@ NRST pull-up drive the off CM5's GPIO25 through R232, and NRST can then sit near
 | M16 | Q202 soft start C249 22 nF / R250 22k: ~33 V/ms into >= 790 uF = ~26 A inrush vs a 3.25 A PD contract -> ~470 nF, check SOA | no |
 | M18/M27 | CM5 pins while it is off (RP-008180-DS-8 4.2.1): NRST via R232 into GPIO25 can sit ~0.9 V (U1 held in reset in minimal mode) -> Ioff open-drain buffer; MCU_TX 2.7 mA into the off CM5; U37 hub on +3V3D holds the CM5's D+ up -> power U37 from CM5_3V3; U1 D+ pull-up needs a firmware rule | no |
 | M18 | I2C2 (pulled to +3V3D, INA226 on it) crosses J4 into five unpowered TLV320ADC3140s -> move the INA226 or isolate J4's I2C; SAI clocks / OPT_EMIT need a sequencing rule | no |
-| M5 | +5V_A declared +-2.5 % (LP2985 non-A is +-4 %); VIN_BRAIN declared 37.4 V over L202's 30 V; F201 opens only at 10 A, which a PD source cannot supply | no |
+| M5 | +5V_A declared +-2.5 % (LP2985 non-A is +-4 %); VIN_BRAIN declared 37.4 V over L202's 30 V; F201 opens only at 10 A, which a PD source cannot supply | signed 2026-11-29 (brain_manual M5) |
 | M19 | Q4/Q5 gates from PWR_EN (<= ~4 V, below the 4.5 V Rds spec point); Q202 -4.1 V at 5 V in (R250 18k gives -4.5 V) | no |
 | M1/M32 | J4 unshrouded, not rotation-safe (a turned plug puts +5V_OPT on GND), way order typed only in brain_board.py, not harness.py | no |
 | M2 | D18/D218 (KENTO) number the anode pin 1 -- fab orientation unrecorded for every polarised part | signed 2026-11-29 (brain_manual M2) |
@@ -61,6 +61,7 @@ M37, M38 (see build.md).
 | M35 ES0392 | Rev 16 read; the rev-V items in what this board uses are in FIRMWARE_NOTES (FDCAN 2.24.3/4, USART 2.20.3/4, I2C 2.19.3/4/9, ADC injected/dual, TIM 2.16.2, OTG 2.25.6/7, backup domain 2.2.32). M35 stays OPEN for the non-ST parts (AD8402, AP33772S, AP211x, USBLC6, CH334P, B0509S, CM5) | this commit |
 | M35 non-ST | No maker errata exists for AD8402, AP33772S, AP2112K, AP2114H, USBLC6, CH334P or B0509S, so their datasheets were read for usage limits; all are met (AD8402 RS reset, B0509S 10 % load and 1000 uF cap limit, CH334P crystal). CM5's RP1 errata covers only analogue audio on GPIO18/19, and GPIO19 is used here as a digital line. M35 SIGNED | this commit |
 | M2 rest | Every polarised part was checked net by net against its datasheet marking: cathode bands, PESD2USB5UX pin 3 common anode, MA50V330 chamfer = +, and two bidirectional parts. M2 SIGNED | this commit |
+| M5 ratings | +5V_A at +-4 % (SLVS522O p.5); VIN_BRAIN at the port clamp's 29.1 V (R112 4 mR behind VIN_BUS), which keeps L202 inside VW 30 V; ISO9_RAW read off YLPTEC (10.6 V worst); F201's text says it does not catch a hard short; ratings added for R41, Q230/Q231 and Y2; volts/brain_board.json re-declared: FAIL 0, UNVERIFIED 0. M5 SIGNED | this commit |
 | M1/M32 J4 | NOT KEYED, by record: no keyed part in the HX PZ1.27 family; a turned plug hurts the optical side only; BH127VS-20P-H49 (C42462829) is the keyed option if wanted | this commit |
 
 Cost, steps 1+2, per instrument at qty 10: about +$0.62 in parts, plus two new extended types (BSS138-7-F, C70565) at about $0.30 each. A basic N-FET was checked first: JLC's only two basic SOT-23 N-FETs are the 2N7002 (Vth up to 2.5 V) and the AO3400A (Ciss 630 pF, which would slow M43's SWD flash path to about 30 kHz).

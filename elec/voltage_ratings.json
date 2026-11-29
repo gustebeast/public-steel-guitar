@@ -746,6 +746,34 @@
    "src": "Vishay SQD50P06-15L datasheet p.1 absolute maximum ratings: VDS -60 V, VGS +/-20 V, ID -50 A",
    "mpn": "SQD50P06-15L_GE3"
   },
+  "C871499": {
+   "mpn": "RT1206BRE07900KL",
+   "kind": "res",
+   "p": 0.25,
+   "v": 200.0,
+   "ohm": 900000.0,
+   "case": "1206",
+   "src": "LCSC C871499 listing (Yageo RT1206BRE07900KL, thin film 0.1 % 50 ppm, 1/4 W, 200 V), read 2026-11-29 for brain R41"
+  },
+  "C70565": {
+   "kind": "xtal",
+   "src": "passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
+   "mpn": "X322512MOB4SI"
+  },
+  "C40912": {
+   "kind": "fet",
+   "ch": "N",
+   "vds": 50.0,
+   "vgs": 20.0,
+   "id": 0.2,
+   "pins": {
+    "1": "G",
+    "2": "S",
+    "3": "D"
+   },
+   "src": "Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA",
+   "mpn": "BSS138-7-F"
+  },
   "C8545": {
    "kind": "fet",
    "ch": "N",

@@ -887,15 +887,22 @@ for _k, _v in list(SEEDS["brain_board"].items()):
     if _v[0] in ("like", "ratio") and _v[1] in ("+5V", "+3V3"):
         SEEDS["brain_board"][_k] = (_v[0], {"+5V": "+5V_A", "+3V3": "+3V3_A"}[_v[1]]) + tuple(_v[2:])
 SEEDS["brain_board"].update({
-    "ISO9_RAW": ("abs", dict(v=10.8, vt=11.5, why="U30 B0509S-1WR3, an UNREGULATED 9 V module: taken at "
-                                                 "+20 % for light load (ASSUMED -- Mornsun's load-regulation "
-                                                 "curve not read; open item with its pinout)")),
+    "ISO9_RAW": ("abs", dict(v=10.8, vt=11.5, why="U30 B0509S-1WR3, an UNREGULATED 9 V module. YLPTEC sheet "
+                                                 "(C5369463) p.2: accuracy +-15 % max across the error envelope "
+                                                 "at 10-100 % load; p.3: line +-1.2 % per +-10 % in, 0.03 %/C. "
+                                                 "Worst 9 x 1.18 = 10.6 V, under the 10.8 / 11.5 kept")),
     "ISO9": ("like", "ISO9_RAW", 0.0, "FB1 from ISO9_RAW"),
     "ISO_LDO_BYP": ("abs", dict(v=1.5, vt=1.5, why="LP2985 BYPASS: its internal ~1.2 V reference node; "
                                                    "1.5 V an assumed bound")),
-    "+5V_A": ("abs", dict(v=5.0 * 1.025, vt=5.0 * 1.025 * 1.03,
-                          why="U31 LP2985-50, standard grade +-2.5 % over temperature (ASSUMED from TI's "
-                              "LP2985 family; read SLVS522 when its LCSC code is picked); +3 % transient")),
+    "+5V_A": ("abs", dict(v=5.0 * 1.04, vt=5.0 * 1.04 * 1.03,
+                          why="U31 LP2985-50 (C74511), non-A grade: +-4 % at 1-150 mA over -40..125 C "
+                              "(SLVS522O p.5 s6.5); +3 % transient")),
+    # VIN_BRAIN is 4 mR (R112) behind VIN_BUS on this board, so the port clamps D11 / D15 bound it.
+    # The brain's BRAIN_VIN (SMF24A at the R1 leads, 37.4 V) does not apply here, and D201 (SMF24A,
+    # VBR from 26.7 V) only shares that clamp. Brain manual review M5, 2026-11-29: L202 FXL0630's
+    # VW max is 30 V, and the -MV75 part is not stocked.
+    "VIN_BRAIN": ("abs", dict(PORT_VIN, why="R112 (4 mR) behind VIN_BUS: " + PORT_VIN["why"])),
+    "+3V3_HUB": ("like", "+3V3D", 0.0, "U45 TPS22918 load switch: passes +3V3D to the hub while CM5_3V3 is up"),
     "+3V3_A": ("ldo", "U6", "AP2112K-3.3 from +5V_A: 3.3 V +1.5 %; +3 % transient"),
     **{n: ("like", "+3V3_A", 0.0, "an isolator's audio-side output / input at its +3V3_A VCC2")
        for n in ("I2S_CK_ISO", "I2S_MCK_ISO", "I2S_WS_ISO", "I2S_SDI_ISO", "I2S_SDO_ISO",
