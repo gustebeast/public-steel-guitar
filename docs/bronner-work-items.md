@@ -41,6 +41,7 @@
 - +24V_RIB / VIN_BUS LOCALISED: both are declared whole pours, identical rules p27b..p29, pregate PASS at full width (1.02 / 1.33) -- the ROUTE cuts them. History: +24V_RIB OPEN on both p27b off arms (masked worse), PASS on wall-on arms (1.02), thin on fold20. Foreign signal vias in the leg on every board (CANA_T_H/CANA_T_L/CANB_H in the +24V_RIB F.Cu leg; PDB_INT/GND/PA_VCC in VIN_BUS In2). ECO + _power_gate: fold20_a_s1 via_del 3 CAN vias -> +24V_RIB 0.29 -> 1.02 PASS (gv/eco20r_s1); fold20_a_s2 via_del 3 -> VIN_BUS 0.81 -> 1.33 PASS (gv/eco20v_s2A).
 - FIX bronner/pour-via-wall 0a178c8 (ck_mn, off main 532c8c3): pour rule `via_wall: true` -> zone "whole_vias" -> router walls other nets' vias out of THAT pour only (6f116af's whole_via_wall, built from the via_wall pours' own cells). 2.66 % of cells walled for a GND via (whole-pour wall: 8.3 %); 5 of 6 localised sites walled on the s1 placement. test_router_whole_via 1-6; suite = baseline + 2 new passes.
 - p30 READY = p29 + via_wall on +24V_RIB F.Cu and VIN_BUS In2.Cu legs (mV/intent_p30.json). pourtry (ck_mn) rc 0, both zones named whole_vias. Needs pour-via-wall merged; launch on fold21's result.
+- pour-via-wall = A/B first (lead): fold22 = p30 on ck_mn 0a178c8 (ck_mn now imported: no edits), queued in memgate --max 2 behind fold21; off arm = fold21 (p29, main 532c8c3). WIN = p30 beats p29 on joins AND power gate on BOTH seeds -> lead ffs; LOSS -> delete via_wall key, code, branch.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
