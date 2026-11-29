@@ -166,7 +166,7 @@ LCSC = {
     "SN74LVC06APWR": "C7807",       # TI hex inverter, open drain, TSSOP-14; 6,879 on 2026-11-17
     "SN74LVC2G06DBVR": "C402162",   # TI dual inverter, open drain, SOT-23-6; 8,555 on 2026-11-17
     "TPS22918DBVR": "C131941",      # TI 2 A load switch, SOT-23-6; 66,391 on 2026-11-17
-    "X322512MSB4SI": "C9002",       # YXC 12 MHz 3225; 477,806 on 2026-11-17
+    "X322512MOB4SI": "C70565",      # YXC 12 MHz 3225, CL 12 pF; 133,527 on 2026-11-29 (brain Y2; was the 20 pF C9002)
     "SMF6.0A": "C178260",           # SOD-123FL TVS, 6 V stand-off, 200 W; 182,665 on 2026-11-17
     "SMBJ22A": "C224015",           # Littelfuse SMB TVS, 22 V stand-off, 600 W: the output power half's port clamps
     "SMF24A": "C169430",            # SOD-123FL TVS, 24 V stand-off, 200 W; 99,839 on 2026-10-30

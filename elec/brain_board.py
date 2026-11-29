@@ -590,8 +590,8 @@ SERVICE_PINOUTS = {
         'TI SLVSD76C p.3 s5 Pin Functions, DBV SOT-23-6: 1 VIN, 2 GND, 3 ON (do not float), 4 CT, '
         '5 QOD, 6 VOUT; KiCad SOT-23-6 as numbered -- U42: 1 V5_PRE, 3 ISO_ON (R47 10k up), 4/5 '
         'open, 6 V5_ISO (read 2026-11-18)'),
-    'X322512MSB4SI': (
-        'YXC YSX321SL family sheet p.1 (no revision printed; LCSC C9002) Top View Crystal '
+    'X322512MOB4SI': (
+        'YXC YSX321SL family sheet p.1 (no revision printed; LCSC C9002 / C70565, one sheet) Top View Crystal '
         'Connection: 1 / 3 the crystal, 2 / 4 GND; KiCad Crystal_SMD_3225-4Pin pads at the same '
         'corners -- Y2: 1 HUB_XI, 3 HUB_XO, 2/4 GND (read 2026-11-18)'),
 }
@@ -878,8 +878,14 @@ def _hub(gnd, v3d, up, lane, svc):
     _cap("C332", "1uF/10V", "U45 VIN bypass (TPS22918 CIN 1 uF)", v3d, gnd, C0402)
     v_hub += u37[15], u37[16]
     gnd += u37[17]
-    y2 = _fix("Y2", "X322512MSB4SI", "12 MHz, the hub's clock; CL from the CH334's own "
-              "~16 pF (LCSC C9002)", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", range(1, 5))
+    # ⚠ CL 12 pF, NOT 20 (brain manual review M24, 2026-11-29). The CH334P has ~16 pF on XI and on
+    # XO (C5373042: "XI和XO引脚已内置约16pF振荡电容"); in series the crystal sees 16 x 16 / 32 = 8 pF
+    # plus 3-5 pF of pin and trace stray: CL ~11-13 pF. C9002 (X322512MSB4SI) is the 20 pF part
+    # (JLCPCB catalogue record), ~+40-80 ppm off with C0 <= 3 pF (YSX321SL p.1) -- inside USB
+    # high speed's 500 ppm, but not the crystal the hub's capacitors are for. C70565 is the 12 pF
+    # part of the same YSX321SL family: same land, same pinout.
+    y2 = _fix("Y2", "X322512MOB4SI", "12 MHz, the hub's clock, CL 12 pF: the CH334's ~16 pF a "
+              "pin in series + stray (LCSC C70565)", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", range(1, 5))
     xi += y2[1]
     xo += y2[3]
     gnd += y2[2], y2[4]

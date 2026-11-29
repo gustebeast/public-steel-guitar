@@ -415,7 +415,15 @@ def brain(merged=None):
     _diode("D12", "BZT52C12T-7", "Q2 gate clamp, 12 V: 20 V in stays inside +-20 V "
            "(LCSC C507911)", vin, gate)
     _cap("C48", "1uF/25V", "Q2 gate-source: holds it off through a live plug-in", vin, gate)
-    _cap("C49", "22nF/50V", "Q2 gate-drain: the soft-start slope", gate, vin_sw)
+    # ⚠ 470 nF, NOT 22 nF (brain manual review M16, 2026-11-29). Q2 closes into VIN_SW's 44 uF AND the
+    # boost's 770 uF output (C305-C309, C313/C314), which charges with it through the high-side
+    # FET's body diode: ~814 uF. On the Miller plateau R50 carries (VIN - ~3 V) / 22k = 0.74 mA at
+    # 20 V, so 22 nF slewed 33 V/ms -- ~27 A for 0.6 ms into a 3.25 A PD contract. 470 nF: ~1.6
+    # V/ms, ~1.3 A for ~13 ms at 20 V (~1.8 A with X7R at 20 V bias); SQD50P06-15L SOA (Vishay
+    # 69098 p.4) allows ~5 A at 20 V on its 10 ms / DC line. 0.16 A at 5 V in. The connector
+    # board's VM bulk adds to the 814 uF: ~2 mF more before the contract's 3.25 A is reached.
+    _cap("C49", "470nF/50V", "Q2 gate-drain: the soft-start slope, ~1.3 A into ~814 uF at 20 V",
+         gate, vin_sw, "Capacitor_SMD:C_0603_1608Metric")
     sw_gate, sw_sense, sw_mid = Net("SW_GATE"), Net("SW_SENSE"), Net("SW_PU_MID")
     _small("Q3", "power-switch driver: the button (or PWR_HOLD)", pull, sw_gate, mid)
     _small("Q10", "power-switch driver: BRAIN_EN from the brain board", mid,
@@ -529,7 +537,11 @@ def brain(merged=None):
     _diode("D17", "1N4148WT", "boost bootstrap VCC -> BST, 75 V (LCSC C917006)", b["BST"],
            b["VCC"])
     _cap("C99", "100nF/50V", "boost bootstrap, BST to SW", b["BST"], b["SW"])
-    _cap("C98", "4.7uF/25V", "LM5122 VCC (7.6 V) bypass", b["VCC"], gnd, C0805)
+    # 10 uF, not 4.7 (brain manual review M4/M7, 2026-11-29): "when operating with a VIN voltage
+    # less than 6 V, the value of VCC capacitor must be 4.7 uF or greater" (SNVS954H p.16) and this
+    # boost starts at 4.49 V on a 5 V contract; a 4.7 uF 25 V X5R 0805 at 7.6 V keeps less than that.
+    # 10 uF keeps >= 4.7 at bias, is 100x C99 (CBST >= 10x) and inside the 1-47 uF range.
+    _cap("C98", "10uF/25V", "LM5122 VCC (7.6 V) bypass, >= 4.7 uF at bias", b["VCC"], gnd, C0805)
     _res("R108", "3R", "LM5122 VIN filter (TI's 3R / 0.47 uF)", vin_sw, b["VIN"],
          "Resistor_SMD:R_0603_1608Metric")
     _cap("C97", "470nF/50V", "LM5122 VIN filter", b["VIN"], gnd, C0603)
@@ -698,7 +710,10 @@ def brain(merged=None):
     for tag in ("C16", "C17"):
         _cap(tag, "10uF/50V", "buck-boost input bulk", vin_f, gnd, C1206)
     _cap("C18", "220nF/50V", "buck-boost input HF bypass, at VIN / PGND", vin_f, gnd, C0603)
-    _cap("C19", "4u7/10V", "VCC: more than 4.7 uF required (pin table)", vcc5, gnd, C0603)
+    # 10 uF 25 V 0805, not 4u7 10 V 0603 (brain manual review M4/M7, 2026-11-29): the pin table asks
+    # "greater than 4.7 uF" (ZHCSRE2A p.4 pin 18) and a 4.7 uF 10 V 0603 X5R at VCC 5.2 V keeps
+    # well under its nominal
+    _cap("C19", "10uF/25V", "VCC: more than 4.7 uF required (pin table), at bias", vcc5, gnd, C0805)
     _cap("C20", "100nF", "BOOT1 to SW1 (pin table: 0.1 uF)", boot1, sw1)
     _cap("C123", "100nF", "BOOT2 to SW2 (pin table: 0.1 uF)", boot2, sw2)
     for tag in ("C21", "C22", "C31", "C32"):
