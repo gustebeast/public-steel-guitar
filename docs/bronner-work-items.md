@@ -32,6 +32,8 @@
 - fold19 seed 2 JUDGED (p27b, ck_ts eb06276): off_s2 joins 32, 2 FAIL (PA_VBUS FL1.4>R70.1 0.45, V5_PRE L1.2>R98.1 0.07) / 4 OPEN, place_init 2382 s, cells 10345 s, finish 5957 s, peak commit 17.56 GB. on_s2 joins 44, 1 FAIL (PA_VBUS 0.60) / 7 OPEN, cells 8679 s, peak commit 12.00 GB (CAP HIT). Wall loses on both seeds (s1 23 vs 54, s2 32 vs 44).
 - via wall DELETED: bronner/via-whole-wall (was eb06276) branch deleted, ck_ts detached at main 284678c; OWNROUTE_WHOLE_VIA_WALL never reached main.
 - p28c first launch stopped at REGION LEAK pd: R70 (STOPGAP physical hold, inside pd, netlist-owned) unbound -- pourtry runs layout only, so it cannot see this. Fix: R70 added to the pd in_region refs (intent_p28c + intent_p28; region_leaks -> []). fold20_a_s1 / fold20_a_s2 relaunched 2026-11-29 on ck_dz 284678c, routePS3, --max 2 (one arm per seed, both seeds together).
+- memgate cap was keyed on --name: relaunched off arms got 24.0 / 19.1 GB, fresh on arms the 12 GB floor and HIT it -- place_cells R70_270 died of MemoryError on both on arms (fold19 A/B load difference). FIX bronner/memgate-cap-stage eb363c2 (ck_mn): cap = 2x largest commit peak for the stage under any name, prints the cap at admission; test_memgate_cap.py. fold20 (fresh names = 12 GB) stopped ~15 min in and relaunched with explicit --cap 35.4 on both seeds (dirs *_cap12_dead).
+- pourtry PREPLACE: bronner/pourtry-preplace 289705c (ck_mn): check_holds, hold_overlaps, unheld_copper, region_leaks before the pours; rc 3 on a stop. fold19_on_s1: pre-bind p28c -> rc 3 REGION LEAK pd: R70, bound -> rc 0. test_pourtry_preplace.py; suite = baseline + new pass.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
