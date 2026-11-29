@@ -1,5 +1,14 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-29: fold21 VOID (place_cells judged turns on the parent's pours), cells-repour
+
+- fold21_s2 (p29): place_cells kept R70 at 180, and layout refused the board 187 min in. POUR CUT PA_VBUS FL1.4-R70.1 by the PA_VCC pour; POUR CUT PA_VCC Q4.5-R70.2 by pad R70.1. memgate commit cap 35.4 GB (stage routePS3.sh), peak commit 25.88 GB.
+- Cause: place_cells._write copied the parent's notes, pour polygons included, so every turn was laid out, scored and pour-gated on pours drawn at the parent's pins.
+- Fix: cadkit bronner/cells-repour. _write redraws the pours at the candidate's pins (place_flow._pours) and drops the parent's band escape stubs. Checked on fold21_s2's data: the zones match the flow's final board (32/32), and layout refuses R70_180 with the same 2 cuts. test_cells_repour.py.
+- fold21_s1 was stopped at the lead's call: void, old cells code.
+- Order: ff cells-repour, then pour-via-wall rebased onto it (chain), then the p29 vs p30 A/B paired by seed (s1 pair together, then s2 pair, --max 2).
+- OPEN: FORBID NOT MET, L204 8.86 mm from Y2, wants 10.00 (BST_SW switch node off sensitive parts), seen on fold21_s2. Check it on the rerun boards; if it repeats, it needs a rule (move a fixed part / give the boost cell room), not luck.
+
 ## 2026-11-28 (late): p27, decap-snapshot MERGED, fold19 = VIA-WALL A/B
 
 - p27 = p26b + U36.5 eco stub (F.Cu 0.35 -> via 125.5,61.75, second via dropped: no effect) + a LOCAL In3 V5_PRE pour along U36.5, 7 mm (5 mm left the strip's west lane by the SVC_VBUS via void at 0.31). pourtry 0 cuts; pregate U36.5 PASS 0.33 (wants 0.31); forced WHERE: only limit is the F.Cu stub (U36.5's own 1.4 A), In3 lanes >= 2.4 mm.
