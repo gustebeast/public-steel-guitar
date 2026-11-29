@@ -459,6 +459,8 @@ ORDER_EVERY_BOARD = (
 # WHAT THE ORDER PAGE NEEDS DONE BY HAND FOR ONE PART (written into ORDER.txt of each
 # board that carries it).
 PART_NOTES = {
+    "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
+    "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C578716": "the gain pot, an Extended part. Seen on the order page 2026-10-08: "
                "matched and ticked under Economic, no prompt for Standard. In the preview "
                "it sits on its pads with the pin-1 dot at the south-west "

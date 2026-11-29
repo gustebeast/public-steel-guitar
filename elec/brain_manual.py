@@ -51,6 +51,27 @@ MANUAL = {
         "VINL/VINR through the 1 uF alone; C38's far side is R15 || 9.1 k or open (relay energised). U11 "
         "drives R27 + U12 + U9's input (pF)."
     ),
+    # M18 -- bronner after the fixes 1328cef67 / 061497bb4 (2026-11-29)
+    "M18": (
+        'Domains that can be up while another is down: +3V3D (VSTBY, always) vs the CM5 (off in minimal '
+        'mode), vs +5V_OPT (the optical board), vs the isolated audio side, vs the unplugged PD ports. CM5 '
+        '(datasheet 4.2.1 p.23: no external voltage on any pin while off), every J201/J202 net traced in the '
+        'netlist: GPIO25 / GPIO9 reach NRST / SWDIO through BSS138-7-F pass gates Q230 / Q231 -- netlist pin '
+        '1 CM5_3V3 (G), pin 2 CM5_MCU_RST / CM5_SWDIO (S, the CM5 side, R330 / R331 10k to CM5_3V3), pin 3 '
+        "the _G net (D, the MCU side), against DS30144's SOT23 1 G 2 S 3 D: the body diode conducts CM5 -> "
+        'MCU only, and with CM5_3V3 at 0 V the gate is off, so +3V3D reaches no pin. GPIO19 / GPIO8 meet R7 '
+        "and PA14's pull-down (0 V); PWR_BUT / nRPIBOOT are 2N7002 drains (Q214, Q217); the hub U37 is "
+        'powered through U45 (ON = CM5_3V3); R227 (LED_nACT) is on CM5_3V3; the UI ribbon is CM5_3V3 via '
+        "U212; SEL_PED / SEL_LEV 4k7 down; PA9 TX, PA10's pull and the OTG_FS D+ pull-up are held off while "
+        'CM5_ON is low (FIRMWARE_NOTES). Optical (TLV320ADC3140 inputs to IOVDD + 0.3 V, C882863 7.1): no '
+        "I2C2 pull-ups on this board (J4 contract: the optical board's own IOVDD), U16 on I2C1; SAI / "
+        'OPT_EMIT / PF0-PF1 analog until OPT_VBUS_EN and OPT_FAULT_N (FIRMWARE_NOTES). PD ports: AP33772S '
+        'SDA/SCL rated -0.3 to 7 V absolute (DS46176 p.5), so the 10k pull-ups meet no clamp in an unpowered '
+        'part. Audio: crosses only ISO7741 / ISO7740 / ISO7710 and K1; each isolator side is powered by, and '
+        'wired only to, its own domain (side 1 +3V3D with U1, side 2 the audio rail with U2 / U3 / U10). '
+        'TS3USB221/221A Ioff +-2 uA at VCC = 0 (SCDS220 p.5, SCDS277 p.5); LVC06A / 2G06 / 1G17 '
+        'partial-power-down Ioff (SCAS596N p.1).'
+    ),
     # digital group
     "M26": (
         'UART: CM5 GPIO12 = UART4_TX (RP-008180-DS-8 Table 1 p.6; J201.31, Table 4) -> CM5_TX -> R230 -> '
