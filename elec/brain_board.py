@@ -2549,6 +2549,7 @@ BOARD_NOTES = {
         "the mount: one M4 (branner) at x > -124, not yet placed -- reserve its keepout when it is",
         "A16 voltage declarations: voltage_check has output_power / output_signal seeds; merge them into one brain_board entry",
         "F204 (2920L200/60GR, 2 A hold / 4 A trip, approved 2026-11-14): measure the motors' sub-second step peaks on the first board (output-side INA226 or a scope) -- the hold was chosen on the ~0.4 A ten motors draw moving",
+        "Q4/Q5 gate drive (M19): DS46176 publishes no PWR_EN level, only PWR_EN - VCC <= 4 V abs (p.5), so Vgs is at most ~4 V. NCEP4090GU Fig.1 is ohmic at 3.5 V typical; with Vth up to 2.2 V (0.7 over typical) it needs >= 4.2 V to be sure. Measure PA_GATE - PA_VOUT (and PB) at a 3 A load on the first board: >= 4.2 V passes; under that, swap in a FET rated at 2.5 V",
         "boost bulk counts (2 in, 5 out at 22uF/50V 2220) assume 50 % DC-bias retention at 24 V, 70 % at 20 V: PSA publishes no curve -- measure one part",
         "audio isolation: B0509S-1WR3 (YLPTEC) 11..111 mA: R60 (1k2) holds the 10 % minimum with the converters' clocks halted; measure the clock-halted audio-side draw on the first board (no maker publishes a MINIMUM for it)",
         "USB data chokes FL3 / FL4: ACM2012-900-2P-T002 is marked 'not recommended for new design' on TDK's catalogue (20220113); ordered as T-CND's C55213549. Windings 1-4 / 2-3 READ off TDK's circuit diagram, pads match KiCad's Coilank footprint",

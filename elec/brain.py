@@ -400,6 +400,9 @@ def brain(merged=None):
     # to the drivers -> -4.1 V at 5 V in (SQD50P06 is specified at -4.5 V; ~3 A on a phone
     # charger is 0.2 W), and D12, a 12 V zener gate to source, holds 20 V in to -12 V against
     # the part's +-20. C49 (gate-drain) is the soft start: the brain board's VIN inrush.
+    # -4.1 V at 5 V is FULLY ON (brain manual review M19, 2026-11-29): Vishay 69098 p.3 Fig. "Output
+    # Characteristics" draws VGS 10 V thru 4 V as one ohmic bundle past 60 A, and the transfer curve
+    # passes 50 A at 3.5 V. With Vth 0.5 V over typical that still leaves 3 A deep in the ohmic region.
     # The pull-down is Q3 AND Q10 in series: the button (or PWR_HOLD) AND BRAIN_EN.
     q2 = _part("Q2", "Q_PMOS", "SQD50P06-15L", "VIN power switch, P-channel 60 V 15.5 mOhm "
                "(LCSC C3281500); the tab is the switched VIN, electrically live",
