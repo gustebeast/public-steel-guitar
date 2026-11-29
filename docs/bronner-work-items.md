@@ -23,6 +23,8 @@
 - p28 = p27b + R70 fixed at p27b's own seat (-48.615,-6.3, rot 0), hold physical (Kelvin cell). pourtry on fold19_on_s1: 0 POUR CUT, rc 0; pregate PA_VCC PASS 1.65, PA_VBUS WARN 0.95 (C80.2 GND hole in the 3.0 band at (47.7,105.5)).
 - p28c = p28 + PA_VBUS F.Cu FL1.4-R70.1 pour 3.0 -> 3.6: pourtry 0 cuts rc 0; pregate PA_VCC 1.65 PASS, PA_VBUS 1.24 PASS; 0 FAIL / 8 WARN (p28: 9). NEXT FOLD INTENT = p28c (mV/intent_p28c.json).
 - CADKIT LIST: place_cells judges a turn's declared pours too (pourtry/pregate width on the turned cell's pour legs), not the route alone -- a turn that narrows a declared pour below its need loses.
+- p28c APPROVED (lead) as the next fold intent; R70 hold why now ends "STOPGAP: until place_cells judges declared pours (cadkit list), then release." Launch after the seed 2 pair: pourtry first, paired by seed, --max 2.
+- place_cells pour gate (lead: ahead of router items -- any Kelvin/decap cell): cadkit bronner/cells-pour-gate on main c2f69a2, ck_dz. Each eligible turn's laid-out unrouted board -> power_gate.run (KiCad python, .power_gate.cells.txt, hash-stamped JSON reused); a turn that FAILs a path the parent does not is ineligible (POUR: ...), like a forbid zone. No flag. Proven on fold19_off_s1's own cell boards (copies, gv/pcj): parent 0 FAIL, R70_270 FAILs PA_VCC 0.34/1.00, R70_90 FAILs PA_VBUS 0.34. test_cells_pour_gate.py (+ optional CELLS_DIR case). Suite running.
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
