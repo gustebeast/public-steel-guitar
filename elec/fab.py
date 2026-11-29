@@ -179,6 +179,7 @@ LCSC = {
                                     # 6,668 in stock 2026-10-04 -- the output panel's power
                                     # switch. Same pinout: NCE60P50K (28 mOhm), AOD409 (40)
     "2N7002": "C8545",              # CJ 2N7002 SOT-23, JLC basic part, 1.6 M in stock
+    "BSS138-7-F": "C40912",         # Diodes BSS138-7-F SOT-23, Vth 0.5-1.5 V; 398,850 on 2026-11-29 (brain Q230/Q231 CM5 pass gates)
     "BZT52C10T-7": "C248313",       # Diodes Inc 10 V zener, SOD-523; 3,376 in stock
                                     # 2026-10-04. Alternates in the footprint: BZX584C10,
                                     # MM5Z10VT1G

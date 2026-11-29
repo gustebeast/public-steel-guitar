@@ -858,15 +858,33 @@ def _hub(gnd, v3d, up, lane, svc):
     for (dp, dm), (pp, pm) in ((svc, (8, 7)), (lane, (10, 9)), (up, (12, 11))):
         dp += u37[pp]
         dm += u37[pm]
-    v3d += u37[15], u37[16]
+    # ⚠ THE HUB IS POWERED ONLY WHILE THE CM5 IS (brain manual review M18, 2026-11-29). Its upstream
+    # port carries a built-in 1.5 k pull-up on DPU (CH334P p.1) and the part has no VBUS sense: on
+    # +3V3D it held the off CM5's USB3-1 D+ (J202.63) at 3.3 V for every hour of minimal mode,
+    # against "no external voltage applied to any pin" (CM5 datasheet 4.2.1 p.23). The hub is
+    # useless without the CM5 (it is the upstream; flash mode powers the CM5 too), so U45 switches
+    # +3V3D to it on CM5_3V3 itself (ON: VIH 1 V, 0.1 uA -- TPS22918 p.4/5). Not CM5_3V3 as the
+    # supply: the UI board's 375 mA on U212 + the hub's ~85 mA would crowd the module's 600 mA.
+    # The downstream side then meets an unpowered hub only through U38 / U209 / U213 (Ioff, and a
+    # host's 15 k pull-downs or the CAN position), which drive nothing into it.
+    v_hub = Net("+3V3_HUB")
+    u45 = _fix("U45", "TPS22918DBVR", "U37's 3.3 V switch: on only while CM5_3V3 is (LCSC C131941)",
+               "Package_TO_SOT_SMD:SOT-23-6", range(1, 7))
+    v3d += u45[1]
+    gnd += u45[2]
+    Net.fetch("CM5_3V3").connect(u45[3])
+    Net("U45_NC_CT").connect(u45[4])
+    v_hub += u45[5], u45[6]                 # QOD tied to VOUT: the internal RPD drops the rail fast
+    _cap("C332", "1uF/10V", "U45 VIN bypass (TPS22918 CIN 1 uF)", v3d, gnd, C0402)
+    v_hub += u37[15], u37[16]
     gnd += u37[17]
     y2 = _fix("Y2", "X322512MSB4SI", "12 MHz, the hub's clock; CL from the CH334's own "
               "~16 pF (LCSC C9002)", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", range(1, 5))
     xi += y2[1]
     xo += y2[3]
     gnd += y2[2], y2[4]
-    _cap("C52", "100nF", "U37 V5 bypass", v3d, gnd)
-    _cap("C53", "1uF", "U37 VDD33 bypass (datasheet: 1 uF or 0.1 + 10)", v3d, gnd)
+    _cap("C52", "100nF", "U37 V5 bypass", v_hub, gnd)
+    _cap("C53", "1uF", "U37 VDD33 bypass (datasheet: 1 uF or 0.1 + 10)", v_hub, gnd)
 
 
 def brain_board():
@@ -2387,6 +2405,14 @@ FIRMWARE_NOTES = [
     "DMA buffers in non-cacheable RAM (MPU) or with explicit cache maintenance: the H7's "
     "classic stale-data fault.",
     "No interrupts-off critical sections around the motor weight table: swap a pointer.",
+    # brain manual review M18 (2026-11-29): the CM5 must see no voltage on any pin while it is off
+    # (CM5 datasheet 4.2.1 p.23). NRST and SWDIO are gated in hardware (Q230 / Q231); these are not.
+    "While CM5_ON (PG5) is low -- minimal mode, and every power-up until the module is up -- PA9 "
+    "(USART1_TX -> R231 -> CM5_RX) stays analog (Hi-Z), PA10 (USART1_RX) has no pull-up, and "
+    "OTG_FS stays soft-disconnected (DCTL.SDIS, no D+ pull-up on PA12 -> J202.34). Configure "
+    "them only after CM5_ON rises and put them back before the CM5 is turned off (LOW_PWR, "
+    "CM5_PWRBTN). An idle-high TX puts ~2.7 mA into a dead CM5 through R231's 1k; the sheet "
+    "says the module 'might not power up again'.",
     "Measure the lock-in loop's cycles (DWT) at bring-up; the 10-17 % CPU estimate is paper.",
     # M43 flash mode (lead 2026-11-17): a PC on the bottom service port (brain_board
     # _service_port). No boot timing is in the path any more: the hardware, not a timer,
@@ -2732,8 +2758,13 @@ def _merged_quality(paths, q):
             "connect-under-reset (GPIO25 holds NRST): a pin remap cannot shut it out, and an "
             "RDP level-1 lock is regressed to level 0 (mass erase) over the same SWD (the ROM "
             "loader is the normal path above). "
-            "R232/R233 are 1k so a CM5 GPIO left as an input never fights R6/R7 and an "
-            "unpowered CM5 cannot be back-fed. TP1-TP6 (SWD, NRST, BOOT0) stay for dead hardware "
+            "R232/R233 are 1k so a CM5 GPIO left as an input never fights R6/R7. An unpowered "
+            "CM5 sees no voltage on these pins (CM5 datasheet 4.2.1 p.23, re-signed 2026-11-29 "
+            "after manual review M18): GPIO25 and GPIO9 reach NRST / SWDIO through BSS138 pass "
+            "gates Q230 / Q231, gate on CM5_3V3 (R330 / R331 10k to CM5_3V3 on the CM5 side); "
+            "GPIO19 and GPIO8 meet R7 and PA14's pull-DOWN; PA9 stays analog while CM5_ON is low "
+            "(FIRMWARE_NOTES). The USB hub U37 is powered through U45 only while CM5_3V3 is up. "
+            "TP1-TP6 (SWD, NRST, BOOT0) stay for dead hardware "
             "(M9). NOT YET PROVEN ON A BOARD."))
     return out, q
 
@@ -3125,6 +3156,7 @@ if __name__ == "__main__":
         "U40": {"14": "VCC"},
         "U41": {"5": "VCC"},
         "U42": {"1": "VIN"},
+        "U45": {"1": "VIN"},              # TPS22918 (U37's switch; ON on CM5_3V3 is a strap)
         # batch 1 (2026-11-17, read from the datasheets' pin tables). TLV9061 SBOS839N p.5
         # Table 5-1 (DBV): 5 V+ -- U11's pin 3 on VMID is IN+, not a supply. TPS2553 SLVS841G
         # p.4 Table 5-1 (DBV): 1 IN, "0.1 uF or greater ... as close to the IC as possible";

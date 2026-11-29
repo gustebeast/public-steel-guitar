@@ -5641,6 +5641,36 @@
       "verified": "v",
       "what": "900k 0.1% C871499 -- JLCPCB parts API at qty 10 (2026-11-29)"
     },
+    "brain_board:Q230": {
+      "usd": 0.046,
+      "verified": "v",
+      "what": "BSS138-7-F C40912 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:Q231": {
+      "usd": 0.046,
+      "verified": "v",
+      "what": "BSS138-7-F C40912 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:R330": {
+      "usd": 0.0009,
+      "verified": "v",
+      "what": "10k C25744 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:R331": {
+      "usd": 0.0009,
+      "verified": "v",
+      "what": "10k C25744 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:U45": {
+      "usd": 0.3414,
+      "verified": "v",
+      "what": "TPS22918DBVR C131941 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:C332": {
+      "usd": 0.0046,
+      "verified": "v",
+      "what": "1uF/10V C52923 -- JLCPCB parts API at qty 10 (2026-11-29)"
+    },
     "brain_board:C330": {
       "usd": 0.0279,
       "verified": "v",

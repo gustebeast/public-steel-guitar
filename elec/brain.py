@@ -148,9 +148,10 @@ def _nfet(tag, desc, d, g, s, value="NCEP4090GU"):
     return q
 
 
-def _small(tag, desc, d, g, s):
-    """2N7002 SOT-23: 1 G, 2 S, 3 D (CJ datasheet p.1, LCSC C8545)."""
-    q = _part(tag, "Q_NMOS", "2N7002", desc + " (LCSC C8545)", SOT23,
+def _small(tag, desc, d, g, s, value="2N7002", lcsc="C8545"):
+    """SOT-23 NMOS, 1 G, 2 S, 3 D: 2N7002 (CJ datasheet p.1, LCSC C8545) or BSS138-7-F
+    (Diodes DS30144 p.1 top view, LCSC C40912)."""
+    q = _part(tag, "Q_NMOS", value, desc + " (LCSC %s)" % lcsc, SOT23,
               [Pin(num=1, func=P), Pin(num=2, func=P), Pin(num=3, func=P)])
     g += q[1]
     s += q[2]
@@ -928,7 +929,10 @@ def brain(merged=None):
          io["CM5_ON"])
     _res("R26", "100k", "CM5_ON down: reads off when the module is", io["CM5_ON"], gnd)
     led_a = Net("ACT_LED_A")
-    _res("R27", "1k", "activity LED series, from +3V3", v33, led_a)
+    # from CM5_3V3, not +3V3: with the CM5 off, +3V3 through the LED put ~1.5 V on its LED_nACT pin --
+    # "when CM5 is powered-down or off, there must be no external voltage applied to any pin"
+    # (CM5 datasheet 4.2.1 p.23; brain manual review M18, 2026-11-29)
+    _res("R27", "1k", "activity LED series, from CM5_3V3 (off with the module)", cm5_3v3, led_a)
     _diode("D18", "KT-0603G", "CM5 activity LED, green (LCSC C12624)", led_act, led_a,
            "LED_SMD:LED_0603_1608Metric")
     tp7 = _part("TP7", "TestPoint", "nRPIBOOT", "nRPIBOOT pad -- hold to GND at power-up to "
@@ -1001,7 +1005,27 @@ def brain(merged=None):
     if "CM5_SWCLK" in cm5_io:
         lk += [("R115", "CM5_SWCLK", "SWCLK", "CM5 GPIO8 -> H743 SWCLK (PA14)"),
                ("R116", "CM5_SWDIO", "SWDIO", "CM5 GPIO9 <-> H743 SWDIO (PA13)")]
+    # ⚠ A SERIES 1k DOES NOT KEEP VOLTAGE OFF AN UNPOWERED CM5 (brain manual review M18, 2026-11-29).
+    # CM5 datasheet 4.2.1 p.23: "when CM5 is powered-down or off, there must be no external voltage
+    # applied to any pin". In minimal mode the CM5 is off for hours with the MCU up: NRST's R6 10k
+    # (+ the MCU's own pull-up) drove GPIO25 through R32 -- and through the pin's clamp NRST sat
+    # ~0.9 V, under VIL 0.99 V, holding the MCU in reset -- and PA13's reset pull-up drove GPIO9.
+    # Those two have a pull-up on the MCU side that firmware cannot remove, so each crosses a
+    # BSS138 pass gate, gate on CM5_3V3 (Vth 0.5-1.5 V, DS30144 p.2): with the CM5 off the gate is
+    # 0 V, the CM5 side is pulled to its own dead rail and the body diode faces the MCU side --
+    # nothing reaches the pin. With the CM5 up it is the usual bidirectional open-drain shifter.
+    # MCU_TX, MCU_RX's pull and the OTG_FS D+ pull-up are firmware's (FIRMWARE_NOTES, CM5_ON);
+    # BOOT0 and SWCLK are pulled DOWN on the MCU side, nothing to block.
+    gated = {"R32": ("Q30", "R130", "GPIO25 -> NRST"), "R116": ("Q31", "R131", "GPIO9 <-> SWDIO")}
     for ref, a, b_, what in lk:
+        if ref in gated:
+            qt, rt_, gw = gated[ref]
+            mid = Net(a + "_G")
+            _small(qt, "CM5 %s pass gate, gate on CM5_3V3: no voltage on the pin with the CM5 off" % gw,
+                   mid, cm5_3v3, io[a], value="BSS138-7-F", lcsc="C40912")
+            _res(rt_, "10k", "CM5 side pull-up of the %s pass gate, to CM5_3V3" % gw, io[a], cm5_3v3)
+            _res(ref, "1k", what + " -- series, MCU side of the pass gate", mid, io[b_])
+            continue
         _res(ref, "1k", what + " -- series: no back-powering in minimal mode", io[a], io[b_])
 
     # ── the two CAN transceivers (motor_ctrl's U2 / U3) ──────────────────────────────────
