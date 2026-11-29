@@ -1,5 +1,13 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-29 (later): brain board manual review M1-M43
+
+- Signed with evidence (elec/brain_manual.py): M8, M14, M22, M26, M28, M39. quality on fold20_a_s1 with them: 36 OPEN, was 42.
+- Findings and board changes: docs/brain-board-manual-review.md, with the full evidence in docs/brain_manual_review/.
+- Datasheet-verified so far: R41 must be 891-909 k (TUSB321, C139392 p.4); U13/U14 VCC need 1 uF (AP33772S, C50341643 Table 1), and PA_VCC/PB_VCC have no cap today; the U220 value is not a real MPN.
+- Not yet verified by me: Y2 20 pF vs 12 pF; Q202 inrush; the CM5 back-feed (NRST, MCU_TX, hub); I2C2 into the unpowered optical board; C219/C298; the M5 declarations.
+- These are brain board changes, so they are merged-only: lead / user to decide what to take.
+
 ## 2026-11-29: fold21 VOID (place_cells judged turns on the parent's pours), cells-repour
 
 - fold21_s2 (p29): place_cells kept R70 at 180, and layout refused the board 187 min in. POUR CUT PA_VBUS FL1.4-R70.1 by the PA_VCC pour; POUR CUT PA_VCC Q4.5-R70.2 by pad R70.1. memgate commit cap 35.4 GB (stage routePS3.sh), peak commit 25.88 GB.

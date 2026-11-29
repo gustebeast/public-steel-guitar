@@ -1,0 +1,45 @@
+# Brain board manual quality review (cadkit PCB_QUALITY.md M1-M43), 2026-11-29
+
+Reviewed against the fold's netlist (agent/bronner-brain de3e9eaf1, generated 2026-11-27) and the routed
+fold20_a_s1 board. Full evidence per item: `docs/brain_manual_review/{power,analog,digital,build}.md`.
+Findings marked "route" were judged on fold20_a_s1 and must be re-checked on the board that is ordered.
+
+**Signed (elec/brain_manual.py): M8, M14, M22, M26, M28, M39** (+ M43, signed before).
+Everything else stays OPEN: 30 findings, 6 decisions to record.
+
+⚠ **M43 (signed earlier) says "an unpowered CM5 cannot be back-fed" through R232/R233 1k. M18 contradicts it**: R6 + U1's
+NRST pull-up drive the off CM5's GPIO25 through R232, and NRST can then sit near 0.9 V. Re-sign M43 when the M18 fix lands.
+
+## Board changes the evidence asks for (must-hold rules)
+
+| item | change | checked by bronner |
+|---|---|---|
+| M7/M23 | R41 887k -> 900k 1 % (TUSB321 RVBUS 891-909 k, LCSC C139392 PDF p.4; the comment's "855-920 k" is wrong) | yes, datasheet p.4 |
+| M7 | 1 uF (50 V) from PA_VCC and PB_VCC to GND at U13.24 / U14.24 -- "A 1μF cap is required" (AP33772S LCSC C50341643 Table 1); neither net has any cap today | yes, pin table + parts.json |
+| M7/M4 | C219 (U205 VCC) 4.7 uF 10 V 0603 -> 10 uF 0805 25 V; C298 (U220 VCC) under its minimum | no |
+| M24 | Y2 X322512MSB4SI (C9002) is a 20 pF part; the CH334P gives ~12 pF -> X322512MOB4SI (C70565, 12 pF, already the alternate) | no |
+| M16 | Q202 soft start C249 22 nF / R250 22k: ~33 V/ms into >= 790 uF = ~26 A inrush vs a 3.25 A PD contract -> ~470 nF, check SOA | no |
+| M18/M27 | CM5 pins while it is off (RP-008180-DS-8 4.2.1): NRST via R232 into GPIO25 can sit ~0.9 V (U1 held in reset in minimal mode) -> Ioff open-drain buffer; MCU_TX 2.7 mA into the off CM5; U37 hub on +3V3D holds the CM5's D+ up -> power U37 from CM5_3V3; U1 D+ pull-up needs a firmware rule | no |
+| M18 | I2C2 (pulled to +3V3D, INA226 on it) crosses J4 into five unpowered TLV320ADC3140s -> move the INA226 or isolate J4's I2C; SAI clocks / OPT_EMIT need a sequencing rule | no |
+| M5 | +5V_A declared +-2.5 % (LP2985 non-A is +-4 %); VIN_BRAIN declared 37.4 V over L202's 30 V; F201 opens only at 10 A, which a PD source cannot supply | no |
+| M19 | Q4/Q5 gates from PWR_EN (<= ~4 V, below the 4.5 V Rds spec point); Q202 -4.1 V at 5 V in (R250 18k gives -4.5 V) | no |
+| M1/M32 | J4 unshrouded, not rotation-safe (a turned plug puts +5V_OPT on GND), way order typed only in brain_board.py, not harness.py | no |
+| M2 | D18/D218 (KENTO) number the anode pin 1 -- fab orientation unrecorded for every polarised part | no |
+| M42/M12 | U220 value "LM5122PWPR" is not a real MPN (C77241 = LM5122MHX/NOPB); U10 AD8402 last-time-buy; FL3/FL4 NRND clone; U13/U14 21 in stock vs 10 | MPN yes |
+| M35 | ES0392 (STM32H743 errata) not read for this board's use: OTG_FS PHY + ROM DFU, ADC1, FDCAN1/2, USART1, I2C1-3, SAI4 (optical's M35 excluded the PHY and ADCs) | no |
+| M7 | U10 track loads C39/C42: high-pass 17.5 Hz not 1.6 Hz, DAC 1.86 Vpp not ~3 -> 10 uF or fix the record | no |
+
+## Route-dependent (re-check on the ordered board)
+
+M3 USB-C ground returns as 0.2 mm track, one via per ground pad, Q208 6.54 A on one via; M13 hot loops through
+vias, U5 FB under L1; M25 U5 > 125 C at 4 A, U15 ~115 C, U21 ~133 C; M21 PCM1808 VREF caps 3.5 / 16.9 mm,
+PCM5102A LDOO caps 9.4 mm; M24 Y1/Y2 crystal routing on In3, I2S beside OSC; M6 A3 pair FAILs, no stack-up
+impedance stated; M10 panel USB data clamps behind the CMCs, C94/C95 before the TVS, no CC ESD; M9 SWD pads
+spread over 50 mm, no rail test pads.
+
+## Decisions to record (decide rules)
+
+M17 FB1 damping (Q ~8 near 150 kHz est.); M20 I2C2 rate / pull-ups across J4, SAI clock series R; M36 one
+far-end short vs U5's 3.9 A limit; M41 PWR_BTN firmware debounce or 100 nF on BTN_OUT_G; M23 ESD behind the
+CMCs; M40 "do not substitute" parts. Plus M11 (board M4 mount, CAD fit on the current placement), M29-M31,
+M37, M38 (see build.md).

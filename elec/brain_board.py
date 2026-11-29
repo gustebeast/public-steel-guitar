@@ -2696,6 +2696,10 @@ def _merged_quality(paths, q):
     # netlist; KiCad / Steel footprint pad positions checked against the package drawing)
     q["pinouts"].update(IC_PINOUTS)
     if FOLD:
+        # the manual checks that hold, with their evidence (brain_manual.py, reviewed 2026-11-29 on
+        # the fold's netlist); the rest stay OPEN until the board or the record changes
+        import brain_manual
+        q["manual"] = dict(q.get("manual", {}), **brain_manual.MANUAL)
         q["manual"] = dict(q.get("manual", {}), M43=(
             "ONE programmable part on this board apart from the CM5: U1, the STM32H743 (the CH32 "
             "folded into it, 2026-11-13). (a) The host is the CM5 ON THIS BOARD (J201/J202), "
