@@ -24,9 +24,9 @@ NRST pull-up drive the off CM5's GPIO25 through R232, and NRST can then sit near
 | M5 | +5V_A declared +-2.5 % (LP2985 non-A is +-4 %); VIN_BRAIN declared 37.4 V over L202's 30 V; F201 opens only at 10 A, which a PD source cannot supply | no |
 | M19 | Q4/Q5 gates from PWR_EN (<= ~4 V, below the 4.5 V Rds spec point); Q202 -4.1 V at 5 V in (R250 18k gives -4.5 V) | no |
 | M1/M32 | J4 unshrouded, not rotation-safe (a turned plug puts +5V_OPT on GND), way order typed only in brain_board.py, not harness.py | no |
-| M2 | D18/D218 (KENTO) number the anode pin 1 -- fab orientation unrecorded for every polarised part | no |
+| M2 | D18/D218 (KENTO) number the anode pin 1 -- fab orientation unrecorded for every polarised part | signed 2026-11-29 (brain_manual M2) |
 | M42/M12 | U220 value "LM5122PWPR" is not a real MPN (C77241 = LM5122MHX/NOPB); U10 AD8402 last-time-buy; FL3/FL4 NRND clone; U13/U14 21 in stock vs 10 | MPN yes |
-| M35 | ES0392 (STM32H743 errata) not read for this board's use: OTG_FS PHY + ROM DFU, ADC1, FDCAN1/2, USART1, I2C1-3, SAI4 (optical's M35 excluded the PHY and ADCs) | no |
+| M35 | ES0392 (STM32H743 errata) not read for this board's use: OTG_FS PHY + ROM DFU, ADC1, FDCAN1/2, USART1, I2C1-3, SAI4 (optical's M35 excluded the PHY and ADCs) | signed 2026-11-29 (brain_manual M35) |
 | M7 | U10 track loads C39/C42: high-pass 17.5 Hz not 1.6 Hz, DAC 1.86 Vpp not ~3 -> 10 uF or fix the record | no |
 
 ## Route-dependent (re-check on the ordered board)
@@ -59,6 +59,8 @@ M37, M38 (see build.md).
 | M18 | SIGNED (brain_manual.py), with Q230/Q231 orientation vs DS30144 | 99b2be778 |
 | M2 D18/D218 | KENTO numbers the anode pin 1, KiCad pad 1 is the cathode: PART_NOTES for C12624 / C2286 (green cathode corner on pad 1). M2 stays OPEN for the other polarised parts | 99b2be778 |
 | M35 ES0392 | Rev 16 read; the rev-V items in what this board uses are in FIRMWARE_NOTES (FDCAN 2.24.3/4, USART 2.20.3/4, I2C 2.19.3/4/9, ADC injected/dual, TIM 2.16.2, OTG 2.25.6/7, backup domain 2.2.32). M35 stays OPEN for the non-ST parts (AD8402, AP33772S, AP211x, USBLC6, CH334P, B0509S, CM5) | this commit |
+| M35 non-ST | No maker errata exists for AD8402, AP33772S, AP2112K, AP2114H, USBLC6, CH334P or B0509S, so their datasheets were read for usage limits; all are met (AD8402 RS reset, B0509S 10 % load and 1000 uF cap limit, CH334P crystal). CM5's RP1 errata covers only analogue audio on GPIO18/19, and GPIO19 is used here as a digital line. M35 SIGNED | this commit |
+| M2 rest | Every polarised part was checked net by net against its datasheet marking: cathode bands, PESD2USB5UX pin 3 common anode, MA50V330 chamfer = +, and two bidirectional parts. M2 SIGNED | this commit |
 | M1/M32 J4 | NOT KEYED, by record: no keyed part in the HX PZ1.27 family; a turned plug hurts the optical side only; BH127VS-20P-H49 (C42462829) is the keyed option if wanted | this commit |
 
 Cost, steps 1+2, per instrument at qty 10: about +$0.62 in parts, plus two new extended types (BSS138-7-F, C70565) at about $0.30 each. A basic N-FET was checked first: JLC's only two basic SOT-23 N-FETs are the 2N7002 (Vth up to 2.5 V) and the AO3400A (Ciss 630 pF, which would slow M43's SWD flash path to about 30 kHz).

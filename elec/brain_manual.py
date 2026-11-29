@@ -116,4 +116,33 @@ MANUAL = {
         '(Table 4). J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U205/U212 PG/FAULT/CC/CDC open-drain or flag '
         'outputs open.'
     ),
+    # errata (2026-11-29)
+    "M35": (
+        'U1 STM32H743: ES0392 Rev 16 read for rev V, and the items this board uses are in brain_board '
+        'FIRMWARE_NOTES (FDCAN 2.24.3/4, USART 2.20.3/4, I2C 2.19.3/4/9, ADC injected/dual, TIM 2.16.2, OTG '
+        '2.25.6/7, backup domain 2.2.32). Non-ST parts: no maker errata is published for AD8402, AP33772S, '
+        'AP2112K, AP2114H, USBLC6-2SC6, CH334P or B0509S-1WR3, so each datasheet was read for usage limits. '
+        'AD8402: no power-on preset (p.20); R38/C62 RS reset to midscale, SHDN tied inactive. B0509S: load '
+        '10-100 % (R60 1k2 holds the minimum); max capacitive load 1000 uF at 9 V, against C161 4.7 uF + '
+        'C162 1 uF; no hot-plug, and its input is a board rail. CH334P: RESET# floats on the internal '
+        "pull-up; the 12 MHz crystal is used, not the crystal-free option. CM5: RP1's errata (Raspberry Pi "
+        'CM4-to-CM5 transition paper) affects only analogue audio on GPIO18/19. This board uses GPIO19 as a '
+        'digital BOOT0 drive, which is unaffected.'
+    ),
+    # polarity (2026-11-29)
+    "M2": (
+        'KiCad Diode_SMD / LED_SMD pad 1 = cathode, and CP_Elec pad 1 = +. Each polarised part was checked '
+        'net by net in the gen6 netlist against its datasheet marking. '
+        'Cathode-band parts: SS34 C8678 (D14/D16/D24, K on VSTBY, OR-ing); SMBJ22A C224015 (D11/D15, K on '
+        'VBUS); SMCJ26A C310042 (D203, K on +24V); SMF24A C169430 (D201, K on VIN_BRAIN); SMF6.0A C178260 '
+        '(D25, K on SVC_VBUS); 1N4148WT C917006 (D217, K on BST_BST; D4, K on V5_PRE across the relay coil); '
+        'BAT54WS C124205 (D213, K on SW_GATE from PWR_HOLD; D221, K on EN5 from FLASH_EN_D; D28, K on SVC_ID); '
+        'BZT52C10T C248313 (D208, K on SW_SENSE); BZT52C12T C507911 (D212, K on VIN_BRAIN over the PFET '
+        'gate; D20/D21 and D22/D23 anti-series, common anode on P*_GCLAMP). '
+        'Numbered pins: PESD2USB5UX C3709087 (D219/D220/D222: pins 1/2 = K1/K2 on the lines, pin 3 = common '
+        'anode on GND, sheet p.2). KENTO LEDs D18/D218 number the anode pin 1, so PART_NOTES on C2286 / '
+        'C12624 put the cathode corner on pad 1; D18 has K on GND, and D218 has K on CM5_LED_nACT (active '
+        'low). Bidirectional, either way round: LESD5L5.0CT1G (D2/D3/D12/D13) and TPD1E10B06 (D5/D7). '
+        'C313/C314 MA50V330M10X12: + on +24V, + side marked by the chamfered base corners (sheet p.2).'
+    ),
 }
