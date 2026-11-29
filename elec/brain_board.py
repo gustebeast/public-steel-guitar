@@ -688,7 +688,11 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
         Net("U35_NC_" + nm).connect(u35[k])
     sid += u35[9]
     v5_pre += u35[12]
-    _res("R41", "887k 1%", "VBUS_DET: the 900 k the TUSB321 wants (855-920 k)", svbus, vdet)
+    # RVBUS 891 / 900 / 909 k (TUSB321, LCSC C139392 p.4 recommended conditions). No E96 1 % value
+    # stays inside: 887k is under it and 909k 1 % reaches 918k (manual review M7, 2026-11-29). 900k
+    # 0.1 % thin film, 1206 (200 V, for VBUS up to 28 V): 899.1-900.9 k
+    _res("R41", "900k 0.1%", "VBUS_DET: RVBUS 891-909 k (TUSB321 p.4)", svbus, vdet,
+         "Resistor_SMD:R_1206_3216Metric")
     _res("R42", "10k", "ID pull-up to U35's own VDD (non-failsafe pin, ZHCSDT2A)", sid, v5_pre)
     _cap("C48", "100nF", "U35 VDD bypass", v5_pre, pgnd)
 
@@ -1048,6 +1052,13 @@ def brain_board():
                 (refs_c[3], "100nF", ifb, "IFB, the current-measurement filter", C0402),
                 (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)
+        # VCC's own cap, AT pin 24 (the Kelvin net when the ties are in: the pin's side of the tie).
+        # "A 1uF cap is required to connect this pin to GND pin" (AP33772S, LCSC C50341643 Table 1);
+        # neither VCC had one (manual review M7, 2026-11-29). 2.2 uF 50 V X5R 0805: ~1 uF left at a
+        # 20 V contract's DC bias, and 50 V over the 21 V PD maximum
+        _cap("C330" if side == "A" else "C331", "2.2uF", "port %s AP33772S VCC (pin 24) bypass, at the "
+             "pin -- the 1 uF the sheet requires, after DC bias" % side,
+             kn if KELVIN_TIES else vcc, pgnd, C0805)
         # the ideal diode: ANODE = this port's VOUT, CATHODE = the shared bus
         ui_p = _fix(ui, "LM74700QDBVRQ1", "port %s ideal-diode controller, SOT-23-6 "
                     "(LCSC C2941042)" % side, "Package_TO_SOT_SMD:SOT-23-6", range(1, 7))
@@ -2755,7 +2766,7 @@ IC_PINOUTS = {
         "3-5 INA-INC, 6 OUTD, 7 EN1, 8 GND1, 9 GND2, 10 EN2, 11 IND, 12-14 OUTC-OUTA, 15 GND2, "
         "16 VCC2; pads as KiCad's QSOP-16 -- U32: 3->14 I2S_MCK, 4->13 I2S_CK, 5->12 I2S_WS, "
         "11 I2S_SDI_ISO->6 I2S_SDI, 7 EN1 +3V3D, 10 EN2 +3V3_A (read 2026-11-18)"),
-    "LM5122PWPR": (
+    "LM5122MHX/NOPB": (
         "TI LM5122 datasheet SNVS954H p.4 s5 PWP pinout + pp.5-6 Pin Functions (20-pin): 1 SYNCOUT, "
         "2 OPT, 3 CSN, 4 CSP, 5 VIN, 6 UVLO, 7 SS, 8 SYNCIN/RT, 9 AGND, 10 FB, 11 COMP, 12 SLOPE, "
         "13 MODE, 14 RES, 15 PGND, 16 LO, 17 VCC, 18 SW, 19 HO, 20 BST, EP to ground; pads as "

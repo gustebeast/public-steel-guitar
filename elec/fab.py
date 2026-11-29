@@ -255,7 +255,7 @@ LCSC = {
     "BZT52C12T-7": "C507911",       # Diodes Inc BZT52C12T-7, SOD-523; 5,736 on 2026-11-13 (brain D12)
     "BAT54WS": "C124205",           # Diodes Inc BAT54WS-7-F, SOD-323; 64,872 on 2026-11-13 (brain D13)
     "KT-0603G": "C12624",           # Hubei KENTO KT-0603G, 0603 green; 267,918 on 2026-11-13 (brain D18)
-    "LM5122PWPR": "C77241",         # TI LM5122MHX/NOPB: the HTSSOP-20 PWP reel (SNVS954H orderables;
+    "LM5122MHX/NOPB": "C77241",     # TI LM5122MHX/NOPB: the HTSSOP-20 PWP reel (SNVS954H orderables; the value was "LM5122PWPR" until 2026-11-29,
                                     # there is no "LM5122PWPR"); 20,357 on 2026-11-13 (brain U20)
     "NCEP4090GU": "C502976",        # Wuxi NCE Power NCEP4090GU, DFN5x6-8L; 3,236 on 2026-11-13 (brain Q8/Q9)
     "DF40C-100DS-0.4V(51)": "C597931",   # Hirose DF40C-100DS-0.4V(51) itself: 21,196 on 2026-11-17
@@ -299,6 +299,7 @@ PASSIVES = {
     ("30k1 1%", "R_0402_1005Metric"):        "C2076806", # as "30k1"
     ("2k2", "R_0402_1005Metric"):            "C25879",   # UniOhm 0402WGF2201TCE; basic
     ("887k 1%", "R_0402_1005Metric"):        "C423127",  # UniOhm 0402WGF8873TCE; 7,119 in stock
+    ("900k 0.1%", "R_1206_3216Metric"):      "C871499",  # RT1206BRE07900KL, thin film 0.1 % 50 ppm 200 V; 4,031 in stock (brain R41, 2026-11-29)
     ("4u7/10V", "C_0603_1608Metric"):        "C1705",    # Samsung CL10A475KP8NNNC, 10 V X5R; basic
     ("4.7uF/10V", "C_0603_1608Metric"):      "C1705",
     # the brain board's PD half: each ordered as a part fab already buys, rated at least as asked

@@ -3949,7 +3949,7 @@
     "brain_board:U220": {
       "usd": 1.6069,
       "verified": "v",
-      "what": "LM5122PWPR C77241 -- JLCPCB parts API at qty 10"
+      "what": "LM5122MHX/NOPB C77241 -- JLCPCB parts API at qty 10"
     },
     "brain_board:U6": {
       "usd": 0.1288,
@@ -5637,9 +5637,19 @@
       "what": "24k9 1% C138027 -- JLCPCB parts API at qty 20"
     },
     "brain_board:R41": {
-      "usd": 0.0022,
+      "usd": 0.0804,
       "verified": "v",
-      "what": "887k 1% C423127 -- JLCPCB parts API at qty 10"
+      "what": "900k 0.1% C871499 -- JLCPCB parts API at qty 10 (2026-11-29)"
+    },
+    "brain_board:C330": {
+      "usd": 0.0279,
+      "verified": "v",
+      "what": "2.2uF C377773 -- JLCPCB parts API at qty 20 (2026-11-29)"
+    },
+    "brain_board:C331": {
+      "usd": 0.0279,
+      "verified": "v",
+      "what": "2.2uF C377773 -- JLCPCB parts API at qty 20 (2026-11-29)"
     },
     "brain_board:R40": {
       "usd": 0.0011,

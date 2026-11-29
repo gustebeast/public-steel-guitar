@@ -474,7 +474,7 @@ def brain(merged=None):
     b = {k: Net("BST_" + k) for k in ("VIN", "UVLO", "SS", "RT", "FB", "COMP", "SLOPE", "RES",
                                       "LO", "VCC", "SW", "HO", "BST", "CSPF", "CSNF", "LMID",
                                       "COMPMID", "FBMID")}
-    u20 = _fix("U20", "LM5122PWPR", "synchronous boost controller, HTSSOP-20 (LCSC C77241)",
+    u20 = _fix("U20", "LM5122MHX/NOPB", "synchronous boost controller, HTSSOP-20 (LCSC C77241)",
                "Package_SO:Texas_PWP0020A", range(1, 22))
     Net("U20_SYNCOUT_NC").connect(u20[1])
     gnd += u20[2], u20[9], u20[15], u20[21]   # OPT (master), AGND, PGND, the pad
