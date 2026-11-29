@@ -297,7 +297,7 @@ MCU_IO = {
     # three I2C buses: the two AP33772S share the fixed address 0x52, so each has its own
     "PDA_SCL": "PB6", "PDA_SDA": "PB7",          # I2C1 AF4 -> U13, port J1
     "PDB_SCL": "PH7", "PDB_SDA": "PH8",          # I2C3 AF4 -> U14, port J2
-    "I2C2_SDA": "PF0", "I2C2_SCL": "PF1",        # I2C2 AF4 -> U16 INA226 (as optical)
+    "I2C2_SDA": "PF0", "I2C2_SCL": "PF1",        # I2C2 AF4 -> J4, the optical board's converters only
     # the gain pot on SPI4 (or bit-banged: three plain outputs)
     "POT_CS": "PE11", "POT_SCK": "PE12", "POT_SDI": "PE14",
     "RELAY": "PD8", "JACK_MODE": "PD9",
@@ -1198,6 +1198,10 @@ def brain_board():
                      (14, io["SAI_SD5"]), (15, gnd), (16, io["OPT_EMIT"]), (17, gnd),
                      (18, io["I2C2_SDA"]), (19, io["I2C2_SCL"]), (20, gnd)):
         net += j4[pin]
+    # J4 CONTRACT (brain manual review M18 / M20, 2026-11-29): the optical board pulls SDA / SCL
+    # (ways 18 / 19) up to ITS OWN IOVDD, once, and this board has none -- so nothing drives the
+    # converters' I2C pins while +5V_OPT is off. SAI_SCK / SAI_FS / OPT_EMIT are MCU outputs that
+    # stay analog until the rail is up (FIRMWARE_NOTES).
     # the ribbon's 5 V at the HEADER as well as at the switch (C119): quality A9 found the
     # nearest capacitor to J4's 5 V ways 40 mm off (oneG_j6, 2026-11-13); the optical board's
     # 1.8 A of converter and emitter current steps through this pair of wires
@@ -2178,12 +2182,19 @@ def brain_board():
     # The chargers' totals come from each AP33772S's CURRENT register; this is the brain
     # board's share, at the cable, and its ALERT is wired (R2-6: a sag acted on in
     # microseconds, not at the next poll).
-    u16 = _fix("U16", "INA226AIDGSR", "brain-board volts and amps, I2C2 at 0x40 (LCSC C49851)",
+    # ⚠ ON I2C1 (PDA), NOT I2C2 (brain manual review M18, 2026-11-29). I2C2 runs over J4 to the
+    # optical board's five TLV320ADC3140, whose digital inputs are rated -0.3 to IOVDD + 0.3 V
+    # (C882863 7.1): with +5V_OPT off (minimal mode, and through reset) their IOVDD is 0 V, and
+    # this INA226 -- the minimal-mode power monitor -- sat on that bus with 4k7 pull-ups to +3V3D:
+    # 3.3 V into five dead converters, and a clamped bus the monitor could not be read over. On
+    # I2C1 it shares the bus with U13 (0x52; 0x40 here), whose SDA/SCL are rated -0.3 to 7 V
+    # absolute (DS46176 p.5) -- an unplugged port's unpowered AP33772S clamps nothing.
+    u16 = _fix("U16", "INA226AIDGSR", "brain-board volts and amps, I2C1 (PDA bus) at 0x40 (LCSC C49851)",
                "Steel:MSOP-10_3x3mm_P0.5mm_Tight", range(1, 11))
     gnd += u16[1], u16[2], u16[7]              # A1, A0 low: 0x40; GND
     io["INA_ALERT_N"] += u16[3]
-    io["I2C2_SDA"] += u16[4]
-    io["I2C2_SCL"] += u16[5]
+    io["PDA_SDA"] += u16[4]
+    io["PDA_SCL"] += u16[5]
     v3d += u16[6]
     vin_brain += u16[8], u16[9]                # VBUS, IN-: the load side
     vin += u16[10]                             # IN+: the supply side
@@ -2195,9 +2206,9 @@ def brain_board():
     _res("R112", "4mR 1W", "brain-board shunt, 4 mohm 2512 (C326588, as brain R109): 10 A is 40 mV "
          "of the INA226's 81.9, 0.4 W", vin, vin_brain, "Resistor_SMD:R_2512_6332Metric")
     _cap("C116", "100nF", "U16 VS bypass", v3d, gnd)
-    for net, ref in ((io["I2C2_SCL"], "R84"), (io["I2C2_SDA"], "R85"),
-                     (io["INA_ALERT_N"], "R91")):
-        _res(ref, "4k7", "%s pull-up" % net.name, net, v3d)
+    # I2C2 has NO pull-ups on this board: they belong to the optical board, to its own IOVDD
+    # (J4 contract, below), so the bus is at 0 V whenever the converters are unpowered
+    _res("R91", "4k7", "INA_ALERT_N pull-up", io["INA_ALERT_N"], v3d)
     # ── the analog rewrite's parts (2026-09-21) ────────────────────────────────
     dac_filt = Net("DAC_FILT")
     for tag, val, a, b, desc, fp in (
@@ -2405,6 +2416,11 @@ FIRMWARE_NOTES = [
     "DMA buffers in non-cacheable RAM (MPU) or with explicit cache maintenance: the H7's "
     "classic stale-data fault.",
     "No interrupts-off critical sections around the motor weight table: swap a pointer.",
+    "The optical ribbon (J4): PF0/PF1 (I2C2), the SAI1-3 clock and data pins and OPT_EMIT stay "
+    "analog until OPT_VBUS_EN (PD13, U15 EN) is high and +5V_OPT is up (OPT_FAULT_N, PG2, high), and "
+    "go back to analog before it is switched off -- the converters' inputs are rated to IOVDD + "
+    "0.3 V and their IOVDD is 0 V with the rail off (TLV320ADC3140 7.1). The INA226 (U16) is on "
+    "I2C1 with U13, not I2C2 (brain manual review M18, 2026-11-29).",
     # brain manual review M18 (2026-11-29): the CM5 must see no voltage on any pin while it is off
     # (CM5 datasheet 4.2.1 p.23). NRST and SWDIO are gated in hardware (Q230 / Q231); these are not.
     "While CM5_ON (PG5) is low -- minimal mode, and every power-up until the module is up -- PA9 "
