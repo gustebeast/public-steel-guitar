@@ -1,5 +1,14 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-29 (late): fold23 s1 judged, V5_PRE localised, intent p31 + cadkit declared-leg
+
+- fold23 s1: p30 (pour-via-wall) beats p29: joins 24 vs 37; gate p29 2 FAIL / 6 OPEN, p30 0 FAIL / 8 OPEN. The V5_PRE FAIL -> OPEN counts as a tie (lead). The s2 pair is running (fold23_p29_s2 / fold23_p30_s2).
+- V5_PRE localised (both arms): (a) the In2 leg L1.2>U206>U42 was cut beside L1 by one FLASH_MODE track; (b) the In3 leg L1.2-U211.1-U215.3 crosses the frozen +24V In3 band (priority 16), which took the crossing; (c) the In3 north leg ran at x ~124 through U1's east escape field, cut into 4-5 islands.
+- intent p31 (mV/intent_p31.json): the In3 east leg is trimmed to L1.2-U215.3; a new In2 leg L1.2-U211.1 at 2.5 mm; the north feed moves to In2 as region v5pre_north (strip x 133-136, east of J205; block round U36.5; branch to R98.1). The F.Cu top block declares its current priorities (BST_SW 8 .. BST_LMID 14). Drop ~77 / 80 mV to U36 / R98, against 100 mV. Pourtry and pregate are clean on bbadf64 and on 04d9390.
+- cadkit bronner/declared-leg 04d9390 (on bbadf64, worktree ck_lh): a leg walls other nets' tracks on its layer; leg precedence / POUR CONFLICT; region-named cuts. This makes p30's intent refused.
+- NEXT: after s2, fold p31 on ck_lh, paired by seed. Report the FLASH_MODE track's new path. If pour-via-wall loses, rebase declared-leg onto 1ab23d2 first.
+- M items: M2, M35, M5 signed; M19 Q202 refuted, Q4/Q5 to a bench measure (first-board list); J4 keying priced (+$0.33/instrument), waiting on the user.
+
 ## 2026-11-29 (later): brain board manual review M1-M43
 
 - Signed with evidence (elec/brain_manual.py): M8, M14, M22, M26, M28, M39. quality on fold20_a_s1 with them: 36 OPEN, was 42.
