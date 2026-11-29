@@ -32,8 +32,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # the module's pin-1-side hole in the brain board's frame: the module sits 40 (x) by 55 (y)
-# in the top-right corner, centre (55.0, 21.5)
-HOLE0 = (38.5, -2.5)
+# in the top-right corner, centre (67.0, 21.5).
+# MOVED +12 IN X (user, 2026-11-29): the board was widened 16.9 toward +X on 11-19 and the module
+# stayed at centre 55.0, leaving a 17 x 55 strip east of it with no part and no copper while the
+# column between the H743 and the module was the board's tightest (router hot spot, no seat for
+# the M18 pass gates). Its +X edge is now board x 87.0 = instrument -162.0: 4.5 clear of the UI
+# clamp's -Y bar (ends at instrument -166.55), under the same ui_pcb edge it already sat under.
+HOLE0 = (50.5, -2.5)
 HOLE_D = 2.7                    # CM5IO: MountingHole_2.7mm_M2.5_DIN965, NPTH
 STANDOFF_H = 1.5                # the DF40 stack height: the module's underside above our top
 STANDOFF_OD = 5.0               # M2.5 x 1.5 spacer (round, 5 OD); keep copper out from under it

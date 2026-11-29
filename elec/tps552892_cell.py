@@ -58,7 +58,7 @@ SRC = "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)"
 CELL = {   # member -> (dx, dy, rot)
     "C220": (-2.30, 2.62, 180.0),    # BOOT1 cap: BOOT5_1 pad at pin 20, SW5_1 pad under L202.1
     "C323": (2.30, 2.62, 180.0),     # BOOT2 cap, turned (2026-11-25): SW5_2 pad faces the SW2 band, BOOT5_2 pad below
-    "C219": (4.85, 2.62, 0.0),       # VCC cap at pin 18, ground pad outward (PGND vias)
+    "C219": (5.00, 2.45, 0.0),       # VCC cap at pin 18, ground pad outward (PGND vias); 0805 since 2026-11-29 (10 uF 25 V, M4/M7): +0.15 x, -0.17 y clears C323 and L202
     "L202": (0.00, 7.07, 0.0),       # over the IC: pads over the SW1 (8) / SW2 (10) bars
     "C218": (-1.12, -3.30, 0.0),     # VIN HF: across the VIN (7) and PGND (9) bars, 0.4 off them (2026-11-25)
     "C230": (1.04, -3.015, 270.0),   # VOUT HF at the VOUT (11) bar's end, turned (2026-11-25)

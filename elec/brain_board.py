@@ -2492,7 +2492,11 @@ BOARD_NOTES = {
     "audio_poly": AUDIO_POLY,
     # the service port's notch in the top edge (SVC_NOTCH_*): J7 on its floor; the UI clamp's
     # notch at the +X end's top corner (UIC_NOTCH_*)
-    "outline_poly": [[X0, -50], [X1, -50], [X1, UIC_NOTCH_Y0], [UIC_NOTCH_X0, UIC_NOTCH_Y0], [UIC_NOTCH_X0, 50],
+    # NO UI CLAMP NOTCH (user, 2026-11-29: "I'd rather avoid the small cut out"): the +X end's top
+    # corner is square again, and the clamp gives way instead -- ui_panel.clamp's +X column tab,
+    # which ended at instrument x -166.55 (0.75 inside this board's end at -167.3, z -15.9..-12.7),
+    # is to be cut back to x <= -167.8. UIC_NOTCH_* above are kept as the record of where it was.
+    "outline_poly": [[X0, -50], [X1, -50], [X1, 50],
                      [SVC_NOTCH_X + SVC_NOTCH_W / 2, 50], [SVC_NOTCH_X + SVC_NOTCH_W / 2, 50 - SVC_NOTCH_D],
                      [SVC_NOTCH_X - SVC_NOTCH_W / 2, 50 - SVC_NOTCH_D], [SVC_NOTCH_X - SVC_NOTCH_W / 2, 50],
                      [X0, 50]],
