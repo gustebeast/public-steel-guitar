@@ -25,6 +25,8 @@
 - CADKIT LIST: place_cells judges a turn's declared pours too (pourtry/pregate width on the turned cell's pour legs), not the route alone -- a turn that narrows a declared pour below its need loses.
 - p28c APPROVED (lead) as the next fold intent; R70 hold why now ends "STOPGAP: until place_cells judges declared pours (cadkit list), then release." Launch after the seed 2 pair: pourtry first, paired by seed, --max 2.
 - place_cells pour gate (lead: ahead of router items -- any Kelvin/decap cell): cadkit bronner/cells-pour-gate on main c2f69a2, ck_dz. Each eligible turn's laid-out unrouted board -> power_gate.run (KiCad python, .power_gate.cells.txt, hash-stamped JSON reused); a turn that FAILs a path the parent does not is ineligible (POUR: ...), like a forbid zone. No flag. Proven on fold19_off_s1's own cell boards (copies, gv/pcj): parent 0 FAIL, R70_270 FAILs PA_VCC 0.34/1.00, R70_90 FAILs PA_VBUS 0.34. test_cells_pour_gate.py (+ optional CELLS_DIR case). Suite running.
+- cells-pour-gate MERGED (main ca7a851, vendored bd354c7e3). R70 stopgap kept for the p28c fold, released the fold after (lead). KICAD_PY glob: place_refine._find_kicad_py ($KICAD_PYTHON, newest KiCad/*/bin/python.exe, else 10.0), place_cells imports it -- MERGED (main 59cc7ba, vendored 7f00f4c3d).
+- face_decaps pour-leg refusal (DECAP CROSSED (pour leg)): cadkit bronner/decap-pour-leg b0dd66e on 59cc7ba, test_decap_face case 8, suite = baseline. Sent to lead. Unit-test proof only (fold18's dirs hold the post-turn state).
 
 ## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
 
