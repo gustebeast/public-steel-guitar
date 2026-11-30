@@ -39,7 +39,7 @@ ALTERNATES = {
     '52271-2079':
         'Active (DigiKey, 2026-11-10); alternate: none -- no non-Molex 20-way 1.0 mm bottom-contact FFC socket with this land at LCSC',
     'AD8402ARZ10':
-        "LAST TIME BUY (analog.com product page; Octopart EOL, 2026-11-10); alternate: none -- no other maker's dual 10k 256-step pot is pin-compatible in SOIC-14 (MCP42010's pinout differs, AD5262 is TSSOP-16). DECISION (2026-11-30): keep it for R1, buy the build quantity plus spares now (2394 at JLC that day), and replace it at the next revision",
+        "LAST TIME BUY (analog.com product page; Octopart EOL, 2026-11-10); alternate: none -- no other maker's dual 10k 256-step pot is pin-compatible in SOIC-14 (MCP42010's pinout differs, AD5262 is TSSOP-16). A design decision before the next order, not a waiver",
     'AO3400A':
         'Production (Octopart, 2026-11-10); alternate: AO3400A UMW C347475 -- same-MPN second source, SOT-23 30 V NMOS, same pinout',
     'AO3401A':
@@ -208,71 +208,6 @@ ALTERNATES = {
         "no maker lifecycle published (XINGLIGHT; JLC buyable, 52409, 2026-11-10); alternate: HL-5050RGBW-S1 HONGLITRONIC C917441 -- 5050 8-pin RGBW with separate anodes and cathodes; its die-to-pin map to be checked against XINGLIGHT's before it counts",
     'YZF0002-38080-02':
         'no maker lifecycle published (Xinyangze; JLC buyable, 486 = 30 instruments at 16, 2026-11-10); alternate: none -- no other side-mount SMD pogo with this barrel and land, and above 12 V, at LCSC',
-    # brain_board's parts (manual review M42, 2026-11-30)
-    'A127M05-0B30P51-H10A40':
-        "no maker lifecycle read (JXTCONN; JLC buyable, 875, 2026-11-30); alternate: HC-PZ127-7.2L-2x15PS Hong Cheng C42163015 (473) -- a 2x15 1.27 mm vertical SMD pin header; its land and pin length still to be checked against JXTCONN's drawing",
-    'AP33772SDKZ-13':
-        'no maker lifecycle read (Diodes; JLC buyable, 21, 2026-11-30); alternate: none -- the AP33772S is the only I2C USB PD sink with this W-QFN4040-24 pinout and register map, and the firmware targets it (the -FA01 listing C24374260 is the same part with other firmware, 0 in stock); buy spares. THIN: 21 against 20 for ten boards',
-    'APS1513M100F':
-        "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
-    'B0509S-1WR3':
-        "no maker lifecycle read (YLPTEC; JLC buyable, 1401, 2026-11-30); alternate: B0509S-1WR3 EVISUN C7500906 (1199) -- the same MPN, the Mornsun-pattern 1 W 5 V to 9 V isolated SIP-4; its pin drawing, isolation and no-load output still to be checked against YLPTEC's",
-    'BSS138-7-F':
-        'no maker lifecycle read (Diodes; JLC buyable, 397670, 2026-11-30); alternate: BSS138LT1G onsemi C82045 (182093) -- the same SOT-23 G/S/D 50 V logic-level NMOS; its threshold band to be checked against the 0.5-1.5 V the 1.8 V pass gates were signed on',
-    'CH334P':
-        "no maker lifecycle published (WCH; JLC buyable, 22108, 2026-11-30); alternate: none -- WCH's own QFN-16 3x3 hub pinout; the other CH334 variants are other packages; buy spares",
-    'DF40C-100DS-0.4V(51)':
-        "no maker lifecycle read (Hirose; JLC buyable, 3429, 2026-11-30); alternate: none -- it is the mate of the CM5's own two DF40 headers, a Hirose-only interface (DF40C-100DS-0.4V(58) C3642394, 670, is the same Hirose part under another packing code, not a second source); buy spares",
-    'ISO7710FDR':
-        'Active (ti.com, 2026-11-30); alternate: ISO7710FQDRQ1 TI C544533 (40) -- the AEC-Q100 grade of the same part, the same F (default low) option in SOIC-8',
-    'ISO7740DBQR':
-        'Active (ti.com, 2026-11-30); alternate: ISO7740QDBQRQ1 TI C5216475 -- the AEC-Q100 grade of the same part in QSOP-16 (only 5 at JLC that day); its default-output option to be confirmed as the one fitted',
-    'ISO7741DBQR':
-        'Active (ti.com, 2026-11-30); alternate: ISO7741QDBQRQ1 TI C5216482 (35) -- the AEC-Q100 grade of the same part in QSOP-16; its default-output option to be confirmed as the one fitted',
-    'KT-0603G':
-        'no maker lifecycle read (Hubei KENTO; JLC buyable, 118516, 2026-11-30); alternate: 19-217/GHC-YR1S2/6T Everlight C2986059 (569583) -- 0603 green indicator (XINGLIGHT XL-1608UGC-04 C965804 is a second). The makers number anode and cathode differently: re-check the assembly rotation before a swap (fab.PART_NOTES C12624)',
-    'KT-0603R':
-        'no maker lifecycle read (Hubei KENTO; JLC buyable, 8244640, 2026-11-30); alternate: 19-217/R6C-P1Q2/6T Everlight C2986061 (20826) -- 0603 red indicator (XINGLIGHT XL-1608SURC-06 C965799 and NationStar NCD0603R1 C84263 are others). The makers number anode and cathode differently: re-check the assembly rotation before a swap (fab.PART_NOTES C2286)',
-    'LM5122MHX/NOPB':
-        'Active (ti.com, 2026-11-30); alternate: LM5122QMHX/NOPB TI C527477 (412) -- the AEC-Q100 grade of the same controller in the same HTSSOP-20',
-    'LM74700QDBVRQ1':
-        'Active (ti.com, 2026-11-30); alternate: none -- TI is the only source of this SOT-23-6 ideal-diode controller (LM74700QDBVTQ1 C2653623, 122, is the same part on the small reel, not a second source)',
-    'LMR33640DDDAR':
-        'Active (ti.com, 2026-11-30); alternate: none -- the D (1 MHz) option is the only one the inductor and compensation were sized for: LMR33640ADDAR C2836966 runs at 400 kHz, LMR33630BDDAR C544370 is 3 A at 1.4 MHz, and there is no second source at JLC; buy spares',
-    'LP2985-50DBVR':
-        'Active (ti.com, 2026-11-30); alternate: LP2985A-50DBVR TI C109382 (17559) -- the tighter-tolerance A grade of the same 5 V 150 mA LDO, the same SOT-23-5 (Active, ti.com, that day)',
-    'MA50V330M10X12':
-        "no maker lifecycle read (jieerrui; JLC buyable, 13746, 2026-11-30); alternate: none -- no other maker's SMD polymer 330 uF 50 V in a D10 x 12.5 can at JLC (jieerrui's PA50V330M10x15 C46550457 is radial THT, another land); buy spares",
-    'MX15EDGRC-3.5-02P':
-        'no maker lifecycle read (MAX; JLC buyable, 17127, 2026-11-30); alternate: KF2EDGR-3.5-2P Cixi Kefa C441171 (15727) -- the generic 15EDGRC-style 3.5 mm 2-way right-angle pluggable header (Kangnex WJ15EDGRC-3.5-02P C61791, 1134, is another); its land and its fit to the MX15EDGK plug still to be checked',
-    'NCEP4090GU':
-        'no maker lifecycle read (Wuxi NCE Power; JLC buyable, 3191, 2026-11-30); alternate: none -- no other maker lists this part at JLC, and another 40 V NMOS on the DFN5x6 land is a design change (the part is marked DO NOT SUBSTITUTE in the generator); buy spares',
-    'PESD2USB5UX':
-        "no maker lifecycle read (Nexperia; JLC buyable, 16809, 2026-11-30); alternate: PESD2USB5UXT-Q Nexperia C20235773 (13556) -- Nexperia's automotive listing of the same deep-snapback 2-line 5 V part; its package to be confirmed as the same SOT-23 before it counts. No second maker was found",
-    'PTCFW-H22A-005':
-        "no maker lifecycle read (YUWENFA; JLC buyable, 3528, 2026-11-30); alternate: none -- no other maker's 16P USB-C receptacle rated 5 A on this land was found (YUWENFA's PTCFW-H22A-003 C54829819 reads the same in the catalogue, but its drawing was not read); buy spares",
-    'PZ1.27-2x10P TP':
-        "no maker lifecycle published (hanxia; JLC buyable, 1074, 2026-11-30); alternate: A127M05-0B20P51-H10A40 JXTCONN C41427100 (386) -- the 2x10 of the JXTCONN family already fitted at the 30-way ribbon header: 1.27 mm vertical SMD, 1 A; its land to be checked against hanxia's drawing. (The keyed, shrouded BH127VS-20P-H49 C42462829 is another land: a layout change)",
-    'PZ1.27-2x8P ZZ':
-        "no maker lifecycle published (hanxia; JLC buyable, only 210, 2026-11-30); alternate: PZ1.27-2x8PZZ-L7.2 SHOU HAN C55213912 (1000) -- the same 2x8 1.27 mm straight THT header; its pin length and hole size to be checked against hanxia's drawing",
-    'SN74LVC06APWR':
-        'Active (ti.com, 2026-11-30); alternate: 74LVC06APW,118 Nexperia C131311 -- the same hex open-drain inverter on the standard TSSOP-14 pinout (only 2 at JLC that day; SN74LVC06APWR-TP TECH PUBLIC C55807806, 2500, is the stocked same-MPN second source)',
-    'SN74LVC1G139DCTR':
-        "Active (ti.com, 2026-11-30); alternate: none -- no other maker's 1G139 in SM8 at JLC (SN74LVC1G139DCTT C2869544 is the same TI part on the small reel, 0 in stock); buy spares",
-    'SN74LVC1G17DBVT':
-        'Active (ti.com, 2026-11-30); alternate: 74LVC1G17GV,125 Nexperia C6076 (2262) -- the same Schmitt buffer on the standard 5-pin pinout, SC-74A on the SOT-23-5 land. THIN: C2862344 read 16 that day; SN74LVC1G17DBVR C7836 is the same TI part on the large reel (9)',
-    'SN74LVC2G06DBVR':
-        "Active (ti.com, 2026-11-30); alternate: 74LVC2G06GV,125 Nexperia C548558 (116) -- the same dual open-drain inverter, SC-74 on the SOT-23-6 land; its pin order still to be checked against TI's",
-    'TLV6700DDCR':
-        'Active (ti.com, 2026-11-30); alternate: TLV6700QDDCRQ1 TI C2870089 -- the AEC-Q100 grade of the same window comparator, the same SOT-23-THIN 6 (0 at JLC that day)',
-    'TPS22918DBVR':
-        'Active (ti.com family page, 2026-11-30); alternate: TPS22918TDBVRQ1 TI C2653760 (1914) -- the AEC-Q100 grade of the same 2 A load switch, the same SOT-23-6',
-    'TPS259470ARPWR':
-        'Active (ti.com, 2026-11-30); alternate: none -- the A (auto-retry) option is the one the design was signed on: TPS259470LRPWR C3662793 latches off instead (0 in stock), and there is no second source; buy spares',
-    'TPS552892QWRYQRQ1':
-        'Active (ti.com, 2026-11-30); alternate: TPS552892RYQR TI C19272254 (2957) -- the commercial grade of the same 36 V buck-boost in the 21-pin 3x5 VQFN-HR; the wettable-flank land still to be checked against the plain one',
-    'TUSB321RWBR':
-        'Active (ti.com, 2026-11-30); alternate: TUSB321AIRWBR TI C2674046 (2888) -- the same family in the same X2QFN-12; what the AI option changes still to be compared before it counts',
 }
 
 WAIVE = {

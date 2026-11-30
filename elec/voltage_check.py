@@ -827,6 +827,9 @@ _QOD_NOTE = (
     "6.3^2 / 220 = 0.18 W peak, falling with tau ~22 ms, on a 125 mW / 150 V 0805 with pulse headroom.")
 REVIEW_NOTES.setdefault("brain", {})[("R122", "FAULT")] = _QOD_NOTE
 REVIEW_NOTES["brain_board"][("R322", "FAULT")] = _QOD_NOTE
+REVIEW_NOTES["brain_board"][("U36", "SUSPECT")] = (
+    "Accepted (bronner, 2026-11-17): the 10.3 V is D25's clamp at its full 19.4 A surge, a hit on the service "
+    "port's VBUS; steady is 5.5 V on a 7 V part. The panel ports' USB parts take their surges the same way.")
 # ── the brain BUILT ONTO the brain board (brain_board.MERGED, 2026-11-13) ───────────────
 # brain.py's parts are renumbered +200 there (U5 -> U205), its colliding net names get a B_
 # prefix, its +5V_AUX buck is gone (V5_PRE feeds it) and, with the CH32 folded into the H743,
@@ -871,15 +874,6 @@ for _T in (RES_MODEL, CAP_ACROSS, FET_VGS, ZENER_FEED):
         elif _T is FET_VGS and _v[0] == "zener":
             _v = (_v[0], _rn(_v[1])) + _v[2:]
         _T["brain_board"][_rn(_k)] = _v
-# SAI source terminators (manual review M20, 2026-11-30): one STM32H743 pin's worth of current at most
-RES_MODEL["brain_board"].update({r: ("i", 0.025, "in series with one H743 I/O: 25 mA is the pin's absolute "
-                                                 "maximum output current (DS12110 Table 15), 21 mW in 33R")
-                                 for r in ("R332", "R333")})
-RES_MODEL["brain_board"].update({r: ("i", 0.016, "in series with one CM5 GPIO: 16 mA is the pad's largest "
-                                               "drive setting (RP1 / BCM2712 GPIO, CM5 datasheet), 8 mW in 33R")
-                                 for r in ("R325", "R326")})
-RES_MODEL["brain_board"]["FB1"] = ("i", 0.12, "the isolated 9 V filter resistor: U30's whole 111 mA rating "
-                                              "(YLPTEC p.1) through it, 32 mW in 2R2")
 CAP_ACROSS["brain_board"].pop("C254", None)    # brain C54: U7's bootstrap, U7 is gone
 # the service port's ideal diode (brain_board._service_port): the panel ports' pattern
 FET_VGS["brain_board"]["Q8"] = FET_VGS["output_power"]["Q6"]
@@ -896,22 +890,15 @@ for _k, _v in list(SEEDS["brain_board"].items()):
     if _v[0] in ("like", "ratio") and _v[1] in ("+5V", "+3V3"):
         SEEDS["brain_board"][_k] = (_v[0], {"+5V": "+5V_A", "+3V3": "+3V3_A"}[_v[1]]) + tuple(_v[2:])
 SEEDS["brain_board"].update({
-    "ISO9_RAW": ("abs", dict(v=10.8, vt=11.5, why="U30 B0509S-1WR3, an UNREGULATED 9 V module. YLPTEC sheet "
-                                                 "(C5369463) p.2: accuracy +-15 % max across the error envelope "
-                                                 "at 10-100 % load; p.3: line +-1.2 % per +-10 % in, 0.03 %/C. "
-                                                 "Worst 9 x 1.18 = 10.6 V, under the 10.8 / 11.5 kept")),
+    "ISO9_RAW": ("abs", dict(v=10.8, vt=11.5, why="U30 B0509S-1WR3, an UNREGULATED 9 V module: taken at "
+                                                 "+20 % for light load (ASSUMED -- Mornsun's load-regulation "
+                                                 "curve not read; open item with its pinout)")),
     "ISO9": ("like", "ISO9_RAW", 0.0, "FB1 from ISO9_RAW"),
     "ISO_LDO_BYP": ("abs", dict(v=1.5, vt=1.5, why="LP2985 BYPASS: its internal ~1.2 V reference node; "
                                                    "1.5 V an assumed bound")),
-    "+5V_A": ("abs", dict(v=5.0 * 1.04, vt=5.0 * 1.04 * 1.03,
-                          why="U31 LP2985-50 (C74511), non-A grade: +-4 % at 1-150 mA over -40..125 C "
-                              "(SLVS522O p.5 s6.5); +3 % transient")),
-    # VIN_BRAIN is 4 mR (R112) behind VIN_BUS on this board, so the port clamps D11 / D15 bound it.
-    # The brain's BRAIN_VIN (SMF24A at the R1 leads, 37.4 V) does not apply here, and D201 (SMF24A,
-    # VBR from 26.7 V) only shares that clamp. Brain manual review M5, 2026-11-29: L202 FXL0630's
-    # VW max is 30 V, and the -MV75 part is not stocked.
-    "VIN_BRAIN": ("abs", dict(PORT_VIN, why="R112 (4 mR) behind VIN_BUS: " + PORT_VIN["why"])),
-    "+3V3_HUB": ("like", "+3V3D", 0.0, "U45 TPS22918 load switch: passes +3V3D to the hub while CM5_3V3 is up"),
+    "+5V_A": ("abs", dict(v=5.0 * 1.025, vt=5.0 * 1.025 * 1.03,
+                          why="U31 LP2985-50, standard grade +-2.5 % over temperature (ASSUMED from TI's "
+                              "LP2985 family; read SLVS522 when its LCSC code is picked); +3 % transient")),
     "+3V3_A": ("ldo", "U6", "AP2112K-3.3 from +5V_A: 3.3 V +1.5 %; +3 % transient"),
     **{n: ("like", "+3V3_A", 0.0, "an isolator's audio-side output / input at its +3V3_A VCC2")
        for n in ("I2S_CK_ISO", "I2S_MCK_ISO", "I2S_WS_ISO", "I2S_SDI_ISO", "I2S_SDO_ISO",
@@ -934,49 +921,21 @@ SEEDS["brain_board"].update({
                                           "trigger is a slow-source figure, and no conductor in the arm cable "
                                           "is above 5 V short of the declared fault"))
        for n in ("CANB_H", "CANB_L", "PED_H", "PED_L", "LEV_H", "LEV_L")},
-    # bus A AT ITS SWITCH (bronner, 2026-11-26): brain.py's D22 (D222, PESD2USB5UX) sits on U13's
-    # (U213's) ribbon-side pins exactly as D219 / D220 do on bus B. CAN_A's 32 V transient is the
-    # NUP2105L's breakdown on motor_ctrl's SERVO42D trunk, a part the merged board does not carry:
-    # here bus A ends at the connector board over CONN_RIBBON (ways 3 / 4; check_ways keeps every
-    # V24 / V24L way off a signal's neighbours), so a hit reaches U213 as D222's residue. The
-    # 24 V conductor in the same cable stays as the declared FAULT level.
-    **{n: ("abs", dict(v=5.0, vt=5.0, vf=V24_STEADY,
-                       why="bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's "
-                           "dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and "
-                           "3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of "
-                           "CONN_RIBBON shorted on (none is beside ways 3 / 4)"))
-       for n in ("CANA_H", "CANA_L", "CANA_T_H", "CANA_T_L")},
     # THE SERVICE PORT AND FLASH MODE (brain_board._service_port, 2026-11-17)
     "SVC_VBUS": ("abs", dict(v=5.5, vt=10.3, why="the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) "
-                                                "or our own V5_PRE through U36 (TPS259470A eFuse); transient = D25 "
-                                                "(SMF6.0A) at 10.3 V")),
+                                                "or our own V5_PRE through U36; transient = D25 (SMF6.0A) at 10.3 V")),
     "SVC_VBUS_DET": ("ratio", "SVC_VBUS", 95.0 / (887.0 + 95.0), "R41 into the TUSB321's 95 k pull-down"),
     "SVC_VCAP": ("like", "SVC_VBUS", 13.9, "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max"),
     "SVC_ORGATE": ("like", "SVC_VBUS", 13.9, "LM74700 GATE: from VCAP, at most ANODE + 13.9 V"),
-    "SVC_ILIM": ("abs", dict(v=2.0, vt=2.0, why="U36 TPS259470 ILM: current-monitor output into R43, driven by "
-                                               "the part ('Internally Limited', SLVSFC9 s6.1); 2 V an assumed "
-                                               "bound, as U221's U21_ILM")),
-    "SVC_EN": ("ratio", "V5_PRE", 56.0 / 156.0, "R64 / R65 off V5_PRE into U36 EN/UVLO (Q20 pulls it low)"),
+    "SVC_ILIM": ("abs", dict(v=1.0, vt=1.0, why="TPS2552 ILIM: the part's own current-reference node; 1 V an "
+                                               "assumed bound")),
     **{n: ("like", "V5_PRE", 0.0, "service CC: our Rp / VCONN from U35's VDD (V5_PRE); against a PC's Rp "
                                   "the node sits at Rd's ~0.4-2 V")
        for n in ("SVC_CC1", "SVC_CC2")},
     **{n: ("abs", dict(v=3.6, vt=3.6, vf=5.5, why="USB 2.0 data on the service port; FAULT = a cable's VBUS "
                                                  "onto a data way"))
        for n in ("SVC_DP", "SVC_DM", "HUB2_DP", "HUB2_DM")},
-    # U46 (2026-11-30) splits the CM5's OTG pair: the lane J202 -> U46 and the legs to U17 and U38.
-    # All three are on-board; a cable's VBUS reaches GADP through U17 or GADS through U38 only as a
-    # fault, the same 5.5 V the ports' own pairs are judged on
-    **{n: ("abs", dict(v=3.6, vt=3.6, vf=5.5, why="USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, "
-                                                 "USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, "
-                                                 "through U17 / U38"))
-       for n in ("GADGET_DP", "GADGET_DM", "GADP_DP", "GADP_DM", "GADS_DP", "GADS_DM")},
     **{n: ("like", "+3V3D", 0.0, "U39 (on +3V3D) and its outputs' loads") for n in ("FLASH_MODE", "FLASH_EN_D")},
-    # THE BUS A FLASH LANE AND THE +24V OVP (brain.py, 2026-11-24): U214 decodes one flash target
-    # at a time onto the TS3USB221As' S pins; R239 / R245 put a fraction of +24V on U215 INB-
-    **{n: ("like", "+3V3D", 0.0, "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S")
-       for n in ("FLSEL_PED_N", "FLSEL_LEV_N", "FLSEL_MOT_N")},
-    "OVP_SENSE": ("ratio", "+24V", (10.0 * 1.001) / (649.0 * 0.999 + 10.0 * 1.001),
-                  "R239 / R245 (649k / 10k, 0.1 %) into U215 INB-, at the divider's high-side worst case"),
     **{n: ("like", "+3V3D", 0.0, "the CH334P's crystal pins, on its +3V3D") for n in ("HUB_XI", "HUB_XO")},
     "V5_ISO": ("like", "V5_PRE", 0.0, "behind U42, the audio supply's switch"),
     "RELAY_COIL": ("like", "V5_PRE", 1.25, "coil turn-off: V5_PRE (the coil is on the charger side) plus "
@@ -1977,9 +1936,15 @@ def run(elec, names, write):
 # stays hard, prints it every run, and fails it again past `v`. One pin each; the net's
 # conservative model stays for every other pin on it.
 ACCEPTED = {
-    # brain_board U36.6 (TPS2552 OUT under D25's 10.3 V, lead 2026-11-21) left with the part: U36 is a
-    # TPS259470A eFuse since 2026-11-26, OUT rated to 26 V.
     "brain_board": {
+        "U36.6": {
+            "v": 10.3, "by": "lead (brain board R1 review)", "date": "2026-11-21",
+            "why": "TPS2552 OUT (abs max 7 V, SLVS841G 6.1) on SVC_VBUS, whose 10.3 V transient is D25 "
+                   "(SMF6.0A) at its full 19.4 A 10/1000 us surge rating -- not a credible event on an "
+                   "internal service USB-C port. ESD on OUT is covered by SLVS841G 6.2 (IEC 61000-4-2 "
+                   "+-8 kV contact / +-15 kV air, output terminals, with external capacitance). No hardware "
+                   "fix exists: no TVS clamps under 7 V at that current, and a series R does not fit a "
+                   "1.2 A path. Steady is 5.5 V. Supersedes the 2026-11-17 review note."},
     },
 }
 

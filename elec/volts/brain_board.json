@@ -25,20 +25,15 @@
    "v": 3.349,
    "why": "AP2112K-3.3 from +5V_A: 3.3 V +1.5 %; +3 % transient"
   },
-  "+3V3_HUB": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U45 TPS22918 load switch: passes +3V3D to the hub while CM5_3V3 is up [= +3V3D+0]"
-  },
   "+3V3_UI": {
    "peak": 3.564,
    "v": 3.465,
    "why": "U212.6 (OUT) can reach its supply CM5_3V3"
   },
   "+5V_A": {
-   "peak": 5.356,
-   "v": 5.2,
-   "why": "U31 LP2985-50 (C74511), non-A grade: +-4 % at 1-150 mA over -40..125 C (SLVS522O p.5 s6.5); +3 % transient"
+   "peak": 5.279,
+   "v": 5.125,
+   "why": "U31 LP2985-50, standard grade +-2.5 % over temperature (ASSUMED from TI's LP2985 family; read SLVS522 when its LCSC code is picked); +3 % transient"
   },
   "+5V_BB": {
    "peak": 5.586,
@@ -71,18 +66,18 @@
    "why": "behind R113, the output sense [= +5V_BB+0]"
   },
   "ACT_LED_A": {
-   "peak": 3.564,
-   "v": 3.465,
+   "peak": 3.45,
+   "v": 3.349,
    "why": "through R227"
   },
   "ADC_IN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "AC-coupled ADC input, biased inside the PCM1808; bounded by VCC [= +5V_A+0]"
   },
   "ADC_VREF": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "U2.1 (VREF) can reach its supply +5V_A"
   },
   "AGND": 0,
@@ -100,7 +95,7 @@
    "why": "bootstrap: SW + 5.5 V, held by U5"
   },
   "BOOT5_1": {
-   "peak": 34.588,
+   "peak": 42.925,
    "v": 26.5,
    "why": "bootstrap: SW1 plus VCC [= SW5_1+5.5]"
   },
@@ -132,24 +127,14 @@
    "why": "driven only by the LM5122's own low-voltage circuitry, pins rated 7 V; 5 V an assumed bound"
   },
   "BST_CSNF": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "current sense, R109's inductor side [= VIN_BRAIN+0]"
   },
-  "BST_CSN_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT208; through R311"
-  },
   "BST_CSPF": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "current sense, R109's input side [= VIN_BRAIN+0]"
-  },
-  "BST_CSP_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT207; through R310"
   },
   "BST_FB": {
    "peak": 1.881,
@@ -167,7 +152,7 @@
    "why": "high-side gate drive: SW to BST [= BST_SW+8]"
   },
   "BST_LMID": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "the boost inductor's input side, behind R109 [= VIN_BRAIN+0]"
   },
@@ -198,7 +183,7 @@
    "why": "boost switch node: VOUT plus Q9's body diode while it commutates [= +24V+1]"
   },
   "BST_UVLO": {
-   "peak": 7.774,
+   "peak": 10.002,
    "v": 5.612,
    "why": "divider off VIN_SW: x 0.2673"
   },
@@ -208,7 +193,7 @@
    "why": "LM5122 VCC regulator, 7.6 V typical; taken +5 % (assumed, the maximum not looked up)"
   },
   "BST_VIN": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "the LM5122's VIN, filtered from VIN_SW [= VIN_BRAIN+0]"
   },
@@ -226,8 +211,8 @@
    "why": "generated inside U5 (VCC)"
   },
   "BUF_OUT": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "U7.1 (OUT) can reach its supply +5V_A; through R9"
   },
   "BUSB_FAULT_N": {
@@ -256,20 +241,14 @@
    "why": "U1.93 (io) can reach its supply +3V3D"
   },
   "CANA_H": {
+   "peak": 32.0,
    "v": 5.0,
-   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
+   "why": "bus A: dominant level of a 5 V transceiver in a SERVO42D (assumed, not known); transient = the NUP2105L's maximum breakdown either way (24 V stand-off, so the +24 V conductor beside it in the same 4-wire trunk is a level it stands, not one it clamps); FAULT = that conductor shorted on"
   },
   "CANA_L": {
+   "peak": 32.0,
    "v": 5.0,
-   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
-  },
-  "CANA_T_H": {
-   "v": 5.0,
-   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
-  },
-  "CANA_T_L": {
-   "v": 5.0,
-   "why": "bus A with D222 (PESD2USB5UX) at U213's pins: steady 5 V (a 5 V transceiver's dominant level, as CAN_A); an IEC 8 kV hit is held to 4.32 V by 30 ns (Fig. 10) and 3.3 V at 8 A TLP, under the steady figure -- transient = steady; FAULT = a 24 V way of CONN_RIBBON shorted on (none is beside ways 3 / 4)"
+   "why": "bus A: dominant level of a 5 V transceiver in a SERVO42D (assumed, not known); transient = the NUP2105L's maximum breakdown either way (24 V stand-off, so the +24 V conductor beside it in the same 4-wire trunk is a level it stands, not one it clamps); FAULT = that conductor shorted on"
   },
   "CANB_H": {
    "v": 5.0,
@@ -298,11 +277,6 @@
    "peak": 3.564,
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
-  },
-  "CM5_MCU_RST_G": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "through R232"
   },
   "CM5_NC_10": {
    "peak": 3.564,
@@ -873,11 +847,6 @@
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
   },
-  "CM5_SWDIO_G": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "through R316"
-  },
   "CM5_TX": {
    "peak": 3.564,
    "v": 3.465,
@@ -998,52 +967,17 @@
    "v": 3.3,
    "why": "divider off SVC_VBUS: x 0.6000"
   },
-  "FLSEL_LEV_N": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
-  },
-  "FLSEL_MOT_N": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
-  },
-  "FLSEL_NONE_NC": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "FLSEL_PED_N": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U214 (SN74LVC1G139, on +3V3D) outputs into U209 / U210 / U213 S [= +3V3D+0]"
-  },
   "FSW5": {
    "v": 3.0,
    "why": "driven by the TPS552892's own low-voltage circuitry; rated VCC+0.3; 3 V an assumed bound"
   },
   "GADGET_DM": {
    "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+   "why": "USB 2.0 data to the brain board over a C-to-C lead; FAULT = a cable's VBUS onto a data way"
   },
   "GADGET_DP": {
    "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
-  },
-  "GADP_DM": {
-   "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
-  },
-  "GADP_DP": {
-   "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
-  },
-  "GADS_DM": {
-   "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
-  },
-  "GADS_DP": {
-   "v": 3.6,
-   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+   "why": "USB 2.0 data to the brain board over a C-to-C lead; FAULT = a cable's VBUS onto a data way"
   },
   "GND": 0,
   "HUB2_DM": {
@@ -1077,12 +1011,12 @@
   "I2C2_SCL": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U1.17 (io) can reach its supply +3V3D"
+   "why": "U1.17 (io) can reach its supply +3V3D; through R84"
   },
   "I2C2_SDA": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U1.16 (io) can reach its supply +3V3D"
+   "why": "U1.16 (io) can reach its supply +3V3D; through R85"
   },
   "I2S_CK": {
    "peak": 3.45,
@@ -1140,13 +1074,13 @@
    "why": "U1.100 (io) can reach its supply +3V3D; through R91"
   },
   "INV_IN_N": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "through R26"
   },
   "INV_OUT": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "U11.1 (OUT) can reach its supply +5V_A; through R27"
   },
   "ISN5": {
@@ -1162,7 +1096,7 @@
   "ISO9_RAW": {
    "peak": 11.5,
    "v": 10.8,
-   "why": "U30 B0509S-1WR3, an UNREGULATED 9 V module. YLPTEC sheet (C5369463) p.2: accuracy +-15 % max across the error envelope at 10-100 % load; p.3: line +-1.2 % per +-10 % in, 0.03 %/C. Worst 9 x 1.18 = 10.6 V, under the 10.8 / 11.5 kept"
+   "why": "U30 B0509S-1WR3, an UNREGULATED 9 V module: taken at +20 % for light load (ASSUMED -- Mornsun's load-regulation curve not read; open item with its pinout)"
   },
   "ISO_LDO_BYP": {
    "v": 1.5,
@@ -1249,9 +1183,9 @@
    "why": "pulled to ground"
   },
   "NRST": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U1.31 (io) can reach its supply +3V3D; through R6"
+   "peak": 3.564,
+   "v": 3.465,
+   "why": "U1.31 (io) can reach its supply +3V3D; through R232; through R6"
   },
   "OPT_EMIT": {
    "peak": 3.45,
@@ -1283,23 +1217,14 @@
    "why": "U1.30 (io) can reach its supply +3V3D"
   },
   "OUT_BLOCKED": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "op-amp side of the DC block, behind R9: the buffer's own rail [= +5V_A+0]"
   },
   "OUT_BUF_IN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "AC-coupled onto VMID: VMID +/- 2.6 V, bounded by the 5 V rail [= +5V_A+0]"
-  },
-  "OVP_OUTA_NC": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "OVP_SENSE": {
-   "peak": 0.572,
-   "v": 0.391,
-   "why": "R239 / R245 (649k / 10k, 0.1 %) into U215 INB-, at the divider's high-side worst case"
   },
   "PA_CC1": {
    "peak": 5.5,
@@ -1533,8 +1458,8 @@
    "why": "U1.66 (io) can reach its supply +3V3D"
   },
   "PICKUP_BUF": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "U8.1 (OUT) can reach its supply +5V_A"
   },
   "PICKUP_HOT": {
@@ -1542,8 +1467,8 @@
    "why": "magnetic pickup at the screw terminal: assumed under 5 V peak (external, unverifiable)"
   },
   "PICKUP_IN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "AC-coupled onto VMID; a magnetic pickup is volts at most [= +5V_A+0]"
   },
   "POT_CS": {
@@ -1557,8 +1482,8 @@
    "why": "an isolator's audio-side output / input at its +3V3_A VCC2 [= +3V3_A+0]"
   },
   "POT_RS": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "through R38"
   },
   "POT_SCK": {
@@ -1587,7 +1512,7 @@
    "why": "U1.69 (io) can reach its supply +3V3D; through R117"
   },
   "PWR_GATE": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "through R250; through R251"
   },
@@ -1607,7 +1532,7 @@
    "why": "U1.146 (io) can reach its supply +3V3D; through R122"
   },
   "PWR_PULL": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "Q3's drain, R50 from Q2's gate: at most VIN with Q3 off [= VIN_BRAIN+0]"
   },
@@ -1655,28 +1580,28 @@
    "why": "DAC out / 2 (R24, R25)"
   },
   "RING_BLOCKED": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "op-amp side of the DC block, behind R20: the buffer's own rail [= +5V_A+0]"
   },
   "RING_BUF_IN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "AC-coupled onto VMID: VMID +/- 2.6 V, bounded by the 5 V rail [= +5V_A+0]"
   },
   "RING_BUF_OUT": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "U9.1 (OUT) can reach its supply +5V_A; through R20"
   },
   "RING_BUF_SEL": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "through U12"
   },
   "RING_GAIN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "through U10; through U12"
   },
   "RING_SEL": {
@@ -1688,20 +1613,10 @@
    "v": 3.349,
    "why": "a 3.3 V logic lane on the ribbon J4 (the H743 at +3V3D, or the optical board's converters at their 3.3 V IOVDD); FAULT = the ribbon's +5V_OPT (V5_PRE through U15, 5.17 V steady max) onto it, a crushed IDC"
   },
-  "SAI_FS_J": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "through R333"
-  },
   "SAI_SCK": {
    "peak": 3.45,
    "v": 3.349,
    "why": "a 3.3 V logic lane on the ribbon J4 (the H743 at +3V3D, or the optical board's converters at their 3.3 V IOVDD); FAULT = the ribbon's +5V_OPT (V5_PRE through U15, 5.17 V steady max) onto it, a crushed IDC"
-  },
-  "SAI_SCK_J": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "through R332"
   },
   "SAI_SD1": {
    "peak": 3.45,
@@ -1816,19 +1731,14 @@
    "v": 3.6,
    "why": "USB 2.0 data on the service port; FAULT = a cable's VBUS onto a data way"
   },
-  "SVC_EN": {
-   "peak": 1.95,
-   "v": 1.857,
-   "why": "R64 / R65 off V5_PRE into U36 EN/UVLO (Q20 pulls it low)"
-  },
   "SVC_ID": {
    "peak": 5.432,
    "v": 5.174,
    "why": "through R42"
   },
   "SVC_ILIM": {
-   "v": 2.0,
-   "why": "U36 TPS259470 ILM: current-monitor output into R43, driven by the part ('Internally Limited', SLVSFC9 s6.1); 2 V an assumed bound, as U221's U21_ILM"
+   "v": 1.0,
+   "why": "TPS2552 ILIM: the part's own current-reference node; 1 V an assumed bound"
   },
   "SVC_ORGATE": {
    "peak": 24.2,
@@ -1838,7 +1748,7 @@
   "SVC_VBUS": {
    "peak": 10.3,
    "v": 5.5,
-   "why": "the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) or our own V5_PRE through U36 (TPS259470A eFuse); transient = D25 (SMF6.0A) at 10.3 V"
+   "why": "the service port's VBUS: a PC's 5 V (USB 2.0 / Type-C 5.5 V max) or our own V5_PRE through U36; transient = D25 (SMF6.0A) at 10.3 V"
   },
   "SVC_VBUS_DET": {
    "peak": 0.996,
@@ -1856,7 +1766,7 @@
    "why": "buck switch node: VIN while the high side is on [= VSTBY+0]"
   },
   "SW5_1": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "buck-boost input switch node: VIN while its high side is on [= VIN_BRAIN+0]"
   },
@@ -1866,14 +1776,14 @@
    "why": "buck-boost output switch node: VOUT plus a body diode [= +5V_BB+0.7]"
   },
   "SWCLK": {
-   "peak": 3.24,
-   "v": 3.15,
-   "why": "divider off CM5_SWCLK: x 0.9091"
+   "peak": 3.564,
+   "v": 3.465,
+   "why": "U1.137 (io) can reach its supply +3V3D; through R315"
   },
   "SWDIO": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U1.124 (io) can reach its supply +3V3D"
+   "peak": 3.564,
+   "v": 3.465,
+   "why": "U1.124 (io) can reach its supply +3V3D; through R316"
   },
   "SW_GATE": {
    "peak": 10.8,
@@ -1881,7 +1791,7 @@
    "why": "Q3's gate, R55 from SW_SENSE [= SW_SENSE+0]"
   },
   "SW_PU_MID": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "through R253; through R254"
   },
@@ -1891,8 +1801,8 @@
    "why": "clamped by D8 (BZT52C10T, VZ max 10.6 V) behind R53 + R54 = 9.4 k; +0.2 V for its 20 ohm at the transient current (as output_panel)"
   },
   "TIP_GAIN": {
-   "peak": 5.356,
-   "v": 5.2,
+   "peak": 5.279,
+   "v": 5.125,
    "why": "through U10"
   },
   "U11_ILIM": {
@@ -2476,19 +2386,7 @@
    "v": 0.0,
    "why": "not connected"
   },
-  "U36_NC_AUXOFF": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U36_NC_DVDT": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U36_NC_FLT": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U36_NC_ITIMER": {
+  "U36_NC_FAULT": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -2534,10 +2432,6 @@
    "why": "not connected"
   },
   "U42_NC_QOD": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U45_NC_CT": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -2588,20 +2482,10 @@
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
   },
-  "UI_SCLK_R": {
-   "peak": 3.564,
-   "v": 3.465,
-   "why": "through R325"
-  },
   "UI_SDIN": {
    "peak": 3.564,
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
-  },
-  "UI_SDIN_R": {
-   "peak": 3.564,
-   "v": 3.465,
-   "why": "through R326"
   },
   "UI_SW_A": {
    "peak": 3.564,
@@ -2684,9 +2568,9 @@
    "why": "TPS552892 VCC: its internal LDO, ~5.2 V; 5.5 V an assumed bound, the pin is rated 6 V (SLVSGT7 s6.1)"
   },
   "VIN_BRAIN": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
-   "why": "R112 (4 mR) behind VIN_BUS: USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
+   "why": "the chargers' USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8); transient = D1 (SMF24A) at a live-plug's 4.3 A, the inlet's figure on output_panel"
   },
   "VIN_BUS": {
    "peak": 29.088,
@@ -2694,18 +2578,18 @@
    "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
   },
   "VIN_CM5": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "through F201"
   },
   "VIN_SW": {
-   "peak": 29.088,
+   "peak": 37.425,
    "v": 21.0,
    "why": "behind Q2, the power switch [= VIN_BRAIN+0]"
   },
   "VMID": {
-   "peak": 2.678,
-   "v": 2.6,
+   "peak": 2.639,
+   "v": 2.562,
    "why": "R17/R18 mid-rail"
   },
   "VSTBY": {
@@ -3373,81 +3257,6 @@
   "U212.6": {
    "n": "OUT"
   },
-  "U213.1": {
-   "n": "IO"
-  },
-  "U213.10": {
-   "n": "VCC"
-  },
-  "U213.2": {
-   "n": "IO"
-  },
-  "U213.3": {
-   "n": "IO"
-  },
-  "U213.4": {
-   "n": "IO"
-  },
-  "U213.5": {
-   "gnd": true,
-   "n": "GND"
-  },
-  "U213.6": {
-   "n": "OE"
-  },
-  "U213.7": {
-   "n": "IO"
-  },
-  "U213.8": {
-   "n": "IO"
-  },
-  "U213.9": {
-   "n": "S"
-  },
-  "U214.1": {
-   "n": "A"
-  },
-  "U214.2": {
-   "n": "B"
-  },
-  "U214.3": {
-   "n": "Y3"
-  },
-  "U214.4": {
-   "gnd": true,
-   "n": "GND"
-  },
-  "U214.5": {
-   "n": "Y2"
-  },
-  "U214.6": {
-   "n": "Y1"
-  },
-  "U214.7": {
-   "n": "Y0"
-  },
-  "U214.8": {
-   "n": "VCC"
-  },
-  "U215.1": {
-   "n": "OUTA"
-  },
-  "U215.2": {
-   "gnd": true,
-   "n": "GND"
-  },
-  "U215.3": {
-   "n": "INA+"
-  },
-  "U215.4": {
-   "n": "INB-"
-  },
-  "U215.5": {
-   "n": "VDD"
-  },
-  "U215.6": {
-   "n": "OUTB"
-  },
   "U220.1": {
    "n": "SYNCOUT"
   },
@@ -3809,35 +3618,23 @@
    "n": "ID"
   },
   "U36.1": {
-   "n": "EN/UVLO"
-  },
-  "U36.10": {
-   "n": "ITIMER"
-  },
-  "U36.2": {
-   "n": "OVLO"
-  },
-  "U36.3": {
-   "n": "AUXOFF"
-  },
-  "U36.4": {
-   "n": "FLT"
-  },
-  "U36.5": {
    "n": "IN"
   },
-  "U36.6": {
-   "n": "OUT"
-  },
-  "U36.7": {
-   "n": "DVDT"
-  },
-  "U36.8": {
+  "U36.2": {
    "gnd": true,
    "n": "GND"
   },
-  "U36.9": {
-   "n": "ILM"
+  "U36.3": {
+   "n": "EN"
+  },
+  "U36.4": {
+   "n": "FAULT"
+  },
+  "U36.5": {
+   "n": "ILIM"
+  },
+  "U36.6": {
+   "n": "OUT"
   },
   "U37.1": {
    "n": "XO"
@@ -4056,56 +3853,6 @@
   },
   "U44.6": {
    "n": "IO1"
-  },
-  "U45.1": {
-   "n": "VIN"
-  },
-  "U45.2": {
-   "gnd": true,
-   "n": "GND"
-  },
-  "U45.3": {
-   "n": "ON"
-  },
-  "U45.4": {
-   "n": "CT"
-  },
-  "U45.5": {
-   "n": "QOD"
-  },
-  "U45.6": {
-   "n": "VOUT"
-  },
-  "U46.1": {
-   "n": "IO"
-  },
-  "U46.10": {
-   "n": "VCC"
-  },
-  "U46.2": {
-   "n": "IO"
-  },
-  "U46.3": {
-   "n": "IO"
-  },
-  "U46.4": {
-   "n": "IO"
-  },
-  "U46.5": {
-   "gnd": true,
-   "n": "GND"
-  },
-  "U46.6": {
-   "n": "OE"
-  },
-  "U46.7": {
-   "n": "IO"
-  },
-  "U46.8": {
-   "n": "IO"
-  },
-  "U46.9": {
-   "n": "S"
   },
   "U5.1": {
    "gnd": true,
@@ -4351,8 +4098,8 @@
    "src": "rated V -- CL21A475KAQNNNE (C1779): JLCPCB parts API attributes for C1779 (CL21A475KAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C162.1": {
-   "max": 25.0,
-   "src": "rated V -- CL10A106MA8NRNC (C96446): Samsung part number code CL10 A 106 M A: 0603, X5R, 10 uF, 20 %, 25 V (JLCPCB catalogue C96446, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+   "max": 50.0,
+   "src": "rated V -- CL10A105KB8NNNC (C15849): JLCPCB parts API attributes for C15849 (CL10A105KB8NNNC, Samsung Electro-Mechanics: 1uF 50V X5R 10 % 0603), fetched 2026-11-14"
   },
   "C163.1": {
    "max": 50.0,
@@ -4431,8 +4178,8 @@
    "src": "rated V -- CL10B224KB8NNNC (C64705): JLCPCB parts API attributes for C64705 (CL10B224KB8NNNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C219.1": {
-   "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 10.0,
+   "src": "rated V -- CL10A475KP8NNNC (C1705): JLCPCB parts API search for C1705 (CL10A475KP8NNNC, Samsung, 10 V X5R), fetched 2026-11-17"
   },
   "C22.1": {
    "max": 50.0,
@@ -4506,10 +4253,6 @@
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
-  "C235.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
   "C237.1": {
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
@@ -4566,11 +4309,11 @@
   },
   "C249.1": {
    "max": 50.0,
-   "src": "rated V -- 0603B474K500NT (C77572): JLCPCB parts API attributes for C77572 (0603B474K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-11-13"
+   "src": "rated V -- 0402B223K500NT (C1532): JLCPCB parts API attributes for C1532 (0402B223K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-10-06"
   },
   "C249.2": {
    "max": 50.0,
-   "src": "rated V -- 0603B474K500NT (C77572): JLCPCB parts API attributes for C77572 (0603B474K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-11-13"
+   "src": "rated V -- 0402B223K500NT (C1532): JLCPCB parts API attributes for C1532 (0402B223K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-10-06"
   },
   "C25.1": {
    "max": 25.0,
@@ -4585,18 +4328,6 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C26.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C260.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C261.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C262.1": {
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
@@ -4626,11 +4357,11 @@
   },
   "C297.1": {
    "max": 50.0,
-   "src": "rated V -- CL10A225KB8NNNC (C913904): Samsung part number code CL10 A 225 K B: 0603, X5R, 2.2 uF, 10 %, 50 V (JLCPCB catalogue C913904, read 2026-11-30)"
+   "src": "rated V -- 0603B474K500NT (C77572): JLCPCB parts API attributes for C77572 (0603B474K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-11-13"
   },
   "C298.1": {
    "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL21A475KAQNNNE (C1779): JLCPCB parts API attributes for C1779 (CL21A475KAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C299.1": {
    "max": 50.0,
@@ -4764,22 +4495,6 @@
    "max": 50.0,
    "src": "rated V -- CL21A225KBQNNNE (C377773): JLCPCB parts API attributes for C377773 (CL21A225KBQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
-  "C330.1": {
-   "max": 50.0,
-   "src": "rated V -- CL21A225KBQNNNE (C377773): JLCPCB parts API attributes for C377773 (CL21A225KBQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C331.1": {
-   "max": 50.0,
-   "src": "rated V -- CL21A225KBQNNNE (C377773): JLCPCB parts API attributes for C377773 (CL21A225KBQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C332.1": {
-   "max": 25.0,
-   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C333.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
   "C34.1": {
    "max": 50.0,
    "src": "rated V -- GRM1555C1H222GA01D (C2987940): JLCPCB parts API attributes for C2987940 (GRM1555C1H222GA01D, Murata Electronics), fetched 2026-10-06"
@@ -4801,12 +4516,12 @@
    "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C39.1": {
-   "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 50.0,
+   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C39.2": {
-   "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 50.0,
+   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C4.1": {
    "max": 50.0,
@@ -4829,12 +4544,12 @@
    "src": "rated V -- HMK325B7225KN-T (C92775): JLCPCB parts API attributes for C92775 (HMK325B7225KN-T, Taiyo Yuden), fetched 2026-10-06"
   },
   "C42.1": {
-   "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 50.0,
+   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C42.2": {
-   "max": 25.0,
-   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 50.0,
+   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C43.1": {
    "max": 50.0,
@@ -4866,7 +4581,7 @@
   },
   "C5.1": {
    "max": 25.0,
-   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C50.1": {
    "max": 50.0,
@@ -4910,7 +4625,7 @@
   },
   "C6.1": {
    "max": 25.0,
-   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C60.1": {
    "max": 50.0,
@@ -4930,7 +4645,7 @@
   },
   "C64.1": {
    "max": 25.0,
-   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C65.1": {
    "max": 50.0,
@@ -4945,10 +4660,6 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C67.2": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C68.1": {
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
@@ -4969,8 +4680,8 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C82.1": {
-   "max": 16.0,
-   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C83.1": {
    "max": 50.0,
@@ -4997,8 +4708,8 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C88.1": {
-   "max": 16.0,
-   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C89.1": {
    "max": 50.0,
@@ -5072,25 +4783,13 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBB_DP_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
-  },
-  "D12.2": {
-   "max": 5.4,
-   "peak": "none",
-   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on PB_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBB_DP: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D13.1": {
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBB_DM_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
-  },
-  "D13.2": {
-   "max": 5.4,
-   "peak": "none",
-   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on PB_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBB_DM: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D14.1": {
    "max": 40.0,
@@ -5129,13 +4828,7 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBA_DP_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
-  },
-  "D2.2": {
-   "max": 5.4,
-   "peak": "none",
-   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on PA_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBA_DP: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D20.1": {
    "max": "none",
@@ -5162,7 +4855,7 @@
   "D208.1": {
    "max": "none",
    "src": "BZT52C10T-7 (C248313): Diodes Inc BZT52C2V0T-BZT52C36T datasheet p.2: BZT52C10T VZ 9.4-10.6 V @5 mA, PD 300 mW",
-   "why": "13 mW steady, 22 mW at the transient, of 300 mW (fed from VIN_BRAIN through 9.4 k)"
+   "why": "13 mW steady, 32 mW at the transient, of 300 mW (fed from VIN_BRAIN through 9.4 k)"
   },
   "D21.1": {
    "max": "none",
@@ -5177,12 +4870,12 @@
   "D212.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "6 mW steady, 10 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
+   "why": "6 mW steady, 15 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
   },
   "D212.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "6 mW steady, 10 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
+   "why": "6 mW steady, 15 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
   },
   "D213.1": {
    "max": 30.0,
@@ -5203,12 +4896,12 @@
   "D218.1": {
    "max": "none",
    "src": "KT-0603G (C12624): Hubei KENTO KT-0603G specification p.3 absolute maximum ratings (Pd 100 mW, IFP 60 mA, DC IF 30 mA, VR 5 V); VF 2.6 min / 3.1 max @5 mA (no typ given; min entered, the conservative side for current)",
-   "why": "0.9 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
+   "why": "0.7 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
   },
   "D218.2": {
    "max": "none",
    "src": "KT-0603G (C12624): Hubei KENTO KT-0603G specification p.3 absolute maximum ratings (Pd 100 mW, IFP 60 mA, DC IF 30 mA, VR 5 V); VF 2.6 min / 3.1 max @5 mA (no typ given; min entered, the conservative side for current)",
-   "why": "0.9 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
+   "why": "0.7 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
   },
   "D219.1": {
    "max": 7.2,
@@ -5252,18 +4945,6 @@
    "max": 30.0,
    "src": "VRRM -- BAT54WS-7-F (C124205): Diodes Inc BAT54WS datasheet DS30098 Rev. 14-2 p.2 maximum ratings: VRRM/VRWM/VR 30 V, IO 100 mA (IF continuous 200 mA, IFSM 600 mA), PD 200 mW"
   },
-  "D222.1": {
-   "max": 7.2,
-   "peak": "none",
-   "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
-   "why": "this part IS the clamp on CANA_H: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
-  },
-  "D222.2": {
-   "max": 7.2,
-   "peak": "none",
-   "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
-   "why": "this part IS the clamp on CANA_L: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
-  },
   "D23.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
@@ -5300,13 +4981,7 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBA_DM_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
-  },
-  "D3.2": {
-   "max": 5.4,
-   "peak": "none",
-   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on PA_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBA_DM: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D4.1": {
    "max": 75.0,
@@ -5353,12 +5028,14 @@
    "src": "rated V -- 2920L200/60GR (C49326266): JLCPCB parts API attributes for C49326266 (LUTE 2920L200/60GR): voltage max 60 V, hold 2 A, trip 4 A, max current 40 A, time to trip 4.5 s max, fetched 2026-11-14"
   },
   "FB1.1": {
-   "max": 75.0,
-   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+   "max": "none",
+   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
+   "why": "no voltage rating applies; current checked below"
   },
   "FB1.2": {
-   "max": 75.0,
-   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+   "max": "none",
+   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
+   "why": "no voltage rating applies; current checked below"
   },
   "FL1.1": {
    "max": 80.0,
@@ -6491,26 +6168,6 @@
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
    "why": "bare copper"
   },
-  "NT207.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT207.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT208.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT208.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
   "NT21.1": {
    "max": "none",
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
@@ -6538,14 +6195,6 @@
   "Q1.3": {
    "max": 30.0,
    "src": "VDS -- AO3400A (C20917): AOS AO3400A datasheet p.1 absolute maximum ratings: VDS 30 V, VGS +/-12 V, ID 5.7 A"
-  },
-  "Q20.1": {
-   "max": 20.0,
-   "src": "VGS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
-  },
-  "Q20.3": {
-   "max": 60.0,
-   "src": "VDS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
   },
   "Q202.1": {
    "max": "none",
@@ -6656,11 +6305,11 @@
   },
   "Q218.1": {
    "max": 20.0,
-   "src": "VGS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
+   "src": "VGS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
   },
   "Q218.3": {
-   "max": 50.0,
-   "src": "VDS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
+   "max": 60.0,
+   "src": "VDS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
   },
   "Q219.1": {
    "max": 20.0,
@@ -6669,32 +6318,6 @@
   "Q219.3": {
    "max": 60.0,
    "src": "VDS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
-  },
-  "Q230.1": {
-   "max": 20.0,
-   "src": "VGS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
-  },
-  "Q230.2": {
-   "max": "none",
-   "src": "BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA",
-   "why": "reference terminal"
-  },
-  "Q230.3": {
-   "max": 50.0,
-   "src": "VDS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
-  },
-  "Q231.1": {
-   "max": 20.0,
-   "src": "VGS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
-  },
-  "Q231.2": {
-   "max": "none",
-   "src": "BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA",
-   "why": "reference terminal"
-  },
-  "Q231.3": {
-   "max": 50.0,
-   "src": "VDS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
   },
   "Q4.1": {
    "max": "none",
@@ -7056,11 +6679,11 @@
   },
   "R228.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R229.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R23.1": {
    "max": 50.0,
@@ -7130,14 +6753,6 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
-  "R239.1": {
-   "max": 75.0,
-   "src": "element V -- ARG03BTC6493 (C5266147): JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
-  },
-  "R239.2": {
-   "max": 75.0,
-   "src": "element V -- ARG03BTC6493 (C5266147): JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
-  },
   "R24.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7181,10 +6796,6 @@
   "R244.1": {
    "max": 50.0,
    "src": "element V -- RC0402FR-0749K9L (C137969): YAGEO RC0402FR-07 series, the series C163455 / C138058 / C138027 / C138045 / C274897 / C327251 are read from (JLCPCB parts API, 2026-10-06: 50 V, 62.5 mW for every value); fab.py's R22 from 2026-11-01"
-  },
-  "R245.1": {
-   "max": 75.0,
-   "src": "element V -- RT0603BRD0710KL (C95204): JLCPCB parts API for C95204 (RT0603BRD0710KL, YAGEO): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, fetched 2026-11-26 (brain R245, the +24V OVP divider bottom)"
   },
   "R25.1": {
    "max": 50.0,
@@ -7404,11 +7015,11 @@
   },
   "R317.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
   },
   "R317.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
   },
   "R318.1": {
    "max": 50.0,
@@ -7454,58 +7065,6 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
-  "R325.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R325.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R326.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R326.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R330.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R330.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R331.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R331.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R332.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R332.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R333.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R333.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "R334.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
   "R36.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7535,12 +7094,12 @@
    "src": "element V -- 0402WGF1503TCE (C25755): JLCPCB parts API attributes for C25755 (0402WGF1503TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R41.1": {
-   "max": 200.0,
-   "src": "element V -- RT1206BRE07900KL (C871499): LCSC C871499 listing (Yageo RT1206BRE07900KL, thin film 0.1 % 50 ppm, 1/4 W, 200 V), read 2026-11-29 for brain R41"
+   "max": 50.0,
+   "src": "element V -- 0402WGF8873TCE (C423127): JLCPCB parts API search for C423127 (UniOhm 0402WGF8873TCE; 1/16 W, 50 V as the series), fetched 2026-11-17"
   },
   "R41.2": {
-   "max": 200.0,
-   "src": "element V -- RT1206BRE07900KL (C871499): LCSC C871499 listing (Yageo RT1206BRE07900KL, thin film 0.1 % 50 ppm, 1/4 W, 200 V), read 2026-11-29 for brain R41"
+   "max": 50.0,
+   "src": "element V -- 0402WGF8873TCE (C423127): JLCPCB parts API search for C423127 (UniOhm 0402WGF8873TCE; 1/16 W, 50 V as the series), fetched 2026-11-17"
   },
   "R42.1": {
    "max": 50.0,
@@ -7552,7 +7111,7 @@
   },
   "R43.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2741TCE (C33360): JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+   "src": "element V -- 0402WGF2322TCE (C25873): JLCPCB parts API search for C25873 (UniOhm 0402WGF2322TCE; 1/16 W, 50 V as the series), fetched 2026-11-17"
   },
   "R44.1": {
    "max": 50.0,
@@ -7653,18 +7212,6 @@
   "R60.1": {
    "max": 200.0,
    "src": "element V -- 1206W4F1201T5E (C17891): JLCPCB parts API attributes for C17891 (1206W4F1201T5E, UNI-ROYAL: 1.2 kOhm 1 % 250 mW 1206), fetched 2026-11-14; 200 V working voltage from UniOhm's 1206 series table (the same as this file's other 1206 entries)"
-  },
-  "R64.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R64.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R65.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF5602TCE (C25796): JLCPCB parts API attributes for C25796 (0402WGF5602TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R7.1": {
    "max": 50.0,
@@ -7773,6 +7320,22 @@
   "R83.2": {
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R84.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R84.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R85.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R85.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R86.1": {
    "max": 50.0,
@@ -8527,27 +8090,27 @@
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.12": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.13": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.14": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.2": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.3": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.4": {
-   "max": 5.356,
+   "max": 5.279,
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U10.6": {
@@ -8567,15 +8130,15 @@
    "src": "abs max -- AD8402ARZ10 (C578716): Analog Devices AD8400/AD8402/AD8403 Rev. C, absolute maximum ratings: VDD -0.3..+8 V; VA, VB, VW 0 V..VDD; digital inputs 0..7 V; terminal current +/-20 mA PULSED, continuous +/-5 mA at the wiper and +/-2.1 mA A to B for the 10k part (Rev. E, order review 2026-10-08; the board runs 0.31 mA). Operating supply 2.7..5.5 V. The check's 0.258 V on U10.12 is the rail's own 5 % allowance (the pot nets are declared at +5V against VDD + 0), not a pin margin"
   },
   "U11.1": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U11.3": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U11.4": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U11.5": {
@@ -8583,15 +8146,15 @@
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U12.1": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TS5A3159DCKR (C46388): TI TS5A3159 datasheet p.3 s6.1: V+ -0.5..6.5 V; VNO/VNC/VCOM -0.5..V+ +0.5 V; VIN -0.5..6.5 V"
   },
   "U12.3": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TS5A3159DCKR (C46388): TI TS5A3159 datasheet p.3 s6.1: V+ -0.5..6.5 V; VNO/VNC/VCOM -0.5..V+ +0.5 V; VIN -0.5..6.5 V"
   },
   "U12.4": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TS5A3159DCKR (C46388): TI TS5A3159 datasheet p.3 s6.1: V+ -0.5..6.5 V; VNO/VNC/VCOM -0.5..V+ +0.5 V; VIN -0.5..6.5 V"
   },
   "U12.5": {
@@ -8919,15 +8482,15 @@
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U2.1": {
-   "max": 5.656,
+   "max": 5.579,
    "src": "abs max -- PCM1808PWR (C55513): TI PCM1808 datasheet SLES177A p.2 absolute maximum ratings: VCC 6.5 V, VDD 4 V; LRCK/BCK/DOUT VDD+0.3 (<4 V); SCKI/MD0/MD1/FMT 6.5 V; VINL/VINR/VREF VCC+0.3"
   },
   "U2.13": {
-   "max": 5.656,
+   "max": 5.579,
    "src": "abs max -- PCM1808PWR (C55513): TI PCM1808 datasheet SLES177A p.2 absolute maximum ratings: VCC 6.5 V, VDD 4 V; LRCK/BCK/DOUT VDD+0.3 (<4 V); SCKI/MD0/MD1/FMT 6.5 V; VINL/VINR/VREF VCC+0.3"
   },
   "U2.14": {
-   "max": 5.656,
+   "max": 5.579,
    "src": "abs max -- PCM1808PWR (C55513): TI PCM1808 datasheet SLES177A p.2 absolute maximum ratings: VCC 6.5 V, VDD 4 V; LRCK/BCK/DOUT VDD+0.3 (<4 V); SCKI/MD0/MD1/FMT 6.5 V; VINL/VINR/VREF VCC+0.3"
   },
   "U2.3": {
@@ -9051,7 +8614,7 @@
    "src": "abs max -- TPS552892QWRYQRQ1 (C22375748): TI TPS552892-Q1 SLVSGT7 (Apr 2023) s6.1: VIN, SW1 42 V; VOUT, SW2, ISP, ISN 25 V; EN 20 V; BOOTx SWx+6; VCC, EXTVCC 6 V; PG/CC/FSW/COMP/FB/MODE/CDC/DITH VCC+0.3; s6.3 VIN 2.7-36 V; s6.5 VREF 1.188/1.2/1.212 V"
   },
   "U205.20": {
-   "max": 35.088,
+   "max": 43.425,
    "src": "abs max -- TPS552892QWRYQRQ1 (C22375748): TI TPS552892-Q1 SLVSGT7 (Apr 2023) s6.1: VIN, SW1 42 V; VOUT, SW2, ISP, ISN 25 V; EN 20 V; BOOTx SWx+6; VCC, EXTVCC 6 V; PG/CC/FSW/COMP/FB/MODE/CDC/DITH VCC+0.3; s6.3 VIN 2.7-36 V; s6.5 VREF 1.188/1.2/1.212 V"
   },
   "U205.21": {
@@ -9209,86 +8772,6 @@
   "U212.6": {
    "max": 7.0,
    "src": "abs max -- TPS2553DBVR (C55266): TI TPS2552/3 datasheet p.3 absolute maximum ratings: IN, OUT, EN, ILIM, FAULT -0.3..7 V; p.4 recommended VIN 2.5-6.5 V"
-  },
-  "U213.1": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.10": {
-   "max": 4.6,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.2": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.3": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.4": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.7": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.8": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U213.9": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221ARSER (C128396): TI TS3USB221A datasheet SCDS277C (2024) s5.1 absolute maximum: VCC -0.5..4.6 V, control inputs -0.5..7 V, switch I/O -0.5..7 V (recommended 0..5.5 V), on-state current 120 mA. D+ (8) passes to 1D+ (1) / 2D+ (3), D- (7) to 1D- (2) / 2D- (4)"
-  },
-  "U214.1": {
-   "max": 6.5,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.2": {
-   "max": 6.5,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.3": {
-   "max": 3.8,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.5": {
-   "max": 3.8,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.6": {
-   "max": 3.8,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.7": {
-   "max": 3.8,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U214.8": {
-   "max": 6.5,
-   "src": "abs max -- SN74LVC1G139DCTR (C2653260): TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
-  },
-  "U215.1": {
-   "max": 20.0,
-   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
-  },
-  "U215.3": {
-   "max": 7.0,
-   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
-  },
-  "U215.4": {
-   "max": 7.0,
-   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
-  },
-  "U215.5": {
-   "max": 20.0,
-   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
-  },
-  "U215.6": {
-   "max": 20.0,
-   "src": "abs max -- TLV6700DDCR (C2868382): TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
   },
   "U220.1": {
    "max": 7.0,
@@ -9644,36 +9127,30 @@
    "src": "abs max -- TUSB321RWBR (C139392): TI TUSB321 ZHCSDT2A s7.1: VDD 6 V; CC1, CC2, PORT, CURRENT_MODE, ID, DIR, VCONN_FAULT, OUT1, OUT2 VDD+0.3; VBUS_DET 4 V (900 k from VBUS); s7.3 VDD 4.5-5.5 V"
   },
   "U36.1": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
-  },
-  "U36.10": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+   "max": 7.0,
+   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
   },
   "U36.3": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+   "max": 7.0,
+   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
   },
   "U36.4": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+   "max": 7.0,
+   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
   },
   "U36.5": {
-   "max": 28.0,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+   "max": 7.0,
+   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
   },
   "U36.6": {
-   "max": 28.0,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
-  },
-  "U36.7": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
-  },
-  "U36.9": {
-   "max": 6.5,
-   "src": "abs max -- TPS259470ARPWR (C3662799): TI TPS25947 SLVSFC9C (May 2026) s6.1: IN 28 V, OUT min(28, VIN + 21), EN/UVLO / OVLO / AUXOFF / FLT -0.3..6.5 V, DVDT / ITIMER / ILM 'Internally Limited' (taken at 6.5 V: driven by the part); s6.3: IN 2.7-23 V, EN 5 V, OVLO 0.5-1.5 V, AUXOFF / FLT 5 V; RPW pinout p.5 Fig 5-1"
+   "accepted": {
+    "by": "lead (brain board R1 review)",
+    "date": "2026-11-21",
+    "v": 10.3,
+    "why": "TPS2552 OUT (abs max 7 V, SLVS841G 6.1) on SVC_VBUS, whose 10.3 V transient is D25 (SMF6.0A) at its full 19.4 A 10/1000 us surge rating -- not a credible event on an internal service USB-C port. ESD on OUT is covered by SLVS841G 6.2 (IEC 61000-4-2 +-8 kV contact / +-15 kV air, output terminals, with external capacitance). No hardware fix exists: no TVS clamps under 7 V at that current, and a series R does not fit a 1.2 A path. Steady is 5.5 V. Supersedes the 2026-11-17 review note."
+   },
+   "max": 7.0,
+   "src": "abs max -- TPS2552DBVR (C46506): TI TPS2552 SLVS841E abs max: IN, OUT, EN, ILIM, FAULT -0.3..7 V; IN to OUT +-7 V; recommended IN 2.5-6.5 V (taken 5.5)"
   },
   "U37.1": {
    "max": 3.85,
@@ -9773,19 +9250,19 @@
   },
   "U39.1": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
   },
   "U39.2": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
   },
   "U39.4": {
    "max": 3.95,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
   },
   "U39.5": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
   },
   "U40.1": {
    "max": 6.5,
@@ -9919,58 +9396,6 @@
    "max": 6.0,
    "src": "abs max -- USBLC6-2SC6 (C7519): ST USBLC6-2 datasheet (Doc ID 11265 Rev 5) p.2 table 2: VRM 5.25 V (leakage test), VBR min 6 V VBUS-GND @1 mA; 'max' here is the 6 V breakdown, 'rec' the 5.25 V stand-off"
   },
-  "U45.1": {
-   "max": 6.0,
-   "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
-  },
-  "U45.3": {
-   "max": 6.0,
-   "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
-  },
-  "U45.4": {
-   "max": 6.0,
-   "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
-  },
-  "U45.5": {
-   "max": 6.0,
-   "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
-  },
-  "U45.6": {
-   "max": 6.0,
-   "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
-  },
-  "U46.1": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.10": {
-   "max": 4.6,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.2": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.3": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.4": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.7": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.8": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
-  "U46.9": {
-   "max": 7.0,
-   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
-  },
   "U5.2": {
    "max": 38.0,
    "src": "abs max -- LMR33640DDDAR (C1852154): TI LMR33640 datasheet SNVSB99C p.5 s7.1: VIN 38 V; EN VIN+0.3; PG 22 (and VIN+0.3); FB 5.5; VCC 5.5; BOOT SW+5.5; SW VIN+0.3 (38 V <100 ns), -0.3 (-3.5 V <100 ns); s7.3 VIN 3.8-36 V; p.6 s7.5 VFB 0.985/1/1.015 V; DDA HSOIC-8 pinout p.4 table 6-1 (read 2026-11-18)"
@@ -10018,15 +9443,15 @@
    "src": "abs max -- AP2112K-3.3TRG1 (C51118): Diodes Inc AP2112 datasheet DS39724 Rev.2 p.3: VCC absolute max 6.5 V, recommended VIN 2.5-6.0 V; p.1 output accuracy +/-1.5 %"
   },
   "U7.1": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U7.3": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U7.4": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U7.5": {
@@ -10034,15 +9459,15 @@
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U8.1": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U8.3": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U8.4": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U8.5": {
@@ -10050,15 +9475,15 @@
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U9.1": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U9.3": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U9.4": {
-   "max": 5.856,
+   "max": 5.779,
    "src": "abs max -- TLV9061IDBVR (C398358): TI TLV906x datasheet p.12 s8.1: supply (V+)-(V-) 6 V; inputs (V-)-0.5..(V+)+0.5 V, +/-10 mA; s8.3 VS 1.8-5.5 V; SOT-23-5 (DBV) pinout"
   },
   "U9.5": {
@@ -10077,12 +9502,12 @@
   },
   "Y2.1": {
    "max": "none",
-   "src": "X322512MOB4SI (C70565): passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
+   "src": "X322512MSB4SI (C9002): passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
    "why": "no voltage rating applies"
   },
   "Y2.3": {
    "max": "none",
-   "src": "X322512MOB4SI (C70565): passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
+   "src": "X322512MSB4SI (C9002): passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
    "why": "no voltage rating applies"
   }
  }
