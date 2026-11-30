@@ -3494,9 +3494,8 @@ if __name__ == "__main__":
             # (corrected 2026-11-30, manual review M12 / M30: it said "the fab's standard")
             stackup="JLC06161H-3313 (on JLC's impedance page for 6 layers, 1.6 mm: 3313 / 2116 / "
                     "3313 prepreg, 0.035 mm outer and 0.0152 mm inner copper; the page does not "
-                    "mark a default, and Economic assembly allows the standard stack-up only -- if "
-                    "naming it makes the order a special stack-up, leave the form's stack-up at "
-                    "its default: nothing here is impedance controlled)",
+                    "mark a default -- if naming it makes the order a special stack-up, leave the "
+                    "form's stack-up at its default: nothing here is impedance controlled)",
             finish="ENIG (HASL is not offered at 6 layers)",
             soldermask="green",
             impedance_control="none",
@@ -3506,7 +3505,10 @@ if __name__ == "__main__":
                   "and C201 stand near its long edges; rails joined by mouse-bites only. J1 / J2 "
                   "overhang the -X edge by 2 mm: confirm on the order page before dropping edge "
                   "rails")
-        q["assembly_tier"] = "economic"         # all parts on the front, green mask (M30)
+        # STANDARD, not Economic (order page, 2026-11-30): all parts are on the front and the
+        # mask is green, but Economic takes at most 80 extended part types and this board has
+        # 111. The page refused to go on until the tier was changed.
+        q["assembly_tier"] = "standard"
         # U13 / U14 are not on the fab's shelf: bought ahead (M12 then asks a person, not the shelf)
         q["sourced"] = {"C24374260": "AP33772SDKZ-13-FA01, pre-ordered in JLCPCB's parts library "
                                      "(Pre-order, est. $3.72 each on 2026-11-30); allow its lead "

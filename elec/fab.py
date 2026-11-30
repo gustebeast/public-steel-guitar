@@ -451,8 +451,10 @@ ORDER_EVERY_BOARD = (
                "its part number, and each placement that could be measured is "
                "already in the fab's footprint frame. ROTATION-CHECK.txt lists the ones "
                "that were corrected and the ones still to check in the preview."),
-    ("tier", "PCBA Type should read Economic. One board is Standard and the page "
-             "says so itself: optical (a black solder mask). output_panel is Economic "
+    ("tier", "PCBA Type should read Economic. Two boards are Standard and the page "
+             "says so itself: brain_board (111 extended part types; Economic takes 80 -- "
+             "'Economic PCBA allows max 80 extended part types', 2026-11-30) and "
+             "optical (a black solder mask). output_panel is Economic "
              "since its relay is ordered as the reel listing C47190 (2026-10-08: 58 of "
              "58 rows matched, no prompt, and again the same day with the AD8402 pot); under the tube listing C326376 it was "
              "'Standard only'. Standard is a 25 USD "
@@ -471,7 +473,19 @@ PART_NOTES = {
                  "read 2026-11-30; 20 for ten boards plus attrition: 25), wait for it to arrive in "
                  "'My Parts Lib', and pick that stock at component matching. No consignment (owner). "
                  "The -FA02 "
-                 "(C50341643) fits the same land and this board if the -FA01 cannot be had.",
+                 "(C50341643) fits the same land and this board if the -FA01 cannot be had. "
+                 "Seen on the order page 2026-11-30 before the pre-order: the row shows a shortfall "
+                 "of 20 and the page offers 'Do not place' to get past it -- NEVER accept that on a "
+                 "real order: the board has no power input without U13 / U14.",
+    "C6076": "U39, 74LVC1G17GV,125. The fab lists it as 'TSOP-5' and our land is named SOT-23-5 "
+             "(the same SC-74A outline), so the row ARRIVES UNTICKED at quantity 0 with a footprint "
+             "warning (order page 2026-11-30). Tick it; never accept 'do not place': U39 makes "
+             "FLASH_MODE, the service port's flashing path.",
+    "C502976": "Q4-Q8, Q208, Q209, NCEP4090GU. Placed from a hand-entered frame (fab_frames.json): "
+               "the fab's footprint numbers eight leads and a pad, ours one drain land. In the "
+               "preview the four separate leads (source, source, source, gate) belong on the four "
+               "small lands and the pin-1 dot on our pad 1. Uncorrected on 2026-11-30 they "
+               "previewed a quarter turn out.",
     "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C578716": "the gain pot, an Extended part. Seen on the order page 2026-10-08: "

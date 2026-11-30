@@ -653,3 +653,20 @@ The firmware rules are in the generator's `FIRMWARE_NOTES`; the open question is
    independent, and the surviving contract is not reset.
 10. **Hard reset** (PD_CMDMSG bit 0; documented for -FA01 only in the EVB guide): VBUS drops
     to 0 and returns. The MCU survives on the other port or restarts cleanly.
+
+## Brain board connectors: five hand checks on the first board, before power (2026-11-30)
+
+Every connector's pin 1 was read against its maker's drawing before the order (brain manual
+item M32). What a drawing cannot show is checked by hand on the first board, power off:
+
+1. **CM5 seat.** Lay the module over J201 / J202, antenna end toward the board's long edge
+   nearest the CM5 holes at y 106: the four holes line up with the spacers and both connectors
+   sit square before any pressure. Do not press if either looks offset.
+2. **Each ribbon as delivered.** The red wire is at the first-position mark on both sockets;
+   ring position 1 to 1 and 2 to 2 end to end (a reversed lead shipped in error shows here).
+   Then red wire to the silk "1" on both boards. The headers have no key: the silk "1" and
+   the red wire are the only guard.
+3. **Jack.** With a TRS plug in J5, ring tip, ring and sleeve from the plug to the pads named
+   in `brain_board.py` (tip deepest from the panel).
+4. **J8.** Plug the screw-terminal plug in and confirm which screw is over the silk "1" (AGND).
+5. **USB-C J1 / J2.** The shell tabs and pegs sit fully in their holes; no lifted corner.

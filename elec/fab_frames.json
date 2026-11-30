@@ -445,7 +445,6 @@
    "rot": 180
   },
   "C24374260|QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm": {
-   "by": "copied: from C50341643 (the -FA02: same maker, same W-QFN4040-24 drawing) 2026-11-30; not fetched for this code",
    "dx": 0.0,
    "dy": -0.0,
    "err": 0.112,
@@ -483,8 +482,14 @@
    "rot": 180
   },
   "C2651123|L_CommonModeChoke_Wuerth_WE-SL5-HC": {
-   "fit": false,
-   "why": "the fab's library has no footprint with two of our pad numbers"
+   "by": "hand: the fab's library footprint carries no numbered pads to fit; in the fab's previewer on brain_board 2026-11-30 FL1 and FL2 sat on their four lands with the pin-1 dot on our pad 1 (top left), as KiCad wrote it",
+   "dx": 0.0,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
+   "pads": 0,
+   "read": "2026-11-30",
+   "rot": 0
   },
   "C265121|JST_PH_S8B-PH-SM4-TB_1x08-1MP_P2.00mm_Horizontal": {
    "dx": 0.0,
@@ -822,15 +827,15 @@
    "rot": 270
   },
   "C502976|TDSON-8-1": {
-   "dx": -0.4092,
-   "dy": 0.38,
-   "err": 2.05,
-   "fit": false,
-   "pads": 5,
+   "by": "hand: the fab's footprint is the eight-lead drawing (1-4 one row, 5-8 the other, 9 the drain pad) where ours folds 5-8 and the pad into one land called 5, so a fit by number has a 2 mm miss on 5 and the fitter gave up. Laid on leads 1-4 alone the two agree within 0.07 mm at a quarter turn back (their 1 at -1.91,-2.83 lands on our 1 at -2.90,1.90). Left as KiCad wrote it the fab's previewer on brain_board 2026-11-30 showed Q4-Q7 with the pin-1 dot a quarter turn from our pad 1",
+   "dx": -0.07,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
+   "pads": 4,
    "pads_fp": "1:-2.90,1.90;2:-2.90,0.63;3:-2.90,-0.64;4:-2.90,-1.91;5:1.05,0.00",
    "read": "2026-11-30",
-   "rot": 270,
-   "why": "its pads are up to 2.05 mm from ours at the best of the four rotations"
+   "rot": 270
   },
   "C50341643|QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm": {
    "dx": 0.0,
@@ -938,9 +943,14 @@
    "rot": 0
   },
   "C5274293|D_SOD-523": {
-   "fit": false,
-   "read": "2026-10-06",
-   "why": "the fab's library has no footprint for this part number"
+   "by": "hand: the fab's library has no footprint for this number; a two-pad bidirectional TVS (LESD5L5.0C, no cathode) laid along its pad axis about its centre, so a half turn cannot change it",
+   "dx": 0.0,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
+   "pads": 0,
+   "read": "2026-11-30",
+   "rot": 0
   },
   "C53120968|CP_Elec_10x10.5": {
    "dx": 0.0,
@@ -1049,26 +1059,25 @@
    "rot": 270
   },
   "C597931|Hirose_DF40C-100DS-0.4V_2x50_P0.4mm": {
-   "dx": -0.0,
-   "dy": -0.0,
-   "err": 13.994,
-   "fit": false,
+   "by": "hand: the fab's footprint numbers round the rows (1-50 along one, 51-100 back along the other) where ours is Hirose's and the Compute Module's odd row / even row, so a fit by number cannot work. Numbers ignored, the two 2 x 50 grids coincide at KiCad's angle about the same centre (rows 3.2 apart against our 3.08), and the DF40 receptacle has no polarising feature: a half turn is the same part",
+   "dx": 0.0,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
    "pads": 100,
    "pads_fp": "1:-9.80,-1.54;10:-8.20,1.54;100:9.80,1.54;11:-7.80,-1.54;12:-7.80,1.54;13:-7.40,-1.54;14:-7.40,1.54;15:-7.00,-1.54;16:-7.00,1.54;17:-6.60,-1.54;18:-6.60,1.54;19:-6.20,-1.54;2:-9.80,1.54;20:-6.20,1.54;21:-5.80,-1.54;22:-5.80,1.54;23:-5.40,-1.54;24:-5.40,1.54;25:-5.00,-1.54;26:-5.00,1.54;27:-4.60,-1.54;28:-4.60,1.54;29:-4.20,-1.54;3:-9.40,-1.54;30:-4.20,1.54;31:-3.80,-1.54;32:-3.80,1.54;33:-3.40,-1.54;34:-3.40,1.54;35:-3.00,-1.54;36:-3.00,1.54;37:-2.60,-1.54;38:-2.60,1.54;39:-2.20,-1.54;4:-9.40,1.54;40:-2.20,1.54;41:-1.80,-1.54;42:-1.80,1.54;43:-1.40,-1.54;44:-1.40,1.54;45:-1.00,-1.54;46:-1.00,1.54;47:-0.60,-1.54;48:-0.60,1.54;49:-0.20,-1.54;5:-9.00,-1.54;50:-0.20,1.54;51:0.20,-1.54;52:0.20,1.54;53:0.60,-1.54;54:0.60,1.54;55:1.00,-1.54;56:1.00,1.54;57:1.40,-1.54;58:1.40,1.54;59:1.80,-1.54;6:-9.00,1.54;60:1.80,1.54;61:2.20,-1.54;62:2.20,1.54;63:2.60,-1.54;64:2.60,1.54;65:3.00,-1.54;66:3.00,1.54;67:3.40,-1.54;68:3.40,1.54;69:3.80,-1.54;7:-8.60,-1.54;70:3.80,1.54;71:4.20,-1.54;72:4.20,1.54;73:4.60,-1.54;74:4.60,1.54;75:5.00,-1.54;76:5.00,1.54;77:5.40,-1.54;78:5.40,1.54;79:5.80,-1.54;8:-8.60,1.54;80:5.80,1.54;81:6.20,-1.54;82:6.20,1.54;83:6.60,-1.54;84:6.60,1.54;85:7.00,-1.54;86:7.00,1.54;87:7.40,-1.54;88:7.40,1.54;89:7.80,-1.54;9:-8.20,-1.54;90:7.80,1.54;91:8.20,-1.54;92:8.20,1.54;93:8.60,-1.54;94:8.60,1.54;95:9.00,-1.54;96:9.00,1.54;97:9.40,-1.54;98:9.40,1.54;99:9.80,-1.54",
    "read": "2026-11-30",
-   "rot": 270,
-   "why": "its pads are up to 13.99 mm from ours at the best of the four rotations"
+   "rot": 0
   },
   "C6076|SOT-23-5": {
-   "by": "copied: from C2862344 (TI SN74LVC1G17DBVT, the part U39's land was measured with) 2026-11-30; Nexperia's SOT753 has the same pin numbering, but the fab's own footprint for C6076 was not fetched -- look at U39 in the placement preview",
-   "dx": -0.0075,
-   "dy": -0.0,
-   "err": 0.045,
+   "dx": 0.0325,
+   "dy": 0.0,
+   "err": 0.195,
    "fit": true,
    "pads": 5,
    "pads_fp": "1:-1.14,0.95;2:-1.14,0.00;3:-1.14,-0.95;4:1.14,-0.95;5:1.14,0.95",
    "read": "2026-11-30",
-   "rot": 270
+   "rot": 180
   },
   "C70565|Crystal_SMD_3225-4Pin_3.2x2.5mm": {
    "dx": 0.0,
