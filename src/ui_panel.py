@@ -369,8 +369,6 @@ CLAMP_T    = 4 * D.BEAD
 # mount since the ribbon; J2 and SW2 keep a 2-bead web between theirs, ui_board asserts.)
 CLAMP_RELIEF = 0.4
 CLAMP_RIB_W = 6.0                  # the plate's far margin, past the far hole row
-BRAIN_END_X = -167.3               # the brain board's +X end (elec/brain_board.py X1, its frame's instrument_x)
-BRAIN_END_CLR = 0.5                # the clamp's near bar keeps this off it
 # THE FAR POSTS are O4 for the last stretch up, inside the deck's pocket: the hole is 2.5
 # from the module's edge, so a O6 reached 0.5 past it and into the pocket's wall
 # (POCKET_CLR is 0.3). The arm's own O6 carries on below the deck.
@@ -1194,20 +1192,6 @@ def clamp():
         for yc, z0 in ((far_y, bot), (near_y, CLAMP_ARM_Z - 1.0)):
             s = s.union(cyl(CLAMP_TIP_D, pcb_back - z0, z=z0)
                         .translate((mx + sx * MOD_HOLE_DX, yc, 0)))
-    # THE NEAR BAR STOPS SHORT OF THE BRAIN BOARD'S +X END (user, 2026-11-29: "make a small change
-    # to the ui board housing to make room for the pcb"). The bar's +X end stood at x -166.55,
-    # 0.75 inside the brain board's end (BRAIN_END_X), and the board carried a 1.3 x 8.2 notch for
-    # it. The board's corner is square now and the bar gives way: cut back to BRAIN_END_CLR past
-    # the board's end, through the ramp and arm (the bar-wide plate behind them starts 3.8 off the board's
-    # face). That takes a 0.25 flat off the near +X column, which still bears on its hole pad.
-    # (The plate itself needs nothing for the CM5's move 12 mm +X, elec/cm5_mech.py: its -Y edge
-    # is the UI board's own, build y -78.95, 4.25 over the module's PCB face -- 1.25 clear of a
-    # 3.0 envelope for the module's parts, measured 2026-11-29.)
-    cut_x = BRAIN_END_X - BRAIN_END_CLR
-    if mx + bar_x / 2.0 > cut_x:
-        s = s.cut(box_at(mx + bar_x / 2.0 - cut_x + 1.0, y0 + 2.0 - ym + 2.0, 60.0,
-                         x=(mx + bar_x / 2.0 + 1.0 + cut_x) / 2.0, y=(y0 + 2.0 + ym) / 2.0 - 0.99,
-                         z=0.0))
     # the spigot sockets: blind, so the plate keeps a floor under them -- a through
     # hole would leave two O4.6 windows in the one part that is here for stiffness
     for px, py in SPIGOTS:

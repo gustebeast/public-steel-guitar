@@ -32,18 +32,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # the module's pin-1-side hole in the brain board's frame: the module sits 40 (x) by 55 (y)
-# in the top-right corner, centre (67.0, 21.5).
-# MOVED +12 IN X (user, 2026-11-29): the board was widened 16.9 toward +X on 11-19 and the module
-# stayed at centre 55.0, leaving a 17 x 55 strip east of it with no part and no copper while the
-# column between the H743 and the module was the board's tightest (router hot spot, no seat for
-# the M18 pass gates). Its +X edge is now board x 87.0 = instrument -162.0: 4.5 clear of the UI
-# clamp's -Y bar (ends at instrument -166.55), under the same ui_pcb edge it already sat under.
-# ⚠ IN THE GEOM FRAME, which is the board's CENTRE (cadkit/kicad_geom.py), not the sheet's
-# (KiCad - 100): the 11-19 widening moved the centre 8.45 toward +X, so the sheet's 50.5 is
-# 42.05 here. (Until 2026-11-30 this held the sheet figure and check() failed by 8.45 mm on
-# every pad while check_fit(), which measures from the holes, passed. The "board x" figures in
-# the note above are sheet x.)
-HOLE0 = (42.05, -2.5)
+# in the top-right corner, centre (55.0, 21.5)
+HOLE0 = (38.5, -2.5)
 HOLE_D = 2.7                    # CM5IO: MountingHole_2.7mm_M2.5_DIN965, NPTH
 STANDOFF_H = 1.5                # the DF40 stack height: the module's underside above our top
 STANDOFF_OD = 5.0               # M2.5 x 1.5 spacer (round, 5 OD); keep copper out from under it
@@ -58,74 +48,28 @@ _COLS = (("J201", 0, -2.04, 1.04), ("J202", 100, 31.96, 35.04))
 _Y1, _Y99 = -31.3, -11.7
 
 
-def _ours(x, y, h0=None):
-    h0 = h0 or HOLE0
-    return (round(h0[0] + x, 4), round(h0[1] - y, 4))
+def _ours(x, y):
+    return (round(HOLE0[0] + x, 4), round(HOLE0[1] - y, 4))
 
 
-def holes(h0=None):
-    """The four module holes in our frame (h0: the pin-1-side hole, default HOLE0)."""
-    return [_ours(x, y, h0) for x, y in _REF_HOLES]
+def holes():
+    """The four module holes in our frame."""
+    return [_ours(x, y) for x, y in _REF_HOLES]
 
 
-def outline(h0=None):
+def outline():
     """The module's outline in our frame (x0, y0, x1, y1): the holes are 3.5 in from it."""
-    xs = [h[0] for h in holes(h0)]
-    ys = [h[1] for h in holes(h0)]
+    xs = [h[0] for h in holes()]
+    ys = [h[1] for h in holes()]
     return (min(xs) - 3.5, min(ys) - 3.5, max(xs) + 3.5, max(ys) + 3.5)
 
 
-def pad_ref(ref, pad, h0=None):
+def pad_ref(ref, pad):
     """Where pad `pad` (1..100) of J201 / J202 must be, in our frame."""
     _, _, xo, xe = next(c for c in _COLS if c[0] == ref)
     k = (pad - 1) // 2                                   # 0..49 along the row
     y = _Y1 + k * (_Y99 - _Y1) / 49.0
-    return _ours(xo if pad % 2 else xe, y, h0)
-
-
-def _geom_holes(geom):
-    """[(cx, cy, d)] of geom.json's hole polygons."""
-    out = []
-    for poly in geom.get("holes", ()):
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
-        out.append((cx, cy, 2.0 * sum(math.hypot(p[0] - cx, p[1] - cy) for p in poly) / len(poly)))
-    return out
-
-
-def measured_hole0(geom):
-    """The pin-1-side hole AS THE BOARD HAS IT: the corner of the one set of four HOLE_D holes
-    that forms CM5IO's 33 x 48 rectangle, or None. The module sits on these holes and these
-    pads, whatever HOLE0 says -- the view poses the CM5 from here (see check_fit)."""
-    hs = [(x, y) for x, y, d in _geom_holes(geom) if abs(d - HOLE_D) < 0.1]
-    for hx, hy in hs:
-        want = holes((hx, hy))
-        if all(any(math.hypot(x - wx, y - wy) < 0.1 for x, y in hs) for wx, wy in want):
-            return (hx, hy)
-    return None
-
-
-def check_fit(geom, tol=0.1):
-    """(h0, [problems]): does a CM5 FIT this board -- the four holes as one CM5IO rectangle, and
-    every DF40 pad on its CM5IO position RELATIVE TO THOSE HOLES (tol mm). This is the module's
-    real seat whatever HOLE0 says; check() is the stricter one that also pins it to HOLE0."""
-    h0 = measured_hole0(geom)
-    if h0 is None:
-        return None, ["no 33 x 48 mm rectangle of %.1f mm holes: the module has no seat" % HOLE_D]
-    bad = []
-    fps = {f["ref"]: f for f in geom["footprints"]}
-    for ref, off, _, _ in _COLS:
-        f = fps.get(ref)
-        if f is None or f.get("side", "F") != "F":
-            bad.append("%s %s" % (ref, "missing" if f is None else "on the back"))
-            continue
-        worst = max((math.hypot(f["pads"][str(n)][0] - pad_ref(ref, n, h0)[0],
-                                f["pads"][str(n)][1] - pad_ref(ref, n, h0)[1]), n)
-                    if str(n) in f["pads"] else (float("inf"), n) for n in range(1, 101))
-        if worst[0] > tol:
-            bad.append("%s pad %d (CM5 pin %d) is %.3f mm off its seat on the holes at (%.2f, %.2f)"
-                       % (ref, worst[1], worst[1] + off, worst[0], h0[0], h0[1]))
-    return h0, bad
+    return _ours(xo if pad % 2 else xe, y)
 
 
 def placement(ref):

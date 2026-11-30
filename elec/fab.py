@@ -162,12 +162,11 @@ LCSC = {
     "TUSB321RWBR": "C139392",       # TI USB-C CC logic, GPIO only, X2QFN-12; 2,542 on 2026-11-17
     "TPS2552DBVR": "C46506",        # TI current-limited switch, active-low EN; 9,800 on 2026-11-17
     "CH334P": "C5373042",           # WCH USB 2.0 4-port hub, QFN-16 3x3; 27,419 on 2026-11-17
-    "SN74LVC1G17DBVT": "C2862344",  # TI, the same part on the small reel (manual review M12, 2026-11-30: C7836 read 4 in stock)
     "SN74LVC1G17DBVR": "C7836",     # TI Schmitt buffer, SOT-23-5; 613 on 2026-11-17 -- THIN (UMW C7394021 7,026)
     "SN74LVC06APWR": "C7807",       # TI hex inverter, open drain, TSSOP-14; 6,879 on 2026-11-17
     "SN74LVC2G06DBVR": "C402162",   # TI dual inverter, open drain, SOT-23-6; 8,555 on 2026-11-17
     "TPS22918DBVR": "C131941",      # TI 2 A load switch, SOT-23-6; 66,391 on 2026-11-17
-    "X322512MOB4SI": "C70565",      # YXC 12 MHz 3225, CL 12 pF; 133,527 on 2026-11-29 (brain Y2; was the 20 pF C9002)
+    "X322512MSB4SI": "C9002",       # YXC 12 MHz 3225; 477,806 on 2026-11-17
     "SMF6.0A": "C178260",           # SOD-123FL TVS, 6 V stand-off, 200 W; 182,665 on 2026-11-17
     "SMBJ22A": "C224015",           # Littelfuse SMB TVS, 22 V stand-off, 600 W: the output power half's port clamps
     "SMF24A": "C169430",            # SOD-123FL TVS, 24 V stand-off, 200 W; 99,839 on 2026-10-30
@@ -180,7 +179,6 @@ LCSC = {
                                     # 6,668 in stock 2026-10-04 -- the output panel's power
                                     # switch. Same pinout: NCE60P50K (28 mOhm), AOD409 (40)
     "2N7002": "C8545",              # CJ 2N7002 SOT-23, JLC basic part, 1.6 M in stock
-    "BSS138-7-F": "C40912",         # Diodes BSS138-7-F SOT-23, Vth 0.5-1.5 V; 398,850 on 2026-11-29 (brain Q230/Q231 CM5 pass gates)
     "BZT52C10T-7": "C248313",       # Diodes Inc 10 V zener, SOD-523; 3,376 in stock
                                     # 2026-10-04. Alternates in the footprint: BZX584C10,
                                     # MM5Z10VT1G
@@ -239,8 +237,6 @@ LCSC = {
     "MX15EDGK-3.5-04P": "C5188251",   # its plug, M2 slotted screws, 28-16 AWG; 9,319 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "KF350-3.5-2P": "C474892",      # Cixi Kefa 3.5 mm 2-way screw terminal, M2 slot, 300 V 10 A; 10,892 stock
     "TS3USB221ARSER": "C128396",    # TI USB 2:1 switch, 5.5 V tolerant I/O, UQFN-10 -- lever pair select; 74,249 on 2026-11-03
-    "SN74LVC1G139DCTR": "C2653260", # TI 2-to-4 decoder, SM8 -- bus A flash-lane target select (brain U214); 2,569 on 2026-11-26
-    "TLV6700DDCR": "C2868382",      # TI window comparator, 18 V -- the +24V OVP (brain U215); 1,175 on 2026-11-26
     "LMV331IDBVR": "C34731",        # TI comparator, open drain, SOT-23-5 -- lever BOOT0 detector; 194,411 on 2026-11-03
     # -- the UI board, 2026-09-25, every line read off the LCSC listing itself ------
     "RKJXT1F42001": "C160841",      # Alps 4-way stick + encoder + push, 7,354 in stock.
@@ -257,7 +253,7 @@ LCSC = {
     "BZT52C12T-7": "C507911",       # Diodes Inc BZT52C12T-7, SOD-523; 5,736 on 2026-11-13 (brain D12)
     "BAT54WS": "C124205",           # Diodes Inc BAT54WS-7-F, SOD-323; 64,872 on 2026-11-13 (brain D13)
     "KT-0603G": "C12624",           # Hubei KENTO KT-0603G, 0603 green; 267,918 on 2026-11-13 (brain D18)
-    "LM5122MHX/NOPB": "C77241",     # TI LM5122MHX/NOPB: the HTSSOP-20 PWP reel (SNVS954H orderables; the value was "LM5122PWPR" until 2026-11-29,
+    "LM5122PWPR": "C77241",         # TI LM5122MHX/NOPB: the HTSSOP-20 PWP reel (SNVS954H orderables;
                                     # there is no "LM5122PWPR"); 20,357 on 2026-11-13 (brain U20)
     "NCEP4090GU": "C502976",        # Wuxi NCE Power NCEP4090GU, DFN5x6-8L; 3,236 on 2026-11-13 (brain Q8/Q9)
     "DF40C-100DS-0.4V(51)": "C597931",   # Hirose DF40C-100DS-0.4V(51) itself: 21,196 on 2026-11-17
@@ -268,7 +264,7 @@ LCSC = {
     # Keyed by value, not in PASSIVES: lcsc_check.check_passives reads a chip size out of
     # the footprint name, which these two do not have.
     "APS1513M100F": "C49261410",     # Coilank = Bourns SRP1513CA-100M clone, 10 uH 30 A; 186 on 2026-11-17 (brain L4)
-    "MA50V330M10X12": "C53120968",       # jieerrui MA50V330M10X12, SMD POLYMER D10x12.5, 50 V, 20 mohm, 3.5 A ripple; 13,181 stock (brain C113/C114 since 2026-11-14)
+    "330uF/50V": "C53120968",       # jieerrui MA50V330M10X12, SMD POLYMER D10x12.5, 50 V, 20 mohm, 3.5 A ripple; 13,181 stock (brain C113/C114 since 2026-11-14)
     "470uF/35V": "C46550472",       # jieerrui MA35V470M10X13, SMD POLYMER D10x13, 35 V, 16 mohm,
                                     # 3.8 A ripple at 100 kHz; 66,146 on 2026-11-13 (brain C113/C114).
                                     # Was C46550413, a wet Al part rated 0.42 A at 250 kHz against
@@ -301,7 +297,6 @@ PASSIVES = {
     ("30k1 1%", "R_0402_1005Metric"):        "C2076806", # as "30k1"
     ("2k2", "R_0402_1005Metric"):            "C25879",   # UniOhm 0402WGF2201TCE; basic
     ("887k 1%", "R_0402_1005Metric"):        "C423127",  # UniOhm 0402WGF8873TCE; 7,119 in stock
-    ("900k 0.1%", "R_1206_3216Metric"):      "C871499",  # RT1206BRE07900KL, thin film 0.1 % 50 ppm 200 V; 4,031 in stock (brain R41, 2026-11-29)
     ("4u7/10V", "C_0603_1608Metric"):        "C1705",    # Samsung CL10A475KP8NNNC, 10 V X5R; basic
     ("4.7uF/10V", "C_0603_1608Metric"):      "C1705",
     # the brain board's PD half: each ordered as a part fab already buys, rated at least as asked
@@ -324,7 +319,6 @@ PASSIVES = {
     ("2.2pF", "C_0402_1005Metric"):          "C325452",   # Yageo CC0402BRNPO9BN2R2, 50 V NP0 +-0.1 pF: the TIA's Cf, tighter than the +-10 % its stability sum assumes
     ("22nF/50V", "C_0402_1005Metric"):       "C1532",   # FH 0402B223K500NT, 50 V X7R 10 %; basic
     ("4.7uF", "C_0402_1005Metric"):          "C23733",   # Samsung CL05A475MP5NRNC, 10 V X5R 20 %; basic. On 3.3 V
-    ("10uF/25V", "C_0603_1608Metric"):       "C96446",   # Samsung CL10A106MA8NRNC, 25 V X5R 20 %
     ("10uF", "C_0805_2012Metric"):           "C15850",   # Samsung CL21A106KAYNNNE, 25 V X5R 10 %; basic
     ("10uF/16V", "C_0805_2012Metric"):       "C15850",
     ("10uF/25V", "C_0805_2012Metric"):       "C15850",
@@ -340,8 +334,6 @@ PASSIVES = {
     ("10uF/50V", "C_1206_3216Metric"):       "C13585",   # Samsung CL31A106KBHNNNE, 50 V X5R 10 %; basic
     ("22uF/25V", "C_1206_3216Metric"):       "C12891",   # Samsung CL31A226KAHNNNE, 25 V X5R 10 %; basic
     ("4.7uF/50V", "C_1206_3216Metric"):      "C29823",   # FH 1206B475K500NT, 50 V X7R 10 %; basic
-    ("2.2uF/50V", "C_0603_1608Metric"):      "C913904",   # Samsung CL10A225KB8NNNC, 50 V X5R 10 % (brain C297, LM5122 VIN filter)
-    ("2.2uF/16V", "C_0402_1005Metric"):      "C170151",   # 16 V X5R (brain C82/C88, AP33772S V5V)
     ("2.2uF/100V", "C_1210_3225Metric"):     "C92775",   # Taiyo Yuden HMK325B7225KN-T, 100 V X7R 10 %; 81,275 in stock
     ("220nF/50V", "C_0603_1608Metric"):      "C64705",   # Samsung CL10B224KB8NNNC, 50 V X7R 10 %; 365,491 in stock
     ("0R", "R_0402_1005Metric"):             "C17168",   # UniOhm 0402WGF0000TCE; basic
@@ -350,19 +342,15 @@ PASSIVES = {
     ("15k 1%", "R_0402_1005Metric"):         "C25756",   # UniOhm 0402WGF1502TCE, 1 %; basic
     ("910k", "R_0402_1005Metric"):           "C25800",   # UniOhm 0402WGF9103TCE, 1 %; 30,482 on 2026-10-30. TI's 900k is 8 pieces at JLC
     ("5mR 1W", "R_0805_2012Metric"):         "C6351848",  # Yageo PA0805FRF870R005L, 1 %; 10,923 on 2026-10-30 -- R2 inlet shunt
-    ("2k74 1%", "R_0402_1005Metric"):        "C33360",   # UniOhm 0402WGF2741TCE; 7,294 on 2026-11-26 (U36 ILM)
     ("100k", "R_0402_1005Metric"):           "C25741",   # UniOhm 0402WGF1003TCE, 1 %; basic
     ("100k 1%", "R_0402_1005Metric"):        "C25741",
     ("100k 0.1%", "R_0402_1005Metric"):      "C136979",  # Yageo RT0402BRE07100KL, thin film 0.1 % 50 ppm; 60,888 on 2026-11-22 (brain R120, U21 OVLO)
     ("374k 0.1%", "R_0603_1608Metric"):      "C861356",  # Yageo RT0603BRD07374KL, thin film 0.1 % 25 ppm; 19,796 on 2026-11-22 (brain R119, U21 OVLO)
-    ("649k 0.1%", "R_0603_1608Metric"):      "C5266147", # Viking ARG03BTC6493, thin film 0.1 % 25 ppm, 75 V; 365 on 2026-11-26 (brain R239, +24V OVP divider top; Yageo RT0603BRD07649KL had 6)
     ("750R", "R_0402_1005Metric"):           "C25132",   # UniOhm 0402WGF7500TCE, 1 %; 963,949 on 2026-11-22 (brain R121, U21 RILM)
     ("220R", "R_0805_2012Metric"):           "C17557",   # UniOhm 0805W8F2200T5E, 1 % 125 mW; basic (brain R122, +5V_CM5 discharge)
-    ("33R", "R_0402_1005Metric"):            "C25105",   # UniOhm 0402WGF330JTCE, 1 %; basic
     ("10k", "R_0402_1005Metric"):            "C25744",   # UniOhm 0402WGF1002TCE, 1 %; basic
     ("10k 1%", "R_0402_1005Metric"):         "C25744",
     ("10k 0.1%", "R_0402_1005Metric"):       "C190095",   # Yageo RT0402BRD0710KL, thin film 0.1 % 25 ppm; 729,784 in stock
-    ("10k 0.1%", "R_0603_1608Metric"):       "C95204",   # Yageo RT0603BRD0710KL, thin film 0.1 % 25 ppm, 75 V; 1,949,343 on 2026-11-26 (brain R245, +24V OVP divider bottom)
     ("12k 1%", "R_0402_1005Metric"):         "C25752",   # UniOhm 0402WGF1202TCE, 1 %; basic
     ("137k 1%", "R_0402_1005Metric"):        "C138058",   # Yageo RC0402FR-07137KL, 1 %; 27,854 in stock
     ("0R", "R_0402_1005Metric"):             "C17168",   # UniOhm 0402WGF0000TCE, 0 ohm jumper; basic
@@ -380,7 +368,6 @@ PASSIVES = {
     ("220R", "R_0402_1005Metric"):           "C25091",   # UniOhm 0402WGF2200TCE, 1 %; basic
     ("24k9 1%", "R_0402_1005Metric"):        "C138027",   # Yageo RC0402FR-0724K9L, 1 %; 356,026 in stock
     ("249k 1%", "R_0402_1005Metric"):        "C2076822",   # Panasonic ERJ2RKF2493X, 1 %; 30,031 in stock
-    ("2R2", "R_0603_1608Metric"):            "C22939",    # UniOhm 0603WAF220KT5E, 1 %, 100 mW (brain board FB1, 2026-11-30)
     ("2R2", "R_0402_1005Metric"):            "C327251",   # Yageo RC0402FR-072R2L, 1 %; 758,197 in stock
     ("30k1", "R_0402_1005Metric"):           "C2076806",   # Panasonic ERJ2RKF3012X, 1 %; 29,132 in stock
     ("330k", "R_0402_1005Metric"):           "C25778",   # UniOhm 0402WGF3303TCE, 1 %; preferred extended
@@ -465,8 +452,6 @@ ORDER_EVERY_BOARD = (
 # WHAT THE ORDER PAGE NEEDS DONE BY HAND FOR ONE PART (written into ORDER.txt of each
 # board that carries it).
 PART_NOTES = {
-    "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
-    "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C578716": "the gain pot, an Extended part. Seen on the order page 2026-10-08: "
                "matched and ticked under Economic, no prompt for Standard. In the preview "
                "it sits on its pads with the pin-1 dot at the south-west "
