@@ -193,6 +193,8 @@ MANUAL = {
         'separate tracks over In1 (median 0.55-1.3 mm apart), about 2 x 43 ohm. First board: high-speed '
         'enumeration of the gadget port on J1 and J2 (about 190 mm, two switches and a choke) and of the '
         'service port.'
+        ' After the display re-route (R325 / R326): UI_SCLK_R runs beside GADP_DP on In2 for 6.4 mm at a 0.19 mm gap and '
+        'UI_SDIN beside HUBU_DP for 1.6 mm -- a display SPI line behind 33R coupling onto one leg, accepted.'
     ),
     "M7": (
         'Power ICs, final netlist k22/output_board.net pin by pin against each sheet. U5 LMR33640DDDAR '
@@ -487,5 +489,190 @@ MANUAL = {
         "fused, not limited -- a hard short there is fed through L204 and Q209's body diode, so the chargers'"
         ' own over-current limit is the ceiling until the fuse opens, VIN sags, and with U1 browned out '
         'BRAIN_EN falls and Q202 opens.'
+    ),
+    # second round, 2026-11-30, on kept board v6 after the fixes
+    "M1": (
+        'Ten connectors, kept board v6 netlist and copper. J201 / J202 (DF40C-100DS) to the CM5: pad n = CM5 '
+        'pin n / n + 100, read in RP-008180-DS-8 Rel 4 Table 4 PDF pp.18-23: 21 LED_nACT, 24/25/27/29/49 '
+        'GPIO26/21/20/16/18 (UI_DC, UI_SCLK, UI_SDIN, UI_RES_N, UI_CS_N), 50/48/46/47/45 GPIO17/27/22/23/24 '
+        '(UI switches), 34/30 GPIO5/6 (encoder), 38/44 GPIO11/10 (SCK_PI, SDI_PI), 51/55 GPIO15/14 (foot '
+        'SPI), 31/28 GPIO12/13 (UART4 TX / RX), 26 GPIO19 (BOOT0 link), 41 GPIO25 (NRST link), 39/40 GPIO8/9 '
+        '(SWCLK / SWDIO), 54/37 GPIO4/7 (SEL_PED / SEL_LEV), 77-87 odd 5V, 78/84/86 GPIO_VREF + CM5_3.3V, 92 '
+        'PWR_Button, 93 nRPIBOOT, 103/105 USB_N / USB_P (GADGET_DM / DP), 134/136 USB3-0-DP / DM (MCU), '
+        '163/165 USB3-1-DP / DM (HUBU); all 51 ground pads are CM5 GND pins. On the routed board J201 pad 1 '
+        'is at (148.46, 71.20), pad 2 +3.08 x, pad 99 +19.60 y, J202 pad 1 +34.00 x, all F.Cu: the CM5IO '
+        'frame (cm5_mech.py), not mirrored, so the module seats one way on its four holes. J240 = '
+        'harness.CONN_RIBBON 30 of 30 (the tuple connector_board.py J1 is built from; straight IDC, wire n = '
+        'way n; rotation-safe by assert). J205 = harness.UI_RIBBON 16 of 16 (ways 9 / 11 are the ribbon side '
+        'of R325 / R326). J4 = harness.OPT_RIBBON 20 of 20 (ways 4 / 6 are the ribbon side of R332 / R333): '
+        'ONE constant, brain_board.py builds J4 from it and src/deck_v2_region.py OPT_J4_PINOUT is the same '
+        "tuple (check_j4_mirror); the optical board's end is DECLARED from it and has no netlist yet -- "
+        're-check when optical R2 is generated. J4 is not keyed, by record: turned, +5V_OPT meets GND and '
+        'SCL; this side survives (U15 limit), the optical side does not. The three ribbon headers are '
+        "unshrouded: a '1' on the front at way 1, the pinout block on the back (read on the board for J4), "
+        'stripe-to-way-1 step in INSTALL_NOTES (Brain board: ribbon stripes to way 1, 2026-11-30). J1 / J2 '
+        "(PTCFW-H22A-005) and J7 (TYPE-C-31-M-12): USB-C contact names off the makers' drawings (pinouts), "
+        'both rows wired. J5 NMJ6HCD2: T JACK_TIP, R JACK_RING, S and the three normals AGND. J8 '
+        "MX15EDGRC-3.5-02P (MAX's drawing numbers nothing; numbering is the footprint's, pinouts record "
+        "2026-11-30): pad 1 at (77.45, 75.46) AGND, pad 2 at (73.95, 75.46) PICKUP_HOT, silk '1' at pad 1 on "
+        "the front and '1 AGND' / '2 PICKUP_HOT' under the pins on the back; INSTALL_NOTES names pin 1 as the"
+        " coil's return."
+    ),
+    "M3": (
+        "Measured on kept/v6 (pcbnew, same-layer copper union of each net; 'neck' = widest disc that passes, "
+        "capped by the pad's short side). No GND zone on F.Cu; In1 / In4 are GND planes of one island each "
+        '(12,406 / 12,405 mm2), so a return that reaches them is wider than any supply path; what is checked '
+        'is the way in. Port grounds (3.25 A, nets PA_GND_J / PB_GND_J): J1.A12/B1 -> FL1.2 and J2.A12/B1 -> '
+        "FL2.2 each on a 1.0 mm F.Cu track that starts on the pad, neck 0.6 mm (the pad's own height), as "
+        "wide as the supply side's F.Cu neck (0.6); the A1/B12 end joins through the shell pins (0.2 mm x "
+        '0.27 mm stubs between pads) -- accepted, the plug bonds both ends. After the chokes: FL1.3 five vias'
+        ' in the pad, FL2.3 four. U5 (4 A buck): pin 1, the exposed pad, C3.2, C18.2 and C2.2 are one F.Cu '
+        'island of 22.5 mm2 with 12 vias (9 in the pad), necks pin 1 -> pad 0.60, pin 1 -> C3.2 0.56 mm. U205'
+        " (3.9 A buck-boost): PGND bar + C218.2 + C230.2 one island on a 0.40 mm link (neck 0.25 = the bar's "
+        'own width), 2 vias ((87.45,125.95) on 0.5 mm, (87.83,127.65) on 0.2 mm); the six bulk-capacitor '
+        'grounds keep one via each. Q208 (boost low side, about 4.6 A rms): sources 1 / 2 / 3, C315.2 and '
+        'C306.2 are one island of 15.1 mm2 with 8 vias; pin 2 reaches six of them on 0.5 mm copper, pins 1 '
+        'and 3 join on 0.2 mm stubs under 0.6 mm long (one lead frame inside the part) -- accepted. U220: '
+        'pins 2, 15 and pad 21 one island, 2 vias; its feedback divider and the Kelvin pair BST_CSP_K / '
+        "BST_CSN_K do not share the FET's source path; the audio AGND island is separate. Connectors: J201 21"
+        ' ground pads / 19 vias, J202 30 / 30, J240 10 / 8, J4 8 / 8, J7 on its four plated shell pins. One '
+        'via per pad remains, by decision, at the bulk and bypass capacitors (C17, C63, C5, C6 + C64, C216 / '
+        'C217 / C221 / C222 / C231 / C232, C219, C305 / C307 / C308 / C309, C313 / C314, C292 / C293, C201, '
+        "C92 + C96 + C97 + C202, C93) and D203: none is a power path's only return."
+    ),
+    "M13": (
+        'Measured on kept/v6. U5 LMR33640 (ZHCSKF5C 11.1 p.31): C3 0.81 / 0.81 mm from VIN 2 / PGND 1, C18 '
+        '2.11, C17 1.36, C2 2.46 mm; pin 1 - C3 - C18 - C2 and the 9-via exposed pad on one F.Cu ground '
+        'island (necks 0.56-0.60 mm), no via in the loop; FB divider R12 1.57 / R11 2.41 mm from pin 5, FB '
+        '4.18 mm on F.Cu, no via, 3.05 mm from SW, 0 mm under L1; SW 6.68 mm of 1.05-1.4 mm F.Cu, no via, no '
+        'zone; BOOT C4 2.35 mm from pin 7 and VCC C63 2.36 mm from pin 6, each through 2 vias and about 4 mm '
+        'of track -- accepted. U205 TPS552892 (ZHCSRE2A 8.4.1 p.29): C218 1.16 / 1.12 mm and C230 0.56 / 1.63'
+        " mm across VIN / VOUT and the PGND bar on the bar's own F.Cu island (0.40 mm link), no via in either"
+        ' loop; 2 ground vias on that island (item 2); SW5_1 9.64 mm, SW5_2 5.20 mm, F.Cu, no via; BOOT caps '
+        'C220 0.61, C323 1.03 mm; VCC cap C219 1.39 mm from pin 18 with one ground via where item 6 asks '
+        'three to four (no free in-pad site) -- accepted; FB5 5.59 mm F.Cu, 0 mm under L202, R210 1.70 mm '
+        'from pin 14; the COMP network (R314 14.5, C325 12.2, C324 18.5 mm from pin 15; COMP5 4.3 mm F.Cu + '
+        '6.5 In2 + 9.0 In3, 9.9 mm of it under L202 but below the In1 plane) is not at the pin -- accepted as'
+        ' a shielded inner run, load step on +5V_CM5 to be checked on the first board. U220 LM5122 + Q208 / '
+        "Q209 (SNVS954H 10.1 p.44): C315 1.21 mm from Q209's drain and 1.42 mm from Q208.3, on the one F.Cu "
+        'ground island that holds all three source pins, C306.2 and 8 vias, no via in the loop; VCC C298 0.67'
+        ' / 0.67, BST C299 0.73 / 0.76, CS filter C304 0.58 / 0.58, VIN C297 1.77 mm; LO 8.0 mm (limit 10), '
+        'HO 14.2 mm (limit 14.5, recorded); CSP / CSN a Kelvin pair on In2 (28.4 / 28.5 mm, 2 vias each); '
+        'BST_FB 13.9 mm, 5.64 mm from BST_SW, 0 mm under L204, R305 1.67 mm from pin 10; BST_SW F.Cu only, no'
+        " via, 114 mm2 zone that is also Q208's drain tab by need."
+    ),
+    "M19": (
+        'Every FET in the kept/v6 netlist, drive against its sheet. Q4 / Q5 NCEP4090GU (port switches, source'
+        ' on P*_VOUT, gate from AP33772S PWR_EN through R71 / R76 6k2): ACCEPTED LIMIT, decided 2026-11-30 --'
+        " DS46176 publishes no PWR_EN level, only 'PWR_EN to VCC -30 to 4 V' (p.5) and a built-in charge pump"
+        ' (p.12); the FET is specified at 4.5 V (4.0 mOhm max) and 10 V, Vth 1.0 / 1.5 / 2.2 V (C502976 p.2),'
+        " and its Fig. 1 is ohmic at 3.25 A from 3 V typical. Diodes' own EVB (User Guide Rev. 2.0 Fig. 5, "
+        'Table 3) uses DMN3009SFG, also specified at 4.5 V only and with a higher threshold (2.5 V max). '
+        'open_items keeps the first-board measurement of P*_GATE - P*_VOUT at 3 A (>= 4.2 V passes); '
+        'same-land fallback WSD3042DN56 (C148392, 16 mOhm max at 2.5 V). Gate never over rating: D20-D23 2 x '
+        "12 V anti-series against +-20 V; off = PWR_EN itself, as in Diodes' Fig. 1 (p.2). Q202 SQD50P06-15L:"
+        ' Vgs = -VIN x 100 / 122 (R251 / R250), -7.4 V at a 9 V contract, clamped near -12.7 V by D212 (+-20 '
+        'V, RDS(on) 20 mOhm at -4.5 V, 69098 p.1-2); -4.1 V at a 5 V input is under the lowest specified '
+        "point and the switch is not closed there (FIRMWARE_NOTES '5 V ONLY', BRAIN_EN low); off by R251 "
+        "100k, BRAIN_EN R252 100k down, Q203's gate R263 1M to its source, R250 22k in series. Q6 / Q7 / Q8 "
+        'NCEP4090GU on LM74700 GATE (charge pump, GATE - ANODE up to 15 V abs, C2941042 p.5). Q208 / Q209 on '
+        "LM5122 LO / HO from VCC 6.9-8.3 V (SNVS954H p.7), between the FET's 4.5 V and 10 V points. Q1 "
+        'AO3400A at 3.3 V x 100k / 100.1k, specified at 2.5 V (C20917 p.2), R36 down. 2N7002 (CJ C8545 p.2: '
+        'Vth 1 / 1.6 / 2.5 V, RDS(on) 7 Ohm max at 5 V): Q20 (SVC_ID, 5 V), Q203 (SW_GATE up to 10 V), Q212 '
+        'at >= 5 V; Q210, Q214, Q215, Q217, Q219 and the pulse FET Q216 at a 3.0-3.3 V gate, where the sheet '
+        'has no RDS(on) row -- accepted on load: each sinks <= 0.7 mA (Q216 0.44-0.64 mA through R317 4k7 and'
+        ' R212) against the 250 uA threshold point plus 0.8 V of overdrive. Q218 is now BSS138-7-F (C40912: '
+        'Vth 0.5 / 1.2 / 1.5 V; Fig. 1 p.3 gives 260-360 mA at 2.75-3.0 V) for the 23 mA of R322 220R at a '
+        '3.3 V gate. Q230 / Q231 BSS138 pass gates on CM5_3V3. Every gate has its rest state: R36, R252, '
+        "R224, R217, R258, R263, R318 down; R323 up (discharge on by default), R324 up; Q20's gate R42."
+    ),
+    "M20": (
+        'Kept board v6. CAN A is a line with two 120R: R205 across CANA_T_H / L, 2.7 / 4.7 mm from U202.7 / '
+        '.6, on the transceiver side of U213 so the flash lane never sees it, and connector_board.py R1 at '
+        'the far end of the motor row. CAN B: the brain is mid-bus, no terminator here (CANB_H / L carry '
+        "U203, U209, U210 only; U203's tap is 36 mm from U209, U209 to U210 10.7 mm); the two 120R are "
+        'lever_sensor.py R4 + SW1 on the last board of each arm. I2C1 (U1, U13, U16) and I2C3 (U1, U14): one '
+        'pair each, R80-R83 10k to +3V3D, above (3.3 - 0.4) / 3 mA = 0.97k; PDA is 98 / 99 mm with 8 / 6 '
+        'vias, about 30-40 pF, 0.8473 x 10k x 40 pF = 339 ns, so both run at 100 kHz (limit 118 pF; '
+        "FIRMWARE_NOTES 'I2C RATES'). I2C2: U1.17 / U1.16 to J4.19 / J4.18 only, no pull-up on this board; "
+        'the optical board fits the one pair (J4 contract; 100 kHz unless it fits 2k2). SAI_SCK (12.288 MHz) '
+        'and SAI_FS leave U1.4 / U1.3 through R332 / R333 33R, 8.8 / 6.2 mm of track from the pins (about '
+        '0.06 ns against 4.2-5.2 ns edges at OSPEEDR 01, DS12110 p.142), then 30 mm of board and a 95 mm '
+        'ribbon. I2S_MCK / CK / WS to U32 are 23-24 mm on this board, one receiver: no resistor. The '
+        "display's SPI clock UI_SCLK leaves the CM5 (J201.25, GPIO21) through R325 33R, 1.2 mm of F.Cu track "
+        'from the pad, ahead of 32 mm of board, the 214 mm ribbon, the UI board and a 50 mm flat cable. Its '
+        'data UI_SDIN has R326 33R 25.9 mm of track and 3 vias from J201.27 (10.3 mm in a straight line; no '
+        'seat at the connector): about 0.17 ns, short against edges of 1 ns and slower, and it is a data line'
+        " sampled on R325's clock, so the rule does not need it at the pin. The fret-light and foot-strip "
+        'clocks and data leave the CM5 through R240-R243 68R, 24-33 mm from its pins, ahead of the 585 mm '
+        'ribbon. USB pull-ups and terminations are inside the PHYs (M23).'
+    ),
+    "M21": (
+        'Measured on kept/v6 (2026-11-30). AGND is its own net: only U30, U32-U34 and K1 (coil 1 / 8 against '
+        'contacts 2-7) have pins on both sides (49 audio nets, 86 parts, none reaches GND or +3V3D), and '
+        'inside the audio L and its 1 mm moat there is no track, via or pad of any other net, nor any audio '
+        'net outside it. AGND fills In1, In4 and B.Cu as one polygon each (89 % of the L on In1; no track on '
+        'either plane); the gaps are via antipads, the largest under a converter 4.0 x 1.55 mm (U3). U2 AGND '
+        '/ DGND (pins 2, 5) reach the plane through vias 2.2 mm apart with unbroken fill between (SLES177A '
+        'p.19: join under the package); U3 CPGND / AGND / DGND (3, 9, 19) likewise (0 / 0.15 / 0.95 mm of '
+        'antipad on the lines between their vias). VREF: C19 100 nF 1.40 mm from U2.1 on F.Cu, 1.52 mm routed'
+        ' (p.20); C20 10 uF stays 16.8 mm away (17.7 mm routed, 8.05 mm of it on In2, 2 vias) by decision -- '
+        'the bulk half, not re-placed. U3 LDOO C30 / C31 2.4 / 2.6 mm from pin 18 on F.Cu, supply 100 nF '
+        '1.3-1.8 mm from pins 1 / 8 / 20; charge pump C32 / C33 3.4-5.5 mm (ZHCSA60C p.34), accepted. The '
+        'dead In2 leg on DAC_LDOO left by the C30 / C31 move is taken up (lay.py prune, 2026-11-30); its via '
+        'at (63.735, 52.15) stays, unused. Clocks beside analog on one layer: ADC_IN / I2S_WS_ISO 0.35 mm for'
+        ' 1.9 mm, ADC_VREF / I2S_CK_ISO 0.50 mm (2.0 mm within 1 mm), PICKUP_IN / JACK_MODE_ISO (static) 0.37'
+        ' mm for 7.5 mm, nothing else under 0.5 mm beyond 0.2 mm touches. Crossings without a plane between: '
+        'ADC_IN x POT_CS_ISO / POT_SDI_ISO at 45 deg (idle SPI), AUDIO_PROC and OUT_BUF_IN x JACK_MODE_ISO at'
+        ' 90 deg; no I2S clock crosses an analog net. Inductors L202 / L1 / L204 49 / 69 / 80 mm from U8, '
+        'U205 47 mm, U5 72 mm; U30 12 mm (noise floor measured at bring-up).'
+    ),
+    "M24": (
+        'Y1 TAXM25M4RDBCCT2T (Yajingxin, LCSC C403946, p.4): 25 MHz AT fundamental, CL 10 pF, ESR 30 ohm max,'
+        ' C0 3 pF max. C15 = C16 = 12 pF C0G (C1547): 2 x (10 - 4 pF). gm_crit = 4 x 30 x (2 pi 25 MHz)^2 x '
+        '(13 pF)^2 = 0.50 mA/V against Gmcritmax 1.5 mA/V (DS12110 Rev 10 p.126 Table 44). Y2 X322512MOB4SI '
+        '(C70565, YXC YSX321SL family sheet p.1: ESR 80 ohm max at 12 MHz, C0 3 pF max, pads 1 / 3 crystal; '
+        'CL 12 pF by the part code and the catalogue record -- the 20 pF sibling would sit +40-80 ppm, inside'
+        " high speed's 500) on the CH334P with no external capacitors: about 16 pF built in on XI and on XO "
+        '(C5373042 V2.91 p.26) = 8 pF in series + 3-5 stray = 11-13 pF; WCH publishes no gm. Layout on '
+        'kept/v6: Y1.1 to U1.29 7.5 mm and Y1.3 to U1.30 5.6 mm, F.Cu only, no via on either net (the dead '
+        'B.Cu loop on OSC_OUT is gone); C15 1.97 mm and C16 1.62 mm behind the crystal pads, the crystal '
+        'between the IC and its capacitors. Beside them on F.Cu: +3V3D (DC) 0.22 / 0.26 mm for 4.4 / 4.1 mm, '
+        'I2S_WS 0.55 mm for 3.3 mm; four GND vias at the crystal. Under Y1 only inner-layer tracks below an '
+        'In1 ground that is 99 % filled there (read: any layer without a plane between). Y2 was not '
+        're-placed, by decision: HUB_XI 7.3 mm (In2 2.8 + B.Cu 1.8 + F 2.7, 2 vias), HUB_XO 9.6 mm (5.1 mm on'
+        ' In2 over an antipad slot with FLASH_DP beneath, which moves only in flash mode), HUB2_DM on F.Cu '
+        'between its pad rows, ground 66 % under its courtyard; straight 5.2 / 6.7 mm; accepted, checked at '
+        'bring-up by the hub enumerating at high speed.'
+    ),
+    "M33": (
+        'Budget per rail on kept/v6 (rule: sum <= rating / 1.5 on a first board), written in brain_board.py '
+        "as THE BUDGET. V5_PRE (U5 LMR33640, 4 A): optical 1.08 A (optical.py's own budget) + R98 / +3V3D "
+        '0.66 + U30 input 0.227 (YLPTEC p.2) + arms 0.255 + 0.30 (measured) + relay, U35, U215, dividers 0.05'
+        " = 2.57 A, 64 %, with nothing on the service port's 5 V output; an expansion board on J7 may draw "
+        '0.10 A at the margin (recorded on the U36 path). +3V3D (U21 AP2114H, 1 A): U1 0.48 (DS12110 as '
+        'FIRMWARE_NOTES cites) + CAN 0.07 + hub 0.085 + logic 0.02 = 0.66 A, 66 %. U30 B0509S-1WR3 (111 mA): '
+        'audio side 80 mA on summed datasheet maxima (41 typical) + R60 7.5-8.8 mA = 88-89 mA, 80 % -- MISSES'
+        ' the margin, ACCEPTED 2026-11-30 (44 % on typicals, a module rated for continuous full load, running'
+        ' draw measured on the first board: open_items). +5V_A (U31 LP2985, 150 mA): about 80 mA, 53 %. '
+        "+3V3_A (U6, 600 mA): about 60 mA. +5V_CM5: the CM5 and its USB 16.7 W = 3.2 A against R313's 3.69 A "
+        "minimum limit and under half of U205's 7 A switch rating (ZHCSRE2A p.7). +24V (boost, 4.5 A design):"
+        ' lights 1.70 A + motors about 0.4 A = 2.1 A, 47 %. The amps declared in power_paths are the limiter '
+        'ceilings, each at or over its budget line (V5_PRE -> R98 0.72 A, VSTBY 1.7 A per port diode, V5_PRE '
+        '-> U15 1.8 A, +5V_CM5 4.0 A); the power gate on this board reads 0 FAIL, 0 OPEN of 58 paths. '
+        'Contacts: J4 1.0 A per contact (HX PZ1.27 drawing) against 0.54 A per way at the load and 0.9 A at '
+        "U15's limit; J240 1 A per contact against 0.5-0.75 A per way (as M5)."
+    ),
+    "M41": (
+        'One contact is read here: the power button (latching, off-board, J205.15 / .16 through JP201 to '
+        'SW_SENSE). Its power path is debounced in hardware: R255 10 k / C250 100 nF (1 ms) at Q203, then '
+        "Q202's gate (C248 1 uF: 22 ms on through R250 22 k, 0.1 s off through R251 100 k). Its report to U1 "
+        '(SW_SENSE -> R257 10 k -> Q212 -> PWR_BTN, PE8, R117 10 k up; no capacitor) is polled and debounced '
+        'in firmware, believed after 20 ms stable, and is never an EXTI, wake or reset source -- stated in '
+        'the generator (brain_board.py MCU_IO at PE8 and FIRMWARE_NOTES, carried into board.json '
+        'firmware_notes). FLASH_MODE, a plug sense, is filtered 60 ms by R45 100 k / R46 150 k / C49 1 uF '
+        "into the Schmitt U39. J5's switch lugs are grounded and unread. The UI stick and encoder (UI_SW_*, "
+        'UI_ENC_*) only pass J205 -> J201 to the CM5 and are debounced in its software (ui_board.py). No '
+        'switch or button footprint is on this board.'
     ),
 }
