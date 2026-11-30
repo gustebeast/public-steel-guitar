@@ -103,6 +103,7 @@ Millimetres, **board-centred, +Y up** (the CAD's frame — `layout.py` flips to 
 | `pin_escapes` | `("U1.27", …)` fine-pitch pins given a stub + via before routing |
 | `edge_escape` | `("J5",)` board-edge headers whose edge-side row is fanned round the other row's ends |
 | `match` | length-matched groups for `verify.py`: `{"name", "nets", "max_skew_mm", "same_layer", "max_vias", "why"}` |
+| `diff_pairs` | declared differential pairs: `{"nets": [dp, dm], "chain": [refs], …}`. A pair -- one of these, or a two-net `match` group with `same_layer` -- is routed as two plain partnered nets and judged by `verify.py`; fix a failing pair by hand with `pcbflow/lay.py` |
 | `router_passes`, `finish_rounds` | autorouter passes (10) and route-retry rounds (1). Raise only with evidence |
 | `refs_on_fab`, `ref_pos` | move designators to F.Fab on a dense board; or place one by hand |
 | `strip_silk` | ref prefixes of parts no ink may come near (optical sensors) |
@@ -120,8 +121,7 @@ Millimetres, **board-centred, +Y up** (the CAD's frame — `layout.py` flips to 
 | `order_options` | `{key: text}` extra order-form settings for this board's `ORDER.txt` |
 | `qty_per_instrument` | how many the product uses (for totals) |
 
-`layout.py` reads a few more, each documented where it is used (`diff_pairs`,
-`local_nets`, `corridors`, `via_keepouts`, `slug_max`, `land_resize`, `post_route_*`,
+`layout.py` reads a few more, each documented where it is used (`local_nets`, `corridors`, `via_keepouts`, `slug_max`, `land_resize`, `post_route_*`,
 `repair_tracks`/`repair_vias`, `stitch_exceptions`), and `route.py` reads
 `router_via_keepouts` (board-local `[x0, y0, x1, y1]` boxes the ROUTER may not put a via in;
 `via_keepouts` fences only the stitcher). Reach for those only when a route shows you need one.
@@ -164,6 +164,17 @@ Allowed, and the rest of the loop is identical: produce any routed `.kicad_pcb`,
 `kicad_silk.py` and `kicad_geom.py` on it, and gate with `board_check`. You lose
 regeneration — when the housing moves a connector, someone re-routes — so prefer the
 generator for any board whose geometry comes from the mechanical design.
+
+### Laying copper by plan on a routed board
+
+`pcbflow/lay.py` is the tool for copper that is stated rather than searched for: a
+differential pair's hop, a strap through a pinch in a pour, a return via, a stub to take up.
+Write a plan (JSON: runs, vias, and what to take up), `lay.py check` it against the board until
+it reports no conflict, `lay.py apply` it, let `ownroute.py --core` re-join any ordinary net the
+plan took up, then run DRC and the judges as usual. `lay.py show NET` prints a net's copper as
+ordered runs, `lay.py copy` restores a net's copper from an earlier copy of the board, and
+`lay.py place` moves footprints and keeps the notes' placements in step. The plan format is in
+the file's header.
 
 ---
 
