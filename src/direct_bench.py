@@ -2723,7 +2723,21 @@ def string_parts(i: int, t: float, raw: bool = False, bench: bool = False) -> li
 # the joystick and the power button either side as close as they go -- but moved +Y until the
 # display module's +Y edge TOUCHES THE FRET BORDER (as far toward the centre as it can go), so
 # the body grows -Y for it as little as possible. The whole station moves together, by ui_parts()[1].
-def _ui_moved():
+def _ui_src() -> str:
+    """A VALUE KEY for the station's cached parts: kept cannot see ui_panel through the import
+    inside _ui_moved, so a change there (the clamp's near bar cut back for the brain board,
+    2026-11-29) left the old clamp in the store and the overlap gate red on a part that no
+    longer existed (2026-11-30). The key is the text of what the station is drawn from."""
+    import hashlib
+    root = _Path(__file__).resolve().parent
+    h = hashlib.sha1()
+    for f in (root / "ui_panel.py", root / "deck_layout.py", root / "board_geom.py",
+              root.parent / "elec" / "geom" / "ui_board.geom.json"):
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def _ui_moved(_src: str = ""):
     from . import ui_panel as U
     parts = U.parts()
     ymax = dict(parts)["ui_display"].val().BoundingBox().ymax
@@ -2733,7 +2747,7 @@ def _ui_moved():
 
 @_lru_cache(maxsize=None)
 def ui_parts() -> tuple:
-    parts, dy = kept(_ui_moved)
+    parts, dy = kept(_ui_moved, _ui_src())
     return tuple((nm, w) for nm, w in parts), dy
 
 
