@@ -2663,8 +2663,14 @@ _SWITCH_PATHS = [
 _GATE_DRIVES = [
     # HO 12 mm (lead 2026-11-21): in the boost cell Q209's gate pin sits on its switch-node side, so
     # the drive runs the channel between the FETs -- 8.36 mm pin to pin, ~12 mm routed (celltool cells_v2)
-    {"net": "BST_HO", "driver": "U220.19", "gate": "Q209.4", "max_mm": 12.0, "return": "GND",
-     "why": "boost cell geometry: Q209 gate on its SW side, 8.36 mm pin to pin"},
+    # 14.5 (bronner 2026-11-29, kept board v5): measured on the routed board the drive is 14.1 mm.
+    # U220.19's only via site is at the pad's far (south) end -- C299 sits on the pin's north end
+    # and +24V runs under it on B.Cu -- and the shortest inner-layer run from there to Q209.4's
+    # via is 12.4 mm. Both vias have a GND via within 1.5 mm and the run is over unbroken In1.
+    {"net": "BST_HO", "driver": "U220.19", "gate": "Q209.4", "max_mm": 14.5, "return": "GND",
+     "why": "boost cell geometry: Q209 gate on its SW side, 8.36 mm pin to pin; routed 14.1 mm -- the "
+            "driver pin's one via site is at the pad's south end (C299 and the +24V bottom track close "
+            "the north end) and the shortest inner run between the two via sites is 12.4 mm"},
     {"net": "BST_LO", "driver": "U220.16", "gate": "Q208.4", "max_mm": 10.0, "return": "GND"},
 ]
 _POWER_EXEMPT = {g["net"]: "gate drive: quality gate_drives (driver to gate <= %.0f mm, return over "
@@ -3074,6 +3080,13 @@ def quality_notes(net_path):
     match = [dict(m, max_vias=4, equal_vias=True, return_via_mm=1.0)
              if m.get("same_layer") and m.get("max_vias") == 2 and len(m.get("nets", ())) == 2 else m
              for m in match]
+    # The long and the twisted high-speed pairs run F.Cu + In2.Cu, both over In1 (bronner 2026-11-29,
+    # kept board v5): GADGET crosses the board under U1, USBB and SVC are twisted by their end
+    # parts' pin order and untwist at a paired layer change. run_layers tells the router's pair
+    # search which layers the pair may use; verify.py still holds the rails to one layer set, equal
+    # vias and the same layer sequence.
+    match = [dict(m, run_layers=["F.Cu", "In2.Cu"]) if m.get("name") in ("GADGET", "USBB", "SVC") else m
+             for m in match]
     # ⚠ THE H743's LINK TO THE CM5 IS FULL SPEED (bronner 2026-11-29, kept board v4). MCU_DP / MCU_DM
     # land on PA12 / PA11, OTG_FS: the H743 has no high-speed PHY without ULPI and none is fitted,
     # so the lane is 12 Mbps -- 83 ns a bit, 4-20 ns edges, a wavelength in metres. It was held
@@ -3138,10 +3151,16 @@ if __name__ == "__main__":
         "C55/U38": ("0.79 mm", "TS3USB221 bypass 'as close as possible to the supply pin VCC', SCDS220 p.15"),
         "C117/U17": ("0.80 mm", "TS3USB221 bypass 'as close as possible to the supply pin VCC', SCDS220 p.15"),
         "C238/U210": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
+        "C237/U209": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
         "C262/U213": ("0.80 mm", "TS3USB221A bypass 'as close to VCC pin as possible', SCDS277 p.16"),
         "C50/U36": ("0.79 mm", "TPS25947 IN bypass 'closest to the IN and GND terminals', minimum loop "
                                "area, SLVSFC9 p.60 s11.1 (p11, 2026-11-26)"),
     }.items()})
+    # A7: I2C2 leaves on the optical ribbon (J4) and is pulled up at the far end -- one pair a bus.
+    _i2c2 = ("the pull-ups are on the other end of the bus: the optical board's R50 (SCL) and R51 (SDA), "
+             "4k7 to its own +3V3D (elec/optical.py; J4 contract: the optical board's IOVDD)")
+    q["waive"]["A7:I2C2_SCL"] = _i2c2
+    q["waive"]["A7:I2C2_SDA"] = _i2c2
     # A22, as brain.py's J1 (lost in the merge's renumbering, 2026-11-26): the CM5 fixes J201's
     # way order, and its 3V3 outputs sit between its 5 V inputs.
     q["waive"]["A22:J201"] = ("the CM5's own pinout (RP-008180-DS-7): its 3V3 OUTPUT pins (78, 84, "

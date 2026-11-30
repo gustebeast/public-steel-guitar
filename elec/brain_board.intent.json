@@ -1773,11 +1773,11 @@
   "ref": "C84",
   "xy": [
    -39.115,
-   -16.6
+   -17.0
   ],
-  "rot": 180.0,
+  "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 0.4 mm nearer U18.6 (A2: 5.0 mm)",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -1876,12 +1876,12 @@
   "kind": "fixed",
   "ref": "D12",
   "xy": [
-   -41.915,
-   -12.7
+   -44.015,
+   -10.7
   ],
-  "rot": 90.0,
+  "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- swapped seats with D13 so both USBB TVS stubs are planar on F.Cu",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -1889,12 +1889,12 @@
   "kind": "fixed",
   "ref": "D13",
   "xy": [
-   -44.015,
-   -10.7
+   -41.915,
+   -12.7
   ],
-  "rot": 0.0,
+  "rot": 90.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- swapped seats with D12 so both USBB TVS stubs are planar on F.Cu",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -8726,5 +8726,41 @@
   "hold": "physical",
   "src": "bronner 2026-11-28, fold19 PA_VCC localisation (lead)",
   "why": "the PA shunt's Kelvin cell faces its current path: at cell rot 0 (ties NT11/NT12 north of R70) PA_VCC R70.2>Q4.5 passes on every board (fold16_s2 2.32, fold17_s2 2.08, fold19_on_s1 1.65 mm, wants 1.00); place_cells' turn to 270 puts the ties and R72 between R70.2 and Q4.5 and it fails every time (fold17_s1 0.66, fold19_off_s1 0.21; PA_VBUS 0.54). place_cells picks the turn on route score only, never the pour. Pose = p27b's own place_init seat (fold19_on_s1). STOPGAP: until place_cells judges declared pours (cadkit list), then release."
+ },
+ {
+  "kind": "fixed",
+  "ref": "C98",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   4.13,
+   46.44
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 3.9 mm from U43.6 with 1.0 mm assembly spacing to Q8 / U43 (A2, A34)"
+ },
+ {
+  "kind": "fixed",
+  "ref": "TP2",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   31.845,
+   8.1
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 0.16 mm off JP201 for probe room (A33)"
+ },
+ {
+  "kind": "fixed",
+  "ref": "TP207",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   40.6,
+   7.7
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- clear of Q217 for probe room (A33)"
  }
 ]
