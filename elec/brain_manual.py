@@ -675,4 +675,93 @@ MANUAL = {
         'UI_ENC_*) only pass J205 -> J201 to the CM5 and are debounced in its software (ui_board.py). No '
         'switch or button footprint is on this board.'
     ),
+    "M4": (
+        "Each regulator's capacitors against its datasheet, read off the kept v6 netlist with the fitted LCSC"
+        ' code and its catalogue voltage (JLC, 2026-11-30). U5 LMR33640 (ZHCSKF5C table 9-2 p.20, p.22): CIN '
+        "C2 + C17 2 x 10 uF 50 V 1206 (C13585) against 'a minimum of 10 uF'; CHF C3 + C18 2 x 100 nF 50 V at "
+        'the pins where TI names one 220 nF, by decision (brain_board.py: lower inductance, bulk 3-4 mm '
+        'away); COUT C5 / C6 / C64 3 x 22 uF 25 V 1206 (C12891) against typical 3 x 22 / minimum 2 x 22 uF at'
+        " 1000 kHz, 5 V, and '16 V or more'; CVCC C63 1 uF, CBOOT C4 100 nF. U205 TPS552892 (C19272254 p.5: "
+        'effective CIN 4.7 min, COUT 10 min): CIN C216 + C217 2 x 10 uF 50 V + C218 220 nF, COUT C221 / C222 '
+        '/ C231 / C232 4 x 22 uF 25 V 1206, VCC C219 10 uF 25 V 0805 at 2.3 mm, BOOT C220 / C323 100 nF. U220'
+        " LM5122 (SNVS954H p.16 '4.7 uF or greater', p.38-39): VCC C298 10 uF 25 V at 2.3 mm (100 x CBST), "
+        'CBST C299 100 nF, CVIN C297 now 2.2 uF 50 V 0603 (C913904) as TI recommends below 8 V in, output '
+        'C305-C309 5 x 22 uF 50 V X7R 2220 + C313 / C314 2 x 330 uF 50 V polymer (20 mohm, 3.5 A ripple) + '
+        'C315. U31 LP2985 (SLVS522O p.12-13): CIN C162 10 uF 25 V 0603 (C96446) 1.9 mm from pin 1 against '
+        "'minimum 1 uF within 1 cm', C161 4.7 uF behind FB1 2R2; COUT C164 + C7 4.2-4.6 mm away + C21 against"
+        ' 2.2 uF minimum; BYPASS C163 10 nF C0G. U30 B0509S (YLPTEC p.4): C160 / C161 4.7 uF. U13 / U14 '
+        "AP33772S (DS46176 p.3, '1 uF cap is required' on VCC and V5V): VCC C330 / C331 2.2 uF 50 V 0805, V5V"
+        ' C82 / C88 now 2.2 uF 16 V 0402 (C170151), V18 / IFB 100 nF. U21 AP2114H C151 10 uF in, C138 + C152 '
+        "out ('stable with 4.7 uF'); U6 AP2112K on the +5V_A / +3V3_A banks (1 uF, p.2). Ratings: catalogue "
+        "voltage against quality.net_volts for all 190 capacitors, declared ratings equal to the catalogue's "
+        'for the 189 that carry one (C248, 25 V across a 12 V-clamped gate, carries none): every capacitor to'
+        ' ground is at >= 2.3x its steady rail except the +24V bank (50 V at 25.70 V worst steady = 1.95x, '
+        '2.08x at 24.0 V nominal) and C92 / C93, 22 uF 35 V 1210 on the 21 V VIN_BUS = 1.67x, accepted by '
+        "decision (brain_board.py: plain bulk, no regulator's minimum depends on it, 35 V clears the 29.1 V "
+        'clamp peak). Effective values at DC bias are class estimates, not maker curves (the Samsung sheets '
+        'carry none as text): C162 at 10.8 V and the U5 bank at 5 V are on the first-board measurement list '
+        '(open_items).'
+    ),
+    "M29": (
+        'A12 on the kept v6 board (quality 2026-11-30, 0 FAIL): track 0.131 mm (min 0.09), via hole 0.300 / '
+        'ring 0.150, PTH ring 0.175 (0.15), NPTH 0.650 (0.50), via hole spacing 0.250 (0.20), pad hole '
+        'spacing 0.620 (0.45), silk text 1.5 mm and line 0.150; my own read of the board agrees (10810 '
+        'segments, narrowest 0.131; 1434 vias, all through, smallest 0.3 drill / 0.6 pad). Fab table against '
+        "JLC's rigid-PCB capability page re-read 2026-11-30 for the service ordered -- 6 layers, 1.6 mm, 1 oz"
+        " outer / 0.5 oz inner (the page's default inner weight), ENIG ('FR-4 boards with 6 or more layers' "
+        'do not get HASL): track / space 0.09 / 0.09, via 0.15 hole / 0.25 pad, PTH ring 0.15 absolute, hole '
+        'spacing 0.2 / 0.45, NPTH 0.50, silk 0.15 line / 1.0 mm text -- unchanged from the 2026-10-04 table; '
+        "the page gives no separate inner 0.5 oz figure. Stack-up JLC06161H-3313 is on JLC's impedance page "
+        '(0.035 mm outer, 0.0152 mm inner copper, 3313 / 2116 / 3313 prepreg). A14: 136 vias in pasted lands,'
+        " filled and capped (order_options POFV, the fab's default process at 6 layers). Two-pad parts: every"
+        ' 0402 / 0603 / 0805 two-pad part tested against the F.Cu pours; three have one pad in a pour. C94.1 '
+        '/ C95.1 carry the thermal-relief property and the fill shows spokes, with the 1.0 mm VBUS tracks '
+        'crossing the pad: accepted by decision (brain_board.py, M29 2026-11-30). C299.2 is solid in the '
+        'BST_SW pour by decision (brain.py: the bootstrap loop). R70 / R75 (5 mohm 0805) have both pads in '
+        'pours.'
+    ),
+    "M31": (
+        "On the kept v6 board: 'BRAIN BOARD r1' on the front at (95.45, 140.5), 1.5 mm / 0.3 (silk_name / "
+        'silk_rev, not the file stem). 17 board texts, all 1.5 mm / 0.3; 476 visible designators at 1.5 mm (8'
+        " net-tie refs hidden); 1382 footprint silk lines, all 0.15 mm, against JLC's 1.0 mm text / 0.15 mm "
+        'line (page re-read 2026-11-30). A18: 0 of 1858 silk objects clipped by a mask opening or the outline'
+        ' (quality, and silkfit.clipped run again read-only: 0). A17 0 FAIL: all ten connectors named on '
+        'their own side; pinout blocks for J4, J205, J240 on the back (1.27 mm ribbon headers, declared) and '
+        'for J8 on the front and back; a way-1 mark beside J4, J8, J205, J240, J201, J202; J1 / J2 / J7 '
+        "(USB-C) and J5 (jack) are numbered by their standards, J201 / J202 are the CM5's. D218 is labelled "
+        "'ACT'. By decision, no free silk site: D18 ('LOW PWR'), TP1-TP6, TP207 and JP201 carry their "
+        "designators only; the probe table in docs/board-bringup-diagnostics.md names each test pad's signal."
+    ),
+    "M40": (
+        'Values: all 157 orderable BOM rows carry a catalogue code that the fab sells (order_check '
+        '2026-11-30, 147 distinct codes; the 4 uncoded rows are copper only: net ties, test pads, JP201); A11'
+        " one spelling throughout. 69 parts carry 'DO NOT SUBSTITUTE: <parameter>' in their descriptions, "
+        'read in the kept v6 netlist: D11 / D15 SMBJ22A (29.1 V clamp), D201, D203 SMCJ26A, D25, D5 / D7, '
+        'D219 / D220 / D222 PESD2USB5UX, J1 / J2 PTCFW-H22A-005 (48 V / 5 A), R70 / R75 5 mohm, R313 13 mohm,'
+        ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4-Q8 / Q208 /'
+        ' Q209 NCEP4090GU, Q230 / Q231 BSS138-7-F, L1 / L202, L204, C313 / C314 MA50V330M10X12 (polymer), the'
+        ' eight 22 uF 50 V X7R 2220, C1 / C41 100 V, C37 C0G, Y1, Y2 (12 pF load, not the look-alike 20 pF '
+        'part), U13 / U14 (-FA02), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
+        'U213 (TS3USB221 and TS3USB221A on one land), U36 / U221 (A variant), U205, U220 (20-pin PWP), U10, '
+        "K1 (the reel listing C47190), RT1 / RT2 (B constant). Every part on the first review's list is "
+        'marked. Live tabs said where the part is defined: Q202 (switched VIN) and U21 (tab = +3V3D). No part'
+        ' needs a heatsink.'
+    ),
+    "M42": (
+        'order_check 2026-11-30, 10 builds: 147 distinct codes, every one sold by the fab today, none short. '
+        'quality.alternates (part_alternates.stamp, 122 entries) names a lifecycle note and an alternate or '
+        "'none' with the reason for each of the 53 parts chosen by number; the 32 written 2026-11-30 were "
+        "read back. Lifecycle is 'Active (ti.com, 2026-11-30)' for the TI parts and 'no maker lifecycle read "
+        "/ published' with JLC stock for the Chinese makers and a few others -- stated as such, not claimed "
+        'active. By decision: U10 AD8402ARZ10 is last-time-buy (analog.com, 2026-11-10); kept for R1, build '
+        'quantity plus spares bought now (2394 at JLC), replaced at the next revision. No alternate, by '
+        "record: AP33772SDKZ-13 (one catalogue code), CH334P, DF40C-100DS (the CM5's mate), LMR33640DDDAR, "
+        'LM74700-Q1, TPS259470A, NCEP4090GU, PTCFW-H22A-005, SN74LVC1G139DCTR, MA50V330M10X12. Several named '
+        "alternates carry 'still to be checked' against the fitted part's drawing: they are leads, not "
+        "approved swaps. FL3 / FL4 ACM2012-900-2P-T002 are ordered as CND-tek's C55213549 (23 k); TDK marks "
+        "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. Thin "
+        'on the day: AP33772S 21 for 20, SN74LVC1G17DBVT 16 for 10 (Nexperia 74LVC1G17GV C6076, 2262, is the '
+        'named alternate). Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
+        'C13585, C52923, C1779); no odd value beside a common one.'
+    ),
 }
