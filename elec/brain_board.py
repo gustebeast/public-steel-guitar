@@ -464,7 +464,7 @@ def _isolation(gnd, agnd, v5_pre, v3d, v3v3, v5, iso9_raw, iso9, io, iso):
     for tag, val, a, b, why, fp in (
             ("C160", "4.7uF/10V", v5_pre, gnd, "U30 input", C0805),
             ("C161", "4.7uF/25V", iso9_raw, agnd, "U30 output, before FB1", C0805),
-            ("C162", "1uF/25V", iso9, agnd, "U31 input, after FB1", C0603),
+            ("C162", "10uF/25V", iso9, agnd, "U31 input, after FB1 (10 uF: manual review M4, 2026-11-30)", C0603),
             ("C163", "10nF C0G", byp, agnd, "U31 noise bypass (SLVS522S 7.1.3)", C0402),
             ("C164", "4.7uF/10V", v5, agnd, "U31 output: 2.2 uF minimum effective", C0805)):
         _cap(tag, val, "isolated supply: " + why, a, b, fp)
@@ -577,6 +577,10 @@ SERVICE_PINOUTS = {
     'SN74LVC1G17DBVR': (
         'TI SCES351Y p.3 s4 Pin Functions, DBV SOT-23-5: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC; KiCad '
         'SOT-23-5 as numbered -- U39: 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-18)'),
+    'SN74LVC1G17DBVT': (
+        'TI SCES351Y p.3 s4 Pin Functions, DBV SOT-23-5: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC; KiCad '
+        'SOT-23-5 as numbered -- U39: 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-18; DBVT is the '
+        'same part on the 250-piece reel, ordered since 2026-11-30)'),
     'SN74LVC06APWR': (
         'TI SCAS596N p.1 PW pin diagram (top view), TSSOP-14: 1 1A, 2 1Y, 3 2A, 4 2Y, 5 3A, 6 3Y, '
         '7 GND, 8 4Y, 9 4A, 10 5Y, 11 5A, 12 6Y, 13 6A, 14 VCC; KiCad TSSOP-14 as numbered -- '
@@ -791,8 +795,8 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
            "(LCSC C124205)", "Diode_SMD:D_SOD-323")
     sid += d[1]                                # pad 1 = K
     sns += d[2]
-    u39 = _fix("U39", "SN74LVC1G17DBVR", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
-               "tolerant input (LCSC C7836)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
+    u39 = _fix("U39", "SN74LVC1G17DBVT", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
+               "tolerant input (LCSC C2862344; the DBVR reel C7836 was down to 4)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
     Net("U39_NC").connect(u39[1])
     sns += u39[2]
     gnd += u39[3]
@@ -1124,11 +1128,15 @@ def brain_board():
         vstby += d[1]                          # pad 1 = K
         vcc += d[2]
         if d_esd:
-            for tag, net in zip(d_esd, (dp, dm)):
+            # ON THE CONNECTOR SIDE OF THE CHOKE (manual review M10, 2026-11-30): the clamp meets a
+            # strike before FL4's winding does, and hangs no stub on the hub side of the pair
+            # ...and returns to the RECEPTACLE's ground (gnd_j), as the VBUS clamp above does: the
+            # strike's way home is the cable's ground pins and shell, not through FL2's winding
+            for tag, net in zip(d_esd, (dp_j, dm_j)):
                 d = _d(tag, "LESD5L5.0CT1G", "port %s data-line clamp, 0.5 pF -- D2/D3's "
                        "twins (LCSC C5274293)" % side)
                 net += d[1]
-                gnd += d[2]
+                gnd_j += d[2]
     # D2/D3 (copied below) clamp J1's pair under their old names
     thru_dp, thru_dm = usb_pair["A"]
     for bus, refs in (("PDA", ("R80", "R81")), ("PDB", ("R82", "R83"))):
@@ -1169,8 +1177,39 @@ def brain_board():
     # service port (U38), so the panel ports' switch lets go of it
     flash_mode = Net("FLASH_MODE") if MERGED else gnd
     flash_mode += u17[6]
-    gad_dp += u17[8 if MERGED else 7]          # D+ / D-: the CM5's gadget pair (see above)
-    gad_dm += u17[7 if MERGED else 8]
+    # ⚠ U46: NEITHER LEG OF THE CM5's OTG PAIR IS EVER A STUB (manual review M23; user 2026-11-30:
+    # "reliability is very important"). The pair was one net J202 -> U38 and J202 -> U17: in flash
+    # mode U17 lets go (OE#) and its 133 mm run hung on the lane as an open stub -- about 1 ns
+    # one way against a 2.08 ns bit at 480 Mbps, on the path a PC's rpiboot flashes the CM5 by --
+    # and in normal use U38's 57 mm leg hung on the panel path. A third TS3USB221 at J202 gives
+    # the lane to ONE leg at a time: S = FLASH_MODE, low = 1D (the panel switch U17), high = 2D
+    # (the service switch U38); OE# grounded. U38 still chooses hub / OTG for the service port
+    # and U17 still lets go in flash mode.
+    # PIN ORDER, INTENDED (as U17 above): D- of all three pairs is on the part's "+" pins
+    # (8 / 1 / 3) and D+ on its "-" pins (7 / 2 / 4). The switch is symmetric, and J202's pair
+    # leaves the connector with D- on the north side, which is pin 8's side at U46's seat.
+    if MERGED:
+        gadp_dp, gadp_dm = Net("GADP_DP"), Net("GADP_DM")
+        gads_dp, gads_dm = Net("GADS_DP"), Net("GADS_DM")
+        u46 = _fix("U46", "TS3USB221RSER", "the CM5's OTG pair to the panel switch (U17) or, in "
+                   "flash mode, the service switch (U38): no stub on either (LCSC C130085)",
+                   TS3USB221_FP, range(1, 11))
+        gadp_dm += u46[1]
+        gadp_dp += u46[2]
+        gads_dm += u46[3]
+        gads_dp += u46[4]
+        gnd += u46[5], u46[6]                  # OE# low: always on
+        gad_dp += u46[7]
+        gad_dm += u46[8]
+        flash_mode += u46[9]
+        v3d += u46[10]
+        _cap("C333", "100nF", "U46 VCC bypass", v3d, gnd)
+        for n_ in (gadp_dp, gadp_dm, gads_dp, gads_dm):
+            n_.fixed_name = True
+    else:
+        gadp_dp, gadp_dm = gad_dp, gad_dm
+    gadp_dp += u17[8 if MERGED else 7]         # D+ / D-: the CM5's gadget pair (see above)
+    gadp_dm += u17[7 if MERGED else 8]
     io["DATA_SEL"] += u17[9]
     v3d += u17[10]
     _res("R92", "100k", "DATA_SEL down: J1 is the data port until the MCU says", io["DATA_SEL"], gnd)
@@ -1198,8 +1237,15 @@ def brain_board():
               "gate, 5 V (1.27 mm 2x10 vertical, HX PZ1.27 family as J5 on the brain)",
               footprint="Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical_SMD",
               pins=[Pin(num=n, func=P) for n in range(1, 21)])
-    for pin, net in ((1, opt_5v), (2, opt_5v), (3, gnd), (4, io["SAI_SCK"]), (5, gnd),
-                     (6, io["SAI_FS"]), (7, gnd), (8, io["SAI_SD1"]), (9, io["SAI_SD2"]),
+    # 33R IN SERIES AT THE MCU on the two clocks that cross the ribbon (manual review M20,
+    # 2026-11-30): PE5 / PE4 drive 30 cm of ribbon and five converters; the resistor with the
+    # pin's ~20 ohm makes a source termination for the ~50-70 ohm line. Data lanes come the other
+    # way (the converters drive them) and are terminated, if at all, on the optical board.
+    sck_j, fs_j = Net("SAI_SCK_J"), Net("SAI_FS_J")
+    _res("R332", "33R", "SAI_SCK source termination, at U1 PE5", io["SAI_SCK"], sck_j)
+    _res("R333", "33R", "SAI_FS source termination, at U1 PE4", io["SAI_FS"], fs_j)
+    for pin, net in ((1, opt_5v), (2, opt_5v), (3, gnd), (4, sck_j), (5, gnd),
+                     (6, fs_j), (7, gnd), (8, io["SAI_SD1"]), (9, io["SAI_SD2"]),
                      (10, gnd), (11, io["SAI_SD3"]), (12, io["SAI_SD4"]), (13, gnd),
                      (14, io["SAI_SD5"]), (15, gnd), (16, io["OPT_EMIT"]), (17, gnd),
                      (18, io["I2C2_SDA"]), (19, io["I2C2_SCL"]), (20, gnd)):
@@ -1366,6 +1412,8 @@ def brain_board():
     for n in mcu_pins:
         if n not in used:
             Net("U1_NC_%d" % n).connect(u1[n])
+    # SWCLK idles LOW whatever the CM5's GPIO8 does at power-up (manual review M34, 2026-11-30)
+    _res("R334", "10k", "SWCLK down: a defined idle while the CM5's GPIO8 floats or pulls up", swclk, gnd)
     for ref, net, what in (("TP1", swdio, "SWDIO"), ("TP2", swclk, "SWCLK"),
                            ("TP3", nrst, "NRST"), ("TP4", gnd, "GND"),
                            ("TP5", v3d, "+3V3D"),
@@ -1914,13 +1962,14 @@ def brain_board():
     # domains meet, deliberately and in one identifiable place. Route it as the
     # single crossing it is -- if copper joins the rails anywhere else, this part
     # is decoration.
-    fb1 = Part(name="FerriteBead", ref_prefix="FB", ref="FB1", tag="FB1", dest="NETLIST",
-               tool="skidl", value="BLM18KG601SN1D",
-               description="5 V rail split: buck side to board side. 600 ohm at "
-               "100 MHz, 1.3 A, 150 mohm (LCSC C85833) -- the 200 mA bead this replaces "
-               "sat under the board's 257 mA worst case",
-               footprint="Inductor_SMD:L_0603_1608Metric",
-               pins=[Pin(num=1, func=P), Pin(num=2, func=P)])
+    # ⚠ "FB1" IS A 2R2 RESISTOR NOW, ON THE BEAD'S PADS (manual review M17, 2026-11-30). The bead
+    # (BLM18KG601, ~1.5 uH at low frequency, 0.15 ohm) and C162 made an undamped LC at U31's input:
+    # Q about 9 at ~170 kHz with 1 uF, still about 3.6 at ~60 kHz with C162's 10 uF -- where U30's
+    # switching ripple can sit and the LP2985 rejects little. 2R2 with C162 is an RC (corner about
+    # 16 kHz at 4.5 uF under bias) that cannot ring; 0.26 V and 32 mW at U30's 0.12 A, and U31 keeps
+    # over 3 V of headroom. The ref stays FB1 so the seat and the copper do.
+    fb1 = _r("FB1", "2R2", "isolated 9 V filter with C162: RC, no resonance (was a ferrite bead; "
+             "LCSC C22939, 0603 100 mW, 32 mW here)", "Resistor_SMD:R_0603_1608Metric")
     # NOW THE ISOLATED SUPPLY'S FILTER: U30's raw 9 V -> FB1 -> U31 (the audio's 5 V LDO)
     iso9_raw, iso9 = Net("ISO9_RAW"), Net("ISO9")
     iso9_raw += fb1[1]
@@ -1955,11 +2004,16 @@ def brain_board():
                 "this is required, not optional", "Diode_SMD:D_SOD-123")
         sw += d1[1]
         pgnd += d1[2]
-    for tag, net in (("D2", thru_dp), ("D3", thru_dm)):
+    # merged board: on J1's side of the choke FL3, as D12 / D13 on J2's (manual review M10, 2026-11-30)
+    for tag, net in (("D2", Net.fetch("USBA_DP_J") if MERGED else thru_dp),
+                     ("D3", Net.fetch("USBA_DM_J") if MERGED else thru_dm)):
         d = _d(tag, "LESD5L5.0CT1G", "panel USB data-line clamp, 0.5 pF, bidirectional "
                "(LCSC C5274293) -- J1 is the port a stranger plugs into")
         net += d[1]
-        gnd += d[2]
+        if MERGED:
+            Net.fetch("PA_GND_J").connect(d[2])     # the receptacle's ground, as D12 / D13 on J2
+        else:
+            gnd += d[2]
     # ⚠ PAD 1 IS THE CATHODE AND IT GOES TO +5V (2026-10-04). It was drawn the other way
     # round -- cathode on the FET's drain, anode on the rail -- which is a diode forward
     # across the supply every time the relay is switched on: 5 V through a 150 mA diode
@@ -2030,7 +2084,9 @@ def brain_board():
     _cap("C63", "1uF/25V", "buck VCC bypass", buck_vcc, bgnd)
     _cap("C4", "100nF/50V", "buck bootstrap", boot, sw)
     for tag in ("C5", "C6", "C64"):
-        _cap(tag, "22uF/16V", "5 V bulk at L1, BUCK SIDE of the bead", v5_pre, bgnd, C0805)
+        # 1206 25 V (manual review M4 / M15, 2026-11-30): three 0805 read ~33 uF at 5 V bias
+        # against the ~40 uF the LMR33640's stability section asks for
+        _cap(tag, "22uF/25V", "5 V bulk at L1, BUCK SIDE of the bead", v5_pre, bgnd, C1206)
     _cap("C65", "100nF/50V", "U5 buck output HF bypass, at L1", v5_pre, bgnd)
     if not MERGED:                     # merged: one ground, no star tie
         _res("R60", "0R", "ground tie, PWR_GND to GND -- the instrument's star point. 1206: it "
@@ -2090,8 +2146,8 @@ def brain_board():
         # U201) so the two circuits' refs never meet.
         import brain as BR
         from builtins import default_circuit
-        svc = _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm,
-                            flash_mode, iso_on)
+        svc = _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, Net.fetch("GADS_DP"),
+                            Net.fetch("GADS_DM"), flash_mode, iso_on)     # U46's 2D leg
         before = {id(pt) for pt in _circuit_parts()}
         ours = {n.name for n in default_circuit.nets}
         nets0 = {id(n) for n in default_circuit.nets}
@@ -2263,14 +2319,15 @@ def brain_board():
             # signal across it has no voltage coefficient to distort with.
             ("C38", "10uF", pk_buf, direct, "direct-path coupling to the relay -- 1.6 Hz into "
              "R15's 10k, flat through the lowest string (C2, 65 Hz)", C0805),
-            ("C39", "1uF", sel, u7_in, "output buffer input coupling (1.6 Hz into R16)", C0805),
+            ("C39", "10uF", sel, u7_in, "output buffer input coupling: 10 uF, 1.75 Hz into R16 || U10's 10k track "
+             "(1 uF read 17.5 Hz, -0.3 dB at 65 Hz: manual review M7, 2026-11-30)", C0805),
             ("C40", "10uF", vmid, agnd, "VMID reservoir", C0805),
             # ── the RING leg ─────────────────────────────────────────
             ("C41", "2.2uF/100V", ring_blocked, ringp, "RING DC BLOCK -- C1's mirror, and a "
              "safety part for the same reason: 100 V is the RATING, because it sits charged "
              "to 48 V for the duration of a phantom fault",
              "Capacitor_SMD:C_1210_3225Metric"),
-            ("C42", "1uF", ring_sel, ring_in, "ring path coupling, off K1 POLE B -- "
+            ("C42", "10uF", ring_sel, ring_in, "ring path coupling, off K1 POLE B -- "
              "C39's mirror on the other pole", C0805),
             ("C43", "100nF", v5, agnd, "U9 bypass", None),
             # AD8402 Rev. E (Table 8 p.12: pin 11 VDD, the only supply pin) states no decoupling
@@ -2533,6 +2590,13 @@ BOARD_NOTES = {
     "panel_edge": "-X",
     # A17: the ribbon headers have unnamed 1.27 mm ways -- the labeller prints a pinout block beside each
     "silk_pinout": ["J4", "J205", "J240"],
+    # THE NAME ON THE BOARD does not follow the file stem (a kept board routed as `output_board`
+    # printed "OUTPUT BOARD r1"), and the two LEDs and the bring-up pads say what they are (manual
+    # review M31, 2026-11-30). TP207's net CM5_nRPIBOOT is over the labeller's ten characters.
+    "silk_name": "BRAIN BOARD",
+    "silk_rev": "r1",
+    "silk_labels": {"D18": "LOW PWR", "D218": "ACT", "TP1": "SWDIO", "TP2": "SWCLK", "TP3": "NRST",
+                    "TP4": "GND", "TP5": "3V3", "TP6": "BOOT0", "TP207": "RPIBOOT"},
     # J8 is NOT an edge part any more (2026-11-16): the pickup terminals sit down the board
     # face, pads centre (-24.3, 24.54) rot 180, plug +Y to board y 41.5 (instrument z -16.7)
     "edge_parts": {"-X": ["J1", "J2", "J5"], "+X": ["J3", "J9"]},
@@ -3031,6 +3095,15 @@ def quality_notes(net_path):
         if x["net"] in ("V5_PRE", "VSTBY"):
             x.setdefault("max_drop_mv", 100.0)
     q["power_paths"] = _audit_amps(paths) if POWER_SIZING else paths
+    # THE BUDGET's TWO CORRECTIONS (manual review M33, 2026-11-30). R98 carries the sum of the +3V3D
+    # paths declared behind it (0.58 + 0.005 + 0.03 + 0.1 = 0.715 A, not 0.6); a panel port's diode
+    # feeds U5 its input at a 9 V contract with the board's 2.57 A of 5 V load:
+    # 2.57 x 5.02 / 0.9 / 8.5 = 1.69 A, not 1.5.
+    for x in q["power_paths"]:
+        if x["net"] == "V5_PRE" and x.get("to") == ["R98.1"]:
+            x["amps"] = max(x["amps"], 0.72)
+        elif x["net"] == "VSTBY" and x.get("from") in ("D14.1", "D16.1"):
+            x["amps"] = max(x["amps"], 1.7)
     if POWER_SIZING and MERGED:
         # ⚠ THE SWITCH NODES WERE NOT POWER (brain_board fg/9m, 2026-11-21): no inductor net was in
         # power_paths, so SW5_1 routed 20.7 mm of 0.2 mm track through In2, SW5_2 never routed at
@@ -3085,7 +3158,15 @@ def quality_notes(net_path):
     # parts' pin order and untwist at a paired layer change. run_layers tells the router's pair
     # search which layers the pair may use; verify.py still holds the rails to one layer set, equal
     # vias and the same layer sequence.
-    match = [dict(m, run_layers=["F.Cu", "In2.Cu"]) if m.get("name") in ("GADGET", "USBB", "SVC") else m
+    # U46 splits the CM5's OTG pair in three: the lane (GADGET, J202 -> U46) and its two legs
+    _gad = next((m for m in match if m.get("name") == "GADGET"), None)
+    if _gad is not None:
+        match += [dict(_gad, name="GADP", nets=["GADP_DP", "GADP_DM"],
+                       why="U46 -> U17, the panel leg of the CM5's gadget port. " + BR._USB_HS),
+                  dict(_gad, name="GADS", nets=["GADS_DP", "GADS_DM"],
+                       why="U46 -> U38, the service-port (flash) leg of the CM5's gadget port. " + BR._USB_HS)]
+        _gad["why"] = "J202 -> U46, the lane of the CM5's gadget port, all on F.Cu. " + BR._USB_HS
+    match = [dict(m, run_layers=["F.Cu", "In2.Cu"]) if m.get("name") in ("GADP", "USBB", "SVC") else m
              for m in match]
     # ⚠ THE H743's LINK TO THE CM5 IS FULL SPEED (bronner 2026-11-29, kept board v4). MCU_DP / MCU_DM
     # land on PA12 / PA11, OTG_FS: the H743 has no high-speed PHY without ULPI and none is fitted,
@@ -3191,6 +3272,22 @@ if __name__ == "__main__":
         notes["order_options"] = dict(notes.get("order_options") or {},
                                       via_covering="Epoxy Filled & Capped (POFV) -- REQUIRED: vias in pads "
                                                    "(free on 6+ layers at JLC)")
+        # WHAT THE ORDER FORM MUST SAY, so ORDER.txt states the stack-up the checks assumed (manual
+        # review M12 / M29 / M37, 2026-11-30). quality.copper_oz / inner_oz are 1 / 0.5; HASL is not
+        # offered at 6 layers; the tier test reads the mask colour; nothing here is impedance
+        # CONTROLLED -- the USB 2.0 pairs are 0.2 / 0.2 mm on F.Cu and In2.Cu over In1, about 81 and
+        # 98 ohm by the reviewer's field solver (uncalibrated), inside 90 ohm +-15 % on this stack-up.
+        notes["order_options"].update(
+            layers="6",
+            thickness="1.6 mm",
+            copper="1 oz outer, 0.5 oz inner",
+            stackup="JLC06161H-3313 (the fab's standard 6-layer, 1.6 mm)",
+            finish="ENIG (HASL is not offered at 6 layers)",
+            soldermask="green",
+            impedance_control="none",
+            panel="no V-cut across the board: C201 and C29 stand near its long edges; rails joined by "
+                  "mouse-bites only")
+        q["assembly_tier"] = "economic"         # all parts on the front, green mask (M30)
     if POWER_SIZING:
         # ⚠ THE DESIGN RISE IS 20 C, NOT THE 10 C DEFAULT (lead 2026-11-20): the audited amps are
         # PD-contract and fuse CEILINGS, not continuous draw (the motors measure ~1 W), and a
@@ -3211,7 +3308,8 @@ if __name__ == "__main__":
     # in order (lead, 2026-11-17; brain_board mV16 / mV16b).
     notes["diff_pairs"] = [
         {"nets": [n + "_DP" + j, n + "_DM" + j], "chain": ch, "width": 0.2, "gap": 0.2}
-        for n, j, ch in (("GADGET", "", ["U38", "J202", "U17"]), ("USBA", "", ["FL3", "U17"]),
+        for n, j, ch in (("GADGET", "", ["J202", "U46"]), ("GADP", "", ["U46", "U17"]),
+                         ("GADS", "", ["U46", "U38"]), ("USBA", "", ["FL3", "U17"]),
                          ("USBB", "", ["FL4", "U17"]),      # MCU: full speed (_match_groups)
                          ("HUBU", "", ["J202", "U37"]),      # FLASH: full speed, not coupled (above)
                          ("HUB2", "", ["U37", "U38"]), ("SVC", "", ["J7", "U38"]),
@@ -3278,7 +3376,7 @@ if __name__ == "__main__":
         "U15": {"1": "IN"}, "U206": {"1": "IN"}, "U211": {"1": "IN"}, "U212": {"1": "IN"},
         "U18": {"6": "ANODE"}, "U19": {"6": "ANODE"},
         "U16": {"6": "VS"},
-        "U17": {"10": "VCC"}, "U209": {"10": "VCC"},
+        "U17": {"10": "VCC"}, "U46": {"10": "VCC"}, "U209": {"10": "VCC"},
         # brain.py's U13 / U14 / U15 (2026-11-24) as merged. TS3USB221 SCDS220M p.3: 10 VCC.
         # SN74LVC1G139 ZHCSHF2E p.3: 8 VCC. TLV6700 ZHCSHH1B p.3: 5 VDD ("0.1-uF ceramic
         # capacitor close to this pin"); U215.3 on V5_PRE is INA+ held high, a strap.
@@ -3316,6 +3414,8 @@ if __name__ == "__main__":
     }
     import volts_decl                   # A16: generated by voltage_check.py --declare brain_board
     volts_decl.into(notes, "brain_board")
+    import part_alternates
+    part_alternates.stamp(notes)        # cadkit M42: alternates + waivers, one table (manual review 2026-11-30)
     with open(os.path.join(OUT_DIR, "brain_board.board.json"), "w") as f:
         json.dump(notes, f, indent=2)
     print("brain_board netlist written; %d open items" % len(BOARD_NOTES["open_items"]))

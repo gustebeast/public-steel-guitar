@@ -761,10 +761,12 @@ def brain(merged=None):
     nrpiboot_n = Net("CM5_nRPIBOOT")                 # the module's pin 93, wired below
     if flash is not None:
         # FLASH (brain_board's U39, push-pull 3.3 V) holds EN on through D21. R117 bounds the
-        # current so Q16 can overrule it: (3.3 - 0.3) / 1k = 3 mA, and EN still sits at
-        # 3.0 x 23.2 / 24.2 = 2.9 V over the 1.23 V UVLO with R13 below it.
+        # current so Q16 can overrule it: (3.3 - 0.3) / 4k7 = 0.64 mA, and EN still sits at
+        # 3.0 x 23.2 / 27.9 = 2.5 V over the 1.23 V UVLO with R13 below it.
         fl_d = Net("FLASH_EN_D")
-        _res("R117", "1k", "FLASH -> D21: bounded so Q16's pulse wins", flash, fl_d)
+        _res("R117", "4k7", "FLASH -> D21: bounded so Q16's pulse wins -- 4k7, not 1k: Q16 then sinks "
+             "0.44 mA and holds EN5 down 91 ms at its worst threshold (50 ms with 1k, against the "
+             "~51 ms the module's rail needs to fall; manual review M19, 2026-11-30)", flash, fl_d)
         _diode("D21", "BAT54WS", "FLASH -> EN: flash mode turns the CM5's supply on whatever "
                "U1 drives (LCSC C124205)", en5, fl_d, "Diode_SMD:D_SOD-323")
         # ⚠ A REAL POWER CYCLE ON EVERY FLASH ENTRY. nRPIBOOT is sampled only at the CM5's

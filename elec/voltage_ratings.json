@@ -4648,6 +4648,66 @@
    "ohm": 2740.0,
    "case": "0402",
    "src": "JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+  },
+  "C2862344": {
+   "mpn": "SN74LVC1G17DBVT",
+   "kind": "ic",
+   "supply": {
+    "VCC": "5"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 3.6,
+   "pins": {
+    "1": {
+     "n": "NC",
+     "max": 6.5
+    },
+    "2": {
+     "n": "A",
+     "max": 6.5
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "4": {
+     "n": "Y",
+     "max": "VCC+0.5"
+    },
+    "5": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 3.6
+    }
+   },
+   "src": "TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+  },
+  "C96446": {
+   "mpn": "CL10A106MA8NRNC",
+   "kind": "cap",
+   "v": 25.0,
+   "diel": "X5R",
+   "c": "10uF",
+   "case": "0603",
+   "src": "Samsung part number code CL10 A 106 M A: 0603, X5R, 10 uF, 20 %, 25 V (JLCPCB catalogue C96446, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C25105": {
+   "mpn": "0402WGF330JTCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 33.0,
+   "case": "0402",
+   "src": "UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C22939": {
+   "mpn": "0603WAF220KT5E",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 2.2,
+   "case": "0603",
+   "src": "UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   }
  }
 }

@@ -871,6 +871,12 @@ for _T in (RES_MODEL, CAP_ACROSS, FET_VGS, ZENER_FEED):
         elif _T is FET_VGS and _v[0] == "zener":
             _v = (_v[0], _rn(_v[1])) + _v[2:]
         _T["brain_board"][_rn(_k)] = _v
+# SAI source terminators (manual review M20, 2026-11-30): one STM32H743 pin's worth of current at most
+RES_MODEL["brain_board"].update({r: ("i", 0.025, "in series with one H743 I/O: 25 mA is the pin's absolute "
+                                                 "maximum output current (DS12110 Table 15), 21 mW in 33R")
+                                 for r in ("R332", "R333")})
+RES_MODEL["brain_board"]["FB1"] = ("i", 0.12, "the isolated 9 V filter resistor: U30's whole 111 mA rating "
+                                              "(YLPTEC p.1) through it, 32 mW in 2R2")
 CAP_ACROSS["brain_board"].pop("C254", None)    # brain C54: U7's bootstrap, U7 is gone
 # the service port's ideal diode (brain_board._service_port): the panel ports' pattern
 FET_VGS["brain_board"]["Q8"] = FET_VGS["output_power"]["Q6"]
@@ -954,6 +960,13 @@ SEEDS["brain_board"].update({
     **{n: ("abs", dict(v=3.6, vt=3.6, vf=5.5, why="USB 2.0 data on the service port; FAULT = a cable's VBUS "
                                                  "onto a data way"))
        for n in ("SVC_DP", "SVC_DM", "HUB2_DP", "HUB2_DM")},
+    # U46 (2026-11-30) splits the CM5's OTG pair: the lane J202 -> U46 and the legs to U17 and U38.
+    # All three are on-board; a cable's VBUS reaches GADP through U17 or GADS through U38 only as a
+    # fault, the same 5.5 V the ports' own pairs are judged on
+    **{n: ("abs", dict(v=3.6, vt=3.6, vf=5.5, why="USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, "
+                                                 "USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, "
+                                                 "through U17 / U38"))
+       for n in ("GADGET_DP", "GADGET_DM", "GADP_DP", "GADP_DM", "GADS_DP", "GADS_DM")},
     **{n: ("like", "+3V3D", 0.0, "U39 (on +3V3D) and its outputs' loads") for n in ("FLASH_MODE", "FLASH_EN_D")},
     # THE BUS A FLASH LANE AND THE +24V OVP (brain.py, 2026-11-24): U214 decodes one flash target
     # at a time onto the TS3USB221As' S pins; R239 / R245 put a fraction of +24V on U215 INB-

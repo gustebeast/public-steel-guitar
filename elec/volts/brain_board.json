@@ -1023,11 +1023,27 @@
   },
   "GADGET_DM": {
    "v": 3.6,
-   "why": "USB 2.0 data to the brain board over a C-to-C lead; FAULT = a cable's VBUS onto a data way"
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
   },
   "GADGET_DP": {
    "v": 3.6,
-   "why": "USB 2.0 data to the brain board over a C-to-C lead; FAULT = a cable's VBUS onto a data way"
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+  },
+  "GADP_DM": {
+   "v": 3.6,
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+  },
+  "GADP_DP": {
+   "v": 3.6,
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+  },
+  "GADS_DM": {
+   "v": 3.6,
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
+  },
+  "GADS_DP": {
+   "v": 3.6,
+   "why": "USB 2.0 data, the CM5's OTG pair behind U46 (VOH 3.6 V max, USB 2.0 7.1.1); FAULT = a cable's VBUS onto a data way, through U17 / U38"
   },
   "GND": 0,
   "HUB2_DM": {
@@ -1672,10 +1688,20 @@
    "v": 3.349,
    "why": "a 3.3 V logic lane on the ribbon J4 (the H743 at +3V3D, or the optical board's converters at their 3.3 V IOVDD); FAULT = the ribbon's +5V_OPT (V5_PRE through U15, 5.17 V steady max) onto it, a crushed IDC"
   },
+  "SAI_FS_J": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "through R333"
+  },
   "SAI_SCK": {
    "peak": 3.45,
    "v": 3.349,
    "why": "a 3.3 V logic lane on the ribbon J4 (the H743 at +3V3D, or the optical board's converters at their 3.3 V IOVDD); FAULT = the ribbon's +5V_OPT (V5_PRE through U15, 5.17 V steady max) onto it, a crushed IDC"
+  },
+  "SAI_SCK_J": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "through R332"
   },
   "SAI_SD1": {
    "peak": 3.45,
@@ -1840,9 +1866,9 @@
    "why": "buck-boost output switch node: VOUT plus a body diode [= +5V_BB+0.7]"
   },
   "SWCLK": {
-   "peak": 3.564,
-   "v": 3.465,
-   "why": "U1.137 (io) can reach its supply +3V3D; through R315"
+   "peak": 3.24,
+   "v": 3.15,
+   "why": "divider off CM5_SWCLK: x 0.9091"
   },
   "SWDIO": {
    "peak": 3.45,
@@ -4040,6 +4066,37 @@
   "U45.6": {
    "n": "VOUT"
   },
+  "U46.1": {
+   "n": "IO"
+  },
+  "U46.10": {
+   "n": "VCC"
+  },
+  "U46.2": {
+   "n": "IO"
+  },
+  "U46.3": {
+   "n": "IO"
+  },
+  "U46.4": {
+   "n": "IO"
+  },
+  "U46.5": {
+   "gnd": true,
+   "n": "GND"
+  },
+  "U46.6": {
+   "n": "OE"
+  },
+  "U46.7": {
+   "n": "IO"
+  },
+  "U46.8": {
+   "n": "IO"
+  },
+  "U46.9": {
+   "n": "S"
+  },
   "U5.1": {
    "gnd": true,
    "n": "PGND"
@@ -4284,8 +4341,8 @@
    "src": "rated V -- CL21A475KAQNNNE (C1779): JLCPCB parts API attributes for C1779 (CL21A475KAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C162.1": {
-   "max": 50.0,
-   "src": "rated V -- CL10A105KB8NNNC (C15849): JLCPCB parts API attributes for C15849 (CL10A105KB8NNNC, Samsung Electro-Mechanics: 1uF 50V X5R 10 % 0603), fetched 2026-11-14"
+   "max": 25.0,
+   "src": "rated V -- CL10A106MA8NRNC (C96446): Samsung part number code CL10 A 106 M A: 0603, X5R, 10 uF, 20 %, 25 V (JLCPCB catalogue C96446, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "C163.1": {
    "max": 50.0,
@@ -4709,6 +4766,10 @@
    "max": 25.0,
    "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C333.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
   "C34.1": {
    "max": 50.0,
    "src": "rated V -- GRM1555C1H222GA01D (C2987940): JLCPCB parts API attributes for C2987940 (GRM1555C1H222GA01D, Murata Electronics), fetched 2026-10-06"
@@ -4730,12 +4791,12 @@
    "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C39.1": {
-   "max": 50.0,
-   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 25.0,
+   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C39.2": {
-   "max": 50.0,
-   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 25.0,
+   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C4.1": {
    "max": 50.0,
@@ -4758,12 +4819,12 @@
    "src": "rated V -- HMK325B7225KN-T (C92775): JLCPCB parts API attributes for C92775 (HMK325B7225KN-T, Taiyo Yuden), fetched 2026-10-06"
   },
   "C42.1": {
-   "max": 50.0,
-   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 25.0,
+   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C42.2": {
-   "max": 50.0,
-   "src": "rated V -- CL21B105KBFNNNE (C28323): JLCPCB parts API attributes for C28323 (CL21B105KBFNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 25.0,
+   "src": "rated V -- CL21A106KAYNNNE (C15850): JLCPCB parts API attributes for C15850 (CL21A106KAYNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C43.1": {
    "max": 50.0,
@@ -4795,7 +4856,7 @@
   },
   "C5.1": {
    "max": 25.0,
-   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C50.1": {
    "max": 50.0,
@@ -4839,7 +4900,7 @@
   },
   "C6.1": {
    "max": 25.0,
-   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C60.1": {
    "max": 50.0,
@@ -4859,7 +4920,7 @@
   },
   "C64.1": {
    "max": 25.0,
-   "src": "rated V -- CL21A226MAQNNNE (C45783): JLCPCB parts API attributes for C45783 (CL21A226MAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "src": "rated V -- CL31A226KAHNNNE (C12891): JLCPCB parts API attributes for C12891 (CL31A226KAHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C65.1": {
    "max": 50.0,
@@ -5001,13 +5062,25 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBB_DP: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBB_DP_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+  },
+  "D12.2": {
+   "max": 5.4,
+   "peak": "none",
+   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
+   "why": "this part IS the clamp on PB_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D13.1": {
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBB_DM: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBB_DM_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+  },
+  "D13.2": {
+   "max": 5.4,
+   "peak": "none",
+   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
+   "why": "this part IS the clamp on PB_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D14.1": {
    "max": 40.0,
@@ -5046,7 +5119,13 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBA_DP: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBA_DP_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+  },
+  "D2.2": {
+   "max": 5.4,
+   "peak": "none",
+   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
+   "why": "this part IS the clamp on PA_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D20.1": {
    "max": "none",
@@ -5211,7 +5290,13 @@
    "max": 5.4,
    "peak": "none",
    "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
-   "why": "this part IS the clamp on USBA_DM: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+   "why": "this part IS the clamp on USBA_DM_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
+  },
+  "D3.2": {
+   "max": 5.4,
+   "peak": "none",
+   "src": "LESD5L5.0CT1G (C5274293): LRC LESD5L5.0CT1G datasheet p.2 electrical table (VRWM 5.0, VBR min 5.4 @1 mA); VC 12.9 V from JLCPCB parts API attributes for C5274293",
+   "why": "this part IS the clamp on PA_GND_J: it stands 5 V (where its leakage is specified) and starts to conduct at 5.4 V, the figure a steady level must stay under"
   },
   "D4.1": {
    "max": 75.0,
@@ -5258,14 +5343,12 @@
    "src": "rated V -- 2920L200/60GR (C49326266): JLCPCB parts API attributes for C49326266 (LUTE 2920L200/60GR): voltage max 60 V, hold 2 A, trip 4 A, max current 40 A, time to trip 4.5 s max, fetched 2026-11-14"
   },
   "FB1.1": {
-   "max": "none",
-   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
-   "why": "no voltage rating applies; current checked below"
+   "max": 75.0,
+   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "FB1.2": {
-   "max": "none",
-   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
-   "why": "no voltage rating applies; current checked below"
+   "max": 75.0,
+   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "FL1.1": {
    "max": 80.0,
@@ -7311,11 +7394,11 @@
   },
   "R317.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R317.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R318.1": {
    "max": 50.0,
@@ -7374,6 +7457,26 @@
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R331.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R332.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R332.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R333.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R333.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R334.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
@@ -9644,19 +9747,19 @@
   },
   "U39.1": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
+   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
   },
   "U39.2": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
+   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
   },
   "U39.4": {
    "max": 3.95,
-   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
+   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
   },
   "U39.5": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVR (C7836): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5"
+   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
   },
   "U40.1": {
    "max": 6.5,
@@ -9809,6 +9912,38 @@
   "U45.6": {
    "max": 6.0,
    "src": "abs max -- TPS22918DBVR (C131941): TI TPS22918 SLVSD76C s6.1: VIN, VOUT, ON -0.3..6 V; s6.3 VIN 1-5.5 V; CT / QOD taken at 6 V (VOUT-side nodes)"
+  },
+  "U46.1": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.10": {
+   "max": 4.6,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.2": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.3": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.4": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.7": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.8": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
+  },
+  "U46.9": {
+   "max": 7.0,
+   "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
   },
   "U5.2": {
    "max": 38.0,
