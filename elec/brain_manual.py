@@ -840,4 +840,24 @@ MANUAL = {
         "print; five hand checks before power are written in docs/board-bringup-diagnostics.md (CM5 seat, "
         "each ribbon rung 1-to-1, the jack with a plug in, J8's plug over the silk '1', the USB-C pegs)."
     ),
+    "M30": (
+        "Walked on JLCPCB's order page 2026-11-30 as far as the quote, nothing saved to the cart or paid "
+        "(10 boards, this package's files). Form: 6 layers, 1.6 mm, ENIG, epoxy filled and capped vias, "
+        "0.3 mm via, Remove Mark, confirm production file and confirm parts placement both on and NOT "
+        "automatic; nothing carried over from an earlier board. TIER: the page refused Economic "
+        "('Economic PCBA allows max 80 extended part types'; the board has 111) -- Standard PCBA, as "
+        "costed since. BOM: 147 rows detected, 146 confirmed. U39 (C6076) arrived unticked at quantity 0 "
+        "(the fab names its package TSOP-5, our land SOT-23-5): ticked by hand, 14 pieces. The one row "
+        "short is U13 / U14 (C24374260, 20 short): the pre-order part of M12; the page offers 'Do not "
+        "place' and that was taken ONLY to reach the preview -- fab.py's part notes say never on a real "
+        "order. PLACEMENT PREVIEW: the 15 parts the package could not measure were looked at one by one. "
+        "Q4-Q8, Q208, Q209 (C502976) previewed a quarter turn out as KiCad wrote them; a hand-entered "
+        "frame (fab_frames.json: the fab numbers eight leads and a pad, ours one drain land) was uploaded "
+        "and Q4, Q5, Q6, Q7, Q208, Q209 then showed the pin-1 dot on our pad 1 and the four leads on the "
+        "four small lands (Q8 is the same frame at Q208's angle). FL1 / FL2 dot on pad 1. J201 / J202 lie "
+        "along their lands (no polarising feature; hand frame). D2 / D3 / D12 / D13 are bidirectional. "
+        "The package now lists 0 uncorrected. QUOTE (Standard, 10 boards, without U13 / U14 and "
+        "shipping): PCB $78.85, assembly $1083.52 (parts $874.11 for 145 lines, loading fee $132.33, "
+        "setup $25.75, stencil $8.27), total $1162.37; build 7-8 days PCB + 4-5 days assembly."
+    ),
 }
