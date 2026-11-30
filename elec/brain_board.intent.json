@@ -8,34 +8,34 @@
  {
   "kind": "panel",
   "why": "the 1/4 in jack, in the analog band beside the pickup's input",
-  "src": "user 2026-11-12/13; branner 2026-11-13",
+  "src": "user 2026-11-12/13; branner 2026-11-13; flush panel (user 2026-11-23): USB shells 1.5 past the edge through the 1.6 wall, J5's nut sunk in a 2.15 counterbore",
   "hard": true,
   "ref": "J5",
   "edge": "-X",
   "face": 75.415,
-  "overhang": -2.400000000000001,
+  "overhang": -1.55,
   "at": 36.0
  },
  {
   "kind": "panel",
   "why": "panel USB-C A: power + data in, beside its charger",
-  "src": "user 2026-11-12/13; branner 2026-11-13",
+  "src": "user 2026-11-12/13; branner 2026-11-13; flush panel (user 2026-11-23): USB shells 1.5 past the edge through the 1.6 wall, J5's nut sunk in a 2.15 counterbore",
   "hard": true,
   "ref": "J1",
   "edge": "-X",
   "face": 75.415,
-  "overhang": 0.0,
+  "overhang": 1.5,
   "at": 0.0
  },
  {
   "kind": "panel",
   "why": "panel USB-C B: power + data in, beside its charger",
-  "src": "user 2026-11-12/13; branner 2026-11-13",
+  "src": "user 2026-11-12/13; branner 2026-11-13; flush panel (user 2026-11-23): USB shells 1.5 past the edge through the 1.6 wall, J5's nut sunk in a 2.15 counterbore",
   "hard": true,
   "ref": "J2",
   "edge": "-X",
   "face": 75.415,
-  "overhang": 0.0,
+  "overhang": 1.5,
   "at": -28.0
  },
  {
@@ -149,18 +149,20 @@
  {
   "kind": "pour",
   "net": "VIN_BRAIN",
-  "layer": "In2.Cu",
+  "layer": "B.Cu",
   "along": [
    "Q202.3",
    "R112.2"
   ],
-  "width_mm": 7.2,
-  "why": "auto_pour: VIN_BRAIN at 10.0 A -- the same, out to the brain board on J10 + J12",
+  "width_mm": 3.0,
+  "why": "auto_pour: VIN_BRAIN at 10.0 A -- the same, out to the brain board on J10 + J12 -- ECO (c), lead 11-24: VIN_BRAIN / VIN_SW claimed before the signals take the corridor: a frozen In2 band 3.0 wide (2.61 + margin), round other nets' pads, not a 7.2 hull -- ON B.Cu (eco_s1..4, 11-25): In2 at 2.65 gated as 0.42 mm outer-equivalent (IPC-2221 inner k 0.024 vs 0.048); an outer layer carries the 2.61 it is drawn at (probe: F+B fits, F alone 1.35)",
   "src": "output_board.py",
   "hard": false,
   "auto_amps": 10.0,
   "max_frac": 0.25,
-  "whole": true
+  "whole": true,
+  "around": true,
+  "frozen": true
  },
  {
   "kind": "pour",
@@ -170,8 +172,8 @@
    "FL1.4",
    "R70.1"
   ],
-  "width_mm": 3.0,
-  "why": "auto_pour: PA_VBUS at 5.0 A -- one port's 5 A contract",
+  "width_mm": 3.6,
+  "why": "auto_pour: PA_VBUS at 5.0 A -- one port's 5 A contract | 3.6 (bronner 11-28): at 3.0 C80.2 GND's hole left 0.95 of 1.00 at (47.7,105.5), pregate p28",
   "src": "output_board.py",
   "hard": false,
   "auto_amps": 5.0,
@@ -299,8 +301,8 @@
   "layer": "F.Cu",
   "layers_by_net": {
    "VIN_BUS": "In2.Cu",
-   "VIN_BRAIN": "In2.Cu",
-   "VIN_SW": "In2.Cu"
+   "VIN_BRAIN": "B.Cu",
+   "VIN_SW": "F.Cu"
   },
   "whole": true
  },
@@ -377,7 +379,7 @@
   "hard": true,
   "ref": "J201",
   "xy": [
-   38.0,
+   50.0,
    19.0
   ],
   "rot": 270.0
@@ -390,7 +392,7 @@
   "hard": true,
   "ref": "J202",
   "xy": [
-   72.0,
+   84.0,
    19.0
   ],
   "rot": 270.0
@@ -523,19 +525,19 @@
   "hard": true,
   "poly": [
    [
-    35.0,
+    47.0,
     -6.0
    ],
    [
-    75.0,
+    87.0,
     -6.0
    ],
    [
-    75.0,
+    87.0,
     49.0
    ],
    [
-    35.0,
+    47.0,
     49.0
    ]
   ],
@@ -600,12 +602,12 @@
  },
  {
   "kind": "near",
-  "why": "VIN bulk at the power switch",
+  "why": "load-switch bulk/output cap, not a hot loop; 11-24 lead (Q202 south of R309: measured 28.2 vs the old 20)",
   "src": "brain.py (merged)",
   "hard": false,
   "ref": "C201",
   "target": "Q202",
-  "max_mm": 20.0
+  "max_mm": 30.0
  },
  {
   "kind": "mate",
@@ -630,19 +632,20 @@
  {
   "kind": "pour",
   "net": "VIN_SW",
-  "layer": "In2.Cu",
+  "layer": "F.Cu",
   "along": [
    "Q202.2",
-   "R308.1",
    "R309.1"
   ],
-  "width_mm": 7.2,
-  "why": "auto_pour: VIN_SW at 10.0 A -- brain.py's rail (merged)",
+  "width_mm": 3.0,
+  "why": "auto_pour: VIN_SW at 10.0 A -- brain.py's rail (merged) -- ECO (c), lead 11-24: VIN_BRAIN / VIN_SW claimed before the signals take the corridor: F.Cu at 2.61 Q202 tab to R309 (probe: fits on F alone); R308's 0.02 A sense left to the router",
   "src": "brain.py",
   "hard": false,
   "auto_amps": 10.0,
   "max_frac": 0.25,
-  "whole": true
+  "whole": true,
+  "around": true,
+  "frozen": true
  },
  {
   "kind": "pour",
@@ -654,7 +657,8 @@
    "R311.1"
   ],
   "width_mm": 7.2,
-  "why": "auto_pour: BST_LMID at 10.0 A -- brain.py's rail (merged)",
+  "why": "auto_pour: BST_LMID at 10.0 A -- brain.py's rail (merged) -- priority 11, above +24V's 10 (rRE_on2 ECO, 2026-11-25): +24V's whole F.Cu pour filled the strip between R309.2 and L204.1 first, leaving the 6.54 A boost input a 0.47 mm neck round it (gate FAIL, wants 2.63); with BST_LMID filled first the path passes on the routed board, +24V Q209 > F204 unchanged",
+  "priority": 11,
   "src": "brain.py",
   "hard": false,
   "auto_amps": 10.0,
@@ -953,15 +957,11 @@
  },
  {
   "kind": "in_region",
-  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18)",
+  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK) | C2 C3 C17 C18 out (bronner 2026-11-26): U5's input caps, not the chargers' -- they belong at U5.2 + NT21/NT22, R75's Kelvin ties held on its lands (p22) | R70 bound here (bronner 2026-11-29, p28 fold): its STOPGAP physical hold sits in pd and the netlist claims it (REGION LEAK); bound so the hold can be released without the shunt leaving the region",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
    "C119",
-   "C17",
-   "C18",
-   "C2",
-   "C3",
    "C81",
    "C84",
    "C85",
@@ -1000,7 +1000,9 @@
    "U16",
    "U17",
    "U18",
-   "U19"
+   "U19",
+   "D11",
+   "R70"
   ],
   "region": "pd"
  },
@@ -1016,11 +1018,11 @@
     -8.0
    ],
    [
-    34.0,
+    46.0,
     -8.0
    ],
    [
-    34.0,
+    46.0,
     50.0
    ],
    [
@@ -1056,7 +1058,6 @@
    "R254",
    "R255",
    "R257",
-   "R84",
    "R87",
    "U1",
    "U21",
@@ -1124,6 +1125,7 @@
    "R306",
    "R307",
    "R308",
+   "Q209",
    "U220"
   ],
   "region": "boost"
@@ -1193,7 +1195,7 @@
  },
  {
   "kind": "in_region",
-  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18)",
+  "why": "5 V supplies, the INA226 and shunt, the CAN transceivers, the arm / UI switches, the connector ribbon: the bottom-middle band; + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | C325 R314 U221 C329 R319 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK)",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
@@ -1222,7 +1224,12 @@
    "U211",
    "U212",
    "U5",
-   "C244"
+   "C244",
+   "C325",
+   "R314",
+   "U221",
+   "C329",
+   "R319"
   ],
   "region": "power"
  },
@@ -1358,7 +1365,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   38.5,
+   50.5,
    -2.5
   ],
   "d": 2.7,
@@ -1370,7 +1377,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   71.5,
+   83.5,
    -2.5
   ],
   "d": 2.7,
@@ -1382,7 +1389,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   38.5,
+   50.5,
    45.5
   ],
   "d": 2.7,
@@ -1394,994 +1401,11 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   71.5,
+   83.5,
    45.5
   ],
   "d": 2.7,
   "keepout": 1.15
- },
- {
-  "kind": "decap",
-  "cap": "C116",
-  "pin": "U16.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C116 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C117",
-  "pin": "U17.10",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C117 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C118",
-  "pin": "U15.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C118 across V5_PRE and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C119",
-  "target": "U15",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C119, bulk on +5V_OPT: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C136",
-  "pin": "U1.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C136 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C137",
-  "pin": "U202.3",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C137 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C138",
-  "target": "U1",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C138, bulk on +3V3D: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C151",
-  "target": "U21",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C151, bulk on U21_VIN: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C152",
-  "target": "U21",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C152, bulk on +3V3D: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C160",
-  "target": "U30",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C160, bulk on V5_PRE: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C165",
-  "pin": "U32.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C165 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C167",
-  "pin": "U33.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C167 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C169",
-  "pin": "U34.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C169 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C202",
-  "pin": "U16.8",
-  "max_mm": 5.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C202 across VIN_BRAIN and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "max_mm": 8.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C229 across CM5_3V3 and ground: at its supply pin -- U212.1 is covered by a tight cap within 2.0 mm along the package: loose, beside U212",
-  "src": "auto_decaps (netlist)",
-  "ref": "C229",
-  "target": "U212"
- },
- {
-  "kind": "decap",
-  "cap": "C234",
-  "pin": "U203.3",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C234 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C237",
-  "pin": "U209.10",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C237 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C238",
-  "pin": "U21.2",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C238 across +3V3D and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C239",
-  "pin": "U206.6",
-  "max_mm": 5.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C239 across +5V_BUSB_PED and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C240",
-  "pin": "U211.6",
-  "max_mm": 5.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C240 across +5V_BUSB_LEV and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C241",
-  "pin": "U206.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C241 across V5_PRE and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C246",
-  "pin": "U212.6",
-  "max_mm": 5.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C246 across +3V3_UI and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C247",
-  "pin": "U212.3",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C247 across CM5_3V3 and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C5",
-  "target": "L1",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C5, bulk on V5_PRE: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C6",
-  "target": "L1",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C6, bulk on V5_PRE: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C63",
-  "pin": "U5.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C63 across BUCK_VCC and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C64",
-  "target": "L1",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C64, bulk on V5_PRE: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C65",
-  "pin": "U211.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C65 across V5_PRE and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C80",
-  "target": "U13",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C80, bulk on PA_VBUS: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C82",
-  "pin": "U13.20",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C82 across PA_V5V and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C84",
-  "target": "U18",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C84, bulk on PA_VOUT: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C86",
-  "target": "U14",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C86, bulk on PB_VBUS: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C88",
-  "pin": "U14.20",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C88 across PB_V5V and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C90",
-  "target": "U19",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C90, bulk on PB_VOUT: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C92",
-  "target": "U16",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C92, bulk on VIN_BUS: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "ref": "C93",
-  "target": "U16",
-  "max_mm": 8.0,
-  "hard": false,
-  "why": "C93, bulk on VIN_BUS: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C96",
-  "pin": "U16.10",
-  "max_mm": 5.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C96 across VIN_BUS and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "near",
-  "max_mm": 8.0,
-  "hard": false,
-  "weight": 0.5,
-  "why": "C97 across VIN_BRAIN and ground: at its supply pin -- U16.9 is covered by a tight cap within 2.0 mm along the package: loose, beside U16",
-  "src": "auto_decaps (netlist)",
-  "ref": "C97",
-  "target": "U16"
- },
- {
-  "kind": "decap",
-  "cap": "C13",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C13 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C14",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C14 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C161",
-  "pin": "U30.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C161 across AGND and ISO9_RAW, both pins of U30: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C162",
-  "pin": "U31.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C162 across AGND and ISO9, both pins of U31: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C163",
-  "pin": "U31.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C163 across AGND and ISO_LDO_BYP, both pins of U31: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C164",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C164 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C166",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C166 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C168",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C168 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C170",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C170 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C19",
-  "pin": "U2.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C19 across ADC_VREF and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C20",
-  "pin": "U2.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C20 across ADC_VREF and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C21",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C21 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C22",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C22 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C23",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C23 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C25",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C25 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C26",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C26 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C27",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C27 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C28",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C28 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C29",
-  "pin": "U2.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C29 across +3V3_A and AGND, both pins of U2: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C30",
-  "pin": "U3.18",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C30 across AGND and DAC_LDOO, both pins of U3: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C303",
-  "pin": "U220.11",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C303 across BST_COMP and BST_FB, both pins of U220: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C31",
-  "pin": "U3.18",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C31 across AGND and DAC_LDOO, both pins of U3: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C32",
-  "pin": "U3.4",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C32 across DAC_CAPM and DAC_CAPP, both pins of U3: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C33",
-  "pin": "U3.5",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C33 across AGND and DAC_VNEG, both pins of U3: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C4",
-  "pin": "U5.7",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C4 across BOOT and SW, both pins of U5: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C40",
-  "pin": "U10.2",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C40 across AGND and VMID, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C43",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C43 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C44",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C44 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C46",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C46 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C47",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C47 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C58",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C58 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C59",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C59 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C60",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C60 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C62",
-  "pin": "U10.10",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C62 across AGND and POT_RS, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C7",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C7 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C8",
-  "pin": "U10.6",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C8 across +5V_A and AGND, both pins of U10: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C85",
-  "pin": "U18.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C85 across PA_VCAP and PA_VOUT, both pins of U18: at them"
- },
- {
-  "kind": "decap",
-  "cap": "C91",
-  "pin": "U19.1",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "src": "auto_decaps (netlist)",
-  "why": "C91 across PB_VCAP and PB_VOUT, both pins of U19: at them"
- },
- {
-  "kind": "near",
-  "ref": "R306",
-  "target": "U220.11",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_COMP: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "C302",
-  "target": "U220.10",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R304",
-  "target": "U220.10",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R305",
-  "target": "U220.10",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "C301",
-  "target": "U220.14",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_RES: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R300",
-  "target": "U220.8",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_RT: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R307",
-  "target": "U220.12",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_SLOPE: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "C300",
-  "target": "U220.7",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_SS: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R301",
-  "target": "U220.6",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_UVLO: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R302",
-  "target": "U220.6",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_UVLO: at the pin (switching regulator layout)"
- },
- {
-  "kind": "near",
-  "ref": "R308",
-  "target": "U220.5",
-  "max_mm": 5.0,
-  "hard": false,
-  "src": "auto_switcher (netlist)",
-  "why": "U220's control pin on BST_VIN: at the pin (switching regulator layout)"
- },
- {
-  "kind": "apart",
-  "a": [
-   "C4",
-   "L1",
-   "U5"
-  ],
-  "b": [
-   "C15",
-   "C16",
-   "C24",
-   "C37",
-   "R219",
-   "R221",
-   "R8",
-   "U1",
-   "U10",
-   "U11",
-   "U2",
-   "U8",
-   "Y1"
-  ],
-  "min_mm": 10.0,
-  "hard": false,
-  "weight": 1.0,
-  "forbid": true,
-  "why": "switch node SW (C4 L1 U5): off every sensitive part",
-  "src": "auto_floorplan (netlist)"
- },
- {
-  "kind": "apart",
-  "a": [
-   "C220",
-   "L202",
-   "U205"
-  ],
-  "b": [
-   "C15",
-   "C16",
-   "C24",
-   "C37",
-   "R219",
-   "R221",
-   "R8",
-   "U1",
-   "U10",
-   "U11",
-   "U2",
-   "U8",
-   "Y1"
-  ],
-  "min_mm": 10.0,
-  "hard": false,
-  "weight": 1.0,
-  "forbid": true,
-  "why": "switch node SW5 (C220 L202 U205): off every sensitive part",
-  "src": "auto_floorplan (netlist)"
- },
- {
-  "kind": "apart",
-  "a": [
-   "C4",
-   "L1",
-   "U5"
-  ],
-  "b": [
-   "J1",
-   "J2",
-   "J202",
-   "U1",
-   "U13",
-   "U14",
-   "U17",
-   "U209",
-   "U210"
-  ],
-  "min_mm": 9.0,
-  "hard": false,
-  "weight": 0.5,
-  "forbid": false,
-  "why": "switch node ['C4', 'L1', 'U5'] off the USB path (J1 J2 J202 U1 U13 U14 U17 U209 U210)",
-  "src": "auto_floorplan (netlist)"
- },
- {
-  "kind": "apart",
-  "a": [
-   "C220",
-   "L202",
-   "U205"
-  ],
-  "b": [
-   "J1",
-   "J2",
-   "J202",
-   "U1",
-   "U13",
-   "U14",
-   "U17",
-   "U209",
-   "U210"
-  ],
-  "min_mm": 9.0,
-  "hard": false,
-  "weight": 0.5,
-  "forbid": false,
-  "why": "switch node ['C220', 'L202', 'U205'] off the USB path (J1 J2 J202 U1 U13 U14 U17 U209 U210)",
-  "src": "auto_floorplan (netlist)"
- },
- {
-  "kind": "apart",
-  "a": [
-   "J1",
-   "J2",
-   "J202",
-   "K1",
-   "U1",
-   "U13",
-   "U14",
-   "U17",
-   "U209",
-   "U210"
-  ],
-  "b": [
-   "C24",
-   "C37",
-   "R8",
-   "U10",
-   "U11",
-   "U2",
-   "U8"
-  ],
-  "min_mm": 6.0,
-  "hard": false,
-  "weight": 0.5,
-  "forbid": false,
-  "why": "USB / relay edges (J1 J2 J202 K1 U1 U13 U14 U17 U209 U210) off the analog parts",
-  "src": "auto_floorplan (netlist)"
  },
  {
   "kind": "pour",
@@ -2453,19 +1477,6 @@
    -11.5
   ],
   "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C119",
-  "xy": [
-   -22.115,
-   -7.9
-  ],
-  "rot": 180.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -2577,45 +1588,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "C17",
-  "xy": [
-   -20.515,
-   -22.9
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C18",
-  "xy": [
-   -23.615,
-   -23.1
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C2",
-  "xy": [
-   -22.415,
-   -25.6
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C202",
   "xy": [
    -27.015,
@@ -2629,22 +1601,9 @@
  },
  {
   "kind": "fixed",
-  "ref": "C21",
-  "xy": [
-   -31.115,
-   19.9
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C223",
   "xy": [
-   31.985,
+   43.985,
    12.8
   ],
   "rot": 90.0,
@@ -2657,7 +1616,7 @@
   "kind": "fixed",
   "ref": "C224",
   "xy": [
-   31.985,
+   43.985,
    9.1
   ],
   "rot": 90.0,
@@ -2670,7 +1629,7 @@
   "kind": "fixed",
   "ref": "C225",
   "xy": [
-   31.985,
+   43.985,
    16.5
   ],
   "rot": 90.0,
@@ -2711,19 +1670,6 @@
   "xy": [
    -2.415,
    -16.3
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C3",
-  "xy": [
-   -21.815,
-   -20.9
   ],
   "rot": 180.0,
   "hard": true,
@@ -2798,64 +1744,12 @@
  },
  {
   "kind": "fixed",
-  "ref": "C5",
-  "xy": [
-   -3.815,
-   -46.6
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C6",
-  "xy": [
-   -3.815,
-   -36.8
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C62",
   "xy": [
    -32.115,
    30.7
   ],
   "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C64",
-  "xy": [
-   -9.615,
-   -41.7
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C65",
-  "xy": [
-   -8.215,
-   -13.5
-  ],
-  "rot": 180.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -2876,27 +1770,14 @@
  },
  {
   "kind": "fixed",
-  "ref": "C81",
-  "xy": [
-   -51.815,
-   1.0
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C84",
   "xy": [
    -39.115,
-   -16.6
+   -17.0
   ],
-  "rot": 180.0,
+  "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 0.4 mm nearer U18.6 (A2: 5.0 mm)",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -2919,19 +1800,6 @@
   "xy": [
    -69.715,
    -15.2
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "C90",
-  "xy": [
-   -46.215,
-   -35.1
   ],
   "rot": 180.0,
   "hard": true,
@@ -2995,12 +1863,12 @@
   "kind": "fixed",
   "ref": "C97",
   "xy": [
-   -22.915,
-   -9.7
+   -26.0,
+   -19.9
   ],
-  "rot": 180.0,
+  "rot": 90.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "VIN_BRAIN HF bypass ON the rail: pad 1 0.6 mm from R112.2's land, where the pour is (bronner 2026-11-29, kept board v1). Its old seat by U16 was a relic of J10: a branch the router sizes as the 6.5 A rail had no way to the pour from there",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -3008,12 +1876,12 @@
   "kind": "fixed",
   "ref": "D12",
   "xy": [
-   -41.915,
-   -12.7
+   -44.015,
+   -10.7
   ],
-  "rot": 90.0,
+  "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- swapped seats with D13 so both USBB TVS stubs are planar on F.Cu",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -3021,12 +1889,12 @@
   "kind": "fixed",
   "ref": "D13",
   "xy": [
-   -44.015,
-   -10.7
+   -41.915,
+   -12.7
   ],
-  "rot": 0.0,
+  "rot": 90.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- swapped seats with D12 so both USBB TVS stubs are planar on F.Cu",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -3074,13 +1942,13 @@
   "ref": "D20",
   "xy": [
    -50.815,
-   -18.0
+   -17.4
   ],
   "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
+  "why": "moved 0.6 north: its courtyard overlapped the p22 PB sense ties NT21/NT22 on R75's north edge (fold15_s2 clearance D20.2-NT22.2 0.0015 mm); the area north of it is free",
+  "src": "bronner 2026-11-27, p23 (fold15_s2 DRC)",
+  "hold": "physical"
  },
  {
   "kind": "fixed",
@@ -3215,19 +2083,6 @@
  {
   "kind": "fixed",
   "hold": "mate",
-  "ref": "J240",
-  "xy": [
-   9.885,
-   -16.0
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "held: mate: the connector ribbon's IDC plug from the component side (was: mR: held where mP0 put it)",
-  "src": "mP0 placement, bronner 2026-11-15"
- },
- {
-  "kind": "fixed",
-  "hold": "mate",
   "ref": "J4",
   "xy": [
    -3.115,
@@ -3298,19 +2153,6 @@
    -1.8
   ],
   "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R112",
-  "xy": [
-   -29.015,
-   -22.9
-  ],
-  "rot": 0.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -3422,49 +2264,10 @@
  },
  {
   "kind": "fixed",
-  "ref": "R218",
-  "xy": [
-   -7.315,
-   15.1
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R219",
-  "xy": [
-   -9.115,
-   15.6
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "R22",
   "xy": [
    -39.715,
    21.6
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R220",
-  "xy": [
-   -7.715,
-   19.7
   ],
   "rot": 90.0,
   "hard": true,
@@ -3630,19 +2433,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "R37",
-  "xy": [
-   -9.115,
-   14.2
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "R60",
   "xy": [
    -22.615,
@@ -3714,32 +2504,6 @@
    24.9
   ],
   "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R84",
-  "xy": [
-   -3.615,
-   22.6
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R85",
-  "xy": [
-   -5.115,
-   21.0
-  ],
-  "rot": 90.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -3890,19 +2654,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "U13",
-  "xy": [
-   -50.615,
-   -3.8
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "U14",
   "xy": [
    -64.915,
@@ -3923,9 +2674,9 @@
   ],
   "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
+  "why": "declared copper lands on its pad ('band joint +5V_OPT U15.6'): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on (was a snapshot hold from mP0)",
+  "src": "bronner 2026-11-26",
+  "hold": "physical"
  },
  {
   "kind": "fixed",
@@ -3998,19 +2749,6 @@
   "xy": [
    -3.515,
    -13.8
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "U211",
-  "xy": [
-   -9.115,
-   -11.0
   ],
   "rot": 180.0,
   "hard": true,
@@ -4215,6 +2953,4296 @@
   "max_mm": 25.0
  },
  {
+  "kind": "near",
+  "ref": "Q202",
+  "target": "R309",
+  "max_mm": 16.0,
+  "hard": true,
+  "why": "6.5 A loop short: the power switch beside the boost's input sense, south of it in the boost region (its west edge is R309's), not 40 mm out and back (user ruling 11-24: route like an engineer; lead approved the R112/Q202/R309 cluster)",
+  "src": "bronner 2026-11-24, vf_s1 power gate: VIN_BRAIN 82 mm / VIN_SW 68 mm on In2"
+ },
+ {
+  "kind": "near",
+  "ref": "C293",
+  "target": "Q202",
+  "max_mm": 10.0,
+  "hard": false,
+  "why": "load-switch bulk/output cap, not a hot loop; 11-24 lead (Q202 south of R309: measured 9.8 vs auto_decaps' 8)",
+  "src": "lead 2026-11-24 ruling"
+ },
+ {
+  "kind": "near",
+  "why": "bus A lane switch at its CAN-side TVS D222 / J240, off the x=130 flash column (3 hot squares on srcPS32); 11-24 lead -- soft: hard 6 had NO ROOM (fits only with F204 lifted)",
+  "src": "bronner 2026-11-24",
+  "hard": false,
+  "ref": "U213",
+  "target": "D222",
+  "max_mm": 8.0,
+  "weight": 1.0
+ },
+ {
+  "kind": "copper",
+  "net": "VIN_BRAIN",
+  "key": "eco_c Q202.3 via array",
+  "frozen": true,
+  "src": "bronner 2026-11-24",
+  "why": "Q202.3's 1.2 x 2.2 lead is too small for a via array (q2s: one 0.67 mm barrel, CHOKE POINT): a 2.61 F.Cu stub east into the free strip before C313, six vias down to the frozen B.Cu band (power-via-necks gate), and the band's B.Cu end back under the lead. fold7d (2026-11-26): the gate counts a barrel only where the copper round it is >= the path's width on both layers, and the rows 0.6 off a 2.61 stub read 1.41 -- none counted (WARN 1.44). A 3.65 F+B pad over the array (F: north to 145.85 short of R239.1 / the OVP_SENSE via, south to 149.5 inside the edge) and the rows at -47.17 / -48.18 (each >= 1.31 from an edge) put 4 barrels in full width; with eco_e at 2.70: PASS 2.64 / 2.61, DRC 0 (ECO f7d_q202d)",
+  "on": [
+   "Q202.3"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 3.65,
+    "pts": [
+     [
+      44.0,
+      -47.675
+     ],
+     [
+      45.8,
+      -47.675
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 3.65,
+    "pts": [
+     [
+      44.0,
+      -47.675
+     ],
+     [
+      45.8,
+      -47.675
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 2.61,
+    "pts": [
+     [
+      42.78,
+      -47.6
+     ],
+     [
+      46.8,
+      -47.6
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 2.61,
+    "pts": [
+     [
+      42.78,
+      -47.6
+     ],
+     [
+      46.8,
+      -47.6
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    44.8,
+    -47.17
+   ],
+   [
+    44.8,
+    -48.18
+   ],
+   [
+    45.8,
+    -47.17
+   ],
+   [
+    45.8,
+    -48.18
+   ],
+   [
+    46.8,
+    -47.17
+   ],
+   [
+    46.8,
+    -48.18
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "VIN_BRAIN",
+  "key": "eco_e R112.2 B.Cu land",
+  "frozen": true,
+  "src": "bronner 2026-11-24",
+  "why": "ec2: VIN_BRAIN WARN 1.44 (ecb 1.33). The flow's 4 pour vias in R112.2 (y 121.7-124.1) sit near the B.Cu band's end cap, so widepath reads the B.Cu width at the outer vias as narrow and only ~2 barrels count. A 2.61 mm B.Cu land along the whole pad +-2.5 mm puts all 4 in full-width copper (4 x 0.67 = 2.69). No declared vias: eco_d's doubled the flow's 0.2 mm apart. 2.61 -> 2.70 (2026-11-26): drawn at the bare need it read 2.60 / 2.61 once the Q202.3 end passed; drawn width = need + a raster step (copper.drawn_width_mm).",
+  "on": [
+   "R112.2"
+  ],
+  "tracks": [
+   {
+    "layer": "B.Cu",
+    "width": 2.7,
+    "pts": [
+     [
+      -26.05,
+      -22.9
+     ],
+     [
+      -26.05,
+      -20.4
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 2.7,
+    "pts": [
+     [
+      -26.05,
+      -22.9
+     ],
+     [
+      -26.05,
+      -25.4
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "decap",
+  "cap": "C116",
+  "pin": "U16.6",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C116 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C117",
+  "pin": "U17.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C117 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C118",
+  "pin": "U15.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C118 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C119",
+  "target": "J4",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C119, bulk on +5V_OPT: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C13",
+  "pin": "U6.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C13 across +5V_A and ground: U6's own (it had none; given by U10)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "max_mm": 8.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C136 across +3V3D and ground: at its supply pin -- U1.38 is covered by a tight cap within 2.0 mm along the package: loose, beside U1",
+  "src": "auto_decaps (netlist)",
+  "ref": "C136",
+  "target": "U1"
+ },
+ {
+  "kind": "decap",
+  "cap": "C137",
+  "pin": "U1.114",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C137 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C138",
+  "target": "U1",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C138, bulk on +3V3D: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C139",
+  "pin": "U1.6",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C139 across +3V3D and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C14",
+  "pin": "U3.8",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C14 across +3V3_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C140",
+  "pin": "U1.39",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C140 across +3V3D and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "max_mm": 8.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C141 across +3V3D and ground: at its supply pin -- U1.114 is covered by a tight cap within 2.0 mm along the package: loose, beside U1",
+  "src": "auto_decaps (netlist)",
+  "ref": "C141",
+  "target": "U1"
+ },
+ {
+  "kind": "near",
+  "ref": "C151",
+  "target": "U21",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C151, bulk on U21_VIN: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C160",
+  "target": "U30",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C160, bulk on V5_ISO: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C163",
+  "pin": "U31.4",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C163 across ISO_LDO_BYP and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C164",
+  "target": "U31",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C164, bulk on +5V_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C165",
+  "pin": "U32.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C165 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C166",
+  "pin": "U32.16",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C166 across +3V3_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C167",
+  "pin": "U33.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C167 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C168",
+  "pin": "U33.16",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C168 across +3V3_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C169",
+  "pin": "U34.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C169 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C170",
+  "pin": "U34.8",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C170 across +3V3_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C21",
+  "target": "U2",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C21, bulk on +5V_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C22",
+  "pin": "U2.4",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C22 across +3V3_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "max_mm": 8.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C229 across CM5_3V3 and ground: at its supply pin -- U212.1 is covered by a tight cap within 2.0 mm along the package: loose, beside U212",
+  "src": "auto_decaps (netlist)",
+  "ref": "C229",
+  "target": "U212"
+ },
+ {
+  "kind": "near",
+  "ref": "C23",
+  "target": "U2",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C23, bulk on +3V3_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C234",
+  "pin": "U203.3",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C234 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C237",
+  "pin": "U209.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C237 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C238",
+  "pin": "U210.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C238 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C239",
+  "pin": "U206.6",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C239 across +5V_BUSB_PED and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C240",
+  "pin": "U211.6",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C240 across +5V_BUSB_LEV and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C241",
+  "pin": "U206.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C241 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C246",
+  "pin": "U212.6",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C246 across +3V3_UI and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C247",
+  "pin": "U212.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C247 across CM5_3V3 and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C25",
+  "target": "U3",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C25, bulk on +3V3_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C26",
+  "pin": "U3.1",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C26 across +3V3_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C260",
+  "pin": "U215.3",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C260 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C261",
+  "pin": "U214.8",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C261 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C262",
+  "pin": "U213.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C262 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C27",
+  "target": "U3",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C27, bulk on +3V3_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C28",
+  "pin": "U3.20",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C28 across +3V3_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C29",
+  "target": "U3",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C29, bulk on +3V3_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C329",
+  "pin": "U221.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C329 across +5V_RAW and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C43",
+  "pin": "U9.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C43 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C44",
+  "pin": "U10.11",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C44 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C46",
+  "pin": "U11.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C46 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C47",
+  "pin": "U12.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C47 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C48",
+  "pin": "U35.12",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C48 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C5",
+  "target": "L1",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C5, bulk on V5_PRE: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C50",
+  "pin": "U36.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C50 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C51",
+  "target": "D25",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C51, bulk on SVC_VBUS: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C52",
+  "pin": "U37.15",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C52 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "max_mm": 8.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C53 across +3V3D and ground: at its supply pin -- U37.16 is covered by a tight cap within 2.0 mm along the package: loose, beside U37",
+  "src": "auto_decaps (netlist)",
+  "ref": "C53",
+  "target": "U37"
+ },
+ {
+  "kind": "decap",
+  "cap": "C55",
+  "pin": "U38.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C55 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C56",
+  "pin": "U39.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C56 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C57",
+  "pin": "U40.14",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C57 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C58",
+  "pin": "U31.5",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C58 across +5V_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C59",
+  "pin": "U8.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C59 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C6",
+  "target": "L1",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C6, bulk on V5_PRE: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C60",
+  "pin": "U7.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C60 across +5V_A and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C61",
+  "pin": "U41.5",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C61 across +3V3D and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C63",
+  "pin": "U5.6",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C63 across BUCK_VCC and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C64",
+  "target": "L1",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C64, bulk on V5_PRE: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C65",
+  "pin": "U211.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C65 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C66",
+  "pin": "U42.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C66 across V5_PRE and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C7",
+  "target": "U10",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C7, bulk on +5V_A: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C8",
+  "pin": "U2.3",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 0.5,
+  "why": "C8 across +5V_A and ground: at its supply pin (a further cap on this IC: within reach, not packed)",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C82",
+  "pin": "U13.20",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C82 across PA_V5V and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C84",
+  "target": "U18",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C84, bulk on PA_VOUT: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C88",
+  "pin": "U14.20",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C88 across PB_V5V and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "near",
+  "ref": "C90",
+  "target": "U19",
+  "max_mm": 8.0,
+  "hard": false,
+  "why": "C90, bulk on PB_VOUT: beside the IC it feeds",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C98",
+  "pin": "U43.6",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "why": "C98 across SVC_VBUS and ground: at its supply pin",
+  "src": "auto_decaps (netlist)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C161",
+  "pin": "U30.4",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C161 across AGND and ISO9_RAW, both pins of U30: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C162",
+  "pin": "U31.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C162 across AGND and ISO9, both pins of U31: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C303",
+  "pin": "U220.11",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C303 across BST_COMP and BST_FB, both pins of U220: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C32",
+  "pin": "U3.4",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C32 across DAC_CAPM and DAC_CAPP, both pins of U3: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C4",
+  "pin": "U5.7",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C4 across BOOT and SW, both pins of U5: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C62",
+  "pin": "U10.10",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C62 across AGND and POT_RS, both pins of U10: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C67",
+  "pin": "U43.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C67 across SVC_VBUS and SVC_VCAP, both pins of U43: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C85",
+  "pin": "U18.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C85 across PA_VCAP and PA_VOUT, both pins of U18: at them"
+ },
+ {
+  "kind": "decap",
+  "cap": "C91",
+  "pin": "U19.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "auto_decaps (netlist)",
+  "why": "C91 across PB_VCAP and PB_VOUT, both pins of U19: at them"
+ },
+ {
+  "kind": "near",
+  "ref": "R306",
+  "target": "U220.11",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_COMP: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "C302",
+  "target": "U220.10",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "R304",
+  "target": "U220.10",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "R305",
+  "target": "U220.10",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_FB: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "C301",
+  "target": "U220.14",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_RES: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "R300",
+  "target": "U220.8",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_RT: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "R307",
+  "target": "U220.12",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_SLOPE: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "C300",
+  "target": "U220.7",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_SS: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "near",
+  "ref": "R308",
+  "target": "U220.5",
+  "max_mm": 5.0,
+  "hard": false,
+  "src": "auto_switcher (netlist)",
+  "why": "U220's control pin on BST_VIN: at the pin (switching regulator layout)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C4",
+   "L1",
+   "U5"
+  ],
+  "b": [
+   "C15",
+   "C16",
+   "C24",
+   "C37",
+   "R219",
+   "R221",
+   "R245",
+   "R8",
+   "U1",
+   "U10",
+   "U11",
+   "U2",
+   "U215",
+   "U37",
+   "U8",
+   "Y1",
+   "Y2"
+  ],
+  "min_mm": 10.0,
+  "hard": false,
+  "weight": 1.0,
+  "forbid": true,
+  "why": "switch node SW (C4 L1 U5): off every sensitive part",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C220",
+   "L202",
+   "U205"
+  ],
+  "b": [
+   "C15",
+   "C16",
+   "C24",
+   "C37",
+   "R219",
+   "R221",
+   "R245",
+   "R8",
+   "U1",
+   "U10",
+   "U11",
+   "U2",
+   "U215",
+   "U37",
+   "U8",
+   "Y1",
+   "Y2"
+  ],
+  "min_mm": 10.0,
+  "hard": false,
+  "weight": 1.0,
+  "forbid": true,
+  "why": "switch node SW5_1 (C220 L202 U205): off every sensitive part",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C323",
+   "L202",
+   "U205"
+  ],
+  "b": [
+   "C15",
+   "C16",
+   "C24",
+   "C37",
+   "R219",
+   "R221",
+   "R245",
+   "R8",
+   "U1",
+   "U10",
+   "U11",
+   "U2",
+   "U215",
+   "U37",
+   "U8",
+   "Y1",
+   "Y2"
+  ],
+  "min_mm": 10.0,
+  "hard": false,
+  "weight": 1.0,
+  "forbid": true,
+  "why": "switch node SW5_2 (C323 L202 U205): off every sensitive part",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C299",
+   "L204",
+   "Q208",
+   "Q209",
+   "U220"
+  ],
+  "b": [
+   "C15",
+   "C16",
+   "C24",
+   "C37",
+   "R219",
+   "R221",
+   "R245",
+   "R8",
+   "U1",
+   "U10",
+   "U11",
+   "U2",
+   "U215",
+   "U37",
+   "U8",
+   "Y1",
+   "Y2"
+  ],
+  "min_mm": 10.0,
+  "hard": false,
+  "weight": 1.0,
+  "forbid": true,
+  "why": "switch node BST_SW (C299 L204 Q208 Q209 U220): off every sensitive part",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C4",
+   "L1",
+   "U5"
+  ],
+  "b": [
+   "J1",
+   "J2",
+   "J202",
+   "J7",
+   "U1",
+   "U17",
+   "U209",
+   "U210",
+   "U213",
+   "U36",
+   "U37",
+   "U38",
+   "U41",
+   "U43",
+   "U44"
+  ],
+  "min_mm": 9.0,
+  "hard": false,
+  "weight": 0.5,
+  "forbid": false,
+  "why": "switch node ['C4', 'L1', 'U5'] off the USB path (J1 J2 J202 J7 U1 U17 U209 U210 U213 U36 U37 U38 U41 U43 U44)",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C220",
+   "L202",
+   "U205"
+  ],
+  "b": [
+   "J1",
+   "J2",
+   "J202",
+   "J7",
+   "U1",
+   "U17",
+   "U209",
+   "U210",
+   "U213",
+   "U36",
+   "U37",
+   "U38",
+   "U41",
+   "U43",
+   "U44"
+  ],
+  "min_mm": 9.0,
+  "hard": false,
+  "weight": 0.5,
+  "forbid": false,
+  "why": "switch node ['C220', 'L202', 'U205'] off the USB path (J1 J2 J202 J7 U1 U17 U209 U210 U213 U36 U37 U38 U41 U43 U44)",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C323",
+   "L202",
+   "U205"
+  ],
+  "b": [
+   "J1",
+   "J2",
+   "J202",
+   "J7",
+   "U1",
+   "U17",
+   "U209",
+   "U210",
+   "U213",
+   "U36",
+   "U37",
+   "U38",
+   "U41",
+   "U43",
+   "U44"
+  ],
+  "min_mm": 9.0,
+  "hard": false,
+  "weight": 0.5,
+  "forbid": false,
+  "why": "switch node ['C323', 'L202', 'U205'] off the USB path (J1 J2 J202 J7 U1 U17 U209 U210 U213 U36 U37 U38 U41 U43 U44)",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C299",
+   "L204",
+   "Q208",
+   "Q209",
+   "U220"
+  ],
+  "b": [
+   "J1",
+   "J2",
+   "J202",
+   "J7",
+   "U1",
+   "U17",
+   "U209",
+   "U210",
+   "U213",
+   "U36",
+   "U37",
+   "U38",
+   "U41",
+   "U43",
+   "U44"
+  ],
+  "min_mm": 9.0,
+  "hard": false,
+  "weight": 0.5,
+  "forbid": false,
+  "why": "switch node ['C299', 'L204', 'Q208', 'Q209', 'U220'] off the USB path (J1 J2 J202 J7 U1 U17 U209 U210 U213 U36 U37 U38 U41 U43 U44)",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "J1",
+   "J2",
+   "J202",
+   "J7",
+   "K1",
+   "U1",
+   "U17",
+   "U209",
+   "U210",
+   "U213",
+   "U36",
+   "U37",
+   "U38",
+   "U41",
+   "U43",
+   "U44"
+  ],
+  "b": [
+   "C24",
+   "C37",
+   "R245",
+   "R8",
+   "U10",
+   "U11",
+   "U2",
+   "U215",
+   "U8"
+  ],
+  "min_mm": 6.0,
+  "hard": false,
+  "weight": 0.5,
+  "forbid": false,
+  "why": "USB / relay edges (J1 J2 J202 J7 K1 U1 U17 U209 U210 U213 U36 U37 U38 U41 U43 U44) off the analog parts",
+  "src": "auto_floorplan (netlist)"
+ },
+ {
+  "kind": "copper",
+  "net": "SW5_1",
+  "key": "eco SW5_1 stepped exit",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 SW1 node (3.9 A) drawn whole: pin 8's 0.25 mm HotRod bar steps 0.49 (between the pin 7 / 9 bar ends at 0.127) -> 0.85 -> 1.29 to L202.1 as soon as each width clears the neighbouring bar-end corners; the router's exit read 0.34 (FAIL). SLVSGT7 8.4.1 item 3 (minimise the SW loops). Gate WARN 0.53 / neck 0.65 (q6c)",
+  "on": [
+   "C220.2",
+   "L202.1",
+   "U205.8"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.35,
+    "pts": [
+     [
+      -6.415,
+      -25.4
+     ],
+     [
+      -5.715,
+      -25.4
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.06,
+    "pts": [
+     [
+      -5.215,
+      -23.0
+     ],
+     [
+      -5.465,
+      -23.22
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -5.265,
+      -25.4
+     ],
+     [
+      -5.015,
+      -25.4
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -5.015,
+      -25.4
+     ],
+     [
+      -4.365,
+      -24.75
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.85,
+    "pts": [
+     [
+      -6.005,
+      -25.46
+     ],
+     [
+      -5.735,
+      -25.46
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -4.365,
+      -24.75
+     ],
+     [
+      -4.365,
+      -23.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -5.615,
+      -25.35
+     ],
+     [
+      -5.315,
+      -25.35
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.3744,
+    "pts": [
+     [
+      -6.415,
+      -25.4
+     ],
+     [
+      -6.54,
+      -25.46
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.49,
+    "pts": [
+     [
+      -6.91,
+      -25.46
+     ],
+     [
+      -6.005,
+      -25.46
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -5.215,
+      -23.0
+     ],
+     [
+      -4.365,
+      -23.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -4.365,
+      -23.0
+     ],
+     [
+      -2.765,
+      -23.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -2.765,
+      -23.0
+     ],
+     [
+      -1.62,
+      -22.975
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.29,
+    "pts": [
+     [
+      -5.735,
+      -25.46
+     ],
+     [
+      -5.27,
+      -25.4
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "SW5_2",
+  "key": "eco SW5_2 stepped exit",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 SW2 node (3.9 A) drawn whole, the SW5_1 exit's mirror: pin 10's bar steps 0.53 (centred between the pin 9 / 11 bar ends) -> 0.65 -> 0.85 -> 1.41 from the earliest point clear of pin 11's bar end and SW5_1's band, 1.35 to L202.2. C323 turned in place so its SW pad faces the band. Gate WARN 0.54 / neck 0.91 (q6c, Euclidean neck)",
+  "on": [
+   "L202.2",
+   "U205.10"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.41,
+    "pts": [
+     [
+      -5.57,
+      -26.94
+     ],
+     [
+      -5.2,
+      -26.907
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.65,
+    "pts": [
+     [
+      -6.15,
+      -26.54
+     ],
+     [
+      -5.89,
+      -26.7
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.35,
+    "pts": [
+     [
+      -5.35,
+      -26.907
+     ],
+     [
+      -3.8,
+      -26.907
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.53,
+    "pts": [
+     [
+      -6.67,
+      -26.52
+     ],
+     [
+      -6.15,
+      -26.52
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.35,
+    "pts": [
+     [
+      -3.8,
+      -26.907
+     ],
+     [
+      -2.4,
+      -28.4
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.85,
+    "pts": [
+     [
+      -5.89,
+      -26.7
+     ],
+     [
+      -5.57,
+      -26.94
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "BOOT5_2",
+  "key": "eco BOOT5_2 with C323 turned",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "C323 turned 90 deg in place (lead 2026-11-25, named-shortfall move for SW5_2): its BOOT pad now at the bottom, so BOOT5_2 runs pin 19 -> C323.1 down its side; bootstrap loop ~4.2 mm (not longer than the ~4.5 ideal before). SLVSGT7 8.4.1 item 5",
+  "on": [
+   "C323.1",
+   "U205.19"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -6.47,
+      -27.65
+     ],
+     [
+      -6.06,
+      -27.75
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -6.06,
+      -27.75
+     ],
+     [
+      -6.06,
+      -28.78
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1792,
+    "pts": [
+     [
+      -6.465,
+      -27.65
+     ],
+     [
+      -6.54,
+      -27.54
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -6.06,
+      -28.78
+     ],
+     [
+      -5.8,
+      -28.78
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "COMP5",
+  "key": "eco COMP5 via off the VIN_BRAIN band",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "COMP5's via moved out of SW5_2's band; at (96.00,128.60) its antipad cut the VIN_BRAIN B.Cu band to 1.69 (FAIL), so it sits at board (97.20,125.40), outside the band (63.9 < x-y < 68.2 board mm), with its In2 / In3 legs redrawn",
+  "on": [
+   "C325.1",
+   "R314.1",
+   "U205.15"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      3.685,
+      -28.35
+     ],
+     [
+      4.035,
+      -28.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -8.315,
+      -28.9
+     ],
+     [
+      -8.065,
+      -29.15
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1756,
+    "pts": [
+     [
+      4.035,
+      -28.0
+     ],
+     [
+      4.205,
+      -27.73
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      6.235,
+      -27.55
+     ],
+     [
+      5.485,
+      -28.3
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1787,
+    "pts": [
+     [
+      -8.315,
+      -28.7
+     ],
+     [
+      -8.365,
+      -28.575
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      5.485,
+      -28.3
+     ],
+     [
+      4.785,
+      -28.3
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      4.785,
+      -28.3
+     ],
+     [
+      4.435,
+      -27.95
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1771,
+    "pts": [
+     [
+      4.435,
+      -27.95
+     ],
+     [
+      4.205,
+      -27.73
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1997,
+    "pts": [
+     [
+      6.235,
+      -27.55
+     ],
+     [
+      6.475,
+      -27.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -8.315,
+      -28.7
+     ],
+     [
+      -8.315,
+      -28.9
+     ]
+    ]
+   },
+   {
+    "layer": "In2.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -6.52,
+      -27.6
+     ],
+     [
+      -2.8,
+      -25.4
+     ]
+    ]
+   },
+   {
+    "layer": "In2.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -8.065,
+      -29.15
+     ],
+     [
+      -6.515,
+      -27.6
+     ]
+    ]
+   },
+   {
+    "layer": "In3.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -2.8,
+      -25.4
+     ],
+     [
+      -2.31,
+      -28.35
+     ]
+    ]
+   },
+   {
+    "layer": "In3.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -2.315,
+      -28.35
+     ],
+     [
+      3.685,
+      -28.35
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -8.065,
+    -29.15,
+    0.3,
+    0.6
+   ],
+   [
+    3.685,
+    -28.35,
+    0.3,
+    0.6
+   ],
+   [
+    -2.8,
+    -25.4,
+    0.3,
+    0.6
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "ISN5",
+  "key": "eco ISN5 via clear of +5V_BB",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 ISN Kelvin sense drawn whole: its via moved 0.15 to board y 132.95 so +5V_BB's copper round it keeps its width (eco2); runs with ISP5 as a pair to NT206 (SLVSGT7 8.4.1 item 4)",
+  "on": [
+   "NT206.2",
+   "U205.13"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.415,
+      -28.15
+     ],
+     [
+      -9.415,
+      -28.85
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.199,
+    "pts": [
+     [
+      -9.265,
+      -33.45
+     ],
+     [
+      -9.14,
+      -33.66
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.615,
+      -32.95
+     ],
+     [
+      -9.27,
+      -33.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.415,
+      -28.15
+     ],
+     [
+      -9.415,
+      -28.04
+     ]
+    ]
+   },
+   {
+    "layer": "In2.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.415,
+      -28.85
+     ],
+     [
+      -9.615,
+      -29.05
+     ]
+    ]
+   },
+   {
+    "layer": "In2.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.615,
+      -29.05
+     ],
+     [
+      -9.615,
+      -32.95
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -9.615,
+    -32.95,
+    0.3,
+    0.6
+   ],
+   [
+    -9.415,
+    -28.85,
+    0.3,
+    0.6
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "ISP5",
+  "key": "eco ISP5 round C230",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 ISP Kelvin sense drawn whole: rerouted round C230's new seat (pin 12 -> (89.95,127.78) -> NT205), paired with ISN5 (SLVSGT7 8.4.1 item 4)",
+  "on": [
+   "NT205.2",
+   "U205.12"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -10.05,
+      -28.42
+     ],
+     [
+      -10.02,
+      -28.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.77,
+      -27.5
+     ],
+     [
+      -10.05,
+      -27.78
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -10.015,
+      -29.65
+     ],
+     [
+      -9.165,
+      -30.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -10.05,
+      -27.78
+     ],
+     [
+      -10.05,
+      -28.42
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.1992,
+    "pts": [
+     [
+      -9.765,
+      -27.5
+     ],
+     [
+      -9.69,
+      -27.54
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -10.015,
+      -28.45
+     ],
+     [
+      -10.015,
+      -29.65
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.199,
+    "pts": [
+     [
+      -9.165,
+      -30.5
+     ],
+     [
+      -9.14,
+      -30.74
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_BB",
+  "key": "eco +5V_BB C230 at the pin",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 VOUT (4 A) drawn whole: C230 turned to 180 at the VOUT bar's end (HF loop ~4.2 mm, SLVSGT7 8.4.1 item 1), foot 0.45 between the bar ends, 0.90 then 1.40 to R313.1, C221 fed at 1.33. The 0.45 foot is the declared neck below",
+  "on": [
+   "C221.1",
+   "C222.1",
+   "C230.1",
+   "C231.1",
+   "C232.1",
+   "R210.1",
+   "R313.1",
+   "U205.11"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -8.215,
+      -31.8
+     ],
+     [
+      -8.415,
+      -31.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -8.465,
+      -31.8
+     ],
+     [
+      -8.965,
+      -31.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.9,
+    "pts": [
+     [
+      -10.73,
+      -27.04
+     ],
+     [
+      -10.73,
+      -28.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8704,
+    "pts": [
+     [
+      -8.215,
+      -31.8
+     ],
+     [
+      -7.965,
+      -31.61
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -11.0,
+      -29.0
+     ],
+     [
+      -12.67,
+      -29.4
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -11.715,
+      -31.25
+     ],
+     [
+      -11.3275,
+      -30.7375
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -14.315,
+      -29.55
+     ],
+     [
+      -13.79,
+      -29.875
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -12.715,
+      -34.1
+     ],
+     [
+      -12.715,
+      -33.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -15.015,
+      -34.3
+     ],
+     [
+      -15.59,
+      -34.625
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -9.315,
+      -31.8
+     ],
+     [
+      -9.715,
+      -31.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -14.315,
+      -34.3
+     ],
+     [
+      -13.79,
+      -34.625
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -15.015,
+      -34.3
+     ],
+     [
+      -14.315,
+      -34.3
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.45,
+    "pts": [
+     [
+      -9.31,
+      -27.04
+     ],
+     [
+      -10.37,
+      -27.04
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -12.715,
+      -34.1
+     ],
+     [
+      -13.14,
+      -34.625
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -11.715,
+      -30.2
+     ],
+     [
+      -11.3275,
+      -30.7375
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -12.665,
+      -29.4
+     ],
+     [
+      -13.14,
+      -29.875
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -11.715,
+      -30.2
+     ],
+     [
+      -12.565,
+      -30.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -11.0,
+      -28.3
+     ],
+     [
+      -11.0,
+      -30.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -11.715,
+      -32.25
+     ],
+     [
+      -11.715,
+      -31.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -12.565,
+      -30.2
+     ],
+     [
+      -13.14,
+      -29.875
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.9,
+    "pts": [
+     [
+      -10.73,
+      -28.2
+     ],
+     [
+      -11.0,
+      -28.3
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -9.715,
+      -31.8
+     ],
+     [
+      -10.265,
+      -31.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -15.015,
+      -29.55
+     ],
+     [
+      -15.59,
+      -29.875
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -14.315,
+      -29.55
+     ],
+     [
+      -15.015,
+      -29.55
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -9.015,
+      -31.8
+     ],
+     [
+      -9.265,
+      -31.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -10.265,
+      -31.25
+     ],
+     [
+      -10.7025,
+      -30.7375
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.33,
+    "pts": [
+     [
+      -12.715,
+      -33.25
+     ],
+     [
+      -11.715,
+      -32.25
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -12.715,
+    -33.25,
+    0.6,
+    0.9
+   ],
+   [
+    -11.715,
+    -32.25,
+    0.6,
+    0.9
+   ]
+  ],
+  "neck": {
+   "from": "U205.11",
+   "to": "R313.1",
+   "min_w": 0.4,
+   "max_len": 2.4,
+   "why": "package-limited exit: the TPS552892 HotRod bar itself carries the rated current at 0.25 mm; neck heat-sunk by bar and land; HF cap C230 kept at the pin, 11-25 lead; length set by C230 kept at the pin; 0.90 section rated 2.7 A alone. Measured 0.45 wide / 2.30 long Manhattan, 1.96 Euclidean (brain_board q6c, 2026-11-25). TPS552892RYQR LCSC C19272254 (same RYQ0021A package as the -Q1): p.7 ILIM_AVG 8 A typ; p.29 s8.4.1 items 1 (0402 at VIN/VOUT) and 9 (VOUT to a large area); p.33 RYQ0021A land pattern"
+  }
+ },
+ {
+  "kind": "copper",
+  "net": "VIN_CM5",
+  "key": "eco VIN_CM5 C218 shifted 0.4",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U205 VIN (2.5 A) drawn whole: C218 shifted 0.4 -X off the VIN bar (turning it could not fit, lead 2026-11-25), foot 0.45, 0.80 trunk (was 0.70, a 3.55 mm neck); hot loop with the GND link 5.1 mm (was 8.15). SLVSGT7 8.4.1 item 1",
+  "on": [
+   "C216.1",
+   "C217.1",
+   "C218.1",
+   "F201.2",
+   "U205.7"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -12.615,
+      -22.6
+     ],
+     [
+      -13.14,
+      -22.125
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.7,
+    "pts": [
+     [
+      -15.015,
+      -21.8
+     ],
+     [
+      -14.315,
+      -21.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -13.315,
+      -20.0
+     ],
+     [
+      -12.765,
+      -19.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -11.415,
+      -23.8
+     ],
+     [
+      -11.04,
+      -24.105
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -13.315,
+      -21.55
+     ],
+     [
+      -13.315,
+      -22.125
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -11.565,
+      -20.5
+     ],
+     [
+      -10.865,
+      -21.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -12.765,
+      -19.45
+     ],
+     [
+      -12.165,
+      -19.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -10.865,
+      -21.2
+     ],
+     [
+      -8.265,
+      -21.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.7,
+    "pts": [
+     [
+      -15.015,
+      -21.8
+     ],
+     [
+      -15.59,
+      -22.125
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -12.165,
+      -19.45
+     ],
+     [
+      -11.565,
+      -20.05
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -10.25,
+      -24.96
+     ],
+     [
+      -11.1,
+      -24.3
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.7,
+    "pts": [
+     [
+      -14.315,
+      -21.8
+     ],
+     [
+      -13.79,
+      -22.125
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -8.265,
+      -21.2
+     ],
+     [
+      -7.665,
+      -21.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -11.565,
+      -20.05
+     ],
+     [
+      -11.565,
+      -20.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -11.415,
+      -23.8
+     ],
+     [
+      -12.615,
+      -22.6
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8,
+    "pts": [
+     [
+      -13.315,
+      -21.55
+     ],
+     [
+      -13.315,
+      -20.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.45,
+    "pts": [
+     [
+      -9.31,
+      -24.96
+     ],
+     [
+      -10.25,
+      -24.96
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_RAW",
+  "key": "eco +5V_RAW U221 stepped foot",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "U221 TPS259470A IN (4 A) drawn whole: its 0.30 mm bar steps 0.44 -> 0.85 into the band (lead 2026-11-25, approved over a neck); the router's exit read 0.29 (FAIL)",
+  "on": [
+   "C329.1",
+   "R313.2",
+   "R319.1",
+   "U221.5"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      5.135,
+      -32.65
+     ],
+     [
+      -0.315,
+      -32.65
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      19.885,
+      -32.4
+     ],
+     [
+      19.985,
+      -32.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      18.385,
+      -35.9
+     ],
+     [
+      17.985,
+      -35.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      18.385,
+      -35.9
+     ],
+     [
+      18.76,
+      -36.025
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -0.315,
+      -32.65
+     ],
+     [
+      -2.715,
+      -35.05
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      19.985,
+      -32.5
+     ],
+     [
+      19.035,
+      -33.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      19.035,
+      -35.65
+     ],
+     [
+      18.76,
+      -36.025
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.8469,
+    "pts": [
+     [
+      22.585,
+      -30.1
+     ],
+     [
+      22.505,
+      -30.37
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -10.265,
+      -34.15
+     ],
+     [
+      -10.7025,
+      -33.6625
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.3,
+    "pts": [
+     [
+      20.835,
+      -32.5
+     ],
+     [
+      20.935,
+      -32.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      22.335,
+      -29.85
+     ],
+     [
+      22.185,
+      -29.85
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.85,
+    "pts": [
+     [
+      20.35,
+      -32.45
+     ],
+     [
+      19.98,
+      -32.5
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.95,
+    "pts": [
+     [
+      22.585,
+      -30.1
+     ],
+     [
+      22.335,
+      -29.85
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.95,
+    "pts": [
+     [
+      22.185,
+      -29.85
+     ],
+     [
+      22.035,
+      -29.7
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -5.865,
+      -35.05
+     ],
+     [
+      -9.365,
+      -35.05
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.44,
+    "pts": [
+     [
+      20.675,
+      -32.45
+     ],
+     [
+      20.35,
+      -32.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -9.365,
+      -35.05
+     ],
+     [
+      -10.265,
+      -34.15
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      19.035,
+      -33.45
+     ],
+     [
+      19.035,
+      -35.65
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      12.685,
+      -34.6
+     ],
+     [
+      11.285,
+      -33.2
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      11.285,
+      -33.2
+     ],
+     [
+      5.685,
+      -33.2
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      22.035,
+      -29.7
+     ],
+     [
+      20.685,
+      -29.7
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      20.685,
+      -29.7
+     ],
+     [
+      19.885,
+      -30.5
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      -2.715,
+      -35.05
+     ],
+     [
+      -5.865,
+      -35.05
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      17.085,
+      -34.6
+     ],
+     [
+      12.685,
+      -34.6
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      17.985,
+      -35.5
+     ],
+     [
+      17.085,
+      -34.6
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      19.885,
+      -30.5
+     ],
+     [
+      19.885,
+      -32.4
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      5.685,
+      -33.2
+     ],
+     [
+      5.135,
+      -32.65
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    19.885,
+    -32.4,
+    0.6,
+    0.9
+   ],
+   [
+    22.035,
+    -29.7,
+    0.6,
+    0.9
+   ],
+   [
+    -2.715,
+    -35.05,
+    0.6,
+    0.9
+   ],
+   [
+    5.135,
+    -32.65,
+    0.6,
+    0.9
+   ],
+   [
+    17.985,
+    -35.5,
+    0.6,
+    0.9
+   ],
+   [
+    -5.865,
+    -35.05,
+    0.6,
+    0.9
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "PA_VBUS_J",
+  "key": "eco PA_VBUS_J B.Cu leg",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "port A VBUS (3.25 A) drawn whole: F at 1.10 plus a B.Cu 1.10 leg into FL1.1 through four 0.7 / 0.4 vias (two in FL1.1's pad), the router's 0.28 neck (FAIL) bypassed; gate WARN 0.80 / neck 0.30 (q6c)",
+  "on": [
+   "D11.1",
+   "FL1.1",
+   "J1.A4",
+   "J1.A9",
+   "J1.B4",
+   "J1.B9"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -66.965,
+      1.65
+     ],
+     [
+      -67.765,
+      2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.7,
+    "pts": [
+     [
+      -68.465,
+      2.45
+     ],
+     [
+      -68.745,
+      2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.765,
+      2.45
+     ],
+     [
+      -68.115,
+      2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -68.165,
+      -2.45
+     ],
+     [
+      -68.465,
+      -2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -66.97,
+      0.7
+     ],
+     [
+      -66.97,
+      -1.05
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -66.965,
+      0.7
+     ],
+     [
+      -66.965,
+      1.65
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.7,
+    "pts": [
+     [
+      -68.465,
+      -2.45
+     ],
+     [
+      -68.745,
+      -2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.565,
+      -5.45
+     ],
+     [
+      -67.565,
+      -7.65
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.715,
+      -2.45
+     ],
+     [
+      -68.115,
+      -2.45
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.565,
+      -7.65
+     ],
+     [
+      -68.065,
+      -8.8
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -68.165,
+      2.45
+     ],
+     [
+      -68.465,
+      2.45
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -66.97,
+      -0.25
+     ],
+     [
+      -65.4,
+      -0.45
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -63.75,
+      -1.22
+     ],
+     [
+      -63.15,
+      -1.52
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -65.4,
+      -0.45
+     ],
+     [
+      -63.75,
+      -1.22
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -66.97,
+      -0.95
+     ],
+     [
+      -66.97,
+      -0.25
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.565,
+      -2.65
+     ],
+     [
+      -67.565,
+      -5.45
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -66.97,
+    -0.25,
+    0.4,
+    0.7
+   ],
+   [
+    -63.15,
+    -1.52,
+    0.4,
+    0.7
+   ],
+   [
+    -67.565,
+    -2.65,
+    0.3,
+    0.6
+   ],
+   [
+    -63.75,
+    -1.22,
+    0.4,
+    0.7
+   ],
+   [
+    -66.97,
+    -0.95,
+    0.4,
+    0.7
+   ],
+   [
+    -67.565,
+    -5.45,
+    0.3,
+    0.6
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "+24V_LED",
+  "key": "eco +24V_LED F203.2 drop at 0.8 / 0.5",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "+24V_LED (3 A) drawn whole: the F203.2 drop to B.Cu through 0.8 / 0.5 vias (was 0.7 / 0.4: each barrel under the need at the band, FAIL 0.89 / 0.90); 1.40 tracks; the 1.40 run ends 0.15 short of the (7.985,-21.35) via and a 0.95 bridge (need 0.90) meets it, so D201.2's pad corner clears by 0.34 (place_flow reads pads as rectangles: 0.114 against 0.127 at full width)",
+  "on": [
+   "C244.1",
+   "C245.1",
+   "F203.2",
+   "J240.11",
+   "J240.20",
+   "J240.22",
+   "J240.9"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      13.335,
+      -12.85
+     ],
+     [
+      13.695,
+      -13.22
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.34,
+    "pts": [
+     [
+      6.435,
+      -16.75
+     ],
+     [
+      6.075,
+      -17.12
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.885,
+      -28.9
+     ],
+     [
+      7.185,
+      -28.6
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.985,
+      -19.15
+     ],
+     [
+      7.985,
+      -20.15
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.985,
+      -25.85
+     ],
+     [
+      8.185,
+      -25.65
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.985,
+      -16.75
+     ],
+     [
+      7.345,
+      -17.12
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      9.635,
+      -25.9
+     ],
+     [
+      9.285,
+      -26.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      13.335,
+      -12.85
+     ],
+     [
+      12.785,
+      -12.85
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.06,
+    "pts": [
+     [
+      9.635,
+      -25.9
+     ],
+     [
+      9.855,
+      -25.68
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      12.785,
+      -12.85
+     ],
+     [
+      12.425,
+      -13.22
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.985,
+      -19.15
+     ],
+     [
+      7.345,
+      -18.78
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.885,
+      -28.9
+     ],
+     [
+      6.41,
+      -29.375
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.435,
+      -16.75
+     ],
+     [
+      6.985,
+      -16.75
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.235,
+      -28.55
+     ],
+     [
+      7.235,
+      -26.6
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      9.285,
+      -26.25
+     ],
+     [
+      8.385,
+      -26.25
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.985,
+      -21.7
+     ],
+     [
+      6.835,
+      -22.85
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.835,
+      -22.85
+     ],
+     [
+      6.835,
+      -24.7
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      6.835,
+      -24.7
+     ],
+     [
+      7.985,
+      -25.85
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      8.385,
+      -26.25
+     ],
+     [
+      7.985,
+      -25.85
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.235,
+      -26.6
+     ],
+     [
+      7.985,
+      -25.85
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.985,
+      -21.35
+     ],
+     [
+      7.985,
+      -21.7
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.4,
+    "pts": [
+     [
+      7.985,
+      -20.15
+     ],
+     [
+      7.985,
+      -21.2
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.95,
+    "pts": [
+     [
+      7.985,
+      -21.2
+     ],
+     [
+      7.985,
+      -21.35
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    7.235,
+    -28.55,
+    0.4,
+    0.7
+   ],
+   [
+    9.285,
+    -26.25,
+    0.4,
+    0.7
+   ],
+   [
+    7.985,
+    -21.35,
+    0.5,
+    0.8
+   ],
+   [
+    7.985,
+    -25.85,
+    0.5,
+    0.8
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "VIN_SW",
+  "key": "eco VIN_SW R308.1 stub",
+  "frozen": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "R308.1 (VIN_SW sense end) was OPEN: a 0.25 F stub, a via at board (168.66,139.90) and an In3 0.2 leg to the (159.38,133.90) via (eco3)",
+  "on": [
+   "C293.1",
+   "R308.1"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.25,
+    "pts": [
+     [
+      68.66,
+      -40.9
+     ],
+     [
+      68.66,
+      -39.9
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 2.61,
+    "pts": [
+     [
+      59.385,
+      -33.9
+     ],
+     [
+      59.935,
+      -33.9
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 2.61,
+    "pts": [
+     [
+      53.885,
+      -33.9
+     ],
+     [
+      59.385,
+      -33.9
+     ]
+    ]
+   },
+   {
+    "layer": "In3.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      68.66,
+      -39.9
+     ],
+     [
+      59.38,
+      -33.9
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    68.66,
+    -39.9,
+    0.3,
+    0.6
+   ],
+   [
+    59.385,
+    -33.9,
+    0.3,
+    0.6
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "GND",
+  "key": "eco GND links at C218 / C230",
+  "frozen": false,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c)",
+  "why": "C218's and C230's ground pads tied to the PGND bar on F.Cu (0.2 / 0.3): the HF loops close on the top layer (C218 loop 8.15 -> 5.1 mm). Not frozen: GND is the plane net",
+  "on": [
+   "C218.2",
+   "C230.2",
+   "U205.9"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.3,
+    "pts": [
+     [
+      -11.61,
+      -27.04
+     ],
+     [
+      -11.61,
+      -26.0
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      -9.69,
+      -26.0
+     ],
+     [
+      -10.94,
+      -26.0
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C244",
+  "xy": [
+   7.885,
+   -29.7
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C245",
+  "xy": [
+   9.885,
+   -25.2
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C293",
+  "xy": [
+   57.385,
+   -33.2
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_SW R308.1 stub): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C325",
+  "xy": [
+   4.685,
+   -27.7
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco COMP5 via off the VIN_BRAIN band): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C329",
+  "xy": [
+   22.985,
+   -30.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "D11",
+  "xy": [
+   -70.315,
+   -8.8
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco PA_VBUS_J B.Cu leg): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "F201",
+  "xy": [
+   -7.415,
+   -19.6
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_CM5 C218 shifted 0.4): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "F203",
+  "xy": [
+   6.785,
+   -25.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +24V_LED F203.2 drop at 0.8 / 0.5): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "FL1",
+  "xy": [
+   -59.115,
+   -5.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco PA_VBUS_J B.Cu leg): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "Q202",
+  "xy": [
+   40.5,
+   -43.1
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco_c Q202.3 via array): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R112",
+  "xy": [
+   -29.015,
+   -22.9
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco_e R112.2 B.Cu land): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R210",
+  "xy": [
+   -7.915,
+   -31.1
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_BB C230 at the pin): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R308",
+  "xy": [
+   69.485,
+   -40.9
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco VIN_SW R308.1 stub): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R314",
+  "xy": [
+   6.985,
+   -27.4
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco COMP5 via off the VIN_BRAIN band): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "R319",
+  "xy": [
+   19.585,
+   -36.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U205",
+  "xy": [
+   -8.115,
+   -26.0
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_BB C230 at the pin, eco +5V_RAW U221 stepped foot, eco BOOT5_2 with C323 turned, eco COMP5 via off the VIN_BRAIN band, eco GND links at C218 / C230, eco ISN5 via clear of +5V_BB, eco ISP5 round C230, eco SW5_1 stepped exit, eco SW5_2 stepped exit, eco VIN_CM5 C218 shifted 0.4): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on; anchor of its cell, whose members carry the same copper"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U220",
+  "xy": [
+   65.685,
+   -33.2
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "anchor of its switcher cell: its members' pads carry declared copper drawn at fixed coordinates, so the cell (and this anchor) holds the seat that copper was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "U221",
+  "xy": [
+   21.985,
+   -32.7
+  ],
+  "rot": 270.0,
+  "hard": true,
+  "src": "bronner 2026-11-25, brain_board ECO pass (q6c); lead-approved fold",
+  "why": "declared copper lands on its pads (eco +5V_RAW U221 stepped foot): the copper is drawn at fixed coordinates, so the part holds the seat it was drawn on"
+ },
+ {
+  "kind": "fixed",
+  "hold": "mate",
+  "ref": "J240",
+  "xy": [
+   9.885,
+   -16.0
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "why": "held: mate: the connector ribbon's IDC plug from the component side (was: mR: held where mP0 put it)",
+  "src": "mP0 placement, bronner 2026-11-15"
+ },
+ {
   "kind": "group",
   "anchor": "U220",
   "members": {
@@ -4259,8 +7287,8 @@
     90.0
    ],
    "C297": [
-    -5.0,
-    -1.4,
+    -6.1,
+    -0.525,
     270.0
    ],
    "R311": [
@@ -4327,7 +7355,7 @@
   "kind": "decap",
   "cap": "C297",
   "pin": "U220.5",
-  "max_mm": 3.0,
+  "max_mm": 3.2,
   "why": "VIN capacitor 'as physically close as possible'",
   "hard": true,
   "src": "TI SNVS954H 10.1 / fig. 49 (LM5122); TI SNVU197 8 / figs. 12-15 (LM5122EVM-1PH)",
@@ -4495,11 +7523,11 @@
    "C323": [
     2.3,
     2.62,
-    0.0
+    180.0
    ],
    "C219": [
-    4.85,
-    2.62,
+    5.0,
+    2.45,
     0.0
    ],
    "L202": [
@@ -4509,13 +7537,13 @@
    ],
    "C218": [
     -1.12,
-    -2.9,
+    -3.3,
     0.0
    ],
    "C230": [
-    1.42,
-    -2.62,
-    180.0
+    1.04,
+    -3.015,
+    270.0
    ],
    "C216": [
     -2.4,
@@ -4586,8 +7614,8 @@
   "kind": "decap",
   "cap": "C323",
   "pin": "U205.19",
-  "max_mm": 1.5,
-  "why": "BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5)",
+  "max_mm": 1.8,
+  "why": "BOOT2 cap 'close to the IC', direct to BOOT2 / SW2 (8.4.1 item 5); 1.8 (was 1.5): set by the 11-25 ECO placement (C323 turned in place so its SW pad faces the SW2 band; 1.74 to pin 19); hot loop measured no longer than before (bootstrap ~4.2 mm, was ~4.5 ideal); lead 2026-11-25",
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"
@@ -4606,8 +7634,8 @@
   "kind": "decap",
   "cap": "C218",
   "pin": "U205.7",
-  "max_mm": 3.2,
-  "why": "VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in",
+  "max_mm": 3.45,
+  "why": "VIN HF cap 'close to the VIN/VOUT pins' (8.4.1 item 1); pin 7 is a bar, centre 1.7 in; 3.45 (was 3.2): set by the 11-25 ECO placement (C218 0.4 off the bars for VIN_CM5's 0.45 foot; turning it could not fit; 3.41 to pin 7); hot loop measured no longer than before (5.1 mm with the F.Cu GND link, was 8.15); lead 2026-11-25",
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"
@@ -4711,5 +7739,1028 @@
   "hard": true,
   "src": "TI SLVSGT7 8.4.1 / fig. 8-13 (TPS552892-Q1)",
   "cell": "tps552892_cell"
+ },
+ {
+  "kind": "copper",
+  "net": "+24V",
+  "key": "eco +24V Q209>F203 leg vias",
+  "frozen": false,
+  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
+  "why": "+24V Q209.5 > F203.1 (3 A) changes layer four times between the pieces of its F.Cu pour and the B.Cu leg; the router leaves a pour net's vias at 0.3 / 0.6, whose barrel (0.673 mm) is under the 0.898 mm need: gate FAIL 0.67/0.90. These four at 0.45 drill / 0.95 (barrel 1.01) with the leg's tracks at 0.95 (widened by the ECO on fold6_s2; the router draws 0.95 itself since cadkit 1357e15) read WARN 0.89/0.90, neck 0.00, DRC 0 on fold6_s2 (and on rRE_on2). Not frozen: +24V is a pour net and the router may join them as it likes",
+  "on": [],
+  "tracks": [],
+  "vias": [
+   [
+    61.19,
+    -19.95,
+    0.45,
+    0.95
+   ],
+   [
+    38.13,
+    -25.15,
+    0.45,
+    0.95
+   ],
+   [
+    15.69,
+    -25.6,
+    0.45,
+    0.95
+   ],
+   [
+    10.58,
+    -23.8,
+    0.45,
+    0.95
+   ]
+  ]
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "Q209",
+  "xy": [
+   62.385,
+   -18.1
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-26, brain_board fold6 ECO (fold6_s2); lead-accepted recipe (rRE_on2 eco24e)",
+  "why": "the declared vias of 'eco +24V Q209>F203 leg vias' stitch the +24V F.Cu pour pieces drawn along Q209's +24V pin; the vias are at fixed coordinates, so the part holds the seat that piece was drawn round (a move would leave a via outside its piece). Held at place_init's seat 62.385 (fold6 legalised it to 62.076 later; a hold there is BROKEN against init's grid). F204 is NOT held: a F204 hold reordered place_init round J240 and left U1 no room (fold7b, xV3), and place_init seats it the same without one"
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_CM5",
+  "key": "eco +5V_CM5 U221 stepped foot",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "U221 TPS259470A OUT (4 A): its 0.30 mm bar steps 0.44 -> 0.85 -> 0.95 out of its EAST end (the 0.85 step at x 23.75: at 23.45 its round end reached U221.5's corner, fold8 layout) (the west end is the +5V_RAW foot) to a 0.65 drill via in the gap before Q218 (barrel 1.46 vs need 1.335 at 4 A: margin over plating tolerance, lead 2026-11-26), the drop into the +5V_CM5 B.Cu band -- the same stepped foot as U221.5 (lead 2026-11-25, approved over a neck). fold7d: close_last left U221.6|R322.1 CAN'T CARRY (4 A wants 1.40, the pin is 0.30 on 0.5 pitch)",
+  "on": [
+   "U221.6"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.44,
+    "pts": [
+     [
+      23.05,
+      -32.95
+     ],
+     [
+      23.75,
+      -32.95
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.85,
+    "pts": [
+     [
+      23.75,
+      -32.95
+     ],
+     [
+      24.1,
+      -32.95
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.95,
+    "pts": [
+     [
+      24.1,
+      -32.95
+     ],
+     [
+      24.6,
+      -32.95
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    24.6,
+    -32.95,
+    0.65,
+    0.95
+   ]
+  ],
+  "neck": {
+   "from": "U221.6",
+   "to": "J201.77",
+   "min_w": 0.44,
+   "max_len": 1.7,
+   "why": "package-limited exit: TPS259470A OUT (U221.6) is a 0.30 x 2.40 pin on 0.5 pitch carrying the rated 4 A itself; the foot leaves its east end 0.44 wide past U221.10's corner pad, steps to 0.85 / 0.95 and drops at a 0.65 / 0.95 via (barrel 1.46) into the 1.45 B.Cu tie. Measured 0.45 wide / 1.60 long on the fold10 pre-check (gv/p10d, fold9 placement). TPS25947 datasheet (LCSC C3662799, SLVSFC9): p7 IMAX 5.5 A continuous IN to OUT at TJ <= 125 C -- the 0.30 mm OUT pin carries the rated current itself; p60 s11.1 the IN / OUT pins are the heat path: connect them to as much copper as possible on top and bottom with vias (here: the foot steps up at once and drops through a 1.46 mm barrel into the B.Cu band); p61 s11.2 layout example. p60 also asks the power path be sized for 2x full load: this path is drawn for the 4 A limit at the 20 C rise, not 8 A (lead accepted the neck 2026-11-26 on the +5V_BB basis)"
+  }
+ },
+ {
+  "kind": "pour",
+  "net": "+5V_CM5",
+  "layer": "B.Cu",
+  "along": [
+   "U221.6",
+   "J201.77"
+  ],
+  "width_mm": 1.45,
+  "src": "bronner 2026-11-26",
+  "why": "+5V_CM5 U221.6>J201.77..87 at 4 A runs ~46 mm from the 5 V section (bottom) to the CM5 mezzanine (top); OPEN on every fold (fold6, xA, fold7c, fold7d) -- the router leaves a 4 A rail of that length. Lead 2026-11-26: 4-6.5 A rails get declared copper, not the router. B.Cu: the corridor x 118-140 / y 85-136 carries the least track there (264 mm vs In3 309, In2 409, F 559) and no B.Cu parts. 1.45 = drawn width at 4 A (need 1.40 at the board's temp rise). U221.6 takes no auto stub: its east end is fenced by U221.10 (cadkit 7413e52); its declared stepped foot is the joint",
+  "hard": false,
+  "auto_amps": 4.0,
+  "max_frac": 0.25,
+  "whole": true,
+  "around": true,
+  "frozen": true
+ },
+ {
+  "kind": "pour",
+  "net": "VIN_BUS",
+  "layer": "B.Cu",
+  "along": [
+   "Q8.5",
+   "R112.1"
+  ],
+  "width_mm": 0.65,
+  "src": "bronner 2026-11-26",
+  "why": "Q8 (service-port ideal diode, top) feeds VIN_BUS 52 mm from the In2 band (Q6.5-Q7.5-R112.1): Q8.5>R112.1 1.5 A + Q8.5>D24.2 0.5 A cross the one break (close_last per-break 2.00 A). OPEN on every fold -- ROUTER OPEN, 52.5 mm, over the closure limit. Declared copper (lead 2026-11-26). B.Cu: x 64-100 / y 55-125 carries the least track there (333 mm vs In2/In3 634, F 1069), no B.Cu parts; 0.65 = drawn width at 2.0 A (0.60) + a step",
+  "hard": false,
+  "auto_amps": 2.0,
+  "max_frac": 0.25,
+  "whole": true,
+  "around": true,
+  "frozen": true
+ },
+ {
+  "kind": "pour",
+  "net": "+24V",
+  "layer": "In3.Cu",
+  "along": [
+   "Q209.5",
+   "F204.1",
+   "F203.1"
+  ],
+  "width_mm": 2.15,
+  "src": "bronner 2026-11-28, layer plan (lead approved): In2 = V5_PRE west + +24V_LED; +24V band to F204.1",
+  "why": "+24V Q209.5>F203.1 (3 A to the LED fuse) runs ~63 mm across the board; OPEN on every fold (fold7d FAIL 0.39/0.90 on In2, fold7e OPEN) -- the via-only recipe ('eco +24V Q209>F203 leg vias') did not survive the router. Declared copper (lead 2026-11-26: a 3 A leg like the other bands). In3: an F.Cu band round the other nets' pads does not reach both pins, and on B.Cu it must cross +5V_CM5's band (fold9 placement: the hull kept); on In3 it draws 63.5 mm at neck 2.15 of 2.15 (the inner drawn width at 3 A, cadkit 5236646). Joined to the F.Cu pads by 'band joints +24V Q209.5/F203.1' | 2026-11-28 layer plan: F204.1 on the band -- the +24V F.Cu leg F203.1-F204.1 is cut by the +24V_LED drop at F203.2 (pour gate), so F204.1 joins through the band.",
+  "hard": false,
+  "auto_amps": 3.0,
+  "max_frac": 0.25,
+  "whole": true,
+  "around": true,
+  "frozen": true
+ },
+ {
+  "kind": "copper",
+  "net": "+24V",
+  "key": "band joints +24V Q209.5/F203.1",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "the In3 band's ends to the F.Cu pins: one 0.5 / 1.0 via (barrel 1.12, need 0.90 at 3 A) inside Q209.5's tab where the band is 2.3 wide (at 63.3 its tip read 0.76, under t) and one at F203.1's pad centre (the 1.25 x 1.75 land is too small for layout's via array). Vias in pads: the board is POFV (quality.fab via_in_pad). Coordinates hold with Q209 / F203's physical holds",
+  "on": [],
+  "tracks": [],
+  "vias": [
+   [
+    62.7,
+    -18.15,
+    0.5,
+    1.0
+   ],
+   [
+    5.385,
+    -25.4,
+    0.5,
+    1.0
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_CM5",
+  "key": "band joint +5V_CM5 J201.77-87",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "the B.Cu band to J201's six +5V_CM5 pins (77-87, the west column at 0.4 pitch, no other net between them): an F.Cu bar 1.8 wide touching pins 79-85 (0.24 off the unconnected 75 / 89), 0.2 fingers to 77 / 87, two 0.5 / 1.0 vias (2 x 1.12 barrel, need 1.335 at 4 A) and a 1.45 B.Cu tie into the band. fold9: with no joint the gate took the router's 0.49 F.Cu (FAIL 0.45/1.33) and the finish stopped",
+  "on": [
+   "J201.77",
+   "J201.87"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.8,
+    "pts": [
+     [
+      47.25,
+      13.15
+     ],
+     [
+      47.25,
+      12.05
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      48.46,
+      13.6
+     ],
+     [
+      47.6,
+      13.6
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.2,
+    "pts": [
+     [
+      48.46,
+      11.6
+     ],
+     [
+      47.6,
+      11.6
+     ]
+    ]
+   },
+   {
+    "layer": "B.Cu",
+    "width": 1.45,
+    "pts": [
+     [
+      46.9,
+      12.1
+     ],
+     [
+      46.9,
+      13.1
+     ],
+     [
+      48.46,
+      13.6
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    34.9,
+    13.1,
+    0.5,
+    1.0
+   ],
+   [
+    34.9,
+    12.1,
+    0.5,
+    1.0
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_CM5",
+  "key": "band joint +5V_CM5 U221 foot",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "U221.6's foot via (24.6, -32.95) sat 1.3 mm outside the B.Cu band, which leaves the pin north-east (fold9 placement): a 1.45 B.Cu tie from the via into the band body (2.6 wide at 23.5, -31.85)",
+  "on": [],
+  "tracks": [
+   {
+    "layer": "B.Cu",
+    "width": 1.45,
+    "pts": [
+     [
+      24.6,
+      -32.95
+     ],
+     [
+      23.5,
+      -31.85
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_OPT",
+  "key": "band joint +5V_OPT U15.6",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "U15.6 (1.3 x 0.6, boxed by R86 / R124) to the In3 band: a 0.5 F.Cu stub east to a 0.3 / 0.6 via (barrel 0.67, need 0.44 at 1.8 A) clear of R86 and R124.2, and a 1.1 In3 tie into the band",
+  "on": [
+   "U15.6"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.5,
+    "pts": [
+     [
+      -20.978,
+      -3.95
+     ],
+     [
+      -19.8,
+      -3.6
+     ]
+    ]
+   },
+   {
+    "layer": "In3.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -19.8,
+      -3.6
+     ],
+     [
+      -20.1,
+      -3.3
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -19.8,
+    -3.6,
+    0.3,
+    0.6
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "+5V_OPT",
+  "key": "band joint +5V_OPT J4.1",
+  "frozen": true,
+  "src": "bronner 2026-11-26",
+  "why": "J4.1 to the In3 band: a 0.6 F.Cu stub north to a 0.45 / 0.95 via (clear of C153.2 GND) and a 1.1 In3 tie into the band (2.0 wide at -5.16, 37.0)",
+  "on": [
+   "J4.1"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.6,
+    "pts": [
+     [
+      -5.065,
+      37.015
+     ],
+     [
+      -5.065,
+      38.1
+     ]
+    ]
+   },
+   {
+    "layer": "In3.Cu",
+    "width": 1.1,
+    "pts": [
+     [
+      -5.065,
+      38.1
+     ],
+     [
+      -5.16,
+      37.0
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -5.065,
+    38.1,
+    0.45,
+    0.95
+   ]
+  ]
+ },
+ {
+  "kind": "pour",
+  "net": "+5V_OPT",
+  "layer": "In3.Cu",
+  "along": [
+   "U15.6",
+   "J4.1"
+  ],
+  "width_mm": 1.1,
+  "src": "bronner 2026-11-26",
+  "why": "+5V_OPT U15.6>J4.1/J4.2 (TPS2553 limit, 1.8 A out on the ribbon) runs 44 mm; OPEN on every fold. Declared copper (lead 2026-11-26). In3: on B.Cu the band cut the audio moat's corner and filled in two pieces (fold9: the gate read it OPEN on frozen copper); with the moat a wall (cadkit 5236646) B.Cu has no room beside VIN_BUS and U30. On In3 it draws 42.8 mm at neck 1.10 of 1.10 (inner drawn width at 1.8 A). no_escape U15.6 / J4.1: their auto stubs crossed R124.2 (GND) and U43.4 (VIN_BUS) on fold8's placement (t8b); the joints are declared ('band joint +5V_OPT ...')",
+  "hard": false,
+  "auto_amps": 1.8,
+  "max_frac": 0.25,
+  "whole": true,
+  "around": true,
+  "frozen": true,
+  "no_escape": [
+   "U15.6",
+   "J4.1"
+  ]
+ },
+ {
+  "kind": "decap",
+  "cap": "C3",
+  "pin": "U5.2",
+  "max_mm": 2.55,
+  "hard": true,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, fold11 quality A28 (lead: hard)",
+  "why": "C3, U5's VIN HF bypass, closes the hot loop VIN-CIN-PGND: quality A28 ('U5 VIN loop') wants each land within 2.0 mm of its pin EDGE TO EDGE, the VIN land to U5.2 and the GND land to U5.1. This rule measures land centre to pin centre; U5's pins are 1.55 x 0.6 and C3's lands 0.56 x 0.62, so the gap is at most the centre distance minus 0.58 (the two half-widths, 0.30 + 0.28), so 2.55 here guarantees A28's 2.0. HARD (lead, fold11: soft left C3 2.4 mm edge to edge from U5.2). p17's 1.5 centre-to-centre found NO ROOM: U5's courtyard runs 1.05 mm past pin 2, so no 0402 land outside it reaches 1.5 (1.47 only at rot 0, inside the IC edge halo). LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals'."
+ },
+ {
+  "kind": "decap",
+  "cap": "C3",
+  "pin": "U5.1",
+  "max_mm": 2.55,
+  "hard": true,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, fold11 quality A28 (lead: hard)",
+  "why": "C3's GND land at U5.1 (PGND), the other end of A28's loop: same 2.55 centre measure for A28's 2.0 edge to edge (see C3 at U5.2)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C18",
+  "pin": "U5.2",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A27/A28/A2",
+  "why": "C18, U5's second VIN HF bypass, beside C3; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 18 mm off"
+ },
+ {
+  "kind": "decap",
+  "cap": "C2",
+  "pin": "U5.2",
+  "max_mm": 4.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A27/A28/A2",
+  "why": "C2, U5's 10 uF VIN bulk (1206), next out from the HF caps; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 15 mm off (quality A2: U5.2 VSTBY nearest cap 14.1 mm)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C17",
+  "pin": "U5.2",
+  "max_mm": 5.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A27/A28/A2",
+  "why": "C17, U5's second 10 uF VIN bulk; LMR33640 ZHCSKF5C p31 s11.1 item 1: 'Place the input capacitors as close as possible to the VIN and GND terminals' (VIN 2 / PGND 1 adjacent, p4 Table 6-1). Was snapshot-held 17 mm off"
+ },
+ {
+  "kind": "near",
+  "ref": "L1",
+  "target": "U5.8",
+  "max_mm": 3.0,
+  "hard": true,
+  "src": "bronner 2026-11-26, p11 quality A27/A28/A2",
+  "why": "L1 at U5's SW pin: ZHCSKF5C p31 s11.1 item 9 'Keep switch area small' -- SW copper to the inductor short and wide (quality A27: 5.2 mm edge to edge on p11, over 5; soft, p13 left it 10.2 mm off with U5's SW pin turned away from it, so hard)"
+ },
+ {
+  "kind": "decap",
+  "cap": "C68",
+  "pin": "U44.5",
+  "max_mm": 2.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A2/A33",
+  "why": "C68, U44's VBUS (the ESD clamp's rail) bypass: ST DocID11265 Rev 5 p5 s2.3, the track from VCC to the VBUS pin as short as possible"
+ },
+ {
+  "kind": "decap",
+  "cap": "C90",
+  "pin": "U19.6",
+  "max_mm": 4.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A2/A33",
+  "why": "C90 on PB_VOUT at U19.6: quality A2 read 5.9 mm on p11; its mP0 snapshot hold is removed (a remembered seat, lead 2026-11-22)"
+ },
+ {
+  "kind": "near",
+  "ref": "U211",
+  "target": "J240.23",
+  "max_mm": 18.0,
+  "hard": false,
+  "src": "bronner 2026-11-26, p11 quality A2/A33",
+  "why": "U211 (the lever bus's 5 V switch) toward the ribbon way it feeds, so C240 at U211.6 is within quality A2's 25 mm of J240.23 (29.1 on p11, U211 held by an mP0 snapshot, now removed)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C227"
+  ],
+  "b": [
+   "TP6"
+  ],
+  "min_mm": 0.4,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p11 quality A2/A33",
+  "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, C227 was 0.69 on p11"
+ },
+ {
+  "kind": "fixed",
+  "hold": "physical",
+  "ref": "C160",
+  "xy": [
+   -11.1,
+   14.84
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "src": "bronner 2026-11-26 (lead: C160 seat off U1's room)",
+  "why": "C160 V5_ISO bulk at U30.2 on the charger side, north of U30's pins between U34 and U30, along the pin row (0805 courtyard intent x -12.79..-9.41, y 13.86..15.82: 0.21 clear of the moat keep-out edge x -13.0, 0.48 off U30 and U34; R37 / R219 mP0 snapshots released from the strip): the decap rule at U30.2 pulled it south under U30 into compute and p12 found NO ROOM for U1; the only seat within 3 mm of U30.2 that is on the charger side (moat rule area x -14..-13) and outside compute (board y >= 95) is this strip"
+ },
+ {
+  "kind": "decap",
+  "cap": "C160",
+  "pin": "U30.2",
+  "max_mm": 3.0,
+  "hard": false,
+  "src": "bronner 2026-11-26, p11 quality A2 U30.2 6.6",
+  "why": "C160 bulk at the B0509S input pin it decouples (the fixed seat puts pad 1 2.85 mm off U30.2)"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "R233"
+  ],
+  "b": [
+   "TP207"
+  ],
+  "min_mm": 0.4,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p13 quality A33",
+  "why": "probe room at TP207 (CM5_nRPIBOOT): quality A33 wants 0.75 mm clear round the pad, R233 was 0.70 on p13"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C228"
+  ],
+  "b": [
+   "TP5"
+  ],
+  "min_mm": 0.4,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p13 quality A33",
+  "why": "probe room at TP5 (+3V3D): quality A33 wants 0.75 mm clear round the pad, C228 was 0.75 (at the limit) on p13"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C87"
+  ],
+  "b": [
+   "U14"
+  ],
+  "min_mm": 0.55,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p13 quality A34",
+  "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C87 / U14 were 0.74 with courtyards 0.25 apart on p13"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "C81"
+  ],
+  "b": [
+   "U13"
+  ],
+  "min_mm": 0.55,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, p13 quality A34",
+  "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C81 / U13 were 0.74 with courtyards 0.25 apart on p13"
+ },
+ {
+  "kind": "apart",
+  "a": [
+   "R7"
+  ],
+  "b": [
+   "TP6"
+  ],
+  "min_mm": 0.4,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-26, fold11 quality A33",
+  "why": "probe room at TP6 (MCU_BOOT0): quality A33 wants 0.75 mm clear round the pad, R7 was 0.73 on fold11"
+ },
+ {
+  "kind": "near",
+  "ref": "R220",
+  "target": "F203.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 2.0,
+  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
+  "why": "R220, SENSE_24V's top resistor, at the +24V rail: it was held by the mP0 snapshot at U1's ADC with its +24V pad 46 mm from the rail's nearest copper (F203.1) across U1, and +24V R220.1 was open in both seeds (ROUTER OPEN 45.5 mm). At the rail the divider's microamp tap runs as a signal (SENSE_24V, thin) to R221 / U1.50 instead of a power-width +24V thread through the MCU field."
+ },
+ {
+  "kind": "near",
+  "ref": "R218",
+  "target": "C223.1",
+  "max_mm": 3.0,
+  "hard": false,
+  "weight": 2.0,
+  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
+  "why": "R218, SENSE_5V's top resistor, at the +5V_CM5 rail (C223 at J201's 5 V pins): held by the mP0 snapshot at U1's ADC, its rail pad 39 mm from +5V_CM5 copper across U1; R218.1 open in both seeds (ROUTER OPEN 38.4 mm). The tap runs as SENSE_5V to R219 / U1.51."
+ },
+ {
+  "kind": "pour",
+  "net": "V5_PRE",
+  "layer": "In3.Cu",
+  "along": [
+   "L1.2",
+   "U211.1",
+   "U215.3"
+  ],
+  "width_mm": 1.8,
+  "hard": false,
+  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
+  "why": "V5_PRE (2.6 A stated) is a board-wide rail laid as 357 track segments and 51 vias; three branches ROUTER OPEN in both seeds (R11 side 21.5 mm, U215.3 15.7 mm, U206 / U42 21.6 mm). Lead 2026-11-26: high-current rails get declared copper. East leg L1.2 > U211 > U215 on In3 (south of +24V's In3 band, which ends at F203.1 x 105); 1.8 = inner width at 2.6 A (+24V's 3 A inner band is 2.15)."
+ },
+ {
+  "kind": "pour",
+  "net": "+24V_LED",
+  "layer": "In2.Cu",
+  "along": [
+   "F203.2",
+   "J240.9",
+   "J240.11",
+   "J240.20",
+   "J240.22"
+  ],
+  "width_mm": 2.15,
+  "hard": false,
+  "src": "bronner 2026-11-28, layer plan (lead approved): In2 = V5_PRE west + +24V_LED; +24V band to F204.1",
+  "why": "+24V_LED's leg on In2 (layer plan 2026-11-28): on In3 it could not reach J240.20/22 past +24V's frozen In3 band (pour gate, p25b). The F203.2 drop and J240 runs are declared copper (eco +24V_LED F203.2 drop)."
+ },
+ {
+  "kind": "near",
+  "ref": "F204",
+  "target": "J240.16",
+  "max_mm": 8.0,
+  "hard": false,
+  "weight": 1.0,
+  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
+  "why": "F204 (the +24V_RIB fuse) sat 16 mm from J240 with the lane switches' signals between; nearer, its band is short (see the +24V_RIB In2 pour)."
+ },
+ {
+  "kind": "pour",
+  "net": "V5_PRE",
+  "layer": "In3.Cu",
+  "along": [
+   "U211.1",
+   "U36.5",
+   "R98.1"
+  ],
+  "width_mm": 1.8,
+  "hard": false,
+  "src": "bronner 2026-11-27, fold12",
+  "why": "V5_PRE's north leg: fold12 power gate OPEN L1.2>U36.5 (1.4 A) and L1.2>R98.1 (0.6 A), 50 mm north of the In3 leg's U211.1. A strip at x 124-127, y 51-117 on In3: north of +24V's In3 band (y 117-126.6), clear of every other pour there; 1.8 = the In3 leg's width (2.0 A here). | p21 (fold13): pad_vias -- power gate FAIL L1.2>U36.5 0.25/0.31, 'vias F-I3 0.00 mm of barrel': nothing joined U36.5 (F.Cu) to this leg.",
+  "pad_vias": true
+ },
+ {
+  "kind": "between",
+  "ref": "U210",
+  "a": "U209",
+  "b": "U213",
+  "hard": true,
+  "src": "bronner 2026-11-27, fold12",
+  "why": "FLASH chain: U209 / U210 / U213 are one TS3USB221 with FLASH on 1D+/1D-, and U210 runs its rails mirrored (brain.py, lead 2026-11-27). A hop is straight only between a mirrored and an unmirrored switch, so U210 must sit BETWEEN the other two on the pair's chain (MST): fold12 placed U213 - U209 - U210 and kept TWIST FLASH U209 -> U213 (FLASH_DM x3 open). Lead 2026-11-27: hold the order in intent, not by chasing the netlist. po20: soft (w2) moved nothing -- 471/471 placements bit-identical to fold12 -- so hard, 2.5 mm off the U209-U213 segment (the switches are ~7.8 mm apart).",
+  "max_mm": 2.5
+ },
+ {
+  "kind": "pour",
+  "net": "PB_VBUS_J",
+  "layer": "B.Cu",
+  "along": [
+   "J2.A4",
+   "J2.A9",
+   "J2.B4",
+   "J2.B9",
+   "FL2.1"
+  ],
+  "width_mm": 1.5,
+  "hard": false,
+  "pad_vias": true,
+  "src": "bronner 2026-11-27, p22 (lead: fold14 PB_VBUS_J seed-dependent)",
+  "why": "port B VBUS (3.25 A) on two layers, as port A's B.Cu leg: fold13 FAIL 0.32, fold14_s1 FAIL 0.53 at (33.20,129.16), s2 WARN 0.80 -- the F.Cu bar alone leaves the width to the router's seed. A declared B.Cu leg on the same pins, joined by pour vias, so the path no longer depends on the seed"
+ },
+ {
+  "kind": "copper",
+  "net": "V5_PRE",
+  "key": "eco U36.5 off-pad via",
+  "frozen": true,
+  "src": "bronner 2026-11-27, p22 (lead: U36.5 a via we own) | moved 2026-11-28 (p27)",
+  "on": [
+   "U36.5"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.35,
+    "pts": [
+     [
+      24.735,
+      35.7
+     ],
+     [
+      24.735,
+      36.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.4,
+    "pts": [
+     [
+      24.735,
+      36.25
+     ],
+     [
+      24.735,
+      36.7
+     ],
+     [
+      25.5,
+      38.25
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    25.5,
+    38.25
+   ]
+  ],
+  "why": "U36 (TPS259470A) IN pin 5, 1.4 A: the 0.30 x 2.40 bar is too thin for a via in the pad (pad_vias fits none), and fold12 / fold14_s1 left V5_PRE L1.2>U36.5 OPEN when the router placed no via. A stub north off the bar's end at 0.35 (the router's own fold14 exit width there, DRC 0), widening to 0.40 (copper.drawn_width_mm(1.4 A, F.Cu) = 0.40; need 0.314) clear of the pin 1 / pin 6 ends, into one 0.6 / 0.3 via (barrel 0.67 against 0.31) down to the In3 north leg. The 0.30 bar is the declared neck (min 0.28, 3.0 long). Drawn at po22's U36 seat (24.985, 34.8, 0) | p27 (lead 11-28): the via moved from (24.555,36.6) to (25.5,38.25) -- p26b's pre-route gate read L1.2>U36.5 FAIL 0.24 (DECLARED NECK BROKEN): U36.6's SVC_VBUS via 0.91 away thinned the In3 copper round it to 0.24 < 0.31. The new site has >= 0.62 of V5_PRE In3 fill all round; the stub bends past U36.6's via (0.25 clear).",
+  "neck": {
+   "from": "U36.5",
+   "to": "U36.5",
+   "min_w": 0.28,
+   "max_len": 3.0,
+   "why": "package-limited: TPS259470A pin 5 is a 0.30 x 2.40 bar (RPW QFN); the current spreads along the bar from the die, the exit stub is 0.35 at the bar end (the router's fold14 exit there was 0.33-0.35 at DRC 0), 0.40 beyond (need 0.314 at 1.4 A)"
+  }
+ },
+ {
+  "kind": "copper",
+  "net": "SVC_VBUS",
+  "key": "eco U36.6 off-pad via",
+  "frozen": true,
+  "src": "bronner 2026-11-27, p23",
+  "on": [
+   "U36.6"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.35,
+    "pts": [
+     [
+      25.235,
+      35.8
+     ],
+     [
+      25.235,
+      36.05
+     ],
+     [
+      25.45,
+      36.45
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    25.45,
+    36.45
+   ]
+  ],
+  "why": "fold15_s2: the U36.5 ECO via left U36.6's north escape 0.20 mm (FAIL, 0.31 needed) and J7>Q8 open; U36.6 gets its own declared 0.35 stub + via, clear of U36.5's by 0.15/0.31 mm",
+  "neck": {
+   "from": "U36.6",
+   "to": "U36.6",
+   "min_w": 0.28,
+   "max_len": 3.0,
+   "why": "package-limited: TPS259470A pin 6 (OUT) is a 0.30 x 2.40 bar (RPW QFN), pitch 0.5 to pin 5's bar; the stub is 0.35 until the via"
+  }
+ },
+ {
+  "kind": "fixed",
+  "ref": "U38",
+  "xy": [
+   28.785,
+   35.3
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-27, p25 (fold15 common opens)",
+  "why": "pin sides: at rot 0 HUB2 / GADGET (pins 1-4) faced U36 across 1.6 mm (SVC_VBUS, U36's ECO vias, V5_PRE) while their far ends are east / south; turned, SVC_DP/DM face J7 (west) -- HUB2_DP / GADGET_DM open on fold15 s1+s2"
+ },
+ {
+  "kind": "copper",
+  "net": "V5_PRE",
+  "key": "eco V5_PRE north bridge",
+  "frozen": true,
+  "on": [],
+  "src": "bronner 2026-11-28, fold16 judge (lead approved a/b/c)",
+  "why": "V5_PRE's In3 north leg (U211/U36.5/R98) is cut from the L1 body by +24V's higher-priority In3 band at y 116.5-119.8 (world), pre-route, in fold15 AND fold16; only routed bridges joined it (fold16_s2 lost them: all 6 L1.2 branches OPEN). In2 w1.2 with 2+2 vias inside both In3 pieces (checked after refill). B.Cu was tried first and split +5V_CM5's B.Cu pour.",
+  "tracks": [
+   {
+    "layer": "In2.Cu",
+    "width": 1.2,
+    "pts": [
+     [
+      24.0,
+      -14.5
+     ],
+     [
+      24.0,
+      -23.5
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    24.0,
+    -14.5
+   ],
+   [
+    24.0,
+    -15.5
+   ],
+   [
+    24.0,
+    -22.5
+   ],
+   [
+    24.0,
+    -23.5
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "PA_VOUT",
+  "key": "eco PA_VOUT Q4-Q6 spine",
+  "frozen": true,
+  "on": [
+   "Q4.3",
+   "Q6.1"
+  ],
+  "src": "bronner 2026-11-28, fold16 judge (lead approved a/b/c)",
+  "why": "fold16_s2 gate FAIL PA_VOUT Q4.1>Q6.1 0.47 mm (wants 1.00): a PA_ORGATE signal via at (61.34,111.65) world landed inside the 27 mm2 PA_VOUT F.Cu strip. A frozen F.Cu w1.0 spine keeps signal vias out until the router refuses vias inside declared power pours (cadkit list); then this can go back to a plain pour.",
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -42.28,
+      -8.209
+     ],
+     [
+      -42.28,
+      -10.9
+     ],
+     [
+      -38.8,
+      -10.9
+     ],
+     [
+      -37.92,
+      -11.809
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "fixed",
+  "ref": "U36",
+  "xy": [
+   24.985,
+   34.8
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, fold17 layout refusal",
+  "why": "declared copper rides on its pins (eco U36.5 off-pad via, eco U36.6 off-pad via: the SVC_VBUS / V5_PRE eFuse pinch fixes fold16 proved); p25's U38 rot 180 turned U36 to 90 in place_init and layout refused the copper. Same pose as fold15/16."
+ },
+ {
+  "kind": "fixed",
+  "ref": "Q4",
+  "xy": [
+   -42.915,
+   -5.0
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, unheld_copper",
+  "why": "declared copper rides on its pins (eco PA_VOUT Q4-Q6 spine, fold16_s2's PA_ORGATE pinch fix); the fold15/16/17 pose. Until ECO copper is pad-relative (cadkit list)."
+ },
+ {
+  "kind": "fixed",
+  "ref": "Q6",
+  "xy": [
+   -36.015,
+   -8.6
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, unheld_copper",
+  "why": "declared copper rides on its pins (eco PA_VOUT Q4-Q6 spine, fold16_s2's PA_ORGATE pinch fix); the fold15/16/17 pose. Until ECO copper is pad-relative (cadkit list)."
+ },
+ {
+  "kind": "pour",
+  "net": "V5_PRE",
+  "layer": "In3.Cu",
+  "along": [
+   "U36.5"
+  ],
+  "width_mm": 7.0,
+  "hard": false,
+  "src": "bronner 2026-11-28, p27 (lead: option b)",
+  "why": "a local V5_PRE In3 pad round U36 (7 mm circle at U36.5): U36.6's SVC_VBUS via (board 125.45,63.55) splits the north leg's ~3 mm In3 strip into two ~1 mm lanes, read 0.33-0.37 outer-equivalent -- the U36.5 path's neck (p27 pre-route gate WHERE). Widening only here leaves the 65 mm In3 wall as it is; merges with the north leg (one outline). 7 not 5: at 5 the circle's north edge met the strip's west edge just north of the SVC via (pourtry In3 map), 0.31 there."
+ },
+ {
+  "kind": "fixed",
+  "ref": "R70",
+  "xy": [
+   -48.615,
+   -6.3
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, fold19 PA_VCC localisation (lead)",
+  "why": "the PA shunt's Kelvin cell faces its current path: at cell rot 0 (ties NT11/NT12 north of R70) PA_VCC R70.2>Q4.5 passes on every board (fold16_s2 2.32, fold17_s2 2.08, fold19_on_s1 1.65 mm, wants 1.00); place_cells' turn to 270 puts the ties and R72 between R70.2 and Q4.5 and it fails every time (fold17_s1 0.66, fold19_off_s1 0.21; PA_VBUS 0.54). place_cells picks the turn on route score only, never the pour. Pose = p27b's own place_init seat (fold19_on_s1). STOPGAP: until place_cells judges declared pours (cadkit list), then release."
+ },
+ {
+  "kind": "fixed",
+  "ref": "C98",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   4.13,
+   46.44
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 3.9 mm from U43.6 with 1.0 mm assembly spacing to Q8 / U43 (A2, A34)"
+ },
+ {
+  "kind": "fixed",
+  "ref": "TP2",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   31.845,
+   8.1
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- 0.16 mm off JP201 for probe room (A33)"
+ },
+ {
+  "kind": "fixed",
+  "ref": "TP207",
+  "hard": true,
+  "src": "kept board v5, bronner 2026-11-29",
+  "xy": [
+   40.6,
+   7.7
+  ],
+  "rot": 0.0,
+  "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- clear of Q217 for probe room (A33)"
  }
 ]

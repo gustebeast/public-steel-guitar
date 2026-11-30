@@ -78,7 +78,12 @@ CELL = {   # member -> (dx, dy, rot)
     "C299": (4.90, 2.80, 270.0),     # BST cap over pins 20 (BST) / 18 (SW), on the SW polygon
     "D217": (5.30, 5.40, 270.0),     # bootstrap diode VCC -> BST, beside C299
     "C304": (-4.75, 1.30, 90.0),     # CSP / CSN filter over pins 3 / 4
-    "C297": (-5.00, -1.40, 270.0),   # VIN cap at pin 5
+    # VIN cap at pin 5, its pad 1 LEVEL WITH PIN 5 and west of C304: at (-5.00, -1.40) pad 1 sat
+    # 0.95 mm below pin 5, in front of pin 6, so BST_VIN had to cross BST_UVLO's escape -- open
+    # on fold13_s2 / fold14_s2 / fold15 s1+s2, ripped for sharing with BST_UVLO every round. Now
+    # pin 5 runs straight west under C304's CSPF pad (0.14 mm clear at 0.30 wide) to pad 1, and
+    # pins 6-10 escape south through the 1.5 mm between the pin row and C297.
+    "C297": (-6.10, -0.525, 270.0),
     "R311": (-4.75, 3.70, 270.0),    # CSN filter resistor
     "R310": (-5.95, 3.70, 270.0),    # CSP filter resistor
     "L204": (15.75, 15.75, 270.0),   # over the stacked FETs, SW pad (2) down toward them
@@ -95,7 +100,9 @@ CELL = {   # member -> (dx, dy, rot)
 # hard rules among the members (the gate checks them; the geometry alone must meet them)
 RULES = [
     dict(kind="decap", cap="C298", pin="U220.17", max_mm=3.0, why="VCC capacitor 'as physically close as possible'"),
-    dict(kind="decap", cap="C297", pin="U220.5", max_mm=3.0, why="VIN capacitor 'as physically close as possible'"),
+    # 3.2, not 3.0: the closest seat whose straight run from pin 5 crosses no other pin's escape
+    # is 3.13 mm (C304 holds the slot over pins 3 / 4); the 2.1 mm seat it replaced never routed
+    dict(kind="decap", cap="C297", pin="U220.5", max_mm=3.2, why="VIN capacitor 'as physically close as possible'"),
     dict(kind="decap", cap="C299", pin="U220.20", max_mm=3.0, why="BST capacitor 'as physically close as possible'"),
     dict(kind="decap", cap="C304", pin="U220.3", max_mm=3.0, why="CSP / CSN filter capacitor 'close to the device'"),
     dict(kind="near", ref="Q209", target="U220.19", max_mm=10.0, why="HO to the high-side gate, 'short and low inductance'"),
