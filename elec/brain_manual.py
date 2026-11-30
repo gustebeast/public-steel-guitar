@@ -114,8 +114,9 @@ MANUAL = {
         'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 AP33772S: FLIP '
         'and LED (outputs) open; DP/DN unused (moisture sensing); NC pins 2/10/14/21 open; GPIO (FA02) powers'
         ' up input-disabled, output-disabled, no pull (DS46176 Table 14: register 00h); VSEL floating = 5 V '
-        '(Table 4). J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U205/U212 PG/FAULT/CC/CDC open-drain or flag '
-        'outputs open.'
+        '(Table 4). J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U212 PG/FAULT and U205 CC/CDC open-drain or '
+        'flag outputs open; U205 PG (pin 3) is PG_5V to U1 PG0, open drain, pulled up inside the MCU '
+        '(firmware note).'
     ),
     # errata (2026-11-29)
     "M35": (
@@ -159,5 +160,332 @@ MANUAL = {
         '0.26 W at 8 A; F203 1.70 / 3 A; J240 1 A per contact against 0.5-0.75 A per way. F201 (4 A) carries '
         'the CM5 input and limits a soft fault; it opens only at 10 A (JDT p.2), so a hard U205 short is '
         "the chargers' OCP. The description now says so."
+    ),
+    # verified 2026-11-30 against the k22 board and netlist (five reviewers, one per group)
+    "M6": (
+        'Measured on k22/pre_bleedfix.kicad_pcb (pcbnew, pad-to-pad path of each net; DP / DM mm, skew, '
+        'vias). USB 2.0 high-speed pairs, all 0.2 mm wide (0.166-0.2 at pad necks), budget 8.3 mm: GADGET '
+        '(J202 -> U46) 37.97 / 38.01, skew 0.04, F.Cu only, no via. GADP (U46 -> U17) 115.93 / 117.77, skew '
+        '1.84, F.Cu 24.2 / 22.2 + In2 91.7 / 95.6, 4 / 4 vias (F>In2 at (142.50,66.35) / (144.00,65.60), '
+        'In2>F (115.23,82.20) / (115.84,82.80), F>In2 (99.60,83.75) / (99.59,84.60), In2>F (50.60,94.55) / '
+        '(49.74,94.75)). GADS (U46 -> U38) 18.14 / 18.39, skew 0.25, F.Cu, no via. USBA (FL3 -> U17) 12.51 / '
+        '10.77, skew 1.74, F.Cu, no via. USBB (FL4 -> U17) 27.96 / 27.73, skew 0.23, F.Cu 12.5 / 13.8 + In2 '
+        '15.4 / 13.9, 2 / 2 vias. HUBU (J202 -> U37) 43.31 / 48.08, skew 4.77, F.Cu 34.3 / 37.8 + In2 9.0 / '
+        '10.3, 2 / 2. HUB2 (U37 -> U38) 23.52 / 21.89, skew 1.63, F.Cu, no via. SVC (U38 -> J7) 18.65 to B6 /'
+        ' 24.58 to A7, skew 5.93 on the main path (2.05 on total copper), F.Cu + 16.6 / 15.7 In2, 2 / 2 layer'
+        ' changes (+2 on DP for the A6-B6 bridge at the receptacle). USBA_J (FL3 -> J1) 20.18 / 18.09, skew '
+        '2.09, F.Cu + 1.2 / 1.1 In2, 2 / 2. USBB_J (FL4 -> J2) 19.66 / 17.86, skew 1.80, F.Cu, no via. Whole '
+        'lanes, skews added as if all one sign: CM5 -> J1 5.7 mm, -> J2 3.9, -> J7 6.2, hub -> J7 7.6, all '
+        'under 8.3 mm (55 ps of a 2,083 ps bit). Full speed only (12 Mbps, budget 60): MCU 95.23 / 96.62, '
+        'skew 1.39, 3 / 3 vias; FLASH 84.06 / 56.27, skew 27.8, 6 / 9 vias. Reference: every high-speed pair '
+        'is on F.Cu and In2 only; both face the In1 GND plane (one island, 12,412 mm2; In4 the same), so a '
+        'F.Cu <-> In2 change keeps its return plane and needs no stitching via; the nearest GND via to each '
+        'change is 0.85-4.4 mm. In1 is open under the pairs only at via and pin antipads (0.5 mm zone '
+        "clearance): longest run 4.1 mm (SVC_DP at J7's A6-B6 bridge), 3.0 mm (HUBU_DM), 2.9 mm (HUB2_DP), "
+        'under 2.3 mm on GADP -- holes the return passes round, no slot is crossed. In2 runs over In3 pours '
+        'for 10.5 of 92 mm (GADP: +5V_OPT, V5_PRE) and 3.6-7.2 mm (SVC: V5_PRE), and along an In3 track only '
+        'at FLASH_MODE (5-8 mm, a static level). Edge rate: only these pairs matter (480 Mbps, about 0.5 ns '
+        'edges); SAI / SPI are 12.288 MHz at most (81 ns a bit) and are not match groups. Impedance, by '
+        'decision: stack-up ordered by name JLC06161H-3313, no impedance control (order_options); 0.2 / 0.2 '
+        "mm is about 77-81 ohm on F.Cu (IPC microstrip formula 77, the earlier review's field solve 81) and "
+        "about 98 ohm on In2 (that field solve, not re-derived), against USB 2.0's 90 ohm +-15 % -- the F.Cu "
+        'figure is at the low edge and is accepted for a first board; USBA, HUB2 and USBA_J run as two '
+        'separate tracks over In1 (median 0.55-1.3 mm apart), about 2 x 43 ohm. First board: high-speed '
+        'enumeration of the gadget port on J1 and J2 (about 190 mm, two switches and a choke) and of the '
+        'service port.'
+    ),
+    "M7": (
+        'Power ICs, final netlist k22/output_board.net pin by pin against each sheet. U5 LMR33640DDDAR '
+        '(C1852154, ZHCSKF5C pin table p.4: 1 PGND 2 VIN 3 EN 4 PG 5 FB 6 VCC 7 BOOT 8 SW): R11 100k / R12 '
+        "24k9 = TI's 5 V pair (Table 9-2 p.20, VREF 0.985 / 1 / 1.015 p.6) -> 5.02 V; EN on VIN ('can be "
+        "connected directly to VIN'); L1 4.7 uH against the table's 3.3 uH at 1 MHz; C4 100 nF BOOT, C63 1 uF"
+        " VCC; CIN C2 + C17 2 x 10 uF 50 V 1206 (>= 10 uF, p.22) at 3.7 / 3.2 mm; PG open ('can be left "
+        "open'). Deviation stated: TI's 'small case size 220-nF' HF capacitor (p.22) is two 100 nF 50 V 0402,"
+        ' C3 1.9 mm and C18 3.2 mm from pin 2. U6 AP2112K-3.3 (C51118): EN on IN, 1 uF ceramic in / out '
+        '(p.1), C58 at 1.4 mm. U21 AP2114H-3.3 (C150716): fixed, no EN, C151 / C152 10 uF at 2.7 / 2.8 mm '
+        "('stable with 4.7 uF', p.1). U31 LP2985-50 (C74511, SLVS522O p.3): ON/OFF on VIN, BYPASS C163 10 nF "
+        "C0G, CIN C162 at 1.9 mm, COUT C7 / C164 at 4.2 / 4.6 mm (both 'within 1 cm', p.12-13). U30 "
+        'B0509S-1WR3 (C5369463): 4.5-5.5 V in, 111 / 12 mA, max 1000 uF (p.1), C160 / C161 4.7 uF; the 12 mA '
+        "minimum is R60 1k2 (7.5 mA) plus the audio side's static draw -- open_items records the first-board "
+        'measurement. U13 / U14 AP33772S (C50341643, DS46176 Fig. 1 p.2 + Table 1 p.3): Rsens R70 / R75 5 mR '
+        'Kelvin (NT11 / NT12, NT21 / NT22), Rgate R71 / R76 6k2 (p.12), Rout R72 / R77 200R, Rd R73 / R74 / '
+        'R78 / R79 5k1, NTC RT1 / RT2 10k, V18 100 nF, IFB 100 nF, V5V 1 uF, VCC C330 / C331 2.2 uF 50 V 0805'
+        " at 3.5 / 3.7 mm ('1 uF required'), EPAD GND. U15 / U206 / U211 / U212 TPS2553 (C55266 p.4): RILIM "
+        '15k / 49k9 inside 15-232 k, EN defined (R88 down, R236 / R237 up, U212 on IN), IN >= 0.1 uF. U18 / '
+        'U19 / U43 LM74700 (C2941042 p.3, p.5): VCAP 100 nF to ANODE, EN on ANODE (U43: SVC_ID), GATE to the '
+        'FET. U36 / U221 TPS259470A (C3662799 p.4, p.7-8): U36 EN/UVLO 1.80 V from R64 / R65 (rising '
+        '1.183-1.223 V, <= 5 V), OVLO GND, R43 2k74 inside 549-6650 R; U221 EN5 <= 3.95 V at 21 V, OVLO R319 '
+        '374k / R320 100k = 5.69 V with the pin at 1.09 V (0.5-1.5 V range), R321 750R = 3.96 / 4.45 / 4.84 '
+        'A, AUXOFF R324 100k up, C329 1 uF at IN. U42 / U45 TPS22918 (C131941 p.3): ON driven (R47 10k up / '
+        "CM5_3V3), CT open, QOD open (U42) or on VOUT (U45). U205 TPS552892-Q1 (the commercial part's sheet "
+        'C19272254, ZHCSRE2A p.3-7): MODE GND, DITH/SYNC GND, EXTVCC on VCC, FSW R312 49k9 = 400 kHz, R210 '
+        '100k / R211 30k1 = 5.19 V (VREF 1.188-1.212), R313 13 mR at 48 / 50 / 52 mV = 3.69 / 3.85 / 4.00 A, '
+        "VCC C219 10 uF ('more than 4.7 uF') at 2.3 mm, BOOT 100 nF each, L202 4.7 uH inside 1-10 uH and over"
+        ' 1.2 / fSW = 3.0 uH (p.25), EN/UVLO R212 / R213 = 6.53 V, R314 10k + C324 15 nF + C325 22 pF by eq. '
+        "24-26. PG_5V goes to U1 PG0 with no resistor: the MCU's internal pull-up is the pull-up. U220 "
+        'LM5122MHX (C77241, SNVS954H p.5-6, 20-pin column; p.36-42 example): OPT GND, MODE open (0.15 V '
+        'default = diode emulation), SYNCOUT open, RT R300 36k5 = 250 kHz, UVLO R301 49k9 / R302 18k2 = 4.49 '
+        'V with 0.5 V hysteresis, FB 50.725k / 2k67 = 24.0 V, R309 4 mR, 100R / 100 pF sense filter, R307 '
+        '100k slope, R306 68k1 + C302 22 nF + C303 330 pF, C300 100 nF SS, C301 470 nF RES, VIN R308 3R + '
+        'C297 470 nF, VCC C298 10 uF at 2.3 mm. TI asks 2.2-4.7 uF at VIN below 8 V in (p.38): the boost is '
+        'not run under a 9 V contract (FIRMWARE_NOTES). U16 INA226 (C49851 p.3-4): A0 / A1 GND, VS +3V3D, IN+'
+        ' VIN_BUS, IN- and VBUS VIN_BRAIN across R112, 40 V inputs. U215 TLV6700DDC (C2868382 p.3: 1 OUTA 2 '
+        'GND 3 INA+ 4 INB- 5 VDD 6 OUTB): R239 649k / R245 10k = 26.4 V, OUTB on BST_UVLO. Analog / audio / '
+        'clock share, each read pin by pin against k22/output_board.net and the cached sheet (2026-11-30). U2'
+        ' PCM1808PWR (SLES177A p.5 pin table, p.14 Tables 2 / 3, p.19 circuit + notes, p.20): 1 VREF, 2 AGND,'
+        ' 3 VCC +5V_A, 4 VDD +3V3_A, 5 DGND = AGND (one net, joined under the part, p.19); MD0 / MD1 / FMT '
+        '(10 / 11 / 12) to AGND = slave, 256 / 384 / 512 fS autodetect, I2S 24-bit; 6 SCKI = I2S_MCK_ISO, 7 '
+        'LRCK / 8 BCK / 9 DOUT on U32, which runs from the same +3V3_A as VDD (VIH 2 V to VDD, p.3); VINL + '
+        "VINR (13, 14) both on ADC_IN through C24 1 uF (TI's 1 uF, p.19 note 1; two 60 k inputs in parallel ="
+        ' 5.3 Hz); VCC, VDD, VREF each 0.1 + 10 uF (C13 / C21, C22 / C23, C19 / C20; p.19 notes 2, 3). U3 '
+        'PCM5102APWR (ZHCSA60C p.5 pin table, p.26 Fig 33, p.28 Table 12): 1 CPVDD / 8 AVDD / 20 DVDD on '
+        '+3V3_A with 0.1 + 10 uF each (C26 / C27, C14 / C25, C28 / C29); 2-4 CAPP-CAPM C32 2.2 uF, 5 VNEG C33'
+        ' 2.2 uF, 18 LDOO C30 100 nF + C31 10 uF; 3 / 9 / 19 grounds; DEMP (10), FLT (11), FMT (16) to AGND ='
+        ' no de-emphasis, normal filter, I2S; XSMT (17) to +3V3_A (p.16: tie to AVDD when unused); 12-15 SCK '
+        '/ BCK / DIN / LRCK from U32 / U33; outputs 470 R + 2.2 nF C0G (R13 / C34, R23 / C45; p.8 note 3) '
+        'into 14.7-15.3 k (R14 10 k + R15 10 k || 9.1 k) against 1 k minimum (p.6). U7 / U8 / U9 TLV9061IDBVR'
+        ' followers (1 OUT tied to 4 IN-), U11 inverter R26 = R27 10 k 0.1 % about VMID; 2 V- AGND, 5 V+ '
+        '+5V_A (SBOS839I p.6 pin table, SOT-23 column), each with its own 100 nF 1.4-2.1 mm from pin 5. U12 '
+        'TS5A3159DCKR (SCDS174C p.3: 1 NO, 2 GND, 3 NC, 4 COM, 5 V+, 6 IN): NO RING_GAIN, NC INV_OUT, COM to '
+        "U9.3, IN = JACK_MODE_ISO; VIH 2.4 V at 5 V (p.4) against U34's 3.3 V output. U10 AD8402ARZ10 (Rev E "
+        'p.12 Fig 7 / Table 8): 1 AGND and 5 DGND on AGND, 6 SHDN and 11 VDD to +5V_A, 10 RS on R38 100 k / '
+        'C62 100 nF (midscale at power-on), 7 / 9 / 8 CS / CLK / SDI from U33, 13 / 14 (A1 / B1) OUT_BUF_IN '
+        'to VMID with 12 W1 to U7.3, 3 / 2 (A2 / B2) RING_BUF_IN to VMID with 4 W2 to U12.1; VIH 2.4 V at 5 V'
+        ' (p.4) against 3.3 V isolator outputs, at the cost of the TTL-level supply current (0.9 typ / 4 mA '
+        'max, p.4). The 8-12 k track (p.4) lies across R16 / R22, so C39 / C42 (now 10 uF) see 9.1 k = 1.75 '
+        'Hz (1.5-2.2 Hz) and the DAC arrives at 0.313 x 5.94 = 1.86 Vpp. U32 ISO7741DBQR / U33 ISO7740DBQR '
+        '(ZHCSF48F p.6 drawings, p.7 pin table): 1 / 16 VCC1 / VCC2, 2 / 8 GND1, 9 / 15 GND2, U32 3-5 INA-INC'
+        " = MCK / CK / WS out on 14-12, 11 IND = the ADC's data back out on 6; U32.7 EN1 to +3V3D, pin 10 EN2"
+        ' to +3V3_A on both, U33 3-6 in, 14-11 out, 7 NC. U34 ISO7710FDR (ZHCSFQ7B p.3, D package: 1 / 3 '
+        'VCC1, 2 IN, 4 GND1, 5 GND2, 6 OUT, 7 NC, 8 VCC2; F = low default, p.16-17) with R37 100 k down on '
+        'its input. One 100 nF per isolator supply pin, 1.3-2.0 mm away on F.Cu (C165-C170). K1 G6K-2F-Y DC5 '
+        '(Omron sheet C47190 p.3 coil table, p.6 terminal drawing): 21.1 mA, 237 ohm, must-operate 80 % = 4.0'
+        " V against V5_PRE 4.75 V minimum (brain_board.py EN / UVLO note; the power group's rail); coil 1 (+)"
+        ' V5_PRE, 8 (-) to Q1; at rest 2-3 and 7-6 closed, so NC 2 / 7 = DIRECT_AC, COM 3 / 6 = AUDIO_SEL / '
+        "RING_SEL, NO 4 / 5 = DAC_ATT / RING_ATT: de-energised is direct; the footprint's pads sit 1-4 / 8-5 "
+        'with the 3.2 mm coil gap as drawn. Q1 AO3400A (C20917 p.1-2: 48 mohm max at VGS 2.5 V, Vth 1.45 V '
+        'max): gate 3.3 V x 100 k / 102.3 k = 3.2 V through R54 2k2 + R5 100 R, R36 100 k holds it off in '
+        'reset, U41.6 (open drain) clamps RELAY in flash mode; D4 1N4148WT cathode to V5_PRE. Crystals Y1 / '
+        "Y2 are under M24; the isolated supply (U30 / U31 / U6) is the power group's. Digital ICs, final "
+        'netlist k22 + pre_bleedfix board. U1 STM32H743IIT6 (DS12110 Rev 10): 14 VDD pins each with a 100 nF '
+        '1.8-2.1 mm (centres) away (C120-C133, C139 at VBAT pin 6, C140 at VDDA/VREF+ 38/39, C137 + C141 1 uF'
+        ' at VDD33USB 114), bulk C138/C152 10 uF; VCAP1/VCAP2 (81/125) C134/C135 2.2 uF 0805 (Table 25 p.107:'
+        ' 2.2 uF +-20 %, ESR < 100 mOhm); routed VCAP1 12.6 mm, 2 vias, 26 mOhm of copper (re-laid on B.Cu, '
+        'was 96), VCAP2 11.6 mm, 2 vias, 28 mOhm; PDR_ON 171 on VDD; BOOT0 R7 10k down; NRST R6 10k + C54 100'
+        ' nF (p.145 Fig 23; C54 is 18.7 mm / 4 vias from pin 31, not re-placed); HSE Y1 25 MHz CL 10 pF '
+        '(C403946 p.4) with C15/C16 12 pF = 6 pF + pin and track, crystal 4.2-6.0 mm from pins 29/30, no via.'
+        ' U46 (new) / U38 / U17 TS3USB221RSER (SCDS220I p.3 pins, p.12 Table 1): VCC +3V3D (2.3-3.6 V), one '
+        '100 nF each 1.5-1.7 mm from pin 10 (C333 on 1.49 mm of 0.55 mm track, C55, C117); U46 OE# pin 6 GND,'
+        ' S pin 9 FLASH_MODE, 1D = GADP (to U17), 2D = GADS (to U38), D = GADGET (to J202); U38 OE# GND, S '
+        'FLASH_MODE; U17 OE# FLASH_MODE, S DATA_SEL (R92 100k down). U209/U210/U213 TS3USB221A: VCC +3V3D, '
+        'C237/C238/C262 at 1.5 mm, OE# GND, S from U214. U35 TUSB321: VDD V5_PRE (4.5-5.5 V, p.4), C48 1.5 '
+        'mm, R41 900k 0.1 % SVC_VBUS to VBUS_DET (RVBUS 891/900/909 k, p.6), PORT open = DRP, CURRENT_MODE '
+        'GND, ID R42 10k to VDD. U37 CH334P (WCH V2.91): V5 and VDD33 both on +3V3_HUB (p.26: tie V5 and '
+        'VDD33 to an external 3.3 V), C52 100 nF 2.3-2.8 mm + C53 1 uF shared by the adjacent pins (pin table'
+        ' p.4: 1 uF / 0.1 uF), Y2 12 MHz with no external capacitors (p.26: about 16 pF inside XI and XO), Y2'
+        ' 6.5-8.4 mm from pins 1/2. U45 TPS22918: VIN +3V3D C332 1 uF, ON = CM5_3V3 (never floating: R225 + '
+        'R226 to GND), QOD on VOUT, CT open (p.3: can be left floating). U39/U40/U41/U214 LVC logic on +3V3D,'
+        ' 100 nF each at 1.4-1.8 mm (C56, C57, C61, C261). U44 USBLC6-2: pin 5 V5_PRE with C68 100 nF 1.8 mm '
+        'away, both pads of each I/O on SVC_DP / SVC_DM. U202 TCAN3413: VCC 3.0-3.6 V and VIO 1.7-3.6 V '
+        '(SLLSFS8 p.4) both +3V3D, one C233 100 nF 3.4-3.6 mm from pins 3 and 5 (p.29), STB R203 10k down. '
+        'U203 SN65HVD230: C234 2.0 mm, Rs R204 10k = 15 V/us slope control (SLOS346 p.2), Vref open. '
+        'Q230/Q231 BSS138 pass gates: gate CM5_3V3, source the CM5 side with R330/R331 10k. J201/J202 (CM5, '
+        'RP-008180-DS-8 Rel 4 Table 4 PDF pp.18-23): 5V on 77-87 odd, GPIO_VREF 78 tied to CM5_3.3V 84/86 as '
+        'the table requires, every GND pin on GND, USB_OTG_ID 101 open = device.'
+    ),
+    "M9": (
+        "Programming: the normal path is M43's (CM5 -> USART1 ROM loader, or SWD from the CM5). For dead "
+        'hardware, 1.5 mm bare pads on F, measured on the routed board: TP1 SWDIO (125.98,111.10), TP2 SWCLK '
+        '(131.84,91.90), TP3 NRST (113.08,75.30), TP4 GND (127.38,82.50), TP5 +3V3D (129.08,84.70), TP6 BOOT0'
+        ' (131.48,83.20), TP207 nRPIBOOT (140.60,92.30); nearest other pad 0.73-1.91 mm. They span 19 x 36 mm'
+        ' and are reached with flying leads, not one probe site, by decision (recovery only). Silk prints the'
+        ' references only: the signal names of TP1-TP6, D18 and JP201 have no free silk site (decision); the '
+        'names are in quality silk_labels and this record. Rails: no dedicated pads, by decision -- each rail'
+        ' is metered at its largest F-side pad (KiCad mm): VIN_BUS D24.2 (78.7,117.1) 1.8 x 2.5; VIN_BRAIN '
+        'C201.1 (133.7,145.7); VIN_SW C292.1 (146.2,136.0); VSTBY D16.1 (71.2,127.0); V5_PRE L1.2 '
+        '(110.9,139.2) or R98.1 (126.7,51.5); +24V C313.1 (151.0,142.0); +24V_LED F203.2 (108.2,125.4); '
+        '+24V_RIB F204.2 (121.3,124.5); +5V_BB C222.1 (84.1,129.9); +5V_RAW R313.2 (89.0,133.7); +5V_CM5 '
+        'C224.1 (144.0,90.0); +5V_OPT C119.1 (78.8,107.9); +3V3D TP5; SVC_VBUS R41.1 (106.5,63.0); PA_VBUS / '
+        'PB_VBUS C80.1 (48.6,103.1) / C86.1 (47.8,115.6); V5_ISO C160.1 (88.0,85.2); ISO9 C162.1 (69.0,88.6);'
+        ' +5V_A C21.1 (83.2,55.5); +3V3_A C9.1 (56.6,84.3); 0402 pads only for CM5_3V3 C247.1 (112.0,128.3), '
+        '+3V3_UI C246.1 (115.2,128.3), +3V3_HUB C52.1 (144.5,75.5), +5V_BUSB_PED / _LEV C239.1 (94.9,116.1) /'
+        " C240.1 (124.2,119.4). Ground for a clip: J7's shell, four plated GND pins at (112.68 / 121.32, "
+        '63.65 / 67.83); AGND at R60.2 (75.9,86.0). MCU_TX / MCU_RX are probed at R231 / R230. U16 (INA226) '
+        'reports VIN in firmware once the MCU runs.'
+    ),
+    "M10": (
+        'Measured on the routed board (pad edge to pad edge, and track length). J1 / J2 data: LESD5L5.0C '
+        'clamps on the connector side of the common-mode chokes (nets *_J), returning to PA_GND_J / PB_GND_J:'
+        ' D2 5.8 mm from J1.A6 (13.9 mm of track), D3 5.1 mm from A7 (12.6); FL3 is 6.7-7.2 mm of track '
+        'beyond them. D12 5.7 mm from J2.A6 (6.7 mm of track), D13 10.6 mm from A7 (12.7); FL4 6.2-13.5 mm '
+        'beyond. Nothing but track between pin and clamp. Clamp ground to the receptacle: D3.2 2.4 mm on F.Cu'
+        " to J1.A1/B12, D2.2 3.7 mm to J1's shell pin, D12.2 6.1 mm and D13.2 12.0 mm to J2.A1/B12 (0.2 mm "
+        "track, mostly In3) -- D13's return is long (about 10 nH), accepted: the clamp still stands ahead of "
+        'FL4 and U17. J1 / J2 VBUS: D11 / D15 SMBJ22A 4.9 / 7.9 mm from A9; C94 / C95 100 nF are nearer (1.9 '
+        '/ 2.4 mm) by decision -- an 8 kV 150 pF discharge lifts 100 nF by 12 V on a 50 V part. CC1 / CC2 of '
+        'J1 / J2 (R73 / R74 / R78 / R79 5k1 and the AP33772S pins) and of J7 (TUSB321, 7 kV HBM, C139392 '
+        'p.4): no clamp, by decision. J7: VBUS clamp D25 SMF6.0A 2.3 mm from A4, ahead of C51 (4.6 mm); data '
+        'array U44 USBLC6-2SC6 flow-through, 2.2-4.0 mm from the four data pins. J5: D5 / D7 TPD1E10B06 on '
+        'OUT_BLOCKED / RING_BLOCKED inside the DC blocks (phantom guard, recorded). J8: no clamp, inside the '
+        'enclosure. J240 (internal ribbon): PESD2USB5UX D219 / D220 / D222 at the bus switches; the field '
+        'clamps are on the connector board. Power input: a USB-C plug cannot be reversed; each port has its '
+        'AP33772S switch (Q4 / Q5) and an LM74700 ideal-diode OR FET (Q6 / Q7; Q8 for the service port), so '
+        "no port back-feeds another; F201 4 A after VIN_BRAIN; the service port's 5 V out is the TPS259470A "
+        "eFuse U36 (reverse-blocking), the optical board's is U15 TPS2553."
+    ),
+    "M15": (
+        "U5 LMR33640 at 1 MHz / 5 V: TI's table asks 2 x 22 uF minimum, 3 x 22 uF typical (ZHCSKF5C Table 9-2"
+        " p.20), as EFFECTIVE capacitance (p.19; TI's own example de-rates 10 % for bias, p.22). Fitted C5 / "
+        "C6 / C64 3 x 22 uF 25 V X5R 1206 (C12891), 6.6-8.8 mm from L1: the bank meets TI's minimum (39.6 uF)"
+        " while each part keeps 60 % at 5 V, one fifth of its rating. ACCEPTED LIMIT: Samsung's curve for "
+        "C12891 could not be read (LCSC's PDF is the general catalogue, Samsung serves the curve by script "
+        'only), so 60 % is a class figure -- measure one part at 5 V bias on the first board. Dropout 150 mV '
+        'at 1 A (p.8): at a 9 V or higher contract the input is >= 8.5 V. U21 AP2114H: stable with 4.7 uF '
+        'ceramic (C150716 p.1), C152 10 uF 25 V 0805 at 3.3 V; input V5_PRE 5.02 V - 1.2 R x 0.66 A = 4.23 V '
+        'against 3.3 V + 0.50 V (750 mV max at 1 A, p.12, scaled). U6 AP2112K: stable with 1 uF (C51118 p.1),'
+        " 5 x 10 uF on +3V3_A, 1.9 V of headroom. U31 LP2985-50: minimum 2.2 uF, 'can be increased without "
+        "limit', ceramics 'as low as 5 mOhm' (SLVS522O p.12-13), Fig. 20 (p.10, read from the page image) "
+        'stable from about 4 mOhm to about 0.5 Ohm above 30 mA; fitted C7 10 uF through 3.7 mm of 0.2 mm '
+        'track (9 mOhm) and C164 4.7 uF through 7.5 mm (18 mOhm), measured on the routed board: 6 mOhm of '
+        "copper alone before the capacitors' own ESR -- inside the range, close to its floor (bring-up: a 10 "
+        '-> 80 mA step on +5V_A shows no ringing). Input C162 10 uF 25 V 0603 at 1.9 mm (>= 1 uF needed; '
+        'about 2 uF at 9-10 V, class figure); 9 V in less 2R2 x 0.12 A against 5.2 V + 0.28 V dropout. U205 '
+        'TPS552892: COUT 4 x 22 uF 25 V 1206 inside 10-1000 uF effective, CIN 2 x 10 uF 50 V 1206 inside '
+        '4.7-22 uF, L 4.7 uH inside 1-10 uH (ZHCSRE2A p.5); compensation 10k / 15 nF / 22 pF from eq. 24-26 '
+        "(p.25-26) at the boost corner, GEA 190 uA/V (p.7), RSENSE 0.055. U220 LM5122: TI's 8.2 network "
+        '(SNVS954H p.42) on 2 x 330 uF polymer + 5 x 22 uF. LIMIT, 5 V-only input (low-power mode): V5_PRE is'
+        ' 4.05-4.35 V in dropout, so +3V3D regulates only up to about 0.38 A and U30 / U35 sit under their '
+        "4.5 V minimum; full load needs a 9 V or higher contract (FIRMWARE_NOTES '5 V ONLY')."
+    ),
+    "M16": (
+        'Cable-fed inputs: J1 / J2 (PD) and J7. A Type-C source applies only vSafe5V at attach, so each rings'
+        ' to at most 2 x 5.25 = 10.5 V. J1 / J2: D11 / D15 SMBJ22A on the socket side of FL1 / FL2 (PA_VBUS_J'
+        ' / PB_VBUS_J), C80 / C86 10 uF behind the choke; lowest absolute maximum on PA_VBUS / PA_VCC is '
+        'AP33772S ISENP / VOUT 31 V (DS46176 p.5). J7: D25 SMF6.0A 3.6 mm from the socket, C51 4.7 uF 25 V; '
+        'U36 OUT min(28, VIN + 21) V (ZHCSL91B p.6), Q8 40 V, U43 65 V (C2941042 p.5). Inrush: Q4 / Q5 close '
+        'only after the 5 V negotiation (DS46176 p.12) into about 97 uF: 1.2 mJ, at most tens of amps through'
+        ' the cable, against NCEP4090GU IDM 360 A (C502976 p.1); D14 / D16 / D24 SS34 IFSM 80 A (C8678 p.1). '
+        'Q202 (VIN switch): gate-drain C249 470 nF with R250 22k: on the plateau 0.74 mA at 20 V in -> 1.58 '
+        'V/ms, 13 ms, into VIN_SW 2 x 22 uF + +24V 5 x 22 uF + 2 x 330 uF + C244 / C322 = 834 uF: 1.3 A, up '
+        "to about 2.5 A early in the ramp with the X7R's bias loss; SQD50P06-15L SOA (Vishay 69098 p.4, 10 ms"
+        ' / DC line read from the page image) passes 7.5 A at 20 V. DECISION recorded: C249 stays 470 nF; the'
+        " connector board's bulk (about 1.2 mF beyond this board) adds 1.6 A per mF at 20 V and is the "
+        "connector board's inrush budget. C248 1 uF gate-source holds Q202 off at the 5 V attach (0.32 x 5 V "
+        '= 1.6 V). U221: DVDT open, about 16 V/ms x 100 uF = 1.6 A under ILIM 3.96 A min. U15 / U206 / U211 /'
+        ' U212 / U36 are current-limited switches. F201 sees only C216 / C217 2 x 10 uF.'
+    ),
+    "M17": (
+        'No ferrite bead is left on the board (netlist: no BLM part). The seat FB1 is a 2R2 1 % 0603 resistor'
+        ' (C22939) between ISO9_RAW (U30 out, C161 4.7 uF) and ISO9 (C162 10 uF 25 V 0603, U31 in): an RC, '
+        "corner about 7 kHz nominal and about 33 kHz with C162 near 2 uF at 9-10 V, against U30's 250 kHz "
+        'switching (YLPTEC p.3) -- no resonance; 0.26 V and 32 mW at the 0.12 A ceiling in a 100 mW part, and'
+        ' U31 keeps over 3 V of headroom. FL1 / FL2 (744273501) are common-mode chokes on VBUS + GND: the DC '
+        'cancels in the core, 5 A rated against 3.25 A; their leakage with C80 / C86 is the hot-plug ring of '
+        'M16 (10.5 V against 31 V). FL3 / FL4 carry data only.'
+    ),
+    "M23": (
+        'Final board, measured pad to pad. Clamps first: panel ports D2/D3 (J1) and D12/D13 (J2) '
+        'LESD5L5.0CT1G 0.5 pF sit on USBx_D*_J, the connector side of the chokes FL3/FL4, in line (stub < 1 '
+        'mm), 12.1-12.6 / 6.7-11.4 mm of track from the receptacle pads, returned to PA_GND_J / PB_GND_J with'
+        ' the VBUS clamps D11/D15; service port U44 USBLC6-2 2.3-6.0 mm from J7 ahead of U38, D25 SMF6.0A on '
+        'SVC_VBUS. No stub on the CM5 OTG pair: GADGET_DP/DM run J202.5/.3 to U46.7/.8 only, 38.0 mm on F.Cu,'
+        ' no via; U46 (S = FLASH_MODE, OE# GND, SCDS220I p.12) passes it to GADP (U17, 115.9 / 117.8 mm, F.Cu'
+        ' + In2, 4 vias each) when low and to GADS (U38, 18.1 / 18.4 mm F.Cu, no via) when high, so the leg '
+        'not in use is behind an open switch (Cio(off) 3-4 pF, p.5). Vias per pair net, equal on both halves:'
+        ' GADGET 0/0, GADP 4/4, GADS 0/0, USBA_J 2/2, USBA 0/0, USBB_J 0/0, USBB 2/2, SVC 2/2 on each routed '
+        'path (A6/B6 joined through In2), HUB2 0/0, HUBU 2/2; MCU 3/3 is full speed. Stated limit: end to end'
+        ' a panel port line is three nets, 6 vias and 185 mm (port A) / 202 mm (port B) through U17 + U46 + '
+        'the choke; DP-DM mismatch summed along it is under 1.5 mm; the flash path (GADGET + GADS + SVC, '
+        'about 75 mm) is 3.6-5.1 mm DM-long, 25-33 ps. Layer changes are F.Cu to In2.Cu only, both against '
+        'the In1 GND plane, so no return changes plane (judge: 0 pair vias switching reference). Pull-ups and'
+        ' series resistors are inside the PHYs: H743 OTG_FS (DS12110 p.202 note 2), CH334P 1.5k upstream '
+        '(V2.91 p.1), CM5; none fitted. Clocks: Y1 25 MHz +-10 ppm / +-20 ppm over temperature (C403946 p.4) '
+        'for full speed; Y2 YSX321SL 12 MHz +-10 or +-20 ppm, +-20 ppm over temperature, +-3 ppm/year (YXC '
+        'sheet p.1, read as an image), under +-200 ppm even with the CL variant mismatched, against +-500 '
+        'ppm. Pairs P to P: J202.5 USB_P -> U46.7 -> U46.2 -> U17.8 -> U17.1/.3 -> FL3/FL4 1-4 -> A6/B6, and '
+        'U46.4 -> U38.3 -> U38.8 -> J7 A6/B6; U46 carries both pairs on the opposite-named channel '
+        'consistently (D- channel = DP). VBUS not fed back: J1/J2 are sinks behind LM74700 U18/U19 with Rd '
+        '5k1; J7 sources through U36 TPS259470A only while SVC_ID is low (Q20 off) and U43 (EN = SVC_ID) is '
+        'off then; U37 is powered through U45 only while CM5_3V3 is up. Decision recorded: no CC-line clamp.'
+    ),
+    "M25": (
+        'Measured on the routed board. Exposed pads on the net the sheet names, vias direct into the In1 / '
+        'In4 planes (solid): U5 pad 9 GND, nine filled 0.3 mm vias in the 2.95 x 4.90 pad (ZHCSKF5C 11.1 '
+        'items 6 and 8, p.31), paste one aperture 56 %; U220 pad 21 GND, 2 vias (SNVS954H p.6, p.44), paste 4'
+        ' windows 76 %; U13 / U14 pad 25 GND, 1 via each (AP33772S p.18), 62 %; Q208 / Q209 tab paste 8 '
+        'windows 50 %. Tabs: Q208 = BST_SW (drain; 139 mm2 F.Cu island, no via by design), Q209 = +24V (2 '
+        'vias 0.45 / 0.5 mm, 146 mm2 on In3), Q202 = VIN_SW (116 mm2 F.Cu island), U21 = +3V3D (pin 2 + tab, '
+        '27 mm2) -- none floating, none wrongly grounded. Junctions at 45 C ambient: U5 LMR33640 about 1.3 W '
+        'at the 2.57 A V5_PRE budget (1 MHz efficiency curve p.26 read at about 89 %, less L1) x about 35 C/W'
+        " (estimate between the sheet's 42.9 JEDEC p.6 and 26-28 at 20 cm2, fig. 9-3 p.25) = 90 C; 2.2 W = "
+        "122 C at the 4 A rating, limit 125 (p.24) -- no margin there, so 2.6 A is this board's continuous "
+        'figure. U205 TPS552892 about 1.0 W (22 / 14 / 11 mohm, p.7) x 27.5-43.4 C/W (p.6) = 73-88 C. U220 '
+        'LM5122 0.53 W (2 x 40 nC x 250 kHz + IBIAS 5 mA at 21 V, C502976 p.2, SNVS954H p.7) x 36 C/W = 64 C.'
+        ' Q208 about 0.5 W, Q209 about 0.25 W (2.75 mohm max, RthJC 1.47, C502976 p.2): about 75 C. Q202 6.5 '
+        'A^2 x 15.5 mohm x 1.5 = 0.98 W x about 75 C/W (50 on 1 in2, Vishay p.1) = 119 C of 175. U221 '
+        'TPS259470A 4 A^2 x 45 mohm (C3662799 p.8) = 0.72 W x 41.7 (p.7) = 75 C. U15 TPS2553DBV 1.20 A^2 x '
+        '135 mohm (C55266 p.4) = 0.19 W x 160 C/W = 76 C, inside the 1.2 A / 125 C row. U21 AP2114H: V5_PRE '
+        '5.02 V less R98 1.2 ohm; 0.59 W at 0.58 A, 0.62 W at the declared 0.72 A x 128 C/W (C150716 p.7) = '
+        "121-124 C of the 150 C maximum, 97 C at 0.3 A typical. Estimates, not sheet figures: U5's 35 C/W, "
+        'the FET and Q202 board resistances, switching losses.'
+    ),
+    "M27": (
+        'Every part on each strap, reset and debug net, read off the final netlist. NRST: U1.31, R6 10k to '
+        "+3V3D, C54 100 nF, TP3, R232 1k to Q230's drain; the CM5's GPIO25 (J201.41) is behind Q230 (gate "
+        'CM5_3V3, R330 10k to CM5_3V3 on the CM5 side), so an off CM5 loads nothing and an idle one holds its'
+        ' side at 3.3 x 35 / 45 = 2.57 V or more (RPD 35k min, CM5 Table 8 PDF p.27) against VIH 0.7 VDD = '
+        '2.31 V. BOOT0: U1.166, R7 10k down, TP6, R233 1k to GPIO19 (J201.26). SWDIO: U1.124, TP1, R316 1k to'
+        ' Q231 (as Q230, R331 10k). SWCLK: U1.137, TP2, R315 1k to GPIO8 (J201.39) and R334 10k to GND, 1.9 '
+        "mm from the pin (the same direction as PA14's own pull-down, so it forces nothing). No LED, no pull "
+        'to another rail, no peripheral output on any of them; PA13/PA14 have no other use, PA15 (138) is '
+        'open, PB3 (161, SWO) is OPT_EMIT and SWD does not need it (SWO is never enabled). CM5 nRPIBOOT '
+        '(J201.93): Q217 drain + TP207 only; PWR_Button (92): Q214 drain only; WL_nDisable, BT_nDisable, '
+        'PMIC_Enable, USB_OTG_ID (89, 91, 99, 101) open on their internal pull-ups (Table 4). U214 A/B: GPIO4'
+        ' / GPIO7 with R228 / R229 4k7 down and nothing else. U37 RESET#/CDP and PGANG, U35 PORT: no part; '
+        'CURRENT_MODE on GND. Condition on the CM5 image: GPIO8 / GPIO7 are SPI0 CE0 / CE1 (CM5 Table 1 PDF '
+        'p.12) and SPI0 is used on GPIO10/11, so SPI0 must be enabled without chip selects and '
+        'GPIO4/7/8/9/19/25 driven only by the flasher / selector code.'
+    ),
+    "M34": (
+        "Logic is 3.3 V CMOS at both ends: U1, the six USB switches' controls, U39/U40/U41/U214, U202 (VIO) /"
+        ' U203, and the CM5 GPIO bank (GPIO_VREF on CM5_3V3; VIL 0.8 / VIH 2.0 V, Table 8 PDF p.26). Levels '
+        'where a divider is in the path (H743 VIL 0.3 VDD = 0.99 V, VIH 0.7 VDD = 2.31 V, RPU/RPD 30/40/50k, '
+        'DS12110 pp.137-138; CM5 RPU 37/55/86k, RPD 35/55/98k): SWCLK idle against a CM5 pull-up 3.3 x 8.33k '
+        '/ (8.33k + 1k + 37k) = 0.59 V worst with R334 10k (it was 0.85-1.88 V without), driven high 3.3 x '
+        '7.5 / 8.5 = 2.91 V; NRST low through Q230 + R232 0.48-0.74 V for a 0.1-0.4 V CM5 low; SWDIO high '
+        "through Q231's body diode about 2.8 V and PA13's pull-up finishes it, a U1 low reaches the CM5 at "
+        'about 0.45 V; BOOT0 from GPIO19 3.0 V against 0.17 VDD + 0.6 = 1.16 V; SEL_PED / SEL_LEV at rest 3.3'
+        ' x 4.7 / 41.7 = 0.37 V against LVC 0.8 V. Polarities read in both sheets: TS3USB221 / 221A OE# low ='
+        ' on, S low = 1D, S high = 2D (SCDS220I p.12 Table 1); U46 and U38 OE# GND, S = FLASH_MODE (U39 '
+        'push-pull, high = a PC on J7): low = U46 1D = GADP to U17 and U38 1D = HUB2, high = U46 2D = GADS to'
+        ' U38 2D = the CM5 on J7; U17 OE# = FLASH_MODE (off in flash), S = DATA_SEL low = J1; U214 Y active '
+        'low, Y0 unwired, so 00 = every bus switch on 2D = CAN; TPS22918 ON high (U45 = CM5_3V3); TCAN3413 '
+        'STB low = normal (R203); TPS259470A EN high when SVC_ID is low; nRPIBOOT and PWR_Button active low '
+        'through Q217 / Q214. Pairs: J202.5 USB_P -> SVC / panel D+ and J202.3 USB_N -> D- on every hop (U46 '
+        'swaps both pairs onto the other-named channel consistently; CM5 s2.4 PDF p.9: USB 2.0 pairs cannot '
+        'be P/N swapped, none is); HUBU_DP U37.12 -> J202.63 USB3-1-DP, MCU_DP U1.123 PA12 -> J202.34 '
+        'USB3-0-DP; CAN H carries D+ on all three flash lanes (U209.8, U213.8 straight, U210 both pairs '
+        'swapped). Open-drain lines have one pull-up each: SVC_ID R42 10k to V5_PRE (pin rated VDD + 0.3), '
+        'I2C R80-R83 10k to +3V3D. AP33772S SDA/SCL at 3.3 V: VI2C_HI 1.4 V min, VI2C_LO 0.4 V max, abs max 7'
+        " V (DS46176 pp.5-6); the Recommended row '4.37 / 5.33 V' repeats the V5V row and is read as not a "
+        'logic level: confirm on the first board at 5 V and 20 V contracts. J4 far end is declared, not '
+        'built: its IOVDD must be 3.3 V.'
+    ),
+    "M36": (
+        'Every supply that leaves the board, connector by connector in the netlist. J4 +5V_OPT (2 ways, 1.0 A'
+        ' per contact, HX PZ1.27 drawing): U15 TPS2553, R86 15k, 1.61-1.80 A (C55266 p.4), FAULT to U1 (R87),'
+        ' off in reset (R88). J7 SVC_VBUS as a source: U36 TPS259470A, R43 2k74, 1.03-1.39 A (ZHCSL91B p.8, '
+        'scaled from the 3.32k and 1.65k rows), on only while ID is low. J240 +5V_BUSB_PED / _LEV: U206 / '
+        'U211, R222 / R235 49k9, about 0.475-0.565 A. J240 +24V_RIB: F204 2920L200/60GR PPTC, 2 A hold / 4 A '
+        'trip (LUTE p.2), four ways; +24V_LED: F203 JFC1206-1300FS 3 A (opens within 5 s at 2.5 In, JDT p.2),'
+        ' four ways. J205 +3V3_UI: U212, R244 49k9, from CM5_3V3; its button lines carry <= 2.2 mA (R253 + '
+        "R254 9k4, D208 10 V). The CM5 socket is on the board, behind R313's 3.69-4.00 A loop and U221. J1 / "
+        'J2 take power only (Q6 / Q7 and D14 / D16 block the way back). One 5 V short does not pull V5_PRE '
+        'down: U5 regulates up to about (ILIMIT + ISC) / 2 = (3.9 + 4.8) / 2 = 4.35 A at the minimum limits '
+        "(ZHCSKF5C eq. 1 p.15, p.6); the board's own 2.57 A plus a shorted optical ribbon (+0.72 A) is 3.29 "
+        'A, a shorted arm 2.88 A, a shorted service output 3.96 A. ACCEPTED for the 24 V outputs: they are '
+        "fused, not limited -- a hard short there is fed through L204 and Q209's body diode, so the chargers'"
+        ' own over-current limit is the ceiling until the fuse opens, VIN sags, and with U1 browned out '
+        'BRAIN_EN falls and Q202 opens.'
     ),
 }
