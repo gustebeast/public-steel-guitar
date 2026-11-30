@@ -780,4 +780,42 @@ MANUAL = {
         'is the named alternate. Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
         'C13585, C52923, C1779); no odd value beside a common one.'
     ),
+    # fit group (2026-11-30, after the slide-in fit: src/direct_bench._ob_channel)
+    "M11": (
+        "Fit, 2026-11-30. NO SCREW, by the owner's decision that day: the board slides -X along the body "
+        "floor's groove with the +X endplate off, into a U off the -Y wall (a stop 0.4 mm past its -X end, "
+        "0.4 mm off each face over the last 2.4 mm, floor to z -17); the endplate's pocket holds the +X end "
+        "and its cover keeps the board on the stop; the deck panel's rib stands 1.2 mm over the top edge. "
+        "CAD gate on the mated envelope: the lead's build #1163 (ec43bff05, kept v7 in the model with the "
+        "CM5, its DF40 plugs and the two IDC sockets mated): 0 unintended overlaps, sweep and world pose "
+        "green. The U measured against the board and every neighbour: 0.40 mm to the laminate, 1.5 mm to "
+        "the UI clamp, 0 overlap with the anchor screws (scalloped 0.3 mm round their heads). INSTALL "
+        "STROKE: each routed part's fab box by its height, the CM5, its plugs and the mated ribbon sockets "
+        "carried +X the whole 171 mm out of the body: nothing but the endplate (off for the stroke) is met. "
+        "The -X 4 mm of the board carry no part. elec/cad_geom_check.py brain_board: 468 / 468 routed "
+        "parts where the CAD draws them, 4 cutouts match, 493 / 493 labels (J5's nose end declared: its "
+        "round bushing). CM5 (elec/cm5_mech.py, clean): 200 J201 / J202 pads on the CM5IO reference, worst "
+        "0.000 mm; four NPTH 2.7 holes at the CM5IO positions, nearest copper 2.85 mm from a hole centre "
+        "against a 5.0 mm spacer and head, laminate all round; nothing under the module but J201 / J202. "
+        "R325's 0402 body ends 0.02-0.09 mm OUTSIDE the module's outline -- accepted, decided: it is 0.35 "
+        "mm tall under a module whose bare board edge stands 1.5 mm up, and no module part sits in the "
+        "outermost 0.2 mm of its edge, so placement tolerance cannot bring the two together. 0 parts on "
+        "the back; 0 parts the fab cannot place (fab_package refuses an uncoded row). Plugs: J4, J205, "
+        "J240 mate along +Y and J8's plug along -Y over the board, deck off, as INSTALL_NOTES has them; "
+        "the sockets may also be on before the board is pushed home (the stroke is clear with them mated)."
+    ),
+    "M38": (
+        "Stress and access, re-measured on kept v6 / v7. Ceramics near the long edges: C64 (1206) 0.66 mm "
+        "perpendicular, C29 0.76 perpendicular, C6 (1206) 0.81, C20 1.17, C308 2.00, C21 2.85, C201 3.16 "
+        "perpendicular -- all named in order_options.panel with 'no V-cut across the board', rails joined "
+        "by mouse-bites only. NO SCREW touches the board (M11): the only heads near it are the four CM5 "
+        "spacers', on isolated NPTH holes, nearest copper 2.85 mm from a centre; the holder (the U, the "
+        "groove, the endplate pocket) bears on bare laminate edges, the -X 4 mm carrying no part. Test "
+        "pads: A33 passes all seven (TP2 0.76 mm against 0.75). Plug and finger room: the CAD gate on the "
+        "mated envelope (lead build #1163, 0 overlaps) with the plugs in; nearest courtyards to the plugs "
+        "J4 1.01 mm, J240 0.44 (D222), J205 0.34 (C259), J8 0.14 (U10; J8's footprint is the mated one) "
+        "-- all low parts beside a plug held by its body from above. Indicators D18 / D218 are service "
+        "lamps, seen with the deck off, recorded as such; the panel's own face (J1, J2, J5) looks out "
+        "through the endplate cover."
+    ),
 }

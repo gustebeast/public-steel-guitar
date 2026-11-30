@@ -2842,3 +2842,24 @@ key, so an IDC plug fits either way round. The cable's stripe is the only guide.
   - Pin 1 is AGND, the coil's return. Pin 2 is PICKUP_HOT.
   - The words are printed under the pins on the back, and a "1" marks pin 1 on the front.
   - The screws are M2 slotted (2.0 mm blade), the same as the motor terminals.
+
+## Brain board: slides in from the +X end, no screws (2026-11-30)
+
+The brain board has no mounting screw. It is held by the body and by the +X endplate.
+
+- **Before the board:** the four anchor screws on the -Y wall go in first. They stay reachable
+  afterwards (the board's holder is scalloped round their heads), but it is easier with the
+  board out.
+- **To fit:** take the +X endplate off. Stand the board on its bottom edge in the groove in the
+  body floor, beside the -Y wall, parts facing +Y (toward the motors), jack and USB-C end
+  toward you. Push it along the groove (-X) until it stops. The last 2 mm of the far end goes
+  into a slot between the wall and a post; the stop is the fin behind that slot.
+- Plug the ribbons and the pickup lead, then slide the endplate back on over the board's
+  near end and screw the endplate down. The endplate's pocket holds that end in every
+  direction and keeps the board against the stop.
+- **Check:** with the endplate on, the board must not move along X by more than about half a
+  millimetre and must not rattle sideways at the far end. The far end may lift about 1 mm
+  before the deck panel's rib stops it; that is by design.
+- **To remove:** endplate off, unplug, pull the board straight out +X. Nothing to unscrew.
+- The first board to go in should be pushed home by hand before anything is plugged: if it
+  binds in the last 2 mm, the slot printed tight -- say so before forcing it.
