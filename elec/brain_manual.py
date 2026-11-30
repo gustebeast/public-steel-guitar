@@ -818,4 +818,26 @@ MANUAL = {
         "lamps, seen with the deck off, recorded as such; the panel's own face (J1, J2, J5) looks out "
         "through the endplate cover."
     ),
+    "M32": (
+        "Pad 1 against the maker's drawing, each drawing looked at as an image, 2026-11-30 (kept v7; every "
+        "footprint on the board is pad-for-pad its library file). J1 / J2 PTCFW-H22A-005 (YUWENFA P-TCF-003 "
+        "rev A0 sheet 2): A1/B12 on the left looking into the mouth, as ours (A1/B12 at 30.83, 96.75 / "
+        "124.75, mouth -X). J7 TYPE-C-31-M-12 (HRO sheet 1/1, 2020.12.08): pad order A1/B12 ... B1/A12 as "
+        "ours. J201 / J202 DF40C-100DS-0.4V: Raspberry Pi CM5 datasheet RP-008180-DS-8 Release 4 Fig. 4 "
+        "(p.17) -- the board is that figure turned a quarter turn, not mirrored; pin 1 at (148.46, 71.20), "
+        "pin 101 at (182.46, 71.20); the two centrelines 34.0 apart in the figure (3 mm in from each long "
+        "edge of the 40 mm module) and on the board (150.00 / 184.00), elec/cm5_mech.py from Raspberry "
+        "Pi's CM5IO file; Hirose allows 0.33 mm of self-alignment. J205 / J4 / J240 (1.27 mm 2-row bare "
+        "headers; their makers' drawings number nothing and have no key): pad 1 carries the silk '1' and "
+        "the F.Fab mark, 2 is across from 1 as on Samtec's FFSD print (rev AW: a plain -D lead is straight, "
+        "01 / 02 across); the far-end netlists carry the same signal on every pin for J205 <-> UI board J2 "
+        "(16 of 16) and J240 <-> connector board J1 (30 of 30); J4 is 20 of 20 against harness.OPT_RIBBON "
+        "(the optical board's 2x10 does not exist yet: repeat there). J5 Neutrik NMJ6HCD2 (ST-NMJ6HCD2, "
+        "23.02.2021): T / R / S at 16.7 / 10.35 / 4.0 mm from the panel face, as ours. J8 MX15EDGRC-3.5-02P "
+        "with the MX15EDGK plug (MAX drawings 22.09.14; neither numbers a pin): pad 1 AGND, pad 2 "
+        "PICKUP_HOT, silk '1' on the front and the two words on the back. THE 1:1 PRINT offered to the real "
+        "parts is NOT done -- no part is in hand before the first order. Decided: the first board is the "
+        "print; five hand checks before power are written in docs/board-bringup-diagnostics.md (CM5 seat, "
+        "each ribbon rung 1-to-1, the jack with a plug in, J8's plug over the silk '1', the USB-C pegs)."
+    ),
 }

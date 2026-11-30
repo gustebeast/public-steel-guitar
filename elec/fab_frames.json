@@ -445,7 +445,6 @@
    "rot": 180
   },
   "C24374260|QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm": {
-   "by": "copied: from C50341643 (the -FA02: same maker, same W-QFN4040-24 drawing) 2026-11-30; not fetched for this code",
    "dx": 0.0,
    "dy": -0.0,
    "err": 0.112,
@@ -1060,15 +1059,14 @@
    "why": "its pads are up to 13.99 mm from ours at the best of the four rotations"
   },
   "C6076|SOT-23-5": {
-   "by": "copied: from C2862344 (TI SN74LVC1G17DBVT, the part U39's land was measured with) 2026-11-30; Nexperia's SOT753 has the same pin numbering, but the fab's own footprint for C6076 was not fetched -- look at U39 in the placement preview",
-   "dx": -0.0075,
-   "dy": -0.0,
-   "err": 0.045,
+   "dx": 0.0325,
+   "dy": 0.0,
+   "err": 0.195,
    "fit": true,
    "pads": 5,
    "pads_fp": "1:-1.14,0.95;2:-1.14,0.00;3:-1.14,-0.95;4:1.14,-0.95;5:1.14,0.95",
    "read": "2026-11-30",
-   "rot": 270
+   "rot": 180
   },
   "C70565|Crystal_SMD_3225-4Pin_3.2x2.5mm": {
    "dx": 0.0,
