@@ -80,6 +80,11 @@ def _cad(board):
         for v in PT.parts(board).values():
             sol = sol.union(v)
         return sol, ink
+    if board == "brain_board":
+        # the brain board as src/new_boards_view.py draws it from the routed geom (the CM5, its
+        # plugs and the endplate-reaching courtyards are separate parts and not judged here)
+        from src import new_boards_view as NB
+        return NB._parts(board)
     raise KeyError(board)
 
 
@@ -87,7 +92,7 @@ def _cad(board):
 # 2026-11-17): both get redesigned for the direct body, and their CAD comes back with them.
 # foot_led_a / _b left with the v1 chassis they lit (round 3; the board was deferred).
 BOARDS = ("output_panel", "motor_ctrl", "optical", "can_tee",
-          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board")
+          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board", "brain_board")
 
 
 def _ui_rule_check():
@@ -133,6 +138,10 @@ ENDS_OK = {
     "output_panel": {
         "J5": "the 6.35 mm jack's nose is its round bushing, on the jack's axis and clear "
               "of the board face; the fab rectangle is the plan view of it",
+    },
+    "brain_board": {
+        "J5": "the same jack: its nose toward the panel edge is the round bushing, on the jack's "
+              "axis and clear of the board face; the fab rectangle is the plan view of it",
     },
 }
 

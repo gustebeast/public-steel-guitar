@@ -3093,6 +3093,7 @@ def _body() -> cq.Workplane:
             w = w.union(blk).union(col)
             lo_y = min(yin, yin + sg * L)
             w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0)))
+    w = w.union(_ob_channel())                   # the brain board's far end: stop and Y channel
     w = w.cut(_ob_groove())                      # the brain board's bottom edge
     # THE CONNECTOR BOARD'S BOSS (lead / bronner, 2026-11-15): one M4 heat-set boss up off the
     # floor, its top the board's underside (lifted CB_BOSS_TOP - floor = 5.0 for the MX15 THT
@@ -3185,6 +3186,10 @@ def _axle(k: int) -> cq.Workplane:
 
 
 # ── THE BRAIN BOARD (bronner's single board, 2026-11-13) ───────────────────────────────────
+# INSTALL (user, 2026-11-30): THE BOARD SLIDES IN -X WITH THE +X ENDPLATE OFF and no screw holds
+# it: _ob_channel is its far end, the floor groove its bottom edge, the endplate its near end.
+# What follows is the 2026-11-19 text the pocket was cut to; where it says the board "drops -Z
+# at its final x", read "slides -X along the groove to the stop" -- the pocket is the same.
 # INSTALL (user, 2026-11-19, replacing the 11-13 drop-and-slide): the board is 167.7 long now
 # (to x -167.3, 0.8 off the anchor screws' bosses, 1.6 off their heads), too long to slide, so the
 # +X ENDPLATE COMES OFF for a board swap: the board drops -Z beside the -Y wall at its FINAL x,
@@ -3273,6 +3278,50 @@ def _ob_groove() -> cq.Workplane:
     x0, x1 = OB["minus_x_edge"] - c, ROD_PLATE[0] + 1
     return box_at(x1 - x0, ly1 - ly0 + 2 * c, 3.0, x=(x0 + x1) / 2, y=(ly0 + ly1) / 2,
                   z=bz0 - c + 1.5)
+
+
+OB_GRIP = 2.4                                       # the far channel's hold on the board's -X end
+OB_CH_TOP = -17.0                                   # its top: 1.1 under the UI clamp's near bar (-15.9)
+OB_CH_FIN = 2 * D.BEAD                              # the stop fin behind the board's end
+OB_CH_POST = 3 * D.BEAD                             # the post in front of the board
+OB_CH_LEAD = D.BEAD                                 # the 45 deg lead-in on both jaws (the post keeps two beads at its tip)
+
+
+def _ob_channel() -> cq.Workplane:
+    """THE BRAIN BOARD SLIDES IN AND NOTHING SCREWS IT DOWN (user, 2026-11-30: "it slides into place
+    with the endplate off, is held in place in all directions except the way it slid in ... the
+    endplate screwing on should hold it"). With the +X endplate off the board goes in -X along the
+    floor groove, component face +Y, until its -X end is in this U off the -Y wall:
+
+      * a FIN across the board's plane, OB_CLR past its end: the -X STOP;
+      * the wall side of the U behind the board and a POST in front, OB_CLR off each face over the
+        last OB_GRIP of the board: -Y and +Y at the far end, floor to OB_CH_TOP. Nothing on the
+        board stands within 4 mm of that end (elec/geom, kept v6), so the post meets bare laminate;
+      * the floor groove under the whole bottom edge: -Z, and Y along the length;
+      * the endplate, slid back on over the board's +X end: its slot is +-Y and +-Z there, its
+        cover's inner face +X. Up (+Z) at the far end is the deck panel's rib, 1.2 over the edge.
+
+    The U is one prism off the floor: no overhang, prints with the body (-Z -> +Z). It stands
+    +X of the anchor screws' bosses and fuses with their columns; where the fin would touch a
+    screw's HEAD it is scalloped 0.3 round the head, so the screws go in and out with the U there:
+    four spots 3.7 long where the fin is ONE bead (0.9), meant -- the board's end is 1.6 from the heads,
+    and the stop needs its 0.4 (print_check names them SINGLE)."""
+    (_a0, _), (b0, _b1), (c0, _) = body_box()["inner"]
+    (ly0, ly1), c = OB["laminate_y"], OB_CLR
+    xs = OB["minus_x_edge"] - c                     # the stop's face
+    xf, xg = xs - OB_CH_FIN, OB["minus_x_edge"] + OB_GRIP
+    yb, yf = ly0 - c, ly1 + c                       # the slot's two faces
+    yp, e = yf + OB_CH_POST, OB_CH_LEAD
+    assert yb - b0 >= D.MIN_WALL_2P, f"the U's wall side is {yb - b0:.2f} thick"
+    u = (cq.Workplane("XY", origin=(0, 0, c0 - 0.01))
+         .polyline([(xf, b0 - 0.01), (xg, b0 - 0.01), (xg, yb - e), (xg - e, yb), (xs, yb), (xs, yf),
+                    (xg - e, yf), (xg, yf + e), (xg, yp), (xf, yp)]).close()
+         .extrude(OB_CH_TOP - c0 + 0.01))
+    xa = ANCHOR[1] + ANCHOR_SCREW_DX
+    for zs in _anchor_screw_z():                    # round each anchor screw's head
+        y0 = b0 + ANCHOR_SPACER_L - 0.01
+        u = u.cut(cyl_y(M4_HEAD[0] + 0.6, yp + 1.0 - y0, y0, x=xa, z=zs))
+    return u
 
 
 def _ob_board() -> cq.Workplane:

@@ -2537,7 +2537,9 @@ def brain_board():
 # screws) is on the TOP edge under the open deck; the internal leads (J3, J9 to the CM5,
 # J4 the optical ribbon, J10-J12 to the brain) come off the +X end. The parts inside the
 # endplate pocket: elec/brain_board.pocket.json (what branner cuts the pocket from).
-# The mount (an M4, branner's pick at x > -124) is ON HOLD until he places it.
+# NO MOUNT SCREW (user, 2026-11-30: "ideally we don't need any screws because the endplate screwing
+# on should hold it in place"): the M4 that was on hold is dropped; the slide-in fit holds the board
+# (frame.install below, src/direct_bench._ob_channel).
 # THE OUTLINE IS NOT CENTRED ON THE ORIGIN (2026-11-19): X0 the panel edge (instrument 0.43),
 # X1 the far end (instrument -167.3). The origin stayed where the 150.83 board's centre was, so
 # the frame below and every board coordinate drawn before the widening (the audio corner, the
@@ -2715,7 +2717,7 @@ BOARD_NOTES = {
                      [X0, 50]],
     "frame": {"instrument_x": "-(board x) - 74.985", "instrument_z": "board y - 58.24",
               "component_face_y": -85.9, "faces": "+Y", "by": "branner 2026-11-13",
-              "install": "+X endplate OFF (user 2026-11-19): drop -Z at the final x, 0.8 clear of the anchor screws' printed spacer bosses (to -168.1; branner), endplate back on (it was: drop at x - 19, slide +X 19)",
+              "install": "NO SCREW (user 2026-11-30): +X endplate OFF, the board slides -X along the body floor's groove, parts facing +Y, until its -X end is in the U off the -Y wall (src/direct_bench._ob_channel: a stop 0.4 past the end, 0.4 off each face over the last 2.4 mm, floor to z -17); the endplate goes back on over the +X end and holds it there. The last 4 mm of the board at its -X end carry no part (measured on kept v6: keep it so)",
               "x_extent_instrument": [-167.3, 0.43]},
     # SIX LAYERS (user, 2026-11-23): JLC quoted 168 x 100 x10 at $45.80 on 4 layers, $54.70 on 6
     # (standard build), and the routes stall on room, not rules. Stackup:
@@ -2776,7 +2778,6 @@ BOARD_NOTES = {
         "J4 / J240 ribbon headers sourced 2026-11-17 (HX PZ1.27-2x10P TP C41376042, JXTCONN A127M05-0B30P51-H10A40 C41427104), both SMD as their lands, NOT shrouded (none stocked at 1.27 mm): J240's pinout is rotation-safe instead (harness.CONN_RIBBON -- a turned plug lands every rail on itself); keep the pin-1 silk. The optical board's end mirrors J4's pinout",
         "J4 ribbon: 12.288 MHz BCLK + five lanes over the ribbon -- keep it short (optical top panel to this board) and series-terminate the clock at its source (SAI1 SCK pin)",
         "the +X endplate pocket (branner) is cut from elec/brain_board.pocket.json: regenerate it whenever the parts within 19 mm of the panel edge move",
-        "the mount: one M4 (branner) at x > -124, not yet placed -- reserve its keepout when it is",
         "A16 voltage declarations: voltage_check has output_power / output_signal seeds; merge them into one brain_board entry",
         "F204 (2920L200/60GR, 2 A hold / 4 A trip, approved 2026-11-14): measure the motors' sub-second step peaks on the first board (output-side INA226 or a scope) -- the hold was chosen on the ~0.4 A ten motors draw moving",
         "Q4/Q5 gate drive (M19): DS46176 publishes no PWR_EN level, only PWR_EN - VCC <= 4 V abs (Rev. 3-2 p.5 and Rev. 10-2 p.5 agree on the +4 V), so Vgs is at most ~4 V. NCEP4090GU Fig.1 is ohmic at 3.5 V typical; with Vth up to 2.2 V (0.7 over typical) it needs >= 4.2 V to be sure. Measure PA_GATE - PA_VOUT (and PB) at a 3 A load on the first board: >= 4.2 V passes; under that, swap in a FET rated at 2.5 V",
