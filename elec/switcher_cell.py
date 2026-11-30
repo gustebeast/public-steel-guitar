@@ -35,8 +35,13 @@ def check(cell, parts, pi):
     solid = [r for r in pl if parts[r].get("crtyd")]
     for a, b in itertools.combinations(solid, 2):
         d = pi._poly_dist(P.crtyd(a), P.crtyd(b))
-        if d < cell.GAP_MM:
-            bad.append("courtyards %s / %s %.2f mm apart (< %.2f)" % (a, b, d, cell.GAP_MM))
+        # GAP_EXCEPT {(a, b): (gap, why)}: a named pair held closer than GAP_MM for a reason
+        gap = cell.GAP_MM
+        for pair, (g, _why) in getattr(cell, "GAP_EXCEPT", {}).items():
+            if set(pair) == {a, b}:
+                gap = g
+        if d < gap:
+            bad.append("courtyards %s / %s %.2f mm apart (< %.2f)" % (a, b, d, gap))
     for r in cell.RULES + cell.OUTER:
         for s, ref, det in pi.check(dict(r, hard=True), P, {}):
             if s < -0.05:

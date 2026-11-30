@@ -746,6 +746,34 @@
    "src": "Vishay SQD50P06-15L datasheet p.1 absolute maximum ratings: VDS -60 V, VGS +/-20 V, ID -50 A",
    "mpn": "SQD50P06-15L_GE3"
   },
+  "C871499": {
+   "mpn": "RT1206BRE07900KL",
+   "kind": "res",
+   "p": 0.25,
+   "v": 200.0,
+   "ohm": 900000.0,
+   "case": "1206",
+   "src": "LCSC C871499 listing (Yageo RT1206BRE07900KL, thin film 0.1 % 50 ppm, 1/4 W, 200 V), read 2026-11-29 for brain R41"
+  },
+  "C70565": {
+   "kind": "xtal",
+   "src": "passive crystal: no voltage rating applies (drive level is a separate check, quality M24)",
+   "mpn": "X322512MOB4SI"
+  },
+  "C40912": {
+   "kind": "fet",
+   "ch": "N",
+   "vds": 50.0,
+   "vgs": 20.0,
+   "id": 0.2,
+   "pins": {
+    "1": "G",
+    "2": "S",
+    "3": "D"
+   },
+   "src": "Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA",
+   "mpn": "BSS138-7-F"
+  },
   "C8545": {
    "kind": "fet",
    "ch": "N",
@@ -3159,6 +3187,124 @@
    },
    "src": "Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
   },
+  "C24374260": {
+   "mpn": "AP33772SDKZ-13",
+   "kind": "ic",
+   "supply": {
+    "VCC": "24",
+    "V5V": "20"
+   },
+   "pins": {
+    "1": {
+     "n": "ISENP",
+     "max": 31.0
+    },
+    "2": {
+     "n": "NC"
+    },
+    "10": {
+     "n": "NC"
+    },
+    "14": {
+     "n": "NC"
+    },
+    "21": {
+     "n": "NC"
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "25": {
+     "n": "EPAD",
+     "gnd": true
+    },
+    "4": {
+     "n": "SDA",
+     "max": 7.0,
+     "note": "open drain; recommended pull-up 4.37-5.33 V (p.5) -- here 3.3 V, above its 1.4 V VIH"
+    },
+    "5": {
+     "n": "SCL",
+     "max": 7.0,
+     "note": "recommended pull-up 4.37-5.33 V (p.5) -- here 3.3 V, above its 1.4 V VIH"
+    },
+    "6": {
+     "n": "FLP",
+     "max": 7.0,
+     "drv": "V5V"
+    },
+    "7": {
+     "n": "NC"
+    },
+    "8": {
+     "n": "LED",
+     "max": 7.0,
+     "drv": "V5V"
+    },
+    "9": {
+     "n": "INT",
+     "max": 7.0,
+     "drv": "V5V",
+     "note": "push-pull, VGPIOO 4.37-5.33 V (p.6)"
+    },
+    "11": {
+     "n": "NC"
+    },
+    "12": {
+     "n": "V18",
+     "max": 5.0
+    },
+    "13": {
+     "n": "OTP",
+     "max": 7.0,
+     "drv": "V5V",
+     "note": "100 uA +/-8 % current source into the NTC (p.6); compliance taken as V5V"
+    },
+    "15": {
+     "n": "IFB",
+     "max": 7.0,
+     "drv": "V5V",
+     "note": "no row in the abs max table; an AI pin of the 5 V class (Note 4), rated 7 V and bounded by V5V (ASSUMED)"
+    },
+    "16": {
+     "n": "CC2",
+     "max": 34.0
+    },
+    "17": {
+     "n": "CC1",
+     "max": 34.0
+    },
+    "18": {
+     "n": "DN",
+     "max": 7.0
+    },
+    "19": {
+     "n": "DP",
+     "max": 7.0
+    },
+    "20": {
+     "n": "V5V",
+     "max": 7.0,
+     "rec": 5.33
+    },
+    "22": {
+     "n": "VOUT",
+     "max": 31.0
+    },
+    "23": {
+     "n": "PWR_EN",
+     "max": "VCC+4",
+     "note": "PWR_EN -0.3..38 V to GND; to VCC -16..+4 V in Rev. 3-2 p.5 (-30..+4 in Rev. 10-2); the VCC-relative limit is the tighter one here"
+    },
+    "24": {
+     "n": "VCC",
+     "max": 34.0,
+     "rec": 31.0
+    }
+   },
+   "src": "Diodes AP33772S datasheet DS46176 Rev. 3-2 (June 2024, the -FA01 sheet) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -16..+4 to VCC (-30..+4 in Rev. 10-2), CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout (7 and 11 NC). IFB has no abs max row. LCSC lists C24374260 as AP33772SDKZ-13-FA01; copied 2026-11-30 from the C50341643 (-FA02) entry, whose every other row reads the same in both revisions"
+  },
   "C2941042": {
    "mpn": "LM74700QDBVRQ1",
    "kind": "ic",
@@ -4511,6 +4657,227 @@
    "ohm": 220.0,
    "case": "0805",
    "src": "JLCPCB parts API attributes for C17557 (0805W8F2200T5E, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-22"
+  },
+  "C5266147": {
+   "mpn": "ARG03BTC6493",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 649000.0,
+   "case": "0603",
+   "src": "JLCPCB parts API for C5266147 (ARG03BTC6493, Viking): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, 365 in stock, fetched 2026-11-26 (brain R239, the +24V OVP divider top)"
+  },
+  "C2653260": {
+   "mpn": "SN74LVC1G139DCTR",
+   "kind": "ic",
+   "supply": {
+    "VCC": "8"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 5.5,
+   "pins": {
+    "1": {
+     "n": "A",
+     "max": 6.5
+    },
+    "2": {
+     "n": "B",
+     "max": 6.5
+    },
+    "3": {
+     "n": "Y3",
+     "max": 3.8
+    },
+    "4": {
+     "n": "GND",
+     "gnd": true
+    },
+    "5": {
+     "n": "Y2",
+     "max": 3.8
+    },
+    "6": {
+     "n": "Y1",
+     "max": 3.8
+    },
+    "7": {
+     "n": "Y0",
+     "max": 3.8
+    },
+    "8": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 5.5
+    }
+   },
+   "src": "TI SN74LVC1G139 ZHCSHF2E (2018) p.4 6.1 absolute maximum: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO in the high or low state -0.5..VCC + 0.5 V (taken at a 3.3 V VCC: 3.8 V); p.5 6.3 recommended VCC 1.65-5.5 V; p.3 DCT pinout 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC (tools/datasheet.py C2653260)"
+  },
+  "C2868382": {
+   "mpn": "TLV6700DDCR",
+   "kind": "ic",
+   "supply": {
+    "VDD": "5"
+   },
+   "supply_max": 20.0,
+   "supply_rec": 18.0,
+   "pins": {
+    "1": {
+     "n": "OUTA",
+     "max": 20.0
+    },
+    "2": {
+     "n": "GND",
+     "gnd": true
+    },
+    "3": {
+     "n": "INA+",
+     "max": 7.0
+    },
+    "4": {
+     "n": "INB-",
+     "max": 7.0
+    },
+    "5": {
+     "n": "VDD",
+     "max": 20.0,
+     "rec": 18.0
+    },
+    "6": {
+     "n": "OUTB",
+     "max": 20.0
+    }
+   },
+   "src": "TI TLV6700 ZHCSHH1B (2019) p.4 7.1 absolute maximum: VDD -0.3..20 V, OUTA / OUTB -0.3..20 V, INA+ / INB- -0.3..7 V; p.3 VDD 1.8-18 V; p.3 DDC pinout 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (tools/datasheet.py C2868382)"
+  },
+  "C95204": {
+   "mpn": "RT0603BRD0710KL",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 10000.0,
+   "case": "0603",
+   "src": "JLCPCB parts API for C95204 (RT0603BRD0710KL, YAGEO): 100 mW, 75 V, thin film +-0.1 % +-25 ppm, fetched 2026-11-26 (brain R245, the +24V OVP divider bottom)"
+  },
+  "C33360": {
+   "mpn": "0402WGF2741TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 2740.0,
+   "case": "0402",
+   "src": "JLCPCB parts API search for C33360 (UniOhm 0402WGF2741TCE; 1/16 W, 50 V as the series), fetched 2026-11-26"
+  },
+  "C2862344": {
+   "mpn": "SN74LVC1G17DBVT",
+   "kind": "ic",
+   "supply": {
+    "VCC": "5"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 3.6,
+   "pins": {
+    "1": {
+     "n": "NC",
+     "max": 6.5
+    },
+    "2": {
+     "n": "A",
+     "max": 6.5
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "4": {
+     "n": "Y",
+     "max": "VCC+0.5"
+    },
+    "5": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 3.6
+    }
+   },
+   "src": "TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+  },
+  "C6076": {
+   "mpn": "74LVC1G17GV,125",
+   "kind": "ic",
+   "supply": {
+    "VCC": "5"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 5.5,
+   "pins": {
+    "1": {
+     "n": "NC"
+    },
+    "2": {
+     "n": "A",
+     "max": 6.5,
+     "rec": 5.5,
+     "note": "VI 0..5.5 V at any VCC (p.5 Table 6); IOFF +-2 uA at VCC = 0 (pp.5-6 Table 7)"
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "4": {
+     "n": "Y",
+     "max": "VCC+0.5"
+    },
+    "5": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 5.5
+    }
+   },
+   "src": "Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024) p.4 Table 5 Limiting values: VCC -0.5..+6.5 V, VI -0.5..+6.5 V, VO active -0.5..VCC+0.5, power-down (VCC = 0) -0.5..+6.5 V; p.5 Table 6 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V, VH 0.25-0.64 V; p.3 Table 3 pinout, GV = SOT753 (SC-74A), pin 1 n.c. (read 2026-11-30 with tools/datasheet.py)"
+  },
+  "C96446": {
+   "mpn": "CL10A106MA8NRNC",
+   "kind": "cap",
+   "v": 25.0,
+   "diel": "X5R",
+   "c": "10uF",
+   "case": "0603",
+   "src": "Samsung part number code CL10 A 106 M A: 0603, X5R, 10 uF, 20 %, 25 V (JLCPCB catalogue C96446, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C913904": {
+   "mpn": "CL10A225KB8NNNC",
+   "kind": "cap",
+   "v": 50.0,
+   "diel": "X5R",
+   "c": "2.2uF",
+   "case": "0603",
+   "src": "Samsung part number code CL10 A 225 K B: 0603, X5R, 2.2 uF, 10 %, 50 V (JLCPCB catalogue C913904, read 2026-11-30)"
+  },
+  "C170151": {
+   "mpn": "CL05A225KO5NQNC",
+   "kind": "cap",
+   "v": 16.0,
+   "diel": "X5R",
+   "c": "2.2uF",
+   "case": "0402",
+   "src": "Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C25105": {
+   "mpn": "0402WGF330JTCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 33.0,
+   "case": "0402",
+   "src": "UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C22939": {
+   "mpn": "0603WAF220KT5E",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 2.2,
+   "case": "0603",
+   "src": "UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   }
  }
 }

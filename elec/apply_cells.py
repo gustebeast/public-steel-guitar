@@ -14,7 +14,10 @@ hard rules tie to it. For each cell this tool:
     their nets within ESC_MM of the anchor's remembered seat. A snapshot left in place would pin the escape fan-out where the old
     layout put it.
 A fixed rule on any of those parts that has a real hold class (mate / mechanical / user /
-physical) stops the tool: a cell cannot move a part that is held for a reason.
+physical) stops the tool: a cell cannot move a part that is held for a reason. The one
+exception is a "physical" hold on the ANCHOR: the cell is then laid round that held seat
+(a group on a fixed anchor), which is how declared copper drawn at fixed coordinates keeps
+the cell it was drawn for.
 
 usage: py -3.12 elec/apply_cells.py [--check]   (--check: exit 1 if the file would change)
 """
@@ -32,6 +35,9 @@ INTENT = os.path.join(HERE, "brain_board.intent.json")
 NETLIST = os.path.join(HERE, "out", "brain_board.net")
 CELLS = ["lm5122_cell", "tps552892_cell"]   # landed one at a time, each after its route A/B
 ESC_MM = 8.0 + 20.0              # anchor-seat radius for releasing a net neighbour's snapshot
+HELD_ANCHOR = ("physical",)     # an anchor may be held when the cell's declared copper is drawn
+                                 # at fixed coordinates (bronner 2026-11-25 fold): the cell lays
+                                 # out round that seat, its members stay free of holds
 NET_MAX = 12                     # nets with more parts than this are rails, not escape nets
 
 
@@ -81,6 +87,9 @@ def apply(rules, cell, nets):
             continue
         if k == "fixed" and r.get("ref") in release and _snapshot(r):
             log["released"].append(r["ref"])
+            continue
+        if k == "fixed" and r.get("ref") == cell.ANCHOR and r.get("hold") in HELD_ANCHOR:
+            out.append(r)           # a held anchor seats the whole cell (place_init: members expand from it)
             continue
         if k == "fixed" and r.get("ref") in every:
             raise SystemExit("%s: %s is held for a reason (%s): a cell cannot move it"

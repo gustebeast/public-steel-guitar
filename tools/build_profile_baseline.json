@@ -1,340 +1,598 @@
 {
-  "lib_s": 1.453239,
-  "real_total_s": 119.30299039981351,
+  "lib_s": 1.924385,
+  "real_total_s": 54.037898500099786,
   "modules": {
-    "src.dimensions": 2.0326397451339918e-05,
-    "src.helpers": 1.4676916262802555e-05,
-    "src.components": 3.7132346684303434e-06,
-    "src.motor_bank": 0.011906927020349194,
-    "src.nut_block": 0.004617000782244106,
-    "src.latch": 1.8490735166043653e-05,
-    "src.legs": 4.6344186189055014e-05,
-    "src.board_geom": 2.1910599149609295e-05,
-    "src.knee_lever": 0.1718851969366231,
-    "src.foot_light": 1.8842779987881293e-05,
-    "src.chassis": 0.18746012924781605,
-    "src.electronics": 5.299112770613236e-05,
-    "src.pickup_mount": 3.5791223553493385e-06,
-    "src.ui_panel": 1.983185829685371e-05,
-    "src.fret_light": 3.875007646084307e-05,
-    "src.top_plate": 0.03776388994862146,
-    "src.optical_pickup": 0.00036431609848455184,
-    "src.endplate_base": 4.425706331673186e-06,
-    "src.screw_rail": 0.00631994216970758,
-    "src.bridge_endplate": 0.07609385958873828,
-    "src.belt_tensioner": 0.0006564797725315227,
-    "src.tension_fork": 0.0010967788783960316,
-    "src.leg_stack": 5.55308796351039e-05,
-    "src.leg_pogo": 3.068657363684761e-05,
-    "src.wiring": 6.767642598850247e-05,
-    "src.leg_latch": 0.00020093377307361671,
-    "src.bar_latch": 5.3158768097483615e-05,
-    "src.leg_trrs": 4.626874801294695e-06,
-    "src.bar_trrs": 5.188470112321405e-06,
-    "src.pedal_bar": 4.1683783309490066e-05,
-    "src.knee_lever_vert": 0.10254900534344967,
-    "src.build": 0.09535816295865274
+    "src.helpers": 1.432328090994454e-05,
+    "src.dimensions": 3.2292151405495124e-05,
+    "src.pickup_mount": 1.0141030928487866e-05,
+    "src.deck_layout": 3.182951313321009e-05,
+    "src.components": 5.348098427614952e-05,
+    "src.servo42d": 3.734416133884765e-05,
+    "src.m3_hardware": 7.346695763886282e-06,
+    "src.motor_coupler": 2.542659944478527e-05,
+    "src.test": 7.92036722151972e-06,
+    "src.nut_block_v2": 0.00010627726390931718,
+    "src.test.nut_flex_study": 0.00018438910980192173,
+    "src.jack_socket": 1.3083410340220658e-05,
+    "src.board_geom": 2.2336175785921268e-05,
+    "src.body_adapter_v2": 2.8517023103649275e-05,
+    "src.build": 0.12559100535686946
   },
   "parts": [
     {
-      "part": "bridge_endplate",
-      "share": 0.005137520006350186,
-      "faces": 625
-    },
-    {
-      "part": "keyhead_endplate",
-      "share": 0.032736072137628615,
-      "faces": 384
-    },
-    {
-      "part": "knee_housing",
-      "share": 0.0017655994984599741,
-      "faces": 436
-    },
-    {
-      "part": "knee_lever",
-      "share": 0.00031724519079072254,
-      "faces": 82
-    },
-    {
-      "part": "kl_axle",
-      "share": 0.00014221018239860415,
-      "faces": 22
-    },
-    {
-      "part": "kl_magnet_cap",
-      "share": 0.0001756075012725347,
-      "faces": 23
-    },
-    {
-      "part": "kv_housing",
-      "share": 0.0008620571839100214,
-      "faces": 212
-    },
-    {
-      "part": "kv_lever",
-      "share": 0.0001568468646898194,
-      "faces": 35
-    },
-    {
-      "part": "cart_base",
-      "share": 0.00015291318271553123,
-      "faces": 38
-    },
-    {
-      "part": "cart_piston",
-      "share": 7.835930989485563e-05,
-      "faces": 11
-    },
-    {
-      "part": "screw_pulley_hi",
-      "share": 0.005461400404588757,
-      "faces": 73
-    },
-    {
-      "part": "screw_pulley_lo",
-      "share": 0.004157099485307063,
-      "faces": 73
-    },
-    {
-      "part": "motor_pulley",
-      "share": 0.0012901864354189503,
-      "faces": 48
-    },
-    {
-      "part": "tension_fork",
-      "share": 0.0004585777758887114,
-      "faces": 8
-    },
-    {
       "part": "ui_clamp",
-      "share": 0.0011423510802786097,
-      "faces": 39
-    },
-    {
-      "part": "ui_knob",
-      "share": 0.000408998130255554,
-      "faces": 8
-    },
-    {
-      "part": "pickup_zplate",
-      "share": 0.0003736310369092409,
+      "share": 0.003160257980985293,
       "faces": 50
     },
     {
-      "part": "leg_foot",
-      "share": 0.00022749974566143715,
+      "part": "ui_pwr_cap",
+      "share": 0.0003403185636129118,
+      "faces": 8
+    },
+    {
+      "part": "ui_knob",
+      "share": 0.000593402054693568,
+      "faces": 8
+    },
+    {
+      "part": "saw_jig",
+      "share": 0.002381539689118,
+      "faces": 40
+    },
+    {
+      "part": "motor_shaft_saw_jig",
+      "share": 0.0039063251138119915,
+      "faces": 56
+    },
+    {
+      "part": "saw_jig_cap",
+      "share": 0.0005161174059490174,
+      "faces": 14
+    },
+    {
+      "part": "screw_spin_jig",
+      "share": 0.011516387891914451,
+      "faces": 71
+    },
+    {
+      "part": "pin_drill_jig",
+      "share": 0.0011683041298568915,
+      "faces": 26
+    },
+    {
+      "part": "pin_drill_bushing_pilot",
+      "share": 0.00038284797485976693,
+      "faces": 6
+    },
+    {
+      "part": "pin_drill_bushing_pin",
+      "share": 0.00039022983105964094,
+      "faces": 6
+    },
+    {
+      "part": "pin_drill_bushing_pilot_1",
+      "share": 0.0015631510910232233,
+      "faces": 7
+    },
+    {
+      "part": "pin_drill_bushing_pilot_2",
+      "share": 0.0016050143034710375,
+      "faces": 9
+    },
+    {
+      "part": "pin_drill_bushing_pilot_3",
+      "share": 0.001620999380515221,
       "faces": 11
     },
     {
-      "part": "body_adapter",
-      "share": 0.004532074159938252,
-      "faces": 122
+      "part": "ream_jig",
+      "share": 0.0024815879913224017,
+      "faces": 23
     },
     {
-      "part": "body_adapter_px_py",
-      "share": 0.003313895139921278,
-      "faces": 94
+      "part": "guide_rod_saw_jig",
+      "share": 0.0018217029666504638,
+      "faces": 37
     },
     {
-      "part": "body_adapter_px_my",
-      "share": 0.002479339361337774,
-      "faces": 84
-    },
-    {
-      "part": "body_adapter_mx_my",
-      "share": 0.002511433276002142,
-      "faces": 84
-    },
-    {
-      "part": "fixed_sleeve",
-      "share": 0.000906037640772061,
-      "faces": 27
-    },
-    {
-      "part": "adjust_sleeve",
-      "share": 0.0007154288399960261,
-      "faces": 24
-    },
-    {
-      "part": "fixed_tenon",
-      "share": 0.0028181263425133074,
-      "faces": 88
-    },
-    {
-      "part": "adjust_tenon",
-      "share": 0.01344577864032651,
-      "faces": 253
-    },
-    {
-      "part": "leg_latch_slider",
-      "share": 0.0018863701504274613,
-      "faces": 33
-    },
-    {
-      "part": "bar_latch_frame",
-      "share": 0.0008098866563040824,
-      "faces": 30
-    },
-    {
-      "part": "bar_latch_collar",
-      "share": 0.0019979893144923054,
-      "faces": 54
-    },
-    {
-      "part": "pedal_bar_a",
-      "share": 0.06452956354410896,
-      "faces": 504
-    },
-    {
-      "part": "pedal_bar_b",
-      "share": 0.0915122157740958,
-      "faces": 658
-    },
-    {
-      "part": "pedal_bar_c",
-      "share": 0.011088587097499639,
-      "faces": 48
-    },
-    {
-      "part": "pedal_lid_a",
-      "share": 0.00032747879882875523,
+      "part": "jack_nut_socket",
+      "share": 0.0009805784733342474,
       "faces": 15
     },
     {
-      "part": "pedal_lid_b",
-      "share": 0.00029253751190349154,
+      "part": "spring_saw_jig",
+      "share": 0.0024431853139188575,
+      "faces": 35
+    },
+    {
+      "part": "key_seat_plate",
+      "share": 0.0009894500248039352,
+      "faces": 20
+    },
+    {
+      "part": "wall_bar_blank",
+      "share": 0.00044391807730695735,
       "faces": 10
     },
     {
-      "part": "pedal_lever",
-      "share": 0.002695812560214929,
-      "faces": 24
+      "part": "keyhole_plate",
+      "share": 0.0008080403055948271,
+      "faces": 12
     },
     {
-      "part": "pedal_detent_nub",
-      "share": 7.062605879265983e-05,
-      "faces": 3
+      "part": "yoke_0",
+      "share": 0.0002724661838849842,
+      "faces": 20
     },
     {
-      "part": "top_plate_0",
-      "share": 0.000611877370697041,
-      "faces": 57
+      "part": "yoke_1",
+      "share": 0.0002687687789345621,
+      "faces": 20
     },
     {
-      "part": "top_plate_0_color",
-      "share": 0.00036009742849820304,
-      "faces": 38
+      "part": "yoke_2",
+      "share": 0.00026690897292162456,
+      "faces": 20
     },
     {
-      "part": "top_plate_1",
-      "share": 0.0002759813466644526,
-      "faces": 30
+      "part": "yoke_3",
+      "share": 0.0006709383786895844,
+      "faces": 20
     },
     {
-      "part": "top_plate_1_color",
-      "share": 0.0001643546397003508,
-      "faces": 22
+      "part": "yoke_4",
+      "share": 0.0002597454817639736,
+      "faces": 20
     },
     {
-      "part": "top_plate_2",
-      "share": 0.0002768891199531782,
-      "faces": 30
+      "part": "yoke_5",
+      "share": 0.00027565468716951575,
+      "faces": 20
     },
     {
-      "part": "top_plate_2_color",
-      "share": 0.00016614336263515086,
-      "faces": 22
+      "part": "yoke_6",
+      "share": 0.00028038655136421317,
+      "faces": 20
     },
     {
-      "part": "top_plate_3",
-      "share": 0.002328717822169507,
-      "faces": 243
+      "part": "yoke_7",
+      "share": 0.0002655673222183512,
+      "faces": 20
     },
     {
-      "part": "top_plate_3_color",
-      "share": 0.002459616468900078,
-      "faces": 222
+      "part": "yoke_8",
+      "share": 0.00028708370282395376,
+      "faces": 20
     },
     {
-      "part": "top_plate_4",
-      "share": 0.0011168730942702882,
-      "faces": 127
+      "part": "yoke_9",
+      "share": 0.0002662964403015176,
+      "faces": 20
     },
     {
-      "part": "top_plate_4_color",
-      "share": 0.0015136636509737308,
-      "faces": 169
+      "part": "collar_0",
+      "share": 0.009194197290961345,
+      "faces": 851
     },
     {
-      "part": "chassis_0_light",
-      "share": 0.00011050519298835887,
-      "faces": 6
+      "part": "collar_1",
+      "share": 0.009231902309923785,
+      "faces": 851
     },
     {
-      "part": "chassis_1_light",
-      "share": 8.943782510827324e-05,
-      "faces": 6
+      "part": "collar_2",
+      "share": 0.009286649072519427,
+      "faces": 851
     },
     {
-      "part": "chassis_2_light",
-      "share": 7.47240281377457e-05,
-      "faces": 6
+      "part": "collar_3",
+      "share": 0.009215238079571718,
+      "faces": 851
     },
     {
-      "part": "chassis_0",
-      "share": 0.004226928413823879,
-      "faces": 564
+      "part": "collar_4",
+      "share": 0.009197970568896862,
+      "faces": 851
     },
     {
-      "part": "chassis_1",
-      "share": 0.003315727448713923,
-      "faces": 470
+      "part": "collar_5",
+      "share": 0.009163977758883704,
+      "faces": 851
     },
     {
-      "part": "chassis_2",
-      "share": 0.005256884155946077,
-      "faces": 650
+      "part": "collar_6",
+      "share": 0.009082703317728593,
+      "faces": 851
     },
     {
-      "part": "coil_mandrel",
-      "share": 0.0016040838484492287,
+      "part": "collar_7",
+      "share": 0.009349547521876075,
+      "faces": 851
+    },
+    {
+      "part": "collar_8",
+      "share": 0.009081498607919488,
+      "faces": 851
+    },
+    {
+      "part": "collar_9",
+      "share": 0.009026442803028376,
+      "faces": 851
+    },
+    {
+      "part": "plug_0",
+      "share": 0.032728456307503546,
+      "faces": 353
+    },
+    {
+      "part": "plug_1",
+      "share": 0.029525963153568008,
+      "faces": 352
+    },
+    {
+      "part": "plug_2",
+      "share": 0.028663400002659885,
+      "faces": 350
+    },
+    {
+      "part": "plug_3",
+      "share": 0.027844158299288744,
+      "faces": 352
+    },
+    {
+      "part": "plug_4",
+      "share": 0.028141309011363462,
+      "faces": 353
+    },
+    {
+      "part": "plug_5",
+      "share": 0.02788767405530248,
+      "faces": 352
+    },
+    {
+      "part": "plug_6",
+      "share": 0.027779499974277595,
+      "faces": 352
+    },
+    {
+      "part": "plug_7",
+      "share": 0.027951253507726318,
+      "faces": 360
+    },
+    {
+      "part": "plug_8",
+      "share": 0.027783876532266612,
+      "faces": 357
+    },
+    {
+      "part": "plug_9",
+      "share": 0.02786776765575624,
+      "faces": 357
+    },
+    {
+      "part": "coupler_0",
+      "share": 0.0014304886413911211,
+      "faces": 70
+    },
+    {
+      "part": "coupler_1",
+      "share": 0.0014753145890046505,
+      "faces": 76
+    },
+    {
+      "part": "coupler_2",
+      "share": 0.0014026322655600588,
+      "faces": 70
+    },
+    {
+      "part": "coupler_3",
+      "share": 0.001395746357594396,
+      "faces": 70
+    },
+    {
+      "part": "coupler_4",
+      "share": 0.0014036537708340727,
+      "faces": 70
+    },
+    {
+      "part": "coupler_5",
+      "share": 0.0013982094433915395,
+      "faces": 70
+    },
+    {
+      "part": "coupler_6",
+      "share": 0.0016216674304200239,
+      "faces": 70
+    },
+    {
+      "part": "coupler_7",
+      "share": 0.001570916011936482,
+      "faces": 76
+    },
+    {
+      "part": "coupler_8",
+      "share": 0.0014579008840611442,
+      "faces": 70
+    },
+    {
+      "part": "coupler_9",
+      "share": 0.001416764939667898,
+      "faces": 70
+    },
+    {
+      "part": "housing_0",
+      "share": 0.0005942847685062334,
+      "faces": 63
+    },
+    {
+      "part": "housing_1",
+      "share": 0.0006567094761655402,
+      "faces": 69
+    },
+    {
+      "part": "housing_2",
+      "share": 0.0006036892792844448,
+      "faces": 64
+    },
+    {
+      "part": "housing_3",
+      "share": 0.0006015648443190711,
+      "faces": 67
+    },
+    {
+      "part": "housing_4",
+      "share": 0.0006464296533048022,
+      "faces": 68
+    },
+    {
+      "part": "housing_5",
+      "share": 0.0006381817383968843,
+      "faces": 65
+    },
+    {
+      "part": "housing_6",
+      "share": 0.0005665542301662585,
+      "faces": 60
+    },
+    {
+      "part": "housing_7",
+      "share": 0.0009796920583872216,
+      "faces": 77
+    },
+    {
+      "part": "housing_8",
+      "share": 0.0006720635146485241,
+      "faces": 70
+    },
+    {
+      "part": "housing_9",
+      "share": 0.0007296046126815237,
+      "faces": 85
+    },
+    {
+      "part": "collar_a_0",
+      "share": 0.0014091055002760358,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_2",
+      "share": 0.0013525007822346355,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_3",
+      "share": 0.0013592071870688587,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_4",
+      "share": 0.001362419746649569,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_5",
+      "share": 0.0013605303323696214,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_6",
+      "share": 0.0013657562942313499,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_8",
+      "share": 0.001364222185618503,
+      "faces": 66
+    },
+    {
+      "part": "collar_a_9",
+      "share": 0.0013648421207766216,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_0",
+      "share": 0.0013644831134365788,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_1",
+      "share": 0.001379777935116252,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_2",
+      "share": 0.0013784992028892315,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_3",
+      "share": 0.0013539405127291667,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_4",
+      "share": 0.0013535093338076793,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_5",
+      "share": 0.0013578729380957241,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_6",
+      "share": 0.0015581971606519426,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_7",
+      "share": 0.0013596716756610072,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_8",
+      "share": 0.001357432506338336,
+      "faces": 66
+    },
+    {
+      "part": "collar_b_9",
+      "share": 0.001395133824704998,
+      "faces": 66
+    },
+    {
+      "part": "lid_0",
+      "share": 0.0003444952619622146,
+      "faces": 35
+    },
+    {
+      "part": "lid_1",
+      "share": 0.00035238046866502043,
+      "faces": 35
+    },
+    {
+      "part": "lid_2",
+      "share": 0.0003440899907119587,
+      "faces": 35
+    },
+    {
+      "part": "lid_3",
+      "share": 0.0003617202101305079,
+      "faces": 35
+    },
+    {
+      "part": "lid_4",
+      "share": 0.0003724238091054307,
+      "faces": 35
+    },
+    {
+      "part": "lid_5",
+      "share": 0.0003510462199611768,
+      "faces": 35
+    },
+    {
+      "part": "lid_6",
+      "share": 0.00034789842915460884,
+      "faces": 35
+    },
+    {
+      "part": "lid_7",
+      "share": 0.0003344412066817111,
+      "faces": 35
+    },
+    {
+      "part": "lid_8",
+      "share": 0.0003843302675915692,
+      "faces": 35
+    },
+    {
+      "part": "lid_9",
+      "share": 0.0003990421649181453,
+      "faces": 35
+    },
+    {
+      "part": "mplate_0",
+      "share": 0.00026850044884776556,
       "faces": 19
     },
     {
-      "part": "coil_mandrel_sleeve",
-      "share": 0.00022550817777223435,
-      "faces": 4
+      "part": "mplate_1",
+      "share": 0.00020168067779693306,
+      "faces": 19
     },
     {
-      "part": "lever_prog_jig",
-      "share": 0.0018325022641078016,
-      "faces": 45
+      "part": "mplate_2",
+      "share": 0.00020949741405265466,
+      "faces": 19
     },
     {
-      "part": "test_section_tenon",
-      "share": 0.0002695598818552116,
-      "faces": 16
+      "part": "mplate_3",
+      "share": 0.00020176025164709828,
+      "faces": 19
     },
     {
-      "part": "test_section_mortise",
-      "share": 0.00027312307867094243,
-      "faces": 16
+      "part": "mplate_4",
+      "share": 0.00021117956696275095,
+      "faces": 19
     },
     {
-      "part": "test_cover_seat",
-      "share": 0.0005008415947573301,
-      "faces": 26
+      "part": "mplate_5",
+      "share": 0.000204565690218245,
+      "faces": 19
     },
     {
-      "part": "test_cover_plate",
-      "share": 0.00048126622649944246,
-      "faces": 26
+      "part": "mplate_6",
+      "share": 0.00020659944819966338,
+      "faces": 19
     },
     {
-      "part": "test_belt_tensioner",
-      "share": 0.002511202770172545,
-      "faces": 104
+      "part": "mplate_7",
+      "share": 0.00020421223457974279,
+      "faces": 19
+    },
+    {
+      "part": "mplate_8",
+      "share": 0.00020416967180388992,
+      "faces": 19
+    },
+    {
+      "part": "mplate_9",
+      "share": 0.00020586107728059615,
+      "faces": 19
+    },
+    {
+      "part": "body",
+      "share": 0.11544568484638003,
+      "faces": 1080
+    },
+    {
+      "part": "endplate",
+      "share": 0.24024354499983513,
+      "faces": 1189
+    },
+    {
+      "part": "anchor",
+      "share": 0.008430374101225008,
+      "faces": 54
+    },
+    {
+      "part": "adapter_0",
+      "share": 0.0005619408014632188,
+      "faces": 64
+    },
+    {
+      "part": "adapter_1",
+      "share": 0.0005201941742091731,
+      "faces": 64
+    },
+    {
+      "part": "adapter_2",
+      "share": 0.0005070996607492603,
+      "faces": 64
+    },
+    {
+      "part": "adapter_3",
+      "share": 0.0005139559599093314,
+      "faces": 64
     }
   ]
 }
