@@ -2624,6 +2624,7 @@ _AMPS_AUDIT = [
     ("+5V_A", None, None, (None, 2, "audio LDO load")),
     ("+3V3_A", None, None, (None, 2, "audio 3V3 load")),
     ("+3V3_UI", None, None, (None, 2, "UI board load")),
+    ("+3V3_HUB", None, None, (None, 2, "CH334P hub supply, ~85 mA with two ports up (the U45 note in _hub)")),
 ]
 
 
@@ -2826,6 +2827,12 @@ def _merged_quality(paths, q):
 # A4: the merged board's ICs, each pinout read against the maker's sheet (2026-11-18). U221's
 # reading found pad 8 (VOUT) on GND -- fixed in brain.py the same day.
 IC_PINOUTS = {
+    "BSS138-7-F": (
+        "Diodes Inc. BSS138 DS30144 (LCSC C40912) p.1 SOT23 Top View: D alone on one side, G and S "
+        "on the two-lead side, G on the left -- JEDEC SOT-23 numbers the two-lead side 1, 2 and the "
+        "single lead 3, so 1 G, 2 S, 3 D; KiCad SOT-23 as numbered -- Q230: 1 CM5_3V3 (gate), 2 "
+        "CM5_MCU_RST (source, the CM5 side), 3 CM5_MCU_RST_G (drain, the MCU side); Q231 the same "
+        "on CM5_SWDIO (read 2026-11-29)"),
     "SN74LVC1G139DCTR": (
         "TI SN74LVC1G139 ZHCSHF2E (Jan 2018, the Chinese edition of SCES602E) p.3 s5 DCT SM8 Top View "
         "+ Pin Functions: 1 A, 2 B, 3 Y3, 4 GND, 5 Y2, 6 Y1, 7 Y0, 8 VCC; KiCad "
@@ -2948,6 +2955,7 @@ def quality_notes(net_path):
         unc["U37.1[34]"] = "CH334P RESET#/CDP and PGANG: internal pull-ups, float (WCH V2.91 Fig 1-1)"
         unc["U39.1"] = "SN74LVC1G17 DBV pin 1 is NC (SCES351V)"
         unc["U42.4"] = "TPS22918 CT floating: fastest rise"
+        unc["U45.4"] = "TPS22918 CT floating: fastest rise (U37's hub rail, C52 / C53 only)"
         unc["U42.5"] = "TPS22918 QOD floating: no output discharge needed on U30's input"
         unc["U5.4"] = "LMR33640 PG: unread"
         unc["U205.4"] = "TPS552892 CC flag: unused"
@@ -2975,6 +2983,8 @@ def quality_notes(net_path):
         paths[-1] = {"net": "V5_PRE", "from": "L1.2", "to": ["U42.1"], "amps": 0.3}
         paths += [
             {"net": "V5_ISO", "from": "U42.6", "to": ["U30.2"], "amps": 0.3},
+            # the hub's switched 3.3 V (U45, manual review M18): U37's two supply pins
+            {"net": "+3V3_HUB", "from": "U45.6", "to": ["U37.15", "U37.16"], "amps": 0.1, "split": True},
             # the service port (_service_port): the PC's 5 V in through the ideal diode, and
             # the expansion board's 1 A out through U36
             {"net": "SVC_VBUS", "from": "J7.A4", "to": ["Q8.1", "Q8.2", "Q8.3"], "amps": 1.5,
@@ -3007,6 +3017,13 @@ def quality_notes(net_path):
                     for n, fl, r in (("PA_VBUS", "FL1", "R70"), ("PB_VBUS", "FL2", "R75"))]
     if MERGED:
         paths, q = _merged_quality(paths, q)
+    # ⚠ TWO 5 V RAILS WHOSE NAMES DO NOT SAY SO (bronner 2026-11-29). quality A1 allows a rail
+    # 2 % of the volts in its NAME and 50 mV when the name has none: V5_PRE (the 5 V buck's
+    # output) and VSTBY (the buck's input, 5 V at its least -- a PC's USB) were held to 50 mV
+    # where +5V_x rails get 100. Stated here, the same 2 %.
+    for x in paths:
+        if x["net"] in ("V5_PRE", "VSTBY"):
+            x.setdefault("max_drop_mv", 100.0)
     q["power_paths"] = _audit_amps(paths) if POWER_SIZING else paths
     if POWER_SIZING and MERGED:
         # ⚠ THE SWITCH NODES WERE NOT POWER (brain_board fg/9m, 2026-11-21): no inductor net was in
@@ -3030,8 +3047,18 @@ def quality_notes(net_path):
     if MERGED:
         import brain as BR
         fl = next(m for m in BR.BOARD_NOTES["match"] if m["name"] == "FLASH")
-        match.append(dict(fl, why="the hub's DS1 (U37) -> U209 / U210, the arm-flashing "
-                          "switches. " + BR._USB_HS))
+        # ⚠ THE FLASH LANE IS NOT A COUPLED PAIR (bronner 2026-11-29, kept board v1). Every target
+        # on it is a CH32V203 -- full speed, 12 Mbps, 83 ns a bit, 4-20 ns edges -- and the lane
+        # leaves the board on a ribbon. It taps three switches (U213, U210, U209) and twists
+        # between the hub and the first; held to one layer and equal vias it never routed in any
+        # fold or seed (FLASH_DP carried no copper). The router also couples ANY two-net match
+        # group, so the lane is in neither diff_pairs nor a same-layer group: two plain nets, the
+        # skew budget 60 mm (0.4 ns of an 83 ns bit; the kept board measures 26 mm), ten vias a
+        # rail (it measures nine on FLASH_DM: three taps and the layer changes between them).
+        match.append(dict(fl, same_layer=False, equal_vias=False, max_vias=10, max_skew_mm=60.0,
+                          why="the hub's DS1 (U37) -> U213 / U210 / U209, the arm-flashing "
+                          "switches: USB full speed only (CH32V203 targets, 12 Mbps, 83 ns a "
+                          "bit) -- skew budgeted, not coupled, layer changes allowed"))
         for n, w in (("HUBU", "the CM5's USB3-1 2.0 lane -> the hub's upstream (U37)."),
                      ("HUB2", "the hub's DS2 (U37) -> the service-port switch (U38)."),
                      ("SVC", "the service port J7 -> U38: the expansion board, or a PC's "
@@ -3047,6 +3074,17 @@ def quality_notes(net_path):
     match = [dict(m, max_vias=4, equal_vias=True, return_via_mm=1.0)
              if m.get("same_layer") and m.get("max_vias") == 2 and len(m.get("nets", ())) == 2 else m
              for m in match]
+    # ⚠ THE H743's LINK TO THE CM5 IS FULL SPEED (bronner 2026-11-29, kept board v4). MCU_DP / MCU_DM
+    # land on PA12 / PA11, OTG_FS: the H743 has no high-speed PHY without ULPI and none is fitted,
+    # so the lane is 12 Mbps -- 83 ns a bit, 4-20 ns edges, a wavelength in metres. It was held
+    # to the 480 Mbps budget (one layer, equal vias, a GND via within 1 mm of every layer change)
+    # and failed A3 on four layer changes in the MCU-CM5 column where no return via fits. Skew
+    # budgeted (60 mm is 0.4 ns), layer changes allowed, as the flash lane.
+    match = [dict({k: v for k, v in m.items() if k != "return_via_mm"}, same_layer=False,
+                  equal_vias=False, max_vias=8, max_skew_mm=60.0,
+                  why="J202 (the CM5's USB3-0 2.0 lane) -> U1 PA11 / PA12, OTG_FS: USB full speed "
+                      "only (12 Mbps, 83 ns a bit) -- skew budgeted, not coupled, layer changes allowed")
+             if m.get("name") == "MCU" else m for m in match]
     return q, match
 
 
@@ -3155,8 +3193,8 @@ if __name__ == "__main__":
     notes["diff_pairs"] = [
         {"nets": [n + "_DP" + j, n + "_DM" + j], "chain": ch, "width": 0.2, "gap": 0.2}
         for n, j, ch in (("GADGET", "", ["U38", "J202", "U17"]), ("USBA", "", ["FL3", "U17"]),
-                         ("USBB", "", ["FL4", "U17"]), ("MCU", "", ["J202", "U1"]),
-                         ("HUBU", "", ["J202", "U37"]), ("FLASH", "", ["U37", "U209", "U210"]),
+                         ("USBB", "", ["FL4", "U17"]),      # MCU: full speed (_match_groups)
+                         ("HUBU", "", ["J202", "U37"]),      # FLASH: full speed, not coupled (above)
                          ("HUB2", "", ["U37", "U38"]), ("SVC", "", ["J7", "U38"]),
                          ("USBA", "_J", ["FL3", "J1"]), ("USBB", "_J", ["FL4", "J2"]))]
     notes["pair_corridor"] = True      # placement prices each pair hop's corridor (cadkit place_init)

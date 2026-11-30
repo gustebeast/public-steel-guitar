@@ -172,8 +172,8 @@
    "FL1.4",
    "R70.1"
   ],
-  "width_mm": 3.0,
-  "why": "auto_pour: PA_VBUS at 5.0 A -- one port's 5 A contract",
+  "width_mm": 3.6,
+  "why": "auto_pour: PA_VBUS at 5.0 A -- one port's 5 A contract | 3.6 (bronner 11-28): at 3.0 C80.2 GND's hole left 0.95 of 1.00 at (47.7,105.5), pregate p28",
   "src": "output_board.py",
   "hard": false,
   "auto_amps": 5.0,
@@ -379,7 +379,7 @@
   "hard": true,
   "ref": "J201",
   "xy": [
-   38.0,
+   50.0,
    19.0
   ],
   "rot": 270.0
@@ -392,7 +392,7 @@
   "hard": true,
   "ref": "J202",
   "xy": [
-   72.0,
+   84.0,
    19.0
   ],
   "rot": 270.0
@@ -525,19 +525,19 @@
   "hard": true,
   "poly": [
    [
-    35.0,
+    47.0,
     -6.0
    ],
    [
-    75.0,
+    87.0,
     -6.0
    ],
    [
-    75.0,
+    87.0,
     49.0
    ],
    [
-    35.0,
+    47.0,
     49.0
    ]
   ],
@@ -957,7 +957,7 @@
  },
  {
   "kind": "in_region",
-  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK) | C2 C3 C17 C18 out (bronner 2026-11-26): U5's input caps, not the chargers' -- they belong at U5.2",
+  "why": "both chargers' paths beside J1 / J2: chokes, PD controller, switch, ideal diode; the panel data switch U17 by its two pairs (mN); + the held parts the region owns by the netlist (cadkit REGION LEAK, 2026-11-18) | D11 bound here (bronner 2026-11-25 fold): held at their q6c seats for declared copper, they sit in this region and its netlist claims them (REGION LEAK) | C2 C3 C17 C18 out (bronner 2026-11-26): U5's input caps, not the chargers' -- they belong at U5.2 + NT21/NT22, R75's Kelvin ties held on its lands (p22) | R70 bound here (bronner 2026-11-29, p28 fold): its STOPGAP physical hold sits in pd and the netlist claims it (REGION LEAK); bound so the hold can be released without the shunt leaving the region",
   "src": "one-board floorplan",
   "hard": true,
   "refs": [
@@ -1001,7 +1001,8 @@
    "U17",
    "U18",
    "U19",
-   "D11"
+   "D11",
+   "R70"
   ],
   "region": "pd"
  },
@@ -1017,11 +1018,11 @@
     -8.0
    ],
    [
-    34.0,
+    46.0,
     -8.0
    ],
    [
-    34.0,
+    46.0,
     50.0
    ],
    [
@@ -1057,7 +1058,6 @@
    "R254",
    "R255",
    "R257",
-   "R84",
    "R87",
    "U1",
    "U21",
@@ -1365,7 +1365,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   38.5,
+   50.5,
    -2.5
   ],
   "d": 2.7,
@@ -1377,7 +1377,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   71.5,
+   83.5,
    -2.5
   ],
   "d": 2.7,
@@ -1389,7 +1389,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   38.5,
+   50.5,
    45.5
   ],
   "d": 2.7,
@@ -1401,7 +1401,7 @@
   "src": "notes cutouts keepout_d (CAD: CM5 M2.5 mount (CM5IO; 1.5 mm spacer))",
   "hard": true,
   "xy": [
-   71.5,
+   83.5,
    45.5
   ],
   "d": 2.7,
@@ -1603,7 +1603,7 @@
   "kind": "fixed",
   "ref": "C223",
   "xy": [
-   31.985,
+   43.985,
    12.8
   ],
   "rot": 90.0,
@@ -1616,7 +1616,7 @@
   "kind": "fixed",
   "ref": "C224",
   "xy": [
-   31.985,
+   43.985,
    9.1
   ],
   "rot": 90.0,
@@ -1629,7 +1629,7 @@
   "kind": "fixed",
   "ref": "C225",
   "xy": [
-   31.985,
+   43.985,
    16.5
   ],
   "rot": 90.0,
@@ -1863,12 +1863,12 @@
   "kind": "fixed",
   "ref": "C97",
   "xy": [
-   -22.915,
-   -9.7
+   -26.0,
+   -19.9
   ],
-  "rot": 180.0,
+  "rot": 90.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
+  "why": "VIN_BRAIN HF bypass ON the rail: pad 1 0.6 mm from R112.2's land, where the pour is (bronner 2026-11-29, kept board v1). Its old seat by U16 was a relic of J10: a branch the router sizes as the 6.5 A rail had no way to the pour from there",
   "src": "mP0 placement, bronner 2026-11-15",
   "snapshot": true
  },
@@ -1942,13 +1942,13 @@
   "ref": "D20",
   "xy": [
    -50.815,
-   -18.0
+   -17.4
   ],
   "rot": 0.0,
   "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
+  "why": "moved 0.6 north: its courtyard overlapped the p22 PB sense ties NT21/NT22 on R75's north edge (fold15_s2 clearance D20.2-NT22.2 0.0015 mm); the area north of it is free",
+  "src": "bronner 2026-11-27, p23 (fold15_s2 DRC)",
+  "hold": "physical"
  },
  {
   "kind": "fixed",
@@ -2504,32 +2504,6 @@
    24.9
   ],
   "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R84",
-  "xy": [
-   -3.615,
-   22.6
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R85",
-  "xy": [
-   -5.115,
-   21.0
-  ],
-  "rot": 90.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -7313,8 +7287,8 @@
     90.0
    ],
    "C297": [
-    -5.0,
-    -1.4,
+    -6.1,
+    -0.525,
     270.0
    ],
    "R311": [
@@ -7381,7 +7355,7 @@
   "kind": "decap",
   "cap": "C297",
   "pin": "U220.5",
-  "max_mm": 3.0,
+  "max_mm": 3.2,
   "why": "VIN capacitor 'as physically close as possible'",
   "hard": true,
   "src": "TI SNVS954H 10.1 / fig. 49 (LM5122); TI SNVU197 8 / figs. 12-15 (LM5122EVM-1PH)",
@@ -7552,8 +7526,8 @@
     180.0
    ],
    "C219": [
-    4.85,
-    2.62,
+    5.0,
+    2.45,
     0.0
    ],
    "L202": [
@@ -7927,11 +7901,12 @@
   "layer": "In3.Cu",
   "along": [
    "Q209.5",
+   "F204.1",
    "F203.1"
   ],
   "width_mm": 2.15,
-  "src": "bronner 2026-11-26",
-  "why": "+24V Q209.5>F203.1 (3 A to the LED fuse) runs ~63 mm across the board; OPEN on every fold (fold7d FAIL 0.39/0.90 on In2, fold7e OPEN) -- the via-only recipe ('eco +24V Q209>F203 leg vias') did not survive the router. Declared copper (lead 2026-11-26: a 3 A leg like the other bands). In3: an F.Cu band round the other nets' pads does not reach both pins, and on B.Cu it must cross +5V_CM5's band (fold9 placement: the hull kept); on In3 it draws 63.5 mm at neck 2.15 of 2.15 (the inner drawn width at 3 A, cadkit 5236646). Joined to the F.Cu pads by 'band joints +24V Q209.5/F203.1'",
+  "src": "bronner 2026-11-28, layer plan (lead approved): In2 = V5_PRE west + +24V_LED; +24V band to F204.1",
+  "why": "+24V Q209.5>F203.1 (3 A to the LED fuse) runs ~63 mm across the board; OPEN on every fold (fold7d FAIL 0.39/0.90 on In2, fold7e OPEN) -- the via-only recipe ('eco +24V Q209>F203 leg vias') did not survive the router. Declared copper (lead 2026-11-26: a 3 A leg like the other bands). In3: an F.Cu band round the other nets' pads does not reach both pins, and on B.Cu it must cross +5V_CM5's band (fold9 placement: the hull kept); on In3 it draws 63.5 mm at neck 2.15 of 2.15 (the inner drawn width at 3 A, cadkit 5236646). Joined to the F.Cu pads by 'band joints +24V Q209.5/F203.1' | 2026-11-28 layer plan: F204.1 on the band -- the +24V F.Cu leg F203.1-F204.1 is cut by the +24V_LED drop at F203.2 (pour gate), so F204.1 joins through the band.",
   "hard": false,
   "auto_amps": 3.0,
   "max_frac": 0.25,
@@ -7980,11 +7955,11 @@
     "width": 1.8,
     "pts": [
      [
-      35.25,
+      47.25,
       13.15
      ],
      [
-      35.25,
+      47.25,
       12.05
      ]
     ]
@@ -7994,11 +7969,11 @@
     "width": 0.2,
     "pts": [
      [
-      36.46,
+      48.46,
       13.6
      ],
      [
-      35.6,
+      47.6,
       13.6
      ]
     ]
@@ -8008,11 +7983,11 @@
     "width": 0.2,
     "pts": [
      [
-      36.46,
+      48.46,
       11.6
      ],
      [
-      35.6,
+      47.6,
       11.6
      ]
     ]
@@ -8022,15 +7997,15 @@
     "width": 1.45,
     "pts": [
      [
-      34.9,
+      46.9,
       12.1
      ],
      [
-      34.9,
+      46.9,
       13.1
      ],
      [
-      36.46,
+      48.46,
       13.6
      ]
     ]
@@ -8427,22 +8402,8 @@
  },
  {
   "kind": "pour",
-  "net": "V5_PRE",
-  "layer": "B.Cu",
-  "along": [
-   "L1.2",
-   "U206.1",
-   "U42.1"
-  ],
-  "width_mm": 1.2,
-  "hard": false,
-  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
-  "why": "V5_PRE's north-west leg L1.2 > U206 > U42 / U15 (see the In3 leg): B.Cu carries no parts (top-side board) and +5V_CM5's B.Cu band is at x 118-140, east of this leg (x 82-98); 1.2 = V5_PRE's outer width."
- },
- {
-  "kind": "pour",
   "net": "+24V_LED",
-  "layer": "In3.Cu",
+  "layer": "In2.Cu",
   "along": [
    "F203.2",
    "J240.9",
@@ -8452,24 +8413,8 @@
   ],
   "width_mm": 2.15,
   "hard": false,
-  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
-  "why": "+24V_LED J240.20 open in both seeds (CAN'T CARRY 3.0 A): J240's pin map splits the rail over both rows (9, 11 south; 20, 22 north) with GND / +24V_RIB pins between, so no outer-layer path at 0.95 mm reaches the north pins. An inner band under the header joins both rows; +24V's In3 band ends at F203.1, 2.8 mm west."
- },
- {
-  "kind": "pour",
-  "net": "+24V_RIB",
-  "layer": "In2.Cu",
-  "along": [
-   "F204.2",
-   "J240.14",
-   "J240.15",
-   "J240.16",
-   "J240.17"
-  ],
-  "width_mm": 2.15,
-  "hard": false,
-  "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
-  "why": "+24V_RIB split in both seeds: its F.Cu band from F204.2 to J240 was cut by the lane switches' LEV / CAN / FLSEL tracks (close_last took them up and still failed A23), and J240 splits the rail over both rows (14, 16 north; 15, 17 south). An In2 band joins F204 and both rows under that traffic; In3 under J240 is +24V_LED's."
+  "src": "bronner 2026-11-28, layer plan (lead approved): In2 = V5_PRE west + +24V_LED; +24V band to F204.1",
+  "why": "+24V_LED's leg on In2 (layer plan 2026-11-28): on In3 it could not reach J240.20/22 past +24V's frozen In3 band (pour gate, p25b). The F203.2 drop and J240 runs are declared copper (eco +24V_LED F203.2 drop)."
  },
  {
   "kind": "near",
@@ -8480,5 +8425,306 @@
   "weight": 1.0,
   "src": "bronner 2026-11-27, fold11 both-seed opens (rf11_s1/rf11_s2)",
   "why": "F204 (the +24V_RIB fuse) sat 16 mm from J240 with the lane switches' signals between; nearer, its band is short (see the +24V_RIB In2 pour)."
+ },
+ {
+  "kind": "pour",
+  "net": "V5_PRE",
+  "layer": "In3.Cu",
+  "along": [
+   "U211.1",
+   "U36.5",
+   "R98.1"
+  ],
+  "width_mm": 1.8,
+  "hard": false,
+  "src": "bronner 2026-11-27, fold12",
+  "why": "V5_PRE's north leg: fold12 power gate OPEN L1.2>U36.5 (1.4 A) and L1.2>R98.1 (0.6 A), 50 mm north of the In3 leg's U211.1. A strip at x 124-127, y 51-117 on In3: north of +24V's In3 band (y 117-126.6), clear of every other pour there; 1.8 = the In3 leg's width (2.0 A here). | p21 (fold13): pad_vias -- power gate FAIL L1.2>U36.5 0.25/0.31, 'vias F-I3 0.00 mm of barrel': nothing joined U36.5 (F.Cu) to this leg.",
+  "pad_vias": true
+ },
+ {
+  "kind": "between",
+  "ref": "U210",
+  "a": "U209",
+  "b": "U213",
+  "hard": true,
+  "src": "bronner 2026-11-27, fold12",
+  "why": "FLASH chain: U209 / U210 / U213 are one TS3USB221 with FLASH on 1D+/1D-, and U210 runs its rails mirrored (brain.py, lead 2026-11-27). A hop is straight only between a mirrored and an unmirrored switch, so U210 must sit BETWEEN the other two on the pair's chain (MST): fold12 placed U213 - U209 - U210 and kept TWIST FLASH U209 -> U213 (FLASH_DM x3 open). Lead 2026-11-27: hold the order in intent, not by chasing the netlist. po20: soft (w2) moved nothing -- 471/471 placements bit-identical to fold12 -- so hard, 2.5 mm off the U209-U213 segment (the switches are ~7.8 mm apart).",
+  "max_mm": 2.5
+ },
+ {
+  "kind": "pour",
+  "net": "PB_VBUS_J",
+  "layer": "B.Cu",
+  "along": [
+   "J2.A4",
+   "J2.A9",
+   "J2.B4",
+   "J2.B9",
+   "FL2.1"
+  ],
+  "width_mm": 1.5,
+  "hard": false,
+  "pad_vias": true,
+  "src": "bronner 2026-11-27, p22 (lead: fold14 PB_VBUS_J seed-dependent)",
+  "why": "port B VBUS (3.25 A) on two layers, as port A's B.Cu leg: fold13 FAIL 0.32, fold14_s1 FAIL 0.53 at (33.20,129.16), s2 WARN 0.80 -- the F.Cu bar alone leaves the width to the router's seed. A declared B.Cu leg on the same pins, joined by pour vias, so the path no longer depends on the seed"
+ },
+ {
+  "kind": "copper",
+  "net": "V5_PRE",
+  "key": "eco U36.5 off-pad via",
+  "frozen": true,
+  "src": "bronner 2026-11-27, p22 (lead: U36.5 a via we own) | moved 2026-11-28 (p27)",
+  "on": [
+   "U36.5"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.35,
+    "pts": [
+     [
+      24.735,
+      35.7
+     ],
+     [
+      24.735,
+      36.25
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 0.4,
+    "pts": [
+     [
+      24.735,
+      36.25
+     ],
+     [
+      24.735,
+      36.7
+     ],
+     [
+      25.5,
+      38.25
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    25.5,
+    38.25
+   ]
+  ],
+  "why": "U36 (TPS259470A) IN pin 5, 1.4 A: the 0.30 x 2.40 bar is too thin for a via in the pad (pad_vias fits none), and fold12 / fold14_s1 left V5_PRE L1.2>U36.5 OPEN when the router placed no via. A stub north off the bar's end at 0.35 (the router's own fold14 exit width there, DRC 0), widening to 0.40 (copper.drawn_width_mm(1.4 A, F.Cu) = 0.40; need 0.314) clear of the pin 1 / pin 6 ends, into one 0.6 / 0.3 via (barrel 0.67 against 0.31) down to the In3 north leg. The 0.30 bar is the declared neck (min 0.28, 3.0 long). Drawn at po22's U36 seat (24.985, 34.8, 0) | p27 (lead 11-28): the via moved from (24.555,36.6) to (25.5,38.25) -- p26b's pre-route gate read L1.2>U36.5 FAIL 0.24 (DECLARED NECK BROKEN): U36.6's SVC_VBUS via 0.91 away thinned the In3 copper round it to 0.24 < 0.31. The new site has >= 0.62 of V5_PRE In3 fill all round; the stub bends past U36.6's via (0.25 clear).",
+  "neck": {
+   "from": "U36.5",
+   "to": "U36.5",
+   "min_w": 0.28,
+   "max_len": 3.0,
+   "why": "package-limited: TPS259470A pin 5 is a 0.30 x 2.40 bar (RPW QFN); the current spreads along the bar from the die, the exit stub is 0.35 at the bar end (the router's fold14 exit there was 0.33-0.35 at DRC 0), 0.40 beyond (need 0.314 at 1.4 A)"
+  }
+ },
+ {
+  "kind": "copper",
+  "net": "SVC_VBUS",
+  "key": "eco U36.6 off-pad via",
+  "frozen": true,
+  "src": "bronner 2026-11-27, p23",
+  "on": [
+   "U36.6"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.35,
+    "pts": [
+     [
+      25.235,
+      35.8
+     ],
+     [
+      25.235,
+      36.05
+     ],
+     [
+      25.45,
+      36.45
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    25.45,
+    36.45
+   ]
+  ],
+  "why": "fold15_s2: the U36.5 ECO via left U36.6's north escape 0.20 mm (FAIL, 0.31 needed) and J7>Q8 open; U36.6 gets its own declared 0.35 stub + via, clear of U36.5's by 0.15/0.31 mm",
+  "neck": {
+   "from": "U36.6",
+   "to": "U36.6",
+   "min_w": 0.28,
+   "max_len": 3.0,
+   "why": "package-limited: TPS259470A pin 6 (OUT) is a 0.30 x 2.40 bar (RPW QFN), pitch 0.5 to pin 5's bar; the stub is 0.35 until the via"
+  }
+ },
+ {
+  "kind": "fixed",
+  "ref": "U38",
+  "xy": [
+   28.785,
+   35.3
+  ],
+  "rot": 180.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-27, p25 (fold15 common opens)",
+  "why": "pin sides: at rot 0 HUB2 / GADGET (pins 1-4) faced U36 across 1.6 mm (SVC_VBUS, U36's ECO vias, V5_PRE) while their far ends are east / south; turned, SVC_DP/DM face J7 (west) -- HUB2_DP / GADGET_DM open on fold15 s1+s2"
+ },
+ {
+  "kind": "copper",
+  "net": "V5_PRE",
+  "key": "eco V5_PRE north bridge",
+  "frozen": true,
+  "on": [],
+  "src": "bronner 2026-11-28, fold16 judge (lead approved a/b/c)",
+  "why": "V5_PRE's In3 north leg (U211/U36.5/R98) is cut from the L1 body by +24V's higher-priority In3 band at y 116.5-119.8 (world), pre-route, in fold15 AND fold16; only routed bridges joined it (fold16_s2 lost them: all 6 L1.2 branches OPEN). In2 w1.2 with 2+2 vias inside both In3 pieces (checked after refill). B.Cu was tried first and split +5V_CM5's B.Cu pour.",
+  "tracks": [
+   {
+    "layer": "In2.Cu",
+    "width": 1.2,
+    "pts": [
+     [
+      24.0,
+      -14.5
+     ],
+     [
+      24.0,
+      -23.5
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    24.0,
+    -14.5
+   ],
+   [
+    24.0,
+    -15.5
+   ],
+   [
+    24.0,
+    -22.5
+   ],
+   [
+    24.0,
+    -23.5
+   ]
+  ]
+ },
+ {
+  "kind": "copper",
+  "net": "PA_VOUT",
+  "key": "eco PA_VOUT Q4-Q6 spine",
+  "frozen": true,
+  "on": [
+   "Q4.3",
+   "Q6.1"
+  ],
+  "src": "bronner 2026-11-28, fold16 judge (lead approved a/b/c)",
+  "why": "fold16_s2 gate FAIL PA_VOUT Q4.1>Q6.1 0.47 mm (wants 1.00): a PA_ORGATE signal via at (61.34,111.65) world landed inside the 27 mm2 PA_VOUT F.Cu strip. A frozen F.Cu w1.0 spine keeps signal vias out until the router refuses vias inside declared power pours (cadkit list); then this can go back to a plain pour.",
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -42.28,
+      -8.209
+     ],
+     [
+      -42.28,
+      -10.9
+     ],
+     [
+      -38.8,
+      -10.9
+     ],
+     [
+      -37.92,
+      -11.809
+     ]
+    ]
+   }
+  ],
+  "vias": []
+ },
+ {
+  "kind": "fixed",
+  "ref": "U36",
+  "xy": [
+   24.985,
+   34.8
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, fold17 layout refusal",
+  "why": "declared copper rides on its pins (eco U36.5 off-pad via, eco U36.6 off-pad via: the SVC_VBUS / V5_PRE eFuse pinch fixes fold16 proved); p25's U38 rot 180 turned U36 to 90 in place_init and layout refused the copper. Same pose as fold15/16."
+ },
+ {
+  "kind": "fixed",
+  "ref": "Q4",
+  "xy": [
+   -42.915,
+   -5.0
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, unheld_copper",
+  "why": "declared copper rides on its pins (eco PA_VOUT Q4-Q6 spine, fold16_s2's PA_ORGATE pinch fix); the fold15/16/17 pose. Until ECO copper is pad-relative (cadkit list)."
+ },
+ {
+  "kind": "fixed",
+  "ref": "Q6",
+  "xy": [
+   -36.015,
+   -8.6
+  ],
+  "rot": 90.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, unheld_copper",
+  "why": "declared copper rides on its pins (eco PA_VOUT Q4-Q6 spine, fold16_s2's PA_ORGATE pinch fix); the fold15/16/17 pose. Until ECO copper is pad-relative (cadkit list)."
+ },
+ {
+  "kind": "pour",
+  "net": "V5_PRE",
+  "layer": "In3.Cu",
+  "along": [
+   "U36.5"
+  ],
+  "width_mm": 7.0,
+  "hard": false,
+  "src": "bronner 2026-11-28, p27 (lead: option b)",
+  "why": "a local V5_PRE In3 pad round U36 (7 mm circle at U36.5): U36.6's SVC_VBUS via (board 125.45,63.55) splits the north leg's ~3 mm In3 strip into two ~1 mm lanes, read 0.33-0.37 outer-equivalent -- the U36.5 path's neck (p27 pre-route gate WHERE). Widening only here leaves the 65 mm In3 wall as it is; merges with the north leg (one outline). 7 not 5: at 5 the circle's north edge met the strip's west edge just north of the SVC via (pourtry In3 map), 0.31 there."
+ },
+ {
+  "kind": "fixed",
+  "ref": "R70",
+  "xy": [
+   -48.615,
+   -6.3
+  ],
+  "rot": 0.0,
+  "hard": true,
+  "hold": "physical",
+  "src": "bronner 2026-11-28, fold19 PA_VCC localisation (lead)",
+  "why": "the PA shunt's Kelvin cell faces its current path: at cell rot 0 (ties NT11/NT12 north of R70) PA_VCC R70.2>Q4.5 passes on every board (fold16_s2 2.32, fold17_s2 2.08, fold19_on_s1 1.65 mm, wants 1.00); place_cells' turn to 270 puts the ties and R72 between R70.2 and Q4.5 and it fails every time (fold17_s1 0.66, fold19_off_s1 0.21; PA_VBUS 0.54). place_cells picks the turn on route score only, never the pour. Pose = p27b's own place_init seat (fold19_on_s1). STOPGAP: until place_cells judges declared pours (cadkit list), then release."
  }
 ]
