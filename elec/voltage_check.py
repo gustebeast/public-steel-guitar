@@ -875,6 +875,9 @@ for _T in (RES_MODEL, CAP_ACROSS, FET_VGS, ZENER_FEED):
 RES_MODEL["brain_board"].update({r: ("i", 0.025, "in series with one H743 I/O: 25 mA is the pin's absolute "
                                                  "maximum output current (DS12110 Table 15), 21 mW in 33R")
                                  for r in ("R332", "R333")})
+RES_MODEL["brain_board"].update({r: ("i", 0.016, "in series with one CM5 GPIO: 16 mA is the pad's largest "
+                                               "drive setting (RP1 / BCM2712 GPIO, CM5 datasheet), 8 mW in 33R")
+                                 for r in ("R325", "R326")})
 RES_MODEL["brain_board"]["FB1"] = ("i", 0.12, "the isolated 9 V filter resistor: U30's whole 111 mA rating "
                                               "(YLPTEC p.1) through it, 32 mW in 2R2")
 CAP_ACROSS["brain_board"].pop("C254", None)    # brain C54: U7's bootstrap, U7 is gone

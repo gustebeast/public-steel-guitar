@@ -268,7 +268,7 @@ LCSC = {
     # Keyed by value, not in PASSIVES: lcsc_check.check_passives reads a chip size out of
     # the footprint name, which these two do not have.
     "APS1513M100F": "C49261410",     # Coilank = Bourns SRP1513CA-100M clone, 10 uH 30 A; 186 on 2026-11-17 (brain L4)
-    "330uF/50V": "C53120968",       # jieerrui MA50V330M10X12, SMD POLYMER D10x12.5, 50 V, 20 mohm, 3.5 A ripple; 13,181 stock (brain C113/C114 since 2026-11-14)
+    "MA50V330M10X12": "C53120968",       # jieerrui MA50V330M10X12, SMD POLYMER D10x12.5, 50 V, 20 mohm, 3.5 A ripple; 13,181 stock (brain C113/C114 since 2026-11-14)
     "470uF/35V": "C46550472",       # jieerrui MA35V470M10X13, SMD POLYMER D10x13, 35 V, 16 mohm,
                                     # 3.8 A ripple at 100 kHz; 66,146 on 2026-11-13 (brain C113/C114).
                                     # Was C46550413, a wet Al part rated 0.42 A at 250 kHz against
@@ -340,6 +340,8 @@ PASSIVES = {
     ("10uF/50V", "C_1206_3216Metric"):       "C13585",   # Samsung CL31A106KBHNNNE, 50 V X5R 10 %; basic
     ("22uF/25V", "C_1206_3216Metric"):       "C12891",   # Samsung CL31A226KAHNNNE, 25 V X5R 10 %; basic
     ("4.7uF/50V", "C_1206_3216Metric"):      "C29823",   # FH 1206B475K500NT, 50 V X7R 10 %; basic
+    ("2.2uF/50V", "C_0603_1608Metric"):      "C913904",   # Samsung CL10A225KB8NNNC, 50 V X5R 10 % (brain C297, LM5122 VIN filter)
+    ("2.2uF/16V", "C_0402_1005Metric"):      "C170151",   # 16 V X5R (brain C82/C88, AP33772S V5V)
     ("2.2uF/100V", "C_1210_3225Metric"):     "C92775",   # Taiyo Yuden HMK325B7225KN-T, 100 V X7R 10 %; 81,275 in stock
     ("220nF/50V", "C_0603_1608Metric"):      "C64705",   # Samsung CL10B224KB8NNNC, 50 V X7R 10 %; 365,491 in stock
     ("0R", "R_0402_1005Metric"):             "C17168",   # UniOhm 0402WGF0000TCE; basic

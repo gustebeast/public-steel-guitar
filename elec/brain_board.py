@@ -1076,7 +1076,8 @@ def brain_board():
         for tag, val, a, why, fp in (
                 (refs_c[0], "10uF/35V", vbus, "VBUS bulk -- USB-C's 10 uF limit for a sink", C1206),
                 (refs_c[1], "100nF", v18, "V18 LDO output", C0402),
-                (refs_c[2], "1uF/10V", v5v, "V5V LDO output", C0402),
+                (refs_c[2], "2.2uF/16V", v5v, "V5V LDO output: 1 uF required (DS46176 p.3), 2.2 uF "
+                 "fitted so it still holds 1 uF at 5 V bias", C0402),
                 (refs_c[3], "100nF", ifb, "IFB, the current-measurement filter", C0402),
                 (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)

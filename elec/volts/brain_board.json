@@ -2588,10 +2588,20 @@
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
   },
+  "UI_SCLK_R": {
+   "peak": 3.564,
+   "v": 3.465,
+   "why": "through R325"
+  },
   "UI_SDIN": {
    "peak": 3.564,
    "v": 3.465,
    "why": "CM5 GPIO / unused pins: 3.3 V CMOS [= CM5_3V3+0]"
+  },
+  "UI_SDIN_R": {
+   "peak": 3.564,
+   "v": 3.465,
+   "why": "through R326"
   },
   "UI_SW_A": {
    "peak": 3.564,
@@ -4616,7 +4626,7 @@
   },
   "C297.1": {
    "max": 50.0,
-   "src": "rated V -- 0603B474K500NT (C77572): JLCPCB parts API attributes for C77572 (0603B474K500NT, FH (Guangdong Fenghua Advanced Tech)), fetched 2026-11-13"
+   "src": "rated V -- CL10A225KB8NNNC (C913904): Samsung part number code CL10 A 225 K B: 0603, X5R, 2.2 uF, 10 %, 50 V (JLCPCB catalogue C913904, read 2026-11-30)"
   },
   "C298.1": {
    "max": 25.0,
@@ -4959,8 +4969,8 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C82.1": {
-   "max": 25.0,
-   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 16.0,
+   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "C83.1": {
    "max": 50.0,
@@ -4987,8 +4997,8 @@
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C88.1": {
-   "max": 25.0,
-   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+   "max": 16.0,
+   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "C89.1": {
    "max": 50.0,
@@ -6646,11 +6656,11 @@
   },
   "Q218.1": {
    "max": 20.0,
-   "src": "VGS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
+   "src": "VGS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
   },
   "Q218.3": {
-   "max": 60.0,
-   "src": "VDS -- 2N7002 (C8545): CJ 2N7002 datasheet p.1 maximum ratings: VDS 60 V, VGS +/-20 V, ID 0.115 A"
+   "max": 50.0,
+   "src": "VDS -- BSS138-7-F (C40912): Diodes BSS138-7-F (DS30144) p.2 maximum ratings: VDSS 50 V, VGSS +/-20 V continuous, ID 200 mA"
   },
   "Q219.1": {
    "max": 20.0,
@@ -7443,6 +7453,22 @@
   "R324.2": {
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R325.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R325.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R326.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R326.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF330JTCE (C25105): UNI-ROYAL 0402WG series, as C25744 of the same series: 1/16 W, 50 V max working (JLCPCB catalogue C25105, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "R330.1": {
    "max": 50.0,

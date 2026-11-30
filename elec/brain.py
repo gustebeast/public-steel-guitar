@@ -547,7 +547,8 @@ def brain(merged=None):
     _cap("C98", "10uF/25V", "LM5122 VCC (7.6 V) bypass, >= 4.7 uF at bias", b["VCC"], gnd, C0805)
     _res("R108", "3R", "LM5122 VIN filter (TI's 3R / 0.47 uF)", vin_sw, b["VIN"],
          "Resistor_SMD:R_0603_1608Metric")
-    _cap("C97", "470nF/50V", "LM5122 VIN filter", b["VIN"], gnd, C0603)
+    _cap("C97", "2.2uF/50V", "LM5122 VIN filter: 2.2-4.7 uF asked when VIN can be under 8 V "
+         "(SNVS954H p.38); was 470 nF until the manual review, 2026-11-30", b["VIN"], gnd, C0603)
     _res("R100", "36k5 1%", "LM5122 RT: 250 kHz (TI's)", b["RT"], gnd)
     _res("R101", "49k9 1%", "UVLO top -- also the 0.5 V hysteresis (10 uA)", vin_sw, b["UVLO"])
     _res("R102", "18k2 1%", "UVLO bottom: on at 4.49 V", b["UVLO"], gnd)
@@ -601,7 +602,7 @@ def brain(merged=None):
     for tag in ("C113", "C114"):
         # 50 V (2026-11-14): the SMCJ26A rail reaches 37.6 V; two carry 7 A of ripple against
         # the ~5.8 A RMS at 9 V in (Iout sqrt(D / (1 - D)))
-        _cap(tag, "330uF/50V", "boost output bulk, polymer, jieerrui MA50V330M10X12: 3.5 A ripple, "
+        _cap(tag, "MA50V330M10X12", "boost output bulk, 330 uF 50 V polymer, jieerrui: 3.5 A ripple, "
              "20 mOhm; 10 mm base on the 10x10.5 land, 12.5 mm TALL (LCSC C53120968)", v24, gnd,
              "Capacitor_SMD:CP_Elec_10x10.5")
     _cap("C115", "100nF/50V", "+24V HF bypass", v24, gnd)
@@ -862,7 +863,11 @@ def brain(merged=None):
         _small("Q19", "AUXOFF high (U21 on) holds Q18 off", qod_g, aux, gnd)
         _res("R122", "220R", "+5V_CM5 discharge: 23 mA at 5 V, 22 ms with ~100 uF", v5c, qod_d,
              "Resistor_SMD:R_0805_2012Metric")
-        _small("Q18", "+5V_CM5 output discharge while U21 is off", qod_d, qod_g, gnd)
+        _small("Q18", "+5V_CM5 output discharge while U21 is off", qod_d, qod_g, gnd,
+               value="BSS138-7-F", lcsc="C40912")
+        # ^ BSS138, not 2N7002 (manual review, 2026-11-30): R122 asks 23 mA of a 3.3 V gate; a
+        #   worst-threshold 2N7002 (2.5 V) passes ~6 mA and the rail is not empty inside Q16's
+        #   pulse. BSS138 Vth max 1.5 V. Q16 stays a 2N7002: 0.64 mA, and its Vth sets the pulse.
         # IN bypass: TI's application circuit puts a capacitor at IN (s8.2); +5V_RAW had none (A2)
         _cap("C129", "1uF", "U21 IN bypass, after the sense resistor", v5_raw, gnd)
     else:
@@ -1252,6 +1257,7 @@ def brain(merged=None):
     # ⚠ NOT "PZ1.27-2x8P" (2026-11-13): fab.py maps that value to C22438114, the family's
     # RIGHT-ANGLE header (ui_board / pi_cap) -- this footprint is the vertical one, so it
     # would have been ordered wrong. The straight part is the same family's ZZ.
+    UI_SERIES = {"SCLK": "R125", "SDIN": "R126"}
     j5 = _part("J5", "PinHeader_2x08", "PZ1.27-2x8P ZZ", "UI board ribbon, 16-way 1.27 mm 2x8 "
                "VERTICAL THT, off the board face under the UI station: the top edge is all JSTs "
                "(HX PZ1.27-2x8P ZZ, LCSC C22438123)",
@@ -1266,6 +1272,14 @@ def brain(merged=None):
             sw_up += j5[way]
         elif sig == "PWR_SW_DN":
             sw_dn += j5[way]
+        elif sig in UI_SERIES:
+            # ⚠ SOURCE TERMINATORS (manual review M20, 2026-11-30): the display's SPI clock and
+            # data leave the CM5 with no damping and run ~350 mm (26 mm of board, the 214 mm
+            # ribbon, the UI board, the 50 mm flat cable) -- 33R AT J201, the driver's end.
+            ser = Net(ui_map[sig] + "_R")
+            _res(UI_SERIES[sig], "33R", "%s source terminator, at the CM5 connector: ~350 mm of "
+                 "ribbon and flat cable to the display" % ui_map[sig], io[ui_map[sig]], ser)
+            ser += j5[way]
         else:
             io[ui_map[sig]] += j5[way]
     ui_flt = Net("UI_FAULT_NC")

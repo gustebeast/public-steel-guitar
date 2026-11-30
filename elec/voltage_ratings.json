@@ -4691,6 +4691,24 @@
    "case": "0603",
    "src": "Samsung part number code CL10 A 106 M A: 0603, X5R, 10 uF, 20 %, 25 V (JLCPCB catalogue C96446, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
+  "C913904": {
+   "mpn": "CL10A225KB8NNNC",
+   "kind": "cap",
+   "v": 50.0,
+   "diel": "X5R",
+   "c": "2.2uF",
+   "case": "0603",
+   "src": "Samsung part number code CL10 A 225 K B: 0603, X5R, 2.2 uF, 10 %, 50 V (JLCPCB catalogue C913904, read 2026-11-30)"
+  },
+  "C170151": {
+   "mpn": "CL05A225KO5NQNC",
+   "kind": "cap",
+   "v": 16.0,
+   "diel": "X5R",
+   "c": "2.2uF",
+   "case": "0402",
+   "src": "Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
   "C25105": {
    "mpn": "0402WGF330JTCE",
    "kind": "res",

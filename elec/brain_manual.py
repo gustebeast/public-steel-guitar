@@ -10,7 +10,8 @@ MANUAL = {
     "M8": (
         'U1: BOOT0 R7 10k down (CM5 GPIO19 via R233 1k raises it), NRST R6 10k up + C54, PDR_ON to VDD. U17: '
         'S = DATA_SEL R92 100k down (J1 at rest), OE# = FLASH_MODE (U39 push-pull, same +3V3D). U38: S = '
-        'FLASH_MODE, OE# GND. U209/U210/U213: OE GND, S from U214 push-pull; U214 A/B = SEL_PED/SEL_LEV, '
+        'FLASH_MODE, OE# GND. U46: S = FLASH_MODE, OE# GND (low = the panel leg to U17, high = the flash leg to U38). '
+        'U209/U210/U213: OE GND, S from U214 push-pull; U214 A/B = SEL_PED/SEL_LEV, '
         'R228/R229 4k7 down (0.28 V against a 50k CM5 pull-up, under LVC VIL 0.8 V) = Y0, every switch on '
         'CAN. U39 A = FLASH_SNS, R45/R46 + C49 (3.0 V at 5 V VBUS, D28 holds 0.3 V when ID is low). U40/U41 A'
         ' = FLASH_MODE; their OD outputs each have a pull (R252, R261, R224, R88 down; R236/R237 100k up; R47'
