@@ -38,7 +38,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # column between the H743 and the module was the board's tightest (router hot spot, no seat for
 # the M18 pass gates). Its +X edge is now board x 87.0 = instrument -162.0: 4.5 clear of the UI
 # clamp's -Y bar (ends at instrument -166.55), under the same ui_pcb edge it already sat under.
-HOLE0 = (50.5, -2.5)
+# ⚠ IN THE GEOM FRAME, which is the board's CENTRE (cadkit/kicad_geom.py), not the sheet's
+# (KiCad - 100): the 11-19 widening moved the centre 8.45 toward +X, so the sheet's 50.5 is
+# 42.05 here. (Until 2026-11-30 this held the sheet figure and check() failed by 8.45 mm on
+# every pad while check_fit(), which measures from the holes, passed. The "board x" figures in
+# the note above are sheet x.)
+HOLE0 = (42.05, -2.5)
 HOLE_D = 2.7                    # CM5IO: MountingHole_2.7mm_M2.5_DIN965, NPTH
 STANDOFF_H = 1.5                # the DF40 stack height: the module's underside above our top
 STANDOFF_OD = 5.0               # M2.5 x 1.5 spacer (round, 5 OD); keep copper out from under it
