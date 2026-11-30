@@ -212,7 +212,7 @@ ALTERNATES = {
     'A127M05-0B30P51-H10A40':
         "no maker lifecycle read (JXTCONN; JLC buyable, 875, 2026-11-30); alternate: HC-PZ127-7.2L-2x15PS Hong Cheng C42163015 (473) -- a 2x15 1.27 mm vertical SMD pin header; its land and pin length still to be checked against JXTCONN's drawing",
     'AP33772SDKZ-13':
-        'no maker lifecycle read (Diodes; JLC buyable, 21, 2026-11-30); alternate: none -- the AP33772S is the only I2C USB PD sink with this W-QFN4040-24 pinout and register map, and the firmware targets it (the -FA01 listing C24374260 is the same part with other firmware, 0 in stock); buy spares. THIN: 21 against 20 for ten boards',
+        'no maker lifecycle read (Diodes; DigiKey lists -FA01 Active, 5,836 in stock, 2026-11-30; 0 on the JLC shelf -- a Pre-order part there, bought ahead); alternate: AP33772SDKZ-13-FA02 C50341643 (same land, pins and registers; adds VSEL / GPIO / data-role swap, unused here; 21 at JLC, DigiKey 0 until 2027-06). Not the AP33772 (C5244513): other pinout, address 0x51',
     'APS1513M100F':
         "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
     'B0509S-1WR3':
@@ -259,6 +259,8 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-30); alternate: 74LVC06APW,118 Nexperia C131311 -- the same hex open-drain inverter on the standard TSSOP-14 pinout (only 2 at JLC that day; SN74LVC06APWR-TP TECH PUBLIC C55807806, 2500, is the stocked same-MPN second source)',
     'SN74LVC1G139DCTR':
         "Active (ti.com, 2026-11-30); alternate: none -- no other maker's 1G139 in SM8 at JLC (SN74LVC1G139DCTT C2869544 is the same TI part on the small reel, 0 in stock); buy spares",
+    '74LVC1G17GV,125':
+        'no maker lifecycle read (Nexperia; product data sheet Rev. 16, 12 July 2024; JLC 2,302, LCSC 2,300, 2026-11-30); alternate: SN74LVC1G17DBVT TI C2862344 (16) / DBVR C7836 -- the same Schmitt buffer, same five pins, SOT-23-5 on the same land, the part fitted until 2026-11-30 (VT+ 1.48-1.92 V at 3.0 V against 1.26-1.71 V here: both hold FLASH_SNS). Deep stock if both run out: UMW C7394021 or Tech Public C19829662, clone datasheets, still to be checked',
     'SN74LVC1G17DBVT':
         'Active (ti.com, 2026-11-30); alternate: 74LVC1G17GV,125 Nexperia C6076 (2262) -- the same Schmitt buffer on the standard 5-pin pinout, SC-74A on the SOT-23-5 land. THIN: C2862344 read 16 that day; SN74LVC1G17DBVR C7836 is the same TI part on the large reel (9)',
     'SN74LVC2G06DBVR':

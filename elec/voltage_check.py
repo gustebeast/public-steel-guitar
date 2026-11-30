@@ -456,7 +456,7 @@ SEEDS["output_power"] = {
     **{n: _PD_CC for n in ("PA_CC1", "PA_CC2", "PB_CC1", "PB_CC2")},
     "GADGET_DP": SEEDS["brain"]["GADGET_DP"], "GADGET_DM": SEEDS["brain"]["GADGET_DM"],
     "J3_VBUS_NC": SEEDS["brain"]["J13_VBUS_NC"],
-    # the AP33772S's own nets (DS46176 Rev. 10-2)
+    # the AP33772S's own nets (DS46176 Rev. 3-2, the -FA01 sheet)
     **{"P%s_V5V" % s: ("abs", dict(v=5.33, vt=5.33, why="AP33772S V5V LDO output, 4.37 / 4.85 / 5.33 V "
                                                         "(DS46176 p.6, V5V section)"))
        for s in "AB"},
@@ -465,7 +465,7 @@ SEEDS["output_power"] = {
                                        "Table 1); no tolerance published, +5 % ASSUMED"))
        for s in "AB"},
     **{"P%s_PWR_EN" % s: ("like", "P%s_VCC" % s, 4.0,
-                          "AP33772S gate drive from its charge pump (DS46176 p.12, VOUT-Enable Switch); no output level is "
+                          "AP33772S gate drive from its charge pump (DS46176 Rev. 3-2 p.10, VOUT-Enable Switch); no output level is "
                           "published, only that PWR_EN may not exceed VCC + 4 V (p.5 abs max), so that is "
                           "the bound -- ASSUMED, the IC holding its own rating")
        for s in "AB"},

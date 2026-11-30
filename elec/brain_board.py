@@ -50,8 +50,8 @@ fix to one does not reach the other. What is new, and why:
     still read true -- except that "U1" in them was the CH32V307 and is the H743 here.
 
 OPEN ITEMS (in BOARD_NOTES["open_items"] too, so they print with the board):
-  - (closed 2026-11-13) AP33772S EP: DS46176 Rev. 10-2 Table 1 has "EPAD GND" and p.17
-    asks it on GND -- KiCad's pad 25, PWR_GND. NCEP4090GU read from NCE's own sheet V4.0
+  - (closed 2026-11-13) AP33772S EP: DS46176 Rev. 3-2 p.3 Table 1 has "EPAD GND ...
+    suggested to connect to Ground" (Rev. 10-2 p.18 item 2: must) -- KiCad's pad 25, PWR_GND. NCEP4090GU read from NCE's own sheet V4.0
     p.1 (1-3 S, 4 G, 5-8 D = the tab). Citations in PD_PINOUTS below.
   - The brain board takes the boost (LM5122, SNVS954H 8.2 values; inrush behind BRAIN_EN)
     and the power button: it is designed to harness.BRAIN_POWER / BRAIN_SIGNAL.
@@ -215,10 +215,12 @@ PD_PINOUTS = {
     "NCEP4090GU": "NCE NCEP4090GU datasheet V4.0 (LCSC C502976) p.1 'DFN 5X6' top/bottom view + "
                   "schematic: 1-3 S, 4 G, 5-8 D, drain tab = 5-8 (bottom view); p.5 DFN5X6-8L(G) "
                   "outline. KiCad TDSON-8-1: pads 1-4 the leads, pad 5 the tab spanning 5-8",
-    "AP33772SDKZ-13": "Diodes DS46176 Rev. 10-2 p.3 Table 1 (W-QFN4040-24 Type A1): 1 ISENP, 2 NC, "
-                      "3 GND, 4 SDA, 5 SCL, 6 FLIP, 7 GPIO, 8 LED, 9 INT, 10 NC, 11 VSEL, 12 V18, "
-                      "13 OTP, 14 NC, 15 IFB, 16 CC2, 17 CC1, 18 DN, 19 DP, 20 V5V, 21 NC, 22 VOUT, "
-                      "23 PWR_EN, 24 VCC, EPAD GND (KiCad pad 25); p.17 EP to GND",
+    "AP33772SDKZ-13": "Diodes DS46176 Rev. 3-2 (June 2024, the -FA01 sheet) p.3 Table 1 "
+                      "(W-QFN4040-24 Type A1): 1 ISENP, 2 NC, 3 GND, 4 SDA, 5 SCL, 6 FLP, 7 NC, "
+                      "8 LED, 9 INT, 10 NC, 11 NC, 12 V18, 13 OTP, 14 NC, 15 IFB, 16 CC2, 17 CC1, "
+                      "18 DN, 19 DP, 20 V5V, 21 NC, 22 VOUT, 23 PWR_EN, 24 VCC, EPAD GND (KiCad pad "
+                      "25). Rev. 10-2 p.3 is the same with 7 GPIO and 11 VSEL on -FA02 only; its "
+                      "p.18 asks the EP on GND",
     "PTCFW-H22A-005": "YUWENFA PTCFW-H22A-005 drawing P-TCF-003 rev A0 (LCSC C54829820) sheet 2/3, "
                       "PIN ASSIGNMENTS: A1/A12/B1/B12 GND, A4/A9/B4/B9 VBUS, A5 CC1, B5 CC2, A6/B6 D+, "
                       "A7/B7 D-, A8/B8 SBU; its recommended layout (component side) puts A1/B12 at the "
@@ -615,13 +617,19 @@ SERVICE_PINOUTS = {
         'WCH_QFN-16-1EP_3x3mm (EP = pad 17) -- U37: 11/12 HUBU_DM/DP (upstream), 9/10 '
         'FLASH_DM/DP, 7/8 HUB2_DM/DP, 15/16 +3V3_HUB (U45\'s switched 3.3 V, up only while CM5_3V3 '
         'is), 13/14 open (internal pull-ups) (read 2026-11-18; the rail renamed 2026-11-29)'),
+    '74LVC1G17GV,125': (
+        'Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024; LCSC C6076) p.3 s6.1 pinning '
+        'drawing + Table 3 Pin description, GV = SOT753 (SC-74A): 1 n.c., 2 A, 3 GND, 4 Y, 5 VCC; '
+        'p.11 Fig. 11 outline (5 leads, e 0.95, HE 2.5-3.0, D 2.7-3.1, E 1.3-1.7) on KiCad SOT-23-5 '
+        'as numbered -- U39: 1 open (U39_NC), 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-30)'),
     'SN74LVC1G17DBVR': (
         'TI SCES351Y p.3 s4 Pin Functions, DBV SOT-23-5: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC; KiCad '
         'SOT-23-5 as numbered -- U39: 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-18)'),
     'SN74LVC1G17DBVT': (
         'TI SCES351Y p.3 s4 Pin Functions, DBV SOT-23-5: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC; KiCad '
         'SOT-23-5 as numbered -- U39: 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-18; DBVT is the '
-        'same part on the 250-piece reel, ordered since 2026-11-30)'),
+        "same part on the 250-piece reel; U39's named alternate since 2026-11-30, when the Nexperia "
+        '74LVC1G17GV,125 became the part ordered)'),
     'SN74LVC06APWR': (
         'TI SCAS596N p.1 PW pin diagram (top view), TSSOP-14: 1 1A, 2 1Y, 3 2A, 4 2Y, 5 3A, 6 3Y, '
         '7 GND, 8 4Y, 9 4A, 10 5Y, 11 5A, 12 6Y, 13 6A, 14 VCC; KiCad TSSOP-14 as numbered -- '
@@ -679,7 +687,7 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
         blocking BFET (replaced the TPS2552 on 2026-11-26: OUT 7 V abs max under D25's 10.3 V).
       LM74700QDBVRQ1: PD_PINOUTS (as the panel ports'). EN: 2.6 V max VIH, 0.5 V min VIL.
       TS3USB221: as U17 -- D+ (8) pairs with 1 / 3, D- (7) with 2 / 4; 6 OE#, 9 S, 10 VCC.
-      SN74LVC1G17DBV: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC. SN74LVC06APW: nA = 1/3/5/9/11/13, nY =
+      74LVC1G17GV (SN74LVC1G17DBV the same): 1 NC, 2 A, 3 GND, 4 Y, 5 VCC. SN74LVC06APW: nA = 1/3/5/9/11/13, nY =
         2/4/6/8/10/12, 7 GND, 14 VCC. SN74LVC2G06DBV: 1 1A, 2 GND, 3 2A, 4 2Y, 5 VCC, 6 1Y.
     """
     svbus, sdp, sdm = Net("SVC_VBUS"), Net("SVC_DP"), Net("SVC_DM")
@@ -840,8 +848,16 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
            "(LCSC C124205)", "Diode_SMD:D_SOD-323")
     sid += d[1]                                # pad 1 = K
     sns += d[2]
-    u39 = _fix("U39", "SN74LVC1G17DBVT", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
-               "tolerant input (LCSC C2862344; the DBVR reel C7836 was down to 4)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
+    # Nexperia 74LVC1G17GV,125 since 2026-11-30 (the TI part was down to 16 at the fab; 2,302 of
+    # this one). Rev. 16 p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V,
+    # VH 0.25-0.64 V -- the 3.0 V high clears VT+ max (about 1.97 V at 3.6 V, interpolated to the
+    # 4.5 V row's 2.36 V), the 0.3 V low and the 0.7 V detach bump sit under VT- min 0.88 V and
+    # VT+ min 1.26 V. Input 0-5.5 V at any VCC, IOFF +-2 uA at VCC = 0 (p.5 Tables 6 / 7; abs
+    # max -0.5..6.5 V, p.4 Table 5): a PC's VBUS may arrive before +3V3D. II +-1 uA = 0.06 V
+    # across the 60 k divider. SOT753 (SC-74A) on the SOT-23-5 land, same pin numbers (p.3, p.11).
+    u39 = _fix("U39", "74LVC1G17GV,125", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
+               "tolerant input (LCSC C6076, Nexperia, SC-74A on the SOT-23-5 land; alternate TI "
+               "SN74LVC1G17DBVT C2862344, same pinout and land)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
     Net("U39_NC").connect(u39[1])
     sns += u39[2]
     gnd += u39[3]
@@ -1043,10 +1059,13 @@ def brain_board():
         cc1, cc2 = Net("P%s_CC1" % side), Net("P%s_CC2" % side)
         cc1 += j["A5"]
         cc2 += j["B5"]
-        # W-QFN4040-24 (DS46176 Rev. 10-2, Table 1). See the module's open items for the pad.
-        u = _fix(u_ref, "AP33772SDKZ-13", "USB PD3.1 sink controller, port %s, I2C 0x52 "
-                 "(LCSC C50341643). DO NOT SUBSTITUTE: the AP33772S as ordered, the -FA02 "
-                 "firmware variant (C50341643's listing)" % side,
+        # W-QFN4040-24 (DS46176 Rev. 3-2 p.3 Table 1 for the -FA01 fitted; Rev. 10-2 Table 1 is
+        # the same but for pins 7 / 11). See the module's open items for the pad.
+        u = _fix(u_ref, "AP33772SDKZ-13", "USB PD3.1 sink controller, port %s, I2C 0x52: "
+                 "AP33772SDKZ-13-FA01 (JLC C24374260, not on its shelf -- pre-ordered "
+                 "through JLCPCB's parts library, owner 2026-11-30). DO NOT SUBSTITUTE: the "
+                 "AP33772S (not the AP33772, another pinout and address); -FA01 or -FA02 both "
+                 "fit this board, which uses no VSEL, GPIO or data-role swap" % side,
                  "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm", range(1, 26))
         pgnd += u[3], u[25]                    # GND, and the land's pad
         # ⚠ KELVIN, AND ONLY A NET-TIE MAKES IT SO (brain_board W48w seed 1, 2026-11-20). ISENP
@@ -1084,7 +1103,8 @@ def brain_board():
         v5v += u[20]
         ifb += u[15]
         otp += u[13]
-        # FLIP, GPIO (FA02 only), LED, VSEL (FA02 only), DP, DN, and the four NC pins
+        # FLP, LED, DP, DN, and the six NC pins of the -FA01 (7 and 11 are GPIO / VSEL on
+        # -FA02 only)
         for k in (6, 7, 8, 11, 18, 19, 2, 10, 14, 21):
             Net("%s_NC_%d" % (u_ref, k)).connect(u[k])
         _res(rs, "5mR 1W", "port %s sense resistor, ISENP to VCC -- the 5 mR the AP33772S's "
@@ -1133,7 +1153,7 @@ def brain_board():
                 (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)
         # VCC's own cap, AT pin 24 (the Kelvin net when the ties are in: the pin's side of the tie).
-        # "A 1uF cap is required to connect this pin to GND pin" (AP33772S, LCSC C50341643 Table 1);
+        # "A 1uF cap is required to connect this pin to GND pin" (AP33772S DS46176 Rev. 3-2 p.3 Table 1, pin 24);
         # neither VCC had one (manual review M7, 2026-11-29). 2.2 uF 50 V X5R 0805: ~1 uF left at a
         # 20 V contract's DC bias, and 50 V over the 21 V PD maximum
         _cap("C330" if side == "A" else "C331", "2.2uF", "port %s AP33772S VCC (pin 24) bypass, at the "
@@ -1156,7 +1176,7 @@ def brain_board():
         dgate += qo["G"]
         # ⚠ SMB, NOT THE SOD-123FL SMF24A (voltage_check, 2026-11-13). The SMF24A clamps a
         # live plug at 37.4 V, over the AP33772S's 31 V on ISENP / VOUT and 34 V on VCC
-        # (DS46176 Rev. 10-2 p.5); an SMF22A still reaches 33.5 V. The SMBJ22A's 16.9 A IPP
+        # (DS46176 Rev. 3-2 p.5; Rev. 10-2 p.5 the same); an SMF22A still reaches 33.5 V. The SMBJ22A's 16.9 A IPP
         # puts it at 29.1 V for the same surge (Littelfuse SMBJ datasheet p.2). Diodes' own EVB
         # (user guide Rev. 2.0 p.6-7) fits no VBUS TVS at all, so there is nothing to copy.
         # A series R on the sense pins is no answer: VCC sits 5 mohm from ISENP and is the
@@ -2662,6 +2682,16 @@ FIRMWARE_NOTES = [
     "reset (GPIO25 -> NRST low) before raising its own clocks or the eMMC writes, and release U1 "
     "only under SWD connect-under-reset, so U1's core stays halted at reset clocks while it is "
     "flashed. Peak CM5 and running U1 never overlap at the port.",
+    # U13 / U14 are the -FA01 firmware variant (owner 2026-11-30). Registers compared row by row,
+    # DS46176 Rev. 3-2 p.14 Table 16 against Rev. 10-2 p.16 Table 19; the first-board checks are
+    # in docs/board-bringup-diagnostics.md ("PD controllers (AP33772S -FA01) first-board checks").
+    "PD CONTROLLERS ARE AP33772S -FA01 (DS46176 Rev. 3-2; registers also in Diodes' EVB User Guide "
+    "Rev. 2.0 ch.6): no GPIO register (never write 0x52), PDCONFIG bit 2 and PD_CMDMSG bit 1 are "
+    "reserved -- write 0; OPMODE bit 5 is not a data role. PDCONFIG powers on 03h = EPR and PPS/AVS "
+    "ENABLED: this board takes fixed PDOs 1-7 only, 3.25 A (CURRENT_SEL 9h); clear EPR_MODE_EN within "
+    "100 ms of STARTED or never request PDO 8-13. With no host the chip requests 5 V and closes Q4 / "
+    "Q5 (VSELMIN 19h). Before forcing a port off above 15 V (SYSTEM.VOUTCTL), request 5 V first; on "
+    "an OCP / OTP interrupt at 20 V, request 5 V at once (PWR_EN to VCC, open item).",
 ]
 
 
@@ -2742,14 +2772,14 @@ BOARD_NOTES = {
                     "why": "the isolated audio corner's 1 mm moat (lead 2026-11-13)"}] if MERGED else [],
     "open_items": [
         "brain board: the 24 V boost and the power button move there (harness.BRAIN_POWER / BRAIN_SIGNAL); its VIN input soft-starts behind BRAIN_EN",
-        "AP33772SDKZ-13 vs -FA02: VSEL/GPIO only on FA02; this board uses neither",
+        "U13 / U14 are AP33772SDKZ-13-FA01 (DS46176 Rev. 3-2): pins 7 / 11 NC, no GPIO register 0x52, no data-role swap; the board uses none. Rev. 3-2 p.5 rates PWR_EN to VCC -16 to 4 V where Rev. 10-2 says -30 to 4 V: a latch-off at a 20 V contract puts about -20 V there. Ask Diodes whether the -FA01 die carries the -30 V rating; until answered, firmware drops to 5 V before forcing VOUT off and answers a fault interrupt with a 5 V request. First-board checks: docs/board-bringup-diagnostics.md, 'PD controllers (AP33772S -FA01) first-board checks'",
         "J4 / J240 ribbon headers sourced 2026-11-17 (HX PZ1.27-2x10P TP C41376042, JXTCONN A127M05-0B30P51-H10A40 C41427104), both SMD as their lands, NOT shrouded (none stocked at 1.27 mm): J240's pinout is rotation-safe instead (harness.CONN_RIBBON -- a turned plug lands every rail on itself); keep the pin-1 silk. The optical board's end mirrors J4's pinout",
         "J4 ribbon: 12.288 MHz BCLK + five lanes over the ribbon -- keep it short (optical top panel to this board) and series-terminate the clock at its source (SAI1 SCK pin)",
         "the +X endplate pocket (branner) is cut from elec/brain_board.pocket.json: regenerate it whenever the parts within 19 mm of the panel edge move",
         "the mount: one M4 (branner) at x > -124, not yet placed -- reserve its keepout when it is",
         "A16 voltage declarations: voltage_check has output_power / output_signal seeds; merge them into one brain_board entry",
         "F204 (2920L200/60GR, 2 A hold / 4 A trip, approved 2026-11-14): measure the motors' sub-second step peaks on the first board (output-side INA226 or a scope) -- the hold was chosen on the ~0.4 A ten motors draw moving",
-        "Q4/Q5 gate drive (M19): DS46176 publishes no PWR_EN level, only PWR_EN - VCC <= 4 V abs (p.5), so Vgs is at most ~4 V. NCEP4090GU Fig.1 is ohmic at 3.5 V typical; with Vth up to 2.2 V (0.7 over typical) it needs >= 4.2 V to be sure. Measure PA_GATE - PA_VOUT (and PB) at a 3 A load on the first board: >= 4.2 V passes; under that, swap in a FET rated at 2.5 V",
+        "Q4/Q5 gate drive (M19): DS46176 publishes no PWR_EN level, only PWR_EN - VCC <= 4 V abs (Rev. 3-2 p.5 and Rev. 10-2 p.5 agree on the +4 V), so Vgs is at most ~4 V. NCEP4090GU Fig.1 is ohmic at 3.5 V typical; with Vth up to 2.2 V (0.7 over typical) it needs >= 4.2 V to be sure. Measure PA_GATE - PA_VOUT (and PB) at a 3 A load on the first board: >= 4.2 V passes; under that, swap in a FET rated at 2.5 V",
         "boost bulk counts (2 in, 5 out at 22uF/50V 2220) assume 50 % DC-bias retention at 24 V, 70 % at 20 V: PSA publishes no curve -- measure one part",
         "audio isolation: B0509S-1WR3 (YLPTEC) 11..111 mA: R60 (1k2) holds the 10 % minimum with the converters' clocks halted; measure the clock-halted audio-side draw on the first board (no maker publishes a MINIMUM for it), and the RUNNING draw: accepted at 88-89 mA of 111 mA on summed datasheet maxima, 44 % on typicals (M33, 2026-11-30)",
         "Q202 during a PD voltage step (M16, 2026-11-30): C249 (470 nF, gate-drain) and C248 (1 uF, gate-source) divide a VIN_BRAIN rise onto the gate (0.32 x dV, 147 ms decay), so a 5 -> 20 V step can turn Q202 partly on with BRAIN_EN low. Scope VIN_SW during the first 20 V request with BRAIN_EN low, and the port current at switch-on with the connector board attached (3.2 A nominal for 13 ms against a 3.25 A contract)",
@@ -3187,7 +3217,7 @@ def quality_notes(net_path):
         unc["U36.10"] = "TPS259470 ITIMER open: default blanking (as U221)"
         unc["U37.[3-6]"] = "CH334P DS3 / DS4 (DM4 DP4 DM3 DP3): two downstream ports unused"
         unc["U37.1[34]"] = "CH334P RESET#/CDP and PGANG: internal pull-ups, float (WCH V2.91 Fig 1-1)"
-        unc["U39.1"] = "SN74LVC1G17 DBV pin 1 is NC (SCES351V)"
+        unc["U39.1"] = "74LVC1G17GV pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3)"
         unc["U42.4"] = "TPS22918 CT floating: fastest rise"
         unc["U45.4"] = "TPS22918 CT floating: fastest rise (U37's hub rail, C52 / C53 only)"
         unc["U42.5"] = "TPS22918 QOD floating: no output discharge needed on U30's input"
@@ -3400,8 +3430,8 @@ if __name__ == "__main__":
         "C323/U205": ("0.61 mm", "TPS552892 BOOT2 cap 'close to the IC', SLVSGT7 8.4.1 item 5"),
         "C315/Q208": ("0.64 mm", "LM5122 output HF cap in the primary switching loop, SNVS954H 10.1 p.44"),
         "Q208/Q209": ("0.61 mm", "LM5122 power MOSFETs in the primary switching loop, SNVS954H 10.1 p.44 / SNVU197 figs. 12-15"),
-        "C82/U13": ("0.83 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 p.18 item 1"),
-        "C88/U14": ("0.74 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 p.18 item 1"),
+        "C82/U13": ("0.83 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 Rev. 10-2 p.18 item 1 (Rev. 3-2 has no layout page)"),
+        "C88/U14": ("0.74 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 Rev. 10-2 p.18 item 1 (Rev. 3-2 has no layout page)"),
         "C329/U221": ("0.79 mm", "TPS259470A input ceramic bypass, SLVSFC9 p.58"),
         "C48/U35": ("0.84 mm", "TUSB321 '100-nF capacitor ... as close as possible to the VDD pin', p.14 item 2"),
         "C52/U37": ("0.81 mm", "CH334P 0.1 uF + 10 uF decoupling at the supply pin, datasheet p.4 pin table"),
@@ -3476,6 +3506,10 @@ if __name__ == "__main__":
                   "overhang the -X edge by 2 mm: confirm on the order page before dropping edge "
                   "rails")
         q["assembly_tier"] = "economic"         # all parts on the front, green mask (M30)
+        # U13 / U14 are not on the fab's shelf: bought ahead (M12 then asks a person, not the shelf)
+        q["sourced"] = {"C24374260": "AP33772SDKZ-13-FA01, pre-ordered in JLCPCB's parts library "
+                                     "(Pre-order, est. $3.72 each on 2026-11-30); allow its lead "
+                                     "time before the board order"}
     if POWER_SIZING:
         # ⚠ THE DESIGN RISE IS 20 C, NOT THE 10 C DEFAULT (lead 2026-11-20): the audited amps are
         # PD-contract and fuse CEILINGS, not continuous draw (the motors measure ~1 W), and a
@@ -3538,7 +3572,7 @@ if __name__ == "__main__":
         # is VIN_BUS but only a sense input -- undeclared, auto_decaps ruled C96 (VIN_BUS HF
         # bypass, held by U16) and both VIN_BUS bulks at U43.4, 55 mm off (mV20). TUSB321
         # ZHCSDT2A: 12 VDD. TPS259470A SLVSFC9: 5 IN. CH334P: 15 V5, 16 VDD33. TS3USB221: 10
-        # VCC. LVC1G17 SCES351V / LVC2G06 SCES307J: 5 VCC. LVC06A SCAS596N: 14 VCC.
+        # VCC. LVC1G17 (Nexperia Rev. 16 p.3 Table 3) / LVC2G06 SCES307J: 5 VCC. LVC06A SCAS596N: 14 VCC.
         # TPS22918: 1 VIN.
         "U43": {"6": "ANODE"},
         # USBLC6-2SC6 (ST DS5009): 5 VBUS is the array's rail reference; pins 1/3/4/6 are I/O and
@@ -3583,7 +3617,7 @@ if __name__ == "__main__":
         **({"U221": {"5": "IN"}} if CM5_PROTECT == "efuse" else    # TPS25947 SLVSFC9C Table 5-1
            {"U221": {"1": "VIN", "2": "VIN", "4": "VBIAS"}}),
         "U220": {"5": "VIN", "17": "VCC"},
-        # batch 3 (2026-11-17) -- every IC on a rail is now declared. AP33772S DS46176 Rev. 10-2
+        # batch 3 (2026-11-17) -- every IC on a rail is now declared. AP33772S DS46176 Rev. 3-2
         # p.3 Table 1: 24 VCC; 20 V5V and 12 V18 are its own LDO outputs (caps at the pin);
         # 1 ISENP and 22 VOUT are sense inputs. PCM1808 SLES177B p.3: 3 VCC (5 V analog), 4 VDD
         # (3.3 V digital); 1 VREF is a reference decoupling node, not a supply. TPS552892-Q1

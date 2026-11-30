@@ -3482,14 +3482,14 @@
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 230"
     },
     "brain_board:U13": {
-      "usd": 0.9377,
+      "usd": 3.7203,
       "verified": "v",
-      "what": "AP33772SDKZ-13 C50341643 -- JLCPCB parts API at qty 20"
+      "what": "AP33772SDKZ-13-FA01 (JLC code C24374260, 0 in stock there) -- JLCPCB parts library listing 2026-11-30: a Pre-order part, est. unit price $3.7203 (min 3), read off the page, NOT the parts API. (DigiKey: $1.5736 at 25.) Hand-written: tools/lcsc_prices.py would overwrite it with the JLC price"
     },
     "brain_board:U14": {
-      "usd": 0.9377,
+      "usd": 3.7203,
       "verified": "v",
-      "what": "AP33772SDKZ-13 C50341643 -- JLCPCB parts API at qty 20"
+      "what": "AP33772SDKZ-13-FA01 (JLC code C24374260, 0 in stock there) -- JLCPCB parts library listing 2026-11-30: a Pre-order part, est. unit price $3.7203 (min 3), read off the page, NOT the parts API. (DigiKey: $1.5736 at 25.) Hand-written: tools/lcsc_prices.py would overwrite it with the JLC price"
     },
     "brain_board:J201": {
       "usd": 0.9295,
@@ -4697,9 +4697,9 @@
       "what": "FXL0630-4R7-M C167220 -- JLCPCB parts API at qty 20"
     },
     "brain_board:U39": {
-      "usd": 0.1711,
+      "usd": 0.1211,
       "verified": "v",
-      "what": "SN74LVC1G17DBVR C7836 -- JLCPCB parts API at qty 10"
+      "what": "74LVC1G17GV,125 C6076 -- JLCPCB parts API at qty 10"
     },
     "brain_board:D208": {
       "usd": 0.1695,

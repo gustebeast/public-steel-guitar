@@ -20,7 +20,8 @@ MANUAL = {
         "resetting'). U36 TPS259470A: EN/UVLO R64/R65 + Q20, OVLO GND (Table 6-1 'do not leave floating'). "
         'U202 STB R203 10k down (IIL max 20 uA = 0.2 V < 0.3 VIO); TXD internal pull-up through U1 reset. '
         'U203 Rs R204 10k. U15 EN R88 down (optical off through reset), U206/U211 EN 100k up, U212 EN = IN. '
-        'U16 A0/A1 GND = 0x40. U13/U14 VSEL floating = 5 V default (DS46176 Table 4, FA02 parts). U34 '
+        'U16 A0/A1 GND = 0x40. U13/U14 (-FA01): no VSEL pin; the default request is 5 V and VSELMIN powers '
+        'on at 5.0 V, so the switch closes at 5 V (DS46176 Rev. 3-2 p.7, p.10, p.14 Table 16). U34 '
         'ISO7710F: low on open input + R37 down.'
     ),
     # power group
@@ -67,11 +68,12 @@ MANUAL = {
         'CM5_ON is low (FIRMWARE_NOTES). Optical (TLV320ADC3140 inputs to IOVDD + 0.3 V, C882863 7.1): no '
         "I2C2 pull-ups on this board (J4 contract: the optical board's own IOVDD), U16 on I2C1; SAI / "
         'OPT_EMIT / PF0-PF1 analog until OPT_VBUS_EN and OPT_FAULT_N (FIRMWARE_NOTES). PD ports: AP33772S '
-        'SDA/SCL rated -0.3 to 7 V absolute (DS46176 p.5), so the 10k pull-ups meet no clamp in an unpowered '
+        'SDA/SCL rated -0.3 to 7 V absolute (DS46176 Rev. 3-2 p.5), so the 10k pull-ups meet no clamp in an unpowered '
         'part. Audio: crosses only ISO7741 / ISO7740 / ISO7710 and K1; each isolator side is powered by, and '
         'wired only to, its own domain (side 1 +3V3D with U1, side 2 the audio rail with U2 / U3 / U10). '
         'TS3USB221/221A Ioff +-2 uA at VCC = 0 (SCDS220 p.5, SCDS277 p.5); LVC06A / 2G06 / 1G17 '
-        'partial-power-down Ioff (SCAS596N p.1).'
+        'partial-power-down Ioff (SCAS596N p.1; U39 Nexperia 74LVC1G17 Rev. 16 p.1 and p.5-6 Table 7: IOFF '
+        '+-2 uA at VCC = 0, input 0 to 5.5 V at any VCC, p.5 Table 6).'
     ),
     # digital group
     "M26": (
@@ -97,8 +99,9 @@ MANUAL = {
         '124 PA13, 137 PA14, 128/129 PH13/14, 166 BOOT0, 171 PDR_ON). TS3USB221RSER C130085 (SCDS220I p.3) '
         'and TS3USB221ARSER C128396 (SCDS277 p.3): 1 1D+ 2 1D- 3 2D+ 4 2D- 5 GND 6 OE 7 D- 8 D+ 9 S 10 VCC; '
         "U17/U38/U209/U213 straight, U210 both pairs on the '-'/'+' swap consistently (LEV_H = D- carries "
-        'FLASH_DP and CANB_H). TUSB321RWBR C139392 p.3. SN74LVC1G17DBVR C7836 (SCES351V p.3: 1 NC 2 A 3 GND 4'
-        ' Y 5 VCC). SN74LVC06APWR C7807 (SCAS596N p.1 PW). SN74LVC2G06DBVR C402162 (SCES307J p.3). TCAN3413 '
+        'FLASH_DP and CANB_H). TUSB321RWBR C139392 p.3. U39 74LVC1G17GV,125 C6076 (Nexperia 74LVC1G17 Rev. '
+        '16 p.3 Table 3, SOT753 / SC-74A: 1 n.c. 2 A 3 GND 4 Y 5 VCC, read 2026-11-30; the TI alternate '
+        'SN74LVC1G17DBVT C2862344 has the same five pins, SCES351V p.3). SN74LVC06APWR C7807 (SCAS596N p.1 PW). SN74LVC2G06DBVR C402162 (SCES307J p.3). TCAN3413 '
         '(SLLSFS8 p.3: 1 TXD 2 GND 3 VCC 4 RXD 5 VIO 6 CANL 7 CANH 8 STB). SN74LVC1G139DCTR C2653260 p.3 (Y0 '
         '= 7 open). CH334P C5373042, SN65HVD230DR, USBLC6-2SC6 C7519: as quality A4 (read 2026-11-18/26).'
     ),
@@ -109,12 +112,12 @@ MANUAL = {
         ' spare brought out (SWD + USART1 + the CM5 reach the part); PC14/PC15 (LSE) open. U35 TUSB321: '
         'OUT1/OUT2/DIR/VCONN_FAULT are open-drain outputs, left open; PORT open = DRP by the pin table. U37 '
         'CH334P: DS3/DS4 (pins 3-6) open, downstream ports with internal 15k pull-downs; RESET#/PGANG open on'
-        ' internal pull-ups. U39 pin 1 is NC (SCES351V). U203 Vref is an output, open (SLOS346). U214 Y0 '
+        ' internal pull-ups. U39 pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3). U203 Vref is an output, open (SLOS346). U214 Y0 '
         'output open. U36/U221 TPS259470: FLT, AUXOFF open-drain outputs open, DVDT/ITIMER open = fastest / '
-        'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 AP33772S: FLIP '
-        'and LED (outputs) open; DP/DN unused (moisture sensing); NC pins 2/10/14/21 open; GPIO (FA02) powers'
-        ' up input-disabled, output-disabled, no pull (DS46176 Table 14: register 00h); VSEL floating = 5 V '
-        '(Table 4). J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U212 PG/FAULT and U205 CC/CDC open-drain or '
+        'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 AP33772S -FA01: '
+        'FLP and LED (outputs) open; DP/DN unused (moisture sensing); NC pins 2/7/10/11/14/21 open (DS46176 '
+        'Rev. 3-2 p.3 Table 1; 7 and 11 are GPIO / VSEL only on -FA02). '
+        'J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U212 PG/FAULT and U205 CC/CDC open-drain or '
         'flag outputs open; U205 PG (pin 3) is PG_5V to U1 PG0, open drain, pulled up inside the MCU '
         '(firmware note).'
     ),
@@ -209,8 +212,9 @@ MANUAL = {
         "C0G, CIN C162 at 1.9 mm, COUT C7 / C164 at 4.2 / 4.6 mm (both 'within 1 cm', p.12-13). U30 "
         'B0509S-1WR3 (C5369463): 4.5-5.5 V in, 111 / 12 mA, max 1000 uF (p.1), C160 / C161 4.7 uF; the 12 mA '
         "minimum is R60 1k2 (7.5 mA) plus the audio side's static draw -- open_items records the first-board "
-        'measurement. U13 / U14 AP33772S (C50341643, DS46176 Fig. 1 p.2 + Table 1 p.3): Rsens R70 / R75 5 mR '
-        'Kelvin (NT11 / NT12, NT21 / NT22), Rgate R71 / R76 6k2 (p.12), Rout R72 / R77 200R, Rd R73 / R74 / '
+        'measurement. U13 / U14 AP33772S -FA01 (C24374260, DS46176 Rev. 3-2 Fig. 1 p.2 + Table 1 p.3; values '
+        'from the EVB User Guide Rev. 2.0 p.6: 5 mR, 6.2k, 200R, 5.1k, and Rev. 10-2 Fig. 1): Rsens R70 / R75 '
+        '5 mR Kelvin (NT11 / NT12, NT21 / NT22), Rgate R71 / R76 6k2, Rout R72 / R77 200R, Rd R73 / R74 / '
         'R78 / R79 5k1, NTC RT1 / RT2 10k, V18 100 nF, IFB 100 nF, V5V 1 uF, VCC C330 / C331 2.2 uF 50 V 0805'
         " at 3.5 / 3.7 mm ('1 uF required'), EPAD GND. U15 / U206 / U211 / U212 TPS2553 (C55266 p.4): RILIM "
         '15k / 49k9 inside 15-232 k, EN defined (R88 down, R236 / R237 up, U212 on IN), IN >= 0.1 uF. U18 / '
@@ -363,9 +367,9 @@ MANUAL = {
         'Cable-fed inputs: J1 / J2 (PD) and J7. A Type-C source applies only vSafe5V at attach, so each rings'
         ' to at most 2 x 5.25 = 10.5 V. J1 / J2: D11 / D15 SMBJ22A on the socket side of FL1 / FL2 (PA_VBUS_J'
         ' / PB_VBUS_J), C80 / C86 10 uF behind the choke; lowest absolute maximum on PA_VBUS / PA_VCC is '
-        'AP33772S ISENP / VOUT 31 V (DS46176 p.5). J7: D25 SMF6.0A 3.6 mm from the socket, C51 4.7 uF 25 V; '
+        'AP33772S ISENP / VOUT 31 V (DS46176 Rev. 3-2 p.5). J7: D25 SMF6.0A 3.6 mm from the socket, C51 4.7 uF 25 V; '
         'U36 OUT min(28, VIN + 21) V (ZHCSL91B p.6), Q8 40 V, U43 65 V (C2941042 p.5). Inrush: Q4 / Q5 close '
-        'only after the 5 V negotiation (DS46176 p.12) into about 97 uF: 1.2 mJ, at most tens of amps through'
+        'only after the 5 V negotiation (DS46176 Rev. 3-2 p.10) into about 97 uF: 1.2 mJ, at most tens of amps through'
         ' the cable, against NCEP4090GU IDM 360 A (C502976 p.1); D14 / D16 / D24 SS34 IFSM 80 A (C8678 p.1). '
         'Q202 (VIN switch): gate-drain C249 470 nF with R250 22k: on the plateau 0.74 mA at 20 V in -> 1.58 '
         'V/ms, 13 ms, into VIN_SW 2 x 22 uF + +24V 5 x 22 uF + 2 x 330 uF + C244 / C322 = 834 uF: 1.3 A, up '
@@ -414,7 +418,7 @@ MANUAL = {
         'Measured on the routed board. Exposed pads on the net the sheet names, vias direct into the In1 / '
         'In4 planes (solid): U5 pad 9 GND, nine filled 0.3 mm vias in the 2.95 x 4.90 pad (ZHCSKF5C 11.1 '
         'items 6 and 8, p.31), paste one aperture 56 %; U220 pad 21 GND, 2 vias (SNVS954H p.6, p.44), paste 4'
-        ' windows 76 %; U13 / U14 pad 25 GND, 1 via each (AP33772S p.18), 62 %; Q208 / Q209 tab paste 8 '
+        ' windows 76 %; U13 / U14 pad 25 GND, 1 via each (AP33772S DS46176 Rev. 10-2 p.18; Rev. 3-2 p.3 "suggested"), 62 %; Q208 / Q209 tab paste 8 '
         'windows 50 %. Tabs: Q208 = BST_SW (drain; 139 mm2 F.Cu island, no via by design), Q209 = +24V (2 '
         'vias 0.45 / 0.5 mm, 146 mm2 on In3), Q202 = VIN_SW (116 mm2 F.Cu island), U21 = +3V3D (pin 2 + tab, '
         '27 mm2) -- none floating, none wrongly grounded. Junctions at 45 C ambient: U5 LMR33640 about 1.3 W '
@@ -469,7 +473,7 @@ MANUAL = {
         'USB3-0-DP; CAN H carries D+ on all three flash lanes (U209.8, U213.8 straight, U210 both pairs '
         'swapped). Open-drain lines have one pull-up each: SVC_ID R42 10k to V5_PRE (pin rated VDD + 0.3), '
         'I2C R80-R83 10k to +3V3D. AP33772S SDA/SCL at 3.3 V: VI2C_HI 1.4 V min, VI2C_LO 0.4 V max, abs max 7'
-        " V (DS46176 pp.5-6); the Recommended row '4.37 / 5.33 V' repeats the V5V row and is read as not a "
+        " V (DS46176 Rev. 3-2 pp.5-6); the Recommended row '4.37 / 5.33 V' repeats the V5V row and is read as not a "
         'logic level: confirm on the first board at 5 V and 20 V contracts. J4 far end is declared, not '
         'built: its IOVDD must be 3.3 V.'
     ),
@@ -564,13 +568,19 @@ MANUAL = {
     "M19": (
         'Every FET in the kept/v6 netlist, drive against its sheet. Q4 / Q5 NCEP4090GU (port switches, source'
         ' on P*_VOUT, gate from AP33772S PWR_EN through R71 / R76 6k2): ACCEPTED LIMIT, decided 2026-11-30 --'
-        " DS46176 publishes no PWR_EN level, only 'PWR_EN to VCC -30 to 4 V' (p.5) and a built-in charge pump"
-        ' (p.12); the FET is specified at 4.5 V (4.0 mOhm max) and 10 V, Vth 1.0 / 1.5 / 2.2 V (C502976 p.2),'
+        " DS46176 publishes no PWR_EN level, only 'PWR_EN to VCC -16 to 4 V' in the -FA01 sheet (Rev. 3-2 "
+        "p.5; '-30 to 4 V' in Rev. 10-2 p.5) and a built-in charge pump"
+        ' (Rev. 3-2 p.10); the FET is specified at 4.5 V (4.0 mOhm max) and 10 V, Vth 1.0 / 1.5 / 2.2 V (C502976 p.2),'
         " and its Fig. 1 is ohmic at 3.25 A from 3 V typical. Diodes' own EVB (User Guide Rev. 2.0 Fig. 5, "
         'Table 3) uses DMN3009SFG, also specified at 4.5 V only and with a higher threshold (2.5 V max). '
         'open_items keeps the first-board measurement of P*_GATE - P*_VOUT at 3 A (>= 4.2 V passes); '
         'same-land fallback WSD3042DN56 (C148392, 16 mOhm max at 2.5 V). Gate never over rating: D20-D23 2 x '
-        "12 V anti-series against +-20 V; off = PWR_EN itself, as in Diodes' Fig. 1 (p.2). Q202 SQD50P06-15L:"
+        "12 V anti-series against +-20 V; off = PWR_EN itself, as in Diodes' Fig. 1 (p.2); off at a 20 V "
+        "contract is about -20 V PWR_EN to VCC, inside Rev. 10-2's row and outside Rev. 3-2's: ACCEPTED LIMIT"
+        " with the -FA01 parts (owner 2026-11-30), pending Diodes' answer on whether the -FA01 die carries "
+        'the -30 V rating (open_items) -- not a clean pass. Until answered the firmware rule holds the '
+        'exposure down: drop to 5 V before forcing a port off, and answer a fault interrupt at 20 V with a '
+        '5 V request (FIRMWARE_NOTES). Q202 SQD50P06-15L:'
         ' Vgs = -VIN x 100 / 122 (R251 / R250), -7.4 V at a 9 V contract, clamped near -12.7 V by D212 (+-20 '
         'V, RDS(on) 20 mOhm at -4.5 V, 69098 p.1-2); -4.1 V at a 5 V input is under the lowest specified '
         "point and the switch is not closed there (FIRMWARE_NOTES '5 V ONLY', BRAIN_EN low); off by R251 "
@@ -690,7 +700,7 @@ MANUAL = {
         'C315. U31 LP2985 (SLVS522O p.12-13): CIN C162 10 uF 25 V 0603 (C96446) 1.9 mm from pin 1 against '
         "'minimum 1 uF within 1 cm', C161 4.7 uF behind FB1 2R2; COUT C164 + C7 4.2-4.6 mm away + C21 against"
         ' 2.2 uF minimum; BYPASS C163 10 nF C0G. U30 B0509S (YLPTEC p.4): C160 / C161 4.7 uF. U13 / U14 '
-        "AP33772S (DS46176 p.3, '1 uF cap is required' on VCC and V5V): VCC C330 / C331 2.2 uF 50 V 0805, V5V"
+        "AP33772S (DS46176 Rev. 3-2 p.3, '1 uF cap is required' on VCC and V5V): VCC C330 / C331 2.2 uF 50 V 0805, V5V"
         ' C82 / C88 now 2.2 uF 16 V 0402 (C170151), V18 / IFB 100 nF. U21 AP2114H C151 10 uF in, C138 + C152 '
         "out ('stable with 4.7 uF'); U6 AP2112K on the +5V_A / +3V3_A banks (1 uF, p.2). Ratings: catalogue "
         "voltage against quality.net_volts for all 190 capacitors, declared ratings equal to the catalogue's "
@@ -741,27 +751,33 @@ MANUAL = {
         ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4-Q8 / Q208 /'
         ' Q209 NCEP4090GU, Q230 / Q231 BSS138-7-F, L1 / L202, L204, C313 / C314 MA50V330M10X12 (polymer), the'
         ' eight 22 uF 50 V X7R 2220, C1 / C41 100 V, C37 C0G, Y1, Y2 (12 pF load, not the look-alike 20 pF '
-        'part), U13 / U14 (-FA02), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
+        'part), U13 / U14 (AP33772S, not AP33772; -FA01 fitted), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
         'U213 (TS3USB221 and TS3USB221A on one land), U36 / U221 (A variant), U205, U220 (20-pin PWP), U10, '
         "K1 (the reel listing C47190), RT1 / RT2 (B constant). Every part on the first review's list is "
         'marked. Live tabs said where the part is defined: Q202 (switched VIN) and U21 (tab = +3V3D). No part'
         ' needs a heatsink.'
     ),
     "M42": (
-        'order_check 2026-11-30, 10 builds: 147 distinct codes, every one sold by the fab today, none short. '
-        'quality.alternates (part_alternates.stamp, 122 entries) names a lifecycle note and an alternate or '
+        'order_check 2026-11-30, 10 builds: 147 distinct codes, every one sold by the fab that day, none '
+        'short. NO LONGER TRUE FOR ONE CODE (owner 2026-11-30, after that run): U13 / U14 are ordered as the '
+        '-FA01, C24374260, which the fab lists but does not stock (0); it is pre-ordered through the JLCPCB parts library (no consignment),'
+        ' and order_check reports that code short until the pre-ordered stock is in. U39 moved to C6076 the '
+        'same day. order_check re-run 2026-11-30 with both new codes, 10 builds: 161 rows, C24374260 the only short one (0 of 20). '
+        'quality.alternates (part_alternates.stamp, 123 entries with the Nexperia part of U39) names a lifecycle note and an alternate or '
         "'none' with the reason for each of the 53 parts chosen by number; the 32 written 2026-11-30 were "
         "read back. Lifecycle is 'Active (ti.com, 2026-11-30)' for the TI parts and 'no maker lifecycle read "
         "/ published' with JLC stock for the Chinese makers and a few others -- stated as such, not claimed "
         'active. By decision: U10 AD8402ARZ10 is last-time-buy (analog.com, 2026-11-10); kept for R1, build '
-        'quantity plus spares bought now (2394 at JLC), replaced at the next revision. No alternate, by '
-        "record: AP33772SDKZ-13 (one catalogue code), CH334P, DF40C-100DS (the CM5's mate), LMR33640DDDAR, "
+        'quantity plus spares bought now (2394 at JLC), replaced at the next revision. AP33772SDKZ-13: -FA01 '
+        'fitted (C24374260, pre-ordered at JLCPCB), -FA02 (C50341643) the named alternate. No alternate, by '
+        "record: CH334P, DF40C-100DS (the CM5's mate), LMR33640DDDAR, "
         'LM74700-Q1, TPS259470A, NCEP4090GU, PTCFW-H22A-005, SN74LVC1G139DCTR, MA50V330M10X12. Several named '
         "alternates carry 'still to be checked' against the fitted part's drawing: they are leads, not "
         "approved swaps. FL3 / FL4 ACM2012-900-2P-T002 are ordered as CND-tek's C55213549 (23 k); TDK marks "
-        "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. Thin "
-        'on the day: AP33772S 21 for 20, SN74LVC1G17DBVT 16 for 10 (Nexperia 74LVC1G17GV C6076, 2262, is the '
-        'named alternate). Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
+        "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. "
+        'AP33772S -FA01: 0 at JLC, 5,836 at DigiKey (2026-11-30); JLCPCB lists it as a Pre-order part (est. $3.72), bought ahead. U39 is the Nexperia '
+        '74LVC1G17GV,125 C6076 (2,302 at the fab, 2026-11-30); the TI SN74LVC1G17DBVT C2862344 (16 that day) '
+        'is the named alternate. Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
         'C13585, C52923, C1779); no odd value beside a common one.'
     ),
 }

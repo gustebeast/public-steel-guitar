@@ -43,7 +43,7 @@ BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
 # made. See the module docstring on why blank beats a guess.
 LCSC = {
     # the brain board's PD power half (brain_board.py / output_split.py, 2026-11-13)
-    "AP33772SDKZ-13": "C50341643",  # Diodes USB PD sink, W-QFN4040-24 (LCSC lists the -FA02 page; same pinout)
+    "AP33772SDKZ-13": "C24374260",  # Diodes USB PD sink, W-QFN4040-24: the -FA01 (owner 2026-11-30). 0 on JLC's shelf: a Pre-order part there (est. $3.72, 2026-11-30), bought ahead. -FA02 is C50341643
     "LM74700QDBVRQ1": "C2941042",   # TI ideal-diode controller, SOT-23-6
     "NCP15XH103F03RC": "C77131",    # Murata 10k NTC 0402, the AP33772S OTP sensor
     "SS34": "C8678",                # MDD 40 V 3 A Schottky, SMA
@@ -162,7 +162,8 @@ LCSC = {
     "TUSB321RWBR": "C139392",       # TI USB-C CC logic, GPIO only, X2QFN-12; 2,542 on 2026-11-17
     "TPS2552DBVR": "C46506",        # TI current-limited switch, active-low EN; 9,800 on 2026-11-17
     "CH334P": "C5373042",           # WCH USB 2.0 4-port hub, QFN-16 3x3; 27,419 on 2026-11-17
-    "SN74LVC1G17DBVT": "C2862344",  # TI, the same part on the small reel (manual review M12, 2026-11-30: C7836 read 4 in stock)
+    "74LVC1G17GV,125": "C6076",     # Nexperia Schmitt buffer, SOT753 / SC-74A on the SOT-23-5 land: brain U39 since 2026-11-30; 2,302 at JLC that day
+    "SN74LVC1G17DBVT": "C2862344",  # TI, the same function and pinout on the small reel: U39's named alternate since 2026-11-30 (16 in stock that day; C7836 read 4)
     "SN74LVC1G17DBVR": "C7836",     # TI Schmitt buffer, SOT-23-5; 613 on 2026-11-17 -- THIN (UMW C7394021 7,026)
     "SN74LVC06APWR": "C7807",       # TI hex inverter, open drain, TSSOP-14; 6,879 on 2026-11-17
     "SN74LVC2G06DBVR": "C402162",   # TI dual inverter, open drain, SOT-23-6; 8,555 on 2026-11-17
@@ -465,6 +466,12 @@ ORDER_EVERY_BOARD = (
 # WHAT THE ORDER PAGE NEEDS DONE BY HAND FOR ONE PART (written into ORDER.txt of each
 # board that carries it).
 PART_NOTES = {
+    "C24374260": "U13 / U14, AP33772SDKZ-13-FA01 (owner 2026-11-30): NOT on JLC's shelf (0 in stock). "
+                 "PRE-ORDER it in JLCPCB's parts library (listing C24374260: Pre-order, est. $3.72 each, "
+                 "read 2026-11-30; 20 for ten boards plus attrition: 25), wait for it to arrive in "
+                 "'My Parts Lib', and pick that stock at component matching. No consignment (owner). "
+                 "The -FA02 "
+                 "(C50341643) fits the same land and this board if the -FA01 cannot be had.",
     "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C578716": "the gain pot, an Extended part. Seen on the order page 2026-10-08: "

@@ -617,3 +617,39 @@ These are also in the generator's `open_items`.
 - **The hub's crystal (Y2):** the hub enumerates at high speed, and XO reads 12 MHz at normal
   amplitude.
 - **VMID** settles about 1.5 s after power-on.
+
+### PD controllers (AP33772S -FA01) first-board checks
+
+U13 / U14 are fitted as AP33772SDKZ-13-FA01 (owner decision 2026-11-30), not the -FA02 the board
+was designed with. The two datasheets (DS46176 Rev. 3-2 for -FA01, Rev. 10-2 for -FA02) agree
+on every pin the board connects, every register the firmware notes use and the electrical
+table, except the points below. No Diodes document states what else changed between the two
+firmware variants, so these ten checks come before the ten-board order relies on the -FA01.
+The firmware rules are in the generator's `FIRMWARE_NOTES`; the open question is in `open_items`.
+
+1. **Identity.** Read SYSTEM (0x06): expect 10h (CMDVER = 1). Read 0x52 and note what the
+   -FA01 returns (NAK or 00h). Never write it.
+2. **No-host default.** Hold the MCU in reset and plug a PD charger: VBUS stays at 5 V,
+   P*_VOUT comes up at 5 V, nothing goes above 5 V. Repeat with a non-PD 5 V source.
+3. **Start-up handshake.** INT goes high on STARTED. MASK / CONFIG / PDCONFIG writes inside
+   100 ms take. NEWPDO, then READY. SRCPDO returns 26 bytes that decode to the charger's label.
+4. **20 V request.** PD_REQMSG for the 20 V fixed PDO at 9h (3.25 A): PD_MSGRLT.RESPONSE = 1,
+   and VREQ / IREQ / VOLTAGE read 20 V / 3.25 A / about 20 V. Then the measurements above
+   (Q202 during the step; P*_GATE - P*_VOUT of 4.2 V or more at 3 A).
+5. **PWR_EN off level at 20 V.** Rev. 3-2 p.5 rates PWR_EN to VCC at -16 to 4 V; Rev. 10-2
+   says -30 to 4 V. With a 20 V contract, force VOUT off once and scope PWR_EN, the gate and
+   VCC. Record PWR_EN - VCC (expected about -20 V) and that the port recovers with a new
+   request. One event, not a soak, until Diodes answers whether the -FA01 die carries the
+   -30 V rating.
+6. **Protections as shipped.** OCPTHR = 0 gives 110 % of the PDO's IMAX: confirm the trip and
+   its delay (30 ms per the EVB guide; Rev. 3-2 is silent), the latch-off, the INT, and
+   recovery by a new PD_REQMSG. OTP: TEMP reads room temperature with RT1 / RT2 on the default
+   TR table; warm the NTC to see TEMP move.
+7. **Moisture detection with DP / DN open** (the same question on -FA02, never seen on the
+   bench): a dry port must not sit in the MOISTURE state (VOUT off, no contract).
+8. **I2C at 3.3 V pull-ups** at 5 V and 20 V contracts (manual review M34), and the unplugged
+   port's chip not loading PDA / PDB.
+9. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
+   independent, and the surviving contract is not reset.
+10. **Hard reset** (PD_CMDMSG bit 0; documented for -FA01 only in the EVB guide): VBUS drops
+    to 0 and returns. The MCU survives on the other port or restarts cleanly.
