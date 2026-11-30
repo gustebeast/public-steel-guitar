@@ -240,3 +240,23 @@ def ribbon_ways(name):
 assert len(CONN_RIBBON) == 30
 check_ways(CONN_RIBBON, ("V24", "V24L", "V5_PED", "V5_LEV"), where="CONN_RIBBON (cable)")
 check_ways_2row(CONN_RIBBON, ("V24", "V24L", "V5_PED", "V5_LEV"), where="CONN_RIBBON (header)")
+
+
+# THE OPTICAL RIBBON, way by way -- ONE list for both ends (manual review M1, 2026-11-30). Brain
+# board J4 <-> the optical board's J4: the same 2 x 10 1.27 mm header joined by a straight 20-way
+# IDC ribbon, so way n = header pin n = ribbon wire n at both ends. Until today the order was
+# typed twice -- elec/brain_board.py's J4 pin table and src/deck_v2_region.py's OPT_J4_PINOUT --
+# and the check that compared them parsed brain_board.py as TEXT; a comment and two renamed nets
+# (commit c455ba658) broke the parse and the check asserted on a correct board. Both files now
+# read this tuple. The names are the signals at the optical board's end; the brain maps V5 to
+# +5V_OPT (U15's switched, limited 5 V) and puts R332 / R333 33R in SAI_SCK / SAI_FS at the MCU
+# (its ways 4 / 6 are the nets SAI_SCK_J / SAI_FS_J).
+# The order was chosen in brain_board.py (2026-11-13) and is only MOVED here: 5 V on two wires,
+# seven grounds so every 12.288 MHz line has a ground beside it on the cable and the bit clock has
+# one on each side. NOT rotation-safe and the header is not keyed: brain_board.py's J4 note says
+# what a turned plug does and what is relied on instead.
+OPT_RIBBON = ("V5", "V5", "GND", "SAI_SCK", "GND", "SAI_FS", "GND", "SAI_SD1", "SAI_SD2", "GND",
+              "SAI_SD3", "SAI_SD4", "GND", "SAI_SD5", "GND", "OPT_EMIT", "GND",
+              "I2C2_SDA", "I2C2_SCL", "GND")
+assert len(OPT_RIBBON) == 20
+check_ways(OPT_RIBBON, ("V5",), where="OPT_RIBBON (cable)")

@@ -1,5 +1,112 @@
 # bronner — open work items (2026-09-30)
 
+## 2026-11-29 (late): fold23 s1 judged, V5_PRE localised, intent p31 + cadkit declared-leg
+
+- fold23 s1: p30 (pour-via-wall) beats p29: joins 24 vs 37; gate p29 2 FAIL / 6 OPEN, p30 0 FAIL / 8 OPEN. The V5_PRE FAIL -> OPEN counts as a tie (lead). The s2 pair is running (fold23_p29_s2 / fold23_p30_s2).
+- V5_PRE localised (both arms): (a) the In2 leg L1.2>U206>U42 was cut beside L1 by one FLASH_MODE track; (b) the In3 leg L1.2-U211.1-U215.3 crosses the frozen +24V In3 band (priority 16), which took the crossing; (c) the In3 north leg ran at x ~124 through U1's east escape field, cut into 4-5 islands.
+- intent p31 (mV/intent_p31.json): the In3 east leg is trimmed to L1.2-U215.3; a new In2 leg L1.2-U211.1 at 2.5 mm; the north feed moves to In2 as region v5pre_north (strip x 133-136, east of J205; block round U36.5; branch to R98.1). The F.Cu top block declares its current priorities (BST_SW 8 .. BST_LMID 14). Drop ~77 / 80 mV to U36 / R98, against 100 mV. Pourtry and pregate are clean on bbadf64 and on 04d9390.
+- cadkit bronner/declared-leg 04d9390 (on bbadf64, worktree ck_lh): a leg walls other nets' tracks on its layer; leg precedence / POUR CONFLICT; region-named cuts. This makes p30's intent refused.
+- NEXT: after s2, fold p31 on ck_lh, paired by seed. Report the FLASH_MODE track's new path. If pour-via-wall loses, rebase declared-leg onto 1ab23d2 first.
+- M items: M2, M35, M5 signed; M19 Q202 refuted, Q4/Q5 to a bench measure (first-board list); J4 keying priced (+$0.33/instrument), waiting on the user.
+
+## 2026-11-29 (later): brain board manual review M1-M43
+
+- Signed with evidence (elec/brain_manual.py): M8, M14, M22, M26, M28, M39. quality on fold20_a_s1 with them: 36 OPEN, was 42.
+- Findings and board changes: docs/brain-board-manual-review.md, with the full evidence in docs/brain_manual_review/.
+- Datasheet-verified so far: R41 must be 891-909 k (TUSB321, C139392 p.4); U13/U14 VCC need 1 uF (AP33772S, C50341643 Table 1), and PA_VCC/PB_VCC have no cap today; the U220 value is not a real MPN.
+- Not yet verified by me: Y2 20 pF vs 12 pF; Q202 inrush; the CM5 back-feed (NRST, MCU_TX, hub); I2C2 into the unpowered optical board; C219/C298; the M5 declarations.
+- These are brain board changes, so they are merged-only: lead / user to decide what to take.
+
+## 2026-11-29: fold21 VOID (place_cells judged turns on the parent's pours), cells-repour
+
+- fold21_s2 (p29): place_cells kept R70 at 180, and layout refused the board 187 min in. POUR CUT PA_VBUS FL1.4-R70.1 by the PA_VCC pour; POUR CUT PA_VCC Q4.5-R70.2 by pad R70.1. memgate commit cap 35.4 GB (stage routePS3.sh), peak commit 25.88 GB.
+- Cause: place_cells._write copied the parent's notes, pour polygons included, so every turn was laid out, scored and pour-gated on pours drawn at the parent's pins.
+- Fix: cadkit bronner/cells-repour. _write redraws the pours at the candidate's pins (place_flow._pours) and drops the parent's band escape stubs. Checked on fold21_s2's data: the zones match the flow's final board (32/32), and layout refuses R70_180 with the same 2 cuts. test_cells_repour.py.
+- fold21_s1 was stopped at the lead's call: void, old cells code.
+- Order: ff cells-repour, then pour-via-wall rebased onto it (chain), then the p29 vs p30 A/B paired by seed (s1 pair together, then s2 pair, --max 2).
+- OPEN: FORBID NOT MET, L204 8.86 mm from Y2, wants 10.00 (BST_SW switch node off sensitive parts), seen on fold21_s2. Check it on the rerun boards; if it repeats, it needs a rule (move a fixed part / give the boost cell room), not luck.
+
+## 2026-11-28 (late): p27, decap-snapshot MERGED, fold19 = VIA-WALL A/B
+
+- p27 = p26b + U36.5 eco stub (F.Cu 0.35 -> via 125.5,61.75, second via dropped: no effect) + a LOCAL In3 V5_PRE pour along U36.5, 7 mm (5 mm left the strip's west lane by the SVC_VBUS via void at 0.31). pourtry 0 cuts; pregate U36.5 PASS 0.33 (wants 0.31); forced WHERE: only limit is the F.Cu stub (U36.5's own 1.4 A), In3 lanes >= 2.4 mm.
+- fold18 (p26b on 2672654) STOPPED both seeds at BROKEN: face_decaps turned 8 snapshot-held caps (hard: true). Fix cadkit 9ce2605 (snapshot turned + RELEASED via hand-off; any other hold keeps the cap) -- MERGED by lead, vendored f5ae4d1c2. fold18 relaunched on ck_dz (9ce2605).
+- ROUTER LIST item done as a FLAG: cadkit bronner/via-whole-wall eb06276 (on 9ce2605), OWNROUTE_WHOLE_VIA_WALL default 0: another net's via walled out of a whole pour (r + zone clearance; own SMD land exempt). 8.3 % of brain cells closed. All 3 fold16_s2 PA_ORGATE vias walled (they sat in VIN_BUS In2 too).
+- fold19 = A/B on p27, ck_ts eb06276: fold19_off_s1/s2 (flag 0) vs fold19_on_s1/s2 (flag 1). Judge joins_open + power gate; win only if both seeds agree. Win -> lead merges with default flipped; loss -> delete flag + branch. DON'T touch canonical during the A/B.
+- Still running: fold17 (p25d, 2375453).
+- fold18 relaunch (9ce2605) passed BROKEN, then POUR CUT on both seeds: C118 turned (right for the cap) put C118.2 GND on V5_PRE's straight F.Cu leg U42.1-U15.1. p27b = p27 with that leg along U42.1, C118.1, U15.1 (pourtry 0 cuts). fold19 relaunched on p27b; fold18 not re-run (fold19 off arms cover it).
+- CADKIT LIST (lead 11-28): face_decaps refuses a turn that puts a foreign pad on a declared pour leg's line, reported DECAP CROSSED (pour leg).
+- HABIT (lead 11-28): pourtry on a recent placement of the same intent BEFORE every fold launch.
+- fold17 JUDGED (p25d): s1 joins_open 21, gate 3 FAIL / 3 OPEN (re-gated: s1 hit the 6 h cap, exit 124, after the route; FAILs V5_PRE U36.5 neck x2 = p27's fix, PA_VCC R70.2>Q4.5 0.66/1.00 via barrel; OPENs VSTBY D14/D16/D24>U5). s2 joins_open 24, 0 FAIL / 3 OPEN. fold16_s2 was 20. Does not change the fold19 question (lead).
+- fold19_off_s2 OOM'd at 114 min (5 jobs up): router/search.py astar_turn allocates g/par/done over L*h*w*9 states PER SEARCH -- par int64 205 MiB + g f32 102 MiB + done 27 MiB = ~335 MiB for a 2.98 M-cell window (26.9 M states), fresh each call. Renamed *_oom_dead, relaunched. If it OOMs again: run that arm ALONE (memgate --max 1), don't shrink the board (lead).
+- CADKIT FIX FIRST (lead 11-28, ahead of router items, no flag): memgate logged dead arms "done rc 0" (off_s2 exit 1, fold17_s1 exit 124). Cause: memgate reported its job's status, but routePS2.sh ended on grep|tail and exited 0. cadkit bronner/memgate-rc c2f69a2 (on 9ce2605): nonzero -> "FAIL rc N"; test_memgate_rc.py (exit 1 -> FAIL rc 1 and rc 1 in peaks.json; exit 0 -> done; a status-keeping wrapper -> rc 1). FAILs on the parent (no "FAIL"). Wrapper: scratchpad mV/routePS3.sh keeps place_flow's status (rc=$?; ...; exit $rc) -- routePS2.sh not edited (running bashes read it). Side effect of the bug: peaks.json learnt those dead arms as rc 0 samples.
+- memgate-rc MERGED (lead): canonical main c2f69a2, vendored 0bb7ae994. peaks.json left as is. routePS3.sh is THE wrapper; rename routePS2.sh -> routePS2_dead.sh once no bash reads it (fold19 off_s1/on_s1/off_s2 running, on_s2 still queued in memgate and will START routePS2.sh -- retire after all four end). Later router item if the OOM returns: astar_turn reuses its g/par/done buffers across searches.
+- 13:20 fold19_off_s1 hit routePS2's 6 h hang guard mid-finish (exit 124, place+cells ran ~4.5 h with 4 jobs sharing CPU; board unfinished, joins 37 = void). off_s2 (still placing at 4 h) and on_s2 (just admitted) stopped -- both certain to hit it. routePS3 guard -> 14 h. Relaunched off_s1, off_s2, on_s2 on routePS3 with memgate --max 3. on_s1 (finish since 13:11) left on routePS2, cap 15:15. Dirs *_cap6h_dead, *_stop2_dead, *_stop_dead.
+- on_s1 also rerun (lead rule: counts only if its budgets are CPU-clock): router budgets ARE process_time (negotiate._clock), but negotiate.py's own note says CPU-seconds are not work (W47a/b: a deadline-bounded pair re-negotiation stopped differently under load), and on_s1 ran beside 4 jobs -> doubt -> stopped 13:40 (finish since 13:11), relaunched on routePS3 --max 3. All four arms now on one wrapper + guard. routePS2.sh and the older routePS.sh retired (*_dead.sh); routePS3.sh is the only route wrapper. VERDICT: record per-arm CPU time (place + cells) so the next fold can size --max.
+- PAIRED BY SEED (lead 11-28: --max 3 leaves the 4th arm under less load, and W47 says load changes the outcome): all four stopped ~25 min into placement (dirs *_max3_dead), relaunched --max 2: off_s1 + on_s1 now (b0n1dwwxk, bxzklj45w); off_s2 + on_s2 launched by hand only after BOTH seed-1 arms end, so each pair runs under equal load.
+- fold19 SEED 1 (both on routePS3 --max 2, started 13:47): off_s1 joins_open 23, gate 2 FAIL (PA_VCC R70.2>Q4.5 0.21/1.00, PA_VBUS FL1.4>R70.1 0.54/1.00) / 3 OPEN; on_s1 joins_open 54, gate 1 FAIL (V5_PRE L1.2>U15.1 0.14/0.44 thin In2) / 5 OPEN. Seed 1 favours OFF on joins. Wall seconds: off place_init 2514, place_cells 15711 (!), finish 5905; on 2511 / 3367 / 9918 -- place_cells routes with the flag, so the arms diverge there; off ran its last 2.3 h alone after on ended 17:47. Peak commit off 17.68 GB. Seed 2 pair launched 20:07.
+- VIA WALL LOST (lead 11-28, seed 1 decides under both-seeds-agree: joins 54 vs 23). Delete OWNROUTE_WHOLE_VIA_WALL + bronner/via-whole-wall AFTER the seed 2 pair ends -- ck_ts has the branch checked out and both seed-2 arms import it. Seed 2 kept running: off_s2 = the second p27b baseline (fold18's job).
+- PA_VCC / PA_VBUS LOCALISED (off_s1 0.21 / 0.54): NOT Q4's hold (Q4, FL1 identical every fold) -- the R70 Kelvin cell's place_cells turn. Cell rot 270 (ties NT11/NT12 east of a vertical R70, R72 then in the corridor) fails PA_VCC every time: fold17_s1 0.66, fold19_off_s1 0.21. Cell rot 0 (horizontal R70, ties north) passes every time: fold16_s2 2.32, fold17_s2 2.08, fold19_on_s1 1.65. place_cells keeps a turn on route score alone (off_s1: 270 full-routed open 45 < parent).
+- p28 = p27b + R70 fixed at p27b's own seat (-48.615,-6.3, rot 0), hold physical (Kelvin cell). pourtry on fold19_on_s1: 0 POUR CUT, rc 0; pregate PA_VCC PASS 1.65, PA_VBUS WARN 0.95 (C80.2 GND hole in the 3.0 band at (47.7,105.5)).
+- p28c = p28 + PA_VBUS F.Cu FL1.4-R70.1 pour 3.0 -> 3.6: pourtry 0 cuts rc 0; pregate PA_VCC 1.65 PASS, PA_VBUS 1.24 PASS; 0 FAIL / 8 WARN (p28: 9). NEXT FOLD INTENT = p28c (mV/intent_p28c.json).
+- CADKIT LIST: place_cells judges a turn's declared pours too (pourtry/pregate width on the turned cell's pour legs), not the route alone -- a turn that narrows a declared pour below its need loses.
+- p28c APPROVED (lead) as the next fold intent; R70 hold why now ends "STOPGAP: until place_cells judges declared pours (cadkit list), then release." Launch after the seed 2 pair: pourtry first, paired by seed, --max 2.
+- place_cells pour gate (lead: ahead of router items -- any Kelvin/decap cell): cadkit bronner/cells-pour-gate on main c2f69a2, ck_dz. Each eligible turn's laid-out unrouted board -> power_gate.run (KiCad python, .power_gate.cells.txt, hash-stamped JSON reused); a turn that FAILs a path the parent does not is ineligible (POUR: ...), like a forbid zone. No flag. Proven on fold19_off_s1's own cell boards (copies, gv/pcj): parent 0 FAIL, R70_270 FAILs PA_VCC 0.34/1.00, R70_90 FAILs PA_VBUS 0.34. test_cells_pour_gate.py (+ optional CELLS_DIR case). Suite running.
+- cells-pour-gate MERGED (main ca7a851, vendored bd354c7e3). R70 stopgap kept for the p28c fold, released the fold after (lead). KICAD_PY glob: place_refine._find_kicad_py ($KICAD_PYTHON, newest KiCad/*/bin/python.exe, else 10.0), place_cells imports it -- MERGED (main 59cc7ba, vendored 7f00f4c3d).
+- face_decaps pour-leg refusal (DECAP CROSSED (pour leg)): cadkit bronner/decap-pour-leg b0dd66e on 59cc7ba, test_decap_face case 8, suite = baseline. Sent to lead. Unit-test proof only (fold18's dirs hold the post-turn state).
+- decap-pour-leg MERGED (main b0dd66e, vendored 3f38435a1). p28c fold runs on canonical b0dd66e (ck_dz checked out at main). FOLD REPORT MUST LIST every DECAP CROSSED (pour leg) line from place_init (cap + leg) -- a refused turn leaves the cap crossed; lead decides re-route leg vs move cap.
+- a32-skip MERGED (main 284678c, vendored 07e85e329). p28c READY: ck_dz detached at main 284678c (carries cells pour gate + decap pour-leg refusal -- state that as the cadkit baseline in the fold report). pourtry on fold19_on_s1 with 284678c: layout rc 0, no POUR CUT; pregate PA_VCC 1.65 PASS, PA_VBUS 1.24 PASS, 0 FAIL / 8 WARN. Launch when the seed 2 pair ends: routePS3, CK=ck_dz, --max 2, s1 pair then s2 pair.
+- fold19 seed 2 JUDGED (p27b, ck_ts eb06276): off_s2 joins 32, 2 FAIL (PA_VBUS FL1.4>R70.1 0.45, V5_PRE L1.2>R98.1 0.07) / 4 OPEN, place_init 2382 s, cells 10345 s, finish 5957 s, peak commit 17.56 GB. on_s2 joins 44, 1 FAIL (PA_VBUS 0.60) / 7 OPEN, cells 8679 s, peak commit 12.00 GB (CAP HIT). Wall loses on both seeds (s1 23 vs 54, s2 32 vs 44).
+  CAVEAT (lead 2026-11-29): the wall's loss stands on joins, but the arms ran under unequal commit caps (off 24.0 / 19.1 GB, on 12 GB floor HIT) -- place_cells' R70_270 candidate died of MemoryError on both on arms and only ran on the off side. Fixed by memgate stage cap (main eb363c2).
+- via wall DELETED: bronner/via-whole-wall (was eb06276) branch deleted, ck_ts detached at main 284678c; OWNROUTE_WHOLE_VIA_WALL never reached main.
+- p28c first launch stopped at REGION LEAK pd: R70 (STOPGAP physical hold, inside pd, netlist-owned) unbound -- pourtry runs layout only, so it cannot see this. Fix: R70 added to the pd in_region refs (intent_p28c + intent_p28; region_leaks -> []). fold20_a_s1 / fold20_a_s2 relaunched 2026-11-29 on ck_dz 284678c, routePS3, --max 2 (one arm per seed, both seeds together).
+- memgate cap was keyed on --name: relaunched off arms got 24.0 / 19.1 GB, fresh on arms the 12 GB floor and HIT it -- place_cells R70_270 died of MemoryError on both on arms (fold19 A/B load difference). FIX bronner/memgate-cap-stage eb363c2 (ck_mn): cap = 2x largest commit peak for the stage under any name, prints the cap at admission; test_memgate_cap.py. fold20 (fresh names = 12 GB) stopped ~15 min in and relaunched with explicit --cap 35.4 on both seeds (dirs *_cap12_dead).
+- pourtry PREPLACE: bronner/pourtry-preplace 289705c (ck_mn): check_holds, hold_overlaps, unheld_copper, region_leaks before the pours; rc 3 on a stop. fold19_on_s1: pre-bind p28c -> rc 3 REGION LEAK pd: R70, bound -> rc 0. test_pourtry_preplace.py; suite = baseline + new pass.
+- MERGED: memgate-cap-stage ff eb363c2; pourtry-preplace cherry-picked as 532c8c3 (branch deleted); vendored f6faaae47. fold20 runs the OLD ck_dfb memgate (no 'commit cap' line): its cap is the explicit --cap 35.4 on both launches, confirmed from peaks.json cap_gb at the end.
+- fold20 (p28c) JUDGED, cadkit ck_dz 284678c (cells pour gate + decap pour-leg refusal), old memgate --cap 35.4 both: s1 joins 20, 1 FAIL (+24V_RIB F204.2>J240 0.29) / 3 OPEN; s2 joins 25, 2 FAIL (+24V_RIB 0.19, VIN_BUS Q6.5>R112.1 0.81) / 7 OPEN. PA_VCC 1.85 / PA_VBUS 1.65 PASS on both (p27b: FAIL on every off arm). No DECAP CROSSED (pour leg). place_init 2375 / 2369 s, place_cells 1 s (no free-anchor cell with R70 held), finish 5692 / 5399 s; peak commit 8.82 / 8.85 GB, cap not hit. vs p27b off: s1 23 -> 20, s2 32 -> 25.
+- fold21 (p29 = p28c minus the R70 STOPGAP hold, pd binding kept) LAUNCHED on ck_dz main 532c8c3 (memgate stage cap, expect 35.4 GB). pourtry (with PREPLACE) rc 0 on fold20_a_s1; pregate PA_VCC 1.85 / PA_VBUS 2.14 PASS, 0 FAIL.
+- +24V_RIB / VIN_BUS LOCALISED: both are declared whole pours, identical rules p27b..p29, pregate PASS at full width (1.02 / 1.33) -- the ROUTE cuts them. History: +24V_RIB OPEN on both p27b off arms (masked worse), PASS on wall-on arms (1.02), thin on fold20. Foreign signal vias in the leg on every board (CANA_T_H/CANA_T_L/CANB_H in the +24V_RIB F.Cu leg; PDB_INT/GND/PA_VCC in VIN_BUS In2). ECO + _power_gate: fold20_a_s1 via_del 3 CAN vias -> +24V_RIB 0.29 -> 1.02 PASS (gv/eco20r_s1); fold20_a_s2 via_del 3 -> VIN_BUS 0.81 -> 1.33 PASS (gv/eco20v_s2A).
+- FIX bronner/pour-via-wall 0a178c8 (ck_mn, off main 532c8c3): pour rule `via_wall: true` -> zone "whole_vias" -> router walls other nets' vias out of THAT pour only (6f116af's whole_via_wall, built from the via_wall pours' own cells). 2.66 % of cells walled for a GND via (whole-pour wall: 8.3 %); 5 of 6 localised sites walled on the s1 placement. test_router_whole_via 1-6; suite = baseline + 2 new passes.
+- p30 READY = p29 + via_wall on +24V_RIB F.Cu and VIN_BUS In2.Cu legs (mV/intent_p30.json). pourtry (ck_mn) rc 0, both zones named whole_vias. Needs pour-via-wall merged; launch on fold21's result.
+- pour-via-wall = A/B first (lead): fold22 = p30 on ck_mn 0a178c8 (ck_mn now imported: no edits), queued in memgate --max 2 behind fold21; off arm = fold21 (p29, main 532c8c3). WIN = p30 beats p29 on joins AND power gate on BOTH seeds -> lead ffs; LOSS -> delete via_wall key, code, branch.
+
+## 2026-11-28: fold16 JUDGED, POUR GATE, LAYER PLAN, fold17 ON p25d
+
+- fold16 (p23): SVC_VBUS U36.6 fixed on both seeds (WARN 0.31/0.31), D20 error gone. s1 28 unc / 0 viol / 60 FAIL; s2 20 / 0 / 61. V5_PRE opens are a PRE-ROUTE cut (identical in fold15), not seed spread: +24V's frozen In3 band cuts the In3 north leg; the frozen +5V_RAW stepped foot cuts the B.Cu west leg. PA_VOUT Q4.1>Q6.1 (s2) pinched by a PA_ORGATE signal via inside the strip.
+- Landed in cadkit (lead ff): pour_gate 1e4622d (layout stops on POUR CUT before routing), pourtry 421309d (pours + layout on a finished placement, minutes), decap-face 4c0b138 (a crossed supply/GND cap turned 180; 53 caps turn on fold16's placement).
+- cadkit bronner/copper-held (off 4c0b138): place_flow refuses declared copper on a part that is not held (place_intent.unheld_copper). fold17 on p25c stopped at layout: U38's rot-180 hold turned U36 to 90 under its eco copper.
+- CADKIT LIST, LATER (lead 11-28): ECO copper drawn PAD-RELATIVE, so it moves with its part and needs no hold (replaces the unheld_copper holds).
+- ROUTER LIST (lead 11-28): a signal via may not land inside a declared power pour / strip (PA_ORGATE in PA_VOUT, fold16_s2); then p25b's PA_VOUT spine can go back to a plain pour.
+- p25 -> po25 NO ROOM U1 (C129 fixed crowded U1) -> p25c (C129 hold + stopgap via out) -> fold17 refused at layout (U36 turned) -> p25d (U36 held). fold17 s1/s2 on p25d, cadkit 2375453 (ck_mn, pre-gate: p25d still has the +24V F204.1, +24V_LED J240.20 and V5_PRE U206>U42 cuts).
+- LAYER PLAN (lead approved): In2 = V5_PRE west leg + +24V_LED (with VIN_BUS / PA/PB_VCC in the west); north V5_PRE leg STAYS In3 with its 9 mm In2 bridge (fold16 In2 capacity: SVC's only In2 run is there); +24V In3 band along Q209.5-F204.1-F203.1. p26a keeps a narrow +24V_RIB In2 leg, p26b drops it; judged by pourtry on fold17's placement (POUR CUT count + +24V_RIB worst neck at its 2 A). fold18 = the winner + decap-face, on cadkit main.
+
+## 2026-11-27: BRAIN BOARD fold13 / p21 STATE
+
+- fold13 (srcPS44 + p20b, cadkit 69ea54e) routing. Placement: overflow 21.82 over 43 squares (fold12 22.99/47). The (130,113) U209/C238/U210 square is unchanged at 3.0. TWIST FLASH is gone.
+- Remaining twists, causes (lead-approved fixes):
+  - GADGET U38->U17, USBA FL3->U17, USBB FL4->U17: U17's pins were mirrored, carried over from the two-board design. Put back on the datasheet order (MERGED only): de3e9eaf1.
+  - USBB_J FL4->J2: a checker false positive. A USB-C land offers both pin orders. Fixed in cadkit bronner/twist-pick 910461f (test_pair_twist_lands); awaiting ff.
+  - MCU J202->U1: both pinouts are fixed (the CM5's DF40, the STM32's OTG_FS). Goes on the router list below.
+- fold13 judged (28 unconnected / 1 violation / 89 FAIL vs fold12 25/0/53):
+  - zones_intersect: two In3 V5_PRE legs overlapped at U211.1 at the same priority, so close_last skipped V5_PRE. Fixed in cadkit bronner/pour-union 4e325c4 (one outline, or POUR OVERLAP refused).
+  - The B.Cu leg strands U42/U15 (no via room).
+  - U36.5 has no F-to-In3 via: add pad_vias on the north leg (pour_spill_small is on).
+- po21b = srcPS45 (U17 change) + intent_p21b: 471 placed, 0 no-room, 0 hard rules broken; only TWIST MCU is left.
+- fold14 s1 / s2 (srcPS45 + p21b, cadkit 4e325c4) routing. The In3 legs are joined into one pour (25 corners), no POUR OVERLAP. Routability: s1 24.94/44 (hot 4.0), s2 25.60/45 (hot 3.0); fold13 was 21.82/43.
+- AFTER fold14 (lead 11-27):
+  - U36.5: the land is 0.3 x 2.4 mm, so pad_vias fits no via. Declare a via just off the pad end with a pad-width F.Cu stub, sized by copper.py for U36's current (pin_escapes / declared via).
+  - C118.2 (GND) sits inside the F.Cu leg U42.1-U15.1, 0.38 mm off the centreline; a 0.47 mm neck is left. If the power gate fails it, route the leg round C118 (soft near, or a pour_poly with the GND land outside). Don't widen it.
+- ROUTER LIST, in order:
+  1. BST_VCC/BST_BST link on B.Cu (EVM SNVU197 fig. 15).
+  2. BST_SS re-join running out of time.
+  3. close_last honours its budget (fold13: 600 s budget, 1208 s wall).
+  4. Seed-only opens.
+  6. A signal on a reference-plane layer must not cut the return under a declared pair (fold14_s2 A15: PWR_SW_UP / HUB2 on In3 under GADGET_DP at (128.10,90.07)).
+- CADKIT LIST (lead 11-27, correctness, no flag): a net tie declared kelvin on a shunt is seated on that shunt's land automatically (anchored group, the land's sense edge), and place_flow refuses a kelvin tie that is not on its land. Then p22's hand rules for NT11/12/21/22 come out. (fold12-14: all four ties NOT ON, and R75's hold reason was never true.)
+- CADKIT LIST (lead 11-27, correctness, no flag): place_flow checks fixed holds against each other (courtyard overlap) and refuses by name. fold15_s2: my NT21/NT22 holds overlapped D20's mP0 hold -> D20.2-NT22.2 clearance 0.0015 mm, uncaught until DRC.
+- p23 (lead approved 11-27) = p22e + D20 0.6 north (intent y -17.4) + eco U36.6 declared 0.35 stub + via (fold15_s2 SVC_VBUS U36.6 0.19 FAIL, J7>Q8 OPEN). Netclass clearance 0.127 all classes, no .dru; ECO-only DRC on fold15_s2 unrouted + refill: 0 errors. fold16 = p23 x 2 seeds after fold15_s1.
+- p22 = p21b + NT11/NT12 group on R70, NT21/NT22 fixed on R75 (bound in region pd), and a PB_VBUS_J B.Cu leg J2 VBUS -> FL2.1. po22 place-only, then a U36.5 ECO via on po22's placement, then fold15 at seeds 1 and 2.
+  5. One polarity crossover (a via pair) for FULL-SPEED pairs only (MCU_DP/DM). Gated on the pair's declared speed: a high-speed pair never gets one.
+
 ## 2026-11-19: BRAIN BOARD PLACEMENT LIST + FINISH-TOOLING DECISIONS
 
 ### 14:30 update: replays are reproducible; seeds are the only variance knob
@@ -7930,3 +8037,18 @@ geometry and texture/color/material. Then use the same model for the first flash
   waits 30 s for the loader (it gave up in about 4 s, inside the 8 s watchdog of an application hung with USB up).
 - 2026-11-02 optical: start-up checks each lane for a half-buffer of exact zeros and re-runs the converter setup, up to 3 times; `?` reports what stays silent (`silent=<lanes>`). Five parts on one address give no per-part ACK or read, so the data is the only evidence. The check and the report are tested by forcing a lane silent; a real silent converter has not been caught, and its cause is still unknown. Messages said on connect can be lost (a forced one never arrived), so the state is in `?`.
 - 2026-11-02 motor, unloaded, 500 kbit/s, encoder polled (python3 -m publicbench.motorquality): 0.52 turn (a whole tone on string 1's model) at 3000 rpm, acc 0: 90 % in 39 ms, arrived in 70 ms. acc 255: 54 / 77 ms, overshoot 181 counts. The acc 240 used in the first demo takes 224 / 285 ms: acc, not the motor, set those numbers. 240 arrivals: random scatter sd 0.44 counts, worst 1.6; repeatable error against angle -41..+5, two cycles a turn; direction 10-25 counts. 38 counts is 1 cent there. All of it is the motor's own encoder, unloaded: load and true shaft angle are unmeasured. Disabling let it relax 40 counts.
+
+## 2026-11-27 fold15 common opens (both seeds, same pads -> structure, not luck)
+- cadkit merged 263857c: bronner/kelvin-seat (auto-seat + held-part overlap refusal) and bronner/close-clock (close_last clock counts widepath child CPU; fold15_s1 600 s budget ran 1268 s).
+- VIN_BRAIN C97.1: snapshot rot 180 puts pad 1 away from U16.8, boxed (In2 PDB_SDA under, GND F both sides) -> C97 rot 0.
+- BST_VIN U220.5-C297.1: C297 seated past pin 6 (BST_UVLO) -> seat pad 1 under pin 5.
+- EN5 U221.1: corner pin east of OVLO pin 2, both ends NW; B +5V_CM5 / In3 V5_PRE under -> declared off-pad via (U36.5 pattern).
+- GND U1.126-C129.2: inner signals (In2 PWR_Q3_SRC, In3 CM5_PWRBTN, In2 VCAP2) took the via sites -> declared GND via; ROUTER LIST: plane-pin via sites before signals.
+- HUB2_DP / GADGET_DM at U38: all four pins face U36 across 1.6 mm (SVC_VBUS B, ECO vias, V5_PRE) -> U38 rot 180.
+- FLASH_DP U209-U210-U213: hot spot 1, U210.3 CANB_L beside the pair -> judge U210 rot/room from a place-only run.
+- Proposed fold17 = p25 (po24 + the above) on 263857c. Low priority after: the ten board-arg tests get a fixture or SKIP exit.
+- AFTER fold17 (netlist pass, lead 11-27): LM5122 VIN RC filter per SNVU197 (R17 3.3R / C23): R 3.3R 0402 BST_VIN -> new BST_VCCIN on U220.5, C297 the filter C. lm5122_cell + brain.py (merged-only), prices.json. Note in the cell: VIN worst-case I (VCC reg at max Qg(Q208+Q209) x fsw) x 3.3R vs UVLO margin at min input.
+- EN5 / U221.1: declared F.Cu-only route (east of C329, back west north of the +5V_RAW foot); no through via fits (frozen B.Cu +5V_CM5 under the corner; C329 0.79 mm north).
+- CADKIT LIST (correctness): the placer never seats a decap crossed against its pin pair (C129 vs U1.126/127, C97 vs U16 on fold15).
+- cadkit bronner/test-skips 2375453: board-arg tests SKIP cleanly.
+- cadkit small (any later branch): test_quality_a32 -- move _testargs.need() above the quality/pcbnew import so it SKIPs under py -3.12 too (lead 11-27, main 2375453).

@@ -147,7 +147,8 @@ def optical_board() -> cq.Workplane:
 # on it is, here, so the harness measures a real end and the redesign has a fixed interface to keep:
 #   * THE SAME PART AS THE BRAIN'S J4, a 2 x 10 1.27 mm vertical SMD header (HX PZ1.27, the socket
 #     src/ribbon_socket.py draws), and THE SAME WAY ON EVERY PIN: an IDC ribbon is wire n = pin n
-#     at both ends, so OPT_J4_PINOUT must read as brain J4's (check_j4_mirror, below).
+#     at both ends, so OPT_J4_PINOUT IS brain J4's order: both read elec/harness.py's OPT_RIBBON
+#     (check_j4_mirror, below, holds this module to that one constant).
 #   * ON THE UNDERSIDE (B), pointing -Z into a slot through the plinth: the strip's top face is
 #     under the strings (optical_pickup.PCB_TOP), with no room for 7.4 mm of header and socket.
 #     That makes the redesigned board two-sided for assembly: one part on B.
@@ -158,12 +159,26 @@ def optical_board() -> cq.Workplane:
 #     in Y it starts a web in from the plinth's -Y face. The side rails are nowhere near it
 #     (asserted); if it ever reaches one, the header moves, not the rail.
 # Plug the ribbon before the board goes down on the plinth (INSTALL_NOTES).
+def _harness():
+    """elec/harness.py, the one place a cable's way order is written down. It imports nothing
+    but the standard library, so loading it builds no netlist (elec/brain_board.py would)."""
+    import importlib.util
+    import os
+    import sys
+    if "harness" in sys.modules:
+        return sys.modules["harness"]
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec", "harness.py")
+    spec = importlib.util.spec_from_file_location("harness", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["harness"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 OPT_J4_FP = "Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical_SMD"   # brain J4's footprint
 OPT_J4_N = 10                                   # ways a row
 OPT_J4_SIDE = "B"
-OPT_J4_PINOUT = ("+5V", "+5V", "GND", "SAI_SCK", "GND", "SAI_FS", "GND", "SAI_SD1", "SAI_SD2",
-                 "GND", "SAI_SD3", "SAI_SD4", "GND", "SAI_SD5", "GND", "OPT_EMIT", "GND",
-                 "I2C2_SDA", "I2C2_SCL", "GND")
+OPT_J4_PINOUT = _harness().OPT_RIBBON           # way n = pin n: the brain's J4, one constant (elec/harness.py)
 J4_BODY = (3.41, 12.70)                         # the footprint's F.Fab body, across x along the rows
 J4_PLASTIC = 1.30                               # HX PZ1.27: 5.3 off the board, 4.0 of pin past its plastic
 SLOT_WEB = D.MIN_WALL_2P                        # the plinth's wall either side of the slot
@@ -249,28 +264,20 @@ def _j4_piece(nm: str) -> cq.Workplane:
     return dict(j4_parts())[nm]
 
 
-def _brain_j4_pinout() -> tuple:
-    """Brain J4's ways, read off elec/brain_board.py's own pin table (as tools read elec/fab.py),
-    not imported: the generator builds a netlist on import."""
-    import os
-    import re
-    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                            "elec", "brain_board.py"), encoding="utf-8").read()
-    blk = src[src.index('ref="J4"'):]
-    blk = blk[blk.index("for pin, net in ("):blk.index("):")]
-    ways = re.findall(r"\((\d+),\s*(opt_5v|gnd|io\[\"(\w+)\"\])\)", blk)
-    out = {}
-    for n, net, io in ways:
-        out[int(n)] = io or {"opt_5v": "+5V", "gnd": "GND"}[net]
-    assert sorted(out) == list(range(1, 2 * OPT_J4_N + 1)), ("brain J4's pin table did not parse", out)
-    return tuple(out[n] for n in sorted(out))
-
-
 def check_j4_mirror() -> None:
-    """The optical end carries brain J4's ways pin for pin (a straight-through IDC ribbon)."""
-    b = _brain_j4_pinout()
-    bad = [(i + 1, x, y) for i, (x, y) in enumerate(zip(b, OPT_J4_PINOUT)) if x != y]
-    assert not bad, "optical J4 does not mirror brain J4 (pin, brain, optical): %s" % bad
+    """The optical end carries brain J4's ways pin for pin (a straight-through IDC ribbon).
+
+    Both ends are ONE constant, elec/harness.py's OPT_RIBBON (manual review M1, 2026-11-30):
+    elec/brain_board.py builds its J4 from it and OPT_J4_PINOUT above is it. This used to read
+    brain_board.py's pin table as text and compare two typed copies; a comment and two renamed
+    nets in that file broke the read on a correct board. What is left to hold: this module's
+    copy is still that tuple, and it has a way for every pin of the header."""
+    ribbon = _harness().OPT_RIBBON
+    bad = [(i + 1, x, y) for i, (x, y) in enumerate(zip(ribbon, OPT_J4_PINOUT)) if x != y]
+    assert not bad and len(OPT_J4_PINOUT) == len(ribbon), (
+        "optical J4 is not harness.OPT_RIBBON (pin, harness, optical): %s" % bad)
+    assert len(OPT_J4_PINOUT) == 2 * OPT_J4_N, (
+        "optical J4 has %d ways, its header %d pins" % (len(OPT_J4_PINOUT), 2 * OPT_J4_N))
 
 
 def filler(slot: int) -> cq.Workplane:
