@@ -135,10 +135,10 @@ def optical_panel() -> cq.Workplane:
 
 
 def optical_board() -> cq.Workplane:
-    """STAND-IN: v1's sensor strip, its -X edge on the panel's, flat on the plinth."""
-    x0, _ = optical_x()
-    ya, yb = _db().ep_raised_y()
-    return DK._box(x0, x0 + OPT_BOARD_W, ya + 1.0, yb - 1.0, PLINTH_TOP, PLINTH_TOP + OP.PCB_T)
+    """STAND-IN: R2's outline (OPT_R2_X / OPT_R2_Y), flat at the plinth's height."""
+    (x0, x1), (ya, yb) = OPT_R2_X, OPT_R2_Y
+    assert abs(x0 - optical_x()[0]) < 0.01, (x0, optical_x(), "R2's -X edge is the panel's")
+    return DK._box(x0, x1, ya, yb, PLINTH_TOP, PLINTH_TOP + OP.PCB_T)
 
 
 # ── THE RIBBON'S OPTICAL END: J4, DECLARED (lead, 2026-11-23) ─────────────────────────────────────
@@ -152,9 +152,15 @@ def optical_board() -> cq.Workplane:
 #   * ON THE UNDERSIDE (B), pointing -Z into a slot through the plinth: the strip's top face is
 #     under the strings (optical_pickup.PCB_TOP), with no room for 7.4 mm of header and socket.
 #     That makes the redesigned board two-sided for assembly: one part on B.
-#   * At the strip's -Y end, rows along Y, pin 1 at the -Y end. The ribbon leaves the socket +X
-#     (toward the endplate: the strip's -X side is the panel's edge) and turns down through the
-#     slot to the body cavity, then to the brain on the -Y wall.
+#   * AT THE BOARD'S +Y END SINCE 2026-12-01 (lead; R2, elec/optical_board.py): centre
+#     (OPT_J4_XY), rows along Y, pin 1 at the -Y end as before. It was at the -Y end, on the sensor
+#     row, where R2's emitters now come up through the board; and the -Y end is under the picking
+#     hand, so the board grows there only underneath. The ribbon leaves the socket +X (toward the
+#     endplate) and turns down through the slot to the body cavity, then to the brain on the -Y
+#     wall: about 110 mm more ribbon than from the -Y end.
+#   * R2's BOARD: x OPT_R2_X, y OPT_R2_Y (bronner + branner 2026-12-01). The stand-in below is
+#     drawn to it; the plinth, the trench under the board and the slot's plastic are branner's and
+#     follow (the plinth still ends where the endplate's raised part does).
 #   * THE SLOT IS IN THE PLINTH AND THE PANEL ONLY (lead): a MIN_WALL_2P web each side in X, and
 #     in Y it starts a web in from the plinth's -Y face. The side rails are nowhere near it
 #     (asserted); if it ever reaches one, the header moves, not the rail.
@@ -183,6 +189,9 @@ J4_BODY = (3.41, 12.70)                         # the footprint's F.Fab body, ac
 J4_PLASTIC = 1.30                               # HX PZ1.27: 5.3 off the board, 4.0 of pin past its plastic
 SLOT_WEB = D.MIN_WALL_2P                        # the plinth's wall either side of the slot
 SLOT_CLR = 0.5                                  # socket to slot, along Y
+OPT_J4_XY = (-26.46, 54.0)                      # J4's body centre, instrument mm (R2, lead 2026-12-01)
+OPT_R2_X = (-32.16, -20.75)                     # R2's board: 11.41 wide, grown +X only
+OPT_R2_Y = (-65.0, 64.5)                        # ...and 129.5 long: both ends past the raised part
 
 
 def j4_socket_len() -> float:
@@ -195,7 +204,7 @@ def j4_slot() -> tuple:
     x0, x1 = optical_x()
     ya, _ = _db().ep_raised_y()
     sx0, sx1 = x0 + SLOT_WEB, x1 - SLOT_WEB
-    sy0 = ya + SLOT_WEB
+    sy0 = OPT_J4_XY[1] - j4_socket_len() / 2.0 - SLOT_CLR
     sy1 = sy0 + j4_socket_len() + 2.0 * SLOT_CLR
     wl = DK.walls()
     assert wl["b0"] + SLOT_WEB < sy0 and sy1 < wl["b1"] - SLOT_WEB, (
@@ -205,9 +214,7 @@ def j4_slot() -> tuple:
 
 def j4_centre() -> tuple:
     """(x, y) of J4's body centre in instrument mm: the strip's middle in X, in the slot in Y."""
-    x0, _ = optical_x()
-    _, _, sy0, _ = j4_slot()
-    return x0 + OPT_BOARD_W / 2.0, sy0 + SLOT_CLR + j4_socket_len() / 2.0
+    return OPT_J4_XY
 
 
 def j4_pose() -> tuple:
