@@ -792,6 +792,18 @@
           "verified": "v",
           "what": "black solder mask, the colour charge"
         }
+      ],
+      "brain_board": [
+        {
+          "usd": 175.86,
+          "verified": "m",
+          "what": "Standard PCBA (111 extended part types on the walk; Economic takes 80): the quote's assembly lines other than parts, 1083.52 - 874.11 = 209.41 (loading fee 132.33, setup 25.75, stencil 8.27, the rest SMT), less the 33.55 the model already charges (assembly 23.76 + setup 8.24 + stencil 1.55). Read on JLCPCB's order page 2026-11-30 at 10 boards (brain_manual M30). 'm' because that quote was the BOM BEFORE the HUSB238 swap (145 lines, without U13 / U14); the swapped BOM is 144 lines, 109 extended types, and has not been quoted"
+        },
+        {
+          "usd": 24.21,
+          "verified": "m",
+          "what": "bare board: quoted 78.85 for 10 (6 layers, ENIG, epoxy filled and capped vias) against the model's 54.64. Same quote, same caveat"
+        }
       ]
     }
   },
