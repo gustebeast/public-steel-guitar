@@ -20,8 +20,9 @@ MANUAL = {
         "resetting'). U36 TPS259470A: EN/UVLO R64/R65 + Q20, OVLO GND (Table 6-1 'do not leave floating'). "
         'U202 STB R203 10k down (IIL max 20 uA = 0.2 V < 0.3 VIO); TXD internal pull-up through U1 reset. '
         'U203 Rs R204 10k. U15 EN R88 down (optical off through reset), U206/U211 EN 100k up, U212 EN = IN. '
-        'U16 A0/A1 GND = 0x40. U13/U14 (-FA01): no VSEL pin; the default request is 5 V and VSELMIN powers '
-        'on at 5.0 V, so the switch closes at 5 V (DS46176 Rev. 3-2 p.7, p.10, p.14 Table 16). U34 '
+        'U16 A0/A1 GND = 0x40. U13/U14 HUSB238_002DD: VSET open = up to 20 V (datasheet p.9 table 6), ISET R73 / '
+        'R78 22k6 = 3 A (p.10 table 7); in this variant GATE is on from power-on reset (p.15 ordering table), '
+        'so each port switch closes at attach, at 5 V, with no firmware. U34 '
         'ISO7710F: low on open input + R37 down.'
     ),
     # power group
@@ -67,9 +68,12 @@ MANUAL = {
         "U212; SEL_PED / SEL_LEV 4k7 down; PA9 TX, PA10's pull and the OTG_FS D+ pull-up are held off while "
         'CM5_ON is low (FIRMWARE_NOTES). Optical (TLV320ADC3140 inputs to IOVDD + 0.3 V, C882863 7.1): no '
         "I2C2 pull-ups on this board (J4 contract: the optical board's own IOVDD), U16 on I2C1; SAI / "
-        'OPT_EMIT / PF0-PF1 analog until OPT_VBUS_EN and OPT_FAULT_N (FIRMWARE_NOTES). PD ports: AP33772S '
-        'SDA/SCL rated -0.3 to 7 V absolute (DS46176 Rev. 3-2 p.5), so the 10k pull-ups meet no clamp in an unpowered '
-        'part. Audio: crosses only ISO7741 / ISO7740 / ISO7710 and K1; each isolator side is powered by, and '
+        'OPT_EMIT / PF0-PF1 analog until OPT_VBUS_EN and OPT_FAULT_N (FIRMWARE_NOTES). PD ports: each HUSB238 '
+        'is powered only from its own socket, so with that socket empty its SDA/SCL (rated -0.3 to 6 V, '
+        'datasheet p.7 table 4) hang unpowered on 10k pull-ups to +3V3D: at most 0.33 mA a line, and each chip '
+        'has a bus to itself, so a line it held would cost that empty port readout and nothing else; the '
+        'sheet gives no unpowered leakage -- open_items keeps the first-board reading. '
+        'Audio: crosses only ISO7741 / ISO7740 / ISO7710 and K1; each isolator side is powered by, and '
         'wired only to, its own domain (side 1 +3V3D with U1, side 2 the audio rail with U2 / U3 / U10). '
         'TS3USB221/221A Ioff +-2 uA at VCC = 0 (SCDS220 p.5, SCDS277 p.5); LVC06A / 2G06 / 1G17 '
         'partial-power-down Ioff (SCAS596N p.1; U39 Nexperia 74LVC1G17 Rev. 16 p.1 and p.5-6 Table 7: IOFF '
@@ -114,9 +118,10 @@ MANUAL = {
         'CH334P: DS3/DS4 (pins 3-6) open, downstream ports with internal 15k pull-downs; RESET#/PGANG open on'
         ' internal pull-ups. U39 pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3). U203 Vref is an output, open (SLOS346). U214 Y0 '
         'output open. U36/U221 TPS259470: FLT, AUXOFF open-drain outputs open, DVDT/ITIMER open = fastest / '
-        'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 AP33772S -FA01: '
-        'FLP and LED (outputs) open; DP/DN unused (moisture sensing); NC pins 2/7/10/11/14/21 open (DS46176 '
-        'Rev. 3-2 p.3 Table 1; 7 and 11 are GPIO / VSEL only on -FA02). '
+        'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 HUSB238: D+ / D- '
+        '(pins 2 / 3) open -- they serve only the Apple-divider / BC1.2 fallback after a failed PD '
+        'negotiation (datasheet p.4 table 1, p.9) and would hang on the data pair; VSET (8) open is the 20 V '
+        'setting itself (p.9 table 6). '
         'J1/J2/J7 SBU A8/B8 open (USB 2.0). U5/U212 PG/FAULT and U205 CC/CDC open-drain or '
         'flag outputs open; U205 PG (pin 3) is PG_5V to U1 PG0, open drain, pulled up inside the MCU '
         '(firmware note).'
@@ -125,7 +130,7 @@ MANUAL = {
     "M35": (
         'U1 STM32H743: ES0392 Rev 16 read for rev V, and the items this board uses are in brain_board '
         'FIRMWARE_NOTES (FDCAN 2.24.3/4, USART 2.20.3/4, I2C 2.19.3/4/9, ADC injected/dual, TIM 2.16.2, OTG '
-        '2.25.6/7, backup domain 2.2.32). Non-ST parts: no maker errata is published for AD8402, AP33772S, '
+        '2.25.6/7, backup domain 2.2.32). Non-ST parts: no maker errata is published for AD8402, HUSB238, '
         'AP2112K, AP2114H, USBLC6-2SC6, CH334P or B0509S-1WR3, so each datasheet was read for usage limits. '
         'AD8402: no power-on preset (p.20); R38/C62 RS reset to midscale, SHDN tied inactive. B0509S: load '
         '10-100 % (R60 1k2 holds the minimum); max capacitive load 1000 uF at 9 V, against C161 4.7 uF + '
@@ -145,15 +150,16 @@ MANUAL = {
         'BZT52C10T C248313 (D208, K on SW_SENSE); BZT52C12T C507911 (D212, K on VIN_BRAIN over the PFET '
         'gate; D20/D21 and D22/D23 anti-series, common anode on P*_GCLAMP). '
         'Numbered pins: PESD2USB5UX C3709087 (D219/D220/D222: pins 1/2 = K1/K2 on the lines, pin 3 = common '
-        'anode on GND, sheet p.2). KENTO LEDs D18/D218 number the anode pin 1, so PART_NOTES on C2286 / '
-        'C12624 put the cathode corner on pad 1; D18 has K on GND, and D218 has K on CM5_LED_nACT (active '
-        'low). Bidirectional, either way round: LESD5L5.0CT1G (D2/D3/D12/D13) and TPD1E10B06 (D5/D7). '
+        'anode on GND, sheet p.2). No LED is on this board since 2026-11-30 (owner: debug by test pads or '
+        'USB; the CM5 activity line is pad TP208). New with the HUSB238: D20 / D22 BZT52C12T-7, K (pad 1) on '
+        'P*_VBUS (the P-FET source), A on its gate -- the zener clamps gate-source. '
+        'Bidirectional, either way round: LESD5L5.0CT1G (D2/D3/D12/D13) and TPD1E10B06 (D5/D7). '
         'C313/C314 MA50V330M10X12: + on +24V, + side marked by the chamfered base corners (sheet p.2).'
     ),
     # ratings (2026-11-29)
     "M5": (
-        'voltage_check.py --declare on the 2026-11-29 netlist: 1839 pins, 1657 checked, FAIL 0, SUSPECT 0, '
-        'UNVERIFIED 0. The 14 FAULT lines are fault-only levels (a shorted conductor), not steady or transient. '
+        'voltage_check.py --declare on the 2026-11-30 netlist (HUSB238 ports): 1788 pins, 1623 checked, FAIL 0, SUSPECT 0, '
+        'UNVERIFIED 0. The 12 FAULT lines are fault-only levels (a shorted conductor), not steady or transient. '
         'Fixed in this review: +5V_A at LP2985 non-A +-4 % (SLVS522O p.5: 5.20 / 5.36 V); VIN_BRAIN at the '
         'port clamps D11/D15 SMBJ22A (29.1 V at 4.3 A), since R112 4 mR ties it to VIN_BUS, so L202 FXL0630 '
         '(VW 30 V max, cjiang p.14) holds; ISO9_RAW 10.8 / 11.5 V against the YLPTEC sheet (+-15 % envelope, '
@@ -212,11 +218,13 @@ MANUAL = {
         "C0G, CIN C162 at 1.9 mm, COUT C7 / C164 at 4.2 / 4.6 mm (both 'within 1 cm', p.12-13). U30 "
         'B0509S-1WR3 (C5369463): 4.5-5.5 V in, 111 / 12 mA, max 1000 uF (p.1), C160 / C161 4.7 uF; the 12 mA '
         "minimum is R60 1k2 (7.5 mA) plus the audio side's static draw -- open_items records the first-board "
-        'measurement. U13 / U14 AP33772S -FA01 (C24374260, DS46176 Rev. 3-2 Fig. 1 p.2 + Table 1 p.3; values '
-        'from the EVB User Guide Rev. 2.0 p.6: 5 mR, 6.2k, 200R, 5.1k, and Rev. 10-2 Fig. 1): Rsens R70 / R75 '
-        '5 mR Kelvin (NT11 / NT12, NT21 / NT22), Rgate R71 / R76 6k2, Rout R72 / R77 200R, Rd R73 / R74 / '
-        'R78 / R79 5k1, NTC RT1 / RT2 10k, V18 100 nF, IFB 100 nF, V5V 1 uF, VCC C330 / C331 2.2 uF 50 V 0805'
-        " at 3.5 / 3.7 mm ('1 uF required'), EPAD GND. U15 / U206 / U211 / U212 TPS2553 (C55266 p.4): RILIM "
+        'measurement. U13 / U14 HUSB238_002DD (C7471904, Hynetek datasheet Fig. 4 p.12 + table 1 p.4): GATE '
+        'through R71 / R76 5k1 to the P-FET gate with R72 / R77 49k9 gate-source (the two values Fig. 4 '
+        'draws); ISET R73 / R78 22k6 = 3 A (table 7 p.10); VSET open = 20 V (table 6 p.9); CC1 / CC2 direct '
+        '(Rd is inside, present unpowered, p.11); EP GND. Ours, beyond the figure: R74 / R79 10R ahead of the '
+        'VIN cap C330 / C331 2.2 uF 50 V 0805 (the sheet asks 1 uF at the pin, p.4; the RC keeps a hot-plug '
+        'ring off a 30 V pin) and D20 / D22 12 V across gate-source (0.91 x 20 V would put 18 V on the gate). '
+        "U15 / U206 / U211 / U212 TPS2553 (C55266 p.4): RILIM "
         '15k / 49k9 inside 15-232 k, EN defined (R88 down, R236 / R237 up, U212 on IN), IN >= 0.1 uF. U18 / '
         'U19 / U43 LM74700 (C2941042 p.3, p.5): VCAP 100 nF to ANODE, EN on ANODE (U43: SVC_ID), GATE to the '
         'FET. U36 / U221 TPS259470A (C3662799 p.4, p.7-8): U36 EN/UVLO 1.80 V from R64 / R65 (rising '
@@ -305,7 +313,7 @@ MANUAL = {
         '(131.84,91.90), TP3 NRST (113.08,75.30), TP4 GND (127.38,82.50), TP5 +3V3D (129.08,84.70), TP6 BOOT0'
         ' (131.48,83.20), TP207 nRPIBOOT (140.60,92.30); nearest other pad 0.73-1.91 mm. They span 19 x 36 mm'
         ' and are reached with flying leads, not one probe site, by decision (recovery only). Silk prints the'
-        ' references only: the signal names of TP1-TP6, D18 and JP201 have no free silk site (decision); the '
+        ' references only: the signal names of TP1-TP6 and JP201 have no free silk site (decision); the '
         'names are in quality silk_labels and this record. Rails: no dedicated pads, by decision -- each rail'
         ' is metered at its largest F-side pad (KiCad mm): VIN_BUS D24.2 (78.7,117.1) 1.8 x 2.5; VIN_BRAIN '
         'C201.1 (133.7,145.7); VIN_SW C292.1 (146.2,136.0); VSTBY D16.1 (71.2,127.0); V5_PRE L1.2 '
@@ -329,13 +337,13 @@ MANUAL = {
         "track, mostly In3) -- D13's return is long (about 10 nH), accepted: the clamp still stands ahead of "
         'FL4 and U17. J1 / J2 VBUS: D11 / D15 SMBJ22A 4.9 / 7.9 mm from A9; C94 / C95 100 nF are nearer (1.9 '
         '/ 2.4 mm) by decision -- an 8 kV 150 pF discharge lifts 100 nF by 12 V on a 50 V part. CC1 / CC2 of '
-        'J1 / J2 (R73 / R74 / R78 / R79 5k1 and the AP33772S pins) and of J7 (TUSB321, 7 kV HBM, C139392 '
+        'J1 / J2 (the HUSB238 pins themselves: Rd inside, 25 V rated, 6 kV HBM, datasheet p.7) and of J7 (TUSB321, 7 kV HBM, C139392 '
         'p.4): no clamp, by decision. J7: VBUS clamp D25 SMF6.0A 2.3 mm from A4, ahead of C51 (4.6 mm); data '
         'array U44 USBLC6-2SC6 flow-through, 2.2-4.0 mm from the four data pins. J5: D5 / D7 TPD1E10B06 on '
         'OUT_BLOCKED / RING_BLOCKED inside the DC blocks (phantom guard, recorded). J8: no clamp, inside the '
         'enclosure. J240 (internal ribbon): PESD2USB5UX D219 / D220 / D222 at the bus switches; the field '
         'clamps are on the connector board. Power input: a USB-C plug cannot be reversed; each port has its '
-        'AP33772S switch (Q4 / Q5) and an LM74700 ideal-diode OR FET (Q6 / Q7; Q8 for the service port), so '
+        'HUSB238-driven P-FET switch (Q4 / Q5) and an LM74700 ideal-diode OR FET (Q6 / Q7; Q8 for the service port), so '
         "no port back-feeds another; F201 4 A after VIN_BRAIN; the service port's 5 V out is the TPS259470A "
         "eFuse U36 (reverse-blocking), the optical board's is U15 TPS2553."
     ),
@@ -366,11 +374,12 @@ MANUAL = {
     "M16": (
         'Cable-fed inputs: J1 / J2 (PD) and J7. A Type-C source applies only vSafe5V at attach, so each rings'
         ' to at most 2 x 5.25 = 10.5 V. J1 / J2: D11 / D15 SMBJ22A on the socket side of FL1 / FL2 (PA_VBUS_J'
-        ' / PB_VBUS_J), C80 / C86 10 uF behind the choke; lowest absolute maximum on PA_VBUS / PA_VCC is '
-        'AP33772S ISENP / VOUT 31 V (DS46176 Rev. 3-2 p.5). J7: D25 SMF6.0A 3.6 mm from the socket, C51 4.7 uF 25 V; '
+        ' / PB_VBUS_J), C80 / C86 10 uF behind the choke; lowest absolute maximum on PA_VBUS is the HUSB238 '
+        'GATE pin, 30 V (datasheet p.7 table 4; its VIN, also 30 V, sits behind R74 / R79 10R + 2.2 uF), then '
+        'the P-FET at -40 V. J7: D25 SMF6.0A 3.6 mm from the socket, C51 4.7 uF 25 V; '
         'U36 OUT min(28, VIN + 21) V (ZHCSL91B p.6), Q8 40 V, U43 65 V (C2941042 p.5). Inrush: Q4 / Q5 close '
-        'only after the 5 V negotiation (DS46176 Rev. 3-2 p.10) into about 97 uF: 1.2 mJ, at most tens of amps through'
-        ' the cable, against NCEP4090GU IDM 360 A (C502976 p.1); D14 / D16 / D24 SS34 IFSM 80 A (C8678 p.1). '
+        'at attach, at vSafe5V (GATE on from power-on reset, HUSB238_002DD, p.15), into about 97 uF: 1.2 mJ, at most tens of amps through'
+        ' the cable, against DMP4015SPS IDM 100 A (C155290 p.2); D14 / D16 / D24 SS34 IFSM 80 A (C8678 p.1). '
         'Q202 (VIN switch): gate-drain C249 470 nF with R250 22k: on the plateau 0.74 mA at 20 V in -> 1.58 '
         'V/ms, 13 ms, into VIN_SW 2 x 22 uF + +24V 5 x 22 uF + 2 x 330 uF + C244 / C322 = 834 uF: 1.3 A, up '
         "to about 2.5 A early in the ramp with the X7R's bias loss; SQD50P06-15L SOA (Vishay 69098 p.4, 10 ms"
@@ -418,7 +427,7 @@ MANUAL = {
         'Measured on the routed board. Exposed pads on the net the sheet names, vias direct into the In1 / '
         'In4 planes (solid): U5 pad 9 GND, nine filled 0.3 mm vias in the 2.95 x 4.90 pad (ZHCSKF5C 11.1 '
         'items 6 and 8, p.31), paste one aperture 56 %; U220 pad 21 GND, 2 vias (SNVS954H p.6, p.44), paste 4'
-        ' windows 76 %; U13 / U14 pad 25 GND, 1 via each (AP33772S DS46176 Rev. 10-2 p.18; Rev. 3-2 p.3 "suggested"), 62 %; Q208 / Q209 tab paste 8 '
+        ' windows 76 %; U13 / U14 pad 11 GND, 1 via each (HUSB238: its ground pin, datasheet p.4; 16 mW at 3.1 mA and 5 V, no heat to carry); Q208 / Q209 tab paste 8 '
         'windows 50 %. Tabs: Q208 = BST_SW (drain; 139 mm2 F.Cu island, no via by design), Q209 = +24V (2 '
         'vias 0.45 / 0.5 mm, 146 mm2 on In3), Q202 = VIN_SW (116 mm2 F.Cu island), U21 = +3V3D (pin 2 + tab, '
         '27 mm2) -- none floating, none wrongly grounded. Junctions at 45 C ambient: U5 LMR33640 about 1.3 W '
@@ -472,9 +481,8 @@ MANUAL = {
         'be P/N swapped, none is); HUBU_DP U37.12 -> J202.63 USB3-1-DP, MCU_DP U1.123 PA12 -> J202.34 '
         'USB3-0-DP; CAN H carries D+ on all three flash lanes (U209.8, U213.8 straight, U210 both pairs '
         'swapped). Open-drain lines have one pull-up each: SVC_ID R42 10k to V5_PRE (pin rated VDD + 0.3), '
-        'I2C R80-R83 10k to +3V3D. AP33772S SDA/SCL at 3.3 V: VI2C_HI 1.4 V min, VI2C_LO 0.4 V max, abs max 7'
-        " V (DS46176 Rev. 3-2 pp.5-6); the Recommended row '4.37 / 5.33 V' repeats the V5V row and is read as not a "
-        'logic level: confirm on the first board at 5 V and 20 V contracts. J4 far end is declared, not '
+        'I2C R80-R83 10k to +3V3D. HUSB238 SDA/SCL at 3.3 V: high 1.4 V min, low 0.4 V max, I2C range 2.5-5.5 V, '
+        'abs max 6 V (datasheet p.6 table 3, p.7 table 4). J4 far end is declared, not '
         'built: its IOVDD must be 3.3 V.'
     ),
     "M36": (
@@ -566,21 +574,18 @@ MANUAL = {
         " via, 114 mm2 zone that is also Q208's drain tab by need."
     ),
     "M19": (
-        'Every FET in the kept/v6 netlist, drive against its sheet. Q4 / Q5 NCEP4090GU (port switches, source'
-        ' on P*_VOUT, gate from AP33772S PWR_EN through R71 / R76 6k2): ACCEPTED LIMIT, decided 2026-11-30 --'
-        " DS46176 publishes no PWR_EN level, only 'PWR_EN to VCC -16 to 4 V' in the -FA01 sheet (Rev. 3-2 "
-        "p.5; '-30 to 4 V' in Rev. 10-2 p.5) and a built-in charge pump"
-        ' (Rev. 3-2 p.10); the FET is specified at 4.5 V (4.0 mOhm max) and 10 V, Vth 1.0 / 1.5 / 2.2 V (C502976 p.2),'
-        " and its Fig. 1 is ohmic at 3.25 A from 3 V typical. Diodes' own EVB (User Guide Rev. 2.0 Fig. 5, "
-        'Table 3) uses DMN3009SFG, also specified at 4.5 V only and with a higher threshold (2.5 V max). '
-        'open_items keeps the first-board measurement of P*_GATE - P*_VOUT at 3 A (>= 4.2 V passes); '
-        'same-land fallback WSD3042DN56 (C148392, 16 mOhm max at 2.5 V). Gate never over rating: D20-D23 2 x '
-        "12 V anti-series against +-20 V; off = PWR_EN itself, as in Diodes' Fig. 1 (p.2); off at a 20 V "
-        "contract is about -20 V PWR_EN to VCC, inside Rev. 10-2's row and outside Rev. 3-2's: ACCEPTED LIMIT"
-        " with the -FA01 parts (owner 2026-11-30), pending Diodes' answer on whether the -FA01 die carries "
-        'the -30 V rating (open_items) -- not a clean pass. Until answered the firmware rule holds the '
-        'exposure down: drop to 5 V before forcing a port off, and answer a fault interrupt at 20 V with a '
-        '5 V request (FIRMWARE_NOTES). Q202 SQD50P06-15L:'
+        'Every FET in the netlist, drive against its sheet. Q4 / Q5 DMP4015SPS-13 (P-channel port switches, '
+        'source on P*_VBUS, drain on P*_VOUT; the open-drain GATE of the HUSB238 pulls the gate down through R71 / '
+        'R76 5k1 against R72 / R77 49k9 gate-source, D20 / D22 BZT52C12 across gate-source): Vgs = -0.91 x '
+        'VBUS up to the clamp -- -4.3 V at vSafe5V min (4.75 V), -8.2 V at 9 V, -11.4 to -12.7 V from 15 V up '
+        '-- against Vth -1.5 / -2 / -2.5 V, RDS(on) 15 mOhm max at -4.5 V and 11 at -10 V (C155290 p.1, p.3) '
+        'and a +-25 V gate rating (p.2). On a 5 V charger the drive is 0.2 V short of the -4.5 V row of the sheet '
+        'with 1.8 V over the worst threshold, at 3 A at most (about 0.15 W): accepted, and open_items keeps '
+        'the first-board Vgs reading at 5 V and 20 V. Off = GATE released: R72 / R77 hold Vgs at 0 and the '
+        'GATE pin sits at VBUS -- 21 V at a 20 V contract, 29.1 V at the D11 / D15 clamp -- inside its 30 V '
+        'rating (HUSB238 p.7). On, at 20 V, the zener passes (20 - 12) / 5k1 = 1.6 mA into a pin rated 10 mA '
+        '(p.6). With no firmware the switch is closed whenever a charger is attached (GATE on from reset, '
+        '_002DD): nothing here needs a GPIO. Q202 SQD50P06-15L:'
         ' Vgs = -VIN x 100 / 122 (R251 / R250), -7.4 V at a 9 V contract, clamped near -12.7 V by D212 (+-20 '
         'V, RDS(on) 20 mOhm at -4.5 V, 69098 p.1-2); -4.1 V at a 5 V input is under the lowest specified '
         "point and the switch is not closed there (FIRMWARE_NOTES '5 V ONLY', BRAIN_EN low); off by R251 "
@@ -699,9 +704,9 @@ MANUAL = {
         'C305-C309 5 x 22 uF 50 V X7R 2220 + C313 / C314 2 x 330 uF 50 V polymer (20 mohm, 3.5 A ripple) + '
         'C315. U31 LP2985 (SLVS522O p.12-13): CIN C162 10 uF 25 V 0603 (C96446) 1.9 mm from pin 1 against '
         "'minimum 1 uF within 1 cm', C161 4.7 uF behind FB1 2R2; COUT C164 + C7 4.2-4.6 mm away + C21 against"
-        ' 2.2 uF minimum; BYPASS C163 10 nF C0G. U30 B0509S (YLPTEC p.4): C160 / C161 4.7 uF. U13 / U14 '
-        "AP33772S (DS46176 Rev. 3-2 p.3, '1 uF cap is required' on VCC and V5V): VCC C330 / C331 2.2 uF 50 V 0805, V5V"
-        ' C82 / C88 now 2.2 uF 16 V 0402 (C170151), V18 / IFB 100 nF. U21 AP2114H C151 10 uF in, C138 + C152 '
+        ' 2.2 uF minimum; BYPASS C163 10 nF C0G. U30 B0509S (YLPTEC p.4): C160 / C161 4.7 uF. U13 / U14 HUSB238 '
+        "(datasheet p.4 and p.9: 1 uF ceramic at VIN): C330 / C331 2.2 uF 50 V 0805 at pin 1, behind R74 / R79 10R."
+        ' U21 AP2114H C151 10 uF in, C138 + C152 '
         "out ('stable with 4.7 uF'); U6 AP2112K on the +5V_A / +3V3_A banks (1 uF, p.2). Ratings: catalogue "
         "voltage against quality.net_volts for all 190 capacitors, declared ratings equal to the catalogue's "
         'for the 189 that carry one (C248, 25 V across a 12 V-clamped gate, carries none): every capacitor to'
@@ -727,8 +732,8 @@ MANUAL = {
         ' 0402 / 0603 / 0805 two-pad part tested against the F.Cu pours; three have one pad in a pour. C94.1 '
         '/ C95.1 carry the thermal-relief property and the fill shows spokes, with the 1.0 mm VBUS tracks '
         'crossing the pad: accepted by decision (brain_board.py, M29 2026-11-30). C299.2 is solid in the '
-        'BST_SW pour by decision (brain.py: the bootstrap loop). R70 / R75 (5 mohm 0805) have both pads in '
-        'pours.'
+        'BST_SW pour by decision (brain.py: the bootstrap loop).'
+        ''
     ),
     "M31": (
         "On the kept v6 board: 'BRAIN BOARD r1' on the front at (95.45, 140.5), 1.5 mm / 0.3 (silk_name / "
@@ -738,8 +743,8 @@ MANUAL = {
         ' (quality, and silkfit.clipped run again read-only: 0). A17 0 FAIL: all ten connectors named on '
         'their own side; pinout blocks for J4, J205, J240 on the back (1.27 mm ribbon headers, declared) and '
         'for J8 on the front and back; a way-1 mark beside J4, J8, J205, J240, J201, J202; J1 / J2 / J7 '
-        "(USB-C) and J5 (jack) are numbered by their standards, J201 / J202 are the CM5's. D218 is labelled "
-        "'ACT'. By decision, no free silk site: D18 ('LOW PWR'), TP1-TP6, TP207 and JP201 carry their "
+        "(USB-C) and J5 (jack) are numbered by their standards, J201 / J202 are the CM5's. TP208 (the CM5 activity line) is labelled "
+        "'ACT'. By decision, no free silk site: TP1-TP6, TP207 and JP201 carry their "
         "designators only; the probe table in docs/board-bringup-diagnostics.md names each test pad's signal."
     ),
     "M40": (
@@ -747,13 +752,13 @@ MANUAL = {
         '2026-11-30, 147 distinct codes; the 4 uncoded rows are copper only: net ties, test pads, JP201); A11'
         " one spelling throughout. 69 parts carry 'DO NOT SUBSTITUTE: <parameter>' in their descriptions, "
         'read in the kept v6 netlist: D11 / D15 SMBJ22A (29.1 V clamp), D201, D203 SMCJ26A, D25, D5 / D7, '
-        'D219 / D220 / D222 PESD2USB5UX, J1 / J2 PTCFW-H22A-005 (48 V / 5 A), R70 / R75 5 mohm, R313 13 mohm,'
-        ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4-Q8 / Q208 /'
+        'D219 / D220 / D222 PESD2USB5UX, J1 / J2 PTCFW-H22A-005 (48 V / 5 A), R313 13 mohm,'
+        ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4 / Q5 DMP4015SPS-13 (P-channel, on the land the N-channel NCEP4090GU beside it uses), Q6-Q8 / Q208 /'
         ' Q209 NCEP4090GU, Q230 / Q231 BSS138-7-F, L1 / L202, L204, C313 / C314 MA50V330M10X12 (polymer), the'
         ' eight 22 uF 50 V X7R 2220, C1 / C41 100 V, C37 C0G, Y1, Y2 (12 pF load, not the look-alike 20 pF '
-        'part), U13 / U14 (AP33772S, not AP33772; -FA01 fitted), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
+        'part), U13 / U14 (HUSB238_002DD: the suffix sets the gate timing and the fallback, and the HUSB238A is another part), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
         'U213 (TS3USB221 and TS3USB221A on one land), U36 / U221 (A variant), U205, U220 (20-pin PWP), U10, '
-        "K1 (the reel listing C47190), RT1 / RT2 (B constant). Every part on the first review's list is "
+        "K1 (the reel listing C47190). Every part on the first review's list is "
         'marked. Live tabs said where the part is defined: Q202 (switched VIN) and U21 (tab = +3V3D). No part'
         ' needs a heatsink.'
     ),
@@ -768,14 +773,14 @@ MANUAL = {
         "read back. Lifecycle is 'Active (ti.com, 2026-11-30)' for the TI parts and 'no maker lifecycle read "
         "/ published' with JLC stock for the Chinese makers and a few others -- stated as such, not claimed "
         'active. By decision: U10 AD8402ARZ10 is last-time-buy (analog.com, 2026-11-10); kept for R1, build '
-        'quantity plus spares bought now (2394 at JLC), replaced at the next revision. AP33772SDKZ-13: -FA01 '
-        'fitted (C24374260, pre-ordered at JLCPCB), -FA02 (C50341643) the named alternate. No alternate, by '
+        'quantity plus spares bought now (2394 at JLC), replaced at the next revision. HUSB238_002DD '
+        '(C7471904, 10,703 at JLC 2026-11-30): no alternate on its land, by record (the HUSB238A asks for 28 V). No alternate, by '
         "record: CH334P, DF40C-100DS (the CM5's mate), LMR33640DDDAR, "
         'LM74700-Q1, TPS259470A, NCEP4090GU, PTCFW-H22A-005, SN74LVC1G139DCTR, MA50V330M10X12. Several named '
         "alternates carry 'still to be checked' against the fitted part's drawing: they are leads, not "
         "approved swaps. FL3 / FL4 ACM2012-900-2P-T002 are ordered as CND-tek's C55213549 (23 k); TDK marks "
         "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. "
-        'AP33772S -FA01: 0 at JLC, 5,836 at DigiKey (2026-11-30); JLCPCB lists it as a Pre-order part (est. $3.72), bought ahead. U39 is the Nexperia '
+        'Q4 / Q5 DMP4015SPS-13 C155290 (2,503 at JLC, 2026-11-30); the automotive DMP4015SPSQ-13 C384564 (259) is the named alternate. U39 is the Nexperia '
         '74LVC1G17GV,125 C6076 (2,302 at the fab, 2026-11-30); the TI SN74LVC1G17DBVT C2862344 (16 that day) '
         'is the named alternate. Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
         'C13585, C52923, C1779); no odd value beside a common one.'
@@ -814,8 +819,8 @@ MANUAL = {
         "pads: A33 passes all seven (TP2 0.76 mm against 0.75). Plug and finger room: the CAD gate on the "
         "mated envelope (lead build #1163, 0 overlaps) with the plugs in; nearest courtyards to the plugs "
         "J4 1.01 mm, J240 0.44 (D222), J205 0.34 (C259), J8 0.14 (U10; J8's footprint is the mated one) "
-        "-- all low parts beside a plug held by its body from above. Indicators D18 / D218 are service "
-        "lamps, seen with the deck off, recorded as such; the panel's own face (J1, J2, J5) looks out "
+        "-- all low parts beside a plug held by its body from above. No indicator is on this board (owner 2026-11-30: "
+        "debug by test pads or USB, the player is told on the UI OLED); the panel's own face (J1, J2, J5) looks out "
         "through the endplate cover."
     ),
     "M32": (
@@ -859,5 +864,10 @@ MANUAL = {
         "The package now lists 0 uncorrected. QUOTE (Standard, 10 boards, without U13 / U14 and "
         "shipping): PCB $78.85, assembly $1083.52 (parts $874.11 for 145 lines, loading fee $132.33, "
         "setup $25.75, stencil $8.27), total $1162.37; build 7-8 days PCB + 4-5 days assembly."
+        " SINCE THAT WALK (2026-11-30, the HUSB238 swap): the BOM lost the pre-order row (C24374260) and gained U13 / U14 "
+        "HUSB238_002DD (C7471904, frame measured from the fab's footprint, 11 pads to 0.04 mm) and Q4 / Q5 DMP4015SPS-13 "
+        "(C155290, a hand frame like C502976's). order_check that day: 159 rows, 109 extended types (Standard tier still), "
+        "none short for 10 boards. These two rows have NOT been seen in the fab's previewer: look at them first on the "
+        "next walk (PART_NOTES in ORDER.txt say what to look for)."
     ),
 }

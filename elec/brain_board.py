@@ -30,7 +30,7 @@ fix to one does not reach the other. What is new, and why:
     flash path are gone: the H743's ROM DFU loader lives on OTG_FS, so the CM5 flashes
     it over J9 (USB-only firmware rule); BOOT0 has a pad for recovery.
   * DUAL USB-C POWER + DATA (work item R2-6). J1 and J2 each sink USB PD (5-20 V; EPR is
-    not enabled) through an AP33772S, and LM74700 ideal diodes OR the two onto VIN_BUS,
+    not enabled) through a HUSB238 (the AP33772S until 2026-11-30), and LM74700 ideal diodes OR the two onto VIN_BUS,
     so a second charger can be plugged or pulled while playing. The OR-ed 5-20 V goes to
     the brain board on J10 + J12, two 4-way XH leads in parallel sized for the two-charger
     worst case (10 A, 22 AWG), measured by U16, with the logic on J11
@@ -50,9 +50,9 @@ fix to one does not reach the other. What is new, and why:
     still read true -- except that "U1" in them was the CH32V307 and is the H743 here.
 
 OPEN ITEMS (in BOARD_NOTES["open_items"] too, so they print with the board):
-  - (closed 2026-11-13) AP33772S EP: DS46176 Rev. 3-2 p.3 Table 1 has "EPAD GND ...
-    suggested to connect to Ground" (Rev. 10-2 p.18 item 2: must) -- KiCad's pad 25, PWR_GND. NCEP4090GU read from NCE's own sheet V4.0
-    p.1 (1-3 S, 4 G, 5-8 D = the tab). Citations in PD_PINOUTS below.
+  - (2026-11-30) the port chip is the HUSB238 and the port switch a P-FET (DMP4015SPS-13): pad 11 (EP) is
+    GND on the HUSB238 (datasheet p.4 table 1), the FET is 1-3 S, 4 G, 5-8 D = the tab. Citations in
+    PD_PINOUTS below.
   - The brain board takes the boost (LM5122, SNVS954H 8.2 values; inrush behind BRAIN_EN)
     and the power button: it is designed to harness.BRAIN_POWER / BRAIN_SIGNAL.
 """
@@ -215,12 +215,14 @@ PD_PINOUTS = {
     "NCEP4090GU": "NCE NCEP4090GU datasheet V4.0 (LCSC C502976) p.1 'DFN 5X6' top/bottom view + "
                   "schematic: 1-3 S, 4 G, 5-8 D, drain tab = 5-8 (bottom view); p.5 DFN5X6-8L(G) "
                   "outline. KiCad TDSON-8-1: pads 1-4 the leads, pad 5 the tab spanning 5-8",
-    "AP33772SDKZ-13": "Diodes DS46176 Rev. 3-2 (June 2024, the -FA01 sheet) p.3 Table 1 "
-                      "(W-QFN4040-24 Type A1): 1 ISENP, 2 NC, 3 GND, 4 SDA, 5 SCL, 6 FLP, 7 NC, "
-                      "8 LED, 9 INT, 10 NC, 11 NC, 12 V18, 13 OTP, 14 NC, 15 IFB, 16 CC2, 17 CC1, "
-                      "18 DN, 19 DP, 20 V5V, 21 NC, 22 VOUT, 23 PWR_EN, 24 VCC, EPAD GND (KiCad pad "
-                      "25). Rev. 10-2 p.3 is the same with 7 GPIO and 11 VSEL on -FA02 only; its "
-                      "p.18 asks the EP on GND",
+    "HUSB238_002DD": "Hynetek HUSB238 datasheet (2023, LCSC C7471904) p.4 fig. 2 + table 1, DFN-10 "
+                     "top view: 1 VIN, 2 D+, 3 D-, 4 CC1, 5 CC2 down the left; 6 SDA, 7 SCL, 8 VSET, "
+                     "9 ISET, 10 GATE up the right; 11 GND, the pad. p.13 outline: 3 x 3, 0.5 pitch, "
+                     "pad 1.7 x 2.4 -- KiCad DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm, pads 1-10 "
+                     "counter-clockwise from the top left as the sheet, pad 11 the EP",
+    "DMP4015SPS-13": "Diodes DMP4015SPS datasheet (LCSC C155290) p.1 PowerDI5060-8 top view + "
+                     "internal schematic: 1-3 S, 4 G, 5-8 D. KiCad TDSON-8-1: pads 1-4 the "
+                     "leads, pad 5 the drain tab spanning 5-8 (as the NCEP4090GU beside it)",
     "PTCFW-H22A-005": "YUWENFA PTCFW-H22A-005 drawing P-TCF-003 rev A0 (LCSC C54829820) sheet 2/3, "
                       "PIN ASSIGNMENTS: A1/A12/B1/B12 GND, A4/A9/B4/B9 VBUS, A5 CC1, B5 CC2, A6/B6 D+, "
                       "A7/B7 D-, A8/B8 SBU; its recommended layout (component side) puts A1/B12 at the "
@@ -249,6 +251,20 @@ def _nfet(tag, desc, value="NCEP4090GU"):
         desc = desc + ". " + NFET_DNS
     return Part(name="Q_NMOS", ref_prefix="Q", ref=tag, tag=tag, dest="NETLIST", tool="skidl",
                 value=value, description=desc, footprint=FET_FP,
+                pins=[Pin(num=1, name="S1", func=P), Pin(num=2, name="S2", func=P),
+                      Pin(num=3, name="S3", func=P), Pin(num=4, name="G", func=P),
+                      Pin(num=5, name="D", func=P)])
+
+
+# The port switches are P-channel since the HUSB238 (2026-11-30): its GATE is an open drain that
+# pulls a P-FET's gate down. DMP4015SPS-13 (LCSC C155290): -40 V, +-25 V gate, 15 mR max at
+# -4.5 V (the 5 V contract's drive through 49k9 / 5k1), 11 mR at -10 V; PowerDI5060-8 on the
+# land the N-FETs use (PD_PINOUTS).
+def _pfet(tag, desc):
+    return Part(name="Q_PMOS", ref_prefix="Q", ref=tag, tag=tag, dest="NETLIST", tool="skidl",
+                value="DMP4015SPS-13", description=desc + ". DO NOT SUBSTITUTE: DMP4015SPS-13 "
+                "-- 40 V, RDS(on) specified at a -4.5 V gate, +-25 V gate rating",
+                footprint=FET_FP,
                 pins=[Pin(num=1, name="S1", func=P), Pin(num=2, name="S2", func=P),
                       Pin(num=3, name="S3", func=P), Pin(num=4, name="G", func=P),
                       Pin(num=5, name="D", func=P)])
@@ -303,18 +319,17 @@ MCU_IO = {
     "I2S_MCK": "PF7",       # SAI4_MCLK_B
     "MCU_DM": "PA11",       # OTG_FS_DM -> J9, the brain board's CM5
     "MCU_DP": "PA12",       # OTG_FS_DP
-    # three I2C buses: the two AP33772S share the fixed address 0x52, so each has its own
+    # three I2C buses: the two HUSB238 share the fixed address 0x08, so each has its own
     "PDA_SCL": "PB6", "PDA_SDA": "PB7",          # I2C1 AF4 -> U13, port J1
     "PDB_SCL": "PH7", "PDB_SDA": "PH8",          # I2C3 AF4 -> U14, port J2
     "I2C2_SDA": "PF0", "I2C2_SCL": "PF1",        # I2C2 AF4 -> J4, the optical board's converters only
     # the gain pot on SPI4 (or bit-banged: three plain outputs)
     "POT_CS": "PE11", "POT_SCK": "PE12", "POT_SDI": "PE14",
     "RELAY": "PD8", "JACK_MODE": "PD9",
-    "PDA_INT": "PD10", "PDB_INT": "PD11",        # AP33772S INT: push-pull, HIGH = event; FT pins
+    # (PD10 / PD11 were the AP33772S's INT lines; the HUSB238 has none and is polled -- free)
     "INA_ALERT_N": "PD12",
     "OPT_VBUS_EN": "PD13", "OPT_FAULT_N": "PG2",
     "DATA_SEL": "PG3",      # U17: low = J1's pair to the CM5, high = J2's
-    "STATUS_LED": "PG6",    # the warning that does not need the screen (R2-6 (c))
     # the brain-board signal lead, J11 (harness.BRAIN_SIGNAL)
     "BRAIN_EN": "PE7",      # high = the brain board may start its boost and 24 V
     "LOW_PWR": "PG7",       # high = MINIMAL mode: the brain board leaves the CM5 off
@@ -1000,16 +1015,18 @@ def brain_board():
     osc_in, osc_out, nrst, boot0 = Net("OSC_IN"), Net("OSC_OUT"), Net("NRST"), Net("MCU_BOOT0")
 
     # ── J1/J2: THE PANEL USB-C PORTS -- each one power IN and data, either one alone runs it ──
-    # Per port, DS46176 figure 1 with one change: ONE switch FET, not the back-to-back pair,
-    # because the LM74700 behind it already blocks reverse current -- the figure itself says
-    # the pair "could be simplified to a simple N-MOS switch" when nothing can back-feed, and
-    # the ideal diode is what makes that true. So, per port:
-    #   J VBUS --R(5 mR, ISENP..VCC)-- VCC node --Q(switch, PWR_EN via 6k2)-- VOUT node
-    #          --Q(ideal diode, LM74700)-- VIN_BUS --> U16's shunt --> J10, the brain board
-    # and, off the VCC node, a Schottky to VSTBY for the logic (see the module note).
-    # The pair's D+/D- go to U17, not to the AP33772S: its DP/DN are only moisture sensing,
-    # which this instrument does not use, and they would hang on the data lines.
-    # Each AP33772S has a bus to itself: the address is fixed at 0x52.
+    # Per port (owner 2026-11-30: a PD controller JLCPCB keeps on its shelf; the AP33772S it
+    # replaces had 21 pieces there). Hynetek HUSB238 application circuit (datasheet p.12), a
+    # P-channel switch on its open-drain GATE, then the ideal diode as before:
+    #   J VBUS --choke-- VBUS node --Q(P-FET switch, GATE via 5k1)-- VOUT node
+    #          --Q(ideal diode, LM74700)-- VIN_BUS --> U16's shunt
+    # and, off the VBUS node, a Schottky to VSTBY for the logic (see the module note).
+    # NO PER-PORT CURRENT OR TEMPERATURE: the shunt, its Kelvin ties and the NTC went with the
+    # AP33772S. U16 measures the two ports' sum on VIN_BUS; the owner (2026-11-30): tracking
+    # the draw is "helpful but not strictly necessary".
+    # The pair's D+/D- go to U17, not to the HUSB238: its D+/D- are for Apple / BC1.2
+    # detection, which this instrument does not use, and they would hang on the data lines.
+    # Each HUSB238 has a bus to itself: the address is fixed at 0x08.
     usb_pair = {}
     for side, j_ref, u_ref, qs, qd, ui, rs, rt, refs_r, refs_c, d_tvs, d_stb, d_esd, clamp_refs, fl_p, fl_d in (
             ("A", "J1", "U13", "Q4", "Q6", "U18", "R70", "RT1",
@@ -1026,7 +1043,7 @@ def brain_board():
                   "CM5's gadget port; 48 V receptacle (LCSC C54829820). DO NOT SUBSTITUTE: the "
                   "48 V / 5 A-rated receptacle on the HRO land, not the 20 V TYPE-C-31-M-12 that J7 "
                   "uses" % side, "PTCFW-H22A-005")
-        vbus, vcc, vout = Net("P%s_VBUS" % side), Net("P%s_VCC" % side), Net("P%s_VOUT" % side)
+        vbus, vout = Net("P%s_VBUS" % side), Net("P%s_VOUT" % side)
         dp, dm = Net("USB%s_DP" % side), Net("USB%s_DM" % side)
         # COMMON-MODE CHOKES AT THE PORT (user, 2026-11-13, the hum fix part 2): a charger's
         # switching hash rides VBUS, GND and the shield together. The power pair (VBUS, GND)
@@ -1059,106 +1076,66 @@ def brain_board():
         cc1, cc2 = Net("P%s_CC1" % side), Net("P%s_CC2" % side)
         cc1 += j["A5"]
         cc2 += j["B5"]
-        # W-QFN4040-24 (DS46176 Rev. 3-2 p.3 Table 1 for the -FA01 fitted; Rev. 10-2 Table 1 is
-        # the same but for pins 7 / 11). See the module's open items for the pad.
-        u = _fix(u_ref, "AP33772SDKZ-13", "USB PD3.1 sink controller, port %s, I2C 0x52: "
-                 "AP33772SDKZ-13-FA01 (JLC C24374260, not on its shelf -- pre-ordered "
-                 "through JLCPCB's parts library, owner 2026-11-30). DO NOT SUBSTITUTE: the "
-                 "AP33772S (not the AP33772, another pinout and address); -FA01 or -FA02 both "
-                 "fit this board, which uses no VSEL, GPIO or data-role swap" % side,
-                 "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm", range(1, 26))
-        pgnd += u[3], u[25]                    # GND, and the land's pad
-        # ⚠ KELVIN, AND ONLY A NET-TIE MAKES IT SO (brain_board W48w seed 1, 2026-11-20). ISENP
-        # and VCC sense the 5 mR shunt, but on the same nets as the power copper the router
-        # took U13.1 as just another PA_VBUS pin: it joined the pour > 1 mm from R70.1 (which was
-        # itself a stranded sliver), and U14.1's sense track ran through C86.1's pad -- the
-        # current measurement reading the pour, invisible to DRC, verify and quality. From
-        # BRAIN_KELVIN_TIES=1 each sense pin has a net of its own, tied to the shunt at its pad by a
-        # NetTie, so neither the router nor a pour can land it anywhere else. Placement: the
-        # ties belong ON the shunt's pads (intent: next to R70/R75, pad 1 over the shunt pad).
-        if KELVIN_TIES:
-            kp, kn = Net("P%s_ISENP_K" % side), Net("P%s_VCC_K" % side)
-            kp += u[1]
-            kn += u[24]
-            for k, (power, sense) in enumerate(((vbus, kp), (vcc, kn)), start=1):
-                tie = _fix("NT%s%d" % ("1" if side == "A" else "2", k), "NetTie",
-                           "port %s Kelvin tie, %s at the sense resistor's pad" % (side, sense.name),
-                           "NetTie:NetTie-2_SMD_Pad0.5mm", range(1, 3))
-                power += tie[1]
-                sense += tie[2]
-        else:
-            vcc += u[24]                       # VCC: behind the sense resistor
-            vbus += u[1]                       # ISENP: the connector side of it
-        cc1 += u[17]
-        cc2 += u[16]
-        io["PD%s_SDA" % side] += u[4]
-        io["PD%s_SCL" % side] += u[5]
-        io["PD%s_INT" % side] += u[9]
-        pwr_en, vsense = Net("P%s_PWR_EN" % side), Net("P%s_VOUT_SNS" % side)
-        v18, v5v, ifb, otp = (Net("P%s_V18" % side), Net("P%s_V5V" % side),
-                              Net("P%s_IFB" % side), Net("P%s_OTP" % side))
-        pwr_en += u[23]
-        vsense += u[22]
-        v18 += u[12]
-        v5v += u[20]
-        ifb += u[15]
-        otp += u[13]
-        # FLP, LED, DP, DN, and the six NC pins of the -FA01 (7 and 11 are GPIO / VSEL on
-        # -FA02 only)
-        for k in (6, 7, 8, 11, 18, 19, 2, 10, 14, 21):
+        # DFN-10 3 x 3 (HUSB238 datasheet p.4 fig. 2 / table 1; PD_PINOUTS)
+        u = _fix(u_ref, "HUSB238_002DD", "USB PD sink controller, port %s, I2C 0x08: Hynetek "
+                 "HUSB238_002DD (LCSC C7471904). DO NOT SUBSTITUTE: the _002DD (no SOP', next "
+                 "PDO on a mismatch, GATE on from power-up, 150 C OTP -- datasheet p.15); NOT "
+                 "the HUSB238A, whose stocked -BB001 is factory-set for 28 V and this board is "
+                 "built for 20" % side,
+                 "Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm", range(1, 12))
+        pgnd += u[11]                          # GND is the land's pad
+        # VIN THROUGH 10 R, WITH THE 1 uF AT THE PIN. The sheet ties VIN to VBUS with 1 uF
+        # (p.4, pin 1); VIN and GATE are rated 30 V (p.7) and the port's SMBJ22A clamps a live
+        # plug at 29.1 V, so the pin gets an RC of its own: 10 R x 1 uF, 3.1 mA of supply
+        # current (p.5) = 31 mV, nothing to the OVP (120 %) or UVP (-2 V) it measures here.
+        vin_pin = Net("P%s_VIN" % side)
+        vin_pin += u[1]
+        _res(refs_r[3], "10R", "port %s HUSB238 VIN series: with the pin's cap, an RC under "
+             "the 30 V rating at a 29.1 V clamp" % side, vbus, vin_pin)
+        cc1 += u[4]                            # Rd is inside, present unpowered (p.11)
+        cc2 += u[5]
+        io["PD%s_SDA" % side] += u[6]
+        io["PD%s_SCL" % side] += u[7]
+        iset, gdrv = Net("P%s_ISET" % side), Net("P%s_GDRV" % side)
+        iset += u[9]
+        gdrv += u[10]
+        # D+, D- and VSET open: no legacy detection; VSET open = 20 V, the most it asks (p.9)
+        for k in (2, 3, 8):
             Net("%s_NC_%d" % (u_ref, k)).connect(u[k])
-        _res(rs, "5mR 1W", "port %s sense resistor, ISENP to VCC -- the 5 mR the AP33772S's "
-             "OCP and CURRENT register are scaled for. DO NOT SUBSTITUTE: 5 mohm" % side, vbus, vcc,
-             "Resistor_SMD:R_0805_2012Metric")
-        q = _nfet(qs, "port %s VBUS switch, driven by %s PWR_EN" % (side, u_ref))
-        vcc += q["D"]
-        vout += q["S1"], q["S2"], q["S3"]
+        # ISET 22k6 = 3 A (p.10 table 7). WITH NO FIRMWARE it asks for the highest voltage, up
+        # to 20 V, that the charger offers at 3 A or more, else the next one down (p.10, and
+        # _002DD's 'Next PDO'): 20 V from a 60 W charger, 15 V from 45 W, 9 V from 27 W.
+        # Firmware reads what was offered and picks over I2C, which outranks the pins (p.11).
+        _res(refs_r[2], "22k6", "port %s HUSB238 ISET: 3 A (datasheet table 7). DO NOT "
+             "SUBSTITUTE: the table's value, 1 %%" % side, iset, pgnd)
+        q = _pfet(qs, "port %s VBUS switch, P-channel, driven by %s GATE" % (side, u_ref))
+        vbus += q["S1"], q["S2"], q["S3"]
+        vout += q["D"]
         gate = Net("P%s_GATE" % side)
         gate += q["G"]
-        _res(refs_r[0], "6k2", "port %s switch gate resistor (DS46176 fig. 1)" % side,
-             pwr_en, gate)
-        # ⚠ THE SINGLE SWITCH FET'S GATE NEEDS A CLAMP BOTH WAYS (voltage_check, 2026-11-13).
-        # OFF, PWR_EN pulls the gate to ground while VOUT stays charged -- C84 holds it and the
-        # ideal diode behind stops it draining -- so VGS = -VOUT, the whole 21 V contract, over
-        # the NCEP4090GU's +-20 V. Fig. 1's back-to-back pair has a floating common source and
-        # never sees it; this simplification does. A single zener cannot fix it: ON, the gate
-        # sits ~4 V above the source and would forward-bias it. Two BZT52C12T anti-series
-        # (common anode) clamp at +-(12.7 + 0.7) V and stay off below 11.4 V either way; the
-        # clamp current is R71's, (21 - 13.4) / 6k2 = 1.2 mA, and it drains VOUT as it goes.
-        gclamp = Net("P%s_GCLAMP" % side)
-        for dz, k, why in ((clamp_refs[0], gate, "gate side"), (clamp_refs[1], vout, "source side")):
-            z = _fix(dz, "BZT52C12T-7", "port %s switch gate-source clamp, %s: two 12 V zeners "
-                     "anti-series (LCSC C507911)" % (side, why), "Diode_SMD:D_SOD-523", (1, 2))
-            k += z[1]                          # KiCad diode land: pad 1 = K
-            gclamp += z[2]
-        _res(refs_r[1], "200R", "port %s VOUT sense series (DS46176 fig. 1)" % side,
-             vout, vsense)
-        _res(refs_r[2], "5k1", "port %s CC1 Rd -- external on this part" % side, cc1, pgnd)
-        _res(refs_r[3], "5k1", "port %s CC2 Rd" % side, cc2, pgnd)
-        ntc = Part(name="Thermistor_NTC", ref_prefix="RT", ref=rt, tag=rt, dest="NETLIST",
-                   tool="skidl", value="NCP15XH103F03RC",
-                   description="port %s hot-spot NTC, 10k at 25 C, B 3380 -- the AP33772S's "
-                   "OTP and de-rating input; sits at the switch FET (LCSC C77131). DO NOT "
-                   "SUBSTITUTE: the B-constant (3380) the AP33772S's OTP thresholds were set for" % side,
-                   footprint="Resistor_SMD:R_0402_1005Metric",
-                   pins=[Pin(num=1, func=P), Pin(num=2, func=P)])
-        otp += ntc[1]
-        pgnd += ntc[2]
+        # THE GATE: 49k9 to the source holds it off; GATE (open drain) pulls it down through
+        # 5k1, the sheet's two values (p.12). That alone is VGS = -18.1 V at 20 V and -22.7 V
+        # at the 25 V over-voltage trip, so a 12 V zener sits across gate-source: under
+        # ~14 V in the divider sets VGS (-4.5 V at 5 V: the FET's 15 mR rating point), over it
+        # the zener holds 12.7 V and 5k1 carries (21 - 12.7) / 5k1 = 1.6 mA into GATE (10 mA
+        # max, p.6).
+        _res(refs_r[0], "5k1", "port %s switch gate resistor, GATE to gate (HUSB238 "
+             "datasheet p.12)" % side, gdrv, gate)
+        _res(refs_r[1], "49k9", "port %s switch gate-source resistor: holds the P-FET off "
+             "(HUSB238 datasheet p.12)" % side, vbus, gate)
+        z = _fix(clamp_refs[0], "BZT52C12T-7", "port %s switch gate-source clamp, 12 V "
+                 "(LCSC C507911): cathode on the source" % side, "Diode_SMD:D_SOD-523", (1, 2))
+        vbus += z[1]                           # KiCad diode land: pad 1 = K
+        gate += z[2]
         for tag, val, a, why, fp in (
                 (refs_c[0], "10uF/35V", vbus, "VBUS bulk -- USB-C's 10 uF limit for a sink", C1206),
-                (refs_c[1], "100nF", v18, "V18 LDO output", C0402),
-                (refs_c[2], "2.2uF/16V", v5v, "V5V LDO output: 1 uF required (DS46176 p.3), 2.2 uF "
-                 "fitted so it still holds 1 uF at 5 V bias", C0402),
-                (refs_c[3], "100nF", ifb, "IFB, the current-measurement filter", C0402),
                 (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)
-        # VCC's own cap, AT pin 24 (the Kelvin net when the ties are in: the pin's side of the tie).
-        # "A 1uF cap is required to connect this pin to GND pin" (AP33772S DS46176 Rev. 3-2 p.3 Table 1, pin 24);
-        # neither VCC had one (manual review M7, 2026-11-29). 2.2 uF 50 V X5R 0805: ~1 uF left at a
-        # 20 V contract's DC bias, and 50 V over the 21 V PD maximum
-        _cap("C330" if side == "A" else "C331", "2.2uF", "port %s AP33772S VCC (pin 24) bypass, at the "
-             "pin -- the 1 uF the sheet requires, after DC bias" % side,
-             kn if KELVIN_TIES else vcc, pgnd, C0805)
+        # VIN's own cap, AT pin 1: "1 uF ... close to this pin" (HUSB238 datasheet p.4).
+        # 2.2 uF 50 V X5R 0805: ~1 uF left at a 20 V contract's DC bias
+        _cap("C330" if side == "A" else "C331", "2.2uF", "port %s HUSB238 VIN (pin 1) bypass, at the "
+             "pin -- the 1 uF the sheet asks, after DC bias" % side,
+             vin_pin, pgnd, C0805)
         # the ideal diode: ANODE = this port's VOUT, CATHODE = the shared bus
         ui_p = _fix(ui, "LM74700QDBVRQ1", "port %s ideal-diode controller, SOT-23-6 "
                     "(LCSC C2941042)" % side, "Package_TO_SOT_SMD:SOT-23-6", range(1, 7))
@@ -1175,15 +1152,13 @@ def brain_board():
         vin += qo["D"]
         dgate += qo["G"]
         # ⚠ SMB, NOT THE SOD-123FL SMF24A (voltage_check, 2026-11-13). The SMF24A clamps a
-        # live plug at 37.4 V, over the AP33772S's 31 V on ISENP / VOUT and 34 V on VCC
-        # (DS46176 Rev. 3-2 p.5; Rev. 10-2 p.5 the same); an SMF22A still reaches 33.5 V. The SMBJ22A's 16.9 A IPP
-        # puts it at 29.1 V for the same surge (Littelfuse SMBJ datasheet p.2). Diodes' own EVB
-        # (user guide Rev. 2.0 p.6-7) fits no VBUS TVS at all, so there is nothing to copy.
-        # A series R on the sense pins is no answer: VCC sits 5 mohm from ISENP and is the
-        # chip's supply (p.18 wants the sense traces straight off the shunt's pads).
+        # live plug at 37.4 V and an SMF22A at 33.5 V; the SMBJ22A's 16.9 A IPP puts it at
+        # 29.1 V for the same surge (Littelfuse SMBJ datasheet p.2). Behind it now: the
+        # HUSB238's VIN and GATE, 30 V absolute (datasheet p.7) -- VIN behind its own 10 R /
+        # 1 uF, GATE behind 5k1 and the gate zener -- the P-FET's 40 V and L202's 30 V.
         d = _d(d_tvs, "SMBJ22A", "port %s VBUS clamp, 600 W, 22 V standoff over the 21 V "
                "contract, 29.1 V at a live plug (LCSC C224015). DO NOT SUBSTITUTE: the SMBJ22A's "
-               "29.1 V clamp stays under the AP33772S's 31 / 34 V and L202's 30 V; an SMF24A, "
+               "29.1 V clamp stays under the HUSB238's 30 V and L202's 30 V; an SMF24A, "
                "SMF22A or SMBJ24A does not" % side, "Diode_SMD:D_SMB")
         vbus_j += d[1]                         # at the connector, ahead of the choke
         gnd_j += d[2]
@@ -1205,7 +1180,7 @@ def brain_board():
         d = _d(d_stb, "SS34", "port %s -> VSTBY Schottky, 40 V 3 A: the logic runs from "
                "vSafe5V before any contract (LCSC C8678)" % side, "Diode_SMD:D_SMA")
         vstby += d[1]                          # pad 1 = K
-        vcc += d[2]
+        vbus += d[2]
         if d_esd:
             # ON THE CONNECTOR SIDE OF THE CHOKE (manual review M10, 2026-11-30): the clamp meets a
             # strike before FL4's winding does, and hangs no stub on the hub side of the pair
@@ -1221,7 +1196,7 @@ def brain_board():
     for bus, refs in (("PDA", ("R80", "R81")), ("PDB", ("R82", "R83"))):
         for net, ref in zip((io[bus + "_SCL"], io[bus + "_SDA"]), refs):
             _res(ref, "10k", "%s pull-up to +3V3D -- 10k, not 4k7: an unplugged port's "
-                 "AP33772S is UNPOWERED and this is what it is back-fed through" % net.name,
+                 "HUSB238 is UNPOWERED and this is what it is back-fed through" % net.name,
                  net, v3d)
 
     # ── J3: the panel data to the CM5's gadget port; J9: this MCU to a CM5 host port ──
@@ -1468,19 +1443,7 @@ def brain_board():
     vcap1, vcap2 = Net("VCAP1"), Net("VCAP2")
     vcap1 += u1[PIN["VCAP1"]]
     vcap2 += u1[PIN["VCAP2"]]
-    # ⚠ THE AP33772S INT IS A 5 V PUSH-PULL OUTPUT (from its V5V) and PD10 / PD11 are FT pins,
-    # whose limit is VDD + 4 V: 4.0 V with the H743 unpowered, which the charger side can
-    # outlive at start-up (voltage_check FAIL, 2026-11-13). Each INT reaches its pin through a
-    # 4k7 / 10k divider: 5.33 V worst case -> 3.63 V, a 5.0 V high -> 3.40 V (over 0.7 VDD).
-    int_div = {"PDA_INT": ("R123", "R124"), "PDB_INT": ("R125", "R126")}
     for name, port in MCU_IO.items():
-        if name in int_div:
-            at_pin = Net(name + "_MCU")
-            at_pin += u1[PIN[port]]
-            top, bot = int_div[name]
-            _res(top, "4k7", "%s divider, top: the AP33772S's 5 V INT into an FT pin" % name, io[name], at_pin)
-            _res(bot, "10k", "%s divider, bottom: 3.63 V worst case at %s" % (name, port), at_pin, gnd)
-            continue
         if MERGED and name in FLASH_CLAMPED:
             # 2k2 between the pin and the line: U40 / U41 hold the line low in flash mode
             # against whatever this pin drives, 1.5 mA at 3.3 V (see the service port)
@@ -1582,15 +1545,9 @@ def brain_board():
     _cap("C151", "10uF/16V", "U21 input bulk", u21_in, gnd, C0805)
     _cap("C152", "10uF", "U21 output -- AP2114H asks 4.7 uF ceramic", v3d, gnd, C0805)
 
-    # STATUS LED: the warning that needs no screen (R2-6 (c)) -- the screen is the CM5's.
-    led_a = Net("STATUS_LED_A")
-    _res("R97", "1k", "status LED series, ~1 mA from 3.3 V", io["STATUS_LED"], led_a)
-    # A SERVICE INDICATOR (manual review M38, 2026-11-30): D18 and D218 sit on the component face
-    # inside the closed instrument and are seen with the deck off.
-    d18 = _d("D18", "KT-0603R", "status LED, red: 'low power -- use a larger charger' "
-             "(LCSC C2286); a service indicator, seen with the deck off", "LED_SMD:LED_0603_1608Metric")
-    gnd += d18[1]                              # pad 1 = K
-    led_a += d18[2]
+    # NO STATUS LED (owner 2026-11-30: "it's hidden inside the instrument and I'd rather debug
+    # information be provided via test pads or when possible over USB"). D18 / R97 and PG6's
+    # STATUS_LED went; what the user is told goes on the UI's OLED (FIRMWARE_NOTES, short supply).
     # ── U2: PCM1808PWR, TSSOP-14 -- the magnetic channel's ADC ──────────────
     #   1 VREF 2 AGND 3 VCC(5 V) 4 VDD(3V3) 5 DGND 6 SCKI 7 LRCK 8 BCK 9 DOUT
     #   10 MD0 11 MD1 12 FMT 13 VINL 14 VINR
@@ -2363,7 +2320,7 @@ def brain_board():
     _cap("C97", "100nF/50V", "VIN_BRAIN HF bypass at J10", vin_brain, pgnd)
 
     # ── U16: INA226 on VIN_BRAIN -- everything the brain board draws (R2-4 / R2-6) ───────
-    # The chargers' totals come from each AP33772S's CURRENT register; this is the brain
+    # The only current measurement on the board since the HUSB238 (2026-11-30): this is the brain
     # board's share, at the cable, and its ALERT is wired (R2-6: a sag acted on in
     # microseconds, not at the next poll).
     # ⚠ ON I2C1 (PDA), NOT I2C2 (brain manual review M18, 2026-11-29). I2C2 runs over J4 to the
@@ -2371,8 +2328,10 @@ def brain_board():
     # (C882863 7.1): with +5V_OPT off (minimal mode, and through reset) their IOVDD is 0 V, and
     # this INA226 -- the minimal-mode power monitor -- sat on that bus with 4k7 pull-ups to +3V3D:
     # 3.3 V into five dead converters, and a clamped bus the monitor could not be read over. On
-    # I2C1 it shares the bus with U13 (0x52; 0x40 here), whose SDA/SCL are rated -0.3 to 7 V
-    # absolute (DS46176 p.5) -- an unplugged port's unpowered AP33772S clamps nothing.
+    # I2C1 it shares the bus with U13 (0x08; 0x40 here), a HUSB238, whose SDA/SCL are rated -0.3 to 6 V
+    # absolute (datasheet p.7). ⚠ NOT STATED there: what an UNPOWERED HUSB238 does to the bus
+    # (an unplugged port's chip has no supply). First-board check: with J1 empty and J2
+    # powering the board, I2C1 idles high and U16 answers (open_items).
     u16 = _fix("U16", "INA226AIDGSR", "brain-board volts and amps, I2C1 (PDA bus) at 0x40 (LCSC C49851)",
                "Steel:MSOP-10_3x3mm_P0.5mm_Tight", range(1, 11))
     gnd += u16[1], u16[2], u16[7]              # A1, A0 low: 0x40; GND
@@ -2684,16 +2643,34 @@ FIRMWARE_NOTES = [
     "reset (GPIO25 -> NRST low) before raising its own clocks or the eMMC writes, and release U1 "
     "only under SWD connect-under-reset, so U1's core stays halted at reset clocks while it is "
     "flashed. Peak CM5 and running U1 never overlap at the port.",
-    # U13 / U14 are the -FA01 firmware variant (owner 2026-11-30). Registers compared row by row,
-    # DS46176 Rev. 3-2 p.14 Table 16 against Rev. 10-2 p.16 Table 19; the first-board checks are
-    # in docs/board-bringup-diagnostics.md ("PD controllers (AP33772S -FA01) first-board checks").
-    "PD CONTROLLERS ARE AP33772S -FA01 (DS46176 Rev. 3-2; registers also in Diodes' EVB User Guide "
-    "Rev. 2.0 ch.6): no GPIO register (never write 0x52), PDCONFIG bit 2 and PD_CMDMSG bit 1 are "
-    "reserved -- write 0; OPMODE bit 5 is not a data role. PDCONFIG powers on 03h = EPR and PPS/AVS "
-    "ENABLED: this board takes fixed PDOs 1-7 only, 3.25 A (CURRENT_SEL 9h); clear EPR_MODE_EN within "
-    "100 ms of STARTED or never request PDO 8-13. With no host the chip requests 5 V and closes Q4 / "
-    "Q5 (VSELMIN 19h). Before forcing a port off above 15 V (SYSTEM.VOUTCTL), request 5 V first; on "
-    "an OCP / OTP interrupt at 20 V, request 5 V at once (PWR_EN to VCC, open item).",
+    # U13 / U14 are Hynetek HUSB238_002DD since 2026-11-30 (owner: a part JLCPCB keeps on its
+    # shelf). The register map is NOT in the datasheet LCSC serves; it is taken from Adafruit's
+    # Adafruit_HUSB238 driver, which cites Hynetek's "HUSB238 Register Information".
+    "PD CONTROLLERS ARE HUSB238 (I2C 0x08, one per bus: U13 on I2C1, U14 on I2C3). NO INTERRUPT "
+    "PIN: poll PD_STATUS1 (0x01; bit 6 attached, bits 5:3 the last command's response) and "
+    "PD_STATUS0 (0x00; 7:4 contract volts 1=5 2=9 3=12 4=15 5=18 6=20, 3:0 amps code) every 10 ms. "
+    "WHAT THE CHARGER OFFERS: SRC_PDO_5V..20V at 0x02..0x07, bit 7 = offered, bits 3:0 amps code "
+    "(0 0.5, 1 0.7, 2 1.0, 3 1.25, 4 1.5, 5 1.75, 6 2.0, 7 2.25, 8 2.5, 9 2.75, 10 3.0, 11 3.25, "
+    "12 3.5, 13 4.0, 14 4.5, 15 5.0 A); the budget is volts x amps of the PDO in force. TO CHANGE: "
+    "write SRC_PDO (0x08) bits 7:4 (1 5 V, 2 9 V, 3 12 V, 8 15 V, 9 18 V, 10 20 V), then 0x01 to "
+    "GO_COMMAND (0x09); 0x04 there re-reads the offer, 0x10 is a hard reset. Register map from "
+    "Adafruit's driver, not Hynetek's own document: confirm each on the first board (open_items).",
+    "WITH NO FIRMWARE the HUSB238 negotiates by itself at attach: the highest voltage up to 20 V "
+    "(VSET open) offered at 3 A or more (ISET 22k6), else the next one down, and it turns the "
+    "port switch (Q4 / Q5) on from power-up (the _002DD option, datasheet p.15). It opens the "
+    "switch itself at 120 % of the contract voltage, at contract - 2 V, and at 150 C die.",
+    "A PORT CARRIES 3 A AT MOST from the pins' request (60 W at 20 V); never budget a port above "
+    "the PDO in force, nor above 3.25 A whatever the charger offers (J1 / J2, FL1 / FL2 and the "
+    "switch are sized for it). A CHARGER PULLED WHILE PLAYING: the other port carries the load at "
+    "once (the ideal diodes); U16's ALERT (PD12) is the fast signal, the 10 ms poll the slow one "
+    "-- shed the lights first, then act on the owner's order (motors and sensors, the service "
+    "port's device, the UI, the lights).",
+    # owner 2026-11-30, the short-supply sequence
+    "SHORT SUPPLY (owner 2026-11-30): what the user is told goes on the UI's OLED, which is the "
+    "CM5's. So when the offer cannot run everything: the CM5 first, it shows the message and waits "
+    "for the user to confirm on the encoder, then shuts down cleanly (LOW_PWR / CM5_PWRBTN, wait, "
+    "CM5_ON low) and the motors get the power. A bigger charger later: turn the CM5 back on. A "
+    "5 V-only supply cannot run the motors at all: keep the CM5 up with the message.",
 ]
 
 
@@ -2751,15 +2728,15 @@ BOARD_NOTES = {
     # THE NAME ON THE BOARD does not follow the file stem (a kept board routed as `output_board`
     # printed "OUTPUT BOARD r1"), and the two LEDs and the bring-up pads say what they are (manual
     # review M31, 2026-11-30). TP207's net CM5_nRPIBOOT is over the labeller's ten characters.
-    # WHAT PRINTS (kept board, read 2026-11-30): only "ACT" (D218). The labeller finds no free site
-    # at the legible size for "LOW PWR" (D18), TP1-TP6's words or TP207's "RPIBOOT", so those pads
-    # print their REFERENCE only ("TP207" at TP207) -- the recorded no-site decision (TP1-TP6, D18,
-    # JP201), with TP207 added to it 2026-11-30. The words stay here: they are the names the
+    # WHAT PRINTS: "ACT" at TP208 (the CM5's activity line, a pad since the LEDs went, owner
+    # 2026-11-30) where the labeller finds a site. It finds none at the legible size for TP1-TP6's
+    # words or TP207's "RPIBOOT", so those pads print their REFERENCE only ("TP207" at TP207) --
+    # the recorded no-site decision (TP1-TP6, JP201), with TP207 added to it 2026-11-30. The words stay here: they are the names the
     # bring-up guide uses (docs/board-bringup-diagnostics.md) and what the labeller prints if a
     # later placement frees a site.
     "silk_name": "BRAIN BOARD",
     "silk_rev": "r1",
-    "silk_labels": {"D18": "LOW PWR", "D218": "ACT", "TP1": "SWDIO", "TP2": "SWCLK", "TP3": "NRST",
+    "silk_labels": {"TP208": "ACT", "TP1": "SWDIO", "TP2": "SWCLK", "TP3": "NRST",
                     "TP4": "GND", "TP5": "3V3", "TP6": "BOOT0", "TP207": "RPIBOOT"},
     # J8 is NOT an edge part any more (2026-11-16): the pickup terminals sit down the board
     # face, pads centre (-24.3, 24.54) rot 180, plug +Y to board y 41.5 (instrument z -16.7)
@@ -2774,13 +2751,13 @@ BOARD_NOTES = {
                     "why": "the isolated audio corner's 1 mm moat (lead 2026-11-13)"}] if MERGED else [],
     "open_items": [
         "brain board: the 24 V boost and the power button move there (harness.BRAIN_POWER / BRAIN_SIGNAL); its VIN input soft-starts behind BRAIN_EN",
-        "U13 / U14 are AP33772SDKZ-13-FA01 (DS46176 Rev. 3-2): pins 7 / 11 NC, no GPIO register 0x52, no data-role swap; the board uses none. Rev. 3-2 p.5 rates PWR_EN to VCC -16 to 4 V where Rev. 10-2 says -30 to 4 V: a latch-off at a 20 V contract puts about -20 V there. Ask Diodes whether the -FA01 die carries the -30 V rating; until answered, firmware drops to 5 V before forcing VOUT off and answers a fault interrupt with a 5 V request. First-board checks: docs/board-bringup-diagnostics.md, 'PD controllers (AP33772S -FA01) first-board checks'",
+        "U13 / U14 are HUSB238_002DD (Hynetek, C7471904; owner 2026-11-30, a part JLCPCB keeps on its shelf). Three things its datasheet does not settle, to read on the first board: (1) the REGISTER MAP in FIRMWARE_NOTES is the Adafruit_HUSB238 driver's, not a Hynetek document -- read 0x00..0x09 against a charger of known PDOs before trusting it; (2) with J1 (or J2) empty its HUSB238 is unpowered on a pulled-up bus: confirm SDA / SCL sit at 3.3 V and the MCU's read just NACKs (the datasheet gives no unpowered-pin leakage; each chip has a bus to itself, so a stuck bus costs that port's readout only, never the power path); (3) ISET 22k6 asks for 3 A and VSET open for the highest PDO up to 20 V -- confirm the contract a 5 V-only, a 9 V and a 20 V charger each get. docs/board-bringup-diagnostics.md, 'PD sinks (HUSB238) first-board checks'",
         "J4 / J240 ribbon headers sourced 2026-11-17 (HX PZ1.27-2x10P TP C41376042, JXTCONN A127M05-0B30P51-H10A40 C41427104), both SMD as their lands, NOT shrouded (none stocked at 1.27 mm): J240's pinout is rotation-safe instead (harness.CONN_RIBBON -- a turned plug lands every rail on itself); keep the pin-1 silk. The optical board's end mirrors J4's pinout",
         "J4 ribbon: 12.288 MHz BCLK + five lanes over the ribbon -- keep it short (optical top panel to this board) and series-terminate the clock at its source (SAI1 SCK pin)",
         "the +X endplate pocket (branner) is cut from elec/brain_board.pocket.json: regenerate it whenever the parts within 19 mm of the panel edge move",
         "A16 voltage declarations: voltage_check has output_power / output_signal seeds; merge them into one brain_board entry",
         "F204 (2920L200/60GR, 2 A hold / 4 A trip, approved 2026-11-14): measure the motors' sub-second step peaks on the first board (output-side INA226 or a scope) -- the hold was chosen on the ~0.4 A ten motors draw moving",
-        "Q4/Q5 gate drive (M19): DS46176 publishes no PWR_EN level, only PWR_EN - VCC <= 4 V abs (Rev. 3-2 p.5 and Rev. 10-2 p.5 agree on the +4 V), so Vgs is at most ~4 V. NCEP4090GU Fig.1 is ohmic at 3.5 V typical; with Vth up to 2.2 V (0.7 over typical) it needs >= 4.2 V to be sure. Measure PA_GATE - PA_VOUT (and PB) at a 3 A load on the first board: >= 4.2 V passes; under that, swap in a FET rated at 2.5 V",
+        "Q4 / Q5 gate drive (M19): the P-FET (DMP4015SPS-13) is pulled on by the HUSB238's open-drain GATE through 5k1 against 49k9 gate-source, clamped by a 12 V zener: Vgs is 0.91 x VBUS up to the clamp -- 4.5 V on a 5 V charger (15 mohm rated at -4.5 V; Vth -1.5..-2.5 V), 8.2 V at 9 V, 12 V from 15 V up. Measure PA_VBUS - PA_GATE (and PB) on a 5 V charger at the load firmware allows there, and on a 20 V one at 3 A: >= 4 V and 10..13 V pass",
         "boost bulk counts (2 in, 5 out at 22uF/50V 2220) assume 50 % DC-bias retention at 24 V, 70 % at 20 V: PSA publishes no curve -- measure one part",
         "audio isolation: B0509S-1WR3 (YLPTEC) 11..111 mA: R60 (1k2) holds the 10 % minimum with the converters' clocks halted; measure the clock-halted audio-side draw on the first board (no maker publishes a MINIMUM for it), and the RUNNING draw: accepted at 88-89 mA of 111 mA on summed datasheet maxima, 44 % on typicals (M33, 2026-11-30)",
         "Q202 during a PD voltage step (M16, 2026-11-30): C249 (470 nF, gate-drain) and C248 (1 uF, gate-source) divide a VIN_BRAIN rise onto the gate (0.32 x dV, 147 ms decay), so a 5 -> 20 V step can turn Q202 partly on with BRAIN_EN low. Scope VIN_SW during the first 20 V request with BRAIN_EN low, and the port current at switch-on with the connector board attached (3.2 A nominal for 13 ms against a 3.25 A contract)",
@@ -2810,7 +2787,6 @@ _AMPS_AUDIT = [
     ("PA_VBUS_J", None, None, (3.25, 1, _PD + "; the socket's four VBUS pins are one end")),
     ("PB_VBUS_J", None, None, (3.25, 1, _PD + "; the socket's four VBUS pins are one end")),
     ("PA_VBUS", None, None, (3.25, 1, _PD)), ("PB_VBUS", None, None, (3.25, 1, _PD)),
-    ("PA_VCC", None, None, (3.25, 1, _PD)), ("PB_VCC", None, None, (3.25, 1, _PD)),
     ("PA_VOUT", None, None, (3.25, 1, _PD)), ("PB_VOUT", None, None, (3.25, 1, _PD)),
     ("VIN_BUS", "Q6.", None, (3.25, 1, _PD + ": port A's share into the OR")),
     ("VIN_BUS", "Q7.", None, (3.25, 1, _PD + ": port B's share into the OR")),
@@ -3272,6 +3248,11 @@ def quality_notes(net_path):
         if x["net"] in chk and str(x["from"]).startswith(("J1.", "J2.")):
             jn, fl = chk[x["net"]]
             keep.append(dict(x, net=jn, to=[fl + ".1"]))
+        elif x["net"] in ("PA_VCC", "PB_VCC"):
+            continue        # the shunt's far side: gone with the AP33772S (HUSB238, 2026-11-30)
+        elif x["net"] in ("PA_VOUT", "PB_VOUT"):
+            # the port switch is a P-FET now: source (1-3) on VBUS, DRAIN (5, the tab) on VOUT
+            keep.append(dict(x, **{"from": str(x["from"]).replace(".1", ".5")}))
         elif MERGED and x["net"] == "VSTBY" and "U5.9" in x["to"]:
             # the split's U5 was the RNX VQFN (VIN on 2, 9, 10); the merged U5 is the DDA
             # HSOIC-8: VIN on 2, EN (tied to VIN) on 3, pad 9 is the thermal pad on GND
@@ -3279,7 +3260,7 @@ def quality_notes(net_path):
         else:
             keep.append(x)
     paths = keep + [{"net": n, "from": fl + ".4", "to": [r + ".1"], "amps": 5.0}
-                    for n, fl, r in (("PA_VBUS", "FL1", "R70"), ("PB_VBUS", "FL2", "R75"))]
+                    for n, fl, r in (("PA_VBUS", "FL1", "Q4"), ("PB_VBUS", "FL2", "Q5"))]
     if MERGED:
         paths, q = _merged_quality(paths, q)
     # ⚠ TWO 5 V RAILS WHOSE NAMES DO NOT SAY SO (bronner 2026-11-29). quality A1 allows a rail
@@ -3328,7 +3309,10 @@ def quality_notes(net_path):
             {"name": "U5 VIN loop", "cap": "C3", "pins": ["U5.2", "U5.1"], "max_mm": 2.0},
             {"name": "boost output loop", "cap": "C315", "pins": ["Q209.5", "Q208.1"], "max_mm": 2.0},
         ]
-    q["net_groups"] = [g for g in qp["net_groups"]]
+    # the port chip's supply net is P*_VIN since the HUSB238 (2026-11-30); P*_VCC, the far side of
+    # the AP33772S's shunt, is gone -- still eight nets a port
+    q["net_groups"] = [dict(g, nets_like=g["nets_like"].replace("VBUS|VCC|", "VBUS|VIN|"))
+                       if "nets_like" in g else g for g in qp["net_groups"]]
     match = [m for m in qp["match"] + qs["match"] if m["name"] != "OPT"]
     if MERGED:
         import brain as BR
@@ -3431,8 +3415,6 @@ if __name__ == "__main__":
         "C323/U205": ("0.61 mm", "TPS552892 BOOT2 cap 'close to the IC', SLVSGT7 8.4.1 item 5"),
         "C315/Q208": ("0.64 mm", "LM5122 output HF cap in the primary switching loop, SNVS954H 10.1 p.44"),
         "Q208/Q209": ("0.61 mm", "LM5122 power MOSFETs in the primary switching loop, SNVS954H 10.1 p.44 / SNVU197 figs. 12-15"),
-        "C82/U13": ("0.83 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 Rev. 10-2 p.18 item 1 (Rev. 3-2 has no layout page)"),
-        "C88/U14": ("0.74 mm", "AP33772S 'VCC/V5V decoupling capacitor as close to the pins as possible', DS46176 Rev. 10-2 p.18 item 1 (Rev. 3-2 has no layout page)"),
         "C329/U221": ("0.79 mm", "TPS259470A input ceramic bypass, SLVSFC9 p.58"),
         "C48/U35": ("0.84 mm", "TUSB321 '100-nF capacitor ... as close as possible to the VDD pin', p.14 item 2"),
         "C52/U37": ("0.81 mm", "CH334P 0.1 uF + 10 uF decoupling at the supply pin, datasheet p.4 pin table"),
@@ -3509,10 +3491,6 @@ if __name__ == "__main__":
         # mask is green, but Economic takes at most 80 extended part types and this board has
         # 111. The page refused to go on until the tier was changed.
         q["assembly_tier"] = "standard"
-        # U13 / U14 are not on the fab's shelf: bought ahead (M12 then asks a person, not the shelf)
-        q["sourced"] = {"C24374260": "AP33772SDKZ-13-FA01, pre-ordered in JLCPCB's parts library "
-                                     "(Pre-order, est. $3.72 each on 2026-11-30); allow its lead "
-                                     "time before the board order"}
     if POWER_SIZING:
         # ⚠ THE DESIGN RISE IS 20 C, NOT THE 10 C DEFAULT (lead 2026-11-20): the audited amps are
         # PD-contract and fuse CEILINGS, not continuous draw (the motors measure ~1 W), and a
@@ -3541,17 +3519,13 @@ if __name__ == "__main__":
                          ("USBA", "_J", ["FL3", "J1"]), ("USBB", "_J", ["FL4", "J2"]))]
     notes["pair_corridor"] = True      # placement prices each pair hop's corridor (cadkit place_init)
     if KELVIN_TIES:
-        # Kelvin sense pairs run COUPLED, side by side to the shunt's ties (lead 2026-11-21): the
-        # AP33772s' by the router (chain: the IC, then one tie per rail); U205's ISP5/ISN5 are
+        # Kelvin sense pairs run COUPLED, side by side to the shunt's ties (lead 2026-11-21). The
+        # port chips' pairs went with the AP33772S (the HUSB238 has no shunt); U205's ISP5/ISN5 are
         # declared copper in the intent (its pins sit inside +5V_BB's frozen band). quality
         # sense_pairs gates every pair's separation along its length.
-        notes["diff_pairs"] += [
-            {"nets": ["P%s_ISENP_K" % s, "P%s_VCC_K" % s], "chain": [u, "NT%d1|NT%d2" % (k, k)],
-             "width": 0.2, "gap": 0.2} for s, u, k in (("A", "U13", 1), ("B", "U14", 2))]
         notes["quality"]["sense_pairs"] = [
             {"nets": n, "max_sep_mm": 0.5, "end_mm": 1.2, "why": "Kelvin sense pair: coupled to the shunt"}
-            for n in (["ISP5", "ISN5"], ["PA_ISENP_K", "PA_VCC_K"], ["PB_ISENP_K", "PB_VCC_K"],
-                      ["BST_CSP_K", "BST_CSN_K"])]
+            for n in (["ISP5", "ISN5"], ["BST_CSP_K", "BST_CSN_K"])]
     # a small pour land's via array goes beside it, bridged: Q202.3 fed VIN_BRAIN's 10 A to In2 through one via (mV16)
     notes["pour_spill_small"] = True
     # The ICs' datasheet supply pins, by name (cadkit auto_decaps / quality A2, 2026-11-15): a
@@ -3620,17 +3594,17 @@ if __name__ == "__main__":
         **({"U221": {"5": "IN"}} if CM5_PROTECT == "efuse" else    # TPS25947 SLVSFC9C Table 5-1
            {"U221": {"1": "VIN", "2": "VIN", "4": "VBIAS"}}),
         "U220": {"5": "VIN", "17": "VCC"},
-        # batch 3 (2026-11-17) -- every IC on a rail is now declared. AP33772S DS46176 Rev. 3-2
-        # p.3 Table 1: 24 VCC; 20 V5V and 12 V18 are its own LDO outputs (caps at the pin);
-        # 1 ISENP and 22 VOUT are sense inputs. PCM1808 SLES177B p.3: 3 VCC (5 V analog), 4 VDD
+        # batch 3 (2026-11-17) -- every IC on a rail is now declared. HUSB238 datasheet p.4
+        # table 1: 1 VIN is its only supply (through 10R, 2.2uF at the pin). PCM1808 SLES177B p.3: 3 VCC (5 V analog), 4 VDD
         # (3.3 V digital); 1 VREF is a reference decoupling node, not a supply. TPS552892-Q1
         # SLVSGT7 pp.3-4 Table 5-1: 7 VIN, 11 VOUT (the boost side's output caps close the
         # hot loop), 18 VCC ("more than 4.7 uF"); 12 ISP / 13 ISN are sense. AP2114H BCD Rev.
         # 2.2 p.3 (SOT-223 H): 3 VIN, 2 VOUT. B0509S-1WR3 YLPTEC B_S-1WR3 rev A2.1 p.4: 2 +Vin,
         # 4 +Vout. U5 LMR33640DDDAR (DDA) SNVSB99C p.4 Table 6-1: 2 VIN, 6 VCC (1 uF); 3 EN
         # on VSTBY is a strap.
-        "U13": {"24": "VCC", "20": "V5V", "12": "V18"},
-        "U14": {"24": "VCC", "20": "V5V", "12": "V18"},
+        # HUSB238 datasheet p.4 table 1: 1 VIN, "1 uF ... close to this pin"
+        "U13": {"1": "VIN"},
+        "U14": {"1": "VIN"},
         "U2": {"3": "VCC", "4": "VDD"},
         "U205": {"7": "VIN", "11": "VOUT", "18": "VCC"},
         "U21": {"3": "VIN", "2": "VOUT"},

@@ -138,10 +138,10 @@ BRAIN_SIGNAL = ("GND", "BRAIN_EN", "LOW_PWR", "PWR_BTN", "BRAIN_PG", "GND")
 #   GND x6      the same 2.64 A back, 0.44 A a way; and one beside each power way.
 #   +3V3D x1    the signal half's logic rail OUT to the power half's pull-ups, U17 and U16:
 #               ~5 mA.
-#   12 signals  the two PD controllers' I2C + INT (each its own bus, fixed 0x52), the INA226's
+#   12 signals  the two PD sinks' I2C (HUSB238, no interrupt; each its own bus, fixed 0x08), the INA226's
 #               I2C2 + ALERT, DATA_SEL (U17), and the two brain-lead presence loops.
 OUTPUT_LINK = ("V5", "V5", "V5", "V5", "V5", "GND", "GND", "GND", "V3D", "GND", "GND",
-               "PDA_SCL", "PDA_SDA", "PDA_INT", "PDB_SCL", "PDB_SDA", "PDB_INT",
+               "PDA_SCL", "PDA_SDA", "PDB_SCL", "PDB_SDA",
                "I2C2_SCL", "I2C2_SDA", "INA_ALERT_N", "DATA_SEL", "PWR_LEAD1_N", "PWR_LEAD2_N",
                "GND")
 

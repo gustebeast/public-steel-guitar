@@ -245,6 +245,17 @@
    "read": "2026-11-10",
    "rot": 180
   },
+  "C155290|TDSON-8-1": {
+   "by": "hand, as C502976 on this land: the fab's footprint for the DMP4015SPS is the eight-lead drawing (1-4 one row, 5-8 the other, 8 the drain pad) where ours folds the drain into one land called 5. Laid on leads 1-4 alone the two agree at a quarter turn back: their 1 at -1.91,-2.73 lands on our 1 at -2.90,1.90 with dx -0.17 (their lead row is 0.10 nearer the centre than the NCEP4090GU's). Not yet seen in the fab's previewer",
+   "dx": -0.17,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
+   "pads": 4,
+   "pads_fp": "1:-2.90,1.91;2:-2.90,0.64;3:-2.90,-0.63;4:-2.90,-1.90;5:1.05,-0.00",
+   "read": "2026-11-30",
+   "rot": 270
+  },
   "C157914|JST_XH_S8B-XH-A_1x08_P2.50mm_Horizontal": {
    "dx": 8.75,
    "dy": 0.0,
@@ -1126,6 +1137,16 @@
    "pads_fp": "1:-1.65,0.00;2:1.65,0.00",
    "read": "2026-10-07",
    "rot": 0
+  },
+  "C7471904|DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": {
+   "dx": -0.0,
+   "dy": 0.0,
+   "err": 0.043,
+   "fit": true,
+   "pads": 11,
+   "pads_fp": "1:-1.45,1.00;10:1.45,1.00;11:0.00,0.00;2:-1.45,0.50;3:-1.45,-0.00;4:-1.45,-0.50;5:-1.45,-1.00;6:1.45,-1.00;7:1.45,-0.50;8:1.45,0.00;9:1.45,0.50",
+   "read": "2026-11-30",
+   "rot": 270
   },
   "C7519|SOT-23-6": {
    "dx": 0.0,

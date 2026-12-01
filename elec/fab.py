@@ -162,6 +162,8 @@ LCSC = {
     "TUSB321RWBR": "C139392",       # TI USB-C CC logic, GPIO only, X2QFN-12; 2,542 on 2026-11-17
     "TPS2552DBVR": "C46506",        # TI current-limited switch, active-low EN; 9,800 on 2026-11-17
     "CH334P": "C5373042",           # WCH USB 2.0 4-port hub, QFN-16 3x3; 27,419 on 2026-11-17
+    "HUSB238_002DD": "C7471904",    # Hynetek USB PD sink, DFN-10 3x3: brain U13 / U14 since 2026-11-30 (owner: a shelf part); 10,705 at JLC that day
+    "DMP4015SPS-13": "C155290",     # Diodes -40 V P-FET, PowerDI5060-8: brain port switches Q4 / Q5 since 2026-11-30; 2,503 at JLC that day
     "74LVC1G17GV,125": "C6076",     # Nexperia Schmitt buffer, SOT753 / SC-74A on the SOT-23-5 land: brain U39 since 2026-11-30; 2,302 at JLC that day
     "SN74LVC1G17DBVT": "C2862344",  # TI, the same function and pinout on the small reel: U39's named alternate since 2026-11-30 (16 in stock that day; C7836 read 4)
     "SN74LVC1G17DBVR": "C7836",     # TI Schmitt buffer, SOT-23-5; 613 on 2026-11-17 -- THIN (UMW C7394021 7,026)
@@ -310,6 +312,9 @@ PASSIVES = {
     ("1uF/10V", "C_0402_1005Metric"):        "C52923",   # CL05A105KA5NQNC, 25 V X5R
     ("100nF/25V", "C_0402_1005Metric"):      "C307331",  # CL05B104KB54PNC, 50 V X7R
     ("6k2", "R_0402_1005Metric"):            "C25915",   # UniOhm 0402WGF6201TCE, 1 %
+    ("22k6", "R_0402_1005Metric"):           "C26960",   # UniOhm 0402WGF2262TCE, 1 %; 55,584 on 2026-11-30 (brain HUSB238 ISET)
+    ("49k9", "R_0402_1005Metric"):           "C25897",   # UniOhm 0402WGF4992TCE, 1 %; 709,950 on 2026-11-30 (brain port switch gate-source)
+    ("10R", "R_0402_1005Metric"):            "C25077",   # UniOhm 0402WGF100JTCE, 1 %; basic; 2.9 M on 2026-11-30 (brain HUSB238 VIN series)
     ("200R", "R_0402_1005Metric"):           "C25087",   # UniOhm 0402WGF2000TCE, 1 %
     ("100nF", "C_0402_1005Metric"):          "C307331",   # Samsung CL05B104KB54PNC, 50 V X7R 10 %; basic
     ("100nF/16V", "C_0402_1005Metric"):      "C307331",
@@ -468,20 +473,19 @@ ORDER_EVERY_BOARD = (
 # WHAT THE ORDER PAGE NEEDS DONE BY HAND FOR ONE PART (written into ORDER.txt of each
 # board that carries it).
 PART_NOTES = {
-    "C24374260": "U13 / U14, AP33772SDKZ-13-FA01 (owner 2026-11-30): NOT on JLC's shelf (0 in stock). "
-                 "PRE-ORDER it in JLCPCB's parts library (listing C24374260: Pre-order, est. $3.72 each, "
-                 "read 2026-11-30; 20 for ten boards plus attrition: 25), wait for it to arrive in "
-                 "'My Parts Lib', and pick that stock at component matching. No consignment (owner). "
-                 "The -FA02 "
-                 "(C50341643) fits the same land and this board if the -FA01 cannot be had. "
-                 "Seen on the order page 2026-11-30 before the pre-order: the row shows a shortfall "
-                 "of 20 and the page offers 'Do not place' to get past it -- NEVER accept that on a "
-                 "real order: the board has no power input without U13 / U14.",
+    "C7471904": "U13 / U14, HUSB238_002DD (owner 2026-11-30: the port chip is one the fab keeps on "
+                "its shelf; 10,703 that day). In the preview its pin-1 dot belongs on our pad 1, the "
+                "corner lead nearest the socket's supply filter. NEVER accept 'do not place': the "
+                "board has no power input without U13 / U14.",
+    "C155290": "Q4 / Q5, DMP4015SPS-13: the P-type port switches, on the same land as the N-type "
+               "NCEP4090GU beside them (Q6-Q8). Two part numbers on one land: check each row's "
+               "designators against the BOM, and in the preview that the three joined leads "
+               "(source) of Q4 / Q5 face the socket side and the lone gate lead our pad 4.",
     "C6076": "U39, 74LVC1G17GV,125. The fab lists it as 'TSOP-5' and our land is named SOT-23-5 "
              "(the same SC-74A outline), so the row ARRIVES UNTICKED at quantity 0 with a footprint "
              "warning (order page 2026-11-30). Tick it; never accept 'do not place': U39 makes "
              "FLASH_MODE, the service port's flashing path.",
-    "C502976": "Q4-Q8, Q208, Q209, NCEP4090GU. Placed from a hand-entered frame (fab_frames.json): "
+    "C502976": "Q6-Q8, Q208, Q209, NCEP4090GU. Placed from a hand-entered frame (fab_frames.json): "
                "the fab's footprint numbers eight leads and a pad, ours one drain land. In the "
                "preview the four separate leads (source, source, source, gate) belong on the four "
                "small lands and the pin-1 dot on our pad 1. Uncorrected on 2026-11-30 they "

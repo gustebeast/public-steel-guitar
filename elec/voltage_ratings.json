@@ -4878,6 +4878,99 @@
    "ohm": 2.2,
    "case": "0603",
    "src": "UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "C7471904": {
+   "mpn": "HUSB238_002DD",
+   "kind": "ic",
+   "supply": {
+    "VIN": "1"
+   },
+   "pins": {
+    "1": {
+     "n": "VIN",
+     "max": 30.0,
+     "rec": 25.0
+    },
+    "2": {
+     "n": "D+",
+     "max": 12.0
+    },
+    "3": {
+     "n": "D-",
+     "max": 12.0
+    },
+    "4": {
+     "n": "CC1",
+     "max": 25.0
+    },
+    "5": {
+     "n": "CC2",
+     "max": 25.0
+    },
+    "6": {
+     "n": "SDA",
+     "max": 6.0,
+     "note": "open drain"
+    },
+    "7": {
+     "n": "SCL",
+     "max": 6.0
+    },
+    "8": {
+     "n": "VSET",
+     "max": 6.0,
+     "note": "100 uA source; left open = 20 V"
+    },
+    "9": {
+     "n": "ISET",
+     "max": 6.0,
+     "note": "100 uA source into the setting resistor"
+    },
+    "10": {
+     "n": "GATE",
+     "max": 30.0,
+     "note": "open drain, 10 mA max in (p.6)"
+    },
+    "11": {
+     "n": "GND",
+     "gnd": true
+    }
+   },
+   "src": "Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+  },
+  "C155290": {
+   "kind": "fet",
+   "ch": "P",
+   "vds": 40.0,
+   "vgs": 25.0,
+   "id": 11.0,
+   "pins": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D"
+   },
+   "src": "Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
+   "mpn": "DMP4015SPS-13"
+  },
+  "C25077": {
+   "mpn": "0402WGF100JTCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 10.0,
+   "case": "0402",
+   "src": "JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "C26960": {
+   "mpn": "0402WGF2262TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 22600.0,
+   "case": "0402",
+   "src": "JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   }
  }
 }
