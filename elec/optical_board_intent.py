@@ -71,20 +71,21 @@ REG = {
     "west": [[-X1, -Y1], [SX - 6.3, -Y1], [SX - 6.3, NY], [-X1, NY]],
 }
 for n, p in REG.items():
-    r("region", "floorplan band", "hand", name=n, poly=p, exclusive=False)
+    # the trench is an underside region: the top-side pull-downs over it are the switches' netlist
+    # neighbours and are held by their own rules
+    r("region", "floorplan band", "hand", name=n, poly=p, exclusive=False,
+      **({"free": ["R%d" % i for i in range(1, 21)] + ["R36", "R38"]} if n == "trench" else {}))
 r("in_region", "underside parts only inside the trench (the board rests on the ledges)", BR,
   refs=[x for x in back if x != "J4"], region="trench")
 
 # ---------------------------------------------------------------- converters at the ends
-east = ["U3", "C14", "R50", "R51"]
+east = ["U3", "C14", "R50", "R51", "Rs11"]
 for k in range(5):
     u = "U%d" % (14 + k)
-    east += [u, "Rs%d1" % (k + 1)] + [x for x in parts if x.startswith(("Cs%d" % (k + 1), "Ci%d" % (k + 1), "Cm%d" % (k + 1)))]
+    east += [u] + [x for x in parts if x.startswith(("Cs%d" % (k + 1), "Ci%d" % (k + 1), "Cm%d" % (k + 1)))]
     r("near", "each converter beside its two strings", "hand", ref=u, target="U%d" % (21 + 2 * k),
       max_mm=16.0, hard=False)
 r("in_region", "converters and the expander -X of the amplifiers", "hand", refs=sorted(set(east)), region="west")
-r("in_region", "ballasts and gate pull-downs +X of the sensor row, between the probe pads", "hand",
-  refs=["R%d" % i for i in range(1, 21)], region="east")
 for k in range(5):
     u = "U%d" % (14 + k)
     for j in (1, 3, 5, 6, 8, 9):
@@ -92,7 +93,6 @@ for k in range(5):
         if ref in parts:
             r("near", "converter bypass / reference at its pin", "SBAS993B layout", ref=ref, target=u,
               max_mm=5.0, hard=False)
-    r("near", "SHDNZ pull-up", GEN, ref="Rs%d1" % (k + 1), target=u, max_mm=7.0, hard=False)
     for s in range(1, 5):
         r("near", "input coupling at the converter", "SBAS993B layout", ref="Ci%d%d" % (k + 1, s), target=u,
           max_mm=6.0, hard=False)
@@ -132,8 +132,12 @@ for i, y in enumerate(SY, 1):
       "TLV9062 pinout + hand", anchor=u, members=mem)
     r("fixed", "enable switch in the trench beside its emitter", GEN, ref="Q%d" % (10 + i),
       xy=[SX + 3.7, y], rot=90.0, hold="physical")
-    r("near", "", GEN, ref="R%d" % (10 + i), target="Q%d" % (10 + i), max_mm=7.0, hard=False)
-    r("near", "ballast by its emitter", GEN, ref="R%d" % i, target=u, max_mm=9.0, hard=False)
+    # the ballast stands along the +X edge beside the two probe pads; the gate pull-down lies in the
+    # gap between this string's probe pads and the next string's (free placement stranded both)
+    r("fixed", "ballast along the +X edge beside its string's probe pads", GEN, ref="R%d" % i,
+      xy=[SX + 5.95, y], rot=90.0, hold="physical")
+    r("fixed", "gate pull-down between two strings' probe pads", GEN, ref="R%d" % (10 + i),
+      xy=[SX + 5.2, y - 4.68], rot=0.0, hold="physical")
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
       hard=False, nets=["TIA_IN_%dA" % i, "TIA_IN_%dB" % i], max_mm=8.0, weight=10.0)
 
@@ -143,30 +147,59 @@ for i, y in enumerate(SY, 1):
 r("fixed", "row switch midway along the enable switches' column", GEN, ref="Q1",
   xy=[SX + 3.7, (SY[4] + SY[5]) / 2.0], rot=90.0, hold="physical")
 
+for ref, dy in (("R36", 0.6), ("R38", -0.6)):
+    r("fixed", "row switch's gate parts over it, in the gap between strings 5 and 6", GEN, ref=ref,
+      xy=[SX + 2.75, (SY[4] + SY[5]) / 2.0 + dy], rot=0.0, hold="physical")
+
 # ---------------------------------------------------------------- power and logic
+# The emitter rail's regulator stands on top over the ribbon header, whose two pad rows on the
+# underside leave vias only a 1.5 mm lane between them and the strips outside them. The regulator
+# and its two grounded parts are set by hand so each ground pad has a via site: the input capacitor
+# outside the -X row at the +5 V pin, the feedback divider's ground leg on the lane at the ADJ pin.
+# ...and no other top-side part stands over the header's pads: a part there has no via site for its
+# ground pad, and it takes the header's own ground pins' sites (layout refused five such pads)
+r("keepout", "top side over the ribbon header's two pad rows: no via sites", "layout stitch check",
+  poly=[[jx - 3.3, jy - 6.0], [jx + 3.3, jy - 6.0], [jx + 3.3, jy + 6.0], [jx - 3.3, jy + 6.0]],
+  **{"except": ["U4", "C9", "R60", "R61", "R62", "J4"]})
+r("fixed", "emitter rail regulator at the ribbon end, over the header", GEN, ref="U4",
+  xy=[jx - 1.8, jy - 4.5], rot=180.0, hold="physical")
+r("fixed", "regulator input capacitor at the +5 V pin, ground pad outside the header's pad row", GEN,
+  ref="C9", xy=[jx - 3.995, jy - 1.25], rot=180.0, hold="physical")
+r("fixed", "feedback ground leg at the ADJ pin, ground pad on the lane between the header's rows", GEN,
+  ref="R61", xy=[jx + 0.055, jy - 1.05], rot=90.0, hold="physical")
+for ref, dx, dy, rot, why in (
+        ("R60", -1.4, -1.4, 0.0, "feedback top leg, ADJ end beside the ground leg"),
+        ("R62", 1.5, -1.4, 180.0, "DAC's steering resistor, ADJ end beside the ground leg"),
+        ("C10", -5.45, -5.65, 90.0, "emitter rail bulk at the regulator's output pin, -X of the header"),
+        ("U5", -8.4, -5.05, 180.0, "the DAC -X of the header: both its ground pins have via sites")):
+    r("fixed", why, GEN, ref=ref, xy=[jx + dx, jy + dy], rot=rot, hold="physical")
 tall = sorted(ref for ref, p in parts.items() if p["fpid"].split(":")[-1] in TALL_FP)
 r("in_region", "power enters at the ribbon, and everything over 1.10 tall stands past the strings: the +Y end",
-  BR, refs=sorted(set(["J4", "C1", "C2", "FB1", "C3"] + tall)), region="north")
+  BR, refs=sorted(set(["J4", "C1", "C2", "FB1", "C3", "C9", "R61", "R60", "R62", "C10"] + tall)), region="north")
 for ref, tgt, mm, why in (
         ("C1", "J4", 8.0, "5 V bulk at the ribbon"), ("C2", "J4", 8.0, ""), ("FB1", "J4", 12.0, ""),
         ("C3", "FB1", 5.0, ""), ("U8", "C3", 7.0, ""), ("U9", "C3", 9.0, ""),
         ("C4", "U8", 3.5, ""), ("C5", "U8", 3.5, ""), ("C6", "U9", 3.5, ""), ("C7", "U9", 3.5, ""),
         ("C8", "U9", 14.0, "analog bulk: anywhere on the rail at the +Y end"),
-        ("C9", "U4", 5.0, "emitter rail regulator input"), ("C10", "U4", 6.0, "emitter rail bulk"),
-        ("R60", "U4", 5.0, "feedback node at the ADJ pin"), ("R61", "U4", 5.0, ""), ("R62", "U4", 5.0, ""),
-        ("R63", "U4", 6.0, ""), ("U5", "U4", 9.0, "the DAC by the regulator it steers"), ("C13", "U5", 3.5, ""),
+
+        
+        ("R63", "U4", 6.0, ""), ("C13", "U5", 3.5, ""),
         ("R34", "U11", 4.0, "MID divider at its buffer"), ("R35", "U11", 4.0, ""), ("C114", "U11", 4.0, ""),
         ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "R42", 5.0, ""),
         ("C14", "U3", 3.5, ""), ("C15", "U6", 4.0, ""),
-        ("R36", "Q1", 4.0, ""), ("R38", "Q1", 4.0, ""),
         ("R50", "U3", 10.0, "bus pull-ups"), ("R51", "U3", 10.0, ""),
         ("R52", "U6", 6.0, ""), ("R53", "U6", 6.0, ""), ("R54", "U6", 6.0, ""), ("R55", "U6", 6.0, "")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
 r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=False, nets=["LED_ADJ"],
   max_mm=6.0, weight=5.0)
 r("tight", "MID divider node", GEN, hard=False, nets=["MID_RAW"], max_mm=6.0, weight=5.0)
-for t, tgt in (("TP21", "U4"), ("TP22", "U11"), ("TP23", "U9"), ("TP24", "U9"), ("TP25", "U8")):
-    r("near", "rail probe pad by its source", GEN, ref=t, target=tgt, max_mm=14.0, hard=False)
+# rail probe pads: the +Y end has no room for five 2.5 mm tool circles among the regulators, and a
+# rail is the same voltage anywhere on its plane -- they stand -X of the amplifiers, by string 1
+r("in_region", "rail probe pads off the crowded +Y end", "hand",
+  refs=["TP21", "TP22", "TP23", "TP24", "TP25"], region="west")
+for t in ("TP21", "TP22", "TP23", "TP24", "TP25"):
+    r("near", "rail probe pads together, nearest the regulators", GEN, ref=t, target="U21", max_mm=12.0,
+      hard=False)
 for t in [x for x in parts if x.startswith("TP")]:
     r("access", "probe pad: 0.75 clear all round", GEN, ref=t, tool_d=2.5, side="top", hard=True)
 

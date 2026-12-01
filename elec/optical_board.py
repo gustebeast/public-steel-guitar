@@ -89,8 +89,9 @@ FIRMWARE_NOTES = (
     "I2C2, this board: U3 expander 0x20, U5 DAC 0x60, U6 bus switch 0x70. Converters U14-U17 are "
     "0x4C-0x4F behind the switch's channel 0, U18 is 0x4C behind channel 1: enable ONE channel at a time",
     "U3 P00-P07 = emitter enable strings 1-8, P10 / P11 = strings 9 / 10 (high = on; pulled down, so "
-    "every emitter is off until the port is written). P12-P16 = SHDNZ of U14-U18 (drive low to shut "
-    "a converter down; left as inputs they release 10 ms after the 3.3 V rail). P17 = emitter rail "
+    "every emitter is off until the port is written). P12 = SHDNZ of all five converters (drive low to "
+    "shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter sleeps "
+    "by its own I2C register). P13-P16 spare. P17 = emitter rail "
     "enable (high = on; pulled down)",
     "Emitter rail: V = 4.62 - 1.11 x Vdac (U5 on 3.3 V). Emitter current = (V - 1.35) / 51 ohm: "
     "about 62 mA at Vdac 0, 0 below about 1.3 V of rail (Vdac 3.0 V). The DAC powers up at mid-scale "
@@ -327,7 +328,14 @@ def optical_board():
     _tp("TP23", "GND", gnd)
 
     # ── five converters, R1's circuit (SBAS993B Fig 165 less the four 100 nF) ─────────────────
-    shdn_port = ("P12", "P13", "P14", "P15", "P16")
+    # ONE shutdown line for the five (2026-12-01): five lines down a 7.5 mm column were five of the
+    # tracks the first route had no room for, and each converter still sleeps on its own over I2C
+    shdnz = Net("SHDNZ")
+    shdnz += u3["P12"]
+    _res("Rs11", "10k", "converters' SHDNZ pull-up", shdnz, v3d)
+    _cap("Cs19", "1uF", "SHDNZ release delay: 10 ms after the logic rail (SBAS993B Fig 169)", shdnz, gnd)
+    for port in ("P13", "P14", "P15", "P16"):
+        Net("U3_%s_NC" % port).connect(u3[port])
     adcs = []
     for kk in range(5):
         tag = kk + 1
@@ -341,11 +349,7 @@ def optical_board():
         gnd += u["AVSS"], u["EP"]
         Net("ADC%d_MICBIAS_NC" % tag).connect(u["MICBIAS"])
         Net("ADC%d_GPIO1_NC" % tag).connect(u["GPIO1"])
-        shdnz = Net("SHDNZ%d" % tag)
-        shdnz += u["SHDNZ"], u3[shdn_port[kk]]
-        _res("Rs%d1" % tag, "10k", "U%d SHDNZ pull-up" % (14 + kk), shdnz, v3d)
-        _cap("Cs%d9" % tag, "1uF", "U%d SHDNZ release delay: 10 ms after the logic rail (SBAS993B "
-             "Fig 169)" % (14 + kk), shdnz, gnd)
+        shdnz += u["SHDNZ"]
         b, addr = ADC_BUS[kk]
         a1, a0 = divmod(addr, 2)
         (v3d if a1 else gnd).__iadd__(u["ADDR1"])
@@ -411,13 +415,17 @@ BOARD_NOTES = {
     "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
     "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
-    "layers": 4,
-    # GND on both outer faces and one whole inner layer; the second inner layer is the analog 3.3 V.
-    # (Owner 2026-12-01: 6 layers if need be -- not taken while 4 route.)
-    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In2.Cu", 0.3], ["GND", "B.Cu", 0.3]],
-    "plane_layers": ["In1.Cu", "In2.Cu"],
+    # SIX LAYERS (owner 2026-12-01: "we can do 6 layer if need be"). On four, with In1 ground and In2
+    # the analog rail, every signal had F.Cu and B.Cu only and the first route left 136 of 158 nets
+    # open in the converter column. JLCPCB priced the step at about $9 an order on the brain board.
+    #   F.Cu  parts, the summing nodes, short signals     In1  GND plane
+    #   In2   signals                                      In3  signals
+    #   In4   +3V3A plane (amplifiers, converters' AVDD)   B.Cu emitters, switches, signals, GND pour
+    "layers": 6,
+    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In4.Cu", 0.3], ["GND", "B.Cu", 0.3]],
+    "plane_layers": ["In1.Cu", "In4.Cu"],
     "stitch_nets": ["GND"],
-    # 0.3 mm pour to other copper: the connector board's figure, the fab's 4-layer table has room
+    # 0.3 mm pour to other copper: the connector board's figure, the fab's table has room
     "zone_clearance": 0.3,
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
@@ -430,6 +438,11 @@ BOARD_NOTES = {
         "emitter footprint polarity against the fab's placement preview",
         "MCP4725 SOT-23-6 pin order re-read against the drawing",
         "placement, routing, quality block",
+        "BENCH, not a board change: the pair's difference signal (sideways motion, the noise-cancelling "
+        "mix) changes sign with string gauge in the ray trace, null gauge unknown. Both photodiodes of "
+        "every string are digitised separately, so firmware picks the mix per string at calibration and "
+        "uses the sum where a gauge sits at the null. Measure on R2 by swapping gauges on one string; "
+        "moving the photodiodes (PD_OFFSET) is the next-revision fix if a common gauge lands on the null",
     ],
 }
 
