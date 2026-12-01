@@ -429,14 +429,19 @@ BOARD_NOTES = {
     "zone_clearance": 0.3,
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
+    "order_options": {
+        "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
+                      "into the photodiodes. Keep src/board_geom.MASK in step.",
+        "silkscreen": "white (default)",
+    },
     "refs_on_fab": True,
     "silk_refs": ["U"],
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "photodiode land against Vishay's TEMD7100X01 drawing",
+        "photodiode rotation in the fab's placement preview: Vishay tapes the TEMD7100X01 with its long "
+        "axis ACROSS the tape, cathode toward the sprocket holes (81960 p.5)",
         "emitter footprint polarity against the fab's placement preview",
-        "MCP4725 SOT-23-6 pin order re-read against the drawing",
         "placement, routing, quality block",
         "BENCH, not a board change: the pair's difference signal (sideways motion, the noise-cancelling "
         "mix) changes sign with string gauge in the ray trace, null gauge unknown. Both photodiodes of "

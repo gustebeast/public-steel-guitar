@@ -74,6 +74,7 @@ def _with_revs(boards):
 # keep the two in step.
 MASK: dict = {
     "optical": "black",      # functional, not taste: the sensor cavity is a light trap
+    "optical_board": "black",   # R2, the same reason: less of the emitter's light comes back off the board
 }
 
 
@@ -219,6 +220,7 @@ BODY_MATERIAL = {
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),   # brain_board J8
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
+    "SOT-89-5": ("epoxy", BLACK),                                      # optical R2 U4 (AP7361C)
     "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm": ("epoxy", (0.10, 0.10, 0.25)),   # optical R2 emitter: dark blue-black IR-pass epoxy
     "Fuse_2920_7451Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": "stainless",       # USB-C receptacle shell
