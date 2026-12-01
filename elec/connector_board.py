@@ -548,7 +548,9 @@ QUALITY = {
     # 1.4 A RMS, not the sense resistors' 1.77 A full scale: p.72 gives 1.4 A as the QFN's figure.
     "power_paths": (
         [{"net": "+24V", "from": "J1.%d" % w, "to": ["C1.1"], "amps": 1.0} for w in harness.ribbon_ways("V24")]
-        + [{"net": "+24V", "from": "C1.1", "to": ["C5.1", "C6.1"], "amps": 4.0}]
+        # the trunk at F204's 2 A HOLD, the figure the brain declares for the ribbon (brain_board.py
+        # "+24V_RIB": it trips above). The plane round J1 is a field of the ribbon's own vias
+        + [{"net": "+24V", "from": "C1.1", "to": ["C5.1", "C6.1"], "amps": 2.0}]
         # a VS pin feeds one bridge, and the bridge chops: its supply current is the coil's times the
         # root of the duty, 1.4 A x sqrt(2.8 V / 24 V) = 0.5 A RMS, the pulses out of C(b) at the pin
         + [{"net": "+24V", "from": "C6.1", "to": ["U%d.%d" % (10 + m, pin)], "amps": 0.7}
@@ -833,6 +835,13 @@ BOARD_NOTES = {
                     "why": "the -X edge slides past branner's hook posts: copper 0.5 back from it"}],
     # under the board, clear of every through-hole tail: 6 mm rest-post spots (branner picks)
     "rest_spots": [(-24.6, -33.4), (8.6, -33.4), (-24.6, 0.6), (8.6, 0.6)],
+    # A SENSE PIN'S LAND IS THE NECK: BRA / BRB leave a 0.25 mm QFN land between VS and a coil
+    # output and widen as soon as they are clear of the row
+    "declared_necks": [dict(key="sense-%d%s" % (m, x), net="M%d_BR%s" % (m, x), frm="U%d.%d" % (10 + m, pin),
+                            to="R%d.1" % (100 + 10 * m + k), min_w=0.2, max_len=1.0,
+                            why="the TMC2209's own 0.25 mm land at 0.5 mm pitch: a millimetre at 1.4 A RMS, "
+                                "sunk into the land and the 1210's pad either end")
+                       for m in range(1, MOTORS + 1) for x, pin, k in (("A", 23, 0), ("B", 27, 1))],
     "layers": 4,
     "zones": [("GND", "F.Cu", 0.3), ("GND", "In1.Cu", 0.3), ("+24V", "In2.Cu", 0.3), ("GND", "B.Cu", 0.3)],
     "stitch_nets": ("GND",),
@@ -852,7 +861,7 @@ BOARD_NOTES = {
     # the necks are the driver's own 0.25 mm lands, a millimetre long
     "net_widths": dict(
         [("M%d_%s" % (m, x), 0.6) for m in range(1, MOTORS + 1) for x in ("A1", "A2", "B1", "B2", "BRA", "BRB")],
-        **{"+24V_LED": 1.0, "+5V_PED": 0.5, "+5V_LEV": 0.5, "CLAMP_DUMP": 1.5,
+        **{"+24V_LED": 1.5, "+5V_PED": 0.5, "+5V_LEV": 0.5, "CLAMP_DUMP": 1.5,
            "CLAMP_DUMP_MID": 1.5, "BUCK_SW": 0.4}),
     "match": [{"name": nm, "max_skew_mm": 100.0, "same_layer": False, "max_vias": None,
                "nets": [nm + "_H", nm + "_L"],
