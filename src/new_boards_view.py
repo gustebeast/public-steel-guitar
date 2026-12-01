@@ -126,7 +126,8 @@ def _build(board):
 # the slotted MX128 -- one flat blade for it and the motors' terminals)
 # brain_board's J8 is a 3.5 mm terminal now (screw_terminal draws the 5.00-pitch MX128 and
 # asserts it): drawn as its box until screw_terminal learns the part (2026-11-14)
-SKIP = {}
+# optical_board's J4 (the ribbon header underneath) is drawn by src.deck_v2_region with its socket
+SKIP = {"optical_board": ("J4",)}
 # boards drawn with their plugs in (BOARDS.solid(mated=True)): NONE. This is a view, not a fit
 # study, and a mated solid carries each side-entry plug's RUN as a bare box (SIDE_PLUG_RUN)
 # that no model replaces -- J11-J20 showed as big boxes in front of the screw terminals
@@ -293,6 +294,12 @@ def _cb_check() -> None:
     assert abs(CB_Z - DB.CB_BOSS[2]) < 1e-6 and abs(g["thickness_mm"] - DB.CB_T) < 1e-6
 
 
+def _opt_at() -> tuple:
+    from . import deck_v2_region as DV
+    (x0, x1), (y0, y1) = DV.OPT_R2_X, DV.OPT_R2_Y
+    return ((x0 + x1) / 2.0, (y0 + y1) / 2.0, DV.PLINTH_TOP)
+
+
 def boards() -> list:
     _cb_check()
     out = []
@@ -302,6 +309,9 @@ def boards() -> list:
         # board -X = instrument +X, parts toward +Y: (x, y, z) -> (-x, z, y)
         ("brain_board", _facing_plus_y_mirrored, (OB_X, OB_BACK_Y, OB_Z)),
         ("connector_board", _flat_up, (CB_X, CB_Y, CB_Z)),
+        # optical_board R2 (bronner, in progress): its frame is the outline's centre with board
+        # +X / +Y = instrument +X / +Y, underside on the plinth (elec/optical_board.py)
+        ("optical_board", _flat_up, _opt_at()),
     )
     from cadkit.web.finishes import made_of
     for b, pose, at in place:
@@ -348,7 +358,8 @@ def assembly() -> list:
     from . import direct_bench as DB
     # ob_board is branner's stand-in for the brain board (the gates' courtyards): the
     # routed board drawn here replaces it
-    return [p for p in DB.assembly() if p[0] != "ob_board"] + boards()
+    # ...and optical_board is the lead's stand-in for the optical board, replaced the same way
+    return [p for p in DB.assembly() if p[0] not in ("ob_board", "optical_board")] + boards()
 
 
 # ── WHERE A BOARD'S HEADER IS, IN THE INSTRUMENT (lead, 2026-11-23) ───────────────────────────────

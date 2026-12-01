@@ -94,6 +94,12 @@ _HEIGHT: dict = {
     "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 0.8,
     "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": 0.8,      # HUSB238 (brain U13 / U14): 0.75 nominal, 0.80 max
     "VSSOP-8_3x3mm_P0.65mm": 1.1,
+    # optical_board R2 (elec/optical_board.py). D_0805 there is the TEMD7100X01 photodiode: 0.85
+    # (Vishay 81960 p.4). SOT-89-5: AP7361C, 1.6 max. The emitter hangs UNDER the board: its body
+    # stands 1.6 off the lead plane (Vishay 81930 p.4); the dome goes up into the hole, not drawn
+    "D_0805_2012Metric": 0.85,
+    "SOT-89-5": 1.6,
+    "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm": 1.7,
     # output_panel R2. SOD-123F: SMF24A, 1.1 max; MSOP-10: INA226, 1.1 max; SOIC-16: CH340C, 1.75 max;
     # X2QFN-12: TUSB320, 0.4 max; UQFN-10: TS3USB221, 0.55 max; MX128: as src/screw_terminal.py draws it
     "D_SOD-123F": 1.10, "MSOP-10_3x3mm_P0.5mm_Tight": 1.10, "SOIC-16_3.9x9.9mm_P1.27mm": 1.75,
@@ -213,6 +219,7 @@ BODY_MATERIAL = {
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),   # brain_board J8
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
+    "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm": ("epoxy", (0.10, 0.10, 0.25)),   # optical R2 emitter: dark blue-black IR-pass epoxy
     "Fuse_2920_7451Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": "stainless",       # USB-C receptacle shell
     "Hirose_DF40C-100DS-0.4V_2x50_P0.4mm": ("nylon", CREAM_LCP),       # CM5 mezzanine (LCP)

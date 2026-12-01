@@ -83,21 +83,39 @@ east = ["U3", "C14", "R50", "R51", "Rs11"]
 for k in range(5):
     u = "U%d" % (14 + k)
     east += [u] + [x for x in parts if x.startswith(("Cs%d" % (k + 1), "Ci%d" % (k + 1), "Cm%d" % (k + 1)))]
-    r("near", "each converter beside its two strings", "hand", ref=u, target="U%d" % (21 + 2 * k),
-      max_mm=16.0, hard=False)
 r("in_region", "converters and the expander -X of the amplifiers", "hand", refs=sorted(set(east)), region="west")
+# THE CONVERTER CELL, by hand (the free placement left 14 supply pins without a capacitor inside
+# 5 mm: each pin's patch was taken by a neighbour's parts). The converter stands midway between its
+# two strings, unturned: supply pins on its -X and +Y faces, the eight inputs on its -Y face.
+#   +Y face: IOVDD (pin 19) and DREG (24) each have their capacitor straight above the pin, the
+#            three audio-bus pins leave between the two; AVDD's (pin 1) stands at the -X/+Y corner
+#   -X face: AREG (2) and VREF (3) each end on a capacitor standing beside the pins
+# The input capacitors stay free, below the -Y face.
+# VREF's capacitor straddles pins 3 (VREF) and 4 (ground): both ends land on their pins and pin 4
+# shares its via. AREG's stands one column further out, reached over the top of VREF's.
+ADC_X = -X1 + 4.8
+ADC_CELL = {1: (-2.25, 3.6, 90.0), 6: (-1.25, 3.6, 90.0), 8: (1.25, 3.6, 90.0),
+            3: (-4.15, 1.43, 90.0), 5: (-3.1, -0.1, 270.0)}
 for k in range(5):
     u = "U%d" % (14 + k)
-    for j in (1, 3, 5, 6, 8, 9):
-        ref = "Cs%d%d" % (k + 1, j)
-        if ref in parts:
-            r("near", "converter bypass / reference at its pin", "SBAS993B layout", ref=ref, target=u,
-              max_mm=5.0, hard=False)
-    for s in range(1, 5):
-        r("near", "input coupling at the converter", "SBAS993B layout", ref="Ci%d%d" % (k + 1, s), target=u,
-          max_mm=6.0, hard=False)
-        r("near", "IN-M to ground at the converter", "SBAS993B layout", ref="Cm%d%d" % (k + 1, s), target=u,
-          max_mm=6.0, hard=False)
+    cy = (SY[2 * k] + SY[2 * k + 1]) / 2.0
+    r("fixed", "converter midway between its two strings, supply faces clear for their capacitors", "hand",
+      ref=u, xy=[ADC_X, cy], rot=0.0, hold="physical")
+    for j, (dx, dy, rot) in ADC_CELL.items():
+        r("fixed", "converter supply / reference capacitor at its pin", "SBAS993B layout",
+          ref="Cs%d%d" % (k + 1, j), xy=[ADC_X + dx, cy + dy], rot=rot, hold="physical")
+    for s_ in range(1, 5):
+        r("near", "input coupling at the converter", "SBAS993B layout", ref="Ci%d%d" % (k + 1, s_), target=u,
+          max_mm=7.0, hard=False)
+        r("near", "IN-M to ground at the converter", "SBAS993B layout", ref="Cm%d%d" % (k + 1, s_), target=u,
+          max_mm=7.0, hard=False)
+# the expander mid-board (its ten enable lines fan both ways), above the third converter's
+# capacitors: placed free it came after the input capacitors and found no room
+r("fixed", "expander mid-board, between the second and third converters", "hand", ref="U3",
+  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 7.5], rot=0.0, hold="physical")
+r("near", "shutdown line's delay capacitor and pull-up by the first converter", GEN, ref="Cs19", target="U14",
+  max_mm=8.0, hard=False)
+r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)
 
 # ---------------------------------------------------------------- the string cells
 # ONE CELL, TEN TIMES, laid out round the amplifier's pins (board axes, offsets from the amplifier):
@@ -206,7 +224,7 @@ for t in [x for x in parts if x.startswith("TP")]:
 for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,
                         descriptions=pi.read_descriptions(stem + ".net")):
     c.pop("_now", None)
-    if any(x.get("kind") == "near" and x.get("ref") == c.get("cap") for x in R):
+    if any(x.get("kind") in ("near", "fixed") and x.get("ref") == c.get("cap") for x in R):
         continue
     R.append(c)
 
