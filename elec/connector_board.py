@@ -166,7 +166,7 @@ def connector_board():
          v24, gnd, "Capacitor_SMD:C_2220_5750Metric")
 
     # ── THE DRIVERS' BULK: two 220 uF 50 V polymers at VM ────────────────────────────────
-    # TMC2209 p.10 VS: "Provide filtering capacity near pin"; the ribbon is 0.3 m of 30 AWG
+    # TMC2209 p.10 VS: "Provide filtering capacity near pin"; the ribbon is 0.6 m of 30 AWG
     # behind a PPTC, so a move's current comes from here first. 50 V: the brain's D3 lets the
     # rail reach 37.6 V in a fault (brain.py C113 / C114, the same reasoning). 10 mm tall.
     for tag in ("C5", "C6"):
@@ -509,7 +509,8 @@ FIRMWARE_NOTES = (
         "%s on %s (%s), motors %s at addresses 0.." % (g, p, f, "-".join(str(x) for x in (m[0], m[-1])))
         + str(len(m) - 1) for g, p, f, m in UART_PIN) + ".",
     "PB5 = DRV_ENN (high = every bridge off, pulled up). Write GCONF, CHOPCONF and IHOLD_IRUN to "
-    "all ten before it goes low. Sense resistors are 0R11: 1.77 A RMS at IRUN 31, vsense 0.",
+    "all ten before it goes low. Sense resistors are 0R11: 1.77 A RMS at IRUN 31, vsense 0. KEEP IRUN AT 24 OR UNDER (1.38 A RMS): "
+    "the QFN's design guideline is 1.4 A RMS a coil (TMC2209 p.72), and the copper is declared at that.",
     "PA5 = DIAG_OR (any driver's DIAG); read DRV_STATUS over the UART to find which.",
     "PA4 = VM / 11. Arm the ADC analog watchdog as the power-fail detect: on a falling VM raise "
     "ENN, then save position and phase to flash. The bulk holds 3.3 V up for seconds.",
@@ -543,12 +544,15 @@ QUALITY = {
     # A1 / A26. The motors' 24 V is behind the brain's F204 (PPTC, 2 A hold, 4 A trip): the four
     # ribbon ways share it, 1 A a contact. On this board it lands on the In2 plane at the bulk.
     # A driver's supply current is its coil current at most: 1.77 A RMS at full scale. The clamp
-    # carries 27.8 V / 10 ohm = 2.8 A for the 25 ms of a ten-motor stop.
+    # carries 27.8 V / 10 ohm = 2.8 A for the 25 ms of a ten-motor stop. The coils are declared at
+    # 1.4 A RMS, not the sense resistors' 1.77 A full scale: p.72 gives 1.4 A as the QFN's figure.
     "power_paths": (
         [{"net": "+24V", "from": "J1.%d" % w, "to": ["C1.1"], "amps": 1.0} for w in harness.ribbon_ways("V24")]
         + [{"net": "+24V", "from": "C1.1", "to": ["C5.1", "C6.1"], "amps": 4.0}]
-        + [{"net": "+24V", "from": "C6.1", "to": ["U%d.22" % (10 + m), "U%d.28" % (10 + m)], "amps": 1.77}
-           for m in _MOT]
+        # a VS pin feeds one bridge, and the bridge chops: its supply current is the coil's times the
+        # root of the duty, 1.4 A x sqrt(2.8 V / 24 V) = 0.5 A RMS, the pulses out of C(b) at the pin
+        + [{"net": "+24V", "from": "C6.1", "to": ["U%d.%d" % (10 + m, pin)], "amps": 0.7}
+           for m in _MOT for pin in (22, 28)]
         + [{"net": "+24V", "from": "C5.1", "to": ["Q1.3"], "amps": 2.8},
            {"net": "CLAMP_DUMP", "from": "Q1.2", "to": ["R36.1", "R37.1"], "amps": 2.8},
            {"net": "CLAMP_DUMP_MID", "from": "R36.2", "to": ["R38.1", "R39.1"], "amps": 2.8},
@@ -558,10 +562,10 @@ QUALITY = {
            {"net": "+3V3", "from": "L1.2", "to": ["U1.1", "U1.9", "U1.24", "U1.36", "U1.48", "Q3.2", "U5.10", "U6.5"]
             + ["U%d.15" % (10 + m) for m in _MOT], "amps": 0.15},
            {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U4.3"], "amps": 0.06}]
-        # each coil way: 1.77 A RMS at the driver's full scale, 2.5 A peak
-        + [{"net": "M%d_%s" % (m, w), "from": "U%d.%d" % (10 + m, pin), "to": ["J%d.%d" % (10 + m, way)], "amps": 1.77}
+        # each coil way: 1.4 A RMS, the QFN's design guideline (TMC2209 p.72 IRMS) and FIRMWARE_NOTES' IRUN cap
+        + [{"net": "M%d_%s" % (m, w), "from": "U%d.%d" % (10 + m, pin), "to": ["J%d.%d" % (10 + m, way)], "amps": 1.4}
            for m in _MOT for w, pin, way in (("A1", 21, 1), ("A2", 24, 2), ("B1", 26, 3), ("B2", 1, 4))]
-        + [{"net": "M%d_BR%s" % (m, x), "from": "U%d.%d" % (10 + m, pin), "to": ["R%d.1" % (100 + 10 * m + k)], "amps": 1.77}
+        + [{"net": "M%d_BR%s" % (m, x), "from": "U%d.%d" % (10 + m, pin), "to": ["R%d.1" % (100 + 10 * m + k)], "amps": 1.4}
            for m in _MOT for x, pin, k in (("A", 23, 0), ("B", 27, 1))]
         # the lights: fused 3 A at the brain (F203, four ways); every zone full white is 1.70 A
         + [{"net": "+24V_LED", "from": "J1.%d" % harness.ribbon_ways("V24L")[0], "to": ["J4.1", "J5.1"], "amps": 3.0}]
@@ -586,6 +590,9 @@ QUALITY = {
         {"A34:C23/U5": "U5's supply capacitor at its VCC pin (a bypass belongs at the pin it serves); 0.80 mm from "
                        "the UQFN against the recommended 1.00, over the IPC medium-density floor -- JLC's DFM "
                        "review is the check"},
+        **{"A2:J%d" % (10 + m): "a motor plug's four ways are the driver's bridge outputs: a capacitor to ground "
+                                "on a chopped output is a fault, not a bypass (TMC2209 p.11 application circuit "
+                                "has none)" for m in _MOT},
         **{"M32:J%d" % (10 + m): "a motor plug carries the two coils and nothing else: a stepper's windings float, "
                                "they have no ground (harness.MOTOR_PHASES)" for m in _MOT}),
     # A4: each multi-pin part's pin order, against its maker's document
@@ -595,9 +602,9 @@ QUALITY = {
                          "post (p.4 header drawing, Mark of No. 1 circuit). KiCad JST_PH_B4B-PH-SM4-TB has the "
                          "tabs at -Y (MP y -1.75 against the row's +0.5) and pad 1 at x -3: the same drawing "
                          "turned 180 deg, the same post. Way names from harness.PH_PINOUT. Read 2026-11-15",
-        "A127M05-0B30P51-H10A40": "JXTCONN 2x15 1.27 mm SMD vertical (LCSC C41427104; JLC lists no drawing -- "
-                                  "check the land in the order preview): a plain straight two-row header, the "
-                                  "maker numbers nothing -- the numbering is the footprint's (KiCad "
+        "A127M05-0B30P51-H10A40": "JXTCONN A127M05-0B30P51-H10A40 drawing (sheet 1/1, revision block blank; LCSC "
+                                  "C41427104), read 2026-11-18 for the brain's J240: a plain straight two-row "
+                                  "header, the maker numbers nothing -- the numbering is the footprint's (KiCad "
                                   "PinHeader_2x15_P1.27mm_Vertical_SMD: odd pads one row, even the other, 1 / 2 "
                                   "at one end) and the way order is harness.CONN_RIBBON, which the brain's J240 "
                                   "is built from too (IDC ribbon: wire n = pin n)",
@@ -631,7 +638,7 @@ QUALITY = {
                        "2 CLAMP_REF, 3 GND. Read 2026-11-30",
         "SQD50P06-15L": "Vishay SQD50P06-15L datasheet p.1, TO-252 drawing: 1 G, 2 (tab) D, 3 S. Board (Q1): "
                         "1 CLAMP_GATE, tab CLAMP_DUMP, 3 +24V -- the brain's Q2 land. Read 2026-10-04",
-        "AO3401A": "AOS AO3401A, SOT-23: 1 G, 2 S, 3 D. Q3: S +3V3, D +3V3_CAN, G XCVR_EN_N",
+        "AO3401A": "AOS AO3401A datasheet Rev 3.1 (December 2023) p.1, SOT23 top-view drawing: 1 G, 2 S, 3 D. Q3: S +3V3, D +3V3_CAN, G XCVR_EN_N",
         "2N7002": "CJ (JSCJ) 2N7002 datasheet J, Sep 2016 (LCSC C8545) p.1 SOT-23 pin legend: 1 GATE, 2 SOURCE, "
                   "3 DRAIN; pads as KiCad's SOT-23 -- Q4: 1 RST_AND, 2 GND, 3 NRST; Q5: 1 CLAMP_CASC, "
                   "2 CLAMP_K, 3 CLAMP_KD (read 2026-11-18)",
@@ -659,6 +666,143 @@ SUPPLY_PINS = dict(
     {"U1": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
      "U2": {"5": "VIN"}, "U4": {"3": "VCC"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
     **{u: {"15": "VCC_IO", "22": "VS", "28": "VS"} for u in _DRV})
+
+
+# THE MANUAL REVIEW, 2026-11-30 (bronner). Each entry is the evidence, not a tick. The entries
+# that need the routed board (M3, M11, M13, M24, M25, M31, M38) and the order-time ones (M12, M29,
+# M30, M37, M42) are signed where the board is finished, not here.
+MANUAL = {
+    "M1": "One cable to another board: J1 to the brain's J240 on a Samtec FFSD-15-D-24.00-01-N (30-way 1.27 mm "
+          "IDC, socket to socket; Samtec's FFSD print rev AW: a plain -D lead is straight, wire n = pin n at both "
+          "ends). Both headers are built from harness.CONN_RIBBON way for way (30 of 30 nets agree, brain_manual "
+          "M32). Neither header is shrouded (none stocked at 1.27 mm), so the plug can go on turned: the way order "
+          "is a palindrome in kind (harness.py asserts it) -- 24 V meets 24 V, ground ground, the arms' 5 V swap, "
+          "signals only meet signals -- so a turned plug does not work and does no damage. Pin 1 is on the silk at "
+          "both ends and the cable has its red wire. The field plugs: J2 / J3 are harness.PH_PINOUT (5 V, GND, "
+          "CAN_H, CAN_L), the lever boards' order, on straight PHR-4 jumpers; J4 / J5 are harness.LED_DROP; "
+          "J11-J20 are the motor's two coils, ways 1-2 one coil and 3-4 the other, and a coil pair swapped end "
+          "for end only reverses the direction (firmware's sign).",
+    "M4": "Buck U2: 4.7 uF 50 V at VIN and 22 uF at the output, the R1 lever board's values (TI SNVSA24 s9.2.2 "
+          "design example, pp.11-12: ceramic capacitors, 10 uF at the output). Each driver: 100 nF 50 V at VS pin 28, 10 uF 50 V at "
+          "pin 22, 4.7 uF on 5VOUT, 100 nF on VCC_IO, 22 nF 50 V CPO-CPI and 100 nF VCP-VS (TMC2209 rev 1.03 "
+          "p.11 application circuit and pp.9-10). Bulk for the current steps: 2 x 220 uF 50 V polymer (30 mohm, "
+          "3.1 A ripple each) for ten drivers. That is 44 uF a driver against p.11's 'minimum capacity of 100 uF "
+          "near the driver ... for best performance', UNDER the recommendation: it is judged on ripple instead -- "
+          "twenty bridges chopping 1.4 A are about 2.2 A RMS uncorrelated, a third of the pair's 6.2 A rating, "
+          "33 mV across their 15 mohm -- and scoped on the first board (open item). Ratings: every capacitor on the 24 V rail is 50 V (2x); voltage_check.py judges each against "
+          "its net (0 FAIL, 0 SUSPECT).",
+    "M5": "voltage_check.py connector_board: 725 pins checked, 0 FAIL, 0 SUSPECT, 0 unverified. The declared "
+          "worst case of the 24 V rail is the brain's own stack (brain.V24_STACK): regulation + overshoot 25.37 V, "
+          "the brain's OVP 26.05-26.68 V, this board's clamp 27.20-27.77 V, against the TMC2209's 29 V operating "
+          "and 32 V absolute limit. What the clamp does NOT cover is listed as FAULT rows: a brain regulator "
+          "failed high past its OVP puts up to 34.4 V on VS (2.4 V over the absolute maximum) until the brain's "
+          "TVS and fuse act. Currents: a coil is 1.4 A RMS by FIRMWARE_NOTES' IRUN cap against the bridge's 2 A "
+          "RMS / 2.8 A peak; the sense resistors carry 1.77 A at most, 0.34 W of 0.5 W.",
+    "M6": "Nothing here is a clocked parallel bus or above a few MHz: STEP is 100 kHz at most, the driver UARTs "
+          "115 kbit/s, CAN FD 5 Mbit/s as declared pairs (match: CANA, PED, LEV), the LED SPI lines pass straight "
+          "through between J1 and J4 / J5.",
+    "M7": "TMC2209 (rev 1.03 p.11 application circuit, pp.9-10 pins): sense resistors 0R11 to ground at BRA / "
+          "BRB; CPO-CPI 22 nF; VCP 100 nF to VS; 5VOUT 4.7 uF; VCC_IO 3.3 V; CLK grounded = internal clock; STDBY "
+          "grounded = awake; SPREAD grounded; MS1 / MS2 strapped as the UART address (s4.4, p.18); PDN_UART is the "
+          "single-wire UART; VREF at 3.3 V -- p.51: 'a voltage of 2.5 V (or any voltage between 2.5 V and 5 V) "
+          "gives the same current', and under VCC_IO + 10 % (p.72); the pad on ground. LMR16006 (SNVSA24): "
+          "0.765 V x (1 + 100k / 30k1) = 3.31 V, 47 uH at 700 kHz, SHDN open = enabled, 100 nF bootstrap. CH32V203: "
+          "8 MHz crystal with 15 pF loads, 100 nF a VDD pin + 4.7 uF, NRST 100 nF. SN65HVD230: RS to ground "
+          "through the slope resistor. TL431B: 10k over 2 x 499R from VM, cathode through the cascode (the "
+          "clamp's arithmetic is brain.V24_STACK). TS3USB221A / LMV331: the lever board's circuit, value for value.",
+    "M8": "NRST: internal pull-up, 100 nF, Q4 pulls it low only on the strobe (its gate held low by D8 unless "
+          "both LED clocks are high, the clocks pulled down by R21 / R22). BOOT0: driven by the LMV331 from the "
+          "pair's level, pulled by R17. PB2 (BOOT1) to ground. DRV_ENN pulled up by R23: every bridge off until "
+          "firmware writes the drivers. XCVR_EN_N pulled up by R11: the transceiver unpowered in reset. USB_SEL "
+          "pulled by R12 to the USB side in reset. Each driver UART line 10k to 3V3. MS1 / MS2 hard-strapped. "
+          "DIAG_OR pulled down by R24.",
+    "M9": "TP1 SWDIO, TP2 SWCLK, TP3 GND, TP4 NRST, TP5 +3V3: 1.0 mm bare pads by the MCU, each with the probe "
+          "room A33 measures. Flashing needs none of them (M43). VM is read by the MCU itself (PA4) and at any "
+          "motor plug's neighbour C5 / C6; the coil outputs are at their screw terminals.",
+    "M10": "Every way a cable reaches: the bus A pair has D6 / D7 (LESD5L5.0) at the ribbon; each arm's CAN pair "
+           "its ESD5B5.0 pair (D2-D5) at J2 / J3; the arms' 5 V is limited at the brain (TPS2553, 0.565 A) and "
+           "the lights' 24 V fused there (3 A); the motors' 24 V comes through the brain's PPTC (2 A hold). The "
+           "motor ways are the drivers' own outputs: short to ground, short to supply and open load are the "
+           "TMC2209's own protections (s15.2, p.65). No power input on this board faces a hand: it is fed by the ribbon, "
+           "inside the body. Reverse polarity cannot arise on a keyed-by-layout ribbon (M1).",
+    "M14": "Buck: 3.3 V out of 24-28 V at 700 kHz into 47 uH: ripple = 3.3 x (1 - 3.3 / 28) / (47e-6 x 7e5) = "
+           "88 mA peak to peak; load 0.15 A at most, so the peak is 0.2 A against FNR3015S470MT's 0.43 A (JLC's "
+           "attribute table gives 430 / 440 mA and does not say which is Isat: the lower is taken for both). The "
+           "LMR16006's current limit (1.2 A typical) is above the inductor's Isat: a shorted 3V3 saturates L1 "
+           "inside the limit -- the lever board carries the same pair.",
+    "M15": "LMR16006 is internally compensated for ceramic outputs (SNVSA24 p.1 'internal compensation'; s9.2.2.3 output capacitor selection); 22 uF 25 V X5R 0805 at "
+           "3.3 V keeps most of its value. Dissipation: 0.5 W out at about 75 % is 0.17 W in a SOT-23-6. The "
+           "drivers' 5VOUT regulators carry only their own logic (no external load): (24 - 5) V x 10 mA = 0.19 W "
+           "each, inside the 0.5 W the datasheet allows (p.72).",
+    "M16": "The 24 V arrives over 0.6 m of 30 AWG ribbon behind the brain's PPTC, into 22 uF ceramic (C1) with "
+           "2 x 220 uF polymer at 30 mohm beside it: the polymers damp the ceramic (their ESR is the series R). "
+           "The ribbon is not a hot-plug joint -- it is inside the body and made before power -- and the brain's "
+           "boost input soft-starts behind BRAIN_EN (brain_board.py). 2 x 25.4 V = 51 V would be over the drivers' 32 V; the clamp holds the rail "
+           "at 27.8 V for the energy a ring carries (0.5 x 1 uH x (4 A)^2 = 8 uJ against 0.65 J).",
+    "M18": "This board has no supply of its own: its 3V3 is made from the brain's 24 V, so it is down only when "
+           "the brain's 24 V is. Lines that can be driven then: the bus A pair (the transceiver is unpowered by "
+           "Q3 and high impedance, SN65HVD230; U5's I/O leak 2 uA at most with VCC at 0 V, SCDS277C p.5 I(OFF)); the LED clocks "
+           "(they reach only D8's cathodes through 1k and the pull-downs, and pass on to the LED boards); the "
+           "arms' and lights' lines pass through with no part of this board's logic on them.",
+    "M19": "Q1 SQD50P06-15L: driven by the TL431 through R34 / R35, up to 0.4 x VM = 11 V of gate drive; "
+           "Rds(on) 20 mohm at -4.5 V (datasheet p.1), gate threshold 1.5 V minimum (p.2) against the 1 V the TL431's "
+           "1 mA bias drops in R34, so it is off below the clamp level; Vgs 15 V at the rail's fault level, under "
+           "20 V. Q5 2N7002 cascode: gate at 0.265 x VM, 7.4 V at most. Q3 AO3401A: gate to ground for on, "
+           "-3.3 V, rated at -2.5 V (under 85 mohm, AOS p.1); off in reset by R11. Q4 2N7002: gate RST_AND, up to 3.3 V less "
+           "nothing (2.5 V threshold maximum) and it only sinks NRST's pull-up; held off by D8.",
+    "M20": "Bus A is point to point between the brain and this board: the brain's terminator at its "
+           "transceiver, this board's R4 (120 R) switched in by U5 whenever the pair is CAN. The arms' buses "
+           "pass through unterminated here (their terminators are at the far boards). The three driver UART "
+           "lines have one 10k pull-up each. No I2C. The LED lines are driven at the brain through its 68R series resistors "
+           "(harness.py, R40-R43).",
+    "M23": "No USB receptacle here: the pair is the brain's flash lane over the ribbon (the lever boards' "
+           "scheme). The clamps D6 / D7 are at J1, ahead of U5. D+'s pull-up is the CH32V203's internal one, "
+           "as on the lever board. Full speed only: 12 Mbit/s over the ribbon, the arithmetic in "
+           "quality.unmatched_ok.",
+    "M26": "CAN_TX: PB9 (CAN1_TX remap 2) to U4 pin 1 D, the transceiver's driver input; CAN_RX: U4 pin 4 R to "
+           "PB8 (CAN1_RX). The driver UARTs are single-wire: one MCU pin (USART TX in half-duplex) through 1k to "
+           "PDN_UART of its group. STEP / DIR are outputs to inputs. DIAG is each driver's output, OR-ed by "
+           "the BAV70s into PA5.",
+    "M27": "NRST carries C22, Q4's drain and TP4. BOOT0 carries U6's output and R17. SWDIO / SWCLK go to TP1 / "
+           "TP2 only. PB2 (BOOT1) is grounded. Nothing else is on a strap or debug net.",
+    "M28": "The pin order of every multi-pin part is cited in quality.pinouts against the document of the exact "
+           "part number in fab.py. The three-pin parts whose order varies by maker: TL431BIDBZR (not the TL432, "
+           "which swaps cathode and reference), BAT54A (common anode), BAV70 (common cathode), AO3401A and "
+           "2N7002 (G, S, D), SQD50P06 (tab = drain = CLAMP_DUMP, on its own copper).",
+    "M33": "24 V: ten drivers behind the brain's 2 A-hold PPTC. Standing at full run current is about 35 W "
+           "(1.5 A); with the hold current reduced (FIRMWARE_NOTES) well under 1 A; a ten-string move is over 2 A "
+           "for its 50 ms, which a PPTC rides and the bulk partly supplies -- measured on the first instrument "
+           "(open item). The ribbon's four ways are 1 A contacts: 4 A, the PPTC's trip. 3V3: 0.15 A of the "
+           "buck's 0.6 A. The arms and lights pass through at the brain's limits (0.565 A, 3 A) on contacts "
+           "rated 2 A (PH) and 8 A (MX15), the lights on four 1 A ribbon ways.",
+    "M34": "All logic here is 3.3 V: VCC_IO is 3V3, so the drivers' inputs take the MCU's levels and DIAG / "
+           "PDN_UART return them. ENN is active low (TMC2209 p.9: '0: motor enable'): DRV_ENN high = off, "
+           "pulled up. SHDN open = on. XCVR_EN_N low = transceiver powered (P-FET). USB_SEL: S low joins the "
+           "pair to the USB pins, high to the terminator (SCDS277C table 7-1). CANA_H to CANH, CANA_L to CANL "
+           "at U4 and at U5. NRST is pulled low by an N-FET (open drain on its internal pull-up). The LMV331's "
+           "output is open drain with R17.",
+    "M35": "WCH publishes no errata sheet for the CH32V203 (its product page lists the datasheet and the "
+           "reference manual only; read 2026-10-05 for the lever board). TMC2209: no errata sheet found at "
+           "Analog Devices or Trinamic (searched 2026-11-30); the datasheet read here is rev 1.03, the current "
+           "one is rev 1.08 -- its revision table was not compared. TI publishes none for the LMR16006, "
+           "SN65HVD230, TS3USB221A, LMV331 or TL431 that I found; not searched part by part.",
+    "M36": "This board makes no supply that leaves it. What leaves is the brain's: each arm's 5 V behind its "
+           "own TPS2553 (0.565 A), the lights' 24 V behind a 3 A fuse. The motor ways are current-regulated "
+           "outputs with the drivers' short protection.",
+    "M39": "MCU: every pin has a function (MCU_PINS). Drivers: INDEX is an unused OUTPUT, left open; CLK, "
+           "STDBY, SPREAD and pin 25 are tied to ground as p.10 allows. U4's Vref is an unused output, open. "
+           "U2's SHDN is open by design. The LMV331 and TS3USB221A have no unused sections.",
+    "M40": "Every value is a stocked part with its LCSC code in fab.py. Marked DO NOT SUBSTITUTE in the "
+           "generator, each with its reason: the 0.1 % clamp divider (R31-R33), the TL431B grade and pin order, "
+           "Q1's gate threshold, the pulse-proof CRCW-HP load resistors, the polymer bulk (not a wet "
+           "electrolytic). Q1's tab is live (CLAMP_DUMP) and says so.",
+    "M43": "Flashed from the brain's CM5 over a permanent link: the bus A pair on the ribbon, which the brain "
+           "switches to its USB flash lane. Both LED clocks held high 0.3 s reset this MCU in hardware; in reset "
+           "the transceiver is unpowered, U5 joins the pair to PB6 / PB7 and the LMV331 reads the pair as USB "
+           "and raises BOOT0, so the ROM's USB loader enumerates on the CM5 whatever the application was doing. "
+           "The brain is itself flashable by this rule (its service port). No firmware here takes part. Not "
+           "bench-proven on this board: two first-board checks are in open_items.",
+}
 
 
 BOARD_NOTES = {
@@ -696,7 +840,9 @@ BOARD_NOTES = {
     # its stitch_exceptions): a via beside each of pins 3, 7, 18, 20 fenced DIR, ENN and VCP in at
     # 0.5 mm pitch (run cb4: 31 open), and with no via at all the pour left pins on islands (cb7:
     # 4 unconnected). "stitch_exceptions" and "tracks" are filled in below from the netlist.
-    "plane_layers": ("In1.Cu",),
+    # In2 is the drivers' 24 V and nothing else: with signals allowed on it (run cb7) 1155 mm of
+    # track cut the pour to a 0.7 mm neck between the bulk and the drivers
+    "plane_layers": ("In1.Cu", "In2.Cu"),
     # the drivers are 0.5 mm pitch QFNs with 0.25 mm lands: 0.15 tracks leave a pin between its
     # neighbours (the lever board's figure, JLC's 4-layer capability). Everything that carries
     # a coil's current is widened by name below.
@@ -725,6 +871,7 @@ BOARD_NOTES = {
     "open_items": [
         "OUTLINE 100 x 100 AND THE M4 at board (40.0, -20.0) = instrument (-532.65, -34.0): to branner once the board routes, with the tallest-part map, for the boss and the gate model",
         "TMC2209 land: the exposed pad is taken as 3.35 x 3.35 (KiCad's QFN-28 5x5) -- read the package drawing (datasheet section 22, an image) before the order",
+        "BULK IS 2 x 220 uF POLYMER FOR TEN DRIVERS, under the TMC2209 sheet's 100 uF a driver (p.11): scope VM ripple with ten motors running at 1.4 A (budget: 33 mV on the polymers' 15 mohm); a third 10 x 10 land is the fix if it is not met",
         "THE CLAMP IS NOT BENCH-PROVEN: on the first board ramp a current-limited supply into VM with the ribbon out and read where it holds (27.31-27.77 V) and that it does not sing; scope VM on a ten-motor stop",
         "CRCW2512-HP pulse rating: 0.65 J in about 25 ms a resistor is taken from Vishay's pulse curve by eye -- read the curve's number",
         "FIRST-BOARD CHECK, the reset strobe: both LED clocks high 0.3 s resets U1; LED traffic at the fastest clock does not (scope RST_AND: under 0.6 V)",
@@ -736,7 +883,7 @@ BOARD_NOTES = {
         "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
     ],
-    "quality": QUALITY,
+    "quality": dict(QUALITY, manual=MANUAL),
     "supply_pins": SUPPLY_PINS,
     "zone_clearance": 0.3,
 }

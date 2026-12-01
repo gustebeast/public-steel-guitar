@@ -137,7 +137,7 @@ for i in range(5):
       max_mm=14.0, hard=False)
 for t in ("TP1", "TP2", "TP3", "TP4", "TP5"):
     r("near", "debug pads by the MCU", GEN, ref=t, target="U1", max_mm=22.0, hard=False)
-    r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=2.6, side="top", hard=True)
+    r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=2.9, side="top", hard=True)
 r("tight", "buck switch node and bootstrap", "TI SNVSA24 layout", hard=False, nets=["BUCK_SW", "BUCK_CB"],
   max_mm=8.0, weight=10.0)
 r("tight", "buck feedback", "TI SNVSA24 layout", hard=False, nets=["BUCK_FB"], max_mm=5.0, weight=10.0)
