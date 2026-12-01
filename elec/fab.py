@@ -289,6 +289,13 @@ LCSC = {
                                     # 3.8 A ripple at 100 kHz; 66,146 on 2026-11-13 (brain C113/C114).
                                     # Was C46550413, a wet Al part rated 0.42 A at 250 kHz against
                                     # a boost whose output caps carry ~5.8 A RMS between them
+    # optical_board R2 (2026-12-01), JLC parts API stock on that day
+    "VSMB2000X01": "C5137034",      # Vishay IR emitter 940 nm +-12 deg, reverse gullwing; 6,456
+    "TEMD7100X01": "C145452",       # Vishay PIN photodiode, daylight filter, 2.0 x 1.25 x 0.85; 5,109
+    "XL9535QF24": "C5444301",       # XINLUDA 16-bit I2C expander, QFN-24 4x4; 4,382
+    "TCA9543APWR": "C2653307",      # TI 2-channel I2C switch, TSSOP-14; 782
+    "MCP4725A0T-E/CH": "C144198",   # Microchip 12-bit I2C DAC, SOT-23-6; 8,783
+    "AP7361C-Y5-13": "C507885",     # Diodes 1 A adjustable LDO, SOT89-5; 2,365
 }
 # ── EVERY PASSIVE, BY (VALUE, FOOTPRINT) ──────────────────────────────────────────────
 # These rows used to go to the fab with no part number -- "a generic passive, chosen at
@@ -435,6 +442,12 @@ PASSIVES = {
     ("68k1 1%", "R_0402_1005Metric"):        "C11537",    # UniOhm 0402WGF6812TCE, 1 %; 10,081 in stock
     ("3R", "R_0603_1608Metric"):             "C23157",   # UniOhm 0603WAF300KT5E, 1 %, 100 mW; 26,653 in stock
     ("4mR 1W", "R_2512_6332Metric"):         "C326588",   # Yageo PA2512FKF7W0R004E, 1 %, 2 W; 9,402 in stock
+    # optical_board R2 (2026-12-01)
+    ("51R", "R_1206_3216Metric"):            "C18019",   # UniOhm 1206W4F510JT5E, 1 %, 250 mW; 442,650 in stock
+    ("30k 1%", "R_0402_1005Metric"):         "C25776",   # UniOhm 0402WGF3002TCE, 1 %; 5.1 M in stock
+    ("27k 1%", "R_0402_1005Metric"):         "C25771",   # UniOhm 0402WGF2702TCE, 1 %; 305,460 in stock
+    ("8k2 1%", "R_0402_1005Metric"):         "C25924",   # UniOhm 0402WGF8201TCE, 1 %; 467,083 in stock
+    ("22uF", "C_0805_2012Metric"):           "C5674",    # Samsung CL21A226MQQNNNE, 6.3 V X5R 20 %; 5.7 M in stock. On 5 V or the emitter rail (4.6 V max)
 }
 
 # ⚠ EVERY VALUE STRING MUST BE ACCOUNTED FOR -- IN LCSC, GENERIC, OR HERE.

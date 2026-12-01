@@ -2901,3 +2901,17 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   past the board's -Y edge; that is as designed.
 - **To remove:** unplug, take the screw out, lift the +X end and draw the board out +X.
 - Not yet printed: the hooks' 0.3 mm gap and the post heights are unproven on a real board.
+
+### Motor plugs: which wire goes where (2026-12-01)
+
+- Each motor plug is named on the board beside it: `STR1` .. `STR10` = string 1 .. string 10. The
+  key in the board's corner gives the order for all ten, counted from the end marked `1`:
+  **1 A+, 2 A-, 3 B+, 4 B-**.
+- A+, A-, B+, B- are the motor maker's own names for its four leads. For the official motor
+  (Leadshine 42CM06) the maker's sheet gives **A+ black, A- green, B+ red, B- blue**. NOT YET
+  CHECKED ON A MOTOR IN HAND: meter one before wiring ten -- black to green must read about
+  1 ohm, black to red open.
+- Wire all ten the same way and every string turns the same way for the same command. One coil's
+  two wires swapped (or the two coils swapped) only reverses that motor; nothing is damaged, and
+  the string's direction setting in firmware puts it right. A coil split across the pairs (one
+  wire on 2, one on 3) does not run: the motor buzzes.

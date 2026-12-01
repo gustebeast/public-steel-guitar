@@ -626,7 +626,7 @@ QUALITY = {
         "DB2ERC-2.54-4P-GN": "DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, sheet 1/1), 'PCB Layout' view: 2.54 "
                              "pitch, O1.40 holes in one row 8.90 behind the open face, 2.20 from each end pin to "
                              "the body's end, no pin numbers; the way order is the board's, pad 1 at -X (pads at "
-                             "0 / 2.54 / 5.08 / 7.62). J11-J20: 1 A1 (driver OA2), 2 A2 (OA1), 3 B1 (OB1), 4 B2 "
+                             "0 / 2.54 / 5.08 / 7.62). J11-J20: 1 A1 = A+ on the silk (driver OA2), 2 A2 = A- (OA1), 3 B1 = B+ (OB1), 4 B2 = B- "
                              "(OB2) -- one coil on ways 1-2, the other on 3-4 (harness.MOTOR_PHASES). The plug, "
                              "DB2EK-2.54-XXP-C-S (2023.07.05): 26-20 AWG, 5 A, M1.6 screws at 0.1 N.m, strip 5-6 "
                              "mm. Read 2026-11-30 (both drawings are images)",
@@ -900,10 +900,14 @@ MANUAL.update({
            "drawn. The fab's page was last read 2026-11-30 for the brain board (6 layers); the 4-layer figures "
            "are the tool's table of 2026-10-04 -- re-read on order day (open_items).",
     "M31": "On run cb16, every designator is on F.Fab (owner 2026-11-30: label selectively) and the silk "
-           "carries: the board's name and revision; 'STRING 1' .. 'STRING 10' beside the motor plugs (owner "
-           "2026-11-30: say which string each is) with a letter at each way (A A B B: one coil on the first two "
-           "ways, the other on the last two) and a way-1 mark on the back; 'FRET LED' and 'FOOT LED' at J4 / J5 "
-           "with their pinouts front and back; J1's, J2's and J3's pinouts on the back and a way-1 mark at J1; "
+           "carries: the board's name and revision; 'STR1' .. 'STR10' at 1.8 mm, each in the gap on the way-1 side of "
+           "its motor plug and in sight with the plug in (the first of each row flat over its own pins: the edge "
+           "leaves 2.1 mm), with a way-1 mark front and back and ONE key for all ten in the -Y +X corner (MOTOR "
+           "PLUG 1 A+, 2 A-, 3 B+, 4 B-, STR: STRING; the motor maker's lead names, colours in INSTALL_NOTES) -- owner 2026-12-01, replacing 'STRING n' "
+           "and a letter at every way; 'FRET LED' beside J4's pins, 'FOOT' at J5's way 1 (the full name has no "
+           "site within 14 mm of its pins; one name a plug, owner 2026-12-01); one LED PLUG key (1 24V, "
+           "2 GND, 3 CLOCK, 4 DATA) for J4 / J5 "
+           "in place of their two pinout blocks; J1's, J2's and J3's pinouts on the back and a way-1 mark at J1; "
            "the five test pads' signals (SWDIO, SWCLK, GND, NRST, +3V3); a designator beside 14 of the 16 ICs "
            "(U2 and U6 found no site). Polarity marks are the footprints' own silk: D1's cathode bar, the "
            "polymers' + corner, each IC's pin-1 mark outside its body. A17 0 FAIL, A18 0 clipped.",
@@ -911,7 +915,7 @@ MANUAL.update({
            "drawing (2022.11.24) numbers no pin; the land is drawn from its 'PCB Layout' view (2.54 pitch, O1.40, "
            "pin row 8.90 behind the open face, 2.20 past each end pin) and measures 2.54 on the board; pad 1 is "
            "the -X end looking down with the mouth toward the viewer, and the plug cannot be turned over, so "
-           "the way order is fixed by which end the lead's first wire is screwed into -- the silk letters (A A "
+           "the way order is fixed by which end the lead's first wire is screwed into -- the silk key (A A "
            "B B) are symmetric end for end on purpose: a lead built mirror-image swaps the two coils, which "
            "reverses nothing a stepper cares about but direction, and direction is the firmware's. J4 / J5 MAX "
            "MX15EDGRC-3.5-04P (22.09.14): as the brain's J8, numbering is the footprint's, way 1 marked. J2 / J3 "
@@ -944,6 +948,41 @@ MANUAL.update({
            "the 0.3 mm quote was read from the form (PCB $12.48), not walked to the last page again.",
 })
 
+
+def _silk_fixed():
+    """[text, x, y, face, size, angle] in the BOARD FILE's mm (KiCad: origin top left, y down; the
+    board is x, y 50..150, so the -Y edge is y 150 and the +X edge x 150)."""
+    out = []
+    for m in range(1, MOTORS + 1):
+        # in the 4 mm gap on the way-1 side of each plug (beside its "1"), reading up the board,
+        # level with the pins: in sight with every plug in, on clear mask and not among the
+        # drivers' pads. The first plug of a row has only 2.1 mm to the board's -X edge
+        px = 54.99 + 16.6 * ((m - 1) % 5)
+        if m % 5 == 1:
+            # ...but 2.1 mm, with the edge clearance, takes nothing over 1.2: the first plug of each
+            # row carries its name flat over its own pins instead, the one free site at this size
+            # (probed 2026-12-01)
+            out.append(["STR%d" % m, 58.0, 139.0 if m <= 5 else 105.25, "front", 1.8, 0.0])
+            continue
+        # 1.35 off its own plug's outline, 2.6 off the neighbour's: nearer the plug it names
+        out.append(["STR%d" % m, px - 3.85, 145.0 if m <= 5 else 111.5, "front", 1.8, 90.0])
+    out += [
+        # A+ A- B+ B- (owner 2026-12-01: "design around the motor we plan to buy ... labeling coil A+
+        # and coil A- and then in documentation we can explain which wire color is A+ and A-"):
+        # the motor maker's own lead names, so the install notes map colours to them once
+        ["MOTOR PLUG\n1 A+\n2 A-\n3 B+\n4 B-\nSTR: STRING", 141.0, 138.0, "front", 1.5, 0.0],
+        ["LED PLUG\n1 24V\n2 GND\n3 CLOCK\n4 DATA", 96.2, 63.0, "front", 1.5, 0.0],
+        ["FRET LED", 51.8, 69.2, "front", 1.5, 90.0],
+        # the full name has no site within 14 mm of J5's pins (probed 2026-12-01: regulator and
+        # bulk parts all round); the one word does, at its way 1, across from J4's FRET LED
+        ["FOOT", 66.71, 71.5, "front", 1.5, 0.0],
+        # one name a plug (owner 2026-12-01: "I see two fret led labels, we only need one"): the
+        # second pair, under the plugs' mouths, is gone
+    ]
+    return out
+
+
+SILK_FIXED = _silk_fixed()
 
 BOARD_NOTES = {
     # the mated MX15EDGRC + MX15EDGK pair (J4, J5), 11.10 tall (MAX drawings); the motor plugs,
@@ -1012,10 +1051,17 @@ BOARD_NOTES = {
     # need to be more selective"). Every designator is on F.Fab, the assembly drawing
     "refs_on_fab": True,
     "silk_refs": ["U"],
-    "silk_pinout": ["J1"] + ["J%d" % (10 + m) for m in range(1, 6)],
-    "silk_labels": dict({"J%d" % (10 + m): "STRING %d" % m for m in range(1, MOTORS + 1)},
-                        J4="FRET LED", J5="FOOT LED"),
-    "silk_ways": {"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
+    # OWNER 2026-12-01: "The silkscreen labels for the motor connectors are not clear enough ... We
+    # can use STR1 as a shorthand ... for the connector pin order we can use the -y +x corner of the
+    # board to have a legend for the order since it's consistent for all of them. We should also try
+    # to get the floor led label closer to the connector. The fret led label is good. Where the J5
+    # label is currently we can put a legend for the LED connector pinout". So: every plug's name
+    # has a place of its own (SILK_FIXED, below), the ways are keyed once, and the plugs carry
+    # only their way-1 mark.
+    "silk_pinout": ["J1"],
+    "silk_bare": dict({"J%d" % (10 + m): {"name": "STR%d" % m, "key": "MOTOR PLUG"} for m in range(1, MOTORS + 1)},
+                      J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT", "key": "LED PLUG"}),
+    "silk_fixed": SILK_FIXED,
     "silk_mark_in_body": {"J%d" % k: "mated plug: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"
                           for k in list(range(11, 21)) + [4, 5]},
