@@ -31,10 +31,14 @@ def r(kind, why, src, hard=True, **kw):
 
 # the front row stands at the -Y edge with its plug hanging 10 mm past it (branner: free to
 # y -91.7), which is what keeps the board inside the 100 x 100 price tier
-ROWS = (-Y1 + 7.0, -Y1 + 41.0, -Y1 + 75.0)
-COLS = [-X1 + 8.8 + 16.6 * i for i in range(5)]
+ROWS, COLS, DRIVER_XY = tuple(notes["plug_rows"]), list(notes["plug_cols"]), notes["driver_xy"]
 XC = COLS[4] + 8.8                      # the +X column starts here
 r("outline", "every part on the laminate", "notes outline_mm")
+
+for hp in notes.get("hook_patches", ()):
+    (xa, xb), (ya, yb) = hp["x"], hp["y"]
+    r("keepout", "branner's hook lip lands here: no part under it", BR,
+      poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])
 
 # ---------------------------------------------------------------- the plugs
 HEADER = {}
@@ -58,14 +62,15 @@ for j, (x, y) in HEADER.items():
 #   the VS bypass under pin 28, the VS bulk beside pin 22's corner; the charge-pump pair on
 #   pins 4-6 (CPO-CPI across pins 4 and 5, VCP's pad straight out of pin 6, its VS pad up to a
 #   via: cb4 had VCP walled in behind pin 7's ground stub); 5VOUT's capacitor on pin 8; VCC_IO's on pin 15.
-CELL = {0: (2.0, -4.2, 270.0), 1: (4.7, 4.7, 0.0), 2: (4.0, -0.05, 90.0), 3: (3.7, 1.85, 90.0),
-        4: (1.5, 4.1, 90.0), 5: (-4.1, 3.0, 180.0)}
+# every chip stands 1.0 mm or more off the QFN's lands (JLC's recommended chip-QFN spacing, A34)
+CELL = {0: (2.0, -4.75, 270.0), 1: (4.7, 4.9, 0.0), 2: (4.25, -0.05, 90.0), 3: (4.25, 1.85, 90.0),
+        4: (1.5, 4.7, 90.0), 5: (-4.35, 3.0, 180.0)}
 CELL_R = {0: (-5.0, -5.0, 180.0), 1: (5.0, -5.0, 0.0)}
 for m in range(1, 11):
     x, y = HEADER["J%d" % (10 + m)]
     u, b = "U%d" % (10 + m), 100 + 10 * m
     r("fixed", "each driver behind its own header: the coil runs are a few mm, the cell is designed "
-      "once round the pins", "TMC2209 21 Layout", ref=u, xy=[x, y + 9.6], rot=180.0, hold="physical")
+      "once round the pins", "TMC2209 21 Layout", ref=u, xy=list(DRIVER_XY[u]), rot=180.0, hold="physical")
     mem = {}
     for i, (bx, by, rot) in CELL.items():
         mem["C%d" % (b + i)] = [-bx, -by, (rot - 180.0) % 360.0]
@@ -131,8 +136,8 @@ for i in range(5):
     r("near", "DIAG diode between its two drivers", GEN, ref="D%d" % (11 + i), target="U%d" % (11 + 2 * i),
       max_mm=14.0, hard=False)
 for t in ("TP1", "TP2", "TP3", "TP4", "TP5"):
-    r("near", "debug pads by the MCU", GEN, ref=t, target="U1", max_mm=12.0, hard=False)
-    r("access", "probe pad", GEN, ref=t, tool_d=1.6, side="top", hard=False)
+    r("near", "debug pads by the MCU", GEN, ref=t, target="U1", max_mm=22.0, hard=False)
+    r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=2.6, side="top", hard=True)
 r("tight", "buck switch node and bootstrap", "TI SNVSA24 layout", hard=False, nets=["BUCK_SW", "BUCK_CB"],
   max_mm=8.0, weight=10.0)
 r("tight", "buck feedback", "TI SNVSA24 layout", hard=False, nets=["BUCK_FB"], max_mm=5.0, weight=10.0)

@@ -4971,6 +4971,290 @@
    "ohm": 22600.0,
    "case": "0402",
    "src": "JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "C21190": {
+   "mpn": "0603WAF1001T5E",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 1000.0,
+   "case": "0603",
+   "src": "JLCPCB parts API attributes for C21190 (0603WAF1001T5E), read 2026-11-30"
+  },
+  "C22843": {
+   "mpn": "0603WAF1501T5E",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 1500.0,
+   "case": "0603",
+   "src": "JLCPCB parts API attributes for C22843 (0603WAF1501T5E), read 2026-11-30"
+  },
+  "C43676": {
+   "mpn": "0402WGF3602TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 36000.0,
+   "case": "0402",
+   "src": "JLCPCB parts API attributes for C43676 (0402WGF3602TCE), read 2026-11-30"
+  },
+  "C2889161": {
+   "mpn": "AR03BTCX4990",
+   "kind": "res",
+   "p": 0.1,
+   "v": 75.0,
+   "ohm": 499.0,
+   "case": "0603",
+   "src": "JLCPCB parts API attributes for C2889161 (AR03BTCX4990), read 2026-11-30"
+  },
+  "C407220": {
+   "mpn": "1210W2F110LT5E",
+   "kind": "res",
+   "p": 0.5,
+   "v": 200.0,
+   "ohm": 0.11,
+   "case": "1210",
+   "src": "JLCPCB parts API attributes for C407220 (1210W2F110LT5E), read 2026-11-30"
+  },
+  "C2073542": {
+   "mpn": "CRCW251210R0FKEGHP",
+   "kind": "res",
+   "p": 1.5,
+   "v": 500.0,
+   "ohm": 10.0,
+   "case": "2512",
+   "src": "JLCPCB parts API attributes for C2073542 (CRCW251210R0FKEGHP), read 2026-11-30"
+  },
+  "C167766": {
+   "kind": "ind",
+   "isat": 0.43,
+   "itemp": 0.43,
+   "mpn": "FNR3015S470MT",
+   "src": "JLCPCB parts API attributes for C167766 (cjiang FNR3015S470MT: 47 uH, 430 mA / 440 mA, 1.625 ohm; the attributes do not say which figure is Isat, so both are entered as the lower), read 2026-11-30"
+  },
+  "C46550473": {
+   "kind": "cap",
+   "v": 50.0,
+   "diel": "polymer",
+   "c": "220uF",
+   "case": "10x10",
+   "mpn": "MA50V220M10x10",
+   "src": "JLCPCB parts API attributes for C46550473 (jieerrui MA50V220M10x10: conductive polymer aluminium, 50 V, 220 uF, 30 mohm and 3.1 A ripple at 100 kHz, 105 C 2000 h), read 2026-11-30; its sheet p.1 tests at the rated voltage"
+  },
+  "C181199": {
+   "kind": "ic",
+   "supply": {},
+   "pins": {
+    "1": {
+     "n": "K1",
+     "max": 30.0
+    },
+    "2": {
+     "n": "K2",
+     "max": 30.0
+    },
+    "3": {
+     "n": "A",
+     "max": 30.0
+    }
+   },
+   "mpn": "BAT54A",
+   "src": "Hottech BAT54A sheet p.1 maximum ratings: VRRM / VRWM / VR 30 V, IF 200 mA, IFSM 600 mA; two Schottky diodes, common anode on pin 3. Entered pin by pin (each pin within 30 V of ground bounds the reverse voltage)"
+  },
+  "C68978": {
+   "kind": "ic",
+   "supply": {},
+   "pins": {
+    "1": {
+     "n": "A1",
+     "max": 70.0
+    },
+    "2": {
+     "n": "A2",
+     "max": 70.0
+    },
+    "3": {
+     "n": "K",
+     "max": 70.0
+    }
+   },
+   "mpn": "BAV70",
+   "src": "CJ BAV70 sheet p.1 maximum ratings: VR 70 V, IF 200 mA; two diodes, common cathode on pin 3. Entered pin by pin (each pin within 70 V of ground bounds the reverse voltage)"
+  },
+  "C41283": {
+   "kind": "ic",
+   "supply": {},
+   "pins": {
+    "1": {
+     "n": "CATHODE",
+     "max": 37.0,
+     "rec": 36.0
+    },
+    "2": {
+     "n": "REF",
+     "max": 37.0
+    },
+    "3": {
+     "n": "ANODE",
+     "gnd": true
+    }
+   },
+   "mpn": "TL431BIDBZR",
+   "src": "TI TL431 datasheet SLVS543 p.4 s7.1 absolute maximum ratings: cathode voltage VKA 37 V, continuous cathode current -100..150 mA, reference input current -0.05..10 mA; p.1 adjustable to 36 V; p.3 DBZ: 1 CATHODE, 2 REF, 3 ANODE"
+  },
+  "C2150710": {
+   "kind": "ic",
+   "supply": {
+    "VS": "22",
+    "VIO": "15"
+   },
+   "mpn": "TMC2209-LA-T",
+   "pins": {
+    "1": {
+     "n": "OB2",
+     "max": 33.0,
+     "min": -0.5
+    },
+    "2": {
+     "n": "ENN",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "4": {
+     "n": "CPO",
+     "max": 33.0
+    },
+    "5": {
+     "n": "CPI",
+     "max": "VS+5.5"
+    },
+    "6": {
+     "n": "VCP",
+     "max": "VS+5.5"
+    },
+    "7": {
+     "n": "SPREAD",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "8": {
+     "n": "5VOUT",
+     "max": 5.5,
+     "internal": 5.0
+    },
+    "9": {
+     "n": "MS1",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "10": {
+     "n": "MS2",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "11": {
+     "n": "DIAG",
+     "max": "VIO+0.5",
+     "min": -0.5,
+     "drv": "VIO"
+    },
+    "12": {
+     "n": "INDEX",
+     "max": "VIO+0.5",
+     "min": -0.5,
+     "drv": "VIO"
+    },
+    "13": {
+     "n": "CLK",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "14": {
+     "n": "PDN_UART",
+     "max": "VIO+0.5",
+     "min": -0.5,
+     "drv": "VIO",
+     "weak": true
+    },
+    "15": {
+     "n": "VCC_IO",
+     "max": 5.5,
+     "rec": 5.25
+    },
+    "16": {
+     "n": "STEP",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "17": {
+     "n": "VREF",
+     "max": 6.0,
+     "min": -0.5
+    },
+    "18": {
+     "n": "GND",
+     "gnd": true
+    },
+    "19": {
+     "n": "DIR",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "20": {
+     "n": "STDBY",
+     "max": "VIO+0.5",
+     "min": -0.5
+    },
+    "21": {
+     "n": "OA2",
+     "max": 33.0,
+     "min": -0.5
+    },
+    "22": {
+     "n": "VS",
+     "max": 32.0,
+     "rec": 29.0
+    },
+    "23": {
+     "n": "BRA",
+     "max": 5.5,
+     "min": -0.5
+    },
+    "24": {
+     "n": "OA1",
+     "max": 33.0,
+     "min": -0.5
+    },
+    "25": {
+     "n": "NC",
+     "gnd": true
+    },
+    "26": {
+     "n": "OB1",
+     "max": 33.0,
+     "min": -0.5
+    },
+    "27": {
+     "n": "BRB",
+     "max": 5.5,
+     "min": -0.5
+    },
+    "28": {
+     "n": "VS",
+     "max": 32.0,
+     "rec": 29.0
+    },
+    "29": {
+     "n": "PAD",
+     "gnd": true
+    }
+   },
+   "src": "Trinamic TMC2209 datasheet rev 1.03 (2019-06-26) p.72 s19 absolute maximum ratings: VS -0.5..32 V operating with inductive load (33 V supply and bridge maximum), VCC_IO and 5VOUT -0.5..5.5 V, logic inputs -0.5..VCC_IO+0.5 V, VREF -0.5..6 V; p.73 s20.1 operating VS 4.75-29 V; pins pp.9-10 s2.2. The outputs and CPO are entered at the 33 V bridge maximum, CPI / VCP at VS plus the 5 V charge pump (p.9: VCP tied to VS through 100 nF); BRA / BRB carry the sense voltage (0.325 V full scale) and are entered at the low-voltage 5.5 V"
   }
  }
 }

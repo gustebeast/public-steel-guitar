@@ -521,6 +521,146 @@ FIRMWARE_NOTES = (
     "Drop to a hold current or freewheel between moves, and stagger moves of many strings.",
 )
 
+_MOT = list(range(1, MOTORS + 1))
+_DRV = ["U%d" % (10 + m) for m in _MOT]
+_TI_230 = ("TI SN65HVD230 datasheet SLOS346O (rev. Apr 2018) p.5 D-package top view + Pin Functions table: "
+           "1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 RS")
+QUALITY = {
+    # A17: where a connector's names are, when they are not all on its own face
+    "connector_labels": dict(
+        {"J1": {"back_only": "30 ways at 1.27 mm: the 15-line block has no room among J2 / J3, their "
+                             "clamps and C1; printed behind J1, way-1 mark on the front"}},
+        **{"J%d" % (10 + m): {"back_if_full": "the front row stands at the -Y edge with its plug past it: "
+                                              "the band in front of the header, where rows 2 and 3 carry "
+                                              "their letters, is off the board, and behind it is the "
+                                              "driver. The four letters are in a block; way 1 has its dot"}
+           for m in range(1, 6)}),
+    "unmatched_ok": {
+        "USB_DP": "full speed, 12 Mbit/s, and only for WCH's ROM loader: a bit is 83 ns and U5 -> MCU is "
+                  "under 20 mm, 0.1 ns end to end, so no skew it could have is 1 % of a bit (the lever "
+                  "board's reasoning, the same parts)",
+    },
+    # A1 / A26. The motors' 24 V is behind the brain's F204 (PPTC, 2 A hold, 4 A trip): the four
+    # ribbon ways share it, 1 A a contact. On this board it lands on the In2 plane at the bulk.
+    # A driver's supply current is its coil current at most: 1.77 A RMS at full scale. The clamp
+    # carries 27.8 V / 10 ohm = 2.8 A for the 25 ms of a ten-motor stop.
+    "power_paths": (
+        [{"net": "+24V", "from": "J1.%d" % w, "to": ["C1.1"], "amps": 1.0} for w in harness.ribbon_ways("V24")]
+        + [{"net": "+24V", "from": "C1.1", "to": ["C5.1", "C6.1"], "amps": 4.0}]
+        + [{"net": "+24V", "from": "C6.1", "to": ["U%d.22" % (10 + m), "U%d.28" % (10 + m)], "amps": 1.77}
+           for m in _MOT]
+        + [{"net": "+24V", "from": "C5.1", "to": ["Q1.3"], "amps": 2.8},
+           {"net": "CLAMP_DUMP", "from": "Q1.2", "to": ["R36.1", "R37.1"], "amps": 2.8},
+           {"net": "CLAMP_DUMP_MID", "from": "R36.2", "to": ["R38.1", "R39.1"], "amps": 2.8},
+           {"net": "+24V", "from": "C5.1", "to": ["U2.5"], "amps": 0.1},
+           {"net": "BUCK_SW", "from": "U2.6", "to": ["L1.1", "D1.1"], "amps": 0.3},
+           # MCU ~25 mA, transceiver 17 mA (52 while it drives), the rest under 5 mA: 0.15 A with margin
+           {"net": "+3V3", "from": "L1.2", "to": ["U1.1", "U1.9", "U1.24", "U1.36", "U1.48", "Q3.2", "U5.10", "U6.5"]
+            + ["U%d.15" % (10 + m) for m in _MOT], "amps": 0.15},
+           {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U4.3"], "amps": 0.06}]
+        # each coil way: 1.77 A RMS at the driver's full scale, 2.5 A peak
+        + [{"net": "M%d_%s" % (m, w), "from": "U%d.%d" % (10 + m, pin), "to": ["J%d.%d" % (10 + m, way)], "amps": 1.77}
+           for m in _MOT for w, pin, way in (("A1", 21, 1), ("A2", 24, 2), ("B1", 26, 3), ("B2", 1, 4))]
+        + [{"net": "M%d_BR%s" % (m, x), "from": "U%d.%d" % (10 + m, pin), "to": ["R%d.1" % (100 + 10 * m + k)], "amps": 1.77}
+           for m in _MOT for x, pin, k in (("A", 23, 0), ("B", 27, 1))]
+        # the lights: fused 3 A at the brain (F203, four ways); every zone full white is 1.70 A
+        + [{"net": "+24V_LED", "from": "J1.%d" % harness.ribbon_ways("V24L")[0], "to": ["J4.1", "J5.1"], "amps": 3.0}]
+        # each arm's 5 V: the brain's limiter on each (U206 / U211) is declared 0.5 A
+        + [{"net": "+5V_PED", "from": "J1.%d" % harness.ribbon_ways("V5_PED")[0], "to": ["J2.1"], "amps": 0.5},
+           {"net": "+5V_LEV", "from": "J1.%d" % harness.ribbon_ways("V5_LEV")[0], "to": ["J3.1"], "amps": 0.5}]),
+    # A13: what the design leaves open, and how many nets each repeated structure is on
+    "unconnected": dict(
+        {"U2.4": "LMR16006 SHDN: internal pull-up, open = enabled (TI SNVSA24 s7.3.4)",
+         "U4.5": "SN65HVD230 Vref output: nothing here uses the reference"},
+        **{u + ".12": "TMC2209 INDEX output (rev 1.03 p.10): the microstep index pulse, not used -- position is the "
+                      "MCU's own step count" for u in _DRV}),
+    "net_groups": [
+        {"name": "ten motor plugs: four coil ways each, all their own", "pins": ["J1[1-9].[1-4]", "J20.[1-4]"],
+         "nets": 40, "each": 1},
+        {"name": "ten drivers: STEP, DIR and DIAG each their own", "nets_like": "(STEP|DIR|DIAG)[0-9]+", "count": 30,
+         "pads": 2},
+        {"name": "two LED drops: shared 24 V_LED and GND, each its own SCK / SDT", "pins": ["J[45].[1-4]"], "nets": 6},
+        {"name": "two arms: shared GND, each its own 5 V and CAN pair", "pins": ["J[23].[1-4]"], "nets": 7},
+    ],
+    "waive": dict(
+        {"A34:C23/U5": "U5's supply capacitor at its VCC pin (a bypass belongs at the pin it serves); 0.80 mm from "
+                       "the UQFN against the recommended 1.00, over the IPC medium-density floor -- JLC's DFM "
+                       "review is the check"},
+        **{"M32:J%d" % (10 + m): "a motor plug carries the two coils and nothing else: a stepper's windings float, "
+                               "they have no ground (harness.MOTOR_PHASES)" for m in _MOT}),
+    # A4: each multi-pin part's pin order, against its maker's document
+    "pinouts": {
+        "B4B-PH-SM4-TB": "JST ePH.pdf p.2, PC board layout (SMT type) / Top entry type, viewed from the mounting "
+                         "surface: the signal row above the two reinforcement tabs, No. 1 circuit the RIGHT-hand "
+                         "post (p.4 header drawing, Mark of No. 1 circuit). KiCad JST_PH_B4B-PH-SM4-TB has the "
+                         "tabs at -Y (MP y -1.75 against the row's +0.5) and pad 1 at x -3: the same drawing "
+                         "turned 180 deg, the same post. Way names from harness.PH_PINOUT. Read 2026-11-15",
+        "A127M05-0B30P51-H10A40": "JXTCONN 2x15 1.27 mm SMD vertical (LCSC C41427104; JLC lists no drawing -- "
+                                  "check the land in the order preview): a plain straight two-row header, the "
+                                  "maker numbers nothing -- the numbering is the footprint's (KiCad "
+                                  "PinHeader_2x15_P1.27mm_Vertical_SMD: odd pads one row, even the other, 1 / 2 "
+                                  "at one end) and the way order is harness.CONN_RIBBON, which the brain's J240 "
+                                  "is built from too (IDC ribbon: wire n = pin n)",
+        "MX15EDGRC-3.5-04P": "MAX drawing MX15EDGR(C)-3.5-XXP, 22.09.14, sheet 1/1, 'PCB Layout' view: 3.50 pitch, "
+                             "O1.40 holes in one row, no pin numbers; the way order is the board's, pad 1 at -X "
+                             "(pads at 0 / 3.5 / 7.0 / 10.5). J11-J20: 1 A1 (driver OA2), 2 A2 (OA1), 3 B1 (OB1), "
+                             "4 B2 (OB2) -- one coil on ways 1-2, the other on 3-4 (harness.MOTOR_PHASES); J4 / "
+                             "J5: 1 +24V_LED, 2 GND, 3 SCK(_FOOT), 4 SDT(_FOOT) (harness.LED_DROP). Read "
+                             "2026-11-30 (the drawing is an image)",
+        "TMC2209-LA-T": "Trinamic TMC2209 datasheet rev 1.03 (2019-06-26) p.9 s2.1 package outline (QFN28 top "
+                        "view) and pp.9-10 s2.2 signal descriptions: 1 OB2, 2 ENN, 3 GND, 4 CPO, 5 CPI, 6 VCP, "
+                        "7 SPREAD, 8 5VOUT, 9 MS1_AD0, 10 MS2_AD1, 11 DIAG, 12 INDEX, 13 CLK, 14 PDN_UART, "
+                        "15 VCC_IO, 16 STEP, 17 VREF, 18 GND, 19 DIR, 20 STDBY, 21 OA2, 22 VS, 23 BRA, 24 OA1, "
+                        "25 NC, 26 OB1, 27 BRB, 28 VS, pad GND. Board (U11): 2 DRV_ENN, 4-5 the 22 nF, 6 VCP "
+                        "100 nF to VS, 8 its 4.7 uF, 9 / 10 the UART address straps, 11 DIAG, 12 open, 14 the "
+                        "UART line, 15 / 17 +3V3, 16 STEP, 19 DIR, 21 / 24 coil A, 26 / 1 coil B, 23 / 27 the "
+                        "0R11 sense resistors, 22 / 28 +24V, 3 / 7 / 13 / 18 / 20 / 25 / pad GND. Read 2026-11-30",
+        "CH32V203C8T6": "WCH CH32V203 datasheet V3.0 table 3-1-1, the LQFP48 column, read 2026-11-03 (the lever "
+                        "board's part): 1 VBAT, 2-4 PC13-PC15, 5 OSC_IN, 6 OSC_OUT, 7 NRST, 8 VSSA, 9 VDDA, "
+                        "10-17 PA0-PA7, 18-19 PB0-PB1, 20 PB2 = BOOT1, 21-22 PB10-PB11, 23 / 35 / 47 VSS, "
+                        "24 / 36 / 48 VDD, 25-28 PB12-PB15, 29-33 PA8-PA12, 34 PA13 = SWDIO, 37 PA14 = SWCLK, "
+                        "38 PA15, 39-41 PB3-PB5, 42 PB6 = USBFS_DM, 43 PB7 = USBFS_DP, 44 BOOT0, 45 PB8 = "
+                        "CAN1_RX_2, 46 PB9 = CAN1_TX_2. Board: MCU_PINS in this file -- ten STEP on timer "
+                        "compare pins, ten DIR, three UART lines, PA4 VM sense, PA5 DIAG_OR, PB3 pair select, "
+                        "PB4 transceiver supply, PB5 DRV_ENN, PB2 and the VSS pins GND",
+        "LMR16006XDDCR": "TI LMR16006 datasheet SNVSA24 s6 pin configuration, SOT-23-6 (DDC) top view: 1 CB, "
+                         "2 GND, 3 FB, 4 SHDN, 5 VIN, 6 SW. Board: 1 BUCK_CB, 3 BUCK_FB, 4 open (enabled), "
+                         "5 +24V, 6 BUCK_SW -- the R1 lever board's circuit. Read 2026-10-04",
+        "TL431BIDBZR": "TI TL431 datasheet SLVS543 p.3 Pin Functions table, the TL431 DBZ column: CATHODE 1, "
+                       "REF 2, ANODE 3 (the TL432 swaps 1 and 2: DO NOT SUBSTITUTE). Board: 1 CLAMP_K, "
+                       "2 CLAMP_REF, 3 GND. Read 2026-11-30",
+        "SQD50P06-15L": "Vishay SQD50P06-15L datasheet p.1, TO-252 drawing: 1 G, 2 (tab) D, 3 S. Board (Q1): "
+                        "1 CLAMP_GATE, tab CLAMP_DUMP, 3 +24V -- the brain's Q2 land. Read 2026-10-04",
+        "AO3401A": "AOS AO3401A, SOT-23: 1 G, 2 S, 3 D. Q3: S +3V3, D +3V3_CAN, G XCVR_EN_N",
+        "2N7002": "CJ (JSCJ) 2N7002 datasheet J, Sep 2016 (LCSC C8545) p.1 SOT-23 pin legend: 1 GATE, 2 SOURCE, "
+                  "3 DRAIN; pads as KiCad's SOT-23 -- Q4: 1 RST_AND, 2 GND, 3 NRST; Q5: 1 CLAMP_CASC, "
+                  "2 CLAMP_K, 3 CLAMP_KD (read 2026-11-18)",
+        "BAT54A": "Hottech BAT54/A/C/S sheet p.1 (LCSC C181199), SOT-23 drawing and the BAT54A (KL2) circuit: "
+                  "two Schottkys, pins 1 and 2 the cathodes, 3 the common anode. Board (D8): 1 RST_K1, "
+                  "2 RST_K2, 3 RST_AND. Read 2026-11-30 (the drawing is an image)",
+        "BAV70": "JSCJ BAW56 / BAV70 / BAV99 sheet p.1 (LCSC C68978), the BAV70 circuit: pins 1 and 2 the "
+                 "anodes, 3 the common cathode. Board (D11): 1 DIAG1, 2 DIAG2, 3 DIAG_OR. Read 2026-11-30 "
+                 "(the drawing is an image)",
+        "SN65HVD230DR": _TI_230 + "; pads as KiCad's SOIC-8 -- U4: 1 CAN_TX, 3 +3V3_CAN, 4 CAN_RX, 5 open, "
+                                  "6 CANA_L, 7 CANA_H, 8 to GND via the slope resistor (read 2026-11-18)",
+        "TS3USB221ARSER": "TI SCDS277C table 4-1, RSE: 1 1D+, 2 1D-, 3 2D+, 4 2D-, 5 GND, 6 OE, 7 D-, 8 D+, 9 S, "
+                          "10 VCC; table 7-1 truth table. KiCad Texas_UQFN-10_1.5x2mm_P0.5mm (RSE0010A) numbers "
+                          "the same. Board: 1 USB_DP, 2 USB_DM, 3 TERM_H, 4 TERM_L, 5 / 6 GND, 7 CANA_L, "
+                          "8 CANA_H, 9 USB_SEL, 10 +3V3. Read 2026-11-03",
+        "LMV331IDBVR": "TI SLCS136V table 4-1, DBV: 1 IN+, 2 GND, 3 IN-, 4 OUT, 5 VCC+. Board: 1 BUS_VTH, "
+                       "2 GND, 3 BUS_SENSE, 4 BOOT0, 5 +3V3. Read 2026-11-03",
+        "TAXM8M4RFDCET2T": "Yajingxin TAXM8M4RFDCET2T sheet (LCSC C403948, 1 page, no revision printed; page 1), "
+                           "'Connection' drawing: crystal between 1 and 3, 2 and 4 marked GND; pads 1-4 "
+                           "counter-clockwise from bottom-left as KiCad Crystal_SMD_3225-4Pin. Board: 1 OSC_IN, "
+                           "3 OSC_OUT, 2 / 4 GND (read 2026-11-18)",
+    },
+}
+SUPPLY_PINS = dict(
+    {"U1": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
+     "U2": {"5": "VIN"}, "U4": {"3": "VCC"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
+    **{u: {"15": "VCC_IO", "22": "VS", "28": "VS"} for u in _DRV})
+
+
 BOARD_NOTES = {
     # the mated MX15EDGRC + MX15EDGK pair, 11.10 tall (MAX drawings); the polymers are 10.0
     "part_heights": dict({"J%d" % k: 11.1 for k in list(range(11, 21)) + [4, 5]}, C5=10.0, C6=10.0),
@@ -539,13 +679,23 @@ BOARD_NOTES = {
     # 3's bulk capacitor and under row 2's plugs.
     "cutouts": [{"xy": (40.0, -20.0), "d": 4.5, "head_d": 9.0, "head_side": "front"}],
     "mount_screw": "M4 x 6 ISO 7380 button head (2.5 mm hex) + ISO 7089 M4 washer into the boss's heat-set (branner)",
+    # THE -X EDGE SLIDES UNDER TWO HOOKED POSTS (branner, 2026-11-30): lips 2 thick reach 2 mm
+    # over the board at the two patches, the one M4 at +X does the rest. Patches 8 x 2.5, no
+    # part and no plug body: board y -35..-27 and 42..50 = instrument y -49..-41 and 28..36
+    # (connector_board_intent.py keeps parts out). The edge rubs on the posts going in: no
+    # copper within 0.5 of it.
+    "hook_patches": [{"x": (-50.0, -47.5), "y": (-35.0, -27.0)}, {"x": (-50.0, -47.5), "y": (42.0, 50.0)}],
+    "rule_areas": [{"poly": [[-50.0, -50.0], [-49.5, -50.0], [-49.5, 50.0], [-50.0, 50.0]], "layers": "all",
+                    "why": "the -X edge slides past branner's hook posts: copper 0.5 back from it"}],
+    # under the board, clear of every through-hole tail: 6 mm rest-post spots (branner picks)
+    "rest_spots": [(-24.6, -33.4), (8.6, -33.4), (-24.6, 0.6), (8.6, 0.6)],
     "layers": 4,
     "zones": [("GND", "F.Cu", 0.3), ("GND", "In1.Cu", 0.3), ("+24V", "In2.Cu", 0.3), ("GND", "B.Cu", 0.3)],
     "stitch_nets": ("GND",),
-    # only the exposed pads get a via before routing: a via beside every GND pin (3, 7, 18, 20)
-    # fenced DIR, ENN and VCP in at 0.5 mm pitch (run cb4: 31 open); the router joins those
-    # pins to the exposed pad or the pour itself
-    "stitch_scope": "exposed",
+    # A DRIVER'S GROUND PINS REACH ITS EXPOSED PAD BY A TRACK, NOT A VIA (the lever board's way,
+    # its stitch_exceptions): a via beside each of pins 3, 7, 18, 20 fenced DIR, ENN and VCP in at
+    # 0.5 mm pitch (run cb4: 31 open), and with no via at all the pour left pins on islands (cb7:
+    # 4 unconnected). "stitch_exceptions" and "tracks" are filled in below from the netlist.
     "plane_layers": ("In1.Cu",),
     # the drivers are 0.5 mm pitch QFNs with 0.25 mm lands: 0.15 tracks leave a pin between its
     # neighbours (the lever board's figure, JLC's 4-layer capability). Everything that carries
@@ -563,7 +713,7 @@ BOARD_NOTES = {
                "why": "CAN: a differential pair, side by side over the GND plane; 100 mm skew is "
                       "0.6 ns of a 200 ns CAN FD bit"}
               for nm in ("CANA", "PED", "LEV")],
-    "silk_pinout": ["J1"],
+    "silk_pinout": ["J1"] + ["J%d" % (10 + m) for m in range(1, 6)],
     "silk_labels": dict({"J%d" % (10 + m): "MTR %d" % m for m in range(1, MOTORS + 1)},
                         J4="FRET LED", J5="FOOT LED"),
     "silk_ways": {"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
@@ -580,14 +730,54 @@ BOARD_NOTES = {
         "FIRST-BOARD CHECK, the reset strobe: both LED clocks high 0.3 s resets U1; LED traffic at the fastest clock does not (scope RST_AND: under 0.6 V)",
         "FIRST-BOARD CHECK, the loader: lane on USB + strobe = the ROM loader enumerates on the CM5; lane on CAN + strobe = the application",
         "THE BRAIN'S F4 (2 A hold) against ten drivers: measured SERVO42D draw was the budget; a ten-string move at 1.4 A is over it for the move's 50 ms (a PPTC rides that) -- measure on the first instrument",
-        "MX15EDGRC tail length under the board: ESTIMATED <= 4.0 (the lift is 5.0) -- read MAX's drawing or measure a sample before the boss is printed",
+        "MX15EDGRC tails: MAX's drawing (MX15EDGR-3.5-XXP, 22.09.14) gives 3.50 +/- 0.30 of pin below the housing, so 1.9 +/- 0.3 under a 1.6 board (2.2 at most; branner's lift is 5.0) -- measure one sample when the parts arrive",
         "J11-J20 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
         "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
         "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
     ],
+    "quality": QUALITY,
+    "supply_pins": SUPPLY_PINS,
     "zone_clearance": 0.3,
 }
+
+
+# WHERE THE DRIVERS STAND (board frame: centre origin, +Y up). connector_board_intent.py places
+# from these; the ground links below are drawn from them.
+PLUG_ROWS = (-43.0, -9.0, 25.0)                         # the pin rows; mouths -Y
+PLUG_COLS = tuple(-41.2 + 16.6 * i for i in range(5))
+DRIVER_DY = 9.6                                         # a driver behind its header, turned 180
+DRIVER_XY = {"U%d" % (10 + m): (PLUG_COLS[(m - 1) % 5], PLUG_ROWS[(m - 1) // 5] + DRIVER_DY)
+             for m in range(1, MOTORS + 1)}
+
+
+def _tmc_pin_xy(k):
+    """Pad centre of TMC2209 pin k, driver at the origin turned 180 (board axes, +Y up)."""
+    if k <= 7:
+        return (2.45, -1.5 + 0.5 * (k - 1))
+    if k <= 14:
+        return (1.5 - 0.5 * (k - 8), 2.45)
+    if k <= 21:
+        return (-2.45, 1.5 - 0.5 * (k - 15))
+    return (-1.5 + 0.5 * (k - 22), -2.45)
+
+
+def driver_ground_links(net_path):
+    """(stitch_exceptions, tracks): every driver pin on GND, and a 0.2 mm F.Cu track from its
+    land to 0.2 inside the 3.35 mm exposed pad (which has the vias)."""
+    import re
+    body = open(net_path, encoding="utf-8").read()
+    body = body[body.index("(nets"):]
+    gnd = [b for b in re.split(r"\(net\s+\(code", body)[1:] if re.search(r'\(name\s+"GND"\)', b)][0]
+    exc, tracks = [], []
+    for ref, pin in re.findall(r'\(node\s+\(ref\s+"([^"]+)"\)\s*\(pin\s+"([^"]+)"\)', gnd):
+        if ref in DRIVER_XY and pin.isdigit() and int(pin) <= 28:
+            x, y = _tmc_pin_xy(int(pin))
+            ex, ey = ((1.45 if x > 0 else -1.45), y) if abs(x) > 2 else (x, (1.45 if y > 0 else -1.45))
+            ox, oy = DRIVER_XY[ref]
+            exc.append("%s.%s" % (ref, pin))
+            tracks.append(("GND", "F.Cu", 0.2, [(round(ox + x, 4), round(oy + y, 4)), (round(ox + ex, 4), round(oy + ey, 4))]))
+    return sorted(exc), tracks
 
 
 if __name__ == "__main__":
@@ -601,6 +791,8 @@ if __name__ == "__main__":
         volts_decl.into(BOARD_NOTES, "connector_board")
     except Exception as e:                  # the declaration is rebuilt once the netlist settles
         print("volts_decl:", e)
+    BOARD_NOTES["stitch_exceptions"], BOARD_NOTES["tracks"] = driver_ground_links(net_path)
+    BOARD_NOTES.update(plug_rows=PLUG_ROWS, plug_cols=PLUG_COLS, driver_xy=DRIVER_XY)
     with open(os.path.join(OUT_DIR, "connector_board.board.json"), "w") as f:
         json.dump(BOARD_NOTES, f, indent=2)
     print("connector_board netlist written; %d open items" % len(BOARD_NOTES["open_items"]))

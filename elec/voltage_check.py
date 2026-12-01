@@ -990,7 +990,14 @@ for _T in (RES_MODEL, CAP_ACROSS, FET_VGS):
 # ── THE CONNECTOR BOARD (lead, 2026-11-14): passive, everything it carries comes down the
 # ribbon from the brain board (harness.CONN_RIBBON), so its nets are the brain board's
 SEEDS["connector_board"] = {
-    "+24V": ("from", "brain_board", "+24V_RIB", "the motors' 24 V, through the brain board's F204"),
+    # R1 ACTIVE (2026-11-30): ten TMC2209 and a CH32V203 here. The brain makes this 24 V itself
+    # (its boost, brain.V24_STACK), so the levels are the stack's: regulation + overshoot 25.37 V
+    # steady, and nothing over the on-board clamp's 27.77 V (TL431B + Q1 into 10 ohm) -- taken
+    # as the stack's own 28 V ceiling. FAULT = the brain's D3 at its surge figure.
+    "+24V": ("abs", dict(v=25.37, vt=28.0, vf=V24_CLAMP,
+                         why="the brain's boost: regulation + overshoot 25.37 V (brain.V24_STACK), its OVP at 26.05-26.68 V, "
+                             "and this board's active clamp at 27.20-27.77 V -- 28 V is the stack's ceiling at a driver; "
+                             "FAULT = the brain's rail TVS at its surge figure")),
     "+24V_LED": ("from", "brain_board", "+24V_LED", "the lights' fused 24 V"),
     "+5V_PED": ("from", "brain_board", "+5V_BUSB_PED", "the pedal arm's 5 V, behind U206"),
     "+5V_LEV": ("from", "brain_board", "+5V_BUSB_LEV", "the lever arm's 5 V, behind U211"),
@@ -999,6 +1006,62 @@ SEEDS["connector_board"] = {
     "PED_H": ("abs", CAN_B), "PED_L": ("abs", CAN_B), "LEV_H": ("abs", CAN_B), "LEV_L": ("abs", CAN_B),
     **{n: ("from", "brain_board", n, "a lighting SPI line, down the ribbon")
        for n in ("SCK", "SDT", "SCK_FOOT", "SDT_FOOT")},
+    "+3V3": ("buck", "U2", "R1", "R2", "LMR16006: VFB max x (1 + top/bot), 1 % resistors; "
+                                       "+5 % load-release overshoot as the transient"),
+    "+3V3_CAN": ("like", "+3V3", 0.0, "the transceiver's 3V3: +3V3 through Q3"),
+    "BUCK_SW": ("like", "+24V", 0.0, "buck switch node: VIN while the high side is on"),
+    "BUCK_CB": ("like", "+24V", 7.0, "bootstrap: SW plus the LMR16006's 7 V"),
+    # U5 joins the pair to PB6 / PB7 only with S low, which is USB mode (the lever board's circuit)
+    "USB_DP": ("abs", dict(v=3.6, vt=3.6, vf=5.0, why="USBFS D+ through U5 (VOH 3.6 V max, USB 2.0 7.1.1), joined only in USB "
+                                                    "mode; 5 V only with a ribbon fault")),
+    "USB_DM": ("abs", dict(v=3.6, vt=3.6, vf=5.0, why="USBFS D- through U5, joined only in USB mode; 5 V only with a ribbon fault")),
+    # the clamp (connector_board.py, THE 28 V CLAMP)
+    "CLAMP_DIV": ("ratio", "+24V", 499.0 / (10000.0 + 998.0), "the clamp divider's lower tap: R33 of R31 + R32 + R33"),
+    "CLAMP_K": ("ratio", "+24V", 36.0 / 136.0, "U3's cathode, behind the cascode Q5: under Q5's gate (R47 of R40 + R47)"),
+    "CLAMP_KD": ("like", "+24V", 0.0, "Q5's drain: at VM through R34 + R35 while the clamp is off"),
+    "CLAMP_GATE": ("like", "+24V", 0.0, "Q1's gate: at VM through R34 while the clamp is off"),
+    "CLAMP_DUMP": ("like", "+24V", 0.0, "Q1's drain: VM while the clamp conducts"),
+    "CLAMP_DUMP_MID": ("ratio", "+24V", 0.5, "the middle of the 2s2p load"),
+    # each driver's own nets (TMC2209 rev 1.03 pp.9-10)
+    **{"M%d_%s" % (m, x): ("like", "+24V", 0.0, "a bridge output: VS while its high side is on")
+       for m in range(1, 11) for x in ("A1", "A2", "B1", "B2")},
+    **{"M%d_%s" % (m, x): ("abs", dict(v=0.4, vt=1.0, why="sense resistor: 0.325 V at full scale (TMC2209 p.52), "
+                                                         "a volt allowed for the commutation spike"))
+       for m in range(1, 11) for x in ("BRA", "BRB")},
+    **{"M%d_5V" % m: ("abs", dict(v=5.25, vt=5.25, why="the driver's own 5VOUT regulator: 4.65-5.25 V (TMC2209 p.74)"))
+       for m in range(1, 11)},
+    **{"M%d_CPO" % m: ("abs", dict(v=5.25, vt=5.5, why="charge pump driver output: swings ground to 5VOUT (TMC2209 p.9)"))
+       for m in range(1, 11)},
+    **{"M%d_%s" % (m, x): ("like", "+24V", 5.5, "charge pump: VS plus one 5VOUT (TMC2209 p.9, VCP tied to VS by 100 nF)")
+       for m in range(1, 11) for x in ("CPI", "VCP")},
+}
+FET_VGS["connector_board"] = {
+    "Q1": ("div", "+24V", "R34", "R35", "gate divider: Vgs = -VM x R34/(R34+R35) with the cascode fully on"),
+    "Q5": ("fixed", 37.61 * 36.0 / 136.0, "gate on R40 / R47 from VM, source at U3's cathode (above ground): "
+                                          "Vgs is under the gate's own level, entered at the rail's FAULT figure"),
+}
+CAP_ACROSS["connector_board"] = {
+    "C9": ("fixed", 7.0, "bootstrap: CB-SW, held by the LMR16006 (abs max 7 V)"),
+    **{"C%d" % (100 + 10 * m + 3): ("fixed", 5.5, "VCP to VS: one charge-pump step, the driver's 5VOUT (TMC2209 p.9)")
+       for m in range(1, 11)},
+    **{"C%d" % (100 + 10 * m + 2): ("fixed", 28.0, "CPO to CPI, the flying capacitor: one VS (TMC2209 p.9 asks 50 V for it)")
+       for m in range(1, 11)},
+}
+RES_MODEL["connector_board"] = {
+    "R4": ("v", lambda L, R: PARTS["C12084"]["vod_max"], "bus A termination, switched in by U5 in CAN mode: SN65HVD230 "
+                                                         "dominant VOD max 3 V, 100 % dominant"),
+    "R31": ("v", lambda L, R: L("+24V")["v"] - 2.48, "clamp divider top: VM less U3's 2.495 V reference, always on"),
+    **{r: ("i", lambda L, R: L("+24V")["v"] / (R("R31") + R("R32") + R("R33")), "the clamp divider's lower leg: the string's "
+                                                                                 "own current, 2.3 mA") for r in ("R32", "R33")},
+    "R34": ("v", 4.5, "Q1's gate-source resistor: while the clamp regulates, Vgs is what 2.8 A needs -- under 4.5 V "
+                      "(SQD50P06-15L transfer curve); the divider's full 0.4 x VM is only reached far over the clamp"),
+    "R35": ("i", 4.5 / 1000.0, "in series with R34: its current, 4.5 mA while the clamp regulates"),
+    **{"R%d" % (100 + 10 * m + k): ("i", 1.77, "coil sense: the driver's full-scale 1.77 A RMS (0.325 V / 0.13 ohm "
+                                               "with the 20 mohm inside, TMC2209 p.52), every step of the wave")
+       for m in range(1, 11) for k in (0, 1)},
+    **{r: ("i", 0.001, "the clamp's load: no current below 27.2 V, and regulation tops out at 25.37 V (brain.V24_STACK); "
+                       "a stop's pulse is 0.65 J in 25 ms a resistor (connector_board.py open item, CRCW-HP pulse curve)")
+       for r in ("R36", "R37", "R38", "R39")},
 }
 CODE_FALLBACK["connector_board"] = {
     # J1: PZ1.27-2x15P ZZ has no LCSC code yet: its stocked 2 x 8 sibling, as brain_board's J240
