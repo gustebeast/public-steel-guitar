@@ -137,7 +137,6 @@ def optical_panel() -> cq.Workplane:
 def optical_board() -> cq.Workplane:
     """STAND-IN: R2's outline (OPT_R2_X / OPT_R2_Y), flat at the plinth's height."""
     (x0, x1), (ya, yb) = OPT_R2_X, OPT_R2_Y
-    assert abs(x0 - optical_x()[0]) < 0.01, (x0, optical_x(), "R2's -X edge is the panel's")
     return DK._box(x0, x1, ya, yb, PLINTH_TOP, PLINTH_TOP + OP.PCB_T)
 
 
@@ -158,9 +157,11 @@ def optical_board() -> cq.Workplane:
 #     hand, so the board grows there only underneath. The ribbon leaves the socket +X (toward the
 #     endplate) and turns down through the slot to the body cavity, then to the brain on the -Y
 #     wall: about 110 mm more ribbon than from the -Y end.
-#   * R2's BOARD: x OPT_R2_X, y OPT_R2_Y (bronner + branner 2026-12-01). The stand-in below is
-#     drawn to it; the plinth, the trench under the board and the slot's plastic are branner's and
-#     follow (the plinth still ends where the endplate's raised part does).
+#   * R2's BOARD: x OPT_R2_X, y OPT_R2_Y. OWNER 2026-12-01: the board and its panel may reach -X
+#     over the strip the pickup plate reserves for its screw (10.618 today, about to change with
+#     M3 screws) and sit on the panel installed there; so R2 grows OPT_R2_EXT that way, not at
+#     the -Y end under the picking hand. The stand-in below is drawn to it; the shelf under the
+#     -X part, the trench under the board and the slot's plastic are branner's and follow.
 #   * THE SLOT IS IN THE PLINTH AND THE PANEL ONLY (lead): a MIN_WALL_2P web each side in X, and
 #     in Y it starts a web in from the plinth's -Y face. The side rails are nowhere near it
 #     (asserted); if it ever reaches one, the header moves, not the rail.
@@ -190,8 +191,9 @@ J4_PLASTIC = 1.30                               # HX PZ1.27: 5.3 off the board, 
 SLOT_WEB = D.MIN_WALL_2P                        # the plinth's wall either side of the slot
 SLOT_CLR = 0.5                                  # socket to slot, along Y
 OPT_J4_XY = (-26.46, 54.0)                      # J4's body centre, instrument mm (R2, lead 2026-12-01)
-OPT_R2_X = (-32.16, -20.75)                     # R2's board: 11.41 wide, grown +X only
-OPT_R2_Y = (-65.0, 64.5)                        # ...and 129.5 long: both ends past the raised part
+OPT_R2_EXT = 10.0                               # R2's reach -X over the pickup plate's screw strip (elec/optical_board.py EXT_X)
+OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75)        # R2's board: 19.41 wide
+OPT_R2_Y = (-49.0, 64.5)                        # the stand-in's -Y end; +Y past the raised part, for J4
 
 
 def j4_socket_len() -> float:

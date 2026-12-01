@@ -371,15 +371,25 @@ def optical_board():
     _tp("TP25", "3V3D", v3d)
 
 
-# Board, instrument frame (branner + lead 2026-12-01): x -32.16..-20.75 (11.41 wide), y -65.0..+64.5;
-# the sensor row at x -28.0, string lines at y +-4.682, +-14.045, +-23.409, +-32.772, +-42.135
-# (string 1 at +42.135). One trench under it, x -30.66..-22.25, 3.0 deep, stopping 2.0 short of each
-# end: back-side parts up to 2.5 tall inside it, the underside bare within 1.75 of the long edges
-# and 2.0 of the ends. Top side: 1.10 under the strings (|y| < 47), 2.0 at the +Y end, and at the
-# -Y end (y < -47, the picking hand) nothing taller than 0.6. J4 on the underside at the +Y end,
-# centre (-26.46, +54.0), pin 1 toward -Y (lead: the -Y end is under the hand).
-# Board frame: centre origin = instrument (-26.455, -0.25), +X = instrument +X, +Y = instrument +Y.
-ORIGIN_INSTRUMENT = (-26.455, -0.25)
+# Board, instrument frame. OWNER 2026-12-01: "you can make the call for how the plastic should be
+# designed to fit our ideal optical board ... The optical pickup top panel and pcb can extend into
+# that space [the 10.6 mm the pickup plate reserves for its screw] and sit on top of the panel
+# installed there". So the board grows -X by EXT_X over the neighbouring panel instead of growing at
+# the -Y end, which is under the picking hand (lead, branner):
+#   x -32.16 - EXT_X .. -20.75, y -49.0 .. +64.5; the sensor row at x -28.0, string lines at
+#   y +-4.682, +-14.045, +-23.409, +-32.772, +-42.135 (string 1 at +42.135).
+#   One trench under the ORIGINAL strip only, x -30.66..-22.25, 3.0 deep, stopping 2.0 short of each
+#   end: back-side parts up to 2.5 tall inside it; the rest of the underside is bare (it rests on
+#   plastic). Top side: 1.10 under the strings (y < 47), 2.0 at the +Y end.
+#   J4 on the underside at the +Y end, centre (-26.46, +54.0), pin 1 toward -Y (lead).
+# EXT_X is 10.0 of the 10.618 the plate reserves today (8.0 left the converters no column: a 4 x 4 QFN
+# with its escape room wants 7.3 beside the amplifiers); that number is about to change (M3 screws,
+# owner) -- it is one constant here and the placement follows it.
+# Board frame: centre origin, +X = instrument +X, +Y = instrument +Y.
+EXT_X = 10.0
+BOARD_X = (-32.16 - EXT_X, -20.75)
+BOARD_Y = (-49.0, 64.5)
+ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
 STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9.3635 * k for k in range(5))
 PD_OFFSET = 3.6          # photodiode centre from its string's line, along Y; one number, every string
@@ -387,13 +397,14 @@ J4_INSTRUMENT = (-26.46, 54.0)
 BOARD_NOTES = {
     "name": "optical_board",
     "silk_name": "OPTICAL BOARD", "silk_rev": "r2",
-    "outline_mm": (11.41, 129.5),
+    "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
+    "board_x_instrument": list(BOARD_X), "board_y_instrument": list(BOARD_Y),
     "origin_instrument": list(ORIGIN_INSTRUMENT),
-    "sensor_x": SENSOR_X - ORIGIN_INSTRUMENT[0],
+    "sensor_x": round(SENSOR_X - ORIGIN_INSTRUMENT[0], 3),
     "string_y": [round(y - ORIGIN_INSTRUMENT[1], 4) for y in STRING_Y],
     "pd_offset": PD_OFFSET,
     "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
-    "trench": {"x": [-30.66 - ORIGIN_INSTRUMENT[0], -22.25 - ORIGIN_INSTRUMENT[0]], "end_margin": 2.0,
+    "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
     "layers": 4,
     "track_mm": 0.15,

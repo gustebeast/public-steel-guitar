@@ -3,10 +3,10 @@
     py -3.12 elec/optical_board_intent.py <dir>     # reads <dir>/optical_board.{parts,board}.json,
                                                     # writes <dir>/intent.json
 
-Frame: board centre origin, +X = instrument +X, +Y = instrument +Y; 11.41 x 129.5. The sensor row
-runs along Y at x -1.545; string 1 is at +Y. Under the strings (|y| < 47) nothing on top is taller
-than 1.10; the +Y end takes 2.0; the -Y end (the picking hand) only flat passives. The underside
-carries parts only inside branner's trench.
+Frame: board centre origin, +X = instrument +X, +Y = instrument +Y. The sensor row runs along Y
+near the +X side (notes sensor_x); string 1 is at +Y. Under the strings nothing on top is taller
+than 1.10; the +Y end past the strings takes 2.0. The underside carries parts only inside the
+trench under the +X strip; the -X part of the board rests on the neighbouring panel.
 """
 import json
 import os
@@ -25,6 +25,7 @@ X1, Y1 = W / 2.0, L / 2.0
 SX, SY, PDO = notes["sensor_x"], notes["string_y"], notes["pd_offset"]
 TX0, TX1 = notes["trench"]["x"]
 TY = Y1 - notes["trench"]["end_margin"]
+NY = max(notes["string_y"]) + 4.6          # past string 1's cell: the +Y end
 GEN, BR = "elec/optical_board.py", "branner 2026-12-01"
 R = []
 
@@ -38,10 +39,11 @@ r("outline", "every part on the laminate", "notes outline_mm")
 # ---------------------------------------------------------------- sides
 # Taller than 1.10 goes underneath, into the trench: SOT-23 (1.12), SOT-23-5 / -6 (1.45), SOT-89
 # (1.6), TSSOP (1.2), 0805 capacitors (1.25), and the emitters and J4, which are designed there.
-# The two converters of the -Y end sit underneath too: nothing over 0.6 on top there.
-BACK_FP = ("SOT-23", "SOT-23-5", "SOT-23-6", "SOT-89-5", "TSSOP-14_4.4x5mm_P0.65mm", "C_0805_2012Metric",
-           "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm", "PinHeader_2x10_P1.27mm_Vertical_SMD")
-SOUTH_ADC = ("U17", "U18")
+BACK_FP = ("SOT-23", "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm", "PinHeader_2x10_P1.27mm_Vertical_SMD")
+# ...and the other tall ones (SOT-23-5 / -6 1.45, SOT-89 1.6, TSSOP 1.2, 0805 capacitors 1.25) stand
+# on top past the strings, at the +Y end, where 2.0 is free
+TALL_FP = ("SOT-23-5", "SOT-23-6", "SOT-89-5", "TSSOP-14_4.4x5mm_P0.65mm", "C_0805_2012Metric")
+SOUTH_ADC = ()
 back = sorted(ref for ref, p in parts.items()
               if p["fpid"].split(":")[-1] in BACK_FP or ref in SOUTH_ADC)
 for ref in back:
@@ -52,19 +54,21 @@ for ref in back:
 for i, y in enumerate(SY, 1):
     r("fixed", "emitter on its string's line, leads along Y so they stay inside the trench", BR,
       ref="D%d" % i, xy=[SX, y], rot=90.0, hold="mechanical")
-    for side, sgn in (("A", 1.0), ("B", -1.0)):
+    for side, sgn in (("A", -1.0), ("B", 1.0)):       # the amplifier's B half is its +Y pin row
         r("fixed", "photodiode %.1f mm from the emitter's hole: shadowed from the dome by the rim" % PDO,
           "optray.py 2026-12-01", ref="PD%d%s" % (i, side), xy=[SX, y + sgn * PDO], rot=0.0, hold="physical")
 jx, jy = notes["j4_xy"]
 r("fixed", "ribbon header on the underside at the +Y end, pin 1 toward -Y", "lead 2026-12-01",
-  ref="J4", xy=[jx, jy], rot=90.0, hold="mechanical")
+  ref="J4", xy=[jx, jy], rot=0.0, hold="mechanical")
 
 # the underside is bare outside the trench: two ledges and the two ends
 REG = {
     "trench": [[TX0, -TY], [TX1, -TY], [TX1, TY], [TX0, TY]],
-    "north": [[-X1, 47.0], [X1, 47.0], [X1, Y1], [-X1, Y1]],
-    "south": [[-X1, -Y1], [X1, -Y1], [X1, -47.0], [-X1, -47.0]],
-    "board": [[-X1, -Y1], [X1, -Y1], [X1, Y1], [-X1, Y1]],
+    "north": [[-X1, NY], [X1, NY], [X1, Y1], [-X1, Y1]],
+    # under the strings, either side of the cells: -X of the amplifiers (5.9 wide: the converters)
+    # and +X of the photodiodes (5.4 wide: the probe pads, the ballasts between them)
+    "east": [[SX + 1.8, -Y1], [X1, -Y1], [X1, NY], [SX + 1.8, NY]],
+    "west": [[-X1, -Y1], [SX - 6.3, -Y1], [SX - 6.3, NY], [-X1, NY]],
 }
 for n, p in REG.items():
     r("region", "floorplan band", "hand", name=n, poly=p, exclusive=False)
@@ -72,11 +76,15 @@ r("in_region", "underside parts only inside the trench (the board rests on the l
   refs=[x for x in back if x != "J4"], region="trench")
 
 # ---------------------------------------------------------------- converters at the ends
-conv = {"U14": "north", "U15": "north", "U16": "north", "U17": "south", "U18": "south"}
-r("in_region", "converters for strings 1-6 at the +Y end, by the ribbon", "hand",
-  refs=["U14", "U15", "U16"], region="north")
-r("in_region", "converters for strings 7-10 under the -Y end: the top there stays flat", BR,
-  refs=["U17", "U18"], region="south")
+east = ["U3", "C14", "R50", "R51"]
+for k in range(5):
+    u = "U%d" % (14 + k)
+    east += [u, "Rs%d1" % (k + 1)] + [x for x in parts if x.startswith(("Cs%d" % (k + 1), "Ci%d" % (k + 1), "Cm%d" % (k + 1)))]
+    r("near", "each converter beside its two strings", "hand", ref=u, target="U%d" % (21 + 2 * k),
+      max_mm=16.0, hard=False)
+r("in_region", "converters and the expander -X of the amplifiers", "hand", refs=sorted(set(east)), region="west")
+r("in_region", "ballasts and gate pull-downs +X of the sensor row, between the probe pads", "hand",
+  refs=["R%d" % i for i in range(1, 21)], region="east")
 for k in range(5):
     u = "U%d" % (14 + k)
     for j in (1, 3, 5, 6, 8, 9):
@@ -92,26 +100,47 @@ for k in range(5):
           max_mm=6.0, hard=False)
 
 # ---------------------------------------------------------------- the string cells
-for i in range(1, 11):
+# ONE CELL, TEN TIMES, laid out round the amplifier's pins (board axes, offsets from the amplifier):
+# the dual stands 4.5 mm -X of the hole, turned 90 so its B half (pins 5-7) faces the +Y photodiode
+# and its A half (pins 1-3) the -Y one. Each feedback resistor lies just past its pin row with the
+# summing pad toward the photodiode: pin -> resistor -> photodiode cathode is one straight 3 mm run
+# with nothing beside it but its own capacitor. The probe pad sits outboard on the output.
+U_DX, A_ROT = -4.5, 90.0
+CELL = {                       # ref pattern: (dx, dy, rot) in BOARD axes from the amplifier
+    "Rf%dB": (0.0, 3.65, 180.0), "Cf%dB": (2.245, 3.14, 270.0),
+    "Rf%dA": (0.0, -3.65, 180.0), "Cf%dA": (2.245, -3.14, 90.0),
+    "Cd%d": (2.245, 0.0, 270.0),         # between the amplifier and the hole; V+ and ground by via
+}
+# probe pads +X of the photodiodes (the outputs leave on an inner layer anyway): the -X side of
+# the amplifiers stays one clear column, wide enough for the converters
+TPS = {"A": (4.5 + 3.4, -1.6), "B": (4.5 + 3.4, 1.6)}
+
+
+def _local(dx, dy, rot):
+    """Board-axis offset -> the anchor's frame (anchor at A_ROT = 90: R(-90) (dx, dy) = (dy, -dx))."""
+    return [dy, -dx, (rot - A_ROT) % 360.0]
+
+
+for i, y in enumerate(SY, 1):
     d, u = "D%d" % i, "U%d" % (20 + i)
-    r("near", "the string's amplifier beside its photodiodes: summing nodes of a few mm", "R1 bench report",
-      ref=u, target=d, max_mm=5.5, hard=False)
-    r("near", "", GEN, ref="Cd%d" % i, target=u, max_mm=4.0, hard=False)
-    for s in "AB":
-        n = "%d%s" % (i, s)
-        r("near", "feedback at the summing pin", GEN, ref="Rf" + n, target=u, max_mm=4.0, hard=False)
-        r("near", "feedback at the summing pin", GEN, ref="Cf" + n, target=u, max_mm=4.0, hard=False)
-        tp = "TP%d" % (2 * (i - 1) + (1 if s == "A" else 2))
-        r("near", "probe pad at its amplifier", GEN, ref=tp, target=u, max_mm=8.0, hard=False)
-    r("near", "enable switch under its emitter", GEN, ref="Q%d" % (10 + i), target=d, max_mm=6.0, hard=False)
-    r("near", "", GEN, ref="R%d" % (10 + i), target="Q%d" % (10 + i), max_mm=5.0, hard=False)
-    r("near", "ballast by its emitter", GEN, ref="R%d" % i, target=d, max_mm=7.0, hard=False)
+    r("fixed", "the string's amplifier beside its photodiodes: summing nodes of 3 mm", "R1 bench report",
+      ref=u, xy=[SX + U_DX, y], rot=A_ROT, hold="physical")
+    mem = {k % i: _local(*v) for k, v in CELL.items()}
+    for sd, (tx, ty) in TPS.items():
+        mem["TP%d" % (2 * (i - 1) + (1 if sd == "A" else 2))] = _local(tx, ty, 0.0)
+    r("group", "the amplifier cell: feedback at the summing pins, bypass at V+, probe pads on the outputs",
+      "TLV9062 pinout + hand", anchor=u, members=mem)
+    r("fixed", "enable switch in the trench beside its emitter", GEN, ref="Q%d" % (10 + i),
+      xy=[SX + 3.7, y], rot=90.0, hold="physical")
+    r("near", "", GEN, ref="R%d" % (10 + i), target="Q%d" % (10 + i), max_mm=7.0, hard=False)
+    r("near", "ballast by its emitter", GEN, ref="R%d" % i, target=u, max_mm=9.0, hard=False)
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
       hard=False, nets=["TIA_IN_%dA" % i, "TIA_IN_%dB" % i], max_mm=8.0, weight=10.0)
 
 # ---------------------------------------------------------------- power and logic
-r("in_region", "power enters at the ribbon: regulators, bead and bulk at the +Y end", "hand",
-  refs=["C1", "C2", "FB1", "C3", "U8", "U9", "U4", "C9"], region="north")
+tall = sorted(ref for ref, p in parts.items() if p["fpid"].split(":")[-1] in TALL_FP)
+r("in_region", "power enters at the ribbon, and everything over 1.10 tall stands past the strings: the +Y end",
+  BR, refs=sorted(set(["J4", "C1", "C2", "FB1", "C3"] + tall)), region="north")
 for ref, tgt, mm, why in (
         ("C1", "J4", 8.0, "5 V bulk at the ribbon"), ("C2", "J4", 8.0, ""), ("FB1", "J4", 12.0, ""),
         ("C3", "FB1", 5.0, ""), ("U8", "C3", 7.0, ""), ("U9", "C3", 9.0, ""),
@@ -130,8 +159,8 @@ for ref, tgt, mm, why in (
 r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=False, nets=["LED_ADJ"],
   max_mm=6.0, weight=5.0)
 r("tight", "MID divider node", GEN, hard=False, nets=["MID_RAW"], max_mm=6.0, weight=5.0)
-for t in ("TP21", "TP22", "TP23", "TP24", "TP25"):
-    pass
+for t, tgt in (("TP21", "U4"), ("TP22", "U11"), ("TP23", "U9"), ("TP24", "U9"), ("TP25", "U8")):
+    r("near", "rail probe pad by its source", GEN, ref=t, target=tgt, max_mm=14.0, hard=False)
 for t in [x for x in parts if x.startswith("TP")]:
     r("access", "probe pad: 0.75 clear all round", GEN, ref=t, tool_d=2.5, side="top", hard=True)
 
