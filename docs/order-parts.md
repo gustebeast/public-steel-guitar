@@ -11,14 +11,15 @@ A part that is not in this file is not on a board, whatever another document say
 | `0R` | C17168 | 8 | fret_led_mid, fret_led_key |
 | `100k` | C25741 | 90 | lever_sensor, brain_board, optical, fret_led_key |
 | `100k 0.1%` | C136979 | 1 | brain_board |
-| `100nF` | C307331 | 271 | lever_sensor, brain_board, optical, ui_board, fret_led_mid, fret_led_key |
+| `100nF` | C307331 | 267 | lever_sensor, brain_board, optical, ui_board, fret_led_mid, fret_led_key |
 | `100nF C0G` | C170182 | 1 | brain_board |
 | `100pF/50V` | C1546 | 1 | brain_board |
 | `100R` | C25076 | 5 | brain_board, optical |
-| `10k` | C25744 | 81 | lever_sensor, brain_board, optical, ui_board |
+| `10k` | C25744 | 80 | lever_sensor, brain_board, optical, ui_board |
 | `10k 0.1%` | C190095 | 2 | brain_board |
 | `10k 0.1%` | C95204 | 1 | brain_board |
 | `10nF C0G` | C22400107 | 41 | brain_board, optical |
+| `10R` | C25077 | 2 | brain_board |
 | `10uF` | C15525 | 16 | brain_board, optical |
 | `10uF/16V` | C15850 | 28 | brain_board, connector_board, optical, ui_board |
 | `10uF/25V` | C96446 | 1 | brain_board |
@@ -34,7 +35,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `15pF` | C1548 | 22 | lever_sensor |
 | `180R 100mW` | C413069 | 10 | optical |
 | `18k2 1%` | C2076827 | 1 | brain_board |
-| `1k` | C11702 | 11 | brain_board, optical, fret_led_key |
+| `1k` | C11702 | 9 | brain_board, optical, fret_led_key |
 | `1k2 1206` | C17891 | 1 | brain_board |
 | `1M` | C26083 | 13 | lever_sensor, brain_board |
 | `1N4148WT` | C917006 | 2 | brain_board |
@@ -45,14 +46,13 @@ A part that is not in this file is not on a board, whatever another document say
 | `2.2pF` | C325452 | 20 | optical |
 | `2.2uF` | C377773 | 9 | brain_board, optical |
 | `2.2uF/100V` | C92775 | 2 | brain_board |
-| `2.2uF/16V` | C170151 | 2 | brain_board |
 | `2.2uF/50V` | C913904 | 1 | brain_board |
 | `200k 1%` | C25764 | 1 | fret_led_key |
-| `200R` | C25087 | 2 | brain_board |
 | `220nF/50V` | C64705 | 1 | brain_board |
 | `220R` | C17557 | 1 | brain_board |
 | `220R` | C25091 | 2 | brain_board |
 | `22k` | C25768 | 1 | brain_board |
+| `22k6` | C26960 | 2 | brain_board |
 | `22nF/50V` | C1532 | 1 | brain_board |
 | `22pF` | C1555 | 1 | brain_board |
 | `22uF/16V` | C45783 | 5 | brain_board, optical |
@@ -83,17 +83,16 @@ A part that is not in this file is not on a board, whatever another document say
 | `470nF/25V` | C92361 | 1 | brain_board |
 | `470nF/50V` | C77572 | 1 | brain_board |
 | `470R` | C25117 | 2 | brain_board |
+| `49k9` | C25897 | 2 | brain_board |
 | `49k9 1%` | C137969 | 6 | brain_board |
-| `4k7` | C25900 | 12 | brain_board, optical |
+| `4k7` | C25900 | 10 | brain_board, optical |
 | `4mR 1W` | C326588 | 2 | brain_board |
 | `4u7/10V` | C1705 | 1 | brain_board |
 | `56k` | C25796 | 1 | brain_board |
-| `5k1` | C25905 | 6 | brain_board, optical |
-| `5mR 1W` | C6351848 | 2 | brain_board |
+| `5k1` | C25905 | 4 | brain_board, optical |
 | `649k 0.1%` | C5266147 | 1 | brain_board |
 | `68k1 1%` | C11537 | 1 | brain_board |
 | `68R` | C163455 | 4 | brain_board |
-| `6k2` | C25915 | 2 | brain_board |
 | `744273501` | C2651123 | 2 | brain_board |
 | `74LVC1G17GV,125` | C6076 | 1 | brain_board |
 | `750R` | C25132 | 1 | brain_board |
@@ -108,7 +107,6 @@ A part that is not in this file is not on a board, whatever another document say
 | `AO3401A` | C15127 | 23 | lever_sensor, optical |
 | `AP2112K-3.3TRG1` | C51118 | 12 | lever_sensor, brain_board |
 | `AP2114H-3.3TRG1` | C150716 | 2 | brain_board, optical |
-| `AP33772SDKZ-13` | C24374260 | 2 | brain_board |
 | `APS1513M100F` | C49261410 | 1 | brain_board |
 | `B0509S-1WR3` | C5369463 | 1 | brain_board |
 | `B4B-PH-SM4-TB` | C160354 | 2 | connector_board |
@@ -117,19 +115,21 @@ A part that is not in this file is not on a board, whatever another document say
 | `BLM18KG601SN1D` | C85833 | 1 | optical |
 | `BSS138-7-F` | C40912 | 3 | brain_board |
 | `BZT52C10T-7` | C248313 | 1 | brain_board |
-| `BZT52C12T-7` | C507911 | 5 | brain_board |
+| `BZT52C12T-7` | C507911 | 3 | brain_board |
 | `CH32V203C8T6` | C3001172 | 11 | lever_sensor |
 | `CH334F` | C5187527 | 1 | optical |
 | `CH334P` | C5373042 | 1 | brain_board |
 | `CH340C` | C84681 | 1 | optical |
 | `CJO05-240003320B30` | C712738 | 1 | optical |
 | `DF40C-100DS-0.4V(51)` | C597931 | 2 | brain_board |
+| `DMP4015SPS-13` | C155290 | 2 | brain_board |
 | `DSHP01TSGER` | C3293141 | 21 | can_tee, lever_sensor |
 | `DSS16` | C7467023 | 1 | optical |
 | `ESD5B5.0ST1G` | C93623 | 4 | connector_board |
 | `FRC2512F1R20TS` | C2960682 | 2 | brain_board, optical |
 | `FXL0630-4R7-M` | C167220 | 2 | brain_board |
 | `G6K-2F-Y-DC5` | C47190 | 1 | brain_board |
+| `HUSB238_002DD` | C7471904 | 2 | brain_board |
 | `INA226AIDGSR` | C49851 | 1 | brain_board |
 | `ISO7710FDR` | C2865544 | 1 | brain_board |
 | `ISO7740DBQR` | C2877511 | 1 | brain_board |
@@ -137,8 +137,6 @@ A part that is not in this file is not on a board, whatever another document say
 | `JFC1206-1200FS` | C136345 | 1 | fret_led_key |
 | `JFC1206-1300FS` | C136347 | 1 | brain_board |
 | `JFC1206-1400FS` | C136349 | 1 | brain_board |
-| `KT-0603G` | C12624 | 1 | brain_board |
-| `KT-0603R` | C2286 | 1 | brain_board |
 | `LESD5L5.0CT1G` | C5274293 | 26 | lever_sensor, brain_board |
 | `LM5122MHX/NOPB` | C77241 | 1 | brain_board |
 | `LM74700QDBVRQ1` | C2941042 | 3 | brain_board |
@@ -151,8 +149,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `MA730GQ-Z` | C161798 | 11 | lever_sensor |
 | `MX15EDGRC-3.5-02P` | C5188295 | 1 | brain_board |
 | `MX15EDGRC-3.5-04P` | C5188297 | 12 | connector_board |
-| `NCEP4090GU` | C502976 | 7 | brain_board |
-| `NCP15XH103F03RC` | C77131 | 2 | brain_board |
+| `NCEP4090GU` | C502976 | 5 | brain_board |
 | `NMJ6HCD2` | C368502 | 1 | brain_board |
 | `NUP2105LT1G` | C14486 | 1 | connector_board |
 | `PB-22E85-S-5.7C-C-W` | C22462024 | 1 | ui_board |
@@ -252,7 +249,7 @@ A part that is not in this file is not on a board, whatever another document say
 
 ## `brain_board`
 
-1 per instrument. 476 placed part(s) in 158 line(s); 8 pad(s) and jumper(s) that are copper, not parts.
+1 per instrument. 453 placed part(s) in 155 line(s); 9 pad(s) and jumper(s) that are copper, not parts.
 
 | Qty | Designators | Part or value | Package | LCSC |
 |--:|---|---|---|---|
@@ -261,7 +258,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 13 | C3, C4, C18, C65, C94-C97, C202, C245, C296, C299, C315 | `100nF/50V` | C_0402_1005Metric | C307331 |
 | 7 | C5, C6, C64, C221, C222, C231, C232 | `22uF/25V` | C_1206_3216Metric | C12891 |
 | 14 | C7, C9, C20, C21, C23, C25, C27, C29, C38-C40, C42, C138, C152 | `10uF` | C_0805_2012Metric | C15850 |
-| 74 | C8, C13, C14, C19, C22, C26, C28, C30, C43, C44, C46-C48, C50, C52, C54-C57, C59-C62, C68, C81, C83, C87, C89, C116-C118, C120-C133, C137, C139, C140, C165-C170, C220, C226-C228, C230, C233-C235, C237, C238, C241, C247, C250, C259-C262, C300, C323, C333 | `100nF` | C_0402_1005Metric | C307331 |
+| 70 | C8, C13, C14, C19, C22, C26, C28, C30, C43, C44, C46-C48, C50, C52, C54-C57, C59-C62, C68, C116-C118, C120-C133, C137, C139, C140, C165-C170, C220, C226-C228, C230, C233-C235, C237, C238, C241, C247, C250, C259-C262, C300, C323, C333 | `100nF` | C_0402_1005Metric | C307331 |
 | 2 | C15, C16 | `12pF` | C_0402_1005Metric | C1547 |
 | 1 | C24 | `1uF` | C_0805_2012Metric | C28323 |
 | 1 | C31 | `10uF` | C_0402_1005Metric | C15525 |
@@ -274,7 +271,6 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | C66, C332 | `1uF/10V` | C_0402_1005Metric | C52923 |
 | 4 | C67, C85, C91, C98 | `100nF/25V` | C_0402_1005Metric | C307331 |
 | 4 | C80, C84, C86, C90 | `10uF/35V` | C_1206_3216Metric | C13585 |
-| 2 | C82, C88 | `2.2uF/16V` | C_0402_1005Metric | C170151 |
 | 2 | C92, C93 | `22uF/35V` | C_1210_3225Metric | C778721 |
 | 3 | C119, C151, C153 | `10uF/16V` | C_0805_2012Metric | C15850 |
 | 2 | C160, C164 | `4.7uF/10V` | C_0805_2012Metric | C1779 |
@@ -300,14 +296,12 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | D5, D7 | `TPD1E10B06DYARQ1` | D_SOD-523 | C3013901 |
 | 2 | D11, D15 | `SMBJ22A` | D_SMB | C224015 |
 | 3 | D14, D16, D24 | `SS34` | D_SMA | C8678 |
-| 1 | D18 | `KT-0603R` | LED_0603_1608Metric | C2286 |
-| 5 | D20-D23, D212 | `BZT52C12T-7` | D_SOD-523 | C507911 |
+| 3 | D20, D22, D212 | `BZT52C12T-7` | D_SOD-523 | C507911 |
 | 1 | D25 | `SMF6.0A` | D_SOD-123F | C178260 |
 | 3 | D28, D213, D221 | `BAT54WS` | D_SOD-323 | C124205 |
 | 1 | D201 | `SMF24A` | D_SOD-123F | C169430 |
 | 1 | D203 | `SMCJ26A` | D_SMC | C310042 |
 | 1 | D208 | `BZT52C10T-7` | D_SOD-523 | C248313 |
-| 1 | D218 | `KT-0603G` | LED_0603_1608Metric | C12624 |
 | 3 | D219, D220, D222 | `PESD2USB5UX` | SOT-23 | C3709087 |
 | 1 | F201 | `JFC1206-1400FS` | Fuse_1206_3216Metric | C136349 |
 | 1 | F203 | `JFC1206-1300FS` | Fuse_1206_3216Metric | C136347 |
@@ -327,12 +321,13 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | L1, L202 | `FXL0630-4R7-M` | L_Changjiang_FXL0630 | C167220 |
 | 1 | L204 | `APS1513M100F` | L_Bourns_SRP1513CA_15.5x16.5mm | C49261410 |
 | 1 | Q1 | `AO3400A` | SOT-23 | C20917 |
-| 7 | Q4-Q8, Q208, Q209 | `NCEP4090GU` | TDSON-8-1 | C502976 |
+| 2 | Q4, Q5 | `DMP4015SPS-13` | TDSON-8-1 | C155290 |
+| 5 | Q6-Q8, Q208, Q209 | `NCEP4090GU` | TDSON-8-1 | C502976 |
 | 9 | Q20, Q203, Q210, Q212, Q214-Q217, Q219 | `2N7002` | SOT-23 | C8545 |
 | 1 | Q202 | `SQD50P06-15L` | TO-252-2 | C3281500 |
 | 3 | Q218, Q230, Q231 | `BSS138-7-F` | SOT-23 | C40912 |
 | 3 | R5, R310, R311 | `100R` | R_0402_1005Metric | C25076 |
-| 32 | R6, R7, R14, R15, R24, R25, R28, R42, R47, R80-R83, R117, R120, R122, R124, R126, R203, R204, R216, R218, R219, R221, R225, R238, R255, R257, R314, R330, R331, R334 | `10k` | R_0402_1005Metric | C25744 |
+| 31 | R6, R7, R14, R15, R24, R25, R28, R42, R47, R80-R83, R117, R120, R122, R203, R204, R216, R218, R219, R221, R225, R227, R238, R255, R257, R314, R330, R331, R334 | `10k` | R_0402_1005Metric | C25744 |
 | 2 | R8, R263 | `1M` | R_0402_1005Metric | C26083 |
 | 2 | R9, R20 | `220R` | R_0402_1005Metric | C25091 |
 | 29 | R10, R11, R16-R18, R21, R22, R36-R39, R45, R64, R88, R92, R217, R220, R224, R226, R236, R237, R251, R252, R256, R258, R261, R307, R323, R324 | `100k` | R_0402_1005Metric | C25741 |
@@ -342,16 +337,15 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | R40, R46 | `150k` | R_0402_1005Metric | C25755 |
 | 1 | R41 | `900k 0.1%` | R_1206_3216Metric | C871499 |
 | 1 | R43 | `2k74 1%` | R_0402_1005Metric | C33360 |
-| 10 | R44, R87, R91, R123, R125, R228, R229, R253, R254, R317 | `4k7` | R_0402_1005Metric | C25900 |
+| 8 | R44, R87, R91, R228, R229, R253, R254, R317 | `4k7` | R_0402_1005Metric | C25900 |
 | 7 | R48-R54 | `2k2` | R_0402_1005Metric | C25879 |
 | 1 | R60 | `1k2 1206` | R_1206_3216Metric | C17891 |
 | 1 | R65 | `56k` | R_0402_1005Metric | C25796 |
-| 2 | R70, R75 | `5mR 1W` | R_0805_2012Metric | C6351848 |
-| 2 | R71, R76 | `6k2` | R_0402_1005Metric | C25915 |
-| 2 | R72, R77 | `200R` | R_0402_1005Metric | C25087 |
-| 4 | R73, R74, R78, R79 | `5k1` | R_0402_1005Metric | C25905 |
+| 2 | R71, R76 | `5k1` | R_0402_1005Metric | C25905 |
+| 2 | R72, R77 | `49k9` | R_0402_1005Metric | C25897 |
+| 2 | R73, R78 | `22k6` | R_0402_1005Metric | C26960 |
+| 2 | R74, R79 | `10R` | R_0402_1005Metric | C25077 |
 | 1 | R86 | `15k 1%` | R_0402_1005Metric | C25756 |
-| 8 | R97, R227, R230-R233, R315, R316 | `1k` | R_0402_1005Metric | C11702 |
 | 1 | R98 | `FRC2512F1R20TS` | R_2512_6332Metric | C2960682 |
 | 2 | R112, R309 | `4mR 1W` | R_2512_6332Metric | C326588 |
 | 1 | R205 | `120R` | R_0603_1608Metric | C22787 |
@@ -359,6 +353,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | R211 | `30k1 1%` | R_0402_1005Metric | C2076806 |
 | 1 | R213 | `23k2 1%` | R_0402_1005Metric | C25873 |
 | 6 | R222, R235, R244, R301, R303, R312 | `49k9 1%` | R_0402_1005Metric | C137969 |
+| 6 | R230-R233, R315, R316 | `1k` | R_0402_1005Metric | C11702 |
 | 1 | R239 | `649k 0.1%` | R_0603_1608Metric | C5266147 |
 | 4 | R240-R243 | `68R` | R_0402_1005Metric | C163455 |
 | 1 | R245 | `10k 0.1%` | R_0603_1608Metric | C95204 |
@@ -376,7 +371,6 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | R321 | `750R` | R_0402_1005Metric | C25132 |
 | 1 | R322 | `220R` | R_0805_2012Metric | C17557 |
 | 4 | R325, R326, R332, R333 | `33R` | R_0402_1005Metric | C25105 |
-| 2 | RT1, RT2 | `NCP15XH103F03RC` | R_0402_1005Metric | C77131 |
 | 1 | U1 | `STM32H743IIT6` | LQFP-176_24x24mm_P0.5mm | C89597 |
 | 1 | U2 | `PCM1808PWR` | TSSOP-14_4.4x5mm_P0.65mm | C55513 |
 | 1 | U3 | `PCM5102APWR` | TSSOP-20_4.4x6.5mm_P0.65mm | C107671 |
@@ -385,7 +379,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 4 | U7-U9, U11 | `TLV9061IDBVR` | SOT-23-5 | C398358 |
 | 1 | U10 | `AD8402ARZ10` | SOIC-14_3.9x8.7mm_P1.27mm | C578716 |
 | 1 | U12 | `TS5A3159DCKR` | SOT-363_SC-70-6 | C46388 |
-| 2 | U13, U14 | `AP33772SDKZ-13` | QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm | C24374260 |
+| 2 | U13, U14 | `HUSB238_002DD` | DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm | C7471904 |
 | 4 | U15, U206, U211, U212 | `TPS2553DBVR` | SOT-23-6 | C55266 |
 | 1 | U16 | `INA226AIDGSR` | MSOP-10_3x3mm_P0.5mm_Tight | C49851 |
 | 3 | U17, U38, U46 | `TS3USB221RSER` | Texas_UQFN-10_1.5x2mm_P0.5mm | C130085 |
@@ -413,7 +407,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | U220 | `LM5122MHX/NOPB` | Texas_PWP0020A | C77241 |
 | 1 | Y1 | `TAXM25M4RDBCCT2T` | Crystal_SMD_3225-4Pin_3.2x2.5mm | C403946 |
 | 1 | Y2 | `X322512MOB4SI` | Crystal_SMD_3225-4Pin_3.2x2.5mm | C70565 |
-| 8 | NT11, NT12, NT21, NT22, NT205-NT208 | `NetTie` | NetTie-2_SMD_Pad0.5mm | NO CODE |
+| 4 | NT205-NT208 | `NetTie` | NetTie-2_SMD_Pad0.5mm | NO CODE |
 
 ## `connector_board`
 

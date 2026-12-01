@@ -70,11 +70,6 @@
    "v": 5.32,
    "why": "behind R113, the output sense [= +5V_BB+0]"
   },
-  "ACT_LED_A": {
-   "peak": 3.564,
-   "v": 3.465,
-   "why": "through R227"
-  },
   "ADC_IN": {
    "peak": 5.356,
    "v": 5.2,
@@ -1304,58 +1299,36 @@
   "PA_CC1": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd: a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case DS46176 p.1 rates the AP33772S's CC pins for (34 V)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
   },
   "PA_CC2": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd: a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case DS46176 p.1 rates the AP33772S's CC pins for (34 V)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
   },
   "PA_GATE": {
-   "peak": 33.088,
-   "v": 25.0,
-   "why": "through R71"
-  },
-  "PA_GCLAMP": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "common anode of the anti-series gate clamp: at most the source (VOUT), the gate side's zener blocking [= PA_VOUT+0]"
+   "why": "the port P-FET's gate: at its source (VBUS) when off, below it when on [= PA_VBUS+0]"
+  },
+  "PA_GDRV": {
+   "peak": 29.088,
+   "v": 21.0,
+   "why": "HUSB238 GATE, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PA_VBUS+0]"
   },
   "PA_GND_J": {
    "peak": 1.0,
    "v": 0.3,
    "why": "the USB-C ground return on the connector side of the CMC: GND plus the choke's IR drop at 5 A; 1 V a ground-bounce bound (assumed)"
   },
-  "PA_IFB": {
-   "v": 5.33,
-   "why": "U13.15 (IFB) can reach its supply PA_V5V"
-  },
-  "PA_ISENP_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT11"
+  "PA_ISET": {
+   "v": 2.397,
+   "why": "HUSB238 ISET: its 100 uA source (95 / 100 / 105 uA, datasheet p.6 table 3) into 22k6 1 %"
   },
   "PA_ORGATE": {
    "peak": 42.988,
    "v": 34.9,
    "why": "LM74700 GATE: driven from VCAP, so at most VCAP (SNOSD17G s6.5; GATE-ANODE 15 V abs, s6.1) [= PA_VOUT+13.9]"
-  },
-  "PA_OTP": {
-   "v": 5.33,
-   "why": "U13.13 (OTP) can reach its supply PA_V5V"
-  },
-  "PA_PWR_EN": {
-   "peak": 33.088,
-   "v": 25.0,
-   "why": "AP33772S gate drive from its charge pump (DS46176 p.12, VOUT-Enable Switch); no output level is published, only that PWR_EN may not exceed VCC + 4 V (p.5 abs max), so that is the bound -- ASSUMED, the IC holding its own rating [= PA_VCC+4]"
-  },
-  "PA_V18": {
-   "v": 1.89,
-   "why": "AP33772S V18, '1.8V LDO output for internal use only' (DS46176 p.3 Table 1); no tolerance published, +5 % ASSUMED"
-  },
-  "PA_V5V": {
-   "v": 5.33,
-   "why": "AP33772S V5V LDO output, 4.37 / 4.85 / 5.33 V (DS46176 p.6, V5V section)"
   },
   "PA_VBUS": {
    "peak": 29.088,
@@ -1372,81 +1345,49 @@
    "v": 34.9,
    "why": "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max (SNOSD17G s6.5) [= PA_VOUT+13.9]"
   },
-  "PA_VCC": {
+  "PA_VIN": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "through R70"
-  },
-  "PA_VCC_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT12"
+   "why": "HUSB238 VIN behind its 10 R: VBUS [= PA_VBUS+0]"
   },
   "PA_VOUT": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "behind Q4, the port switch [= PA_VCC+0]"
-  },
-  "PA_VOUT_SNS": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through R72"
+   "why": "behind Q4, the port switch [= PA_VBUS+0]"
   },
   "PB_CC1": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd: a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case DS46176 p.1 rates the AP33772S's CC pins for (34 V)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
   },
   "PB_CC2": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd: a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case DS46176 p.1 rates the AP33772S's CC pins for (34 V)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
   },
   "PB_GATE": {
-   "peak": 33.088,
-   "v": 25.0,
-   "why": "through R76"
-  },
-  "PB_GCLAMP": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "common anode of the anti-series gate clamp: at most the source (VOUT), the gate side's zener blocking [= PB_VOUT+0]"
+   "why": "the port P-FET's gate: at its source (VBUS) when off, below it when on [= PB_VBUS+0]"
+  },
+  "PB_GDRV": {
+   "peak": 29.088,
+   "v": 21.0,
+   "why": "HUSB238 GATE, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PB_VBUS+0]"
   },
   "PB_GND_J": {
    "peak": 1.0,
    "v": 0.3,
    "why": "the USB-C ground return on the connector side of the CMC: GND plus the choke's IR drop at 5 A; 1 V a ground-bounce bound (assumed)"
   },
-  "PB_IFB": {
-   "v": 5.33,
-   "why": "U14.15 (IFB) can reach its supply PB_V5V"
-  },
-  "PB_ISENP_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT21"
+  "PB_ISET": {
+   "v": 2.397,
+   "why": "HUSB238 ISET: its 100 uA source (95 / 100 / 105 uA, datasheet p.6 table 3) into 22k6 1 %"
   },
   "PB_ORGATE": {
    "peak": 42.988,
    "v": 34.9,
    "why": "LM74700 GATE: driven from VCAP, so at most VCAP (SNOSD17G s6.5; GATE-ANODE 15 V abs, s6.1) [= PB_VOUT+13.9]"
-  },
-  "PB_OTP": {
-   "v": 5.33,
-   "why": "U14.13 (OTP) can reach its supply PB_V5V"
-  },
-  "PB_PWR_EN": {
-   "peak": 33.088,
-   "v": 25.0,
-   "why": "AP33772S gate drive from its charge pump (DS46176 p.12, VOUT-Enable Switch); no output level is published, only that PWR_EN may not exceed VCC + 4 V (p.5 abs max), so that is the bound -- ASSUMED, the IC holding its own rating [= PB_VCC+4]"
-  },
-  "PB_V18": {
-   "v": 1.89,
-   "why": "AP33772S V18, '1.8V LDO output for internal use only' (DS46176 p.3 Table 1); no tolerance published, +5 % ASSUMED"
-  },
-  "PB_V5V": {
-   "v": 5.33,
-   "why": "AP33772S V5V LDO output, 4.37 / 4.85 / 5.33 V (DS46176 p.6, V5V section)"
   },
   "PB_VBUS": {
    "peak": 29.088,
@@ -1463,33 +1404,15 @@
    "v": 34.9,
    "why": "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max (SNOSD17G s6.5) [= PB_VOUT+13.9]"
   },
-  "PB_VCC": {
+  "PB_VIN": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "through R75"
-  },
-  "PB_VCC_K": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through NT22"
+   "why": "HUSB238 VIN behind its 10 R: VBUS [= PB_VBUS+0]"
   },
   "PB_VOUT": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "behind Q5, the port switch [= PB_VCC+0]"
-  },
-  "PB_VOUT_SNS": {
-   "peak": 29.088,
-   "v": 21.0,
-   "why": "through R77"
-  },
-  "PDA_INT": {
-   "v": 5.33,
-   "why": "U13.9 (INT) can reach its supply PA_V5V"
-  },
-  "PDA_INT_MCU": {
-   "v": 3.626,
-   "why": "divider off PDA_INT: x 0.6803"
+   "why": "behind Q5, the port switch [= PB_VBUS+0]"
   },
   "PDA_SCL": {
    "peak": 3.45,
@@ -1500,14 +1423,6 @@
    "peak": 3.45,
    "v": 3.349,
    "why": "U1.165 (io) can reach its supply +3V3D; through R81"
-  },
-  "PDB_INT": {
-   "v": 5.33,
-   "why": "U14.9 (INT) can reach its supply PB_V5V"
-  },
-  "PDB_INT_MCU": {
-   "v": 3.626,
-   "why": "divider off PDB_INT: x 0.6803"
   },
   "PDB_SCL": {
    "peak": 3.45,
@@ -1788,16 +1703,6 @@
    "v": 2.665,
    "why": "divider off +5V_CM5: x 0.5000"
   },
-  "STATUS_LED": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U1.110 (io) can reach its supply +3V3D"
-  },
-  "STATUS_LED_A": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "through R97"
-  },
   "SVC_CC1": {
    "peak": 5.432,
    "v": 5.174,
@@ -1905,63 +1810,15 @@
    "v": 3.465,
    "why": "U212.5 (ILIM) can reach its supply CM5_3V3"
   },
-  "U13_NC_10": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U13_NC_11": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U13_NC_14": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U13_NC_18": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U13_NC_19": {
-   "v": 0.0,
-   "why": "not connected"
-  },
   "U13_NC_2": {
    "v": 0.0,
    "why": "not connected"
   },
-  "U13_NC_21": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U13_NC_6": {
-   "v": 5.33,
-   "why": "U13.6 (FLIP) can reach its supply PA_V5V"
-  },
-  "U13_NC_7": {
+  "U13_NC_3": {
    "v": 0.0,
    "why": "not connected"
   },
   "U13_NC_8": {
-   "v": 5.33,
-   "why": "U13.8 (LED) can reach its supply PA_V5V"
-  },
-  "U14_NC_10": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_11": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_14": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_18": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_19": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -1969,21 +1826,13 @@
    "v": 0.0,
    "why": "not connected"
   },
-  "U14_NC_21": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_6": {
-   "v": 5.33,
-   "why": "U14.6 (FLIP) can reach its supply PB_V5V"
-  },
-  "U14_NC_7": {
+  "U14_NC_3": {
    "v": 0.0,
    "why": "not connected"
   },
   "U14_NC_8": {
-   "v": 5.33,
-   "why": "U14.8 (LED) can reach its supply PB_V5V"
+   "v": 0.0,
+   "why": "not connected"
   },
   "U15_ILIM": {
    "peak": 5.432,
@@ -2014,6 +1863,11 @@
    "peak": 3.45,
    "v": 3.349,
    "why": "U1.11 (io) can reach its supply +3V3D"
+  },
+  "U1_NC_110": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U1.110 (io) can reach its supply +3V3D"
   },
   "U1_NC_112": {
    "peak": 3.45,
@@ -2405,6 +2259,16 @@
    "v": 3.349,
    "why": "U1.95 (io) can reach its supply +3V3D"
   },
+  "U1_NC_98": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U1.98 (io) can reach its supply +3V3D"
+  },
+  "U1_NC_99": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "U1.99 (io) can reach its supply +3V3D"
+  },
   "U20_MODE_NC": {
    "v": 0.0,
    "why": "not connected"
@@ -2711,7 +2575,7 @@
   "VSTBY": {
    "peak": 29.088,
    "v": 21.0,
-   "why": "either port's VCC through D14 / D16 (SS34): taken at VBUS, ignoring the drop [= PA_VBUS+0]"
+   "why": "either port's VBUS through D14 / D16 (SS34): taken at VBUS, ignoring the drop [= PA_VBUS+0]"
   }
  },
  "pin_roles": {
@@ -2810,158 +2674,72 @@
    "n": "IN"
   },
   "U13.1": {
-   "n": "ISENP"
+   "n": "VIN"
   },
   "U13.10": {
-   "n": "NC"
+   "n": "GATE"
   },
   "U13.11": {
-   "n": "VSEL"
-  },
-  "U13.12": {
-   "n": "V18"
-  },
-  "U13.13": {
-   "n": "OTP"
-  },
-  "U13.14": {
-   "n": "NC"
-  },
-  "U13.15": {
-   "n": "IFB"
-  },
-  "U13.16": {
-   "n": "CC2"
-  },
-  "U13.17": {
-   "n": "CC1"
-  },
-  "U13.18": {
-   "n": "DN"
-  },
-  "U13.19": {
-   "n": "DP"
+   "gnd": true,
+   "n": "GND"
   },
   "U13.2": {
-   "n": "NC"
-  },
-  "U13.20": {
-   "n": "V5V"
-  },
-  "U13.21": {
-   "n": "NC"
-  },
-  "U13.22": {
-   "n": "VOUT"
-  },
-  "U13.23": {
-   "n": "PWR_EN"
-  },
-  "U13.24": {
-   "n": "VCC"
-  },
-  "U13.25": {
-   "gnd": true,
-   "n": "EPAD"
+   "n": "D+"
   },
   "U13.3": {
-   "gnd": true,
-   "n": "GND"
+   "n": "D-"
   },
   "U13.4": {
-   "n": "SDA"
-  },
-  "U13.5": {
-   "n": "SCL"
-  },
-  "U13.6": {
-   "n": "FLIP"
-  },
-  "U13.7": {
-   "n": "GPIO"
-  },
-  "U13.8": {
-   "n": "LED"
-  },
-  "U13.9": {
-   "n": "INT"
-  },
-  "U14.1": {
-   "n": "ISENP"
-  },
-  "U14.10": {
-   "n": "NC"
-  },
-  "U14.11": {
-   "n": "VSEL"
-  },
-  "U14.12": {
-   "n": "V18"
-  },
-  "U14.13": {
-   "n": "OTP"
-  },
-  "U14.14": {
-   "n": "NC"
-  },
-  "U14.15": {
-   "n": "IFB"
-  },
-  "U14.16": {
-   "n": "CC2"
-  },
-  "U14.17": {
    "n": "CC1"
   },
-  "U14.18": {
-   "n": "DN"
+  "U13.5": {
+   "n": "CC2"
   },
-  "U14.19": {
-   "n": "DP"
+  "U13.6": {
+   "n": "SDA"
   },
-  "U14.2": {
-   "n": "NC"
+  "U13.7": {
+   "n": "SCL"
   },
-  "U14.20": {
-   "n": "V5V"
+  "U13.8": {
+   "n": "VSET"
   },
-  "U14.21": {
-   "n": "NC"
+  "U13.9": {
+   "n": "ISET"
   },
-  "U14.22": {
-   "n": "VOUT"
+  "U14.1": {
+   "n": "VIN"
   },
-  "U14.23": {
-   "n": "PWR_EN"
+  "U14.10": {
+   "n": "GATE"
   },
-  "U14.24": {
-   "n": "VCC"
-  },
-  "U14.25": {
-   "gnd": true,
-   "n": "EPAD"
-  },
-  "U14.3": {
+  "U14.11": {
    "gnd": true,
    "n": "GND"
   },
+  "U14.2": {
+   "n": "D+"
+  },
+  "U14.3": {
+   "n": "D-"
+  },
   "U14.4": {
-   "n": "SDA"
+   "n": "CC1"
   },
   "U14.5": {
-   "n": "SCL"
+   "n": "CC2"
   },
   "U14.6": {
-   "n": "FLIP"
+   "n": "SDA"
   },
   "U14.7": {
-   "n": "GPIO"
+   "n": "SCL"
   },
   "U14.8": {
-   "n": "LED"
+   "n": "VSET"
   },
   "U14.9": {
-   "n": "INT"
+   "n": "ISET"
   },
   "U15.1": {
    "n": "IN"
@@ -4964,18 +4742,6 @@
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
-  "C81.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C82.1": {
-   "max": 16.0,
-   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "C83.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
   "C84.1": {
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
@@ -4991,18 +4757,6 @@
   "C86.1": {
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C87.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
-  },
-  "C88.1": {
-   "max": 16.0,
-   "src": "rated V -- CL05A225KO5NQNC (C170151): Samsung part number code CL05 A 225 K O: 0402, X5R, 2.2 uF, 10 %, 16 V (JLCPCB catalogue C170151, datasheet fetched 2026-11-30 with tools/datasheet.py)"
-  },
-  "C89.1": {
-   "max": 50.0,
-   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C9.1": {
    "max": 25.0,
@@ -5120,11 +4874,6 @@
    "max": 40.0,
    "src": "VRRM -- SS34 (C8678): MDD SS32 thru SS3200 datasheet Rev 2024A5 p.1 maximum ratings, column SS34: VRRM / VDC 40 V, I(AV) 3.0 A, IFSM 80 A; band = cathode (the same figures in the JLCPCB parts API attributes for C8678)"
   },
-  "D18.2": {
-   "max": "none",
-   "src": "KT-0603R (C2286): Hubei KENTO KT-0603R specification A.0 (2018-12-06) p.3 absolute maximum ratings (Pd 40 mW, IFP 60 mA, DC IF 25 mA, VR 5 V); VF 1.8 min / 2.4 max @20 mA (min entered, the conservative side for current, as KT-0603G)",
-   "why": "1.5 mA of 25 mA DC, 3 mW of 40 mW (VF typ 1.8 V)"
-  },
   "D2.1": {
    "max": 5.4,
    "peak": "none",
@@ -5140,12 +4889,12 @@
   "D20.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PA_VOUT through 6.2 k)"
+   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
   },
   "D20.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PA_VOUT through 6.2 k)"
+   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
   },
   "D201.1": {
    "max": 26.7,
@@ -5163,16 +4912,6 @@
    "max": "none",
    "src": "BZT52C10T-7 (C248313): Diodes Inc BZT52C2V0T-BZT52C36T datasheet p.2: BZT52C10T VZ 9.4-10.6 V @5 mA, PD 300 mW",
    "why": "13 mW steady, 22 mW at the transient, of 300 mW (fed from VIN_BRAIN through 9.4 k)"
-  },
-  "D21.1": {
-   "max": "none",
-   "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PA_VOUT through 6.2 k)"
-  },
-  "D21.2": {
-   "max": "none",
-   "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PA_VOUT through 6.2 k)"
   },
   "D212.1": {
    "max": "none",
@@ -5200,16 +4939,6 @@
    "max": 75.0,
    "src": "VRRM -- 1N4148WT (C917006): JSMSEMI 1N4148WT datasheet p.1 max ratings: VRRM 75 V, VRM 100 V, IO 150 mA"
   },
-  "D218.1": {
-   "max": "none",
-   "src": "KT-0603G (C12624): Hubei KENTO KT-0603G specification p.3 absolute maximum ratings (Pd 100 mW, IFP 60 mA, DC IF 30 mA, VR 5 V); VF 2.6 min / 3.1 max @5 mA (no typ given; min entered, the conservative side for current)",
-   "why": "0.9 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
-  },
-  "D218.2": {
-   "max": "none",
-   "src": "KT-0603G (C12624): Hubei KENTO KT-0603G specification p.3 absolute maximum ratings (Pd 100 mW, IFP 60 mA, DC IF 30 mA, VR 5 V); VF 2.6 min / 3.1 max @5 mA (no typ given; min entered, the conservative side for current)",
-   "why": "0.9 mA of 30 mA DC, 2 mW of 100 mW (VF typ 2.6 V)"
-  },
   "D219.1": {
    "max": 7.2,
    "peak": "none",
@@ -5225,12 +4954,12 @@
   "D22.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PB_VOUT through 6.2 k)"
+   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
   },
   "D22.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PB_VOUT through 6.2 k)"
+   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
   },
   "D220.1": {
    "max": 7.2,
@@ -5263,16 +4992,6 @@
    "peak": "none",
    "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
    "why": "this part IS the clamp on CANA_L: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
-  },
-  "D23.1": {
-   "max": "none",
-   "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PB_VOUT through 6.2 k)"
-  },
-  "D23.2": {
-   "max": "none",
-   "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "20 mW steady, 36 mW at the transient, of 300 mW (fed from PB_VOUT through 6.2 k)"
   },
   "D24.1": {
    "max": 40.0,
@@ -6451,26 +6170,6 @@
    "src": "APS1513M100F (C49261410): JLCPCB parts API attributes for C49261410 (Isat 30 A, current rating 25 A, DCR 7 mOhm), read 2026-11-18; itemp taken at the Bourns SRP1513CA-100M's Irms 19 A (20 C rise, SRP1513CA p.1), the part it clones -- the lower of the two",
    "why": "no voltage rating applies; current checked below"
   },
-  "NT11.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT11.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT12.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT12.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
   "NT205.1": {
    "max": "none",
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
@@ -6507,26 +6206,6 @@
    "why": "bare copper"
   },
   "NT208.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT21.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT21.2": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT22.1": {
-   "max": "none",
-   "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
-   "why": "bare copper"
-  },
-  "NT22.2": {
    "max": "none",
    "src": "NetTie (no LCSC code): no LCSC code / no rating applies",
    "why": "bare copper"
@@ -6698,51 +6377,51 @@
   },
   "Q4.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q4.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q4.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q4.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
-   "why": "its VGS limit (20 V) is not one to ground: it was judged on 13.4 V steady, 13.4 V transient -- gate-source clamped by two BZT52C12T anti-series (VZ max 12.7 V + 0.7 V forward); OFF with VOUT charged the clamp holds VGS there on R71's 1.2 mA; ON it is under 4 V (PWR_EN - VCC, DS46176 p.5)"
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
+   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it (HUSB238 datasheet p.12)"
   },
   "Q4.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)"
   },
   "Q5.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q5.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q5.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
    "why": "reference terminal"
   },
   "Q5.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
-   "why": "its VGS limit (20 V) is not one to ground: it was judged on 13.4 V steady, 13.4 V transient -- gate-source clamped by two BZT52C12T anti-series (VZ max 12.7 V + 0.7 V forward); OFF with VOUT charged the clamp holds VGS there on R71's 1.2 mA; ON it is under 4 V (PWR_EN - VCC, DS46176 p.5)"
+   "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
+   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it (HUSB238 datasheet p.12)"
   },
   "Q5.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)"
   },
   "Q6.1": {
    "max": "none",
@@ -6863,30 +6542,6 @@
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R122.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R123.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R123.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R124.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R125.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R125.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
-  },
-  "R126.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
@@ -7048,11 +6703,11 @@
   },
   "R227.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
+   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R227.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
+   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R228.1": {
    "max": 50.0,
@@ -7670,69 +7325,61 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
-  "R70.1": {
-   "max": 50.0,
-   "src": "element V -- PA0805FRF870R005L (C6351848): JLCPCB parts API attributes for C6351848, fetched 2026-10-30; no voltage listed, 50 V entered so the check grades the 1 W, sqrt(PR) is 0.22 V"
-  },
-  "R70.2": {
-   "max": 50.0,
-   "src": "element V -- PA0805FRF870R005L (C6351848): JLCPCB parts API attributes for C6351848, fetched 2026-10-30; no voltage listed, 50 V entered so the check grades the 1 W, sqrt(PR) is 0.22 V"
-  },
   "R71.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF6201TCE (C25915): JLCPCB parts API attributes for C25915 (0402WGF6201TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R71.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF6201TCE (C25915): JLCPCB parts API attributes for C25915 (0402WGF6201TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R72.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2000TCE (C25087): JLCPCB parts API attributes for C25087 (0402WGF2000TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF4992TCE (C25897): JLCPCB parts API attributes for C25897 (0402WGF4992TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R72.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2000TCE (C25087): JLCPCB parts API attributes for C25087 (0402WGF2000TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF4992TCE (C25897): JLCPCB parts API attributes for C25897 (0402WGF4992TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R73.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF2262TCE (C26960): JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   },
   "R74.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   },
-  "R75.1": {
+  "R74.2": {
    "max": 50.0,
-   "src": "element V -- PA0805FRF870R005L (C6351848): JLCPCB parts API attributes for C6351848, fetched 2026-10-30; no voltage listed, 50 V entered so the check grades the 1 W, sqrt(PR) is 0.22 V"
-  },
-  "R75.2": {
-   "max": 50.0,
-   "src": "element V -- PA0805FRF870R005L (C6351848): JLCPCB parts API attributes for C6351848, fetched 2026-10-30; no voltage listed, 50 V entered so the check grades the 1 W, sqrt(PR) is 0.22 V"
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   },
   "R76.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF6201TCE (C25915): JLCPCB parts API attributes for C25915 (0402WGF6201TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R76.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF6201TCE (C25915): JLCPCB parts API attributes for C25915 (0402WGF6201TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R77.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2000TCE (C25087): JLCPCB parts API attributes for C25087 (0402WGF2000TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF4992TCE (C25897): JLCPCB parts API attributes for C25897 (0402WGF4992TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R77.2": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2000TCE (C25087): JLCPCB parts API attributes for C25087 (0402WGF2000TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-13"
+   "src": "element V -- 0402WGF4992TCE (C25897): JLCPCB parts API attributes for C25897 (0402WGF4992TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R78.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF2262TCE (C26960): JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   },
   "R79.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "R79.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
   },
   "R8.1": {
    "max": 50.0,
@@ -7810,14 +7457,6 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
-  "R97.1": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
-  },
-  "R97.2": {
-   "max": 50.0,
-   "src": "element V -- 0402WGF1001TCE (C11702): JLCPCB parts API attributes for C11702, fetched 2026-10-30"
-  },
   "R98.1": {
    "max": 200.0,
    "src": "element V -- FRC2512F1R20TS (C2960682): FOJAN FRC datasheet V3.0 p.4-5 (LCSC C2960682): 2512, 1 W at 70 C, 200 V"
@@ -7825,14 +7464,6 @@
   "R98.2": {
    "max": 200.0,
    "src": "element V -- FRC2512F1R20TS (C2960682): FOJAN FRC datasheet V3.0 p.4-5 (LCSC C2960682): 2512, 1 W at 70 C, 200 V"
-  },
-  "RT1.1": {
-   "max": 31.6,
-   "src": "element V -- NCP15XH103F03RC (C77131): Murata NTC thermistor catalogue (the PDF on LCSC C77131) p.10 table, NCP15XH103F03RC: 10k +/-1 % at 25 C, B25/50 3380 K, permissible operating current 0.31 mA, rated electric power 100 mW (25 C). No voltage rating is published: 31.6 V entered = sqrt(100 mW x 10k), the rated power's voltage at 25 C"
-  },
-  "RT2.1": {
-   "max": 31.6,
-   "src": "element V -- NCP15XH103F03RC (C77131): Murata NTC thermistor catalogue (the PDF on LCSC C77131) p.10 table, NCP15XH103F03RC: 10k +/-1 % at 25 C, B25/50 3380 K, permissible operating current 0.31 mA, rated electric power 100 mW (25 C). No voltage rating is published: 31.6 V entered = sqrt(100 mW x 10k), the rated power's voltage at 25 C"
   },
   "TP1.1": {
    "max": "none",
@@ -7847,6 +7478,11 @@
   "TP207.1": {
    "max": "none",
    "src": "nRPIBOOT (no LCSC code): no LCSC code / no rating applies",
+   "why": "bare copper"
+  },
+  "TP208.1": {
+   "max": "none",
+   "src": "ACT (no LCSC code): no LCSC code / no rating applies",
    "why": "bare copper"
   },
   "TP3.1": {
@@ -8603,196 +8239,84 @@
    "src": "abs max -- TS5A3159DCKR (C46388): TI TS5A3159 datasheet p.3 s6.1: V+ -0.5..6.5 V; VNO/VNC/VCOM -0.5..V+ +0.5 V; VIN -0.5..6.5 V"
   },
   "U13.1": {
-   "max": 31.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 30.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.10": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U13.11": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.12": {
-   "max": 5.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.13": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.14": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U13.15": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.16": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.17": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.18": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.19": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 30.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.2": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
+   "max": 12.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
-  "U13.20": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.21": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U13.22": {
-   "max": 31.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.23": {
-   "max": 33.088,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U13.24": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+  "U13.3": {
+   "max": 12.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.4": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 25.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.5": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 25.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.6": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.7": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.8": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U13.9": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.1": {
-   "max": 31.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 30.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.10": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U14.11": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.12": {
-   "max": 5.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.13": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.14": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U14.15": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.16": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.17": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.18": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.19": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 30.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.2": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
+   "max": 12.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
-  "U14.20": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.21": {
-   "max": "none",
-   "src": "AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)",
-   "why": "not connected"
-  },
-  "U14.22": {
-   "max": 31.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.23": {
-   "max": 33.088,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
-  },
-  "U14.24": {
-   "max": 34.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+  "U14.3": {
+   "max": 12.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.4": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 25.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.5": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 25.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.6": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.7": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.8": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U14.9": {
-   "max": 7.0,
-   "src": "abs max -- AP33772SDKZ-13 (C50341643): Diodes AP33772S datasheet DS46176 Rev. 10-2 (Aug 2026) p.5 Absolute Maximum Ratings: VCC -0.3..34, V5V -0.3..7, V18 -0.3..5, FLIP/INT/OTP/LED -0.3..7, VOUT/ISENP -0.3..31, PWR_EN -0.3..38 and -30..+4 to VCC, CC1/CC2 -0.3..34, DP/DN -0.3..7, SCL/SDA -0.3..7; Recommended VCC 3.3-31, V5V 4.37-5.33; p.6 V5V output 4.37/4.85/5.33 V, VGPIOO 4.37-5.33 V, IOTP 100 uA +/-8 %; p.3 Table 1 pinout. IFB, GPIO and VSEL have no abs max row. LCSC lists C50341643 as AP33772SDKZ-13-FA02 (the FA02 variant, GPIO/VSEL functional; same pinout)"
+   "max": 6.0,
+   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
   },
   "U15.1": {
    "max": 7.0,
@@ -9772,20 +9296,21 @@
    "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
   },
   "U39.1": {
-   "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "max": "none",
+   "src": "74LVC1G17GV,125 (C6076): Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024) p.4 Table 5 Limiting values: VCC -0.5..+6.5 V, VI -0.5..+6.5 V, VO active -0.5..VCC+0.5, power-down (VCC = 0) -0.5..+6.5 V; p.5 Table 6 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V, VH 0.25-0.64 V; p.3 Table 3 pinout, GV = SOT753 (SC-74A), pin 1 n.c. (read 2026-11-30 with tools/datasheet.py)",
+   "why": "not connected"
   },
   "U39.2": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- 74LVC1G17GV,125 (C6076): Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024) p.4 Table 5 Limiting values: VCC -0.5..+6.5 V, VI -0.5..+6.5 V, VO active -0.5..VCC+0.5, power-down (VCC = 0) -0.5..+6.5 V; p.5 Table 6 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V, VH 0.25-0.64 V; p.3 Table 3 pinout, GV = SOT753 (SC-74A), pin 1 n.c. (read 2026-11-30 with tools/datasheet.py)"
   },
   "U39.4": {
    "max": 3.95,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- 74LVC1G17GV,125 (C6076): Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024) p.4 Table 5 Limiting values: VCC -0.5..+6.5 V, VI -0.5..+6.5 V, VO active -0.5..VCC+0.5, power-down (VCC = 0) -0.5..+6.5 V; p.5 Table 6 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V, VH 0.25-0.64 V; p.3 Table 3 pinout, GV = SOT753 (SC-74A), pin 1 n.c. (read 2026-11-30 with tools/datasheet.py)"
   },
   "U39.5": {
    "max": 6.5,
-   "src": "abs max -- SN74LVC1G17DBVT (C2862344): TI SCES351V s7.1: VCC, VI, VO (off) -0.5..6.5 V; VO high/low VCC+0.5; DBVT is the same die and package as DBVR (C7836) on the 250-piece reel"
+   "src": "abs max -- 74LVC1G17GV,125 (C6076): Nexperia 74LVC1G17 product data sheet Rev. 16 (12 July 2024) p.4 Table 5 Limiting values: VCC -0.5..+6.5 V, VI -0.5..+6.5 V, VO active -0.5..VCC+0.5, power-down (VCC = 0) -0.5..+6.5 V; p.5 Table 6 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V, VH 0.25-0.64 V; p.3 Table 3 pinout, GV = SOT753 (SC-74A), pin 1 n.c. (read 2026-11-30 with tools/datasheet.py)"
   },
   "U40.1": {
    "max": 6.5,

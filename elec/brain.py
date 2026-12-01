@@ -987,14 +987,16 @@ def brain(merged=None):
     _res("R25", "10k", "CM5_ON: CM5_3V3 into the CH32 -- the module is up", cm5_3v3,
          io["CM5_ON"])
     _res("R26", "100k", "CM5_ON down: reads off when the module is", io["CM5_ON"], gnd)
-    led_a = Net("ACT_LED_A")
-    # from CM5_3V3, not +3V3: with the CM5 off, +3V3 through the LED put ~1.5 V on its LED_nACT pin --
+    # NO ACTIVITY LED (owner 2026-11-30: no indicator hidden inside the instrument; debug on test
+    # pads or over USB). LED_nACT comes out on a pad instead, pulled up to CM5_3V3 -- not +3V3:
     # "when CM5 is powered-down or off, there must be no external voltage applied to any pin"
-    # (CM5 datasheet 4.2.1 p.23; brain manual review M18, 2026-11-29)
-    _res("R27", "1k", "activity LED series, from CM5_3V3 (off with the module)", cm5_3v3, led_a)
-    _diode("D18", "KT-0603G", "CM5 activity LED, green (LCSC C12624); a service indicator, seen "
-           "with the deck off", led_act, led_a,
-           "LED_SMD:LED_0603_1608Metric")
+    # (CM5 datasheet 4.2.1 p.23; brain manual review M18, 2026-11-29).
+    _res("R27", "10k", "CM5 LED_nACT pull-up to CM5_3V3 (off with the module), for the ACT pad",
+         cm5_3v3, led_act)
+    tp8 = _part("TP8", "TestPoint", "ACT", "CM5 LED_nACT pad -- low = activity; the boot ROM's "
+                "blink codes read here with a scope or a logic probe; bare copper",
+                "TestPoint:TestPoint_Pad_D1.5mm", [Pin(num=1, func=P)])
+    led_act += tp8[1]
     # (2026-11-30: the text named J13, the two-board brain's gadget port. On the merged brain
     # board rpiboot runs over the service port, brain_board.py's own J7 -- written here without
     # a bare ref of this file's, which brain_board._renumber would move.)

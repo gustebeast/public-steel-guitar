@@ -92,6 +92,7 @@ _HEIGHT: dict = {
     "R_2512_6332Metric": 0.6,
     "SOT-223-3_TabPin2": 1.8,
     "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 0.8,
+    "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": 0.8,      # HUSB238 (brain U13 / U14): 0.75 nominal, 0.80 max
     "VSSOP-8_3x3mm_P0.65mm": 1.1,
     # output_panel R2. SOD-123F: SMF24A, 1.1 max; MSOP-10: INA226, 1.1 max; SOIC-16: CH340C, 1.75 max;
     # X2QFN-12: TUSB320, 0.4 max; UQFN-10: TS3USB221, 0.55 max; MX128: as src/screw_terminal.py draws it

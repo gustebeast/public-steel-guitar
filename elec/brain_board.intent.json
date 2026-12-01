@@ -170,26 +170,10 @@
   "layer": "F.Cu",
   "along": [
    "FL1.4",
-   "R70.1"
+   "Q4.1"
   ],
   "width_mm": 3.6,
   "why": "auto_pour: PA_VBUS at 5.0 A -- one port's 5 A contract | 3.6 (bronner 11-28): at 3.0 C80.2 GND's hole left 0.95 of 1.00 at (47.7,105.5), pregate p28",
-  "src": "output_board.py",
-  "hard": false,
-  "auto_amps": 5.0,
-  "max_frac": 0.25,
-  "whole": true
- },
- {
-  "kind": "pour",
-  "net": "PA_VCC",
-  "layer": "F.Cu",
-  "along": [
-   "Q4.5",
-   "R70.2"
-  ],
-  "width_mm": 3.0,
-  "why": "auto_pour: PA_VCC at 5.0 A -- port A",
   "src": "output_board.py",
   "hard": false,
   "auto_amps": 5.0,
@@ -218,26 +202,10 @@
   "layer": "F.Cu",
   "along": [
    "FL2.4",
-   "R75.1"
+   "Q5.1"
   ],
   "width_mm": 3.0,
   "why": "auto_pour: PB_VBUS at 5.0 A -- port B",
-  "src": "output_board.py",
-  "hard": false,
-  "auto_amps": 5.0,
-  "max_frac": 0.25,
-  "whole": true
- },
- {
-  "kind": "pour",
-  "net": "PB_VCC",
-  "layer": "F.Cu",
-  "along": [
-   "Q5.5",
-   "R75.2"
-  ],
-  "width_mm": 3.0,
-  "why": "auto_pour: PB_VCC at 5.0 A -- port B",
   "src": "output_board.py",
   "hard": false,
   "auto_amps": 5.0,
@@ -962,10 +930,8 @@
   "hard": true,
   "refs": [
    "C119",
-   "C81",
    "C84",
    "C85",
-   "C89",
    "C90",
    "C91",
    "C92",
@@ -977,9 +943,7 @@
    "D15",
    "D16",
    "D20",
-   "D21",
    "D22",
-   "D23",
    "FL1",
    "FL2",
    "FL3",
@@ -990,10 +954,8 @@
    "Q7",
    "R112",
    "R71",
-   "R75",
    "R76",
    "R77",
-   "RT2",
    "U13",
    "U14",
    "U15",
@@ -1001,8 +963,7 @@
    "U17",
    "U18",
    "U19",
-   "D11",
-   "R70"
+   "D11"
   ],
   "region": "pd"
  },
@@ -1053,8 +1014,6 @@
    "J4",
    "JP201",
    "Q212",
-   "R124",
-   "R126",
    "R254",
    "R255",
    "R257",
@@ -1409,29 +1368,29 @@
  },
  {
   "kind": "pour",
-  "net": "PA_VCC",
+  "net": "PA_VBUS",
   "layer": "In2.Cu",
   "along": [
-   "Q4.5",
-   "R70.2"
+   "FL1.4",
+   "Q4.1"
   ],
   "width_mm": 3.0,
   "hard": false,
-  "why": "mP: PA_VCC's F.Cu pour has to pass between its own MOSFET's source and gate pins; a second layer under it, joined by the pour via arrays",
+  "why": "PA_VBUS's second layer under the port switch's source side, joined by the pour via arrays (was PA_VCC/PB_VCC's before the HUSB238 swap, 2026-11-30: the shunt between the two nets went)",
   "src": "fin_mO quality A1, bronner 2026-11-15",
   "pad_vias": true
  },
  {
   "kind": "pour",
-  "net": "PB_VCC",
+  "net": "PB_VBUS",
   "layer": "In2.Cu",
   "along": [
-   "Q5.5",
-   "R75.2"
+   "FL2.4",
+   "Q5.1"
   ],
   "width_mm": 3.0,
   "hard": false,
-  "why": "mP: PB_VCC's F.Cu pour has to pass between its own MOSFET's source and gate pins; a second layer under it, joined by the pour via arrays",
+  "why": "PB_VBUS's second layer under the port switch's source side, joined by the pour via arrays (was PA_VCC/PB_VCC's before the HUSB238 swap, 2026-11-30: the shunt between the two nets went)",
   "src": "fin_mO quality A1, bronner 2026-11-15",
   "pad_vias": true
  },
@@ -1796,19 +1755,6 @@
  },
  {
   "kind": "fixed",
-  "ref": "C89",
-  "xy": [
-   -69.715,
-   -15.2
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "C91",
   "xy": [
    -53.815,
@@ -1978,48 +1924,9 @@
  },
  {
   "kind": "fixed",
-  "ref": "D21",
-  "xy": [
-   -47.915,
-   -13.2
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "D218",
-  "xy": [
-   32.485,
-   32.4
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
   "ref": "D22",
   "xy": [
    -56.015,
-   -20.0
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "D23",
-  "xy": [
-   -57.715,
    -20.0
   ],
   "rot": 90.0,
@@ -2153,32 +2060,6 @@
    -1.8
   ],
   "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R124",
-  "xy": [
-   -19.215,
-   -5.0
-  ],
-  "rot": 90.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R126",
-  "xy": [
-   -17.415,
-   -6.0
-  ],
-  "rot": 0.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -2459,19 +2340,6 @@
  },
  {
   "kind": "fixed",
-  "hold": "physical",
-  "ref": "R75",
-  "xy": [
-   -51.215,
-   -20.3
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "why": "held: kelvin ties NT21/NT22 sit on its pads (was: mR: held where mP0 put it)",
-  "src": "mP0 placement, bronner 2026-11-15"
- },
- {
-  "kind": "fixed",
   "ref": "R76",
   "xy": [
    -56.315,
@@ -2569,32 +2437,6 @@
    -11.3
   ],
   "rot": 0.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "R97",
-  "xy": [
-   -4.815,
-   -10.0
-  ],
-  "rot": 180.0,
-  "hard": true,
-  "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
-  "src": "mP0 placement, bronner 2026-11-15",
-  "snapshot": true
- },
- {
-  "kind": "fixed",
-  "ref": "RT2",
-  "xy": [
-   -69.215,
-   -13.4
-  ],
-  "rot": 90.0,
   "hard": true,
   "why": "snapshot: where mP0 left it -- a remembered position, not a constraint; a re-place may move it under every hard gate (lead 2026-11-22)",
   "src": "mP0 placement, bronner 2026-11-15",
@@ -3773,32 +3615,12 @@
   "src": "auto_decaps (netlist)"
  },
  {
-  "kind": "decap",
-  "cap": "C82",
-  "pin": "U13.20",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C82 across PA_V5V and ground: at its supply pin",
-  "src": "auto_decaps (netlist)"
- },
- {
   "kind": "near",
   "ref": "C84",
   "target": "U18",
   "max_mm": 8.0,
   "hard": false,
   "why": "C84, bulk on PA_VOUT: beside the IC it feeds",
-  "src": "auto_decaps (netlist)"
- },
- {
-  "kind": "decap",
-  "cap": "C88",
-  "pin": "U14.20",
-  "max_mm": 3.0,
-  "hard": false,
-  "weight": 1.0,
-  "why": "C88 across PB_V5V and ground: at its supply pin",
   "src": "auto_decaps (netlist)"
  },
  {
@@ -8327,34 +8149,6 @@
  {
   "kind": "apart",
   "a": [
-   "C87"
-  ],
-  "b": [
-   "U14"
-  ],
-  "min_mm": 0.55,
-  "hard": false,
-  "weight": 1.0,
-  "src": "bronner 2026-11-26, p13 quality A34",
-  "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C87 / U14 were 0.74 with courtyards 0.25 apart on p13"
- },
- {
-  "kind": "apart",
-  "a": [
-   "C81"
-  ],
-  "b": [
-   "U13"
-  ],
-  "min_mm": 0.55,
-  "hard": false,
-  "weight": 1.0,
-  "src": "bronner 2026-11-26, p13 quality A34",
-  "why": "JLC's recommended 1.00 mm chip-to-QFN spacing (AOI / rework); C81 / U13 were 0.74 with courtyards 0.25 apart on p13"
- },
- {
-  "kind": "apart",
-  "a": [
    "R7"
   ],
   "b": [
@@ -8713,19 +8507,6 @@
   "hard": false,
   "src": "bronner 2026-11-28, p27 (lead: option b)",
   "why": "a local V5_PRE In3 pad round U36 (7 mm circle at U36.5): U36.6's SVC_VBUS via (board 125.45,63.55) splits the north leg's ~3 mm In3 strip into two ~1 mm lanes, read 0.33-0.37 outer-equivalent -- the U36.5 path's neck (p27 pre-route gate WHERE). Widening only here leaves the 65 mm In3 wall as it is; merges with the north leg (one outline). 7 not 5: at 5 the circle's north edge met the strip's west edge just north of the SVC via (pourtry In3 map), 0.31 there."
- },
- {
-  "kind": "fixed",
-  "ref": "R70",
-  "xy": [
-   -48.615,
-   -6.3
-  ],
-  "rot": 0.0,
-  "hard": true,
-  "hold": "physical",
-  "src": "bronner 2026-11-28, fold19 PA_VCC localisation (lead)",
-  "why": "the PA shunt's Kelvin cell faces its current path: at cell rot 0 (ties NT11/NT12 north of R70) PA_VCC R70.2>Q4.5 passes on every board (fold16_s2 2.32, fold17_s2 2.08, fold19_on_s1 1.65 mm, wants 1.00); place_cells' turn to 270 puts the ties and R72 between R70.2 and Q4.5 and it fails every time (fold17_s1 0.66, fold19_off_s1 0.21; PA_VBUS 0.54). place_cells picks the turn on route score only, never the pour. Pose = p27b's own place_init seat (fold19_on_s1). STOPGAP: until place_cells judges declared pours (cadkit list), then release."
  },
  {
   "kind": "fixed",

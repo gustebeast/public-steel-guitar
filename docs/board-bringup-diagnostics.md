@@ -618,41 +618,43 @@ These are also in the generator's `open_items`.
   amplitude.
 - **VMID** settles about 1.5 s after power-on.
 
-### PD controllers (AP33772S -FA01) first-board checks
+### PD sinks (HUSB238) first-board checks
 
-U13 / U14 are fitted as AP33772SDKZ-13-FA01 (owner decision 2026-11-30), not the -FA02 the board
-was designed with. The two datasheets (DS46176 Rev. 3-2 for -FA01, Rev. 10-2 for -FA02) agree
-on every pin the board connects, every register the firmware notes use and the electrical
-table, except the points below. No Diodes document states what else changed between the two
-firmware variants, so these ten checks come before the ten-board order relies on the -FA01.
-The firmware rules are in the generator's `FIRMWARE_NOTES`; the open question is in `open_items`.
+U13 / U14 are Hynetek HUSB238_002DD since 2026-11-30 (owner: a part JLCPCB keeps on its shelf;
+the AP33772S it replaces was a pre-order). Each port's switch is now a P-channel FET (Q4 / Q5,
+DMP4015SPS-13) that the chip's open-drain GATE pin turns on. The chip negotiates by itself:
+VSET open asks for the highest fixed voltage up to 20 V, ISET 22k6 for 3 A, and in this variant
+the switch closes at attach. Firmware only reads what was agreed; it can also ask for another
+voltage. There is no interrupt pin and no per-port current or temperature reading: the MCU
+polls each chip (every 10 ms in the firmware notes) and U16 measures the two ports' sum.
 
-1. **Identity.** Read SYSTEM (0x06): expect 10h (CMDVER = 1). Read 0x52 and note what the
-   -FA01 returns (NAK or 00h). Never write it.
-2. **No-host default.** Hold the MCU in reset and plug a PD charger: VBUS stays at 5 V,
-   P*_VOUT comes up at 5 V, nothing goes above 5 V. Repeat with a non-PD 5 V source.
-3. **Start-up handshake.** INT goes high on STARTED. MASK / CONFIG / PDCONFIG writes inside
-   100 ms take. NEWPDO, then READY. SRCPDO returns 26 bytes that decode to the charger's label.
-4. **20 V request.** PD_REQMSG for the 20 V fixed PDO at 9h (3.25 A): PD_MSGRLT.RESPONSE = 1,
-   and VREQ / IREQ / VOLTAGE read 20 V / 3.25 A / about 20 V. Then the measurements above
-   (Q202 during the step; P*_GATE - P*_VOUT of 4.2 V or more at 3 A).
-5. **PWR_EN off level at 20 V.** Rev. 3-2 p.5 rates PWR_EN to VCC at -16 to 4 V; Rev. 10-2
-   says -30 to 4 V. With a 20 V contract, force VOUT off once and scope PWR_EN, the gate and
-   VCC. Record PWR_EN - VCC (expected about -20 V) and that the port recovers with a new
-   request. One event, not a soak, until Diodes answers whether the -FA01 die carries the
-   -30 V rating.
-6. **Protections as shipped.** OCPTHR = 0 gives 110 % of the PDO's IMAX: confirm the trip and
-   its delay (30 ms per the EVB guide; Rev. 3-2 is silent), the latch-off, the INT, and
-   recovery by a new PD_REQMSG. OTP: TEMP reads room temperature with RT1 / RT2 on the default
-   TR table; warm the NTC to see TEMP move.
-7. **Moisture detection with DP / DN open** (the same question on -FA02, never seen on the
-   bench): a dry port must not sit in the MOISTURE state (VOUT off, no contract).
-8. **I2C at 3.3 V pull-ups** at 5 V and 20 V contracts (manual review M34), and the unplugged
-   port's chip not loading PDA / PDB.
-9. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
-   independent, and the surviving contract is not reset.
-10. **Hard reset** (PD_CMDMSG bit 0; documented for -FA01 only in the EVB guide): VBUS drops
-    to 0 and returns. The MCU survives on the other port or restarts cleanly.
+The register map in the generator's `FIRMWARE_NOTES` is taken from the Adafruit_HUSB238
+driver, not from a Hynetek document, so check 1 comes first.
+
+1. **Register map.** With a charger of known label on J1, read 0x00..0x09 from U13 (address
+   0x08 on its own bus). PD_STATUS0 / PD_STATUS1 must show the attach and the agreed voltage
+   and current; SRC_PDO_5V..20V (0x02..0x07) must match the charger's label. Repeat on J2.
+2. **No firmware.** Hold the MCU in reset and plug a 20 V PD charger: P*_VBUS goes to 20 V and
+   P*_VOUT follows. Repeat with a 9 V-only charger (expect 9 V) and a plain 5 V source (5 V).
+3. **Empty socket on the bus.** With J1 empty and J2 powered, PDA_SDA / PDA_SCL sit at 3.3 V
+   and a read of U13 simply gets no answer. Then the other way round. The datasheet gives no
+   leakage figure for the unpowered chip; each chip has a bus to itself, so a held line can
+   only cost that empty port's readout.
+4. **Gate drive.** Measure P*_VBUS - P*_GATE: 4 V or more on a 5 V charger, 10 to 13 V on a
+   20 V one at 3 A (the 12 V zener D20 / D22 is the clamp). With the charger pulled, the gate
+   returns to the source within a millisecond.
+5. **Request by firmware.** Write SRC_PDO (0x08) for 9 V, then GO_COMMAND (0x09) = 0x01: VBUS
+   steps to 9 V and PD_STATUS0 agrees. Then back to 20 V. Watch Q202 during each step.
+6. **Overvoltage and undervoltage as shipped.** The chip opens the switch above about 120 %
+   of the agreed voltage and 2 V under it (datasheet p.6). Not to be forced on the bench above
+   21 V; note only that normal steps between contracts do not trip it.
+7. **Pulled charger.** Pull the only charger at full motor load: U16's ALERT (PD12) fires
+   before the poll notices, and the firmware's shed order runs (motors and sensors first,
+   then the service port's device, the UI, the LEDs).
+8. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
+   independent and the surviving contract is not reset.
+9. **Hard reset** (GO_COMMAND = 0x10): VBUS drops and returns. The MCU survives on the other
+   port or restarts cleanly.
 
 ## Brain board connectors: five hand checks on the first board, before power (2026-11-30)
 

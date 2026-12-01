@@ -211,8 +211,10 @@ ALTERNATES = {
     # brain_board's parts (manual review M42, 2026-11-30)
     'A127M05-0B30P51-H10A40':
         "no maker lifecycle read (JXTCONN; JLC buyable, 875, 2026-11-30); alternate: HC-PZ127-7.2L-2x15PS Hong Cheng C42163015 (473) -- a 2x15 1.27 mm vertical SMD pin header; its land and pin length still to be checked against JXTCONN's drawing",
-    'AP33772SDKZ-13':
-        'no maker lifecycle read (Diodes; DigiKey lists -FA01 Active, 5,836 in stock, 2026-11-30; 0 on the JLC shelf -- a Pre-order part there, bought ahead); alternate: AP33772SDKZ-13-FA02 C50341643 (same land, pins and registers; adds VSEL / GPIO / data-role swap, unused here; 21 at JLC, DigiKey 0 until 2027-06). Not the AP33772 (C5244513): other pinout, address 0x51',
+    'DMP4015SPS-13':
+        'no maker lifecycle read (Diodes; JLC buyable, 2,503, 2026-11-30); alternate: DMP4015SPSQ-13 Diodes C384564 (259) -- the same die and PowerDI5060-8 land in the automotive grade, same ratings (-40 V, +-25 V gate, 15 mOhm at -4.5 V)',
+    'HUSB238_002DD':
+        'no maker lifecycle read (Hynetek; JLC buyable, 10,703, 2026-11-30); alternate: none on this land -- the HUSB238A (C24833806, QFN-16) is a different land and its factory setting asks for 28 V, which this board is not built for; a second source means a new port block (WCH CH224 family)',
     'APS1513M100F':
         "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
     'B0509S-1WR3':
