@@ -14,7 +14,7 @@ User, 2026-11-14. From the +X endplate going -X:
                   PICKUP PIECE in any run of them and plain FILLERS in the rest. Swapping which
                   slots hold the piece coarse-moves the magnetic pickup; it slides +-X_SLIDE on its
                   height plate in between. The piece carries v1's mount unchanged: the cavity, the
-                  -Y skirt, three top-access M4 x 20 jacks lifting/tilting the height plate, the
+                  -Y skirt, three top-access M3 x 16 socket-head jacks lifting/tilting the height plate, the
                   +Y wall and -Y retention screw on the plate. The region ends at panel 3's seam,
                   so panels 1-3 (the LED cradle, the UI) never move.
 
@@ -311,12 +311,29 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     # the jacks: each head captured in the solid deck from the top, through cadkit's counterbore
     for dx, jy in JACKS:
         body = cut_counterbore(body, DL.HEAD_POCKET_D, TZ - DL.JACK_HEAD_Z,
-                               M4.shaft_clr_d + 0.4, TZ - (BZ - 1.0),
+                               DL.JACK.shaft_clr_d + 0.4, TZ - (BZ - 1.0),
                                (c + dx, jy, TZ), (0.0, 0.0, -1.0),
                                print_up=FILL_UP, overshoot=1.0)
+    # the bosses' reliefs in the underside. One that comes within two beads of the cavity's X wall
+    # is opened INTO the cavity as a square slot: a round cut that just meets a wall leaves a knife
+    # edge either side (the M3 boss's relief is tangent to it, 0.03 through)
+    rd = DL.JACK.boss_od + D.BEAD
     for dx, jy in JACKS:
-        body = body.cut(cyl(M4.boss_od + D.BEAD, DL.JACK_BOSS_RELIEF + 0.5, z=BZ - 0.5)
-                        .translate((c + dx, jy, 0.0)))
+        body = body.cut(cyl(rd, DL.JACK_BOSS_RELIEF + 0.5, z=BZ - 0.5).translate((c + dx, jy, 0.0)))
+        gap = abs(dx) - DL.CAVITY_X / 2 - rd / 2
+        if gap < D.MIN_WALL_2P and abs(jy - DL.PLATE_CTR_Y) < DL.CAVITY_Y / 2 - rd / 2:
+            sg = 1.0 if dx > 0 else -1.0
+            xw = c + sg * (DL.CAVITY_X / 2 - 0.5)                  # just inside the cavity
+            body = body.cut(box_at(abs(c + dx - xw), rd, DL.JACK_BOSS_RELIEF + 0.5,
+                                   x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
+        # the same where a relief comes within two beads of the retention relief's side wall (the -Y
+    # jack's does)
+        gap = abs(dx) - rd / 2 - DL.RET_RELIEF_W / 2
+        if gap < D.MIN_WALL_2P and DL.RET_RELIEF_Y0 + rd / 2 < jy < DL.RET_RELIEF_Y1 - rd / 2:
+            sg = 1.0 if dx > 0 else -1.0
+            xw = c + sg * (DL.RET_RELIEF_W / 2 - 0.5)              # just inside the relief
+            body = body.cut(box_at(abs(c + dx - xw), rd, DL.JACK_BOSS_RELIEF + 0.5,
+                                   x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
     return heal(body)
 
 
@@ -333,9 +350,9 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     out = [("pickup", PM.pickup_demo().translate((c, DL.PK_CTR_Y, PM.PK_TOP)))]
     js, ji = None, None
     for dx, jy in JACKS:
-        s = headed_screw(M4, DL.JACK_SCREW_L, head_d=DL.JACK_HEAD_D, head_h=DL.JACK_HEAD_H,
-                         socket_af=2.5).translate((c + dx, jy, DL.JACK_HEAD_Z + DL.JACK_HEAD_H))
-        n = f_insert(M4).translate((c + dx, jy, DL.JACK_MOUTH_Z))
+        s = headed_screw(DL.JACK, DL.JACK_SCREW_L, head_d=DL.PJ_HEAD_D, head_h=DL.PJ_HEAD_H,
+                         socket_af=2.5).translate((c + dx, jy, DL.JACK_HEAD_Z + DL.PJ_HEAD_H))
+        n = f_insert(DL.JACK).translate((c + dx, jy, DL.JACK_MOUTH_Z))
         js = s if js is None else js.union(s)
         ji = n if ji is None else ji.union(n)
     out += [("pickup_jack_screw", js), ("pickup_jack_insert", ji)]

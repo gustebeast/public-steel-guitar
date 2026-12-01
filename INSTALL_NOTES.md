@@ -1144,9 +1144,19 @@ the UI ribbon and the shielded pickup cable are not twisted.
 - **Order out:** strings, nut block and keyhead endplate, keyhead panel (slide it about
   249 mm out, then unplug the fret lead at the Pi cap; see below), mid panel with the UI station on it (unplug the ribbon), then the bands and the
   pickup piece (unplug the pickup lead). In is the reverse.
-- **Tight spots on the way** (as drawn, plate at the bottom of its travel): the jack
-  screws' tips pass 0.3-0.4 mm over the foot-light lead, and the deck's -Y edge passes
-  0.3 mm from the optical board's USB cable. Dress both flat.
+- **Tight spots on the way** (as drawn, plate at the bottom of its travel): the deck's -Y
+  edge passes 0.3 mm from the optical board's USB cable. Dress it flat. The jack screws'
+  tips used to pass 0.3-0.4 mm over the foot-light lead; the M3 x 16 jacks stop 3.2 mm
+  higher (derived from the screw length, not re-swept).
+- **The three height jacks are M3 x 16 socket head cap screws (2026-12-01), 2.5 mm key.**
+  - Heat-set an M3 insert into the top of each of the plate's three bosses (pocket 4.75).
+  - Drop each screw into its pocket in the top of the pickup piece and thread it into the
+    plate from above. The head turns in the pocket and never tightens against anything.
+  - With the deepest pickup (22 mm) the plate sits at the bottom of its travel and each
+    screw engages 2.9 mm of its insert. That is enough for a pickup's weight; do not back
+    the plate off any lower.
+  - WHY M3: the M4 button head's 8 mm pocket left a 0.35 mm wall beside the pickup opening.
+    The M3's 5.9 mm pocket leaves 1.4 mm.
 
 ## The fret-light lead is plugged in before the keyhead panel slides home
 

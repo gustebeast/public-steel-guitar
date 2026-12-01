@@ -154,11 +154,11 @@
     "m4_button_20": {
       "usd": 0.2368,
       "verified": "v",
-      "per_instrument": 16,
+      "per_instrument": 13,
       "vendor": "McMaster-Carr",
       "sku": "92095A196",
       "order": "2 x $9.47 (pack of 50) = $18.94 for 80 needed",
-      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 8 -> 16: +8 nut_tie (the nut end's M4 x 20 button ties, nut_flex_study.Z_SCREW_L, two into each of the four standoffs). M4x20 -- 3 pickup jacks, 1 pickup -Y retention (was M4x12), 2 male pogo boards, 2 optical board through its hand guard PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model)."
+      "what": "2026-12-01: 16 -> 13: less the 3 pickup jacks, now M3 x 16 socket heads (m3_shcs_16; the M4 head's pocket left a 0.35 wall in the pickup piece). RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 8 -> 16: +8 nut_tie (the nut end's M4 x 20 button ties, nut_flex_study.Z_SCREW_L, two into each of the four standoffs). M4x20 -- 3 pickup jacks, 1 pickup -Y retention (was M4x12), 2 male pogo boards, 2 optical board through its hand guard PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model)."
     },
     "m3_shcs_12": {
       "usd": 0.0711,
@@ -171,11 +171,11 @@
     "m3_insert": {
       "usd": 0.2182,
       "verified": "m",
-      "per_instrument": 68,
+      "per_instrument": 71,
       "vendor": "McMaster-Carr",
       "sku": "94459A130",
       "order": "2 x $10.91 (pack of 50) covers 1 instrument",
-      "what": "2026-11-23: 68 = 79 less the 10 belt-clamp captive nuts (no belt in the direct drive) and the Pi hold-down boss insert (no Pi). M3 brass heat-set insert, OD 4.7, installed length 4.3 (pilot end 3.9) -- dropped into each belt clamp's half B as a captive nut behind a shoulder (not heat-set). belt_tensioner.INS_D / INS_L are this part's DRAWING numbers: measure one on arrival, before a clamp is printed. The eleventh is HEAT-SET into the chassis boss under the Raspberry Pi's hold-down hole (electronics.PI_M3, pocket 4.8). Price and SKU as picked by the lead session 2026-10-07, not re-read off the page here. DIRECT DRIVE (2026-11-16): +20 in the nut collars (col_ins, the yokes' M3x30s), +20 in the anchor plugs (the ties), +18 in the anchor collars and +10 in the couplers (their clamp screws, slid in as nuts); the grip sleeves' 20 lock inserts (2026-11-16) went with the sleeves on 2026-11-17 (the grip is now one part with its plug or collar) -- if the belt clamps are gone from the direct instrument, drop their 10."
+      "what": "2026-12-01: 68 -> 71: +3 heat-set in the pickup height plate's jack bosses. 2026-11-23: 68 = 79 less the 10 belt-clamp captive nuts (no belt in the direct drive) and the Pi hold-down boss insert (no Pi). M3 brass heat-set insert, OD 4.7, installed length 4.3 (pilot end 3.9) -- dropped into each belt clamp's half B as a captive nut behind a shoulder (not heat-set). belt_tensioner.INS_D / INS_L are this part's DRAWING numbers: measure one on arrival, before a clamp is printed. The eleventh is HEAT-SET into the chassis boss under the Raspberry Pi's hold-down hole (electronics.PI_M3, pocket 4.8). Price and SKU as picked by the lead session 2026-10-07, not re-read off the page here. DIRECT DRIVE (2026-11-16): +20 in the nut collars (col_ins, the yokes' M3x30s), +20 in the anchor plugs (the ties), +18 in the anchor collars and +10 in the couplers (their clamp screws, slid in as nuts); the grip sleeves' 20 lock inserts (2026-11-16) went with the sleeves on 2026-11-17 (the grip is now one part with its plug or collar) -- if the belt clamps are gone from the direct instrument, drop their 10."
     },
     "m4_button_25": {
       "usd": 0.2182,
@@ -198,11 +198,11 @@
     "m4_insert": {
       "usd": 0.219,
       "verified": "v",
-      "per_instrument": 84,
+      "per_instrument": 81,
       "vendor": "McMaster-Carr",
       "sku": "94459A150",
       "order": "21 x $10.82 (pack of 50) = $227.22 for 1040 needed",
-      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 104 -> 84: less the 20 in the v2 keyhead's -X face (not in the direct instrument). M4 brass heat-set, 4.7 installed. 20 in the v2 keyhead's -X face (10 side + 10 height screws) + 78 drawn + 4 for the eleventh control + 2 fret boards (the 10 belt clamps take an M3 insert now). AT 1040 AN ORDER THIS IS THE DEAREST FASTENER LINE ($227.22) -- $0.22 each at McMaster against a few cents from an import seller; the obvious place to save if a second vendor is acceptable. PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model)."
+      "what": "2026-12-01: 84 -> 81: less the 3 pickup jack nuts (M3 now). RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 104 -> 84: less the 20 in the v2 keyhead's -X face (not in the direct instrument). M4 brass heat-set, 4.7 installed. 20 in the v2 keyhead's -X face (10 side + 10 height screws) + 78 drawn + 4 for the eleventh control + 2 fret boards (the 10 belt clamps take an M3 insert now). AT 1040 AN ORDER THIS IS THE DEAREST FASTENER LINE ($227.22) -- $0.22 each at McMaster against a few cents from an import seller; the obvious place to save if a second vendor is acceptable. PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model)."
     },
     "washer_m3_9021": {
       "usd": 0.0338,
@@ -372,11 +372,11 @@
     "m3_shcs_16": {
       "usd": 0.1,
       "verified": "m",
-      "per_instrument": 4,
+      "per_instrument": 7,
       "vendor": "McMaster-Carr",
       "sku": "TBD -- ISO 4762 M3 x 16",
       "order": "ESTIMATE; read the page before ordering.",
-      "what": "M3 x 16 socket head cap screw -- the nut endplate's bar clamp, two in each tapped wall-bar end (nut_bar_m3; bar_screw_len(-1) = 16)."
+      "what": "2026-12-01: 4 -> 7: +3 pickup height jacks (deck_layout.JACK_SCREW_L), heads captured in the pickup piece. M3 x 16 socket head cap screw -- the nut endplate's bar clamp, two in each tapped wall-bar end (nut_bar_m3; bar_screw_len(-1) = 16)."
     },
     "m3_shcs_40": {
       "usd": 0.22,
