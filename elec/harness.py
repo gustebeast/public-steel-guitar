@@ -104,6 +104,11 @@ PI_5V_LINK = ("V5", "GND", NC, NC, "GND", "V5")
 LED_DROP = ("V24", "GND", "SCK", "SDT")
 # a two-way power lead (output_panel J9 -> the optical board's J2)
 POWER_PAIR = ("V24", "GND")
+
+# THE CONNECTOR BOARD'S MOTOR TERMINALS SINCE THE DRIVERS MOVED ONTO IT (connector board R1,
+# 2026-11-30): a 4-way plug carries one motor's two coils, a pair per coil, and no rail. Which
+# end of a coil is "1" only sets the direction of rotation, which the driver's firmware owns.
+MOTOR_PHASES = ("A1", "A2", "B1", "B2")
 # The brain board's feed (direct-drive instrument, 2026-11-13): TWO leads, brain_board -> brain.
 # BRAIN_POWER  J10 + J12, TWO 6-way XH leads in parallel, 22 AWG: the chargers' OR-ed 5-20 V.
 #   Sized from the worst case, not the budget. PD caps CURRENT -- 3 A below 20 V, 5 A only at

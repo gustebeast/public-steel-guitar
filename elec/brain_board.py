@@ -2736,6 +2736,15 @@ BOARD_NOTES = {
     # later placement frees a site.
     "silk_name": "BRAIN BOARD",
     "silk_rev": "r1",
+    # WHAT THE SILKSCREEN IS FOR (owner 2026-11-30: "too crowded, we don't have room to label
+    # everything so we need to be more selective"). It carried a designator for all 458 parts,
+    # 329 of them resistors and capacitors, and the labels a person actually reads had no site
+    # (TP1-TP6's words, TP207's). Now: every designator on F.Fab (the assembly drawing; the fab
+    # places from the position file), and the labeller prints the connectors' names and
+    # pinouts, the test pads' nets, and a designator only for the parts a person finds by name
+    # at bring-up -- the ICs, the fuses, the relay, the jumper.
+    "refs_on_fab": True,
+    "silk_refs": ["U", "F", "K", "JP"],
     "silk_labels": {"TP208": "ACT", "TP1": "SWDIO", "TP2": "SWCLK", "TP3": "NRST",
                     "TP4": "GND", "TP5": "3V3", "TP6": "BOOT0", "TP207": "RPIBOOT"},
     # J8 is NOT an edge part any more (2026-11-16): the pickup terminals sit down the board

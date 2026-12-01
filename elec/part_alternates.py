@@ -277,6 +277,23 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-30); alternate: TPS552892RYQR TI C19272254 (2957) -- the commercial grade of the same 36 V buck-boost in the 21-pin 3x5 VQFN-HR; the wettable-flank land still to be checked against the plain one',
     'TUSB321RWBR':
         'Active (ti.com, 2026-11-30); alternate: TUSB321AIRWBR TI C2674046 (2888) -- the same family in the same X2QFN-12; what the AI option changes still to be compared before it counts',
+    # connector board R1 (2026-12-01). Stock is JLC's on that day; no maker's lifecycle page was read for any of them
+    'B4B-PH-SM4-TB':
+        'no maker lifecycle read (JST; JLC buyable, 1768, 2026-12-01); alternate: B4B-PH-SM4-TBT(LF)(SN) JST C265116 (929) -- the same header on the other reel code; its land is this one',
+    'BAT54A':
+        'no maker lifecycle read (Hottech; JLC buyable, 155885, 2026-12-01); alternate: LBAT54ALT1G LRC C12743 (233867) -- a common-anode Schottky pair in SOT-23, 30 V; confirm pins 1 / 2 cathodes, 3 anode on its sheet before the swap',
+    'BAV70':
+        'no maker lifecycle read (CJ; JLC basic part, 489782, 2026-12-01); alternate: BAV70,215 Nexperia C2501 (1161149) -- the part this is a second source of: common-cathode pair, SOT-23',
+    'DB2ERC-2.54-4P-GN':
+        'no maker lifecycle read (DORABO; JLC buyable, 29718, with its plug DB2EK-2.54-4P-GN-S C2927485 at 20603, 2026-12-01); alternate: KF2EDGR-2.54-4P Cixi Kefa C577596 (3973) with its plug KF2EDGK-2.54-4P C577528 (414) -- the generic 2.54 mm pluggable pair; its land and its fit to the DORABO plug still to be checked',
+    'MA50V220M10x10':
+        'no maker lifecycle read (jieerrui; JLC buyable, 30019, 2026-12-01); alternate: RYHV50V220UF10*10 C48970602 (702) -- an SMD polymer 220 uF 50 V in a D10 x 10.5 can; its ripple rating and land still to be checked against C5 / C6',
+    'MX15EDGRC-3.5-04P':
+        'no maker lifecycle read (MAX; JLC buyable, 5403, 2026-12-01); alternate: KF2EDGR-3.5-4P Cixi Kefa C441173 (8789) -- the generic 3.5 mm 4-way right-angle pluggable header; its land and its fit to the MX15EDGK plug still to be checked',
+    'TL431BIDBZR':
+        'no maker lifecycle read (TI; JLC buyable, 89408, 2026-12-01); alternate: TL431BQDBZR TI C190245 (13965) -- the same 0.5 % B grade in the same DBZ package and pin order (cathode 1, ref 2, anode 3), rated to 125 C. NOT a TL432 and not another maker\'s SOT-23 431 without reading its pin order: the clamp depends on it',
+    'TMC2209-LA-T':
+        'no maker lifecycle read (Trinamic / Analog Devices; JLC buyable, 22355, 2026-12-01); alternate: none -- TMC2208-LA-T (C115944, 18374) shares the QFN28 package but has no StallGuard / DIAG output and 570 mohm bridges against 170, and its pins were not compared one by one: a design change, not a swap; buy spares',
 }
 
 WAIVE = {

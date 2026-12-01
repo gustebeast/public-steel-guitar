@@ -198,6 +198,15 @@ LCSC = {
     # header is stocked (the box-header listings read 0), so both are plain.
     "PZ1.27-2x10P TP": "C41376042",  # HX, 2x10 1.27 SMD vertical: brain_board J4 (optical ribbon)
     "A127M05-0B30P51-H10A40": "C41427104",  # JXTCONN 2x15 1.27 SMD vertical, 1 A: brain J240 + connector_board J1
+    # connector board R1 (2026-11-30, the active board): stock read at JLC that day
+    "TMC2209-LA-T": "C2150710",     # Trinamic step/dir driver, QFN-28 5x5; 22,715
+    "TL431BIDBZR": "C41283",        # TI 0.5 % shunt reference, SOT-23: the VM clamp; 89,614
+    "BAT54A": "C181199",            # Hottech dual Schottky, common anode, SOT-23: the reset strobe's AND; 155,885
+    "BAV70": "C68978",              # CJ dual diode, common cathode, SOT-23: the DIAG OR; basic, 508,087
+    "B5819W": "C8598",              # CJ B5819W SL, 40 V 1 A Schottky SOD-123: the 3V3 buck's catch diode; basic
+    "FNR3015S470MT": "C167766",     # cjiang 47 uH 0.43 A shielded, 3 x 3 x 1.5: the 3V3 buck; 29,769
+    "MA50V220M10x10": "C46550473",  # jieerrui 220 uF 50 V conductive polymer, 10 x 10: VM bulk; 30,062
+    "CRCW251210R0FKEGHP": "C2073542",  # Vishay 10R 1.5 W pulse-proof 2512: the clamp's load; 1,878 -- THIN for 4 a board
     "LMR33640DDDAR": "C1852154",     # TI 4 A buck, DDA HSOIC-8, 1 MHz: brain_board U5; 2,358 in stock  # its STRAIGHT sibling (brain J5, vertical): 1,580 on 2026-11-13
                                     # ribbon; 2050 in stock 2026-10-04
     "PB-22E85-S-5.7C-C-W": "C22462024",   # Legion self-locking push switch, 2P2T, THT,
@@ -239,6 +248,8 @@ LCSC = {
     "MX15EDGRC-3.5-04P": "C5188297",  # MAX 3.5 mm pluggable header, right angle, 4-way, 300 V 8 A; 8,523 stock (connector board J11-J20)
     "MX15EDGRC-3.5-02P": "C5188295",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-11-14)
     "MX15EDGK-3.5-02P": "C5188249",   # the 2-way plug, slotted (Y); stock to confirm at order time
+    "DB2ERC-2.54-4P-GN": "C2927505",  # DORABO 2.54 mm pluggable header, right angle, 4-way, 5 A; 29,718 stock 2026-11-30 (connector board J11-J20)
+    "DB2EK-2.54-4P-GN-S": "C2927485", # its plug, M1.6 slotted screws, 26-20 AWG; 20,603 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "MX15EDGK-3.5-04P": "C5188251",   # its plug, M2 slotted screws, 28-16 AWG; 9,319 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "KF350-3.5-2P": "C474892",      # Cixi Kefa 3.5 mm 2-way screw terminal, M2 slot, 300 V 10 A; 10,892 stock
     "TS3USB221ARSER": "C128396",    # TI USB 2:1 switch, 5.5 V tolerant I/O, UQFN-10 -- lever pair select; 74,249 on 2026-11-03
@@ -295,6 +306,13 @@ LCSC = {
 # dielectric, tolerance. `elec/lcsc_check.py` re-reads them all and compares. Basic parts
 # wherever one exists (no extended-part fee, placed by Economic assembly).
 PASSIVES = {
+    # connector board R1 (2026-11-30)
+    ("0R11 1% 0.5W", "R_1210_3225Metric"):   "C407220",  # UniOhm 1210W2F110LT5E, 0.5 W; 16,127
+    ("1k", "R_0603_1608Metric"):             "C21190",   # UniOhm 0603WAF1001T5E; basic
+    ("1k5", "R_0603_1608Metric"):            "C22843",   # UniOhm 0603WAF1501T5E; basic
+    ("36k 1%", "R_0402_1005Metric"):         "C43676",   # UniOhm 0402WGF3602TCE; 210,183
+    ("499R 0.1%", "R_0603_1608Metric"):      "C2889161", # Viking AR03BTCX4990, thin film 0.1 % 25 ppm; 31,660
+    ("22uF/10V", "C_0805_2012Metric"):       "C45783",   # the 22uF/16V 0805 below (CL21A226MAQNNNE, 25 V X5R)
     # brain_board 2026-11-17 (U205 swap, service port)
     ("10mR 1%", "R_1206_3216Metric"):        "C601097",  # HoLR1206-1W-10mR-1%, 1 W; 78,790 in stock
     ("13mR 1%", "R_1206_3216Metric"):        "C201279",  # STE1206M1W0R013F, 1 W 50 ppm; 5,153 on 2026-11-20 -- brain R313 (BRAIN_POWER_SIZING)
