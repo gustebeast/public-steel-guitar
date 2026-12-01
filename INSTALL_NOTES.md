@@ -1156,7 +1156,7 @@ the UI ribbon and the shielded pickup cable are not twisted.
     screw engages 2.9 mm of its insert. That is enough for a pickup's weight; do not back
     the plate off any lower.
   - WHY M3: the M4 button head's 8 mm pocket left a 0.35 mm wall beside the pickup opening.
-    The M3's 5.9 mm pocket leaves 1.4 mm.
+    The M3's 5.9 mm pocket leaves 1.6 mm (the two +Y jacks also moved 0.2 mm outward).
 
 ## The fret-light lead is plugged in before the keyhead panel slides home
 

@@ -245,8 +245,8 @@ JACK_MOUTH_Z   = ZPL_TOP + BOSS_H                  # plate NUT mouth = the boss 
 # Turning the head from +Z walks the plate up/down.
 # IT IS AN M3 SOCKET HEAD CAP SCREW (user, 2026-12-01), not the M4 button head it was: at the v2
 # piece's width the M4's O8 head pocket stood 0.35 from the cavity's X wall at each +Y jack, a
-# wall no bead can lay. The M3's O5.9 pocket leaves 1.4 there, with the jacks where they were
-# (the optical board's driver hole reads JACK_POS). Same 2.5 mm key. The load is a pickup's weight.
+# wall no bead can lay. The M3's O5.9 pocket left 1.4 there; the jacks then moved 0.2 out for 1.6
+# (JACK_INSET_X). Same 2.5 mm key. The load is a pickup's weight.
 JACK           = M3H.M3                            # the jacks' thread and insert (cadkit's M3)
 JACK_HEAD_D    = 7.6                               # ISO 7380 M4 button head: NOT the jacks' any more,
 JACK_HEAD_H    = 2.2                               # kept for the optical board's M4 mount heads
@@ -284,7 +284,12 @@ PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
 # stay outboard of a pickup slid X_SLIDE its way (boss inner edge 25.8 against 25.3). So it
 # moves one bead in, and the arm ends at the boss's own radius instead of half a nub width
 # past the screw -- 0.83 of air to the wall, which a part that travels needs.
-JACK_INSET_X  = 38 * D.BEAD                       # 30.4: +Y jacks near the plate X-ends (toward the corners)
+JACK_INSET_X  = 38 * D.BEAD + 0.2                 # 30.6: +Y jacks near the plate X-ends (toward the corners).
+                                                  # 0.2 off the bead grid (user, 2026-12-01): it makes the wall
+                                                  # from the head pocket to the cavity two beads (asserted below)
+# WHERE THE R1 OPTICAL BOARD'S DRIVER HOLE WAS CUT: the +X +Y jack as it stood then. The board is
+# made, so its hole does not follow the jack's 0.2 (and in v2 the piece slides under it anyway).
+OPT_JACK_XY   = (PICKUP_X_NOM + 38 * D.BEAD, 57 * D.BEAD)
 JACK_YP       = 57 * D.BEAD                        # 45.6: +Y corner jacks outboard of string 1, on the nubs
 JACK_YM       = PK_MAX_YM - 13 * D.BEAD             # -Y jack deep in the -Y zone (~-62.3), below the room edge, on its nub
 JACK_MX_OFF   = 14 * D.BEAD                        # 11.2 -Y jack X-nudge off centre (was 9.6: with the M3 head's O5.9 pocket that
@@ -365,6 +370,9 @@ NUB_W     = 14 * D.NOZZLE_D                        # 11.2 (was 11.0) nub/arm wid
 RET_RELIEF_W  = NUB_W + 2 * D.BEAD                 # the boss (NUB_W) + a bead of air each side
 CAVITY_X  = PLATE_X + 1.5                          # pickup cavity in the deck (green + clearance)
 CAVITY_Y  = PLATE_Y + 1.5
+JACK_POCKET_WALL = JACK_INSET_X - CAVITY_X / 2 - HEAD_POCKET_D / 2     # 1.60
+assert JACK_POCKET_WALL >= D.MIN_WALL_2P - 1e-9, (
+    "a +Y jack's head pocket stands %.2f from the cavity's X wall: under two beads" % JACK_POCKET_WALL)
 # LIGHT FLANGE (user, 2026-09-17): the plate's BOTTOM reaches this far PAST the deck opening on
 # every side, so it laps the deck's underside instead of stopping 0.75 short of the opening --
 # the gap round its edge was a clear line of sight from the lit body out through the cavity.
