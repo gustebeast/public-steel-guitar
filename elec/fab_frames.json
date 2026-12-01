@@ -646,6 +646,16 @@
    "read": "2026-10-06",
    "rot": 0
   },
+  "C2927503|DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": {
+   "dx": 1.27,
+   "dy": 0.0,
+   "err": 0.0,
+   "fit": true,
+   "pads": 2,
+   "pads_fp": "1:0.00,0.00;2:2.54,0.00",
+   "read": "2026-12-01",
+   "rot": 0
+  },
   "C2927505|DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": {
    "dx": 3.81,
    "dy": 0.0,

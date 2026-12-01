@@ -107,6 +107,7 @@ _HEIGHT: dict = {
     # connector board J11-J20 since 2026-11-30: DORABO DB2ERC-2.54-04P header 8.10 tall, its DB2EK
     # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
+    "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)
     "SOIC-14_3.9x8.7mm_P1.27mm": 1.75,
     # the tee's 8-way trunk: the same shell as cadkit's S4B-XH-A, eight ways long. The tee
@@ -210,6 +211,7 @@ BODY_MATERIAL = {
     # connector board J11-J20 (2026-12-01): KiCad ships no 2.54 mm pluggable header model (the
     # MX15 borrows Phoenix's MC 1,5 3.5 mm one), so the body is the footprint's box in the plug's green
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),
+    "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),   # brain_board J8
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Fuse_2920_7451Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": "stainless",       # USB-C receptacle shell

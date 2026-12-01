@@ -329,12 +329,14 @@ def boards() -> list:
         if rs:
             out.append(("%s_idc" % b, made_of(pose(rs["socket"], *at), "nylon")))
             out.append(("%s_idc_ribbon" % b, made_of(pose(rs["ribbon"], *at), "pvc")))
-        if b == "connector_board":
-            # J11-J20: the MX15EDGK screw plugs in their headers (src/pluggable_terminal.py)
-            from . import pluggable_terminal as PT
+        # the screw plugs in their pluggable headers (src/pluggable_terminal.py): the connector
+        # board's J4 / J5 / J11-J20 and, since 2026-12-01, the brain board's J8 (user: "I like that
+        # you drew the male part too, the brain board was missing that")
+        from . import pluggable_terminal as PT
+        if PT.refs(b):
             tb = PT.parts(b)
-            out.append(("connector_board_tb_plug", made_of(pose(tb["housing"], *at), "nylon")))
-            out.append(("connector_board_tb_screws", made_of(pose(tb["metal"], *at), "steel")))
+            out.append(("%s_tb_plug" % b, made_of(pose(tb["housing"], *at), "nylon")))
+            out.append(("%s_tb_screws" % b, made_of(pose(tb["metal"], *at), "steel")))
         if "J8" in SKIP.get(b, ()):
             from . import screw_terminal as ST
             for k, v in ST.parts(b, "J8").items():

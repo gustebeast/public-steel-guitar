@@ -82,8 +82,8 @@ _FINISH = [(re.compile(rx), finish) for rx, finish in _motor_rules() + (
     (r"^brain_board_cm5_soc$", "polished"),     # ...its SoC's metal lid
     (r"^brain_board_cm5_plug$", "nylon"),       # ...the DF40 plugs on its underside (LCP)
     (r"^brain_board_df40_leads$", "gold"),      # J201 / J202's contact leads on their pads
-    (r"^connector_board_tb_plug$", "nylon"),      # J11-J20's MX15EDGK plugs (src/pluggable_terminal.py)
-    (r"^connector_board_tb_screws$", "steel"),    # ...their M2 slotted screws
+    (r"^(connector_board|brain_board)_tb_plug$", "nylon"),      # the screw plugs in their headers (src/pluggable_terminal.py)
+    (r"^(connector_board|brain_board)_tb_screws$", "steel"),    # ...their slotted screws
     (r"^(brain|connector)_board_idc$", "nylon"),           # IDC sockets (src/ribbon_socket.py)
     (r"^(brain|connector)_board_idc_ribbon$", "pvc"),      # ...a stub of each ribbon
     (r"(^|_)pcb(_[a-z]+)?$|_board_(top|bottom)$|^(motor_ctrl|output_panel|pi_cap|pi4)$", "board"),

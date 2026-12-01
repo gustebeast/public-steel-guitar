@@ -1248,6 +1248,9 @@ belt-clamp travel. So:
   the board's centre.
 - Tighten the M2.5 screws from above (0.4 N m). Keep the lead's jacket over the board, not
   hanging off the +Y edge: that side is the clamp's travel.
+- **Boards from 2026-12-01 carry the smaller 2.54 mm plug at J8** (the motor plugs' family, 2 ways):
+  M1.6 slotted screws at 0.1 N m, strip 5-6 mm, 26-20 AWG. A pickup lead thinner than 26 AWG is
+  folded back on itself before it goes under the screw. Unplug it to rewire on the bench.
 
 
 ## R1 boards in hand, on the bench (2026-10-30)
