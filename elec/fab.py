@@ -447,6 +447,8 @@ PASSIVES = {
     ("30k 1%", "R_0402_1005Metric"):         "C25776",   # UniOhm 0402WGF3002TCE, 1 %; 5.1 M in stock
     ("27k 1%", "R_0402_1005Metric"):         "C25771",   # UniOhm 0402WGF2702TCE, 1 %; 305,460 in stock
     ("8k2 1%", "R_0402_1005Metric"):         "C25924",   # UniOhm 0402WGF8201TCE, 1 %; 467,083 in stock
+    ("22uF", "C_0603_1608Metric"):           "C59461",   # Samsung CL10A226MQ8NRNC, 6.3 V X5R 20 %; basic, 4.7 M in stock
+    ("10uF", "C_0603_1608Metric"):           "C19702",   # Samsung CL10A106KP8NNNC, 10 V X5R 10 %; basic, 11.6 M in stock
     ("22uF", "C_0805_2012Metric"):           "C5674",    # Samsung CL21A226MQQNNNE, 6.3 V X5R 20 %; 5.7 M in stock. On 5 V or the emitter rail (4.6 V max)
 }
 

@@ -48,7 +48,12 @@ import harness                                      # noqa: E402
 import netcheck                                     # noqa: E402
 
 P = Pin.types.PASSIVE
-C0402, C0805 = "Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0805_2012Metric"
+# Bulk capacitors are 0603 (0.9 tall), not 0805 (1.25): under the strings nothing on top may pass
+# 1.10, and as 0805s they all had to stand in the +Y end, which then had no room (2026-12-01).
+# A 22 uF 0603 at 4.6 V keeps roughly a third of its value: the emitter rail carries three, and
+# its droop inside one 10 us pulse (about 0.3 V at full current) repeats every cycle, so it is
+# part of the waveform the lock-in sees, not noise.
+C0402, C0805 = "Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0603_1608Metric"
 R0402, R1206 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_1206_3216Metric"
 SOT23, SOT235, SOT236 = ("Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5",
                          "Package_TO_SOT_SMD:SOT-23-6")
@@ -407,6 +412,13 @@ BOARD_NOTES = {
     "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
     "layers": 4,
+    # GND on both outer faces and one whole inner layer; the second inner layer is the analog 3.3 V.
+    # (Owner 2026-12-01: 6 layers if need be -- not taken while 4 route.)
+    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In2.Cu", 0.3], ["GND", "B.Cu", 0.3]],
+    "plane_layers": ["In1.Cu", "In2.Cu"],
+    "stitch_nets": ["GND"],
+    # 0.3 mm pour to other copper: the connector board's figure, the fab's 4-layer table has room
+    "zone_clearance": 0.3,
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
     "refs_on_fab": True,

@@ -42,7 +42,7 @@ r("outline", "every part on the laminate", "notes outline_mm")
 BACK_FP = ("SOT-23", "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm", "PinHeader_2x10_P1.27mm_Vertical_SMD")
 # ...and the other tall ones (SOT-23-5 / -6 1.45, SOT-89 1.6, TSSOP 1.2, 0805 capacitors 1.25) stand
 # on top past the strings, at the +Y end, where 2.0 is free
-TALL_FP = ("SOT-23-5", "SOT-23-6", "SOT-89-5", "TSSOP-14_4.4x5mm_P0.65mm", "C_0805_2012Metric")
+TALL_FP = ("SOT-23-5", "SOT-23-6", "SOT-89-5", "TSSOP-14_4.4x5mm_P0.65mm")
 SOUTH_ADC = ()
 back = sorted(ref for ref, p in parts.items()
               if p["fpid"].split(":")[-1] in BACK_FP or ref in SOUTH_ADC)
@@ -137,6 +137,12 @@ for i, y in enumerate(SY, 1):
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
       hard=False, nets=["TIA_IN_%dA" % i, "TIA_IN_%dB" % i], max_mm=8.0, weight=10.0)
 
+# the row switch in the trench, in line with the ten enable switches and midway along them: LED_ROW
+# is then one straight bus down the column. Fixed, because the back pass cannot seat a free part
+# under a dense front (every front part leaves a mark on its grid)
+r("fixed", "row switch midway along the enable switches' column", GEN, ref="Q1",
+  xy=[SX + 3.7, (SY[4] + SY[5]) / 2.0], rot=90.0, hold="physical")
+
 # ---------------------------------------------------------------- power and logic
 tall = sorted(ref for ref, p in parts.items() if p["fpid"].split(":")[-1] in TALL_FP)
 r("in_region", "power enters at the ribbon, and everything over 1.10 tall stands past the strings: the +Y end",
@@ -145,7 +151,7 @@ for ref, tgt, mm, why in (
         ("C1", "J4", 8.0, "5 V bulk at the ribbon"), ("C2", "J4", 8.0, ""), ("FB1", "J4", 12.0, ""),
         ("C3", "FB1", 5.0, ""), ("U8", "C3", 7.0, ""), ("U9", "C3", 9.0, ""),
         ("C4", "U8", 3.5, ""), ("C5", "U8", 3.5, ""), ("C6", "U9", 3.5, ""), ("C7", "U9", 3.5, ""),
-        ("C8", "U9", 7.0, ""),
+        ("C8", "U9", 14.0, "analog bulk: anywhere on the rail at the +Y end"),
         ("C9", "U4", 5.0, "emitter rail regulator input"), ("C10", "U4", 6.0, "emitter rail bulk"),
         ("R60", "U4", 5.0, "feedback node at the ADJ pin"), ("R61", "U4", 5.0, ""), ("R62", "U4", 5.0, ""),
         ("R63", "U4", 6.0, ""), ("U5", "U4", 9.0, "the DAC by the regulator it steers"), ("C13", "U5", 3.5, ""),
