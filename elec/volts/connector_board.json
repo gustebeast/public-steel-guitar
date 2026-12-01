@@ -2646,148 +2646,148 @@
    "src": "rated V -- A127M05-0B30P51-H10A40 (C41427104): JLCPCB parts API attributes for C41427104 (Voltage Rating (Max) 1 kV, Current Rating 1 A), read 2026-11-18; the JXTCONN drawing gives no electrical rating"
   },
   "J11.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J11.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J11.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J11.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J12.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J12.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J12.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J12.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J13.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J13.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J13.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J13.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J14.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J14.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J14.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J14.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J15.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J15.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J15.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J15.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J16.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J16.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J16.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J16.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J17.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J17.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J17.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J17.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J18.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J18.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J18.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J18.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J19.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J19.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J19.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J19.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J2.1": {
    "max": 100.0,
@@ -2802,20 +2802,20 @@
    "src": "rated V -- B4B-PH-SM4-TB(LF)(SN) (C160354): JLCPCB parts API attributes for C160354 (JST B4B-PH-SM4-TB(LF)(SN)): voltage rating 100 V, current 2 A -- JST PH series' own figures (100 V AC/DC, 2 A at AWG 24), fetched 2026-11-14"
   },
   "J20.1": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J20.2": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J20.3": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J20.4": {
-   "max": 300.0,
-   "src": "rated V -- MX15EDGRC-3.5-04P-GN01-Cu-A (C5188297): MAX (Cixi Maixu) drawing MX15EDGRC-3.5-XXP (22.09.14, LCSC C5188297's PDF) NOTES1: UL 300 V / 8 A, withstanding AC 2000 V / 1 min; IEC 250 V / 7 A (pollution degree 2). Its plug MX15EDGK-3.5-XXP (C5188251): UL 300 V / 8 A, 28-16 AWG, M2.0 screw. Read 2026-11-14"
+   "max": 150.0,
+   "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
   "J3.1": {
    "max": 100.0,

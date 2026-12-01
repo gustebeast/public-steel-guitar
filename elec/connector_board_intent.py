@@ -41,6 +41,11 @@ for hp in notes.get("hook_patches", ()):
       poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])
 
 # ---------------------------------------------------------------- the plugs
+# the 2.54 mm header's open face is 8.9 in front of its pins (the 3.5 mm one's was 5.9, 1.1 inside
+# the edge): to keep the front pin row where the drivers were designed round it, the header's
+# mouth stands 1.9 past the board edge. Its body rests on the board for 8.2 of its 10.1, and the
+# plug hangs past the edge either way
+FRONT_HANG = -1.1 + 3.0
 HEADER = {}
 for m in range(1, 11):
     HEADER["J%d" % (10 + m)] = (COLS[(m - 1) % 5], ROWS[(m - 1) // 5])
@@ -50,7 +55,7 @@ for j, (x, y) in HEADER.items():
     if y == ROWS[0]:
         # the front row is a panel connector: its header at the -Y edge, the plug past it
         r("panel", "front plug row at the -Y edge, the plug and its wires in the free space past it", BR,
-          ref=j, edge="-Y", face=Y1, overhang=-1.1, at=x)
+          ref=j, edge="-Y", face=Y1, overhang=FRONT_HANG, at=x)
         continue
     r("fixed", "plug rows: mouths -Y", BR, ref=j, xy=[x, y], rot=0.0, hold="mechanical")
 
@@ -79,6 +84,29 @@ for m in range(1, 11):
     r("group", "the driver cell: passives at their pins (datasheet pp.9-10, 78)", "TMC2209-LA rev 1.03",
       anchor=u, members=mem)
 
+# ---------------------------------------------------------------- two more cells, their anchors free
+# THE CRYSTAL AT ITS PINS (cb11: the placer left Y1 8 mm from PA/OSC with signals between its
+# pads). Anchor frame: U1 at rot 0, pin 1 top-left, +Y up; pins 5 / 6 (OSC_IN / OSC_OUT) are on
+# the -X side at y +0.75 / +0.25. Y1 turned 270 puts pad 1 (OSC_IN) far-upper and pad 3 (OSC_OUT)
+# near-lower, so pin 6 runs straight into pad 3 and pin 5 passes between the two near pads to
+# pad 1: no crossing, under 4 mm each. The loads sit outboard of their pads.
+r("group", "crystal and its loads at OSC_IN / OSC_OUT: short, symmetric, nothing between (M24)",
+  "CH32V203 datasheet + hand", anchor="U1",
+  members={"Y1": [-7.1, 0.6, 270.0], "C20": [-9.8, 1.7, 180.0], "C21": [-6.25, -2.45, 270.0]})
+# THE BUCK AS ITS DATASHEET DRAWS IT (cb11: the input capacitor reached VIN through two vias).
+# Anchor frame: U2 at rot 0 -- CB / GND / FB down the -X side, SW / VIN / SHDN down the +X side.
+# C7's 24 V pad in line with VIN, 1.2 mm away on the same layer; the catch diode's cathode over
+# SW; the bootstrap between CB and SW above the body; L1 off the cathode; the divider at FB on the
+# far side from SW.
+r("group", "buck: input capacitor at VIN, diode and inductor at SW, divider at FB (M13)", "TI SNVSA24 layout",
+  anchor="U2", members={"C7": [3.9, 1.5, 90.0], "D1": [0.2, 4.0, 180.0], "C9": [-0.3, 2.3, 0.0],
+                        "L1": [4.4, 5.65, 0.0], "C8": [7.95, 5.65, 0.0], "R2": [-3.0, -0.95, 180.0],
+                        "R1": [-3.0, -2.15, 0.0]})
+
+# U6's bypass at its supply pin (cb13: seated 6.0 mm off, on the far side of the part). Anchor
+# frame: U6 at rot 0, pin 5 (VCC) top right at (1.14, 0.95)
+r("group", "comparator bypass at its VCC pin", "TI LMV331 layout", anchor="U6", members={"C30": [3.35, 0.95, 0.0]})
+
 # ---------------------------------------------------------------- floorplan
 REG = {
     "ribbon": [[XC - 7.0, ROWS[1] + 15.0], [X1, ROWS[1] + 15.0], [X1, Y1], [XC - 7.0, Y1]],
@@ -101,11 +129,10 @@ r("in_region", "MCU, crystal, bus A, the buck and the arms: the +X column",
 r("in_region", "the arms pass straight through: beside the ribbon", "hand",
   refs=["J2", "J3"], region="ribbon")
 r("in_region", "the buck with the other switching and power parts, off the crystal", "TI SNVSA24 layout",
-  refs=["U2", "L1", "D1", "C7", "C8", "C9", "R1", "R2"], region="back")
+  refs=["U2"], region="back")
 # ---------------------------------------------------------------- electrical
 for ref, tgt, mm, why in (
-        ("Y1", "U1.5", 4.0, "crystal at the OSC pins"), ("C20", "Y1", 3.0, "crystal load"),
-        ("C21", "Y1", 3.0, "crystal load"), ("C22", "U1.7", 4.0, "NRST filter at the pin"),
+        ("C22", "U1.7", 4.0, "NRST filter at the pin"),
         ("Q4", "U1.7", 10.0, "reset strobe at NRST"), ("D8", "Q4", 6.0, "reset strobe"),
         ("R20", "Q4", 5.0, ""), ("C31", "Q4", 4.0, ""), ("R18", "D8", 5.0, ""), ("R19", "D8", 5.0, ""),
         ("U4", "U1", 16.0, "transceiver by the MCU's CAN pins"), ("U5", "U4", 8.0, "pair switch at the transceiver"),
@@ -113,9 +140,6 @@ for ref, tgt, mm, why in (
         ("U6", "U5", 10.0, "BOOT0 detector at the pair"), ("D6", "U5", 6.0, "pair clamp"), ("D7", "U5", 6.0, "pair clamp"),
         ("R13", "U6", 4.0, ""), ("R14", "U6", 4.0, ""), ("R15", "U6", 4.0, ""), ("R16", "U6", 4.0, ""),
         ("R17", "U1.44", 6.0, "BOOT0 pull-up"), ("R3", "U4.8", 4.0, ""), ("R11", "Q3", 4.0, ""), ("R12", "U5", 4.0, ""),
-        ("C7", "U2.5", 4.0, "buck input at VIN"), ("D1", "U2.6", 4.0, "catch diode at SW"),
-        ("L1", "U2.6", 5.0, "inductor at SW"), ("C9", "U2.1", 3.0, "bootstrap"), ("C8", "L1", 8.0, "buck output"),
-        ("R1", "U2.3", 4.0, "feedback at FB"), ("R2", "U2.3", 4.0, "feedback at FB"),
         ("C2", "J2", 6.0, "arm bulk"), ("C3", "J3", 6.0, "arm bulk"),
         ("D2", "J2", 6.0, "arm clamp"), ("D3", "J2", 6.0, "arm clamp"), ("D4", "J3", 6.0, "arm clamp"), ("D5", "J3", 6.0, "arm clamp"),
         ("C4", "J4", 8.0, "lighting bulk at the LED plugs"),
@@ -128,7 +152,7 @@ for ref, tgt, mm, why in (
         ("R31", "U3", 4.0, ""), ("R32", "U3", 4.0, ""), ("R33", "U3", 5.0, ""), ("R34", "Q1", 5.0, ""),
         ("R35", "Q1", 6.0, ""), ("R40", "Q5", 4.0, ""), ("R47", "Q5", 4.0, ""),
         ("C1", "J1", 9.0, "ribbon bulk at J1"), ("C29", "U5", 3.0, "switch decoupling"),
-        ("C30", "U6", 3.0, "comparator decoupling"), ("C28", "U4.3", 4.0, "transceiver decoupling"),
+        ("C28", "U4.3", 4.0, "transceiver decoupling"),
         ("C27", "U1", 4.0, "MCU bulk"),
         ("Q1", "C6", 14.0, "clamp at the bulk")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)

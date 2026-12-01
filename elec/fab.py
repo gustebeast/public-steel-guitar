@@ -248,6 +248,8 @@ LCSC = {
     "MX15EDGRC-3.5-04P": "C5188297",  # MAX 3.5 mm pluggable header, right angle, 4-way, 300 V 8 A; 8,523 stock (connector board J11-J20)
     "MX15EDGRC-3.5-02P": "C5188295",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-11-14)
     "MX15EDGK-3.5-02P": "C5188249",   # the 2-way plug, slotted (Y); stock to confirm at order time
+    "DB2ERC-2.54-4P-GN": "C2927505",  # DORABO 2.54 mm pluggable header, right angle, 4-way, 5 A; 29,718 stock 2026-11-30 (connector board J11-J20)
+    "DB2EK-2.54-4P-GN-S": "C2927485", # its plug, M1.6 slotted screws, 26-20 AWG; 20,603 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "MX15EDGK-3.5-04P": "C5188251",   # its plug, M2 slotted screws, 28-16 AWG; 9,319 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "KF350-3.5-2P": "C474892",      # Cixi Kefa 3.5 mm 2-way screw terminal, M2 slot, 300 V 10 A; 10,892 stock
     "TS3USB221ARSER": "C128396",    # TI USB 2:1 switch, 5.5 V tolerant I/O, UQFN-10 -- lever pair select; 74,249 on 2026-11-03

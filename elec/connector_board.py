@@ -15,8 +15,12 @@ boards better. Today this board lives on what the 30 ways carry:
   * bus A's pair, which the brain switches between CAN (U2) and the CM5's USB flash lane (U13).
   * both arms (pedal, lever) and both LED drops, passed straight through as before.
 
-THE TEN MOTOR TERMINALS carry the two coils (harness.MOTOR_PHASES), on the same pluggable
-3.5 mm screw terminal as before (MAX MX15EDGRC header + MX15EDGK plug, both stocked).
+THE TEN MOTOR TERMINALS carry the two coils (harness.MOTOR_PHASES) on a 2.54 mm pluggable
+screw terminal (DORABO DB2ERC header + DB2EK plug, both stocked). Owner 2026-11-30: "smaller is
+better so long as it can handle the necessary gauge and current" -- the leads are 22 AWG at
+1.4 A RMS; the 3.5 mm part (28-16 AWG, 8 A) was sized for neither. The 2.54 mm one takes
+26-20 AWG at 5 A. The two LED leads (J4, J5) STAY on the 3.5 mm MAX part: they are behind a
+3 A fuse, and a different size means a 24 V light lead cannot go into a motor position.
 
 SERVO42D (owner, 2026-11-30): supported as a PLAIN MOTOR only. Its four coil wires leave its
 own blue terminal and go into a motor plug here; its driver board stays unpowered. No port
@@ -69,6 +73,10 @@ SOT23, SOT235 = "Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5"
 # 4-way C5188297 / C5188251. The land is Phoenix MC 1,5/n-G-3,5's at
 # MAX's 1.40 mm hole; the courtyard carries the mated plug, 17 mm in front of the pin row
 TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
+# the motor plugs: DORABO DB2ERC-2.54-4P-GN header (C2927505) + DB2EK-2.54-4P-GN-S plug (C2927485,
+# M1.6 slotted screws, 26-20 AWG, 5 A). The land is from DORABO's drawing (O1.40 holes, 2.54 pitch);
+# the courtyard carries the mated plug, 16.2 mm in front of the pin row
+TBM = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated"
 PH4_TOP = "Connector_JST:JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
 TMC_FP = "Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm"
@@ -425,9 +433,9 @@ def connector_board():
         ph["A2"] += u["OA1"]
         ph["B1"] += u["OB1"]
         ph["B2"] += u["OB2"]
-        _ways("J%d" % (10 + m), "MX15EDGRC-3.5-04P", "motor %d (string %d): the two coils; 3.5 mm "
-              "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws (LCSC "
-              "C5188297 / C5188251)" % (m, m), TB4, harness.MOTOR_PHASES, ph, power=())
+        _ways("J%d" % (10 + m), "DB2ERC-2.54-4P-GN", "motor %d (string %d): the two coils; 2.54 mm "
+              "pluggable header, its DB2EK plug takes the wires on M1.6 slotted screws (LCSC "
+              "C2927505 / C2927485)" % (m, m), TBM, harness.MOTOR_PHASES, ph, power=())
         v24 += u["VS_22"], u["VS_28"]
         # pin 25 "may be connected to GND for better PCB routing"; CLK to GND = internal clock;
         # STDBY low = awake (standby would lose the microstep counter); SPREAD low = StealthChop
@@ -612,10 +620,16 @@ QUALITY = {
                                   "is built from too (IDC ribbon: wire n = pin n)",
         "MX15EDGRC-3.5-04P": "MAX drawing MX15EDGR(C)-3.5-XXP, 22.09.14, sheet 1/1, 'PCB Layout' view: 3.50 pitch, "
                              "O1.40 holes in one row, no pin numbers; the way order is the board's, pad 1 at -X "
-                             "(pads at 0 / 3.5 / 7.0 / 10.5). J11-J20: 1 A1 (driver OA2), 2 A2 (OA1), 3 B1 (OB1), "
-                             "4 B2 (OB2) -- one coil on ways 1-2, the other on 3-4 (harness.MOTOR_PHASES); J4 / "
+                             "(pads at 0 / 3.5 / 7.0 / 10.5). J4 / "
                              "J5: 1 +24V_LED, 2 GND, 3 SCK(_FOOT), 4 SDT(_FOOT) (harness.LED_DROP). Read "
                              "2026-11-30 (the drawing is an image)",
+        "DB2ERC-2.54-4P-GN": "DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, sheet 1/1), 'PCB Layout' view: 2.54 "
+                             "pitch, O1.40 holes in one row 8.90 behind the open face, 2.20 from each end pin to "
+                             "the body's end, no pin numbers; the way order is the board's, pad 1 at -X (pads at "
+                             "0 / 2.54 / 5.08 / 7.62). J11-J20: 1 A1 (driver OA2), 2 A2 (OA1), 3 B1 (OB1), 4 B2 "
+                             "(OB2) -- one coil on ways 1-2, the other on 3-4 (harness.MOTOR_PHASES). The plug, "
+                             "DB2EK-2.54-XXP-C-S (2023.07.05): 26-20 AWG, 5 A, M1.6 screws at 0.1 N.m, strip 5-6 "
+                             "mm. Read 2026-11-30 (both drawings are images)",
         "TMC2209-LA-T": "Trinamic TMC2209 datasheet rev 1.03 (2019-06-26) p.9 s2.1 package outline (QFN28 top "
                         "view) and pp.9-10 s2.2 signal descriptions: 1 OB2, 2 ENN, 3 GND, 4 CPO, 5 CPI, 6 VCP, "
                         "7 SPREAD, 8 5VOUT, 9 MS1_AD0, 10 MS2_AD1, 11 DIAG, 12 INDEX, 13 CLK, 14 PDN_UART, "
@@ -776,7 +790,8 @@ MANUAL = {
            "for its 50 ms, which a PPTC rides and the bulk partly supplies -- measured on the first instrument "
            "(open item). The ribbon's four ways are 1 A contacts: 4 A, the PPTC's trip. 3V3: 0.15 A of the "
            "buck's 0.6 A. The arms and lights pass through at the brain's limits (0.565 A, 3 A) on contacts "
-           "rated 2 A (PH) and 8 A (MX15), the lights on four 1 A ribbon ways.",
+           "rated 2 A (PH) and 8 A (MX15), the lights on four 1 A ribbon ways. A motor way is 1.4 A RMS on a "
+           "contact rated 5 A (DB2ERC / DB2EK).",
     "M34": "All logic here is 3.3 V: VCC_IO is 3V3, so the drivers' inputs take the MCU's levels and DIAG / "
            "PDN_UART return them. ENN is active low (TMC2209 p.9: '0: motor enable'): DRV_ENN high = off, "
            "pulled up. SHDN open = on. XCVR_EN_N low = transceiver powered (P-FET). USB_SEL: S low joins the "
@@ -807,9 +822,115 @@ MANUAL = {
 }
 
 
+# THE LAYOUT HALF OF THE SIGN-OFF: measured on the routed board of run cb15 (2026-12-01, the
+# 2.54 mm motor plugs), elec/out/connector_board.kicad_pcb, with pcbnew. Re-measure after any
+# re-route: every number below is of that copper.
+MANUAL.update({
+    "M2": "Measured on run cb15. KiCad's Diode_SMD pad 1 is the cathode and CP_Elec pad 1 is +. D1 B5819W "
+          "(SOD-123, the buck's catch diode): pad 1 on BUCK_SW, pad 2 on GND -- cathode to the switch node, as "
+          "TI's LMR16006 circuit draws it. C5 / C6 MA50V220M10x10 (polymer, polarised): pad 1 on +24V, pad 2 on "
+          "GND; the can's marked side is the negative one (maker's sheet p.2). D2-D5 ESD5B5.0ST1G and D6 / D7 "
+          "LESD5L5.0CT1G are bidirectional, either way round. D8 (BAT54A) and D11-D15 (BAV70) are three-pin "
+          "parts, their order cited in quality.pinouts. No LED is on this board.",
+    "M3": "Measured on run cb15. In1 is one unbroken GND island of 9023 mm2 under the whole board (no signal is "
+          "routed on it), In2 one +24V island of 8857 mm2: every supply current and its return are a plane pair "
+          "0.2 mm apart, joined to the parts by 223 GND and 149 +24V vias. Each driver's return: its exposed pad "
+          "has nine 0.3 mm vias into In1, its GND pins 3 and 18 reach that pad on declared 0.2 mm F.Cu links, and "
+          "its two sense resistors' ground ends drop into the plane beside the chip, so a coil's current loop "
+          "(VS capacitor - bridge - sense resistor - ground) closes inside the driver's own cell. The ribbon's "
+          "ground ways and the bulk capacitors' negative pads are on the same plane; nothing forces a return "
+          "round a slot (A15: ok). The buck's loop is in M13.",
+    "M11": "Measured on run cb15. Outline 100.00 x 100.00, one M4 clearance hole at board (40.0, -20.0); the "
+           "nearest copper to its centre is a GND via 10.3 mm away and the nearest part pad C151.2 at 10.3 mm, so "
+           "a 7 mm head and its washer land on bare laminate. Branner's two hook patches on the -X edge (board y "
+           "-35..-27 and 42..50, 2.5 mm inboard) hold no courtyard and no top copper; the nearest copper to the "
+           "-X edge is 0.92 mm in (asked: 0.5). The four rest spots (board (-24.6, -33.4), (8.6, -33.4), (-24.6, "
+           "0.6), (8.6, 0.6)) are 8.1 mm from the nearest through-hole pad. Tallest parts: the motor plugs 10.5, "
+           "the two LED plugs 11.1, the polymers C5 / C6 10.5 at board (-10.6, 23.8) and (-25.9, 35.6) -- under "
+           "the headroom branner gave (nothing below z -80.2 over a floor at z -107.2). THE FRONT ROW CHANGED WITH THE 2.54 mm PLUGS: the header's mouth "
+           "now stands 1.9 mm PAST the -Y board edge (it was 1.1 inside) and the plug's wire face 9.2 mm past it "
+           "(was 9.5); pin rows unchanged at board y -42.95 / -9.0 / 25.0. Sent to branner with the submission; "
+           "the gate model is theirs to re-run. elec/cad_geom_check.py connector_board (2026-12-01): 189 / 189 "
+           "routed parts where the CAD draws them, the cutout matches, 124 / 124 labels. Assembly: every part on "
+           "the front; A34 chip spacing ok (182 parts); the fifteen through-hole connectors are hand-soldered by "
+           "the fab after reflow.",
+    "M13": "Measured on run cb15 against TI's LMR16006 layout guidance (SNVSA24: input capacitor at VIN and GND, "
+           "the catch diode and inductor at SW, feedback away from the switch node). U2 with its parts placed as "
+           "one cell: C7 (4.7 uF) 24 V pad 1.20 mm from VIN pin 5 on a direct F.Cu track; D1's cathode 2.15 mm "
+           "from SW pin 6 and L1 0.60 mm from D1; the whole switch node is 5.5 mm of F.Cu track with no via; the "
+           "bootstrap C9 0.74 mm from pins 1 and 6; the divider R1 / R2 0.72 / 0.42 mm from FB pin 3, on the far "
+           "side of the part from SW, 2.2 mm of track, no via. The ground side is the weaker half: U2's GND pin 2 "
+           "is on the opposite side of the SOT-23-6 from VIN, so C7's ground pad is 4.06 mm from it and D1's "
+           "anode 4.00 mm from C7's ground, joined through the F.Cu pour and four GND vias into the In1 plane "
+           "0.2 mm below. Accepted for this load: 0.15 A out of a 0.6 A part, the same circuit and values as the "
+           "lever board. Output ripple is a first-board measurement (open_items).",
+    "M21": "The only converter is the MCU's ADC reading VM_SENSE (the 24 V monitor, R25 100k / R26 10k "
+           "with C32 at pin 14); it is a housekeeping reading, not a measurement the instrument plays from. Its "
+           "ground is the unbroken In1 plane (M3) and the MCU's analog supply pins are decoupled at the pins "
+           "(A2: ok). The ten drivers' current sensing is inside each TMC2209 against its own BRA / BRB resistor, "
+           "which sits in the driver's cell with its ground end on a via beside the chip; no sense signal leaves "
+           "a cell.",
+    "M22": "No op-amp on this board. Its two analog comparing parts, for the record: U6 LMV331 has IN+ on a "
+           "0.30 V divider (R15 / R16) and IN- on 0.32 x CANA_H, which the bus clamps hold under 1.6 V -- both "
+           "inputs within 1.6 V of ground on a 3.3 V supply, the lever board's circuit value for value; its "
+           "open-drain output is pulled to 3.3 V by R17. U3 TL431B's bias and cathode limits are in M19.",
+    "M24": "Y1 TAXM8M4RFDCET2T, 8 MHz, CL 12 pF. C20 = C21 = 15 pF: 7.5 pF in series plus about 4.5 pF of pin "
+           "and track = 12 pF -- the crystal and capacitors of the lever board, motor_ctrl and output_panel. "
+           "Measured on run cb15, the crystal placed as a cell at the MCU's pins: OSC_IN 3.9 mm from Y1.1 to "
+           "U1.5, OSC_OUT 2.2 mm from Y1.3 to U1.6 (A9), both on F.Cu with no via; each load capacitor 0.49 mm "
+           "from its crystal pad; Y1's two case pads on GND.",
+    "M25": "Measured on run cb15. Each TMC2209's 3.35 mm exposed pad is on GND with NINE 0.3 mm vias into the "
+           "In1 plane (the datasheet asks for 'as many as possible vias', p.10; A8 needs one). Loss per driver "
+           "at the declared 1.4 A RMS in both coils: 2 x 1.4^2 x 0.34 ohm (high side + low side, 170 mohm each "
+           "typical at 25 C, datasheet p.1) = 1.3 W while a string is being moved; the firmware's hold current "
+           "is a fraction of that (FIRMWARE_NOTES). The junction temperature at a sustained ten-string hold is "
+           "NOT calculated here: measure the hottest driver on the first board (open_items; the drivers report "
+           "their own over-temperature pre-warning over the UART). A14: 99 vias sit in pasted lands, the thirstiest takes "
+           "23 % of its paste. Q1 (TO-252, the clamp) conducts only while the rail is over 27.2 V, into R37-R40; "
+           "U2 has no pad.",
+    "M29": "A12 on run cb15 (quality 2026-12-01, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table: "
+           "narrowest track 0.141 mm (minimum 0.09), smallest via 0.25 mm hole / 0.5 mm pad (minimum 0.15), 725 "
+           "vias all through-hole (492 at 0.25 / 0.5, 223 at 0.3 / 0.6, ten larger), 3437 segments. The motor "
+           "headers' through-holes are 1.40 mm in 1.8 x 3.0 mm pads at 2.54 mm pitch: 0.74 mm between pads, a "
+           "0.2 mm ring across the row. Silk 1.5 mm text, 0.15 mm lines; A18: all 646 silk objects print as "
+           "drawn. The fab's page was last read 2026-11-30 for the brain board (6 layers); the 4-layer figures "
+           "are the tool's table of 2026-10-04 -- re-read on order day (open_items).",
+    "M31": "On run cb15, every designator is on F.Fab (owner 2026-11-30: label selectively) and the silk "
+           "carries: the board's name and revision; 'STRING 1' .. 'STRING 10' beside the motor plugs (owner "
+           "2026-11-30: say which string each is) with a letter at each way (A A B B: one coil on the first two "
+           "ways, the other on the last two) and a way-1 mark on the back; 'FRET LED' and 'FOOT LED' at J4 / J5 "
+           "with their pinouts front and back; J1's, J2's and J3's pinouts on the back and a way-1 mark at J1; "
+           "the five test pads' signals (SWDIO, SWCLK, GND, NRST, +3V3); a designator beside 14 of the 16 ICs "
+           "(U2 and U6 found no site). Polarity marks are the footprints' own silk: D1's cathode bar, the "
+           "polymers' + corner, each IC's pin-1 mark outside its body. A17 0 FAIL, A18 0 clipped.",
+    "M32": "Pad 1 against the makers' drawings, each looked at as an image. J11-J20 DORABO DB2ERC-2.54-4P: the "
+           "drawing (2022.11.24) numbers no pin; the land is drawn from its 'PCB Layout' view (2.54 pitch, O1.40, "
+           "pin row 8.90 behind the open face, 2.20 past each end pin) and measures 2.54 on the board; pad 1 is "
+           "the -X end looking down with the mouth toward the viewer, and the plug cannot be turned over, so "
+           "the way order is fixed by which end the lead's first wire is screwed into -- the silk letters (A A "
+           "B B) are symmetric end for end on purpose: a lead built mirror-image swaps the two coils, which "
+           "reverses nothing a stepper cares about but direction, and direction is the firmware's. J4 / J5 MAX "
+           "MX15EDGRC-3.5-04P (22.09.14): as the brain's J8, numbering is the footprint's, way 1 marked. J2 / J3 "
+           "JST PH top entry: harness.PH_PINOUT, as the lever and pedal boards. J1 2x15 1.27 mm header: "
+           "pad-for-pad the brain's J240 through harness.CONN_RIBBON (30 of 30). Contact ratings against the "
+           "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 8 A, PH 0.565 A on 2 A, ribbon "
+           "1 A a way. NOT DONE, and cannot be before parts exist: a 1:1 print offered to the real DORABO pair "
+           "(open_items, with the 2.0 mm blade check).",
+    "M38": "Measured on run cb15. One M4 holds the board on branner's boss, with two hook lips over the -X edge; "
+           "nothing else touches it. No ceramic of 0805 or larger is within 9.7 mm of an edge (C4, a 1206, is "
+           "the nearest); the nearest part to any edge is R39 (2512) at 2.4 mm, lying along the edge. Plug "
+           "force: each motor header is four through-hole joints with its body resting on the board for 8.2 mm "
+           "(front row) or all 10.1 mm (second row); the plugs are pulled along the board, not off it. Reach: "
+           "all fifteen connectors are worked from above with the board in the instrument (branner's envelope); "
+           "the front row's screws face up past the board edge. The five test pads pass A33 (the tightest, TP1, "
+           "0.87 mm from U1 against 0.75). No indicator on this board (owner: test pads or USB).",
+})
+
+
 BOARD_NOTES = {
-    # the mated MX15EDGRC + MX15EDGK pair, 11.10 tall (MAX drawings); the polymers are 10.0
-    "part_heights": dict({"J%d" % k: 11.1 for k in list(range(11, 21)) + [4, 5]}, C5=10.0, C6=10.0),
+    # the mated MX15EDGRC + MX15EDGK pair (J4, J5), 11.10 tall (MAX drawings); the motor plugs,
+    # DB2EK in DB2ERC, 10.50 (DORABO drawings); the polymers are 10.0
+    "part_heights": dict({"J%d" % k: 10.5 for k in range(11, 21)}, J4=11.1, J5=11.1, C5=10.0, C6=10.0),
     # ONE-SIDED, THREE ROWS OF PLUGS INSIDE THE OUTLINE (branner, 2026-11-30, read off the cached
     # build): the cavity is free over x -627.3..-522 and y -88..+62 (3 off each wall), floor flat
     # at z -107.2, nothing over the board below z -80.2 (motor 4, x > -529.2) and z -41 elsewhere.
@@ -868,11 +989,16 @@ BOARD_NOTES = {
                "why": "CAN: a differential pair, side by side over the GND plane; 100 mm skew is "
                       "0.6 ns of a 200 ns CAN FD bit"}
               for nm in ("CANA", "PED", "LEV")],
+    # the silkscreen is for what a person reads: which plug is which string, the pinouts, the test
+    # pads, and a designator for the ICs only (owner 2026-11-30, of the brain: "too crowded ... we
+    # need to be more selective"). Every designator is on F.Fab, the assembly drawing
+    "refs_on_fab": True,
+    "silk_refs": ["U"],
     "silk_pinout": ["J1"] + ["J%d" % (10 + m) for m in range(1, 6)],
-    "silk_labels": dict({"J%d" % (10 + m): "MTR %d" % m for m in range(1, MOTORS + 1)},
+    "silk_labels": dict({"J%d" % (10 + m): "STRING %d" % m for m in range(1, MOTORS + 1)},
                         J4="FRET LED", J5="FOOT LED"),
     "silk_ways": {"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
-    "silk_mark_in_body": {"J%d" % k: "MX15 mated: the pin-1 dot in front of the header, "
+    "silk_mark_in_body": {"J%d" % k: "mated plug: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"
                           for k in list(range(11, 21)) + [4, 5]},
     "firmware_notes": list(FIRMWARE_NOTES),
@@ -883,11 +1009,14 @@ BOARD_NOTES = {
         "BULK IS 2 x 220 uF POLYMER FOR TEN DRIVERS, under the TMC2209 sheet's 100 uF a driver (p.11): scope VM ripple with ten motors running at 1.4 A (budget: 33 mV on the polymers' 15 mohm); a third 10 x 10 land is the fix if it is not met",
         "THE CLAMP IS NOT BENCH-PROVEN: on the first board ramp a current-limited supply into VM with the ribbon out and read where it holds (27.31-27.77 V) and that it does not sing; scope VM on a ten-motor stop",
         "CRCW2512-HP pulse rating: 0.65 J in about 25 ms a resistor is taken from Vishay's pulse curve by eye -- read the curve's number",
+        "FIRST-BOARD CHECK, heat: a ten-string hold at the firmware's hold current, then repeated moves at 1.4 A -- the hottest TMC2209's case temperature and its own over-temperature pre-warning flag (M25 has the loss, not the rise)",
+        "FIRST-BOARD CHECK, the 3.3 V buck: output ripple and the switch node on a scope (M13: the ground side of the loop is 4 mm long)",
         "FIRST-BOARD CHECK, the reset strobe: both LED clocks high 0.3 s resets U1; LED traffic at the fastest clock does not (scope RST_AND: under 0.6 V)",
         "FIRST-BOARD CHECK, the loader: lane on USB + strobe = the ROM loader enumerates on the CM5; lane on CAN + strobe = the application",
         "THE BRAIN'S F4 (2 A hold) against ten drivers: measured SERVO42D draw was the budget; a ten-string move at 1.4 A is over it for the move's 50 ms (a PPTC rides that) -- measure on the first instrument",
         "MX15EDGRC tails: MAX's drawing (MX15EDGR-3.5-XXP, 22.09.14) gives 3.50 +/- 0.30 of pin below the housing, so 1.9 +/- 0.3 under a 1.6 board (2.2 at most; branner's lift is 5.0) -- measure one sample when the parts arrive",
-        "J11-J20 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
+        "J11-J20 DB2ERC + DB2EK (2.54 mm): the mated depth (16.2 mm from the pin row), the 10.5 height and the pin tail (3.50 +/- 0.30 below the housing: 2.2 at most under a 1.6 board) are read off two drawings, not a sample -- check one pair, and that the instrument's 2.0 mm blade seats in the M1.6 slot",
+        "J4 / J5 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
         "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
         "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
@@ -902,8 +1031,11 @@ BOARD_NOTES = {
 # from these; the ground links below are drawn from them.
 PLUG_ROWS = (-43.0, -9.0, 25.0)                         # the pin rows; mouths -Y
 PLUG_COLS = tuple(-41.2 + 16.6 * i for i in range(5))
-DRIVER_DY = 9.6                                         # a driver behind its header, turned 180
-DRIVER_XY = {"U%d" % (10 + m): (PLUG_COLS[(m - 1) % 5], PLUG_ROWS[(m - 1) // 5] + DRIVER_DY)
+# a driver behind its header, turned 180. The FRONT row stands 1.2 further back: its plugs hang
+# past the board edge, so its way letters can only go between the header and the sense
+# resistors, and at 9.6 that band is 0.6 mm (run cb13: no letter found a site)
+DRIVER_DY = (10.8, 9.6)
+DRIVER_XY = {"U%d" % (10 + m): (PLUG_COLS[(m - 1) % 5], round(PLUG_ROWS[(m - 1) // 5] + DRIVER_DY[(m - 1) // 5], 4))
              for m in range(1, MOTORS + 1)}
 
 
@@ -925,7 +1057,12 @@ def driver_ground_links(net_path):
     body = open(net_path, encoding="utf-8").read()
     body = body[body.index("(nets"):]
     gnd = [b for b in re.split(r"\(net\s+\(code", body)[1:] if re.search(r'\(name\s+"GND"\)', b)][0]
-    exc, tracks = [], []
+    exc, tracks, vias = [], [], []
+    for ref, (ox, oy) in DRIVER_XY.items():
+        # eight more vias in the exposed pad beside the stitcher's centre one: "as many as possible
+        # vias for heat transfer to GND plane" (TMC2209 p.10) -- 1.3 W a driver at 1.4 A RMS
+        vias += [("GND", round(ox + dx, 4), round(oy + dy, 4)) for dx in (-1.1, 0.0, 1.1) for dy in (-1.1, 0.0, 1.1)
+                 if dx or dy]
     for ref, pin in re.findall(r'\(node\s+\(ref\s+"([^"]+)"\)\s*\(pin\s+"([^"]+)"\)', gnd):
         if ref in DRIVER_XY and pin.isdigit() and int(pin) <= 28:
             x, y = _tmc_pin_xy(int(pin))
@@ -933,7 +1070,7 @@ def driver_ground_links(net_path):
             ox, oy = DRIVER_XY[ref]
             exc.append("%s.%s" % (ref, pin))
             tracks.append(("GND", "F.Cu", 0.2, [(round(ox + x, 4), round(oy + y, 4)), (round(ox + ex, 4), round(oy + ey, 4))]))
-    return sorted(exc), tracks
+    return sorted(exc), tracks, vias
 
 
 if __name__ == "__main__":
@@ -947,8 +1084,10 @@ if __name__ == "__main__":
         volts_decl.into(BOARD_NOTES, "connector_board")
     except Exception as e:                  # the declaration is rebuilt once the netlist settles
         print("volts_decl:", e)
-    BOARD_NOTES["stitch_exceptions"], BOARD_NOTES["tracks"] = driver_ground_links(net_path)
+    BOARD_NOTES["stitch_exceptions"], BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = driver_ground_links(net_path)
     BOARD_NOTES.update(plug_rows=PLUG_ROWS, plug_cols=PLUG_COLS, driver_xy=DRIVER_XY)
+    import part_alternates
+    part_alternates.stamp(BOARD_NOTES)    # cadkit M42: alternates + waivers, one table
     with open(os.path.join(OUT_DIR, "connector_board.board.json"), "w") as f:
         json.dump(BOARD_NOTES, f, indent=2)
     print("connector_board netlist written; %d open items" % len(BOARD_NOTES["open_items"]))

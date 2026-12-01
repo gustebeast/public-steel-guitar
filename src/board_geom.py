@@ -104,6 +104,9 @@ _HEIGHT: dict = {
     # always has the plug in (and SIDE_PLUG_RUN carries it past the header's mouth)
     "MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated": 11.1,
     "MAX_MX15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal_Mated": 11.1,   # brain_board J8 (2026-11-14), as the 04P
+    # connector board J11-J20 since 2026-11-30: DORABO DB2ERC-2.54-04P header 8.10 tall, its DB2EK
+    # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
+    "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)
     "SOIC-14_3.9x8.7mm_P1.27mm": 1.75,
     # the tee's 8-way trunk: the same shell as cadkit's S4B-XH-A, eight ways long. The tee
@@ -131,6 +134,12 @@ _HEIGHT: dict = {
     # the lever board's angle sensor, MA730GQ-Z on MPS's own land (Steel.pretty): the side view
     # gives the package 0.80 .. 1.00 (MA730 rev 1.1 p.26), so the max
     "MPS_QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm": 1.00,
+    # connector board R1 (2026-11-30). The bulk polymers, MA50V220M10x10: can 10 long on a 10.3
+    # square base (its sheet, p.2 and p.4), 10.5 with the usual +0.5 on L. The drivers,
+    # TMC2209-LA: QFN28 5 x 5, 0.85 +-0.05. The sense resistors, UNI-ROYAL 1210: 0.55 +-0.10
+    "CP_Elec_10x10": 10.5,
+    "QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm": 0.90,
+    "R_1210_3225Metric": 0.65,
 }
 _TAIL: dict = {
     # READ, not estimated (2026-10-04): HX's PZ1.27-2xNP WZ drawing gives the solder leg
@@ -189,7 +198,8 @@ _FONT = _silk_font()
 # SIDE_PLUG_RUN; project wins). MX15EDGK-3.5: 15.90 long, 5.30 of it inside the header -> 10.6
 # past the header's front face (5.9 from the pin row): 16.5 from the pins, the footprint's
 # 17 mm courtyard
-SIDE_PLUG_RUN = {"MAX_MX15EDGRC-3.5-": 10.6}
+SIDE_PLUG_RUN = {"MAX_MX15EDGRC-3.5-": 10.6,
+                 "DORABO_DB2ERC-2.54-": 7.3}        # DB2EK-2.54: 13.15 long, 5.85 of it inside the header
 # WHAT EACH BODY WITH NO 3D MODEL IS MADE OF (cadkit Boards(body_material=), 2026-11-14): the
 # web export has no board-green default any more -- a footprint with no model, no web_parts
 # drawing and no entry here stops the export. Colours as these packages usually come; a part
