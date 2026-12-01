@@ -535,6 +535,8 @@ _COLORS = {
     "connector_board_idc_ribbon": (0.62, 0.62, 0.64),
     "connector_board_tb_plug": (0.20, 0.55, 0.30),   # MX15EDGK plug housings
     "connector_board_tb_screws": (0.62, 0.64, 0.67),
+    "brain_board_tb_plug": (0.20, 0.55, 0.30),       # J8's DB2EK plug housing
+    "brain_board_tb_screws": (0.62, 0.64, 0.67),
     "brain_board_term": (0.20, 0.55, 0.30),
     "brain_board_term_metal": (0.62, 0.64, 0.67),
     "connector_board_term": (0.20, 0.55, 0.30),
