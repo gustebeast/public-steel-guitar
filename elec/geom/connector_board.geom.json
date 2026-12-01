@@ -12401,34 +12401,6 @@
    ]
   },
   {
-   "text": "FOOT LED",
-   "side": "F",
-   "x": -29.3,
-   "y": 15.5,
-   "size": 1.5,
-   "angle": 0.0,
-   "box": [
-    -32.717,
-    -25.883,
-    14.345,
-    16.655
-   ]
-  },
-  {
-   "text": "FRET LED",
-   "side": "F",
-   "x": -46.2,
-   "y": 15.5,
-   "size": 1.5,
-   "angle": 0.0,
-   "box": [
-    -49.595,
-    -42.805,
-    14.345,
-    16.655
-   ]
-  },
-  {
    "text": "FRET LED",
    "side": "F",
    "x": -48.2,
@@ -12597,7 +12569,7 @@
    ]
   },
   {
-   "text": "MOTOR PLUG\n1 COIL A\n2 COIL A\n3 COIL B\n4 COIL B\nSTR: STRING",
+   "text": "MOTOR PLUG\n1 A+\n2 A-\n3 B+\n4 B-\nSTR: STRING",
    "side": "F",
    "x": 41.0,
    "y": -38.0,
