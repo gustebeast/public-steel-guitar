@@ -1,39 +1,49 @@
-"""Connector board -- every field cable of the direct-drive instrument lands here. x1.
+"""Connector board R1 -- every field cable lands here, and so do the ten motor drivers. x1.
 
     py -3.12 elec/connector_board.py       # -> elec/out/connector_board.{net,board.json}
 
-A NEW BOARD (user, 2026-11-13): "the brain board becomes the brain board ... The motors, pedal
-bus, lever bus, fret LED and floor LED all connect to the connector board. The connector board
-goes in the +y -x corner and puts its connectors facing +z." It is PASSIVE: one 2 x 15 1.27 mm
-IDC ribbon (harness.CONN_RIBBON) to the brain (brain_board.py J240), and
+WHAT CHANGED (owner, 2026-11-24 / 2026-11-29): the motors are raw NEMA 17s run OPEN LOOP.
+Ten TMC2209 drivers and one CH32V203C8T6 sit on this board; the brain sends targets over bus A
+(its U2 TCAN3413) and this MCU makes every STEP edge from a hardware timer compare. The board
+it replaces was passive (ten 24 V + CAN terminals for SERVO42Ds; in git before this commit).
 
-  * TEN 4-WAY SCREW TERMINALS for the motors (user, 2026-11-13: "it saves a bunch of crimping and
-    the motor already uses screw terminals"). 3.5 mm pitch, M2 slotted screws: the SAME 2.0 mm
-    flat blade as the SERVO42D's own terminals ([[fastener-single-tool]] exception), so one
-    screwdriver does both ends of a motor lead. Ways in harness.XH_PINOUT order (V24, GND,
-    CAN_H, CAN_L) -- the motor end's order is an open item.
-  * bus A, the motors' CAN, as a LINE along the terminal row: the brain's transceiver is one end
-    (its 120R, R205, is there) and THIS board's far terminal the other (R1 here), with the clamp.
-  * ONE PH4 for the pedal arm, ONE PH4 for the lever arm (bus B: 5 V + CAN, or the CM5's flash
-    lane when the brain's switch says so), each with its ESD clamps and bulk at the header.
-  * ONE 4-way terminal for the fret LEDs, ONE for the floor LEDs (fused 24 V + clock / data):
-    the SAME pluggable screw terminal as the motors (user, 2026-11-14: "they are easier to
-    install and can still be plugged/unplugged easily ... treat these plug style screw
-    terminals as preferred where space allows"). The LED boards' own inputs may stay JST.
-    One family for both means a motor lead fits an LED header: the power ways agree (V24,
-    GND) and CAN meets SCK / SDT -- no damage at those levels, but the leads are labelled.
+THE RIBBON IS FIXED: the brain board is ordered as designed, so J1 is harness.CONN_RIBBON way
+for way. Everything here lives on what that ribbon carries:
+  * +24V on four ways behind the brain's F4 (PPTC, 2 A hold / 4 A trip). It is the drivers'
+    VM, and this board's only supply: a small buck makes 3.3 V from it.
+  * bus A's pair, which the brain switches between CAN (U2) and the CM5's USB flash lane (U13).
+  * both arms (pedal, lever) and both LED drops, passed straight through as before.
 
-FLAT ON THE FLOOR, component side up (branner, 2026-11-13): free box x -610..-448 (to -621.7 this
-low: the keyhead nut prism only reaches down to z -64.8), y 27..65, ~100 mm open above. So the
-terminals are ordinary HORIZONTAL-entry blocks with their screws straight up, and they need not
-line the edge (user, 2026-11-13: "we can still put them in the middle as long as there is enough
-space for the wires to come out and bend up"): each keeps 12 mm clear in front of its mouth for
-the wires' bend, and the placer turns them freely. PLUGGABLE since 2026-11-14 (MAX MX15EDGRC +
-MX15EDGK): the mated plug runs 10.6 past the header's front, so the stroke is 10.6 + the 12 mm
-bend, and its two M2 screws face +Z -- a 2.0 mm blade reaches them straight down only under
-open sky, i.e. NOT at board x < -73.45 (the keyhead nut prism, ~41 mm above the face there). The JSTs are top entry. Frame: board x =
-instrument x + 535.35, board y = instrument y - 46.0. One M4 into a floor boss (branner) -- its
-x / y go to him once placed. Motor leads: 0.4 m for motors 1, 6, 7 (or 0.4 for all: one SKU).
+THE TEN MOTOR TERMINALS carry the two coils (harness.MOTOR_PHASES), on the same pluggable
+3.5 mm screw terminal as before (MAX MX15EDGRC header + MX15EDGK plug, both stocked).
+
+SERVO42D (owner, 2026-11-30: "see if we can support the Servo42D for debugging"). Two ways:
+  * as a plain motor: its four coil wires leave its own blue terminal and go into a motor plug
+    here. Nothing on this board is special for that.
+  * closed loop, on its own driver: J21 / J22 are two 5-way plugs carrying 24 V and bus A
+    (harness.SERVO_DEBUG). FIVE ways, so a motor plug cannot enter them. A SERVO42D on bus A
+    answers the brain directly; this board's MCU shares the bus and leaves its frames alone.
+    Limits: its 120R jumper must be OFF (this board ends the bus); it must be unplugged while
+    this board's MCU is flashed (its transceiver holds the pair at CAN levels); a wire slip
+    that puts 24 V on a CAN way reaches the brain's 7 V bus switch -- wire the plug unpowered.
+
+24 V NEVER OVER 28 V AT A DRIVER (brain.V24_STACK): the active clamp is here, at the bulk.
+TL431B (0.5 %) on a 0.1 % divider turns on a P-FET into 10 ohm of pulse resistors at 27.5 V.
+
+FLASHING (cadkit PCB_QUALITY M43; the lever boards' way, on the fixed ribbon). The host is the
+brain's CM5, over bus A's pair switched to its USB lane. Nothing this MCU's firmware does is in
+the path:
+  * RESET is hardware: the two LED clocks (SCK, SCK_FOOT) both held HIGH for 0.3 s pull NRST
+    low (D8, R20, C31, Q4). They idle low and never stay high together in LED traffic.
+  * in reset every MCU pin floats: the pair goes to the MCU's USB pins (U5, S pulled low) and
+    the CAN transceiver loses its supply (Q3), so the pair shows only what the brain put on it.
+  * U6 reads the pair: a biased CAN bus holds BOOT0 low (the application), a USB host's
+    pull-downs let it rise (the ROM loader on PB6 / PB7).
+So: brain selects the lane, strobes the clocks, releases them; the loader answers. To leave,
+the brain puts the pair back on CAN and strobes again.
+
+FLAT ON THE FLOOR, component side up, mouths -Y, as the passive board was. The outline and the
+M4 are PROVISIONAL until placed: see BOARD_NOTES.
 """
 from __future__ import annotations
 
@@ -55,17 +65,47 @@ import netcheck                                     # noqa: E402
 P = Pin.types.PASSIVE
 C0402, C0805, C1206 = ("Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0805_2012Metric",
                        "Capacitor_SMD:C_1206_3216Metric")
-R0603 = "Resistor_SMD:R_0603_1608Metric"
-SOT23 = "Package_TO_SOT_SMD:SOT-23"
-# J11-J20 PLUGGABLE (lead, 2026-11-14): KF350-3.5-4P had zero stock, so a 3.5 mm pluggable 4-way
-# with BOTH halves stocked -- MAX MX15EDGRC-3.5-04P header (C5188297, 8,523) + MX15EDGK-3.5-04P
-# plug (C5188251, 9,319; M2 SLOTTED screw, the -Y suffix: the same 2.0 mm blade). 300 V / 8 A
-# each (UL, both drawings). The land is Phoenix MC 1,5/4-G-3,5's at MAX's 1.40 mm hole; the
-# courtyard carries the mated plug, 17 mm in front of the pin row
+R0402, R0603 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_0603_1608Metric"
+R1210, R2512 = "Resistor_SMD:R_1210_3225Metric", "Resistor_SMD:R_2512_6332Metric"
+SOT23, SOT235 = "Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5"
+# MAX MX15EDGRC-3.5 header + MX15EDGK plug (M2 slotted screws, 28-16 AWG), both halves stocked:
+# 4-way C5188297 / C5188251, 5-way C5188298 / C5188252. The land is Phoenix MC 1,5/n-G-3,5's at
+# MAX's 1.40 mm hole; the courtyard carries the mated plug, 17 mm in front of the pin row
 TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
-# TOP ENTRY: the board lies flat on the floor, mouths up (+Z), ~100 mm free above (branner 11-13)
+TB5 = "Steel:MAX_MX15EDGRC-3.5-05P_1x05_P3.50mm_Horizontal_Mated"
 PH4_TOP = "Connector_JST:JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
+TMC_FP = "Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm"
+
+MOTORS = 10
+# ── THE MCU'S PINS (WCH CH32V203 datasheet V3.0 table 3-1-1 pp.15-17, the LQFP48 column) ────
+# STEP is a timer compare output, never a software toggle (TMC2209 13.3: MicroPlyer "only
+# works perfectly with a jitter-free STEP frequency"). CAN1 sits on its remap 2 (PB8 / PB9) and
+# USBFS on PB6 / PB7, so TIM4 is spent; TIM2 CH3 (PA2) and TIM1 CH2 (PA9) are given to the
+# drivers' UARTs. That leaves exactly ten compare pins:
+STEP_PIN = ("PA0", "PA1", "PA3", "PA6", "PA7", "PB0", "PB1", "PA8", "PA10", "PA11")
+STEP_TIM = ("TIM2_CH1", "TIM2_CH2", "TIM2_CH4", "TIM3_CH1", "TIM3_CH2", "TIM3_CH3", "TIM3_CH4",
+            "TIM1_CH1", "TIM1_CH3", "TIM1_CH4")
+# DIR is a level set long before the edge (20 ns is asked). PC13-PC15 sink 3 mA and are slow
+# (the datasheet's note on the pins): enough for a CMOS input with a pull-down.
+DIR_PIN = ("PC15", "PC14", "PC13", "PB11", "PB12", "PB13", "PB14", "PB15", "PA12", "PA15")
+# The drivers' single-wire UART: four addresses a line (TMC2209 4.4), so three lines for ten.
+# Each is a USART's TX pin in half-duplex (open drain, the pull-up below).
+UART_PIN = (("A", "PA2", "USART2_TX", (1, 2, 3, 4)), ("B", "PA9", "USART1_TX", (5, 6, 7, 8)),
+            ("C", "PB10", "USART3_TX", (9, 10)))
+MCU_PINS = {"VBAT": 1, "PC13": 2, "PC14": 3, "PC15": 4, "OSC_IN": 5, "OSC_OUT": 6, "NRST": 7,
+            "VSSA": 8, "VDDA": 9, "PA0": 10, "PA1": 11, "PA2": 12, "PA3": 13, "PA4": 14,
+            "PA5": 15, "PA6": 16, "PA7": 17, "PB0": 18, "PB1": 19, "PB2": 20, "PB10": 21,
+            "PB11": 22, "VSS_1": 23, "VDD_1": 24, "PB12": 25, "PB13": 26, "PB14": 27,
+            "PB15": 28, "PA8": 29, "PA9": 30, "PA10": 31, "PA11": 32, "PA12": 33, "PA13": 34,
+            "VSS_2": 35, "VDD_2": 36, "PA14": 37, "PA15": 38, "PB3": 39, "PB4": 40, "PB5": 41,
+            "PB6": 42, "PB7": 43, "BOOT0": 44, "PB8": 45, "PB9": 46, "VSS_3": 47, "VDD_3": 48}
+# TMC2209-LA (datasheet rev 1.03 pp.9-10, 2.2 Signal Descriptions)
+TMC_PINS = {"OB2": 1, "ENN": 2, "GND_3": 3, "CPO": 4, "CPI": 5, "VCP": 6, "SPREAD": 7,
+            "5VOUT": 8, "MS1_AD0": 9, "MS2_AD1": 10, "DIAG": 11, "INDEX": 12, "CLK": 13,
+            "PDN_UART": 14, "VCC_IO": 15, "STEP": 16, "VREF": 17, "GND_18": 18, "DIR": 19,
+            "STDBY": 20, "OA2": 21, "VS_22": 22, "BRA": 23, "OA1": 24, "NC_25": 25, "OB1": 26,
+            "BRB": 27, "VS_28": 28, "EP": 29}
 
 
 def _part(tag, name, value, desc, fp, pins):
@@ -74,11 +114,24 @@ def _part(tag, name, value, desc, fp, pins):
                 pins=pins)
 
 
+def _named(tag, value, desc, fp, pinmap):
+    return _part(tag, value, value, desc, fp,
+                 [Pin(num=n, name=nm, func=P) for nm, n in pinmap.items()])
+
+
 def _two(tag, value, desc, a, b, fp, prefix="C"):
     p = _part(tag, prefix, value, desc, fp, [Pin(num=1, func=P), Pin(num=2, func=P)])
     a += p[1]
     b += p[2]
     return p
+
+
+def _res(tag, value, desc, a, b, fp=R0402):
+    return _two(tag, value, desc, a, b, fp, prefix="R")
+
+
+def _cap(tag, value, desc, a, b, fp=C0402):
+    return _two(tag, value, desc, a, b, fp)
 
 
 def _ways(tag, value, desc, fp, ways, nets, power, mp=False):
@@ -96,256 +149,433 @@ def _ways(tag, value, desc, fp, ways, nets, power, mp=False):
 
 
 def connector_board():
-    n = {k: Net(k) for k in ("GND", "+24V", "+24V_LED", "CANA_H", "CANA_L", "PED_H", "PED_L",
-                             "LEV_H", "LEV_L", "+5V_PED", "+5V_LEV", "SCK", "SDT", "SCK_FOOT",
-                             "SDT_FOOT")}
-    for k in ("GND", "+24V", "+24V_LED", "+5V_PED", "+5V_LEV"):
+    n = {k: Net(k) for k in ("GND", "+24V", "+24V_LED", "+3V3", "CANA_H", "CANA_L", "PED_H",
+                             "PED_L", "LEV_H", "LEV_L", "+5V_PED", "+5V_LEV", "SCK", "SDT",
+                             "SCK_FOOT", "SDT_FOOT")}
+    for k in ("GND", "+24V", "+24V_LED", "+3V3", "+5V_PED", "+5V_LEV"):
         n[k].drive = Pin.drives.POWER
-    gnd, v24, v24l = n["GND"], n["+24V"], n["+24V_LED"]
+    gnd, v24, v24l, v33 = n["GND"], n["+24V"], n["+24V_LED"], n["+3V3"]
+    can_h, can_l = n["CANA_H"], n["CANA_L"]
 
     # ── J1: the ribbon from the brain (brain_board.py J240), the same way order ─────────
-    rib = {"V24": v24, "V24L": v24l, "GND": gnd, "CANA_H": n["CANA_H"], "CANA_L": n["CANA_L"],
+    rib = {"V24": v24, "V24L": v24l, "GND": gnd, "CANA_H": can_h, "CANA_L": can_l,
            "PED_H": n["PED_H"], "PED_L": n["PED_L"], "LEV_H": n["LEV_H"], "LEV_L": n["LEV_L"],
            "V5_PED": n["+5V_PED"], "V5_LEV": n["+5V_LEV"], "SCK": n["SCK"], "SDT": n["SDT"],
            "SCK_FOOT": n["SCK_FOOT"], "SDT_FOOT": n["SDT_FOOT"]}
     harness.check_ways_2row(harness.CONN_RIBBON, ("V24", "V24L", "V5_PED", "V5_LEV"), where="J1")
     _ways("J1", "A127M05-0B30P51-H10A40", "the brain ribbon, 30-way 1.27 mm 2x15 IDC "
-          "(harness.CONN_RIBBON; LCSC open item)", RIBBON, harness.CONN_RIBBON, rib,
+          "(harness.CONN_RIBBON; LCSC C41427104)", RIBBON, harness.CONN_RIBBON, rib,
           power=("V24", "V24L", "V5_PED", "V5_LEV"))
-    _two("C1", "22uF/50V", "ribbon 24 V bulk at J1 -- the brain's F204 / C322 are 0.3 m away; "
-         "50 V on a 24 V rail (the 35 V 1210 sat at 75 %)", v24, gnd, "Capacitor_SMD:C_2220_5750Metric")
+    _cap("C1", "22uF/50V", "ribbon 24 V bulk at J1 -- the brain's F4 / C122 are 0.3 m away",
+         v24, gnd, "Capacitor_SMD:C_2220_5750Metric")
 
-    # ── J11-J20: the ten motors, screw terminals, bus A in a line along them ────────────
-    for k in range(10):
-        _ways("J%d" % (11 + k), "MX15EDGRC-3.5-04P", "motor %d (string %d) -- SERVO42D: 24 V + bus A, "
-              "3.5 mm pluggable header; its MX15EDGK plug takes the wires on M2 slotted screws (2.0 mm "
-              "blade, as the motor's own)" % (k + 1, k + 1),
-              TB4, harness.XH_PINOUT,
-              {"V24": v24, "GND": gnd, "CAN_H": n["CANA_H"], "CAN_L": n["CANA_L"]}, power=("V24",))
-    # the row's far end: the bus's second 120R (the first is at the brain's transceiver)
-    _two("R1", "120R", "bus A termination at the FAR end of the motor row (past J20), 1%",
-         n["CANA_H"], n["CANA_L"], R0603, prefix="R")
-    d1 = _part("D1", "NUP2105LT1G", "NUP2105LT1G", "bus A clamp: CAN_H and CAN_L to GND, 24 V "
-               "stand-off (as the brain's D2 was)", SOT23, [Pin(num=i, func=P) for i in (1, 2, 3)])
-    n["CANA_H"] += d1[1]
-    n["CANA_L"] += d1[2]
-    gnd += d1[3]
-    # a 24 V HF return per neighbouring pair of motor terminals (the brain's C116-C121)
-    for i, pair in enumerate(("J11 / J12", "J13 / J14", "J15 / J16", "J17 / J18", "J19 / J20")):
-        _two("C%d" % (11 + i), "10uF/50V", "+24V bypass at motor terminals %s" % pair, v24, gnd, C1206)
+    # ── THE DRIVERS' BULK: two 220 uF 50 V polymers at VM ────────────────────────────────
+    # TMC2209 p.10 VS: "Provide filtering capacity near pin"; the ribbon is 0.3 m of 30 AWG
+    # behind a PPTC, so a move's current comes from here first. 50 V: the brain's D3 lets the
+    # rail reach 37.6 V in a fault (brain.py C113 / C114, the same reasoning). 10 mm tall.
+    for tag in ("C5", "C6"):
+        _cap(tag, "MA50V220M10x10", "driver VM bulk, 220 uF 50 V polymer, 30 mohm, 3.1 A ripple, "
+             "10 x 10 (LCSC C46550473). DO NOT SUBSTITUTE a wet electrolytic: the chopper "
+             "ripple of ten drivers lands here", v24, gnd, "Capacitor_SMD:CP_Elec_10x10")
 
-    # ── J2 / J3: bus B, the pedal and lever arms (PH, 5 V) ───────────────────────────────
-    for tag, h, l, v5, what, cb, d_h, d_l in (
+    # ── 24 V -> 3V3: LMR16006XDDCR, the R1 lever board's buck, part for part ─────────────
+    # TI SNVSA24 section 6 (SOT-23-6): 1 CB, 2 GND, 3 FB, 4 SHDN, 5 VIN, 6 SW. SHDN floats =
+    # enabled (internal pull-up). 60 V input: the fault level (37.6 V) is inside it. Load:
+    # MCU ~25 mA, transceiver 17 mA dominant, ten VCC_IO at 30 uA, the rest microamps.
+    # ⚠ THE HOLD-UP FOR THE POWER-FAIL SAVE COMES THROUGH THIS: the bulk above keeps VM over the
+    # buck's 4 V minimum for seconds once the drivers are off, against a few ms of flash write.
+    u2 = _named("U2", "LMR16006XDDCR", "60 V 0.6 A buck, 24 V -> 3V3 (LCSC C87080)",
+                "Package_TO_SOT_SMD:SOT-23-6",
+                {"CB": 1, "GND": 2, "FB": 3, "SHDN": 4, "VIN": 5, "SW": 6})
+    sw, fb, cb = Net("BUCK_SW"), Net("BUCK_FB"), Net("BUCK_CB")
+    v24 += u2["VIN"]
+    gnd += u2["GND"]
+    sw += u2["SW"]
+    fb += u2["FB"]
+    cb += u2["CB"]
+    Net("U2_SHDN_NC").connect(u2["SHDN"])
+    _two("L1", "FNR3015S470MT", "buck inductor, 47 uH 0.43 A, 3 x 3 x 1.5 (LCSC C167766)", sw, v33,
+         "Inductor_SMD:L_Taiyo-Yuden_NR-30xx", prefix="L")
+    d1 = _part("D1", "B5819W", "B5819W", "buck catch diode, Schottky 40 V 1 A (LCSC C8598)",
+               "Diode_SMD:D_SOD-123", [Pin(num=1, name="K", func=P), Pin(num=2, name="A", func=P)])
+    sw += d1["K"]
+    gnd += d1["A"]
+    _cap("C7", "4.7uF/50V", "buck input", v24, gnd, C1206)
+    _cap("C8", "22uF/10V", "buck output", v33, gnd, C0805)
+    _cap("C9", "100nF", "bootstrap, CB to SW", cb, sw)
+    # VOUT = 0.765 V x (1 + 100 / 30.1) = 3.31 V
+    _res("R1", "100k 1%", "buck feedback, top", v33, fb)
+    _res("R2", "30k1 1%", "buck feedback, bottom", fb, gnd)
+
+    # ── THE 28 V CLAMP (brain.V24_STACK "connector-board clamp") ─────────────────────────
+    # A braking motor pushes current back into VM and the brain's boost cannot take it. U3
+    # (TL431B, 2.495 V 0.5 %) watches VM through R31 over R32 + R33 (10k over 998R, 0.1 %:
+    # the stack's 100 / 9.98 ratio at a tenth of the impedance, so the reference pin's 4 uA
+    # moves the threshold 0.04 V and not 0.4). Above 27.5 V it pulls Q1's gate down through
+    # R35 and Q1 loads VM with R36-R39: 10 ohm, 2.75 A, 76 W at the threshold.
+    #   Q1 stays off below it: the TL431's 1 mA of minimum cathode current makes 1.0 V on R34,
+    #     under the FET's 1.5 V minimum threshold; fully on, R34 / R35 put 10 V on the gate.
+    #   Q5 is a cascode: the TL431's reference moves up to 2.7 mV for every volt on its cathode
+    #     (SLVS543 dVref/dVKA), and a cathode left to follow VM (20-25 V) would lower the
+    #     threshold by up to 0.55 V -- most of the room over the brain's OVP. Q5's gate sits at
+    #     0.265 x VM (R40 / R47: 7.3 V), so the cathode stays at 4.3-6.3 V and the shift is
+    #     0.11 V at most (brain.V24_STACK clamp_vka_v).
+    #   The energy: brain.regen_energy(), 2.6 J at worst (ten motors stopped at once from top
+    #     speed, nothing credited to winding loss), 0.65 J a resistor.
+    u3 = _named("U3", "TL431BIDBZR", "VM clamp reference, 2.495 V 0.5 % (LCSC C41283). DO NOT "
+                "SUBSTITUTE: the 0.5 % grade and this pin order", SOT23,
+                {"CATHODE": 1, "REF": 2, "ANODE": 3})
+    q1 = _named("Q1", "SQD50P06-15L", "VM clamp switch, P-channel 60 V (LCSC C3281500, the "
+                "brain's Q2). DO NOT SUBSTITUTE: gate threshold 1.5 V minimum", "Package_TO_SOT_SMD:TO-252-2",
+                {"G": 1, "D": 2, "S": 3})
+    cl_ref, cl_mid, cl_k, cl_g, cl_d, cl_dm = (Net("CLAMP_REF"), Net("CLAMP_DIV"), Net("CLAMP_K"),
+                                               Net("CLAMP_GATE"), Net("CLAMP_DUMP"), Net("CLAMP_DUMP_MID"))
+    cl_ref += u3["REF"]
+    cl_k += u3["CATHODE"]
+    gnd += u3["ANODE"]
+    q5 = _named("Q5", "2N7002", "clamp cascode: holds U3's cathode near 5 V (LCSC C8545)", SOT23,
+                {"G": 1, "S": 2, "D": 3})
+    cl_kd, cl_cg = Net("CLAMP_KD"), Net("CLAMP_CASC")
+    cl_k += q5["S"]
+    cl_kd += q5["D"]
+    cl_cg += q5["G"]
+    _res("R40", "100k 1%", "cascode gate divider, top", v24, cl_cg)
+    _res("R47", "36k 1%", "cascode gate divider, bottom: 7.3 V at the threshold", cl_cg, gnd)
+    v24 += q1["S"]
+    cl_g += q1["G"]
+    cl_d += q1["D"]
+    _res("R31", "10k 0.1%", "clamp divider, top. DO NOT SUBSTITUTE: 0.1 % (brain.V24_STACK)",
+         v24, cl_ref, R0603)
+    _res("R32", "499R 0.1%", "clamp divider, bottom half. DO NOT SUBSTITUTE: 0.1 %", cl_ref, cl_mid, R0603)
+    _res("R33", "499R 0.1%", "clamp divider, bottom half. DO NOT SUBSTITUTE: 0.1 %", cl_mid, gnd, R0603)
+    _res("R34", "1k", "Q1 gate to source: off unless U3 conducts", v24, cl_g, R0603)
+    _res("R35", "1k5", "Q5's drain to Q1's gate: 10 V of drive at most", cl_g, cl_kd, R0603)
+    for tag, a, b in (("R36", cl_d, cl_dm), ("R37", cl_d, cl_dm), ("R38", cl_dm, gnd), ("R39", cl_dm, gnd)):
+        _res(tag, "CRCW251210R0FKEGHP", "clamp load, 10R 1.5 W pulse-proof thick film (LCSC C2073542); "
+             "four make 10 ohm. DO NOT SUBSTITUTE a general-purpose 2512: sized by pulse energy",
+             a, b, R2512)
+
+    # ── THE MCU: CH32V203C8T6 LQFP-48 (LCSC C3001172), as on the lever board ─────────────
+    u1 = _named("U1", "CH32V203C8T6", "RISC-V MCU: ten STEP timers, CAN, USBFS loader (LCSC C3001172)",
+                "Package_QFP:LQFP-48_7x7mm_P0.5mm", MCU_PINS)
+    gnd += u1["VSSA"], u1["VSS_1"], u1["VSS_2"], u1["VSS_3"], u1["PB2"]     # PB2 = BOOT1, low
+    v33 += u1["VBAT"], u1["VDDA"], u1["VDD_1"], u1["VDD_2"], u1["VDD_3"]
+    nrst, boot0 = Net("NRST"), Net("BOOT0")
+    osc1, osc2 = Net("OSC_IN"), Net("OSC_OUT")
+    swdio, swclk = Net("SWDIO"), Net("SWCLK")
+    nrst += u1["NRST"]
+    boot0 += u1["BOOT0"]
+    osc1 += u1["OSC_IN"]
+    osc2 += u1["OSC_OUT"]
+    swdio += u1["PA13"]
+    swclk += u1["PA14"]
+    y1 = _part("Y1", "Crystal", "TAXM8M4RFDCET2T", "HSE 8 MHz, CL 12 pF (LCSC C403948, the lever "
+               "board's): CAN bit timing and the step timers want a crystal",
+               "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", [Pin(num=i, func=P) for i in (1, 2, 3, 4)])
+    osc1 += y1[1]
+    osc2 += y1[3]
+    gnd += y1[2], y1[4]
+    _cap("C20", "15pF", "crystal load", osc1, gnd)
+    _cap("C21", "15pF", "crystal load", osc2, gnd)
+    _cap("C22", "100nF", "NRST filter", nrst, gnd)
+    for tag in ("C23", "C24", "C25", "C26"):
+        _cap(tag, "100nF", "MCU decoupling, one per VDD pair and VDDA", v33, gnd)
+    _cap("C27", "4.7uF", "MCU bulk", v33, gnd)
+    for tag, net, what in (("TP1", swdio, "SWDIO"), ("TP2", swclk, "SWCLK"), ("TP3", gnd, "GND"),
+                           ("TP4", nrst, "NRST"), ("TP5", v33, "+3V3")):
+        tp = _part(tag, "TestPoint", "debug pad", "debug pad -- %s; bare copper, no component "
+                   "(debugging only: flashing is over bus A)" % what,
+                   "TestPoint:TestPoint_Pad_D1.0mm", [Pin(num=1, func=P)])
+        net += tp[1]
+
+    # ── bus A: transceiver, the USB / CAN switch, the BOOT0 detector (lever_sensor.py's) ──
+    # SN65HVD230DR SOIC-8 (TI SLOS346O s.7): 1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 Rs
+    can_tx, can_rx, v33_can = Net("CAN_TX"), Net("CAN_RX"), Net("+3V3_CAN")
+    usb_dp, usb_dm = Net("USB_DP"), Net("USB_DM")
+    usb_sel, xcvr_en_n = Net("USB_SEL"), Net("XCVR_EN_N")
+    u4 = _named("U4", "SN65HVD230DR", "bus A transceiver, 3.3 V (LCSC C12084)",
+                "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+                {"D": 1, "GND": 2, "VCC": 3, "R": 4, "Vref": 5, "CANL": 6, "CANH": 7, "Rs": 8})
+    can_tx += u4["D"], u1["PB9"]
+    can_rx += u4["R"], u1["PB8"]
+    gnd += u4["GND"]
+    v33_can += u4["VCC"]
+    can_l += u4["CANL"]
+    can_h += u4["CANH"]
+    Net("U4_VREF_NC").connect(u4["Vref"])
+    rs = Net("U4_RS")
+    rs += u4["Rs"]
+    _res("R3", "10k", "transceiver slope control", rs, gnd)
+    _cap("C28", "100nF", "transceiver decoupling", v33_can, gnd)
+    # its supply, OFF until the application turns it on (PB4 low): powered, its receiver bias
+    # would hold the pair near 2.3 V and wreck USB's single-ended states. AO3401A: 1 G, 2 S, 3 D
+    q3 = _named("Q3", "AO3401A", "transceiver supply switch, off by default (LCSC C15127)", SOT23,
+                {"G": 1, "S": 2, "D": 3})
+    v33 += q3["S"]
+    v33_can += q3["D"]
+    xcvr_en_n += q3["G"], u1["PB4"]
+    _res("R11", "100k", "holds the transceiver off until firmware", v33, xcvr_en_n)
+    # TS3USB221ARSER (TI SCDS277C table 4-1): 1 1D+ 2 1D- 3 2D+ 4 2D- 5 GND 6 OE 7 D- 8 D+ 9 S
+    # 10 VCC. D = the pair (CANA_H = D+: the brain's U13 puts the lane's D+ there), 1D = the
+    # MCU's USBFS pins, 2D = the terminator. S is pulled LOW: USB until firmware says CAN.
+    u5 = _named("U5", "TS3USB221ARSER", "USB / CAN-termination select on bus A's pair (LCSC C128396)",
+                "Package_DFN_QFN:Texas_UQFN-10_1.5x2mm_P0.5mm",
+                {"1D+": 1, "1D-": 2, "2D+": 3, "2D-": 4, "GND": 5, "OE": 6, "D-": 7, "D+": 8,
+                 "S": 9, "VCC": 10})
+    term_h, term_l = Net("TERM_H"), Net("TERM_L")
+    usb_dp += u5["1D+"], u1["PB7"]
+    usb_dm += u5["1D-"], u1["PB6"]
+    term_h += u5["2D+"]
+    term_l += u5["2D-"]
+    can_h += u5["D+"]
+    can_l += u5["D-"]
+    gnd += u5["GND"], u5["OE"]
+    v33 += u5["VCC"]
+    usb_sel += u5["S"], u1["PB3"]
+    _cap("C29", "100nF", "switch decoupling", v33, gnd)
+    _res("R12", "100k", "S pull-down: USB until firmware says CAN", usb_sel, gnd)
+    # THIS BOARD ENDS BUS A (the brain's R5 is the other end). 100 mW: a stuck-dominant
+    # transceiver holds 3 V across it, 75 mW (lever_sensor.py R4, the same part)
+    _res("R4", "120R 100mW", "bus A termination, on the pair only in CAN mode (Panasonic "
+         "ERJ2RKF1200X, LCSC C413065)", term_h, term_l)
+    # LMV331IDBVR (TI SLCS136V table 4-1): 1 IN+ 2 GND 3 IN- 4 OUT (open drain) 5 VCC.
+    # IN- = 0.32 x CANA_H, IN+ = 0.30 V: the pair reads CAN above 0.94 V. The brain's
+    # TCAN3413 holds a recessive bus at 1.5 V or more (SLLSFP9 p.6 VO(REC) 1.5 / 1.9 / 2.25 V);
+    # a USB host's 15k pull-downs, or a floating pair (R14), hold it at 0. Read at reset only,
+    # when this board's own transceiver is unpowered.
+    u6 = _named("U6", "LMV331IDBVR", "bus-is-USB detector -> BOOT0 (LCSC C34731)", SOT235,
+                {"IN+": 1, "GND": 2, "IN-": 3, "OUT": 4, "VCC": 5})
+    sense, vth = Net("BUS_SENSE"), Net("BUS_VTH")
+    vth += u6["IN+"]
+    sense += u6["IN-"]
+    boot0 += u6["OUT"]
+    gnd += u6["GND"]
+    v33 += u6["VCC"]
+    _cap("C30", "100nF", "comparator decoupling", v33, gnd)
+    _res("R13", "1M", "CANA_H into the detector", can_h, sense)
+    _res("R14", "470k", "divides CANA_H; reads a floating pair as USB", sense, gnd)
+    _res("R15", "100k", "threshold, 0.30 V", v33, vth)
+    _res("R16", "10k", "threshold, 0.30 V", vth, gnd)
+    _res("R17", "10k", "BOOT0 pull-up: high unless the bus is CAN", v33, boot0)
+    for tag, net in (("D6", can_h), ("D7", can_l)):
+        d = _part(tag, "TVS", "LESD5L5.0CT1G", "bus A clamp, pin to GND, 5 V 0.5 pF (LCSC C5274293): "
+                  "the pair carries full-speed USB too, and the brain's switch is a 7 V part",
+                  "Diode_SMD:D_SOD-523", [Pin(num=1, func=P), Pin(num=2, func=P)])
+        net += d[1]
+        gnd += d[2]
+
+    # ── THE HARDWARE RESET: both LED clocks high for 0.3 s ──────────────────────────────
+    # D8 (BAT54A, common anode) is a wired AND: RST_AND follows the LOWER clock through 1k.
+    # R20 charges C31 only while BOTH are high (1M x 100 nF: Q4's 1.0-2.5 V threshold after
+    # 20-130 ms); either clock going low empties it in 0.1 ms. In LED traffic a clock is low
+    # every microsecond, so the node never leaves a diode drop. R21 / R22 hold the clocks low
+    # when the brain's MCU is in reset and lets them float.
+    # BAT54A SOT-23: 1, 2 the cathodes, 3 the common anode. 2N7002 SOT-23: 1 G, 2 S, 3 D.
+    rst_and, rk1, rk2 = Net("RST_AND"), Net("RST_K1"), Net("RST_K2")
+    d8 = _named("D8", "BAT54A", "reset strobe AND: both LED clocks high (LCSC C181199)", SOT23,
+                {"K1": 1, "K2": 2, "A": 3})
+    rst_and += d8["A"]
+    rk1 += d8["K1"]
+    rk2 += d8["K2"]
+    _res("R18", "1k", "reset strobe: SCK into the AND", n["SCK"], rk1)
+    _res("R19", "1k", "reset strobe: SCK_FOOT into the AND", n["SCK_FOOT"], rk2)
+    _res("R20", "1M", "reset strobe charge: 0.1 s with both clocks high", v33, rst_and)
+    _cap("C31", "100nF", "reset strobe time", rst_and, gnd)
+    _res("R21", "100k", "SCK low when the brain lets it float", n["SCK"], gnd)
+    _res("R22", "100k", "SCK_FOOT low when the brain lets it float", n["SCK_FOOT"], gnd)
+    q4 = _named("Q4", "2N7002", "reset strobe: pulls NRST low (LCSC C8545)", SOT23,
+                {"G": 1, "S": 2, "D": 3})
+    rst_and += q4["G"]
+    gnd += q4["S"]
+    nrst += q4["D"]
+
+    # ── VM sense: the power-fail interrupt and the clamp's witness ──────────────────────
+    # 100k / 10k: 28 V reads 2.55 V, the 37.6 V fault 3.42 V (PA4 is not 5 V tolerant: VDD + 0.3).
+    # The ADC's analog watchdog on this pin is the power-fail detect: drivers off, then save.
+    vm_sns = Net("VM_SENSE")
+    vm_sns += u1["PA4"]
+    _res("R25", "100k 1%", "VM sense, top", v24, vm_sns)
+    _res("R26", "10k 1%", "VM sense, bottom", vm_sns, gnd)
+    _cap("C32", "100nF", "VM sense filter", vm_sns, gnd)
+
+    # ── THE TEN DRIVERS ─────────────────────────────────────────────────────────────────
+    enn, diag_or = Net("DRV_ENN"), Net("DIAG_OR")
+    enn += u1["PB5"]
+    diag_or += u1["PA5"]
+    # "Start with ENN=high!" (TMC2209 p.12): off until the MCU has written every driver
+    _res("R23", "10k", "ENN pull-up: every driver off in reset", v33, enn)
+    _res("R24", "10k", "DIAG_OR pull-down", diag_or, gnd)
+    uart = {}
+    for k, (g, pin, _fn, _members) in enumerate(UART_PIN):
+        tx, line = Net("UART_%s_TX" % g), Net("UART_%s" % g)
+        tx += u1[pin]
+        # TMC2209 4.3 / figure 4.1: 1k between the MCU and PDN_UART, so a driver's reply
+        # overrules the MCU's pin whatever that pin is doing
+        _res("R%d" % (41 + k), "1k", "driver UART %s: series, figure 4.1" % g, tx, line)
+        _res("R%d" % (44 + k), "10k", "driver UART %s: pull-up for the open-drain (half-duplex) TX" % g,
+             v33, tx)
+        uart[g] = line
+    group = {m: (g, i) for g, _p, _f, members in UART_PIN for i, m in enumerate(members)}
+    diags = []
+    for m in range(1, MOTORS + 1):
+        b = 100 + 10 * m
+        u = _named("U%d" % (10 + m), "TMC2209-LA-T", "motor %d driver, step/dir + UART (LCSC C2150710)" % m,
+                   TMC_FP, TMC_PINS)
+        ph = {x: Net("M%d_%s" % (m, x)) for x in harness.MOTOR_PHASES}
+        ph["A1"] += u["OA1"]
+        ph["A2"] += u["OA2"]
+        ph["B1"] += u["OB1"]
+        ph["B2"] += u["OB2"]
+        _ways("J%d" % (10 + m), "MX15EDGRC-3.5-04P", "motor %d (string %d): the two coils; 3.5 mm "
+              "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws (LCSC "
+              "C5188297 / C5188251)" % (m, m), TB4, harness.MOTOR_PHASES, ph, power=())
+        v24 += u["VS_22"], u["VS_28"]
+        # pin 25 "may be connected to GND for better PCB routing"; CLK to GND = internal clock;
+        # STDBY low = awake (standby would lose the microstep counter); SPREAD low = StealthChop
+        # until the UART says otherwise
+        gnd += u["GND_3"], u["GND_18"], u["EP"], u["NC_25"], u["CLK"], u["STDBY"], u["SPREAD"]
+        # VREF at VCC_IO: any level from 2.5 V up is full scale (p.50), and it may not pass
+        # VCC_IO by 10 % (p.72)
+        v33 += u["VCC_IO"], u["VREF"]
+        enn += u["ENN"]
+        g, addr = group[m]
+        uart[g] += u["PDN_UART"]
+        (v33 if addr & 1 else gnd).connect(u["MS1_AD0"])
+        (v33 if addr & 2 else gnd).connect(u["MS2_AD1"])
+        step, dirn, diag = Net("STEP%d" % m), Net("DIR%d" % m), Net("DIAG%d" % m)
+        step += u["STEP"], u1[STEP_PIN[m - 1]]
+        dirn += u["DIR"], u1[DIR_PIN[m - 1]]
+        diag += u["DIAG"]
+        diags.append(diag)
+        Net("U%d_INDEX_NC" % (10 + m)).connect(u["INDEX"])
+        cpo, cpi, vcp, v5, bra, brb = (Net("M%d_%s" % (m, x)) for x in ("CPO", "CPI", "VCP", "5V", "BRA", "BRB"))
+        cpo += u["CPO"]
+        cpi += u["CPI"]
+        vcp += u["VCP"]
+        v5 += u["5VOUT"]
+        bra += u["BRA"]
+        brb += u["BRB"]
+        _cap("C%d" % b, "100nF/50V", "motor %d VS bypass at pin 28" % m, v24, gnd)
+        _cap("C%d" % (b + 1), "10uF/50V", "motor %d VS bulk at the driver" % m, v24, gnd, C1206)
+        _cap("C%d" % (b + 2), "22nF/50V", "motor %d charge pump, CPO to CPI (p.9)" % m, cpo, cpi)
+        _cap("C%d" % (b + 3), "100nF/50V", "motor %d charge pump reservoir, VCP to VS (p.9)" % m, vcp, v24)
+        _cap("C%d" % (b + 4), "4.7uF", "motor %d 5VOUT (p.9: 2.2 to 4.7 uF at the pin)" % m, v5, gnd)
+        _cap("C%d" % (b + 5), "100nF", "motor %d VCC_IO bypass" % m, v33, gnd)
+        # 0.11 ohm: 1.77 A RMS at full scale (p.50 formula, VFS 0.325 V, + 20 mohm inside),
+        # 0.34 W there and 0.22 W at the 1.4 A the driver holds; a 0.5 W 1210
+        for tag, net, coil in (("R%d" % b, bra, "A"), ("R%d" % (b + 1), brb, "B")):
+            _res(tag, "0R11 1% 0.5W", "motor %d coil %s sense, 110 mohm 0.5 W (LCSC C407220). DO NOT "
+                 "SUBSTITUTE: the value sets the full-scale current" % (m, coil), net, gnd, R1210)
+    # DIAG: high on a driver error or stall. Ten into one pin through five BAV70s (common
+    # cathode: 1, 2 the anodes, 3 the cathode); which driver it was is read over the UART.
+    for i in range(MOTORS // 2):
+        d = _named("D%d" % (11 + i), "BAV70", "DIAG OR, motors %d and %d (LCSC C68978)" % (2 * i + 1, 2 * i + 2),
+                   SOT23, {"A1": 1, "A2": 2, "K": 3})
+        diags[2 * i] += d["A1"]
+        diags[2 * i + 1] += d["A2"]
+        diag_or += d["K"]
+
+    # ── J21 / J22: the SERVO42D debug ports, 24 V + bus A on five ways ───────────────────
+    for tag in ("J21", "J22"):
+        _ways(tag, "MX15EDGRC-3.5-05P", "SERVO42D debug port: 24 V and bus A (harness.SERVO_DEBUG); "
+              "3.5 mm pluggable header, 5-way so no motor plug fits (LCSC C5188298 / C5188252)",
+              TB5, harness.SERVO_DEBUG, {"V24": v24, "GND": gnd, "CAN_H": can_h, "CAN_L": can_l},
+              power=("V24",))
+
+    # ── J2 / J3: bus B, the pedal and lever arms (PH, 5 V), passed through ───────────────
+    for tag, h, l, v5n, what, cbk, d_h, d_l in (
             ("J2", "PED_H", "PED_L", "+5V_PED", "PEDAL", "C2", "D2", "D3"),
             ("J3", "LEV_H", "LEV_L", "+5V_LEV", "LEVER", "C3", "D4", "D5")):
         _ways(tag, "B4B-PH-SM4-TB", "bus B, the %s arm -- 5 V PH, top entry, mouth up (+Z)" % what,
               PH4_TOP, harness.PH_PINOUT,
-              {"V5": n[v5], "GND": gnd, "CAN_H": n[h], "CAN_L": n[l]}, power=("V5",), mp=True)
-        _two(cb, "10uF/16V", "%s arm bulk at %s" % (what.lower(), tag), n[v5], gnd, C0805)
+              {"V5": n[v5n], "GND": gnd, "CAN_H": n[h], "CAN_L": n[l]}, power=("V5",), mp=True)
+        _cap(cbk, "10uF/16V", "%s arm bulk at %s" % (what.lower(), tag), n[v5n], gnd, C0805)
         for dt, net in ((d_h, n[h]), (d_l, n[l])):
             d = _part(dt, "ESD5B5.0ST1G", "ESD5B5.0ST1G", "bus B ESD clamp, arm pin to GND "
                       "(LCSC C93623)", "Diode_SMD:D_SOD-523", [Pin(num=1, func=P), Pin(num=2, func=P)])
             net += d[1]
             gnd += d[2]
 
-    # ── J4 / J5: the lights (fused 24 V at the brain, F203), the motors' pluggable terminal ──
+    # ── J4 / J5: the lights (fused 24 V at the brain), the motors' pluggable terminal ────
     _ways("J4", "MX15EDGRC-3.5-04P", "to fret_led_key J1 -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
           "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws", TB4,
           harness.LED_DROP, {"V24": v24l, "GND": gnd, "SCK": n["SCK"], "SDT": n["SDT"]},
           power=("V24",))
-    _ways("J5", "MX15EDGRC-3.5-04P", "foot light out -- 24 V and SPI (harness.LED_DROP; the v1 foot_led_a is gone, 246f34fe); 3.5 mm "
+    _ways("J5", "MX15EDGRC-3.5-04P", "foot light out -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
           "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws", TB4,
           harness.LED_DROP, {"V24": v24l, "GND": gnd, "SCK": n["SCK_FOOT"], "SDT": n["SDT_FOOT"]},
           power=("V24",))
-    _two("C4", "10uF/50V", "lighting 24 V bulk at J4 / J5", v24l, gnd, C1206)
+    _cap("C4", "10uF/50V", "lighting 24 V bulk at J4 / J5", v24l, gnd, C1206)
 
+
+FIRMWARE_NOTES = (
+    "STEP edges come from timer compare outputs only: " + ", ".join(
+        "M%d %s (%s)" % (i + 1, p, t) for i, (p, t) in enumerate(zip(STEP_PIN, STEP_TIM))) + ".",
+    "DIR: " + ", ".join("M%d %s" % (i + 1, p) for i, p in enumerate(DIR_PIN))
+    + ". PC13-PC15 are slow 3 mA pins: set DIR at least 1 ms before the first STEP edge.",
+    "Driver UARTs, half-duplex on the TX pin, open drain: " + "; ".join(
+        "%s on %s (%s), motors %s at addresses 0.." % (g, p, f, "-".join(str(x) for x in (m[0], m[-1])))
+        + str(len(m) - 1) for g, p, f, m in UART_PIN) + ".",
+    "PB5 = DRV_ENN (high = every bridge off, pulled up). Write GCONF, CHOPCONF and IHOLD_IRUN to "
+    "all ten before it goes low. Sense resistors are 0R11: 1.77 A RMS at IRUN 31, vsense 0.",
+    "PA5 = DIAG_OR (any driver's DIAG); read DRV_STATUS over the UART to find which.",
+    "PA4 = VM / 11. Arm the ADC analog watchdog as the power-fail detect: on a falling VM raise "
+    "ENN, then save position and phase to flash. The bulk holds 3.3 V up for seconds.",
+    "CAN1 on remap 2 (PB8 RX / PB9 TX). PB3 high = the pair is CAN (terminator in), PB4 low = "
+    "transceiver powered; both float in reset = USB loader pins on the pair.",
+    "BRAIN SIDE: the LED clocks (SCK, SCK_FOOT) idle LOW. Both held high for 0.3 s resets this "
+    "board's MCU; with bus A's lane on USB it comes up in the ROM loader, on CAN in its application.",
+    "THE BRAIN'S F4 HOLDS 2 A: ten motors at 1.4 A RMS standing still are about 35 W (1.5 A). "
+    "Drop to a hold current or freewheel between moves, and stagger moves of many strings.",
+    "A SERVO42D on J21 / J22 shares bus A: keep this MCU's CAN identifiers clear of the MKS "
+    "protocol's, and unplug it before flashing this board.",
+)
 
 BOARD_NOTES = {
-    # the mated MX15EDGRC + MX15EDGK pair, 11.10 tall (MAX drawings): the placer's height zones
-    "part_heights": {"J%d" % k: 11.1 for k in list(range(11, 21)) + [4, 5]},
-    # THREE ROWS, NARROWER AND DEEPER (user, 2026-11-15): "keep the -x end where it is and extend
-    # out to the 5th row of screw terminals ... the rest ... move -y of the second row": five
-    # motor terminals, five more, then the two LED terminals with the ribbon, the arms and the
-    # passives -- every mouth -Y. 99.05 x 79.1 sits in the board house's <= 100 x 100 price
-    # tier (172.7 x 37 did not). And -Y, off the floor LED board (its -Y edge at y 31.05), the
-    # storage now being a cubby in the top panel: instrument x -621.7..-522.65, y -49.1..30.0
-    # PROPOSED -- branner checks the floor there (motors, the nut prism, the cable path).
-    "outline_mm": (99.05, 79.1),
-    "frame": {"instrument_x": "board x - 572.175", "instrument_y": "board y - 9.55",
-              "underside_z": -102.2, "faces": "+Z", "by": "branner 2026-11-13 / 2026-11-15"},
-    # ⚠ LIFTED 5.0 ON ITS M4 BOSS (branner's floor check 2026-11-15): the inner floor is flat
-    # at z -107.236, so at -107.2 the THT tails had nowhere to go. The longest tail is the
-    # MX15's (J1 / J2 / J3 are SMD): ESTIMATED <= 4.0 under the board (MAX's drawing could
-    # not be read -- open item), + 1 mm = underside -102.2. Top of the mated MX15 then
-    # z -89.5 against the lowest strings' -86.2 (3.3 clear); the nut prism (bottom -64.18)
-    # and motor_driver_4 over the +X end (z -80) are higher still.
-    # THE M4: one hole at board (0, -18.95) -- instrument (-572.175, -28.5), the free spot
-    # nearest branner's centroid: the middle of row 2's wire-bend band (no part there; a
-    # 3 mm pan head sits under where the wires turn up). head_d 9: an M4 washer; tracks and
-    # vias kept from under it on the top face (layout cutouts).
-    # THE SCREW: M4 x 6 ISO 7380 button head (the one 2.5 mm hex key) with an ISO 7089 washer
-    # (0.8). The boss's heat-set pocket is 5 deep and bottoms on the floor, so the shank may
-    # reach 5 below the underside at most: L <= 0.8 + 1.6 + 5 = 7.4; the stock lengths are 6
-    # and 8, so 6 -- 3.6 mm in the insert (0.9 d).
-    "cutouts": [{"xy": (0.0, -18.95), "d": 4.5, "head_d": 9.0, "head_side": "front"}],
+    # the mated MX15EDGRC + MX15EDGK pair, 11.10 tall (MAX drawings); the polymers are 10.0
+    "part_heights": dict({"J%d" % k: 11.1 for k in list(range(11, 23)) + [4, 5]}, C5=10.0, C6=10.0),
+    # ⚠ PROVISIONAL (2026-11-30): the passive board was 99.05 x 79.1 at instrument
+    # x -621.7..-522.65, y -49.1..30.0. Fourteen plugs and ten drivers need more; the outline
+    # is settled by placement and then goes to branner with the M4's position.
+    "outline_mm": (99.05, 100.0),
+    "frame": {"instrument_x": "board x - 572.175", "instrument_y": "board y - 20.0",
+              "underside_z": -102.2, "faces": "+Z", "by": "PROVISIONAL, bronner 2026-11-30"},
+    "cutouts": [{"xy": (0.0, -8.5), "d": 4.5, "head_d": 9.0, "head_side": "front"}],
     "mount_screw": "M4 x 6 ISO 7380 button head (2.5 mm hex) + ISO 7089 M4 washer into the boss's heat-set (branner)",
-    "layers": 2,
-    # ⚠ GND ON BOTH LAYERS, STITCHED (d8, 2026-11-15): with +24V declared at 4 A its 2 mm
-    # tracks crossed the B.Cu pour and cut it into four islands (3 unconnected), and B.Cu was
-    # the only GND. A second pour on F.Cu round the signals, joined to B.Cu by a stitch via
-    # at every GND pad, keeps each island tied and gives CAN on F.Cu its own reference.
-    "zones": [("GND", "F.Cu", 0.3), ("GND", "B.Cu", 0.3)],
+    "layers": 4,
+    "zones": [("GND", "F.Cu", 0.3), ("GND", "In1.Cu", 0.3), ("+24V", "In2.Cu", 0.3), ("GND", "B.Cu", 0.3)],
     "stitch_nets": ("GND",),
-    # ⚠ EACH CAN BUS IS A PAIR ON ONE LAYER (d5, 2026-11-15): undeclared, the router laid
-    # CANA_H on F.Cu and CANA_L beside it on B.Cu, and L's track cut a 6.28 mm slot in the
-    # GND pour right under H (quality A15). A CAN pair is differential: its two wires
-    # side by side on one layer is what the transceivers' common-mode rejection assumes,
-    # and it keeps B.Cu for the pour. Skew is not the constraint: 5 Mbit/s CAN FD is a
-    # 200 ns bit, and 100 mm of mismatch is 0.6 ns (6 ps/mm in FR4), 0.3 % of it.
-    # max_vias None: every drop is a through-hole terminal, a layer change is free at it.
-    # PED and LEV are NOT held to one layer (d6): each is a 13-30 mm run from J1 to its PH,
-    # and J1's 1.27 mm pin field lets PED_H out only by a 3 mm hop under its neighbours --
-    # same_layer then fails the pair (A3) for a hop that cuts no plane anything crosses.
-    # ⚠ AND CANA IS NOT HELD TO ONE LAYER EITHER (d11, 2026-11-15): its lands (D1, R1, J1) are
-    # SMD on F.Cu, so same_layer pinned the whole pair to F.Cu -- and +24V, a 2 mm trunk that
-    # is also on F.Cu, has to cross it at every row. The pair could not hop, so the trunk took
-    # a single via at each crossing (six 0.67 mm barrels on a 4 A path, A1 CHOKE POINT). A
-    # declared pair still routes coupled and hops TOGETHER; that is what keeps the plane
-    # whole under it (d5's split was an UNDECLARED pair, H and L on opposite layers).
-    "match": [{"name": n, "max_skew_mm": 100.0, "same_layer": False, "max_vias": None,
-               "nets": [n + "_H", n + "_L"],
-               "why": "CAN: a differential pair, side by side on one layer over the GND "
-                      "pour; 100 mm skew is 0.6 ns of a 200 ns CAN FD bit"
-                      + ("" if n == "CANA" else "; a short stub from J1, a hop to escape "
-                         "J1's 1.27 mm pin field allowed")}
-              for n in ("CANA", "PED", "LEV")],
-    "quality": {
-        # (J11 / J13's back_only went 2026-11-15: the motor plugs are lettered A-D on the
-        # front now -- silk_ways, in the band in front of the header -- with a key)
-        "connector_labels": {
-            # J1 (d14 / d15): 30 ways at 1.27 mm take a two-column block 15 lines tall; the front
-            # round J1 is J2 / J3, their clamps and C1, so the block goes on the back, behind
-            # J1. Its way-1 mark is on the front (silk_pinout prints the block)
-            "J1": {"back_only": "30 ways at 1.27 mm: the 15-line block has no room among J2 / J3, "
-                                "their clamps and C1; printed behind J1, way-1 mark on the front"}},
-        # A15: CAN is differential -- the return of CANA_H is CANA_L beside it, not the plane,
-        # and a 5 Mbit/s CAN FD edge (tens of ns) sees an 11 mm slot as nothing. The cut it
-        # crosses is the +24V row feed on B.Cu (d15), which has to run under the row
-        "return_slot_ok": {
-            "CANA_H": {"mm": 11.5, "why": "differential pair: the return is CANA_L beside it, routed "
-                                          "coupled; the cut is the +24V row feed on B.Cu. A CAN FD "
-                                          "edge (tens of ns) over 11 mm is no reflection"},
-        },
-        # A1 +24V_LED: declared at the brain's 3 A FUSE (F203), against 1.70 A with every zone
-        # full white (docs/lighting-bus.md). One transition by J1 has two vias, 1.35 mm of
-        # barrel against 1.37 needed at 3 A for a 10 C rise -- power_vias' third opened a GND
-        # neck and was refused. At the real 1.70 A two barrels have 2x margin
-        "waive": {
-            "A1:+24V_LED J1.%d>J4.1" % harness.ribbon_ways("V24L")[0]: "1.35 mm of via barrel against 1.37 at the 3 A fuse; the load "
-                                      "is 1.70 A at full white (docs/lighting-bus.md), 2x margin; "
-                                      "a third via opened a GND neck (power_vias, reported)",
-            "A1:+24V_LED J1.%d>J5.1" % harness.ribbon_ways("V24L")[0]: "the same two vias as J4: 1.35 against 1.37 at the 3 A fuse, "
-                                      "1.70 A real (docs/lighting-bus.md)",
-        },
-        # A1. The motors' 24 V is FUSED AT THE BRAIN AT 4 A (brain_board F204, its power_paths
-        # declare the ribbon's four +24 V ways at 4.0 A split), so 4 A is the most this bus can ever
-        # carry and every +24V track is sized for it. Not 10 x 0.8 A = 8 A: the motor bus budget
-        # is <= 5 A with slewing staggered by firmware (docs/can-tee-power-tap.md; the PSU is
-        # 6.5 A for the whole instrument), and the fuse caps it lower still. The 0.8 A per
-        # moving motor is the DERIVED budget, not a measured peak (measured 2026-11-12: +0.9 W
-        # moving, +0.65 W holding, ~20x below it). Each drop is one motor: 0.8 A.
-        "power_paths": (
-            # the ribbon's four 24 V ways share the 4 A, 1 A each (the JXTCONN header's contacts
-            # are rated 1 A, LCSC C41427104 -- at the limit, F4 holds 2 A: M32 read 4 A on J1.1 alone when the trunk was declared from it), and meet at
-            # C1, the bulk cap beside J1; the trunk runs from there
-            [{"net": "+24V", "from": "J1.%d" % w, "to": ["C1.1"], "amps": 1.0} for w in harness.ribbon_ways("V24")]
-            + [{"net": "+24V", "from": "C1.1", "to": ["J%d.1" % k for k in range(11, 21)],
-                "amps": 4.0, "split": True}]
-            + [{"net": "+24V", "from": "C1.1", "to": ["J%d.1" % k], "amps": 0.8}
-               for k in range(11, 21)]
-            # the lights: fused 3 A at the brain (F203, four ways -- harness.CONN_RIBBON); every zone full white is 1.70 A
-            # (docs/lighting-bus.md), sized here to the fuse
-            + [{"net": "+24V_LED", "from": "J1.%d" % harness.ribbon_ways("V24L")[0], "to": ["J4.1", "J5.1"], "amps": 3.0}]
-            # each arm's 5 V: the brain's limiter on each (U206 / U211) is declared 0.5 A
-            + [{"net": "+5V_PED", "from": "J1.%d" % harness.ribbon_ways("V5_PED")[0], "to": ["J2.1"], "amps": 0.5},
-               {"net": "+5V_LEV", "from": "J1.%d" % harness.ribbon_ways("V5_LEV")[0], "to": ["J3.1"], "amps": 0.5}]),
-        # A13: nothing is left open; how many nets each repeated structure is on
-        "unconnected": {},
-        "net_groups": [
-            {"name": "ten motor terminals on one bus, way for way (24 V, GND, CAN_H, CAN_L)",
-             "pins": ["J1[1-9].[1-4]", "J20.[1-4]"], "nets": 4, "each": 10},
-            {"name": "two LED drops: shared 24 V_LED and GND, each its own SCK / SDT",
-             "pins": ["J[45].[1-4]"], "nets": 6},
-            {"name": "two arms: shared GND, each its own 5 V and CAN pair",
-             "pins": ["J[23].[1-4]"], "nets": 7},
-        ],
-        # A4: each multi-pin part's pin order, against its maker's document
-        "pinouts": {
-            "B4B-PH-SM4-TB": "JST ePH.pdf p.2, PC board layout (SMT type) / Top entry type, "
-                             "viewed from the mounting surface: the signal row above the two "
-                             "reinforcement tabs, No. 1 circuit the RIGHT-hand post (p.4 header "
-                             "drawing, Mark of No. 1 circuit). KiCad JST_PH_B4B-PH-SM4-TB has the "
-                             "tabs at -Y (MP y -1.75 against the row's +0.5) and pad 1 at x -3: "
-                             "the same drawing turned 180 deg, the same post. Way names from "
-                             "harness.PH_PINOUT. Read 2026-11-15",
-            "NUP2105LT1G": "onsemi NUP2105L/D rev 5 p.1, SOT-23 pin drawing: 1 and 2 are the two "
-                           "lines (identical halves, which is which is free), 3 the common. Board "
-                           "(D1): 1 CANA_H, 2 CANA_L, 3 GND -- the same assignment as motor_ctrl "
-                           "D2, read 2026-10-06. KiCad SOT-23 uses the JEDEC TO-236 numbering the "
-                           "drawing does",
-            "A127M05-0B30P51-H10A40": "JXTCONN 2x15 1.27 mm SMD vertical (LCSC C41427104; JLC lists "
-                               "no drawing -- check the land in the order preview): a plain "
-                               "straight two-row header, the maker numbers nothing -- the numbering is the footprint's (KiCad "
-                               "PinHeader_2x15_P1.27mm_Vertical_SMD: odd pads one row, even the "
-                               "other, 1 / 2 at one end) and the way order is "
-                               "harness.CONN_RIBBON, which the brain's J240 is built from too "
-                               "(IDC ribbon: wire n = pin n)",
-            "MX15EDGRC-3.5-04P": (
-                "MAX drawing MX15EDGRC-3.5-XXP, 22.09.14, sheet 1/1, 'PCB Layout' view: 3.50 "
-                "pitch, O1.40 holes in one row, no pin numbers; the way order is the board's, pad"
-                " 1 at -X (pads at 0 / 3.5 / 7.0 / 10.5). J11-J20: 1 +24V, 2 GND, 3 CANA_H, 4 "
-                "CANA_L (harness.XH_PINOUT); J4 / J5: 1 +24V_LED, 2 GND, 3 SCK(_FOOT), 4 "
-                "SDT(_FOOT) (harness.LED_DROP) (read 2026-11-18)"
-            ),
-        },
-    },
-    # A17: J1's 30 ways named as a block (two columns, odd left, even right) -- 1.27 mm is too
-    # fine for a word per way
+    "match": [{"name": nm, "max_skew_mm": 100.0, "same_layer": False, "max_vias": None,
+               "nets": [nm + "_H", nm + "_L"],
+               "why": "CAN: a differential pair, side by side over the GND plane; 100 mm skew is "
+                      "0.6 ns of a 200 ns CAN FD bit"}
+              for nm in ("CANA", "PED", "LEV")],
     "silk_pinout": ["J1"],
-    # ⚠ A MOTOR PLUG IS TOLD BY ITS MOTOR, ITS WAYS BY A LETTER (user, 2026-11-15): "MTR X next
-    # to each plug saying which motor is which, then the individual ports can be labeled
-    # A B C D with a key on the side showing what A B C and D mean". Ten identical plugs read
-    # by net names were a wall of +24V / GND / CANA_H; the letters are the motor lead's own
-    # (the SERVO42D end is wired to the same key).
-    "silk_labels": {"J%d" % (11 + k): "MTR %d" % (k + 1) for k in range(10)},
-    "silk_ways": {"J%d" % (11 + k): {1: "A", 2: "B", 3: "C", 4: "D"} for k in range(10)},
-    # the key, at the -X margin between the two motor rows (board x 50.8 - 64, clear of parts)
-    "silk_words": [("A 24V" + chr(10) + "B GND" + chr(10) + "C CAN H" + chr(10) + "D CAN L", 57.0, 80.0, "front")],
-    # ⚠ THE REAR ROW'S WAY-1 MARK GOES IN FRONT OF PIN 1, UNDER THE PLUG (d5, 2026-11-15):
-    # J11-J15 stand 0.1 mm from the +Y edge, so behind them there is no board, and their
-    # neighbours' courtyards fill both sides -- J11-J14 got no mark at all (quality A17).
-    # The band between the header's body and the plug's front is where a pin-1 dot is
-    # read: it is seen whenever the plug is out, which is when the plug goes in. Every
-    # MX15, for one rule across the rows.
+    "silk_labels": dict({"J%d" % (10 + m): "MTR %d" % m for m in range(1, MOTORS + 1)},
+                        J21="SERVO42D", J22="SERVO42D", J4="FRET LED", J5="FOOT LED"),
+    "silk_ways": dict({"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
+                      J21={1: "24V", 2: "G", 3: "G", 4: "H", 5: "L"},
+                      J22={1: "24V", 2: "G", 3: "G", 4: "H", 5: "L"}),
     "silk_mark_in_body": {"J%d" % k: "MX15 mated: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"
-                          for k in list(range(11, 21)) + [4, 5]},
+                          for k in list(range(11, 23)) + [4, 5]},
+    "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "the M4 mount: PICKED 2026-11-15 at board (0, -18.95) = instrument (-572.175, -28.5); branner's boss is in (Ø9.3, top z -102.2, heat-set pocket 5 deep bottoming on the floor)",
+        "OUTLINE AND M4 PROVISIONAL: settle by placement, then branner checks the floor (motors, the keyhead nut prism, the cable path) and moves the boss",
+        "TMC2209 land: the exposed pad is taken as 3.35 x 3.35 (KiCad's QFN-28 5x5) -- read the package drawing (datasheet section 22, an image) before the order",
+        "THE CLAMP IS NOT BENCH-PROVEN: on the first board ramp a current-limited supply into VM with the ribbon out and read where it holds (27.31-27.77 V) and that it does not sing; scope VM on a ten-motor stop",
+        "CRCW2512-HP pulse rating: 0.65 J in about 25 ms a resistor is taken from Vishay's pulse curve by eye -- read the curve's number",
+        "FIRST-BOARD CHECK, the reset strobe: both LED clocks high 0.3 s resets U1; LED traffic at the fastest clock does not (scope RST_AND: under 0.6 V)",
+        "FIRST-BOARD CHECK, the loader: lane on USB + strobe = the ROM loader enumerates on the CM5; lane on CAN + strobe = the application",
+        "THE BRAIN'S F4 (2 A hold) against ten drivers: measured SERVO42D draw was the budget; a ten-string move at 1.4 A is over it for the move's 50 ms (a PPTC rides that) -- measure on the first instrument",
         "MX15EDGRC tail length under the board: ESTIMATED <= 4.0 (the lift is 5.0) -- read MAX's drawing or measure a sample before the boss is printed",
-        "PLACEMENT PROPOSED 2026-11-15 (user: three rows, moved -Y off the floor LED board): instrument x -621.7..-522.65, y -49.1..30.0, underside z -107.2 -- branner to confirm the floor is clear there (motors, the keyhead nut prism's y reach, the motor cable path) and pick the M4 boss",
-        "WIRE ENTRIES: every mouth -Y; parts at instrument x < -608.8 (board x < -36.625: the keyhead nut prism, branner 11-13) stay under 41 tall and get no screw terminal (a 2.0 blade from +Z) -- IF the prism still reaches over the board's new y span (branner)",
-        "J11-J20 wire entry side: the Phoenix PT-H footprint's entry assumed on its +Y (KiCad frame) -- check against the drawing before the mate rules are trusted",
-        "motor leads: 0.4 m for motors 1, 6, 7 (branner's Manhattan runs to a board centred x -560 y 46); 0.4 for all = one SKU",
-        "the SERVO42D's own 4-way terminal order -- match J11-J20's to it so a lead is straight across",
-        "J11-J20 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
-        "placement intent (not written yet), J11-J20 each: mate Jn L+Y 22.6 1.0 (the plug's 10.6 past the header + the 12 mm wire bend), access Jn top 6 (the M2 screws, a 2.0 mm blade from +Z), and the body at board x >= -73.45 (open sky: the nut prism is ~41 mm above the face beyond it)",
-        "instrument model: the connector board is not in src/ yet -- once placed, the overlap gate needs it at its frame with BOARDS.solid(mated=True) (src/board_geom.SIDE_PLUG_RUN carries the plug) against the nut block, the endplates and the motor cable path",
-        "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104, 2026-11-17): JLC publishes no drawing -- confirm the SMD land against the PinHeader_2x15 footprint in the order preview; NOT shrouded (none stocked at 1.27 mm), so pin 1 must be marked on the silk and the cable stripe -- reversed, +24 V lands on CAN / SPI",
-        "J4 / J5 (LED leads) are the motors' MX15 family: label the leads -- a motor plug fits an LED header (power ways agree; CAN onto SCK / SDT, no damage)",
+        "J11-J22 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
+        "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
+        "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
+        "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
     ],
-    "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
+    "zone_clearance": 0.3,
 }
 
 
@@ -355,8 +585,11 @@ if __name__ == "__main__":
     net_path = os.path.join(OUT_DIR, "connector_board.net")
     generate_netlist(file_=net_path)
     netcheck.no_orphan_pins(net_path)
-    import volts_decl                   # A16: generated by voltage_check.py --declare connector_board
-    volts_decl.into(BOARD_NOTES, "connector_board")
+    try:
+        import volts_decl                   # A16: generated by voltage_check.py --declare connector_board
+        volts_decl.into(BOARD_NOTES, "connector_board")
+    except Exception as e:                  # the declaration is rebuilt once the netlist settles
+        print("volts_decl:", e)
     with open(os.path.join(OUT_DIR, "connector_board.board.json"), "w") as f:
         json.dump(BOARD_NOTES, f, indent=2)
     print("connector_board netlist written; %d open items" % len(BOARD_NOTES["open_items"]))

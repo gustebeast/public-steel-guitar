@@ -293,6 +293,14 @@ V24_STACK = {
     "ovp_ref": (0.396, 0.404), "ovp_top": 649.0, "ovp_bot": 10.0, "ovp_tol": 0.001,
     "clamp_ref": (2.4826, 2.5074), "clamp_top": 100.0, "clamp_bot": 9.98, "clamp_tol": 0.001,
     "clamp_loop": 0.05,          # the shunt's own error at full current (TL431 gain, FET gm)
+    # the TL431's reference pin draws up to 4 uA (TI SLVS543 Iref max) through the divider's top
+    # resistor. Built as 10k over 2 x 499R (connector_board.py R31-R33: this ratio at a tenth of
+    # the impedance), that lifts the threshold 0.04 V; at 100k it would have been 0.4 V
+    "clamp_iref_v": 4e-6 * 10e3,
+    # ...and its reference falls up to 2.7 mV per volt on the cathode (SLVS543 dVref/dVKA, 10 V -
+    # Vref row). The connector board's cascode (Q5) holds the cathode at 6.3 V or less: 3.8 V
+    # over the Vref it is specified at, times the divider's 11.02
+    "clamp_vka_v": 2.7e-3 * (6.3 - 2.5) * (1 + 100.0 / 9.98),
     "tmc_max": 28.0, "d3_vbr_min": 28.9,
 }
 
@@ -305,8 +313,10 @@ def v24_stack(k=V24_STACK, say=False):
     reg_max = div(k["fb_ref"][1], k["fb_top"], k["fb_bot"], k["fb_tol"], True) + k["overshoot"]
     ovp = (div(k["ovp_ref"][0], k["ovp_top"], k["ovp_bot"], k["ovp_tol"], False),
            div(k["ovp_ref"][1], k["ovp_top"], k["ovp_bot"], k["ovp_tol"], True))
-    clamp = (div(k["clamp_ref"][0], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], False),
-             div(k["clamp_ref"][1], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], True) + k["clamp_loop"])
+    clamp = (div(k["clamp_ref"][0], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], False)
+             - k.get("clamp_vka_v", 0.0),
+             div(k["clamp_ref"][1], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], True) + k["clamp_loop"]
+             + k.get("clamp_iref_v", 0.0))
     rows = [("regulation + overshoot (max)", reg_max), ("U15 OVP trip", ovp),
             ("connector-board clamp", clamp), ("TMC2209 VS ceiling", k["tmc_max"]),
             ("D3 SMCJ26A VBR (min)", k["d3_vbr_min"])]
