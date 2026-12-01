@@ -264,6 +264,7 @@ SKIRT_DEEP_BOT = (TZ - (JACK_HEAD_H + HEAD_SINK)) - 20.0   # -16.10, the deepest
 assert JACK_TIP_Z >= SKIRT_DEEP_BOT, "the jack screws' tips reach below the piece's envelope"
 # With the plate at its LOWEST (as drawn, the deepest pickup) the tip is short of the insert's
 # bottom: the thread engaged there has to be a real bite. Every mm the plate rises adds a mm.
+# The plate cannot go lower and drop off the screw: it lands on the piece's rails (TRAY_CH).
 JACK_BITE_MIN  = JACK_MOUTH_Z - JACK_TIP_Z
 assert JACK_BITE_MIN >= JACK.min_bite, (
     "the jack screw engages %.2f of its insert with the plate at its lowest (need %.2f)"
@@ -480,6 +481,25 @@ def _marker(n):
 PIECE_UP = (0.0, 0.0, -1.0)     # the DECK pieces print deck-DOWN: the top face (TZ) is on the
 
 
+# THE TRAY CANNOT BE LOWERED OFF ITS SCREWS (user, 2026-12-01: backed out too far, a jack screw lets
+# go of the tray, and getting it back meant the +X endplate off). The piece's two end walls carry a
+# 45 degree RAIL along their bottom edge, pointing inward, and the tray's X edges a matching chamfer
+# underneath: at the bottom of its travel the tray lands on the rails, TRAY_REST under the lowest
+# setting and inside the envelope (SKIRT_DEEP_BOT). A screw backed out past that comes up out of
+# the deck with the tray still in place under it, and threads back in from above.
+# The tray can no longer come up from below past the rails: it SLIDES IN FROM +Y, along them
+# (deck_v2_region.tray_slide_clear sweeps it).
+TRAY_CH   = 1.2                                    # the chamfer, of the tray's 2.0: a bead's land left
+TRAY_REST = ZPL_BOT - SKIRT_DEEP_BOT               # 0.07: the rails catch the tray this far under the lowest setting
+RAIL_Y1   = JACK_YP - NUB_W / 2 - 1.0              # the rails (and the end walls) stop short of the +Y jacks' arms
+
+
+def _prism_y(pts, y0: float, y1: float) -> cq.Workplane:
+    """The (x, z) polygon `pts` run from y0 to y1."""
+    w = cq.Wire.makePolygon([cq.Vector(x, y0, z) for x, z in pts], close=True)
+    return cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), cq.Vector(0, y1 - y0, 0)))
+
+
 def _pickup_zplate():
     """The height plate: a GREEN pickup-area prism (the pickup rests on it; X-slide room)
     plus 3 NUBS reaching the leadscrew NUTS (user's green+red shape). PRINTS -Z->+Z with a
@@ -529,6 +549,14 @@ def _pickup_zplate():
     plate = cut_insert_bore(M4, plate, (RET_SCREW_X, ret_face_y, RET_SCREW_Z), (0, 1, 0),
                             clr_len=RET_BOSS_L - M4.insert_depth + 1.0,
                             reason="set screw: -Y pickup-retention grub, must not self-tap")
+    # THE TRAY'S TWO X EDGES ARE CHAMFERED UNDERNEATH (TRAY_CH): they land on the piece's rails
+    # (see TRAY_CH). Only where the rails run: short of the +Y jacks' arms.
+    hx = CAVITY_X / 2 + LIGHT_FLANGE
+    for sg in (1.0, -1.0):
+        xe = PICKUP_X_NOM + sg * hx
+        pts = [(xe + sg * 1.0, ZPL_BOT - 1.0), (xe - sg * (TRAY_CH + 1.0), ZPL_BOT - 1.0),
+               (xe + sg * 1.0, ZPL_BOT + TRAY_CH + 1.0)]
+        plate = plate.cut(_prism_y(pts, fy0 - 1.0, RAIL_Y1 + 1.0))
     # the lead slot, LAST: every union above would refill it (see LEAD_SLOT_W)
     plate = plate.cut(box_at(LEAD_SLOT_L, LEAD_SLOT_W, ZPL_T + 2.0,
                              x=PICKUP_X_NOM, y=LEAD_SLOT_Y, z=(ZPL_BOT + ZPL_TOP) / 2))

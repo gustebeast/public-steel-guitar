@@ -112,7 +112,7 @@ SKIRT_T = DL.SKIRT_T
 JACKS = [(jx - DL.PICKUP_X_NOM, jy) for jx, jy in DL.JACK_POS]      # (dx, y) off the centre
 # the end walls stop short of the +Y jacks' nubs, which reach out under them (v1's piece was 80 wide
 # and its walls cleared them; at this pitch the nub's boss reaches 1.7 into the wall)
-END_WALL_Y1 = min(jy for _, jy in JACKS if jy > 0) - DL.NUB_W / 2 - 1.0
+END_WALL_Y1 = DL.RAIL_Y1
 FILL_UP = DL.PIECE_UP                           # the piece and the fillers print deck-down, as v1
 
 
@@ -290,6 +290,27 @@ def _cavity(ctr: float, grow: float = 0.0) -> cq.Workplane:
                   x=ctr, y=DL.PLATE_CTR_Y, z=(BZ + TZ) / 2)
 
 
+def rail_reach() -> float:
+    """How far a rail stands in from its end wall at the bottom: the air between the wall and the
+    tray's edge and the tray's chamfer, less the tray's drop onto it."""
+    x0, x1, _ = piece_x()
+    gap = (x0 - x1) / 2 - WALL - (DL.CAVITY_X / 2 + DL.LIGHT_FLANGE)
+    assert gap > 0.5, ("the tray's edge is %.2f from the end wall: no room to slide in" % gap)
+    return gap + DL.TRAY_CH - DL.TRAY_REST
+
+
+def tray_slide_clear(step: float = 4.0) -> float:
+    """The tray slid in from +Y along the rails, at its lowest setting: the most it ever shares with
+    the piece (mm3). Run by hand (py -3.12 -m src.deck_v2_region) -- the gate only sees it home."""
+    piece, tray = pickup_piece(), pickup_plate()
+    worst, dy = 0.0, 0.0
+    far = DL.HY_CLAMP + END_WALL_Y1 + 10.0           # the tray's -Y tip past the rails' +Y end
+    while dy <= far + 1e-9:
+        worst = max(worst, piece.intersect(tray.translate((0.0, dy, 0.0))).val().Volume())
+        dy += step
+    return worst
+
+
 def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     """v1's _pickup_piece at slot position `pos`: solid deck but for the cavity and the jacks' bores,
     the -Y skirt and the two end walls under it, the retention screw's relief and slot."""
@@ -301,6 +322,12 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     for xe in (x0 - WALL / 2, x1 + WALL / 2):
         body = body.union(box_at(WALL, END_WALL_Y1 - ya, BZ - DL.SKIRT_DEEP_BOT,
                                  x=xe, y=(ya + END_WALL_Y1) / 2, z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
+    # THE RAILS the tray lands on (DL.TRAY_CH): a 45 degree wedge along each end wall's bottom edge,
+    # pointing inward, its face meeting the tray's chamfer when the tray's bottom is at the walls'
+    for sg, xw in ((1.0, x0 - WALL), (-1.0, x1 + WALL)):
+        zb, r = DL.SKIRT_DEEP_BOT, rail_reach()
+        body = body.union(DL._prism_y([(xw + sg * 0.5, zb), (xw - sg * r, zb), (xw, zb + r),
+                                       (xw + sg * 0.5, zb + r)], ya - 0.5, END_WALL_Y1))
     # the retention screw's relief over its boss, and its slot through the -Y skirt (v1's, after
     # every union: a later union would refill them)
     body = body.cut(box_at(DL.RET_RELIEF_W, DL.RET_RELIEF_Y1 - DL.RET_RELIEF_Y0,
@@ -388,3 +415,9 @@ def report() -> str:
             f"slots: {N_SLOTS} x {band_w():.2f} (pitch {pitch():.3f}), region {slot0_x():.2f}..{region_end():.2f}\n"
             f"piece {PIECE_SLOTS} slots = {piece_x()[0] - piece_x()[1]:.2f}; pickup centre at the {N_POS} "
             f"positions {c}, each +-{DL.X_SLIDE} on the plate")
+
+
+if __name__ == "__main__":
+    print(report())
+    print("rails: reach %.2f; tray sliding in from +Y shares at most %.3f mm3 with the piece"
+          % (rail_reach(), tray_slide_clear()))

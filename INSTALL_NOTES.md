@@ -1153,8 +1153,19 @@ the UI ribbon and the shielded pickup cable are not twisted.
   - Drop each screw into its pocket in the top of the pickup piece and thread it into the
     plate from above. The head turns in the pocket and never tightens against anything.
   - With the deepest pickup (22 mm) the plate sits at the bottom of its travel and each
-    screw engages 2.9 mm of its insert. That is enough for a pickup's weight; do not back
-    the plate off any lower.
+    screw engages 2.9 mm of its insert. That is enough for a pickup's weight.
+- **The plate cannot be lowered off its screws: it lands on two rails (2026-12-01).**
+  - WHAT: each end wall of the pickup piece has a 45 degree rail along its bottom edge, and
+    the plate's two X edges are chamfered underneath to sit on them. The rails catch the
+    plate 0.07 mm under its lowest setting.
+  - **The plate goes in like a drawer, from +Y,** on the bench, before the pickup and the
+    jack screws: lay its two long edges on the rails beyond the walls' +Y ends and slide it
+    -Y until its -Y arm meets the skirt. It no longer comes up from below.
+  - **A jack screw backed out too far** rises out of the deck top and lets go. The plate
+    stays on the rails with its insert under the hole: press the plate up lightly from the
+    pickup opening and thread the screw back in from above. Nothing has to come apart.
+  - WHY: before the rails, a screw backed out past its insert dropped that corner of the
+    plate, and reaching it meant taking the +X endplate off.
   - WHY M3: the M4 button head's 8 mm pocket left a 0.35 mm wall beside the pickup opening.
     The M3's 5.9 mm pocket leaves 1.6 mm (the two +Y jacks also moved 0.2 mm outward).
 
