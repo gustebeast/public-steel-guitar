@@ -246,7 +246,7 @@
    "rot": 180
   },
   "C155290|TDSON-8-1": {
-   "by": "hand, as C502976 on this land: the fab's footprint for the DMP4015SPS is the eight-lead drawing (1-4 one row, 5-8 the other, 8 the drain pad) where ours folds the drain into one land called 5. Laid on leads 1-4 alone the two agree at a quarter turn back: their 1 at -1.91,-2.73 lands on our 1 at -2.90,1.90 with dx -0.17 (their lead row is 0.10 nearer the centre than the NCEP4090GU's). Not yet seen in the fab's previewer",
+   "by": "hand, as C502976 on this land: the fab's footprint for the DMP4015SPS is the eight-lead drawing (1-4 one row, 5-8 the other, 8 the drain pad) where ours folds the drain into one land called 5. Laid on leads 1-4 alone the two agree at a quarter turn back: their 1 at -1.91,-2.73 lands on our 1 at -2.90,1.90 with dx -0.17 (their lead row is 0.10 nearer the centre than the NCEP4090GU's). Seen in the fab's previewer 2026-11-30: Q4 / Q5 show the pin-1 dot on our pad 1",
    "dx": -0.17,
    "dy": 0.0,
    "err": 0.0,
