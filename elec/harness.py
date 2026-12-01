@@ -109,10 +109,6 @@ POWER_PAIR = ("V24", "GND")
 # 2026-11-30): a 4-way plug carries one motor's two coils, a pair per coil, and no rail. Which
 # end of a coil is "1" only sets the direction of rotation, which the driver's firmware owns.
 MOTOR_PHASES = ("A1", "A2", "B1", "B2")
-# ...and the SERVO42D debug port on the same board: 24 V and bus A for a closed-loop SERVO42D
-# (the owner's stand-in motor). FIVE ways, so a motor's 4-way plug cannot enter it and its own
-# plug cannot enter a motor header; the second ground keeps 24 V a way apart from the CAN pair.
-SERVO_DEBUG = ("V24", "GND", "GND", "CAN_H", "CAN_L")
 # The brain board's feed (direct-drive instrument, 2026-11-13): TWO leads, brain_board -> brain.
 # BRAIN_POWER  J10 + J12, TWO 6-way XH leads in parallel, 22 AWG: the chargers' OR-ed 5-20 V.
 #   Sized from the worst case, not the budget. PD caps CURRENT -- 3 A below 20 V, 5 A only at

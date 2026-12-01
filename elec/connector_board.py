@@ -7,8 +7,9 @@ Ten TMC2209 drivers and one CH32V203C8T6 sit on this board; the brain sends targ
 (its U2 TCAN3413) and this MCU makes every STEP edge from a hardware timer compare. The board
 it replaces was passive (ten 24 V + CAN terminals for SERVO42Ds; in git before this commit).
 
-THE RIBBON IS FIXED: the brain board is ordered as designed, so J1 is harness.CONN_RIBBON way
-for way. Everything here lives on what that ribbon carries:
+THE RIBBON IS THE BRAIN'S AS IT STANDS: J1 is harness.CONN_RIBBON way for way. The brain is not
+ordered and not frozen (owner, 2026-11-30): a wider ribbon is open if it makes the pair of
+boards better. Today this board lives on what the 30 ways carry:
   * +24V on four ways behind the brain's F4 (PPTC, 2 A hold / 4 A trip). It is the drivers'
     VM, and this board's only supply: a small buck makes 3.3 V from it.
   * bus A's pair, which the brain switches between CAN (U2) and the CM5's USB flash lane (U13).
@@ -17,20 +18,16 @@ for way. Everything here lives on what that ribbon carries:
 THE TEN MOTOR TERMINALS carry the two coils (harness.MOTOR_PHASES), on the same pluggable
 3.5 mm screw terminal as before (MAX MX15EDGRC header + MX15EDGK plug, both stocked).
 
-SERVO42D (owner, 2026-11-30: "see if we can support the Servo42D for debugging"). Two ways:
-  * as a plain motor: its four coil wires leave its own blue terminal and go into a motor plug
-    here. Nothing on this board is special for that.
-  * closed loop, on its own driver: J21 / J22 are two 5-way plugs carrying 24 V and bus A
-    (harness.SERVO_DEBUG). FIVE ways, so a motor plug cannot enter them. A SERVO42D on bus A
-    answers the brain directly; this board's MCU shares the bus and leaves its frames alone.
-    Limits: its 120R jumper must be OFF (this board ends the bus); it must be unplugged while
-    this board's MCU is flashed (its transceiver holds the pair at CAN levels); a wire slip
-    that puts 24 V on a CAN way reaches the brain's 7 V bus switch -- wire the plug unpowered.
+SERVO42D (owner, 2026-11-30): supported as a PLAIN MOTOR only. Its four coil wires leave its
+own blue terminal and go into a motor plug here; its driver board stays unpowered. No port
+for running it closed loop: that needs 24 V and bus A at a plug, a second connector family on
+the board, and the owner ruled it "not worth it". (Sharing a motor plug was looked at and
+dropped: the driver's outputs swing 0-24 V on the very ways the CAN pair would use.)
 
 24 V NEVER OVER 28 V AT A DRIVER (brain.V24_STACK): the active clamp is here, at the bulk.
 TL431B (0.5 %) on a 0.1 % divider turns on a P-FET into 10 ohm of pulse resistors at 27.5 V.
 
-FLASHING (cadkit PCB_QUALITY M43; the lever boards' way, on the fixed ribbon). The host is the
+FLASHING (cadkit PCB_QUALITY M43; the lever boards' way, on the ribbon's 30 ways). The host is the
 brain's CM5, over bus A's pair switched to its USB lane. Nothing this MCU's firmware does is in
 the path:
   * RESET is hardware: the two LED clocks (SCK, SCK_FOOT) both held HIGH for 0.3 s pull NRST
@@ -69,10 +66,9 @@ R0402, R0603 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_0603_1608Metric
 R1210, R2512 = "Resistor_SMD:R_1210_3225Metric", "Resistor_SMD:R_2512_6332Metric"
 SOT23, SOT235 = "Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5"
 # MAX MX15EDGRC-3.5 header + MX15EDGK plug (M2 slotted screws, 28-16 AWG), both halves stocked:
-# 4-way C5188297 / C5188251, 5-way C5188298 / C5188252. The land is Phoenix MC 1,5/n-G-3,5's at
+# 4-way C5188297 / C5188251. The land is Phoenix MC 1,5/n-G-3,5's at
 # MAX's 1.40 mm hole; the courtyard carries the mated plug, 17 mm in front of the pin row
 TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
-TB5 = "Steel:MAX_MX15EDGRC-3.5-05P_1x05_P3.50mm_Horizontal_Mated"
 PH4_TOP = "Connector_JST:JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
 TMC_FP = "Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm"
@@ -422,8 +418,11 @@ def connector_board():
         u = _named("U%d" % (10 + m), "TMC2209-LA-T", "motor %d driver, step/dir + UART (LCSC C2150710)" % m,
                    TMC_FP, TMC_PINS)
         ph = {x: Net("M%d_%s" % (m, x)) for x in harness.MOTOR_PHASES}
-        ph["A1"] += u["OA1"]
-        ph["A2"] += u["OA2"]
+        # way 1 takes OA2 and way 2 OA1: with the driver's bridge side toward the header the
+        # four outputs then reach the four ways in order, uncrossed (OA2 is the corner pin).
+        # Which end of a coil is "1" only sets the direction, which is firmware's
+        ph["A1"] += u["OA2"]
+        ph["A2"] += u["OA1"]
         ph["B1"] += u["OB1"]
         ph["B2"] += u["OB2"]
         _ways("J%d" % (10 + m), "MX15EDGRC-3.5-04P", "motor %d (string %d): the two coils; 3.5 mm "
@@ -475,13 +474,6 @@ def connector_board():
         diags[2 * i + 1] += d["A2"]
         diag_or += d["K"]
 
-    # ── J21 / J22: the SERVO42D debug ports, 24 V + bus A on five ways ───────────────────
-    for tag in ("J21", "J22"):
-        _ways(tag, "MX15EDGRC-3.5-05P", "SERVO42D debug port: 24 V and bus A (harness.SERVO_DEBUG); "
-              "3.5 mm pluggable header, 5-way so no motor plug fits (LCSC C5188298 / C5188252)",
-              TB5, harness.SERVO_DEBUG, {"V24": v24, "GND": gnd, "CAN_H": can_h, "CAN_L": can_l},
-              power=("V24",))
-
     # ── J2 / J3: bus B, the pedal and lever arms (PH, 5 V), passed through ───────────────
     for tag, h, l, v5n, what, cbk, d_h, d_l in (
             ("J2", "PED_H", "PED_L", "+5V_PED", "PEDAL", "C2", "D2", "D3"),
@@ -527,24 +519,45 @@ FIRMWARE_NOTES = (
     "board's MCU; with bus A's lane on USB it comes up in the ROM loader, on CAN in its application.",
     "THE BRAIN'S F4 HOLDS 2 A: ten motors at 1.4 A RMS standing still are about 35 W (1.5 A). "
     "Drop to a hold current or freewheel between moves, and stagger moves of many strings.",
-    "A SERVO42D on J21 / J22 shares bus A: keep this MCU's CAN identifiers clear of the MKS "
-    "protocol's, and unplug it before flashing this board.",
 )
 
 BOARD_NOTES = {
     # the mated MX15EDGRC + MX15EDGK pair, 11.10 tall (MAX drawings); the polymers are 10.0
-    "part_heights": dict({"J%d" % k: 11.1 for k in list(range(11, 23)) + [4, 5]}, C5=10.0, C6=10.0),
-    # ⚠ PROVISIONAL (2026-11-30): the passive board was 99.05 x 79.1 at instrument
-    # x -621.7..-522.65, y -49.1..30.0. Fourteen plugs and ten drivers need more; the outline
-    # is settled by placement and then goes to branner with the M4's position.
-    "outline_mm": (99.05, 100.0),
-    "frame": {"instrument_x": "board x - 572.175", "instrument_y": "board y - 20.0",
-              "underside_z": -102.2, "faces": "+Z", "by": "PROVISIONAL, bronner 2026-11-30"},
-    "cutouts": [{"xy": (0.0, -8.5), "d": 4.5, "head_d": 9.0, "head_side": "front"}],
+    "part_heights": dict({"J%d" % k: 11.1 for k in list(range(11, 21)) + [4, 5]}, C5=10.0, C6=10.0),
+    # ONE-SIDED, THREE ROWS OF PLUGS INSIDE THE OUTLINE (branner, 2026-11-30, read off the cached
+    # build): the cavity is free over x -627.3..-522 and y -88..+62 (3 off each wall), floor flat
+    # at z -107.2, nothing over the board below z -80.2 (motor 4, x > -529.2) and z -41 elsewhere.
+    # 100 x 100 (owner: inside JLCPCB's price step): instrument x -622.65..-522.65, y -64..+36;
+    # the front row's plugs hang 10 mm past the -Y edge (to y -74), their wire bend to y -86.
+    # Rows at board y -43, -9, 25 (the pin rows),
+    # mouths -Y; each motor's driver sits behind its header.
+    "outline_mm": (100.0, 100.0),
+    "frame": {"instrument_x": "board x - 572.65", "instrument_y": "board y - 14.0",
+              "underside_z": -102.2, "faces": "+Z", "by": "bronner 2026-11-30, in branner's free box"},
+    # THE M4: in the clear strip at +X of the two motor rows, 3.5 mm short of motor 4's shadow
+    # (x > 43.45) so the key comes straight down. Between the rows (cb5) its head sat on motor
+    # 3's bulk capacitor and under row 2's plugs.
+    "cutouts": [{"xy": (40.0, -20.0), "d": 4.5, "head_d": 9.0, "head_side": "front"}],
     "mount_screw": "M4 x 6 ISO 7380 button head (2.5 mm hex) + ISO 7089 M4 washer into the boss's heat-set (branner)",
     "layers": 4,
     "zones": [("GND", "F.Cu", 0.3), ("GND", "In1.Cu", 0.3), ("+24V", "In2.Cu", 0.3), ("GND", "B.Cu", 0.3)],
     "stitch_nets": ("GND",),
+    # only the exposed pads get a via before routing: a via beside every GND pin (3, 7, 18, 20)
+    # fenced DIR, ENN and VCP in at 0.5 mm pitch (run cb4: 31 open); the router joins those
+    # pins to the exposed pad or the pour itself
+    "stitch_scope": "exposed",
+    "plane_layers": ("In1.Cu",),
+    # the drivers are 0.5 mm pitch QFNs with 0.25 mm lands: 0.15 tracks leave a pin between its
+    # neighbours (the lever board's figure, JLC's 4-layer capability). Everything that carries
+    # a coil's current is widened by name below.
+    "track_mm": 0.15,
+    "via_mm": (0.50, 0.25),
+    # a coil is 1.4 A RMS (1.77 at full scale): 0.6 mm on an outer layer, about 15 C of rise;
+    # the necks are the driver's own 0.25 mm lands, a millimetre long
+    "net_widths": dict(
+        [("M%d_%s" % (m, x), 0.6) for m in range(1, MOTORS + 1) for x in ("A1", "A2", "B1", "B2", "BRA", "BRB")],
+        **{"+24V_LED": 1.0, "+5V_PED": 0.5, "+5V_LEV": 0.5, "CLAMP_DUMP": 1.5,
+           "CLAMP_DUMP_MID": 1.5, "BUCK_SW": 0.4}),
     "match": [{"name": nm, "max_skew_mm": 100.0, "same_layer": False, "max_vias": None,
                "nets": [nm + "_H", nm + "_L"],
                "why": "CAN: a differential pair, side by side over the GND plane; 100 mm skew is "
@@ -552,17 +565,15 @@ BOARD_NOTES = {
               for nm in ("CANA", "PED", "LEV")],
     "silk_pinout": ["J1"],
     "silk_labels": dict({"J%d" % (10 + m): "MTR %d" % m for m in range(1, MOTORS + 1)},
-                        J21="SERVO42D", J22="SERVO42D", J4="FRET LED", J5="FOOT LED"),
-    "silk_ways": dict({"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
-                      J21={1: "24V", 2: "G", 3: "G", 4: "H", 5: "L"},
-                      J22={1: "24V", 2: "G", 3: "G", 4: "H", 5: "L"}),
+                        J4="FRET LED", J5="FOOT LED"),
+    "silk_ways": {"J%d" % (10 + m): {1: "A", 2: "A", 3: "B", 4: "B"} for m in range(1, MOTORS + 1)},
     "silk_mark_in_body": {"J%d" % k: "MX15 mated: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"
-                          for k in list(range(11, 23)) + [4, 5]},
+                          for k in list(range(11, 21)) + [4, 5]},
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "OUTLINE AND M4 PROVISIONAL: settle by placement, then branner checks the floor (motors, the keyhead nut prism, the cable path) and moves the boss",
+        "OUTLINE 100 x 100 AND THE M4 at board (40.0, -20.0) = instrument (-532.65, -34.0): to branner once the board routes, with the tallest-part map, for the boss and the gate model",
         "TMC2209 land: the exposed pad is taken as 3.35 x 3.35 (KiCad's QFN-28 5x5) -- read the package drawing (datasheet section 22, an image) before the order",
         "THE CLAMP IS NOT BENCH-PROVEN: on the first board ramp a current-limited supply into VM with the ribbon out and read where it holds (27.31-27.77 V) and that it does not sing; scope VM on a ten-motor stop",
         "CRCW2512-HP pulse rating: 0.65 J in about 25 ms a resistor is taken from Vishay's pulse curve by eye -- read the curve's number",
@@ -570,7 +581,7 @@ BOARD_NOTES = {
         "FIRST-BOARD CHECK, the loader: lane on USB + strobe = the ROM loader enumerates on the CM5; lane on CAN + strobe = the application",
         "THE BRAIN'S F4 (2 A hold) against ten drivers: measured SERVO42D draw was the budget; a ten-string move at 1.4 A is over it for the move's 50 ms (a PPTC rides that) -- measure on the first instrument",
         "MX15EDGRC tail length under the board: ESTIMATED <= 4.0 (the lift is 5.0) -- read MAX's drawing or measure a sample before the boss is printed",
-        "J11-J22 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
+        "J11-J20 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
         "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
         "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
