@@ -822,25 +822,29 @@ MANUAL = {
 }
 
 
-# THE LAYOUT HALF OF THE SIGN-OFF: measured on the routed board of run cb15 (2026-12-01, the
+# THE LAYOUT HALF OF THE SIGN-OFF: measured on the routed board of run cb16 (2026-12-01, the 0.3 mm vias and the
 # 2.54 mm motor plugs), elec/out/connector_board.kicad_pcb, with pcbnew. Re-measure after any
 # re-route: every number below is of that copper.
 MANUAL.update({
-    "M2": "Measured on run cb15. KiCad's Diode_SMD pad 1 is the cathode and CP_Elec pad 1 is +. D1 B5819W "
+    "M2": "Measured on run cb16. KiCad's Diode_SMD pad 1 is the cathode and CP_Elec pad 1 is +. D1 B5819W "
           "(SOD-123, the buck's catch diode): pad 1 on BUCK_SW, pad 2 on GND -- cathode to the switch node, as "
           "TI's LMR16006 circuit draws it. C5 / C6 MA50V220M10x10 (polymer, polarised): pad 1 on +24V, pad 2 on "
           "GND; the can's marked side is the negative one (maker's sheet p.2). D2-D5 ESD5B5.0ST1G and D6 / D7 "
           "LESD5L5.0CT1G are bidirectional, either way round. D8 (BAT54A) and D11-D15 (BAV70) are three-pin "
           "parts, their order cited in quality.pinouts. No LED is on this board.",
-    "M3": "Measured on run cb15. In1 is one unbroken GND island of 9023 mm2 under the whole board (no signal is "
-          "routed on it), In2 one +24V island of 8857 mm2: every supply current and its return are a plane pair "
-          "0.2 mm apart, joined to the parts by 223 GND and 149 +24V vias. Each driver's return: its exposed pad "
+    "M3": "Measured on run cb16. In1 is one unbroken GND island of 8962 mm2 under the whole board (no signal is "
+          "routed on it), In2 one +24V island of 8792 mm2: every supply current and its return are a plane pair "
+          "0.2 mm apart, joined to the parts by 224 GND and 104 +24V vias. Each driver's return: its exposed pad "
           "has nine 0.3 mm vias into In1, its GND pins 3 and 18 reach that pad on declared 0.2 mm F.Cu links, and "
           "its two sense resistors' ground ends drop into the plane beside the chip, so a coil's current loop "
           "(VS capacitor - bridge - sense resistor - ground) closes inside the driver's own cell. The ribbon's "
           "ground ways and the bulk capacitors' negative pads are on the same plane; nothing forces a return "
-          "round a slot (A15: ok). The buck's loop is in M13.",
-    "M11": "Measured on run cb15. Outline 100.00 x 100.00, one M4 clearance hole at board (40.0, -20.0); the "
+          "round a slot (A15: ok). The buck's loop is in M13. HAND COPPER on the kept board (elec/kept, not the "
+          "generator's): with 0.3 mm vias the router fitted two barrels where cb15 had three at the bulk "
+          "capacitors, so seven +24V vias were laid after the route -- two inside each of C1.1, C5.1 and C6.1, "
+          "one beside Q1.3 -- with 1.0 mm of F.Cu joining the three vias at Q1.3 to its pad; power gate "
+          "0 FAIL after. A re-route must lay them again.",
+    "M11": "Measured on run cb16. Outline 100.00 x 100.00, one M4 clearance hole at board (40.0, -20.0); the "
            "nearest copper to its centre is a GND via 10.3 mm away and the nearest part pad C151.2 at 10.3 mm, so "
            "a 7 mm head and its washer land on bare laminate. Branner's two hook patches on the -X edge (board y "
            "-35..-27 and 42..50, 2.5 mm inboard) hold no courtyard and no top copper; the nearest copper to the "
@@ -854,7 +858,7 @@ MANUAL.update({
            "routed parts where the CAD draws them, the cutout matches, 124 / 124 labels. Assembly: every part on "
            "the front; A34 chip spacing ok (182 parts); the fifteen through-hole connectors are hand-soldered by "
            "the fab after reflow.",
-    "M13": "Measured on run cb15 against TI's LMR16006 layout guidance (SNVSA24: input capacitor at VIN and GND, "
+    "M13": "Measured on run cb16 against TI's LMR16006 layout guidance (SNVSA24: input capacitor at VIN and GND, "
            "the catch diode and inductor at SW, feedback away from the switch node). U2 with its parts placed as "
            "one cell: C7 (4.7 uF) 24 V pad 1.20 mm from VIN pin 5 on a direct F.Cu track; D1's cathode 2.15 mm "
            "from SW pin 6 and L1 0.60 mm from D1; the whole switch node is 5.5 mm of F.Cu track with no via; the "
@@ -876,26 +880,26 @@ MANUAL.update({
            "open-drain output is pulled to 3.3 V by R17. U3 TL431B's bias and cathode limits are in M19.",
     "M24": "Y1 TAXM8M4RFDCET2T, 8 MHz, CL 12 pF. C20 = C21 = 15 pF: 7.5 pF in series plus about 4.5 pF of pin "
            "and track = 12 pF -- the crystal and capacitors of the lever board, motor_ctrl and output_panel. "
-           "Measured on run cb15, the crystal placed as a cell at the MCU's pins: OSC_IN 3.9 mm from Y1.1 to "
-           "U1.5, OSC_OUT 2.2 mm from Y1.3 to U1.6 (A9), both on F.Cu with no via; each load capacitor 0.49 mm "
+           "Measured on run cb16, the crystal placed as a cell at the MCU's pins: OSC_IN 5.0 mm of track from Y1.1 to "
+           "U1.5, OSC_OUT 2.5 mm from Y1.3 to U1.6 (A9), both on F.Cu with no via; each load capacitor 0.49 mm "
            "from its crystal pad; Y1's two case pads on GND.",
-    "M25": "Measured on run cb15. Each TMC2209's 3.35 mm exposed pad is on GND with NINE 0.3 mm vias into the "
+    "M25": "Measured on run cb16. Each TMC2209's 3.35 mm exposed pad is on GND with NINE 0.3 mm vias into the "
            "In1 plane (the datasheet asks for 'as many as possible vias', p.10; A8 needs one). Loss per driver "
            "at the declared 1.4 A RMS in both coils: 2 x 1.4^2 x 0.34 ohm (high side + low side, 170 mohm each "
            "typical at 25 C, datasheet p.1) = 1.3 W while a string is being moved; the firmware's hold current "
            "is a fraction of that (FIRMWARE_NOTES). The junction temperature at a sustained ten-string hold is "
            "NOT calculated here: measure the hottest driver on the first board (open_items; the drivers report "
-           "their own over-temperature pre-warning over the UART). A14: 99 vias sit in pasted lands, the thirstiest takes "
-           "23 % of its paste. Q1 (TO-252, the clamp) conducts only while the rail is over 27.2 V, into R37-R40; "
+           "their own over-temperature pre-warning over the UART). A14: ok -- the six +24V vias laid by hand in the lands of C1, C5 and C6 "
+           "(two each, see M3) take under a quarter of each land's paste. Q1 (TO-252, the clamp) conducts only while the rail is over 27.2 V, into R37-R40; "
            "U2 has no pad.",
-    "M29": "A12 on run cb15 (quality 2026-12-01, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table: "
-           "narrowest track 0.141 mm (minimum 0.09), smallest via 0.25 mm hole / 0.5 mm pad (minimum 0.15), 725 "
-           "vias all through-hole (492 at 0.25 / 0.5, 223 at 0.3 / 0.6, ten larger), 3437 segments. The motor "
+    "M29": "A12 on run cb16 (quality 2026-12-01, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table: "
+           "narrowest track 0.141 mm (minimum 0.09), smallest via 0.3 mm hole / 0.6 mm pad (the fab's no-surcharge size, M30), 687 "
+           "vias all through-hole (679 at 0.3 / 0.6, eight larger), 4343 segments. The motor "
            "headers' through-holes are 1.40 mm in 1.8 x 3.0 mm pads at 2.54 mm pitch: 0.74 mm between pads, a "
            "0.2 mm ring across the row. Silk 1.5 mm text, 0.15 mm lines; A18: all 646 silk objects print as "
            "drawn. The fab's page was last read 2026-11-30 for the brain board (6 layers); the 4-layer figures "
            "are the tool's table of 2026-10-04 -- re-read on order day (open_items).",
-    "M31": "On run cb15, every designator is on F.Fab (owner 2026-11-30: label selectively) and the silk "
+    "M31": "On run cb16, every designator is on F.Fab (owner 2026-11-30: label selectively) and the silk "
            "carries: the board's name and revision; 'STRING 1' .. 'STRING 10' beside the motor plugs (owner "
            "2026-11-30: say which string each is) with a letter at each way (A A B B: one coil on the first two "
            "ways, the other on the last two) and a way-1 mark on the back; 'FRET LED' and 'FOOT LED' at J4 / J5 "
@@ -916,7 +920,7 @@ MANUAL.update({
            "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 8 A, PH 0.565 A on 2 A, ribbon "
            "1 A a way. NOT DONE, and cannot be before parts exist: a 1:1 print offered to the real DORABO pair "
            "(open_items, with the 2.0 mm blade check).",
-    "M38": "Measured on run cb15. One M4 holds the board on branner's boss, with two hook lips over the -X edge; "
+    "M38": "Measured on run cb16. One M4 holds the board on branner's boss, with two hook lips over the -X edge; "
            "nothing else touches it. No ceramic of 0805 or larger is within 9.7 mm of an edge (C4, a 1206, is "
            "the nearest); the nearest part to any edge is R39 (2512) at 2.4 mm, lying along the edge. Plug "
            "force: each motor header is four through-hole joints with its body resting on the board for 8.2 mm "
@@ -924,6 +928,20 @@ MANUAL.update({
            "all fifteen connectors are worked from above with the board in the instrument (branner's envelope); "
            "the front row's screws face up past the board edge. The five test pads pass A33 (the tightest, TP1, "
            "0.87 mm from U1 against 0.75). No indicator on this board (owner: test pads or USB).",
+    "M30": "JLCPCB's order page walked 2026-12-01 with run cb15's package, up to the quote, nothing saved to the "
+           "cart. Gerbers read as 4 layers, 100 x 100. Economic PCBA, top side, 10 boards: the BOM matched 45 of "
+           "45 rows, every row ticked, none 'do not place', no shortfall; Economic accepted the board (its "
+           "extended-type limit was not tripped). Placement preview against the board (pad 1 from pcbnew): U1, "
+           "U4, Y1, Q1, U2 and the ten TMC2209 show their pin-1 dot where pad 1 is; C5 / C6 show the can's "
+           "black (negative) half away from the silk +; the fifteen connectors sit on their lands with the "
+           "motor headers' mouths toward -Y, the front row past the edge. The two-pin and SOT-23 parts are too "
+           "small in the preview to read a mark from: they rest on elec/fab.py's ROTATION-CHECK. Quote for 10: "
+           "PCB $54.91, assembly $394.17 (parts $287.32 of which the drivers $171.34, extended-part fees $71.07, "
+           "hand soldering and manual assembly $11.60), total $449.08 before shipping. Of the PCB price $39.86 "
+           "is the 0.25 mm via: choosing 0.25 / 0.4 forces Tg155 ($3.80), the 4-wire Kelvin test ($17.86) and "
+           "the via charge ($18.20); with 0.3 mm vias the bare board reads $12.48. Run cb16 was re-routed for that "
+           "(every via 0.3 / 0.6 or larger): same parts, same places, so the BOM and placement walk stands; "
+           "the 0.3 mm quote was read from the form (PCB $12.48), not walked to the last page again.",
 })
 
 
@@ -977,7 +995,7 @@ BOARD_NOTES = {
     # neighbours (the lever board's figure, JLC's 4-layer capability). Everything that carries
     # a coil's current is widened by name below.
     "track_mm": 0.15,
-    "via_mm": (0.50, 0.25),
+    "via_mm": (0.60, 0.30),
     # a coil is 1.4 A RMS (1.77 at full scale): 0.6 mm on an outer layer, about 15 C of rise;
     # the necks are the driver's own 0.25 mm lands, a millimetre long
     "net_widths": dict(

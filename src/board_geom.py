@@ -207,6 +207,9 @@ SIDE_PLUG_RUN = {"MAX_MX15EDGRC-3.5-": 10.6,
 BLACK, CREAM_LCP = (0.05, 0.05, 0.05), (0.85, 0.80, 0.68)
 BODY_MATERIAL = {
     "Converter_DCDC_Murata_MEE1SxxxxSC_THT": ("epoxy", BLACK),        # isolated DC-DC, black SIP case
+    # connector board J11-J20 (2026-12-01): KiCad ships no 2.54 mm pluggable header model (the
+    # MX15 borrows Phoenix's MC 1,5 3.5 mm one), so the body is the footprint's box in the plug's green
+    "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Fuse_2920_7451Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": "stainless",       # USB-C receptacle shell
