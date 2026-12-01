@@ -2863,3 +2863,17 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
 - **To remove:** endplate off, unplug, pull the board straight out +X. Nothing to unscrew.
 - The first board to go in should be pushed home by hand before anything is plugged: if it
   binds in the last 2 mm, the slot printed tight -- say so before forcing it.
+
+## Connector board R1: two hooks and one screw (2026-12-01)
+
+- The board lies flat on the body floor at the nut end, parts up, motor plugs facing -Y. It
+  sits on five posts: the screw boss near its +X edge and four plain posts under its middle.
+- Fit the M4 insert into the boss first (heat-set, from above).
+- Tilt the board, -X edge down, and push that edge under the two hooks on the floor. Then
+  lower the +X end onto the boss and fit one M4 x 10 button screw through the board's hole.
+- **Check:** the -X edge must not lift more than about 0.3 mm under the hooks, and the board
+  must not rock on the posts. If the edge will not go under a hook, say so before trimming.
+- Plug the motor leads after the board is screwed down. The front row's headers stand 1.9 mm
+  past the board's -Y edge; that is as designed.
+- **To remove:** unplug, take the screw out, lift the +X end and draw the board out +X.
+- Not yet printed: the hooks' 0.3 mm gap and the post heights are unproven on a real board.

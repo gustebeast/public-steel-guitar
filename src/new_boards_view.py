@@ -85,11 +85,11 @@ BOARDS = BG._with_revs(Boards(BG.GEOM_DIR, height={**BG.HEIGHT, **VIEW_HEIGHT}, 
                                  if BG._FONT else {})))
 
 BRAIN_Y, BRAIN_DX, BRAIN_Z = -66.0, -360.0, -71.0
-# connector_board: FLAT ON THE FLOOR, component side up (+Z), its own frame's centre at
-# instrument (-572.175, -9.55) PROPOSED 11-15 (three rows, user), underside z -107.2 (notes "frame", branner
-# 11-13). Drawn MATED: J11-J20's plugs (side_plug_run) and the PH / XH housings, what the
-# nut block, the endplates and the cable path have to clear.
-CB_X, CB_Y, CB_Z = -572.175, -9.55, -102.2
+# connector_board R1 (routed, a7c42580): FLAT on the body's posts, component side up (+Z), its own
+# frame's centre (the 100 x 100 outline's) at instrument (-572.65, -14.0), underside z -102.2.
+# Drawn MATED: J11-J20's plugs (side_plug_run) and the LED plugs, what the nut block, the
+# endplates and the cable path have to clear. _cb_check() holds it to the body's seat.
+CB_X, CB_Y, CB_Z = -572.65, -14.0, -102.2
 OB_BACK_Y, OB_Z = -87.5, -58.24                    # brain_board's back face, centre z (branner)
 # ITS X IS READ, NOT TYPED (lead, 2026-11-19): geom.json is centred on the outline's bounding box
 # (cadkit kicad_geom), so every outline change moves its origin -- the 167.73 board's sits 8.45
@@ -277,7 +277,24 @@ def _cm5(t):
     return mod, soc, plug, leads
 
 
+def _cb_check() -> None:
+    """The connector board as drawn sits on the seat the body draws for it (src.direct_bench CB_*):
+    its outline, its M4 hole over the boss, its underside on the boss's top."""
+    from . import direct_bench as DB
+    g = BG.load("connector_board")
+    w, h = g["outline_mm"]
+    box = ((CB_X - w / 2, CB_X + w / 2), (CB_Y - h / 2, CB_Y + h / 2))
+    assert all(abs(a - b) < 0.02 for p, q in zip(box, DB.CB_BOX) for a, b in zip(p, q)), (
+        "connector board drawn at %s, the body seats %s" % (box, DB.CB_BOX))
+    holes = [((min(x for x, _ in hh) + max(x for x, _ in hh)) / 2 + CB_X,
+              (min(y for _, y in hh) + max(y for _, y in hh)) / 2 + CB_Y) for hh in g["holes"]]
+    assert any(abs(x - DB.CB_BOSS[0]) < 0.02 and abs(y - DB.CB_BOSS[1]) < 0.02 for x, y in holes), (
+        "no connector board hole over the body's boss %s: %s" % (DB.CB_BOSS[:2], holes))
+    assert abs(CB_Z - DB.CB_BOSS[2]) < 1e-6 and abs(g["thickness_mm"] - DB.CB_T) < 1e-6
+
+
 def boards() -> list:
+    _cb_check()
     out = []
     place = (
         # the 320 x 70 brain is NOT drawn: the brain board is the brain now (2026-11-13), and

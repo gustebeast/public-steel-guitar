@@ -470,7 +470,17 @@ M4_HEAD = (7.6, 2.2)                                # ISO 7380 button head (the 
 ANCHOR_SCREW_N, ANCHOR_SCREW_L = 4, 10.0
 ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T + 0.3       # the fold's gap, thickness, and its slide
 ANCHOR_SCREW_DX = ANCHOR_FL + 2.0                   # the shank's axis off the web's +X face
-CB_BOSS = (-572.175, -28.5, -102.2)                 # the connector board's M4 boss: x, y, top (lead)
+# THE CONNECTOR BOARD R1's SEAT (lead / bronner, 2026-12-01; the routed board a7c42580): 100 x 100,
+# flat on the floor's posts, parts up. Its one M4 near the +X edge, its -X edge under two hooks.
+# src.new_boards_view checks the drawn board against every number here.
+CB_BOSS = (-532.65, -34.0, -102.2)                  # the M4 boss: x, y, top (the board's underside)
+CB_BOX = ((-622.65, -522.65), (-64.0, 36.0))        # the board's outline: x, y
+CB_T = 1.6
+CB_HOOK_Y = ((-49.0, -41.0), (28.0, 36.0))          # bronner's two bare patches on the -X edge (2.5 deep)
+CB_HOOK_GAP, CB_HOOK_OVER = 0.3, 2.3                # the post's face off the edge; the ramp's reach over it
+CB_HOOK_X0 = -627.3                                 # the posts' backs: the leg adapters' ribs' +X edge
+CB_REST_D = 8 * D.BEAD                              # 6.4: bronner's spots are 6 with no tail inside 8
+CB_REST = ((-597.25, -47.4), (-564.05, -47.4), (-597.25, -13.4), (-564.05, -13.4))
 ANCHOR_RIB = (3 * D.BEAD, 10.0, 0.2)                # the reference rib: across x, out from the wall
                                                     # (past the bend's radius), its gap to the web
 # THE COLLAR (user, 2026-11-12): SOLID from the nut flange back to its stop flange, as round as
@@ -3095,12 +3105,23 @@ def _body() -> cq.Workplane:
             w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0)))
     w = w.union(_ob_channel())                   # the brain board's far end: stop and Y channel
     w = w.cut(_ob_groove())                      # the brain board's bottom edge
-    # THE CONNECTOR BOARD'S BOSS (lead / bronner, 2026-11-15): one M4 heat-set boss up off the
-    # floor, its top the board's underside (lifted CB_BOSS_TOP - floor = 5.0 for the MX15 THT
-    # tails: confirm the tails on a sample before printing), the insert's pocket in its top
+    # THE CONNECTOR BOARD'S SEAT (lead / bronner, 2026-12-01): one M4 heat-set boss up off the
+    # floor, its top the board's underside (4.9 off the floor; the headers' tails hang 2.2 at
+    # most), the insert's pocket in its top; four plain posts under the board's middle; and two
+    # HOOKS over its -X edge. The board goes in tilted, that edge first under the hooks, and comes
+    # down onto the boss. Printed -Z -> +Z, so a hook is a post with a 45 deg ramp leaning out over
+    # the edge: the edge can lift CB_HOOK_GAP before the ramp has it.
     from cadkit.fasteners import M4, cut_pocket
     bx, by, bt = CB_BOSS
     w = w.union(cyl_z(M4.boss_od, bt - c0 + 0.01, c0 - 0.01, x=bx, y=by))
+    for rx, ry in CB_REST:
+        w = w.union(cyl_z(CB_REST_D, bt - c0 + 0.01, c0 - 0.01, x=rx, y=ry))
+    xf = CB_BOX[0][0] - CB_HOOK_GAP                 # the posts' faces
+    zb = bt + CB_T                                  # the board's top
+    prof = [(CB_HOOK_X0, c0 - 0.01), (xf, c0 - 0.01), (xf, zb), (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER),
+            (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER + D.BEAD), (CB_HOOK_X0, zb + CB_HOOK_OVER + D.BEAD)]
+    for ya, yb in CB_HOOK_Y:
+        w = w.union(cq.Workplane("XZ", origin=(0, yb, 0)).polyline(prof).close().extrude(yb - ya))
     w = cut_pocket(M4, w, (bx, by, bt), (0, 0, -1), overshoot=0.5, print_up=(0, 0, 1))
     adds, cuts = _antenna_mount()                   # the Wi-Fi antenna's tab and saddle (src.antenna)
     for a in adds:
