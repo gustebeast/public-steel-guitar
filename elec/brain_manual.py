@@ -864,5 +864,10 @@ MANUAL = {
         "The package now lists 0 uncorrected. QUOTE (Standard, 10 boards, without U13 / U14 and "
         "shipping): PCB $78.85, assembly $1083.52 (parts $874.11 for 145 lines, loading fee $132.33, "
         "setup $25.75, stencil $8.27), total $1162.37; build 7-8 days PCB + 4-5 days assembly."
+        " SINCE THAT WALK (2026-11-30, the HUSB238 swap): the BOM lost the pre-order row (C24374260) and gained U13 / U14 "
+        "HUSB238_002DD (C7471904, frame measured from the fab's footprint, 11 pads to 0.04 mm) and Q4 / Q5 DMP4015SPS-13 "
+        "(C155290, a hand frame like C502976's). order_check that day: 159 rows, 109 extended types (Standard tier still), "
+        "none short for 10 boards. These two rows have NOT been seen in the fab's previewer: look at them first on the "
+        "next walk (PART_NOTES in ORDER.txt say what to look for)."
     ),
 }
