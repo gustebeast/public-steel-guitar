@@ -22,7 +22,8 @@ from . import dimensions as D
 from . import pickup_mount as PM
 from .helpers import box_at, cyl, heal
 from cadkit import fitted_joint as FIT
-from cadkit.fasteners import M4, M4_BUTTON_HEAD_H, cut_insert_bore
+from . import m3_hardware as M3H
+from cadkit.fasteners import HEAT_SET, M4, M4_BUTTON_HEAD_H, cut_fitted_insert, cut_insert_bore
 
 # ── the rails and the deck joint (from src/chassis.py) ─────────────────────────────────────
 T        = D.RAIL_T                    # rail thickness across Y (20.0: the steel bar's channel
@@ -239,16 +240,34 @@ BOSS_H         = 5 * D.BEAD       # 4.0 (was 6.4)                              #
                                                  # so the plate BOTTOM stays flat -> prints -Z->+Z, user)
 JACK_BOSS_RELIEF = 2 * D.BEAD                      # 1.6 blind pocket in the deck underside over each boss
 JACK_MOUTH_Z   = ZPL_TOP + BOSS_H                  # plate NUT mouth = the boss TOP (screw threads down into it)
-# The leadscrew is a real M4 BUTTON-HEAD cap screw (headed, hex-socket drive) captured in the
-# deck: a counterbore seats the head, the shoulder bears on its floor, the shank threads down
-# through the plate nut. Turning the head from +Z walks the plate up/down.
-JACK_HEAD_D    = 7.6                               # M4 button-head cap screw head Ø (ISO 7380)
-JACK_HEAD_H    = 2.2                               # button-head height
-JACK_HEAD_Z    = TZ - (JACK_HEAD_H + 0.3)          # head SHOULDER (pocket floor) in the solid deck (=3.5)
-HEAD_POCKET_D  = JACK_HEAD_D + 0.4                 # Ø8 head counterbore, opens at the bed (deck top TZ)
-JACK_SCREW_L   = 20.0                              # NEW BOM part: M4×20 button-head leadscrew. 20 mm shank
-SKIRT_DEEP_BOT = JACK_HEAD_Z - JACK_SCREW_L        # the jack screws' tips: the deepest thing the
-                                                   # pickup region reserves anyway (-16.10)
+# The leadscrew is a real cap screw (headed, hex-socket drive) captured in the deck: a counterbore
+# seats the head, the shoulder bears on its floor, the shank threads down through the plate nut.
+# Turning the head from +Z walks the plate up/down.
+# IT IS AN M3 SOCKET HEAD CAP SCREW (user, 2026-12-01), not the M4 button head it was: at the v2
+# piece's width the M4's O8 head pocket stood 0.35 from the cavity's X wall at each +Y jack, a
+# wall no bead can lay. The M3's O5.9 pocket leaves 1.4 there, with the jacks where they were
+# (the optical board's driver hole reads JACK_POS). Same 2.5 mm key. The load is a pickup's weight.
+JACK           = M3H.M3                            # the jacks' thread and insert (cadkit's M3)
+JACK_HEAD_D    = 7.6                               # ISO 7380 M4 button head: NOT the jacks' any more,
+JACK_HEAD_H    = 2.2                               # kept for the optical board's M4 mount heads
+PJ_HEAD_D      = M3H.HEAD_D                        # 5.5 ISO 4762 M3 socket head
+PJ_HEAD_H      = M3H.HEAD_H                        # 3.0
+HEAD_SINK      = 0.3                               # a head's top under the deck top
+JACK_HEAD_Z    = TZ - (PJ_HEAD_H + HEAD_SINK)      # head SHOULDER (pocket floor) in the solid deck (=3.1)
+HEAD_POCKET_D  = PJ_HEAD_D + 0.4                   # Ø5.9 head counterbore, opens at the bed (deck top TZ)
+JACK_SCREW_L   = 16.0                              # M3 x 16 (m3_shcs_16, a length the instrument buys)
+JACK_TIP_Z     = JACK_HEAD_Z - JACK_SCREW_L        # -12.90
+# THE ENVELOPE IS HELD WHERE THE M4 x 20 JACKS' TIPS WERE (-16.10): the fret light's floor and the
+# motor stack are sized against it, and the skirt's depth is the light seal. The M3 x 16 tips stop
+# 3.2 inside it. An M3 x 20 would reach 0.8 past it and move everything underneath.
+SKIRT_DEEP_BOT = (TZ - (JACK_HEAD_H + HEAD_SINK)) - 20.0   # -16.10, the deepest thing in the pickup region
+assert JACK_TIP_Z >= SKIRT_DEEP_BOT, "the jack screws' tips reach below the piece's envelope"
+# With the plate at its LOWEST (as drawn, the deepest pickup) the tip is short of the insert's
+# bottom: the thread engaged there has to be a real bite. Every mm the plate rises adds a mm.
+JACK_BITE_MIN  = JACK_MOUTH_Z - JACK_TIP_Z
+assert JACK_BITE_MIN >= JACK.min_bite, (
+    "the jack screw engages %.2f of its insert with the plate at its lowest (need %.2f)"
+    % (JACK_BITE_MIN, JACK.min_bite))
 # THE PICKUP PIECE'S ENVELOPE: the lowest it reaches anywhere in its travel. The screws are fixed
 # in Z (heads captured in the deck), the plate is drawn at its lowest, and the skirt stops at the
 # tips -- so it is the tips. Everything that sits under the piece (the motor bank's CAN tees as
@@ -268,7 +287,8 @@ PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
 JACK_INSET_X  = 38 * D.BEAD                       # 30.4: +Y jacks near the plate X-ends (toward the corners)
 JACK_YP       = 57 * D.BEAD                        # 45.6: +Y corner jacks outboard of string 1, on the nubs
 JACK_YM       = PK_MAX_YM - 13 * D.BEAD             # -Y jack deep in the -Y zone (~-62.3), below the room edge, on its nub
-JACK_MX_OFF   = 12 * D.BEAD                        # 9.6 -Y jack X-nudge off centre: its boss clears the retention screw's HEAD by 1.2
+JACK_MX_OFF   = 14 * D.BEAD                        # 11.2 -Y jack X-nudge off centre (was 9.6: with the M3 head's O5.9 pocket that
+                                                   # left 0.25 to the retention relief's side wall; 11.2 leaves 1.85)
 JACK_POS      = [(PICKUP_X_NOM + JACK_INSET_X, JACK_YP),
                  (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
                  (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
@@ -293,7 +313,8 @@ RET_WALL_H = 8.0                                   # +Y wall height above the pl
 # three things a grub never has to care about:
 #   * the head is O7.6 and turns just over the plate, so the axis stands 6 beads up: the head's
 #     underside clears the plate top by 1.0 (at 4 beads it was 0.6 INTO it);
-#   * the -Y jack's O9.2 boss has to stand outside the head's swing: JACK_MX_OFF 9.6;
+#   * the -Y jack's boss has to stand outside the head's swing: JACK_MX_OFF (9.6 with the
+#     M4 jack's O9.2 boss; 11.2 with the M3's, set by its head pocket);
 #   * it is driven from -Y, through the piece's skirt.
 # IT IS AN M4 x 20, a length the instrument already buys (user, 2026-10-07: fewer lengths on
 # the BOM, the full sweep kept). The reach does not depend on the length: seated, the tip
@@ -469,7 +490,7 @@ def _pickup_zplate():
         if abs(dx) - PLATE_X / 2 >= abs(dy) - PLATE_Y / 2:      # jack juts past the green in X -> X-arm
             sg = 1.0 if dx > 0 else -1.0
             xe = PICKUP_X_NOM + sg * PLATE_X / 2
-            xa, xb = xe - sg * NUB_W / 2, jx + sg * M4.boss_od / 2    # root in the plate .. boss edge
+            xa, xb = xe - sg * NUB_W / 2, jx + sg * JACK.boss_od / 2  # root in the plate .. boss edge
             plate = plate.union(box_at(abs(xb - xa), NUB_W, ZPL_T,
                                        x=(xa + xb) / 2, y=jy, z=(ZPL_BOT + ZPL_TOP) / 2))
         else:                                                  # -> Y-arm
@@ -478,10 +499,11 @@ def _pickup_zplate():
                                        x=jx, y=(jy + ye) / 2, z=(ZPL_BOT + ZPL_TOP) / 2))
         # LEADSCREW NUT boss ON TOP (flat plate bottom): Ø8 boss up from the plate, Ø6×5
         # insert pocket down from the boss top, Ø4.4 screw-tail clearance on through the plate.
-        plate = plate.union(cyl(M4.boss_od, BOSS_H, z=ZPL_TOP).translate((jx, jy, 0.0)))
-        plate = plate.cut(cyl(M4.insert_pilot_d, M4.insert_depth + 0.6,
-                              z=JACK_MOUTH_Z - M4.insert_depth).translate((jx, jy, 0.0)))
-        plate = plate.cut(cyl(M4.shaft_clr_d, (JACK_MOUTH_Z - M4.insert_depth) - (ZPL_BOT - 2),
+        # (the M3 jacks, 2026-12-01: cadkit's fitted pocket, heat-set, 4.3 deep -- 0.3 into the plate)
+        plate = plate.union(cyl(JACK.boss_od, BOSS_H, z=ZPL_TOP).translate((jx, jy, 0.0)))
+        plate = cut_fitted_insert(JACK, plate, (jx, jy, JACK_MOUTH_Z), (0.0, 0.0, -1.0), HEAT_SET,
+                                  overshoot=0.6, print_up=(0.0, 0.0, 1.0), roof=False)
+        plate = plate.cut(cyl(JACK.shaft_clr_d, (JACK_MOUTH_Z - JACK.insert_depth) - (ZPL_BOT - 2),
                               z=ZPL_BOT - 2).translate((jx, jy, 0.0)))
     # +Y RETENTION WALL (rises from the plate top; the pickup +Y face butts its -Y face)
     plate = plate.union(box_at(PM.PK_W, RET_WALL_YP, RET_WALL_H,
