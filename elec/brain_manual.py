@@ -736,16 +736,20 @@ MANUAL = {
         ''
     ),
     "M31": (
-        "On the kept v6 board: 'BRAIN BOARD r1' on the front at (95.45, 140.5), 1.5 mm / 0.3 (silk_name / "
-        'silk_rev, not the file stem). 17 board texts, all 1.5 mm / 0.3; 476 visible designators at 1.5 mm (8'
-        " net-tie refs hidden); 1382 footprint silk lines, all 0.15 mm, against JLC's 1.0 mm text / 0.15 mm "
-        'line (page re-read 2026-11-30). A18: 0 of 1858 silk objects clipped by a mask opening or the outline'
-        ' (quality, and silkfit.clipped run again read-only: 0). A17 0 FAIL: all ten connectors named on '
-        'their own side; pinout blocks for J4, J205, J240 on the back (1.27 mm ribbon headers, declared) and '
-        'for J8 on the front and back; a way-1 mark beside J4, J8, J205, J240, J201, J202; J1 / J2 / J7 '
-        "(USB-C) and J5 (jack) are numbered by their standards, J201 / J202 are the CM5's. TP208 (the CM5 activity line) is labelled "
-        "'ACT'. By decision, no free silk site: TP1-TP6, TP207 and JP201 carry their "
-        "designators only; the probe table in docs/board-bringup-diagnostics.md names each test pad's signal."
+        "On the kept v6 board after the silkscreen was thinned (owner 2026-11-30: too crowded, be selective): "
+        "'BRAIN BOARD r1' on the front, 1.5 mm / 0.3 (silk_name / silk_rev, not the file stem). Every part's "
+        "designator is on F.Fab (refs_on_fab); the silk carries 64 texts on the front and 7 on the back, all "
+        "1.5 mm: the name, the connectors' way-1 marks and pinouts, the test pads, and a designator beside 38 "
+        "of the 53 ICs, fuses, relay and jumper asked for (silk_refs; the 15 with no legible site are not "
+        "squeezed in: F201, F203, U12, U205, U209, U211, U212, U215, U220, U33, U38, U42, U44, U6, U7). 1337 "
+        "footprint silk lines, all 0.15 mm, against JLC's 1.0 mm text / 0.15 mm line (page re-read "
+        "2026-11-30). A18: 0 silk objects clipped by a mask opening or the outline (quality 2026-12-01). A17 "
+        "0 FAIL: all ten connectors named on their own side; pinout blocks for J4, J205, J240 on the back "
+        "(1.27 mm ribbon headers, declared) and for J8 on the front and back; a way-1 mark beside J4, J8, "
+        "J205, J240, J201, J202; J1 / J2 / J7 (USB-C) and J5 (jack) are numbered by their standards, J201 / "
+        "J202 are the CM5's. The test pads now print their signals: TP2 SWCLK, TP3 NRST, TP4 GND, TP5 3V3, "
+        "TP6 BOOT0, TP207 RPIBOOT, TP208 ACT. TP1 (SWDIO) found no site for its word and prints 'TP1'; JP201 "
+        "has no label; the probe table in docs/board-bringup-diagnostics.md names both."
     ),
     "M40": (
         'Values: all 157 orderable BOM rows carry a catalogue code that the fab sells (order_check '
