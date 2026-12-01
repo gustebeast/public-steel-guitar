@@ -96,6 +96,10 @@ FIRMWARE_NOTES = (
     "Emitter rail: V = 4.62 - 1.11 x Vdac (U5 on 3.3 V). Emitter current = (V - 1.35) / 51 ohm: "
     "about 62 mA at Vdac 0, 0 below about 1.3 V of rail (Vdac 3.0 V). The DAC powers up at mid-scale "
     "from its EEPROM (about 30 mA) with the rail still disabled",
+    "TWO MODES, firmware's choice. STEADY: hold OPT_EMIT high, converters at 48 or 96 kHz with channel "
+    "gain up (the 1 uF coupling blocks the resting level): the quiet mode, but room light that flickers in "
+    "the infrared (incandescent, halogen) comes through. SWITCHED: R1's lock-in below, immune to room "
+    "light, noisier (the converter's floor at the carrier)",
     "The gate OPT_EMIT is 48 kHz, 50 %, locked to FSYNC (R1's lock-in). Level can also be trimmed by "
     "the gate's on-time: the fundamental goes as sin(pi x duty)",
     "A stuck-high gate with the rail at maximum puts 0.20 W in each 0.25 W ballast and 84 mW in "
@@ -366,14 +370,23 @@ def optical_board():
                             (8, "10uF", v3d)):
             _cap("Cs%d%d" % (tag, j), val, "U%d supply / reference bypass (SBAS993B Fig 165)" % (14 + kk),
                  net, gnd)
+    # COUPLING 1 uF, NOT R1's 10 nF (2026-12-01). 10 nF into the converter's 2.5-20 k input passes
+    # the 48 kHz carrier and nothing below about 800 Hz: the board could only run switched, and
+    # R1's bench floor there (3 counts of 30 k, docs/optical-r1-bench-findings.md) caps the string
+    # at 46-58 dB however much light there is, because the resting level fills the converter and the
+    # string moves it 2-8 %. With 1 uF (8 Hz at 20 k) firmware may also hold the emitters ON: the
+    # capacitor then blocks the resting level, the converter's gain lifts the string signal, and
+    # it works in the audio band where it is rated 106 dB. Switched mode still passes. The
+    # capacitor carries almost no audio voltage (corner 8 Hz), so X5R's voltage coefficient and
+    # microphony stay out of the signal.
     for ch in range(20):
         i, side = ch // 2 + 1, "A" if ch % 2 == 0 else "B"
         kk, s_in = ch // 4, ch % 4 + 1
         pos, neg = Net("ADC%d_IN%dP" % (kk + 1, s_in)), Net("ADC%d_IN%dM" % (kk + 1, s_in))
-        _cap("Ci%d%d" % (kk + 1, s_in), "10nF C0G", "string %d%s -> U%d IN%dP" % (i, side, 14 + kk, s_in),
+        _cap("Ci%d%d" % (kk + 1, s_in), "1uF", "string %d%s -> U%d IN%dP" % (i, side, 14 + kk, s_in),
              tia_out[(i, side)], pos)
         pos += adcs[kk]["IN%dP" % s_in]
-        _cap("Cm%d%d" % (kk + 1, s_in), "10nF C0G", "U%d IN%dM -> GND (single-ended, TI Fig 31)"
+        _cap("Cm%d%d" % (kk + 1, s_in), "1uF", "U%d IN%dM -> GND (single-ended, TI Fig 31)"
              % (14 + kk, s_in), neg, gnd)
         neg += adcs[kk]["IN%dM" % s_in]
     _tp("TP24", "3V3A", v3a)
