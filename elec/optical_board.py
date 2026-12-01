@@ -172,7 +172,7 @@ def optical_board():
     # the analog and logic regulators sit behind a bead, the pulsed emitter rail in front of it
     # (R1's arrangement and its part: 600 ohm at 100 MHz, 1.3 A)
     _two("FB1", "BLM18KG601SN1D", "bead: the regulators' 5 V, behind the emitter rail's pulses "
-         "(LCSC C88954 on R1)", v5, v5a, "Inductor_SMD:L_0603_1608Metric", prefix="FB")
+         "(LCSC C85833, R1's)", v5, v5a, "Inductor_SMD:L_0603_1608Metric", prefix="FB")
     _cap("C3", "10uF", "bead-side bulk for both 3.3 V regulators", v5a, gnd, C0805)
     u8 = _named("U8", "TPS7A2033PDBVR", "3.3 V logic regulator: converter IOVDD, expander, DAC, bus "
                 "switch (LCSC C2862740)", SOT235, LDO_PINS)
@@ -371,13 +371,30 @@ def optical_board():
     _tp("TP25", "3V3D", v3d)
 
 
-# Board, instrument frame (branner 2026-12-01): x -32.16..-20.75 (11.41 wide), the sensor row at
-# x -28.0; one trench under it x -30.66..-22.25, 3.0 deep. The length and J4's place wait on the
-# lead (J4 cannot stay on the sensor row): PROVISIONAL.
+# Board, instrument frame (branner + lead 2026-12-01): x -32.16..-20.75 (11.41 wide), y -65.0..+64.5;
+# the sensor row at x -28.0, string lines at y +-4.682, +-14.045, +-23.409, +-32.772, +-42.135
+# (string 1 at +42.135). One trench under it, x -30.66..-22.25, 3.0 deep, stopping 2.0 short of each
+# end: back-side parts up to 2.5 tall inside it, the underside bare within 1.75 of the long edges
+# and 2.0 of the ends. Top side: 1.10 under the strings (|y| < 47), 2.0 at the +Y end, and at the
+# -Y end (y < -47, the picking hand) nothing taller than 0.6. J4 on the underside at the +Y end,
+# centre (-26.46, +54.0), pin 1 toward -Y (lead: the -Y end is under the hand).
+# Board frame: centre origin = instrument (-26.455, -0.25), +X = instrument +X, +Y = instrument +Y.
+ORIGIN_INSTRUMENT = (-26.455, -0.25)
+SENSOR_X = -28.0
+STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9.3635 * k for k in range(5))
+PD_OFFSET = 3.6          # photodiode centre from its string's line, along Y; one number, every string
+J4_INSTRUMENT = (-26.46, 54.0)
 BOARD_NOTES = {
     "name": "optical_board",
     "silk_name": "OPTICAL BOARD", "silk_rev": "r2",
-    "outline_mm": (11.41, 115.0),
+    "outline_mm": (11.41, 129.5),
+    "origin_instrument": list(ORIGIN_INSTRUMENT),
+    "sensor_x": SENSOR_X - ORIGIN_INSTRUMENT[0],
+    "string_y": [round(y - ORIGIN_INSTRUMENT[1], 4) for y in STRING_Y],
+    "pd_offset": PD_OFFSET,
+    "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
+    "trench": {"x": [-30.66 - ORIGIN_INSTRUMENT[0], -22.25 - ORIGIN_INSTRUMENT[0]], "end_margin": 2.0,
+               "max_height": 2.5},
     "layers": 4,
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
@@ -386,7 +403,6 @@ BOARD_NOTES = {
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "outline length and J4's position: with the lead (J4 as declared sits on the sensor row)",
         "photodiode land against Vishay's TEMD7100X01 drawing",
         "emitter footprint polarity against the fab's placement preview",
         "MCP4725 SOT-23-6 pin order re-read against the drawing",
