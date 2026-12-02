@@ -697,6 +697,8 @@ QUALITY = {
         "TPS7A2033PDBVR": "TI SBVS338 fig. 5-4, DBV: 1 IN, 2 GND, 3 EN, 4 N/C, 5 OUT. Read 2026-10-04",
     },
 }
+import optical_manual                               # noqa: E402  (the M rules' evidence)
+QUALITY["manual"] = dict(optical_manual.MANUAL)
 BOARD_NOTES["quality"] = QUALITY
 BOARD_NOTES["supply_pins"] = QUALITY["supply_pins"]
 
