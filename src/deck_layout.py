@@ -291,8 +291,8 @@ assert JACK_BITE_MIN >= JACK.min_bite, (
 # tips -- so it is the tips. Everything that sits under the piece (the motor bank's CAN tees as
 # it slides out, the fret light) clears THIS, not a number of its own.
 PIECE_Z_MIN = SKIRT_DEEP_BOT
-# TOP-ACCESS at the PLATE's clear zones (pickup-agnostic): TWO +Y plate corners + ONE
-# deep -Y. Equalise the two +Y = X LEVEL; the -Y jack = across-string tilt. The -Y jack is
+# TOP-ACCESS at the PLATE's clear zones (pickup-agnostic): TWO on the +Y side + ONE deep -Y.
+# Set the two +Y ones together = X LEVEL; the -Y jack = across-string tilt. The -Y jack is
 # nudged slightly off-CENTRE (JACK_MX_OFF) to free the CENTRE for the retention setscrew --
 # a plane is set by any 3 non-collinear points, so an off-centre tilt jack still levels fully.
 PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
@@ -312,9 +312,7 @@ JACK_YP       = 57 * D.BEAD                        # 45.6: +Y corner jacks outbo
 JACK_YM       = PK_MAX_YM - 13 * D.BEAD             # -Y jack deep in the -Y zone (~-62.3), below the room edge, on its nub
 JACK_MX_OFF   = 14 * D.BEAD                        # 11.2 -Y jack X-nudge off centre (was 9.6: with the M3 head's O5.9 pocket that
                                                    # left 0.25 to the retention relief's side wall; 11.2 leaves 1.85)
-JACK_POS      = [(PICKUP_X_NOM + JACK_INSET_X, JACK_YP),
-                 (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
-                 (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
+# JACK_POS is set below CAVITY_Y: the +X jack stands off the cavity's +Y edge (JACK_PY).
 
 # ── plate SHAPE (user): GREEN pickup-area prism + 3 RED nubs out to the screws ────
 # The plate is JUST the usable pickup area (a green prism) plus nubs that reach the 3 jack
@@ -390,7 +388,20 @@ CAVITY_X  = PLATE_X + 1.5                          # pickup cavity in the deck (
 CAVITY_Y  = PLATE_Y + 1.5
 JACK_POCKET_WALL = JACK_INSET_X - CAVITY_X / 2 - HEAD_POCKET_D / 2     # 1.60
 assert JACK_POCKET_WALL >= D.MIN_WALL_2P - 1e-9, (
-    "a +Y jack's head pocket stands %.2f from the cavity's X wall: under two beads" % JACK_POCKET_WALL)
+    "the -X jack's head pocket stands %.2f from the cavity's X wall: under two beads" % JACK_POCKET_WALL)
+# THE +X JACK IS OFF THE CAVITY'S +Y EDGE, AS FAR +X AS THE OPTICAL BOARD LETS A KEY IN (user,
+# 2026-12-02): at the +X +Y corner (dx +JACK_INSET_X) it stood under R2's optical board, which
+# reaches -X over the piece's +X strip. The head may sit partly under the board; the SOCKET may not:
+# a 90 degree 2.5 key's short leg goes straight down into it past the board's -X edge.
+# deck_v2_region.check_jack_key holds JACK_PX_OFF to that with the piece at its +X-most position.
+# JACK_PY: the insert boss's relief in the deck's underside stands two beads off the cavity.
+KEY_HEX_R  = 2.5 / math.sqrt(3.0)                  # 1.44: a 2.5 hex key's corner off its axis
+KEY_CLR    = 0.5                                   # ... and air from that corner to the board's edge
+JACK_PX_OFF = 24.75                                # +X jack, off the pickup centre (was JACK_INSET_X, 30.6)
+JACK_PY    = PLATE_CTR_Y + CAVITY_Y / 2 + D.MIN_WALL_2P + (JACK.boss_od + D.BEAD) / 2   # 58.43
+JACK_POS   = [(PICKUP_X_NOM + JACK_PX_OFF, JACK_PY),
+              (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
+              (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
 # LIGHT FLANGE (user, 2026-09-17): the plate's BOTTOM reaches this far PAST the deck opening on
 # every side, so it laps the deck's underside instead of stopping 0.75 short of the opening --
 # the gap round its edge was a clear line of sight from the lit body out through the cavity.
@@ -508,7 +519,7 @@ PIECE_UP = (0.0, 0.0, -1.0)     # the DECK pieces print deck-DOWN: the top face 
 # (deck_v2_region.tray_slide_clear sweeps it).
 TRAY_CH   = 1.2                                    # the chamfer, of the tray's 2.0: a bead's land left
 TRAY_REST = ZPL_BOT - SKIRT_DEEP_BOT               # 0.07: the rails catch the tray this far under the lowest setting
-RAIL_Y1   = JACK_YP - NUB_W / 2 - 1.0              # the rails (and the end walls) stop short of the +Y jacks' arms
+RAIL_Y1   = JACK_YP - NUB_W / 2 - 1.0              # the rails (and the end walls) stop short of the -X jack's arm
 
 
 def _prism_y(pts, y0: float, y1: float) -> cq.Workplane:
