@@ -333,6 +333,15 @@ def boards() -> list:
             out.append(("brain_board_cm5_soc", made_of(pose(soc, *at), "polished")))
             out.append(("brain_board_cm5_plug", made_of(pose(plug, *at), "nylon")))
             out.append(("brain_board_df40_leads", made_of(pose(leads, *at), "gold")))
+        if b == "optical_board":
+            # the comb and the filter strip between the board and the strings (src/optical_comb.py,
+            # a draft the user asked to see, 2026-12-02)
+            from . import optical_comb as OC
+            oc = OC.parts()
+            out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
+            out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
+            # a stand-in for the endplate's shelf over the +X strip (the user, 2026-12-02)
+            out.append(("optical_shelf", made_of(pose(oc["shelf"], *at), "petg-gf")))
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)

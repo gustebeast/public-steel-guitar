@@ -351,7 +351,8 @@ def optical_board():
         v3a += u[8]
         gnd += u[4]
         _cap("Cd%d" % i, "100nF", "string %d amplifier supply bypass" % i, v3a, gnd)
-        for side, (o, inn, inp) in (("A", (1, 2, 3)), ("B", (7, 6, 5))):
+        # (underneath since 2026-12-02, the cell mirrored in Y: pins 5-7 are the -Y row there)
+        for side, (o, inn, inp) in (("A", (7, 6, 5)), ("B", (1, 2, 3))):
             n = "%d%s" % (i, side)
             summing, out = Net("TIA_IN_" + n), Net("TIA_OUT_" + n)
             pd = _named("PD" + n, "VEMD8081", "PIN photodiode, 5.4 mm2, string %d side %s: on top, %.2f mm "
@@ -517,15 +518,18 @@ BOARD_NOTES = {
     "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
     "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
-    # SIX LAYERS (owner 2026-12-01: "we can do 6 layer if need be"). On four, with In1 ground and In2
-    # the analog rail, every signal had F.Cu and B.Cu only and the first route left 136 of 158 nets
-    # open in the converter column. JLCPCB priced the step at about $9 an order on the brain board.
+    # EIGHT LAYERS (owner 2026-12-02: "We can go with 8 layers"; six was 2026-12-01). On six the four
+    # signal layers closed every signal net only with the rails fenced in behind them, and long rail
+    # runs borrowed from the +3V3A plane's layer cut that plane into islands (run ob71: 34 open).
+    # JLCPCB's quote page, 10 boards of this size, 2026-12-02: $36.40 on six, $103.30 on eight.
     #   F.Cu  parts, the summing nodes, short signals     In1  GND plane
     #   In2   signals                                      In3  signals
-    #   In4   +3V3A plane (amplifiers, converters' AVDD)   B.Cu emitters, switches, signals, GND pour
-    "layers": 6,
-    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In4.Cu", 0.3], ["GND", "B.Cu", 0.3]],
-    "plane_layers": ["In1.Cu", "In4.Cu"],
+    #   In4   the rails as wide tracks: emitter supply and row return, +3V3D, +5V, MID
+    #   In5   signals / rails overflow                     In6  +3V3A plane (amplifiers, AVDD)
+    #   B.Cu  emitters, switches, signals, GND pour
+    "layers": 8,
+    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In6.Cu", 0.3], ["GND", "B.Cu", 0.3]],
+    "plane_layers": ["In1.Cu", "In6.Cu"],
     "stitch_nets": ["GND"],
     # 0.3 mm pour to other copper: the connector board's figure, the fab's table has room
     "zone_clearance": 0.3,
@@ -596,7 +600,7 @@ QUALITY = {
         + [{"net": "+5V_A", "from": "R64.2", "to": ["U8.1", "U9.1"], "amps": 0.2},
            # THE 3.3 V RAILS ARE DECLARED PER LOAD, each at what that pin draws (2026-12-01). As one
            # path at the rail's total, the router sized every pin's track for the whole 0.18 A over
-           # 100 mm at a 50 mV drop -- about 0.4 mm to each of 51 pins on a rail that is a PLANE (In4)
+           # 100 mm at a 50 mV drop -- about 0.4 mm to each of 51 pins on a rail that is a PLANE (In6)
            # -- and the board went from 11 open to 29. Converter AVDD 25 mA (SBAS993B p.107: over
            # 23), a dual amplifier 1.1 mA, a drain 1.6 mA in full sun, IOVDD 0.1 mA (p.10).
            {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"], "amps": 0.01},
@@ -815,13 +819,13 @@ def converter_fans():
     sy = BOARD_NOTES["string_y"]
     for k in range(5):
         cy = (sy[2 * k] + sy[2 * k + 1]) / 2.0
-        P = lambda dx, dy: (round(ax + dx, 4), round(cy + dy, 4))
+        P = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
         for j, name in enumerate(("IN1M", "IN2P", "IN2M", "IN3P", "IN3M", "IN4P")):
             xp, xc = -1.25 + 0.5 * j, -2.85 + 0.95 * j
-            out.append(("ADC%d_%s" % (k + 1, name), "F.Cu", 0.15,
+            out.append(("ADC%d_%s" % (k + 1, name), "B.Cu", 0.15,
                         [P(xp, -1.962), P(xp, -2.5), P(xc, -2.5 - abs(xc - xp)), P(xc, -4.52)]))
-        out.append(("ADC%d_IN1P" % (k + 1), "F.Cu", 0.15, [P(-1.963, -1.25), P(-2.6, -1.25), P(-2.87, -1.52), P(-3.1, -1.52)]))
-        out.append(("ADC%d_IN4M" % (k + 1), "F.Cu", 0.15, [P(1.963, -1.25), P(2.85, -1.25), P(2.85, -4.52)]))
+        out.append(("ADC%d_IN1P" % (k + 1), "B.Cu", 0.15, [P(-1.963, -1.25), P(-2.6, -1.25), P(-2.87, -1.52), P(-3.1, -1.52)]))
+        out.append(("ADC%d_IN4M" % (k + 1), "B.Cu", 0.15, [P(1.963, -1.25), P(2.85, -1.25), P(2.85, -4.52)]))
     return out
 
 
@@ -846,51 +850,51 @@ def converter_escapes():
     sy = BOARD_NOTES["string_y"]
     for k in range(5):
         cy = (sy[2 * k] + sy[2 * k + 1]) / 2.0
-        P = lambda dx, dy: (round(ax + dx, 4), round(cy + dy, 4))
+        P = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
 
         def out(ch):
             return "TIA_OUT_%d%s" % (ch // 2 + 1, "A" if ch % 2 == 0 else "B")
         for j in range(7):
             x = -2.85 + 0.95 * j
             net = "GND" if j % 2 == 0 else out(4 * k + (j + 1) // 2)
-            T.append((net, "F.Cu", 0.25 if net == "GND" else 0.15, [P(x, -5.48), P(x, -6.23)]))
+            T.append((net, "B.Cu", 0.25 if net == "GND" else 0.15, [P(x, -5.48), P(x, -6.23)]))
             V.append((net,) + P(x, -6.23))
-        T.append((out(4 * k), "F.Cu", 0.15, [P(-3.1, -2.48), P(-3.1, -3.23)]))
+        T.append((out(4 * k), "B.Cu", 0.15, [P(-3.1, -2.48), P(-3.1, -3.23)]))
         V.append((out(4 * k),) + P(-3.1, -3.23))
         for x in (-2.25, -1.25):
-            T.append(("GND", "F.Cu", 0.25, [P(x, 4.23), P(x, 5.07)]))
+            T.append(("GND", "B.Cu", 0.25, [P(x, 4.23), P(x, 5.07)]))
             V.append(("GND",) + P(x, 5.07))
-        T.append(("GND", "F.Cu", 0.25, [P(1.25, 4.23), P(2.055, 4.23)]))
+        T.append(("GND", "B.Cu", 0.25, [P(1.25, 4.23), P(2.055, 4.23)]))
         V.append(("GND",) + P(2.055, 4.23))
-        T.append(("SAI_FS", "F.Cu", 0.15, [P(-0.75, 1.962), P(-0.75, 2.45), P(-0.6, 2.6), P(-0.6, 5.45),
+        T.append(("SAI_FS", "B.Cu", 0.15, [P(-0.75, 1.962), P(-0.75, 2.45), P(-0.6, 2.6), P(-0.6, 5.45),
                                            P(3.85, 5.45), P(4.15, 5.15), P(4.15, 5.0)]))
         V.append(("SAI_FS",) + P(4.15, 5.0))
-        T.append(("SAI_SCK", "F.Cu", 0.15, [P(-0.25, 1.962), P(-0.25, 2.45), P(-0.15, 2.55), P(-0.15, 5.125),
+        T.append(("SAI_SCK", "B.Cu", 0.15, [P(-0.25, 1.962), P(-0.25, 2.45), P(-0.15, 2.55), P(-0.15, 5.125),
                                             P(3.3, 5.125), P(3.45, 4.975), P(3.45, 4.3)]))
         V.append(("SAI_SCK",) + P(3.45, 4.3))
         sd = "SAI_SD%d" % (k + 1)
-        T.append((sd, "F.Cu", 0.15, [P(0.25, 1.962), P(0.25, 2.45), P(0.3, 2.5), P(0.3, 4.8),
+        T.append((sd, "B.Cu", 0.15, [P(0.25, 1.962), P(0.25, 2.45), P(0.3, 2.5), P(0.3, 4.8),
                                      P(2.65, 4.8), P(2.8, 4.65), P(2.8, 3.9)]))
         V.append((sd,) + P(2.8, 3.9))
         b = 0 if k < 4 else 1
-        T.append(("ADC_SDA%d" % b, "F.Cu", 0.15, [P(1.963, 1.25), P(2.6, 1.25), P(2.87, 1.52), P(3.0, 1.65), P(3.155, 1.65)]))
+        T.append(("ADC_SDA%d" % b, "B.Cu", 0.15, [P(1.963, 1.25), P(2.6, 1.25), P(2.87, 1.52), P(3.0, 1.65), P(3.155, 1.65)]))
         V.append(("ADC_SDA%d" % b,) + P(3.155, 1.65))
-        T.append(("ADC_SCL%d" % b, "F.Cu", 0.15, [P(1.963, 0.75), P(2.7, 0.75), P(2.85, 0.9), P(3.155, 0.9)]))
+        T.append(("ADC_SCL%d" % b, "B.Cu", 0.15, [P(1.963, 0.75), P(2.7, 0.75), P(2.85, 0.9), P(3.155, 0.9)]))
         V.append(("ADC_SCL%d" % b,) + P(3.155, 0.9))
-        T.append(("SHDNZ", "F.Cu", 0.15, [P(1.963, -0.75), P(3.105, -0.75)]))
+        T.append(("SHDNZ", "B.Cu", 0.15, [P(1.963, -0.75), P(3.105, -0.75)]))
         V.append(("SHDNZ",) + P(3.105, -0.75))
         # THE DIGITAL SUPPLY'S OWN VIAS (2026-12-02). With every signal net laid, an address pin
         # strapped high (15, 16) had no way out between the SCL and SHDNZ vias, and IOVDD (19) with
         # its capacitor none between the capacitor and the clock lane: seven of them stayed open
         # on five boards' worth of tries. One via in the pocket between those two vias, one between
-        # pin 19 and its capacitor; the rail joins them on the +3V3A layer (tools/prelay).
+        # pin 19 and its capacitor; the rail joins them on an inner layer (tools/prelay).
         a1, a0 = divmod(ADC_BUS[k][1], 2)
         for pin_dy, high in ((-0.25, a1), (0.25, a0)):
             if high:
-                T.append(("+3V3D", "F.Cu", 0.15, [P(1.963, pin_dy), P(2.6, pin_dy), P(3.055, 0.075)]))
+                T.append(("+3V3D", "B.Cu", 0.15, [P(1.963, pin_dy), P(2.6, pin_dy), P(3.055, 0.075)]))
         if a1 or a0:
             V.append(("+3V3D",) + P(3.055, 0.075))
-        T.append(("+3V3D", "F.Cu", 0.2, [P(1.25, 1.963), P(1.2, 2.7), P(1.2, 3.25)]))
+        T.append(("+3V3D", "B.Cu", 0.2, [P(1.25, 1.963), P(1.2, 2.7), P(1.2, 3.25)]))
         V.append(("+3V3D",) + P(1.2, 2.7))
     return T, V
 
@@ -904,8 +908,8 @@ def amplifier_links():
     T, V = [], []
     ax = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8 + 5.16
     for cy in BOARD_NOTES["string_y"]:
-        A = lambda dx, dy: (round(ax + dx, 4), round(cy + dy, 4))
-        T.append(("MID", "F.Cu", 0.15, [A(0.325, -1.7), A(0.325, -1.3), A(0.745, -0.81), A(0.975, -0.58),
+        A = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
+        T.append(("MID", "B.Cu", 0.15, [A(0.325, -1.7), A(0.325, -1.3), A(0.745, -0.81), A(0.975, -0.58),
                                         A(0.975, 1.7)]))
         V.append(("MID",) + A(0.745, -0.81))
     return T, V
@@ -919,37 +923,37 @@ def expander_fan():
     T, V = [], []
     cx = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8
     sy = BOARD_NOTES["string_y"]
-    c3 = (sy[4] + sy[5]) / 2.0 + 8.9
-    P = lambda dx, dy: (round(cx + dx, 4), round(c3 + dy, 4))
+    c3 = (sy[4] + sy[5]) / 2.0 - 8.9
+    P = lambda dx, dy: (round(cx + dx, 4), round(c3 - dy, 4))      # underneath: mirrored in Y
     net = {}
     for i, port in enumerate(EMIT_PORTS, 1):
         net[XL_PINS[port]] = "EMIT_EN%d" % i
     net[XL_PINS["P11"]], net[XL_PINS["P12"]] = "LED_EN", "SHDNZ"
     for n, off in ((1, 0.12), (2, -0.12), (4, 0.12), (5, -0.12)):          # -X face
         y = 1.25 - 0.5 * (n - 1)
-        T.append((net[n], "F.Cu", 0.15, [P(-1.94, y), P(-2.5, y), P(-2.62, y + off), P(-2.9, y + off)]))
+        T.append((net[n], "B.Cu", 0.15, [P(-1.94, y), P(-2.5, y), P(-2.62, y + off), P(-2.9, y + off)]))
         V.append((net[n],) + P(-2.9, y + off))
     for n, off in ((13, -0.12), (14, 0.12), (16, -0.12), (17, 0.12)):      # +X face
         y = -1.25 + 0.5 * (n - 13)
-        T.append((net[n], "F.Cu", 0.15, [P(1.94, y), P(2.5, y), P(2.62, y + off), P(2.9, y + off)]))
+        T.append((net[n], "B.Cu", 0.15, [P(1.94, y), P(2.5, y), P(2.62, y + off), P(2.9, y + off)]))
         V.append((net[n],) + P(2.9, y + off))
     for n, off in ((7, -0.12), (8, 0.12), (11, -0.12), (12, 0.12)):        # -Y face
         x = -1.25 + 0.5 * (n - 7)
-        T.append((net[n], "F.Cu", 0.15, [P(x, -1.94), P(x, -2.5), P(x + off, -2.62), P(x + off, -2.9)]))
+        T.append((net[n], "B.Cu", 0.15, [P(x, -1.94), P(x, -2.5), P(x + off, -2.62), P(x + off, -2.9)]))
         V.append((net[n],) + P(x + off, -2.9))
     # +Y face: SCL (19, the corner pin) and SDA (20)
-    T.append(("I2C2_SCL", "F.Cu", 0.15, [P(1.25, 1.94), P(1.25, 2.45), P(1.48, 2.68), P(1.48, 2.75)]))
+    T.append(("I2C2_SCL", "B.Cu", 0.15, [P(1.25, 1.94), P(1.25, 2.45), P(1.48, 2.68), P(1.48, 2.75)]))
     V.append(("I2C2_SCL",) + P(1.48, 2.75))
-    T.append(("I2C2_SDA", "F.Cu", 0.15, [P(0.75, 1.94), P(0.75, 2.75)]))
+    T.append(("I2C2_SDA", "B.Cu", 0.15, [P(0.75, 1.94), P(0.75, 2.75)]))
     V.append(("I2C2_SDA",) + P(0.75, 2.75))
     # ground (pin 9) and the address straps (18, 23, 24) inward to the exposed pad (1.3 from the middle)
     for a, b in ((P(-0.25, -1.94), P(-0.25, -1.15)), (P(1.94, 1.25), P(1.15, 1.25)),
                  (P(-0.75, 1.94), P(-0.75, 1.15)), (P(-1.25, 1.94), P(-1.25, 1.15))):
-        T.append(("GND", "F.Cu", 0.2, [a, b]))
+        T.append(("GND", "B.Cu", 0.2, [a, b]))
     # the supply pin (21): out between the bus vias and the strapped pins to its own via, and on
     # along the +Y face to its capacitor (C14, the intent's place) -- with the bus laid first it
     # had no way out (2026-12-02)
-    T.append(("+3V3D", "F.Cu", 0.2, [P(0.25, 1.94), P(0.25, 2.5), P(-0.05, 2.8), P(-0.25, 2.85), P(-2.12, 2.85)]))
+    T.append(("+3V3D", "B.Cu", 0.2, [P(0.25, 1.94), P(0.25, 2.5), P(-0.05, 2.8), P(-0.25, 2.85), P(-2.12, 2.85)]))
     V.append(("+3V3D",) + P(-0.25, 2.85))
     return T, V
 

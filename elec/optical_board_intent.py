@@ -5,10 +5,13 @@
 
 Frame: board centre origin, +X = instrument +X, +Y = instrument +Y. The sensor row runs along Y
 near the +X side (notes sensor_x); string 1 is at +Y. Under the strings nothing on top is taller
-than 1.10; the +Y end past the strings takes 2.0. The underside carries parts only inside the
-trench under the +X strip; the -X part of the board rests on the neighbouring panel.
+than 1.10; the +Y end past the strings takes 2.0. Since 2026-12-02 everything -X of the photodiodes
+is on the UNDERSIDE (amplifiers, converters, expander and their parts: see UNDER), as are the trench's
+parts under the +X strip; the board rests on its +X ledge, its two ends, and posts the panel sends
+up between the converter cells.
 """
 import json
+import re
 import os
 import sys
 
@@ -50,6 +53,17 @@ back = sorted(set(ref for ref, p in parts.items()
                   if p["fpid"].split(":")[-1] in BACK_FP or ref in SOUTH_ADC) | set(DRAIN))
 for ref in back:
     r("side", "over 1.10 tall (or the emitter / the ribbon header): in the trench under the board", BR,
+      ref=ref, side="B")
+
+# EVERYTHING -X OF THE PHOTODIODES IS UNDERNEATH TOO (2026-12-02, the user: bare board there, so a
+# player can pick over it, and "the underside is generally safer so we should put what we can there").
+# The amplifiers with their feedback and bypass parts, the converters and their capacitors, the
+# expander and its parts: each cell is the top-side cell it was, MIRRORED IN Y about its own centre
+# (offset (dx, dy) -> (dx, -dy), rot -> -rot: cadkit turns a back part over y -> -y and then rotates,
+# place_intent.mirror_back). The board no longer rests on a -X ledge: see "posts" below.
+UNDER = sorted(ref for ref in parts if re.match(r"^(U3|C14|R50|R51|Rs11|Cs\d+|Ci\d+|Cm\d+|U1[4-8]|U2\d|U30|Rf\d+[AB]|Cf\d+[AB]|Cd\d+)$", ref))
+for ref in UNDER:
+    r("side", "-X of the photodiodes: underneath, the top there is bare for the player's hand", "user 2026-12-02",
       ref=ref, side="B")
 
 # THE SUNLIGHT DRAIN, underneath, by hand (the back pass cannot seat a free part under a dense
@@ -132,6 +146,7 @@ for k in range(5):
     r("fixed", "converter midway between its two strings, supply faces clear for their capacitors", "hand",
       ref=u, xy=[ADC_X, cy], rot=0.0, hold="physical")
     for j, (dx, dy, rot) in ADC_CELL.items():
+        dy, rot = -dy, (-rot) % 360.0          # underneath: the cell mirrored in Y
         r("fixed", "converter supply / reference capacitor at its pin", "SBAS993B layout",
           ref="Cs%d%d" % (k + 1, j), xy=[ADC_X + dx, cy + dy], rot=rot, hold="physical")
     # THE INPUT CAPACITORS, BY HAND (2026-12-01). Free ("near", 7 mm) they seated wherever the strip had
@@ -145,12 +160,12 @@ for k in range(5):
     for j, (ref, rot) in enumerate((("Cm%d1", 270.0), ("Ci%d2", 90.0), ("Cm%d2", 270.0), ("Ci%d3", 90.0),
                                     ("Cm%d3", 270.0), ("Ci%d4", 90.0), ("Cm%d4", 270.0))):
         r("fixed", "converter input capacitor below its pin", "hand", ref=ref % (k + 1),
-          xy=[ADC_X - 2.85 + 0.95 * j, cy - 5.0], rot=rot, hold="physical")
+          xy=[ADC_X - 2.85 + 0.95 * j, cy + 5.0], rot=(-rot) % 360.0, hold="physical")
     r("fixed", "converter input capacitor at pin 6", "hand", ref="Ci%d1" % (k + 1),
-      xy=[ADC_X - 3.1, cy - 2.0], rot=90.0, hold="physical")
+      xy=[ADC_X - 3.1, cy + 2.0], rot=270.0, hold="physical")
 # the expander mid-board (its ten enable lines fan both ways), above the third converter's
 # capacitors: placed free it came after the input capacitors and found no room
-U3_Y = (SY[4] + SY[5]) / 2.0 + 8.9        # the generator's expander_fan uses the same figure
+U3_Y = (SY[4] + SY[5]) / 2.0 - 8.9        # the generator's expander_fan uses the same figure
 r("fixed", "expander mid-board, between the second and third converters", "hand", ref="U3",
   xy=[ADC_X, U3_Y], rot=0.0, hold="physical")
 # 8.9: its -Y via row stands 0.55 above the three tracks the converter below sends +X over its
@@ -158,9 +173,9 @@ r("fixed", "expander mid-board, between the second and third converters", "hand"
 # its bypass in the notch of its -X +Y corner, supply pad toward VCC (pin 21, 2.4 mm along the +Y
 # face): above the pins it stood under converter 2's via row. Free, it seated 17 mm away (ob38 A2)
 r("fixed", "expander bypass at its -X +Y corner", GEN, ref="C14",
-  xy=[ADC_X - 2.6, U3_Y + 2.75], rot=180.0, hold="physical")
+  xy=[ADC_X - 2.6, U3_Y - 2.75], rot=180.0, hold="physical")
 r("keepout", "the expander's ring of vias", "optical_board.expander_fan",
-  poly=[[ADC_X - 3.45, U3_Y - 3.3], [ADC_X + 3.45, U3_Y - 3.3], [ADC_X + 3.45, U3_Y + 3.2], [ADC_X - 3.45, U3_Y + 3.2]],
+  poly=[[ADC_X - 3.45, U3_Y - 3.2], [ADC_X + 3.45, U3_Y - 3.2], [ADC_X + 3.45, U3_Y + 3.3], [ADC_X - 3.45, U3_Y + 3.3]],
   **{"except": ["U3", "C14"]})
 for k in range(5):
     cy = (SY[2 * k] + SY[2 * k + 1]) / 2.0
@@ -168,10 +183,23 @@ for k in range(5):
                                  ("the audio-bus tracks over the +Y capacitors", (-2.7, 3.38, 4.75, 5.75)),
                                  ("the bus vias +X of the cell", (2.65, 3.38, -1.1, 4.75))):
         r("keepout", "converter cell: " + nm, "optical_board.converter_escapes",
-          poly=[[ADC_X + x0, cy + y0], [ADC_X + x1, cy + y0], [ADC_X + x1, cy + y1], [ADC_X + x0, cy + y1]])
-r("near", "shutdown line's delay capacitor and pull-up by the first converter", GEN, ref="Cs19", target="U14",
-  max_mm=8.0, hard=False)
-r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)
+          poly=[[ADC_X + x0, cy - y1], [ADC_X + x1, cy - y1], [ADC_X + x1, cy - y0], [ADC_X + x0, cy - y0]])
+# the four small parts of this band that were placed free on top, underneath where that placement
+# had them, mirrored about the third converter's line like the cells (so the shutdown line's two
+# stand by the fifth converter now; the line runs to all five)
+for _ref, (_x, _y, _rot) in (("R50", (-4.805, 17.25, 0.0)), ("R51", (-7.505, 17.25, 180.0)), ("Rs11", (-9.205, 36.05, 0.0)), ("Cs19", (-6.905, 36.05, 0.0))):
+    r("fixed", "seated as the top-side placement had it, mirrored underneath", "elec/optical_board_placement.json",
+      ref=_ref, xy=[_x, round((SY[4] + SY[5]) - _y, 4)], rot=(-_rot) % 360.0, hold="physical")
+# ...and the emitter rail's two bulk capacitors, which stood in the gaps between the cells
+for _ref, (_x, _y, _rot) in (("C11", (-4.605, -15.95, 90.0)), ("C12", (-7.205, -16.55, 0.0))):
+    r("side", "-X of the photodiodes: underneath", "user 2026-12-02", ref=_ref, side="B")
+    r("fixed", "seated as the top-side placement had it, mirrored underneath", "elec/optical_board_placement.json",
+      ref=_ref, xy=[_x, round((SY[4] + SY[5]) - _y, 4)], rot=(-_rot) % 360.0, hold="physical")
+# the five rail probe pads stay on top (a probe has to reach them), over the same gaps between the
+# cells as before, mirrored with the cells: their ground / rail vias come down between the parts
+for _ref, (_x, _y, _rot) in (("TP21", (-4.805, 37.45, 0.0)), ("TP22", (-4.805, 21.75, 0.0)), ("TP23", (-7.705, 21.75, 0.0)), ("TP24", (-6.205, 19.25, 0.0)), ("TP25", (-9.105, 19.25, 0.0))):
+    r("fixed", "probe pad on top over a gap between the cells underneath", "elec/optical_board_placement.json",
+      ref=_ref, xy=[_x, round((SY[4] + SY[5]) - _y, 4)], rot=_rot, hold="physical")
 
 # ---------------------------------------------------------------- the string cells
 # ONE CELL, TEN TIMES, laid out round the amplifier's pins (board axes, offsets from the amplifier):
@@ -184,7 +212,7 @@ CELL = {                       # ref pattern: (dx, dy, rot) in BOARD axes from t
     "Rf%dB": (0.0, 3.65, 180.0), "Rf%dA": (0.0, -3.65, 180.0),
     # the two feedback capacitors lie beyond the resistors, on the line between two strings: this
     # string's B one toward -X, its A one toward +X, so the neighbour's opposite one sits beside it
-    "Cf%dB": (-0.75, 4.65, 180.0), "Cf%dA": (1.3, -4.65, 180.0),
+    "Cf%dB": (1.3, 4.65, 180.0), "Cf%dA": (-0.75, -4.65, 180.0),
     "Cd%d": (2.3, 0.0, 270.0),           # between the amplifier and the photodiodes; V+ and ground by via
 }
 
@@ -197,10 +225,12 @@ def _local(dx, dy, rot):
 for i, y in enumerate(SY, 1):
     d, u = "D%d" % i, "U%d" % (20 + i)
     r("fixed", "the string's amplifier beside its photodiodes: summing nodes of 3 mm", "R1 bench report",
-      ref=u, xy=[SX + U_DX, y], rot=A_ROT, hold="physical")
-    mem = {k % i: _local(*v) for k, v in CELL.items()}
-    r("group", "the amplifier cell: feedback at the summing pins, bypass at V+",
-      "TLV9062 pinout + hand", anchor=u, members=mem)
+      ref=u, xy=[SX + U_DX, y], rot=(-A_ROT) % 360.0, hold="physical")
+    # underneath, mirrored in Y: the amplifier's halves change rows, so the generator gives the -Y
+    # photodiode (A) pins 5-7 and the +Y one pins 1-3, and each named part keeps its side of the string
+    for k, (dx, dy, rot) in CELL.items():
+        r("fixed", "the amplifier cell: feedback at the summing pins, bypass at V+", "TLV9062 pinout + hand",
+          ref=k % i, xy=[SX + U_DX + dx, y + dy], rot=(-rot) % 360.0, hold="physical")
     r("fixed", "enable switch in the trench beside its emitter", GEN, ref="Q%d" % (10 + i),
       xy=[SX + 3.7, y], rot=90.0, hold="physical")
     # +X of the photodiodes (4.35 mm to the edge): the two probe pads, then along the edge the gate
@@ -277,7 +307,6 @@ for ref, tgt, mm, why in (
         ("R34", "U11", 4.0, "MID divider at its buffer"), ("R35", "U11", 4.0, ""), ("C114", "U11", 4.0, ""),
         ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "R42", 5.0, ""),
 
-        ("R50", "U3", 14.0, "bus pull-ups"), ("R51", "U3", 14.0, ""),
         ("R52", "U6", 6.0, ""), ("R53", "U6", 6.0, ""), ("R54", "U6", 6.0, ""), ("R55", "U6", 6.0, "")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
 r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=False, nets=["LED_ADJ"],
@@ -285,11 +314,6 @@ r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=
 r("tight", "MID divider node", GEN, hard=False, nets=["MID_RAW"], max_mm=6.0, weight=5.0)
 # rail probe pads: the +Y end has no room for five 2.5 mm tool circles among the regulators, and a
 # rail is the same voltage anywhere on its plane -- they stand -X of the amplifiers, by string 1
-r("in_region", "rail probe pads off the crowded +Y end", "hand",
-  refs=["TP21", "TP22", "TP23", "TP24", "TP25"], region="west")
-for t in ("TP21", "TP22", "TP23", "TP24", "TP25"):
-    r("near", "rail probe pads together, nearest the regulators", GEN, ref=t, target="U21", max_mm=12.0,
-      hard=False)
 for t in [x for x in parts if x.startswith("TP")]:
     r("access", "probe pad: 0.75 clear all round", GEN, ref=t, tool_d=2.5, side="top", hard=True)
 
