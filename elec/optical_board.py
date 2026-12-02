@@ -520,7 +520,7 @@ BOARD_NOTES = {
     # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
     # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7
     # and 13 across the lane; the header's seven other ground pins keep their vias
-    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10",),
+    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10", "Cg5B.2"),
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
     "order_options": {
@@ -709,15 +709,22 @@ BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = photodiode_links()
 
 
 def row_switch_gate():
-    """Q1's gate pad gets its way out before anything is routed: a 0.5 mm stub toward -X and a via.
+    """Q1's gate pad gets its way out before anything is routed: a 0.75 mm stub toward -X and a via,
+    level with the part so the drain's track still has 0.69 mm to pass on the +Y side.
 
     Routed free (ob38, 2026-12-01) the drain's track left its pad, went round the +Y side of the
     part to a via at -X, and with the source's ground stitch on the -Y side the 0.4 x 0.25 gate pad
     was sealed: LED_GATE stayed open. Q1 stands at (sensor_x + 6.1, string 5 + 1.7), rot 0, gate pad
     at (-0.233, +0.225) from its centre (the intent's figures; the two must move together)."""
     qx, qy = BOARD_NOTES["sensor_x"] + 6.1, BOARD_NOTES["string_y"][4] + 1.7
-    pad, via = (round(qx - 0.233, 4), round(qy + 0.225, 4)), (round(qx - 0.755, 4), round(qy + 0.268, 4))
-    return [("LED_GATE", "F.Cu", 0.2, [pad, via])], [("LED_GATE",) + via]
+    pad, via = (round(qx - 0.233, 4), round(qy + 0.225, 4)), (round(qx - 0.955, 4), round(qy - 0.032, 4))
+    # ...and string 5's B gate capacitor, moved 0.35 toward its photodiode to make that site, gets
+    # its ground via laid too (the stitcher found none beside it, ob41): pad 2 at (sensor_x + 4.33,
+    # string 5 + 1.35), the via 0.75 away toward -Y +X, over the bare middle of Q15 underneath
+    cg = (round(qx - 1.77, 4), round(qy - 0.35, 4))
+    gv = (round(qx - 1.355, 4), round(qy - 0.982, 4))
+    return ([("LED_GATE", "F.Cu", 0.2, [pad, via]), ("GND", "F.Cu", 0.25, [cg, gv])],
+            [("LED_GATE",) + via, ("GND",) + gv])
 
 
 _t, _v = row_switch_gate()

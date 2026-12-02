@@ -73,7 +73,8 @@ for i, y in enumerate(SY, 1):
               xy=xy, rot=rot, hold="physical")
         # the gate capacitor on top, +X of its photodiode (a DC node: one via down to the gate)
         r("fixed", "sunlight drain's gate capacitor, on top in the +X strip", GEN, ref="Cg" + n,
-          xy=[SX + 4.2, y + sgn * 1.35], rot=0.0 if sgn > 0 else 180.0, hold="physical")
+          # (string 5's B one 0.35 nearer its photodiode: the row switch's gate via stands +X of it)
+          xy=[SX + (3.85 if n == "5B" else 4.2), y + sgn * 1.35], rot=0.0 if sgn > 0 else 180.0, hold="physical")
 
 # ---------------------------------------------------------------- what the instrument fixes
 for i, y in enumerate(SY, 1):
@@ -183,7 +184,7 @@ for i, y in enumerate(SY, 1):
     # +X of the photodiodes (4.35 mm to the edge): the two probe pads, then along the edge the gate
     # pull-down beside them and the ballast on the line between this string and the next
     r("fixed", "ballast along the +X edge, on the line between two strings", GEN, ref="R%d" % i,
-      xy=[SX + 6.05, y - (4.52 if i == len(SY) else 4.08 if i == 4 else 4.68)], rot=90.0, hold="physical")
+      xy=[SX + 6.05, y - (4.52 if i == len(SY) else 4.68)], rot=90.0, hold="physical")
     r("fixed", "gate pull-down along the +X edge, beside its string's probe pads", GEN, ref="R%d" % (10 + i),
       xy=[SX + 6.2, y], rot=90.0, hold="physical")
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
