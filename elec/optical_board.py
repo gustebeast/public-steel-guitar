@@ -703,11 +703,6 @@ def photodiode_links():
             net, cy = "TIA_IN_%d%s" % (i, side), y + sgn * PD_OFFSET
             r = lambda dx, dy: (round(cx + dx, 4), round(cy + dy, 4))
             out.append((net, "F.Cu", 0.25, [r(0.69, 1.14), r(-2.0, 1.14), r(-2.0, -1.14), r(2.0, -1.14)]))
-            # THE NODE'S WAY DOWN to its drain resistor underneath: one via on the link between the
-            # two rows, under the body, 0.6 mm from either land. Routed, five of these came back as
-            # open holes INSIDE a 0.54 x 0.45 land, where the hole takes the joint's paste (ob33
-            # quality A12 / A14, 2026-12-01).
-            vias.append((net,) + r(-2.0, 0.0))
     return out, vias
 
 
@@ -729,8 +724,58 @@ def row_switch_gate():
     # string 5 + 1.35), the via 0.75 away toward -Y +X, over the bare middle of Q15 underneath
     cg = (round(qx - 1.77, 4), round(qy - 0.35, 4))
     gv = (round(qx - 1.355, 4), round(qy - 0.982, 4))
-    return ([("LED_GATE", "F.Cu", 0.2, [pad, via]), ("GND", "F.Cu", 0.25, [cg, gv])],
+    # (level out of the pad first: straight to the via it passed 0.14 mm from the source pad)
+    return ([("LED_GATE", "F.Cu", 0.2, [pad, (round(qx - 0.65, 4), round(qy + 0.225, 4)), via]), ("GND", "F.Cu", 0.25, [cg, gv])],
             [("LED_GATE",) + via, ("GND",) + gv])
+
+
+def drain_cells():
+    """THE SUNLIGHT DRAIN'S COPPER, LAID: one cell, twenty times (2026-12-02).
+
+    Routed free, every full run left a different handful of these two- and four-pad nets open under
+    the board (DRAIN_S / DRAIN_G / TIA_IN / LED_K, ob38-ob45: 9-17 unconnected), each a 3 mm hop
+    between parts that never move. Figures are board x and dy from the string's line, s = +1 for
+    the B channel (+Y of its string), -1 for A; read off a routed cell (ob45, string 3 B) and the
+    intent's placements, which they must move with:
+      Rg  pads at x 1.395 (TIA_OUT) / 2.415 (DRAIN_G), dy s4.18          (rot 0)
+      Rd  pads at x 3.495 (TIA_IN) / 4.515 (DRAIN_S), dy s4.18           (rot 180)
+      Qd  gate / source at x 6.175, dy fld -/+ 0.5 (fld = s3.48), drain at x 7.465  (rot 0: NOT mirrored)
+      Rk  gate-side pad at (8.605, s2.97)
+      the emitter's lead pads at (3.455, +/-2.5), 0.75 x 1.7; its switch's drain at (7.155, +1.25)
+      Cg  gate-side pad on top at (sx + 3.72, s1.35) for B, (sx + 4.68, s1.35) for A
+    TIA_IN comes down on a via under the photodiode, between lands 3 and 6, clear of the emitter's
+    lead pad underneath; DRAIN_G crosses on top under the photodiode's body (between the via and
+    the inner row of lands) and comes down again +X of the photodiode."""
+    T, V = [], []
+    sx = BOARD_NOTES["sensor_x"]
+    for i, y in enumerate(BOARD_NOTES["string_y"], 1):
+        for side, s in (("A", -1.0), ("B", 1.0)):
+            n = "%d%s" % (i, side)
+            P = lambda x, dy: (round(x, 4), round(y + s * dy, 4))
+            tin, ds, dg = "TIA_IN_" + n, "DRAIN_S_" + n, "DRAIN_G_" + n
+            # the summing node: via under the photodiode, stub to the outer row's land, track to Rd
+            V.append((tin,) + P(4.395, 3.05))
+            T.append((tin, "F.Cu", 0.25, [P(4.395, 3.05), P(4.395, 4.19)]))
+            T.append((tin, "B.Cu", 0.15, [P(4.395, 3.05), P(4.395, 3.3), P(4.07, 3.62), P(3.7, 3.62), P(3.495, 3.95)]))
+            # the drain's gate node: Rg -> via -> top, under the photodiode -> via -> Qd, Rk, and Cg on top
+            V.append((dg,) + P(2.5, 3.05))
+            V.append((dg,) + P(6.895, 2.64))
+            T.append((dg, "B.Cu", 0.15, [P(2.415, 4.18), P(2.415, 3.6), P(2.5, 3.05)]))
+            T.append((dg, "F.Cu", 0.15, [P(2.5, 3.05), P(3.1, 2.45), P(6.3, 2.45), P(6.895, 2.64)]))
+            T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(8.145, 2.64), P(8.4, 2.9), P(8.605, 2.97)]))
+            if side == "B":
+                cgx = sx + (3.85 if n == "5B" else 4.2) - 0.48
+                T.append((dg, "F.Cu", 0.15, [P(6.895, 2.64), P(cgx, 2.2), P(cgx, 1.6)]))
+                T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(6.5, 2.8), P(6.175, 2.98)]))
+                T.append((ds, "B.Cu", 0.15, [P(4.515, 4.18), P(5.6, 4.18), P(5.92, 3.98), P(6.175, 3.98)]))
+            else:
+                T.append((dg, "F.Cu", 0.15, [P(6.895, 2.64), P(7.7, 2.64), P(sx + 4.68, 2.2), P(sx + 4.68, 1.6)]))
+                T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(6.82, 3.2), P(6.82, 3.98), P(6.175, 3.98)]))
+                T.append((ds, "B.Cu", 0.15, [P(4.515, 4.18), P(5.3, 3.4), P(5.72, 2.98), P(6.175, 2.98)]))
+        # the emitter's cathode to its switch
+        T.append(("LED_K%d" % i, "B.Cu", 0.2, [(3.455, round(y + 2.3, 4)), (6.45, round(y + 2.3, 4)),
+                                                (6.9, round(y + 1.85, 4)), (7.155, round(y + 1.69, 4))]))
+    return T, V
 
 
 def converter_fans():
@@ -754,6 +799,9 @@ def converter_fans():
 
 
 BOARD_NOTES["tracks"] += converter_fans()
+_t, _v = drain_cells()
+BOARD_NOTES["tracks"] += _t
+BOARD_NOTES["vias"] += _v
 _t, _v = row_switch_gate()
 BOARD_NOTES["tracks"] += _t
 BOARD_NOTES["vias"] += _v

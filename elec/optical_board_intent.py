@@ -64,7 +64,7 @@ for i, y in enumerate(SY, 1):
         n = "%d%s" % (i, side)
         yc = y + sgn * 4.68
         row, fld = yc - sgn * 0.5, yc - sgn * 1.2
-        for ref, xy, rot in (("Rg" + n, [SX - 1.55, row], 0.0), ("Rd" + n, [SX + 0.55, row], 0.0),
+        for ref, xy, rot in (("Rg" + n, [SX - 1.55, row], 0.0), ("Rd" + n, [SX + 0.55, row], 180.0),
                              ("Qd" + n, [SX + 3.15, fld], 0.0),
                              # the divider's bottom resistor, its ground pad away from the band's
                              # centre line where its via has room
