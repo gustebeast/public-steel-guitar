@@ -131,7 +131,12 @@ def optical_panel() -> cq.Workplane:
     w = _body(x1, x0)
     w = w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
     sx0, sx1, sy0, sy1 = j4_slot()
-    return w.cut(DK._box(sx0, sx1, sy0, sy1, BZ - 3.0, PLINTH_TOP + 0.01))
+    w = w.cut(DK._box(sx0, sx1, sy0, sy1, BZ - 3.0, PLINTH_TOP + 0.01))
+    # THE PANEL PRINTS +X -> -X (the user, 2026-12-02), so the slot's -X web is its roof: in the deck
+    # it bridges between the slot's two ends, but the plinth's part of it stood on nothing ("an
+    # unbridgable overhang near the ribbon connector cutout. If we remove the circled area it should
+    # print"). The plinth has no -X web beside the slot: the slot is open to the panel's -X edge there.
+    return w.cut(DK._box(x0 - 0.01, sx0 + 0.01, sy0, sy1, TZ, PLINTH_TOP + 0.01))
 
 
 def optical_board() -> cq.Workplane:
