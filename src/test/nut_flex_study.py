@@ -69,7 +69,12 @@ POCKET_CLR_Y = N.PLATE_CLR_Y
 # ── the knobs ───────────────────────────────────────────────────────────────────────────────
 JAW_L = 30.0                         # pinch length (user: 30 for a 2x slip-to-crush window)
 RD = 1.5                             # datum's +X lower edge, ground round: the second bend
-DATUM_H, FLOOR_W, FLOOR_H = 12.0, 20.0, 14.0           # bars, X x Z (datum X = jaw + RD + margin)
+DATUM_H, FLOOR_W, FLOOR_H = 25.4 / 2, 20.0, 25.4 / 2   # bars, X x Z
+# STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
+# only drill): the section is the stock's, never machined. Metals Depot F512112; their 304 at 1/2 thick has
+# no 1-1/4, so the datum runs the full 1-1/2 in X, +X face on the bar clearance, the extra out -X over the
+# strings. Was 12 x 32 datum, 14 x ~37 floor.
+STOCK_W = 25.4 * 1.5
 # DATUM_H 12 (user 2026-11-22, was 19): sized by the bar, not by a bow figure -- the extra force a bar at
 # fret 1 needs to press every string level (bar_level_force) stays under a bar's own ~2 N weight
 JAW_D = 20.0                         # GREEN's rigid jaw arm depth: carries the blade's root moment
@@ -111,14 +116,19 @@ Z_SCREW_L = 20                       # tie screw length, one into each standoff 
 TIE_SPECS = {
     "M3": dict(d=3.0, clr=3.4, tap=2.5, hex=5.5, head_d=5.5, head_h=3.0, cbore=(6.5, 3.4),
                kind="ISO 4762 12.9 SHCS", proof=4900.0),
-    "M4": dict(d=4.0, clr=4.5, tap=3.3, hex=7.0, head_d=7.6, head_h=2.2, cbore=(8.2, 2.4),
+    "M4": dict(d=4.0, clr=4.5, tap=3.3, hex=6.0, head_d=7.6, head_h=2.2, cbore=(8.0, 2.4),   # hex 6: McMaster
+                                                       # 94868A189 (no 7 mm hex M4 x 40); cbore 8.0: the
+                                                       # 2919A27 counterbore (user 2026-11-25)
                kind="ISO 7380 10.9 button", proof=7300.0),
 }
 TIE_SIZE = "M4"
 TS = TIE_SPECS[TIE_SIZE]
 SO_HEX = TS["hex"]
 DATUM_CBORE = TS["cbore"]
-SO_CBORE_D = SO_HEX / math.cos(math.pi / 6) + 0.3      # hex corners + clearance
+SO_CBORE_D = max(8.0, SO_HEX / math.cos(math.pi / 6) + 0.3)   # the 8.0 counterbore tool (M4), hex corners clear
+LAYOUT_HEX = 7.0   # the hex the tie spacing and bar length were laid out on: the bars are bought cut to
+                   # 3-1/2 (88.9 = _bar_y) and the head plate ordered at that width (2026-11-25), so the real
+                   # 6 mm standoff does not move the holes or the bar ends
 
 
 # ── string path ─────────────────────────────────────────────────────────────────────────────
@@ -161,7 +171,8 @@ def solve_layout():
     L["XJ1"] = L["XD1"] - RD                       # flat of the datum starts here
     L["XJ0"] = L["XJ1"] - JAW_L
     L["XJC"] = 0.5 * (L["XJ0"] + L["XJ1"])
-    L["DATUM_X"] = (L["XJ0"] - 0.5, L["XD1"])
+    L["DATUM_X"] = (L["XD1"] - STOCK_W, L["XD1"])
+    assert L["DATUM_X"][0] <= L["XJ0"] - 0.5, "the stock datum is shorter than the jaw"
     return L
 
 
@@ -276,13 +287,13 @@ Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers G
 # ── bars ────────────────────────────────────────────────────────────────────────────────────
 Y_OUT = 4.5 * PITCH + T_PL / 2 + 2.0                              # end plates' inner faces
 # Z ties: standoff centres clear the outer shoes' square nuts (they stick out of the plate)
-Y_TIE = 4.5 * PITCH + NUT_S / 2 + 1.0 + SO_HEX / math.sqrt(3)
+Y_TIE = 4.5 * PITCH + NUT_S / 2 + 1.0 + LAYOUT_HEX / math.sqrt(3)
 if SPRING == "head":       # the printed endplate (nut_endplate_study): a 1.6 wall between the square nuts'
     # travel band and the standoffs' hex pockets, 0.15 a side clear. A FLAT FACES +X (user, 2026-11-23:
     # the string load bears on a face, not on two corner lines that creep in), so corners are on +-Y
-    Y_TIE = 4.5 * PITCH + NUT_S / 2 + 0.15 + D.MIN_WALL_2P + (SO_HEX / 2 + 0.15) / math.cos(math.pi / 6)
+    Y_TIE = 4.5 * PITCH + NUT_S / 2 + 0.15 + D.MIN_WALL_2P + (LAYOUT_HEX / 2 + 0.15) / math.cos(math.pi / 6)
 if SPRING == "head":       # spread the pair as wide as datum and floor allow, still centred on the push
-    _m = (SO_HEX / 2 if SPRING == "head" else SO_HEX / math.sqrt(3)) + 1.5   # hex half-extent in X + a margin
+    _m = (LAYOUT_HEX / 2 if SPRING == "head" else LAYOUT_HEX / math.sqrt(3)) + 1.5   # hex half-extent in X + a margin
     _lo = max(LAY["DATUM_X"][0], X_WALL_IN) + _m
     _hi = min(LAY["DATUM_X"][1], max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0)) - _m
     SO_DX = 2 * min(X_L - _lo, _hi - X_L)
@@ -618,7 +629,7 @@ def string(g, y0):
 def _bar_y():
     """Bars run through the end plates' windows, ends BAR_RECESS short of the outer faces."""
     if TIES == "z":
-        return 2 * (Y_TIE + SO_HEX / 2 + 3.0)
+        return 2 * (Y_TIE + LAYOUT_HEX / 2 + 3.0)
     return 2 * (Y_OUT + END_T - BAR_RECESS)
 
 
@@ -635,7 +646,8 @@ def floor_b():
 
 def _floor_sec():
     if SPRING == "head":   # a plain block from the head plate to past the shoes' furthest +X end
-        return X_WALL_IN, max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), ZF - FLOOR_H, ZF
+        assert X_WALL_IN + STOCK_W >= max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), "stock floor too short"
+        return X_WALL_IN, X_WALL_IN + STOCK_W, ZF - FLOOR_H, ZF
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
@@ -832,7 +844,7 @@ def draw(path):
     ax.text(X_BACK_NEW + 0.4, 9, "new -X face", color="#ccc", fontsize=8)
     ax.axhline(0, color="#777", lw=0.6, ls=":")
     ax.text(XC + 6, 1.0, "string top z 0, every gauge", color="#ddd", fontsize=8)
-    ax.text(LAY["XJ0"], LAY["ZD"] + DATUM_H + 1.2, f"DATUM bar {LAY['DATUM_X'][1] - LAY['DATUM_X'][0]:.0f} x {DATUM_H:.0f}, ground underside",
+    ax.text(LAY["XJ0"], LAY["ZD"] + DATUM_H + 1.2, f"DATUM bar {LAY['DATUM_X'][1] - LAY['DATUM_X'][0]:.1f} x {DATUM_H:.1f}, ground underside",
             color=COL["datum"], fontsize=9)
     if SPRING == "blade":
         ax.text(LAY["XJ0"] + 1, Z_BODY_BOT + 3, f"GREEN ({BLADE_MAT}, 4 mm): jaw {JAW_L:.0f} long, crown, blade", color=COL["green"], fontsize=9)
@@ -842,7 +854,7 @@ def draw(path):
         for d in discs(0):
             outline(ax, d, "#e0c060", 1.0)
     ax.text(S_MIN - 2, ZF + SHOE_H0 + SHOE_L * TAN + 1.5, f"SHOE {ALPHA} deg", color=COL["shoe"], fontsize=9)
-    ax.text(X_L - FLOOR_W / 2, ZF - FLOOR_H - 3, f"FLOOR bar {FLOOR_W:.0f} x {FLOOR_H:.0f}", color=COL["floor"], fontsize=9)
+    ax.text(X_L - FLOOR_W / 2, ZF - FLOOR_H - 3, f"FLOOR bar {floor_b():.1f} x {FLOOR_H:.1f}", color=COL["floor"], fontsize=9)
     ax.text(X_HEAD_BEAR - 12, Z_SCREW - 6, f"M3x{SCREW_L} SHCS,\nhead held in the print" if SPRING == "blade" else f"M3x{SCREW_L} SHCS,\n{DISC_SER}x{DISC_PAR} discs on the floor lip", color=COL["screw"], fontsize=8)
     ax.text(XC - 9, BAR_R + 4, "Ø25 bar at fret 0", color="#888", fontsize=8)
     ax.text(X_BACK_NEW, ZF - FLOOR_H - 9, ".080 at its operating clamp (solid), .010 green dashed",
