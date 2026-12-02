@@ -3792,7 +3792,9 @@ def assembly(t: float = T_OPEN, all_ghosts: bool = False) -> list:
     out += _DK.parts()
     out = [(nm, _made(nm, w)) for nm, w in out] + list(ui_parts()[0])
     out.append(("ob_board", _made("ob_board", kept(_ob_board))))   # bronner's, a stand-in
-    out.append(("body", _made("body", kept(_body))))   # opaque PETG-GF, as the lead's chassis
+    # the body AS IT PRINTS (user, 2026-12-02: "I still see the [body] as one selectable part"): its
+    # three sections (body_section), each its own part, keyed at the seams
+    out += [(f"body_{k}", _made(f"body_{k}", kept(body_section, k))) for k in range(len(body_spans()))]
     out += [(nm, _made(nm, w)) for nm, w in _antenna_parts()]   # the Wi-Fi kit, inside (src.antenna)
     from . import body_adapter_v2 as _BA              # the legs' adapters, one a corner
     out += [(nm, _made(nm, w)) for nm, w in _BA.parts()]
