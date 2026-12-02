@@ -118,8 +118,26 @@ def _build(board):
     solid (laminate + every part, BOARDS.solid) and its silkscreen (BOARDS.ink). The web
     export finds the board by its lettering and swaps the boxes for KiCad's coloured models
     (cadkit.web.boards), so the two must be posed alike and the parts must not be split off."""
-    return (BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED),
-            BOARDS.ink(board))
+    solid = BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED)
+    if board == "optical_board":
+        # the ten emitters shine UP THROUGH the board: their 2.3 mm plated holes are open (the user,
+        # 2026-12-02: "there still aren't holes for the emitters"). BOARDS.solid drills nothing.
+        import json as _json
+        import os as _os
+        import cadquery as _cq
+        g = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                          "elec", "geom", "optical_board.geom.json")))
+        n = 0
+        for f in g["footprints"]:
+            if "Hole" not in f["fpid"]:
+                continue
+            hole = next(l["hole"] for l in f["lands"] if l.get("hole"))
+            pts = [tuple(float(v) for v in q.split(",")) for q in hole.split()]
+            solid = solid.cut(_cq.Workplane("XY").polyline(pts).close().extrude(g["thickness_mm"] + 0.02)
+                              .translate((0, 0, -0.01)))
+            n += 1
+        assert n == 10, "expected ten emitter holes, cut %d" % n
+    return (solid, BOARDS.ink(board))
 
 
 # parts the project draws as THE PART, not a box (as output_panel's J8 is: src/screw_terminal.py,
