@@ -59,6 +59,9 @@ R0402, R1206 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_1206_3216Metric
 SOT23, SOT235, SOT236 = ("Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5",
                          "Package_TO_SOT_SMD:SOT-23-6")
 EMITTER_FP = "Steel:Vishay_VSMB2000_ReverseGullwing_Hole2.3mm"
+# (the hole's ring is under solder mask on the side the light leaves by -- the footprint's own back, the
+# board's TOP once the part is flipped underneath: the user, 2026-12-02, saw the bare ring round each hole
+# in the view and asked whether it reflects. It stood inside its own chimney, but black is better.)
 PD_FP = "Steel:Vishay_VEMD8081_4.8x2.5mm"       # VEMD8081: 4.8 x 2.5 x 0.48, 5.4 mm2 (Vishay 80218)
 # seven cathode lands and one anode (pin 5), Vishay 80218 p.3
 PD_PINS = {"K1": 1, "K2": 2, "K3": 3, "K4": 4, "A": 5, "K6": 6, "K7": 7, "K8": 8}
