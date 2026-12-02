@@ -39,9 +39,9 @@ TZ, PZ = DK.TZ, DK.PZ
 BZ = 0.0                                        # the region panels' underside: v1's 6.4 deck
 
 
-def _db():
-    from . import direct_bench as DB
-    return DB
+# direct_bench read as _DB.attribute, never through a helper: kept cannot see a module a function returns
+# (deck_v2's note, 2026-11-24)
+from . import direct_bench as _DB               # noqa: E402 (deck_v2 already imports it at module level)
 
 
 # ── the optical panel ─────────────────────────────────────────────────────────────────────────
@@ -53,12 +53,12 @@ OPT_BOARD_W = OP.PCB_X0 - OP.PCB_X1S            # 8.81: v1's sensor strip, -X ed
 
 def termination_x() -> float:
     """Where the string leaves the bridge bearing's top: over the bridge axle."""
-    return _db().X_BEND
+    return _DB.X_BEND
 
 
 def optical_x() -> tuple:
     """(x0, x1) of the optical panel: its -X edge is the board's -X edge."""
-    x1 = _db().ep_x()["x_j"] - GAP
+    x1 = _DB.ep_x()["x_j"] - GAP
     x0 = termination_x() - SENSE_D - SENSE_EDGE
     assert x1 - x0 >= OPT_BOARD_W + GAP, (x0, x1, "the sensor strip no longer fits the panel")
     return x0, x1
@@ -126,7 +126,7 @@ def _body(x0: float, x1: float) -> cq.Workplane:
 
 def optical_panel() -> cq.Workplane:
     x0, x1 = optical_x()
-    ya, yb = _db().ep_raised_y()
+    ya, yb = _DB.ep_raised_y()
     w = _body(x1, x0)
     return w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
 
@@ -134,7 +134,7 @@ def optical_panel() -> cq.Workplane:
 def optical_board() -> cq.Workplane:
     """STAND-IN: v1's sensor strip, its -X edge on the panel's, flat on the plinth."""
     x0, _ = optical_x()
-    ya, yb = _db().ep_raised_y()
+    ya, yb = _DB.ep_raised_y()
     return DK._box(x0, x0 + OPT_BOARD_W, ya + 1.0, yb - 1.0, PLINTH_TOP, PLINTH_TOP + OP.PCB_T)
 
 

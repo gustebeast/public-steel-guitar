@@ -417,17 +417,45 @@ def tie_spacers() -> list:
             for dy, dz in DB.tie_offsets(I)]
 
 
-# THE KEYHOLE PLATE: the instrument's 4 mm plate (direct_bench.keyhole_plate), printed in PETG-GF
-# until the steel one is cut. The ball bears on ~4 mm^2 either side of the slit: ~40 MPa under the
+# THE KEYHOLE PLATE: the wood bench's OWN printed plate (user, 2026-11-24: the dual bench's, the steel
+# v4 proportions printed, "has no seat so the ball slips right out" -- v4's Ø5.4 entry at 3.84 runs
+# into the Ø5.0 seat, and the sheet pocket that stops a ball in steel cannot be printed to +-0.1).
+# Back to the proportions the first bench proved (d647bc6e9): 7 thick, a Ø4.8 entry 5.0 over the
+# axis, a Ø5.0 seat 4 deep over a 3 mm load layer. The yoke under it takes the same WB_KEY (its
+# pocket under the entry, 1 shorter), so the stack, the screws and the travel are unchanged. The ball bears on ~4 mm^2 either side of the slit: ~40 MPa under the
 # string's 147 N, near what PETG-GF takes -- watch it for creep into the slit.
+WB_KEY = (7.0, D.STRING_NUT_D + 0.8, 5.0, D.STRING_NUT_L + 0.6)
+
+
+# THE THREADED PLATE (user, 2026-11-24: "The keyhole isn't holding, can you export a simple version
+# that requires threading the string through before assembly? Just the hole size for the string"):
+# no entry and no slit -- the string's free end goes through a round hole on the axis from -X before
+# the stack is screwed up, the ball pulled into the seat. The hole is the printed slit's width
+# (slit_w_printed: the string's swollen neck by the ball passes). Same 7 thick, seat, lobes and
+# holes as the keyhole plate, so the yoke (WB_KEY) is unchanged.
+def wb_keyplate_threaded() -> cq.Workplane:
+    roof = WB_KEY[0]
+    w = cyl_x(DB.YK_D, roof, -roof, y=0, z=0)
+    for a in DB.STACK_ANG:
+        dy, dz = DB.at_ang(a, DB.STACK_R)
+        w = w.union(cyl_x(2 * DB.STACK_LOBE_R, roof, -roof, y=dy, z=dz))
+    w = w.cut(cyl_x(DB.slit_w_printed(D.STRING_GAUGE[I]), roof + 2, -roof - 1, y=0, z=0))   # the string
+    w = w.cut(cyl_x(DB.KEY_SEAT[0], roof - DB.KEY_LOAD_T + 1, -roof - 1, y=0, z=0))         # the ball's seat
+    for a in DB.STACK_ANG:
+        dy, dz = DB.at_ang(a, DB.STACK_R)
+        w = w.cut(cyl_x(M3H.CLR_PRINTED_D, roof + 2, -roof - 1, y=dy, z=dz))
+    return w
+
+
 def _swap(nm: str, w, t: float = DB.T_OPEN):
     if nm.startswith("tie_spacer"):                # tie_spacer_<k>_<i>: piece k
         k = int(nm.split("_")[2])
         return f"wb_tie_spacer_{k}", kept(tie_spacers)[k]
     if nm.startswith("keyplate"):              # PRINTED: the printed M3 clearance, not the laser's 3.4
-        p = DB.keyhole_plate(M3H.CLR_PRINTED_D, seat=True,
-                              slit_w=DB.slit_w_printed(D.STRING_GAUGE[I])).translate((DB.x_yt(t), DB.y_of(I), DB.za(I)))
+        p = wb_keyplate_threaded().translate((DB.x_yt(t), DB.y_of(I), DB.za(I)))
         return "wb_keyplate", DB.yaw(p, I)
+    if nm.startswith("yoke"):                  # under the bench's own plate (WB_KEY)
+        return nm, kept(DB._yoke, I, t, False, WB_KEY)
     return nm, w
 
 
@@ -618,7 +646,8 @@ WB_NOT_USED = ("mplate",)
 # ...and the ones it prints ITS OWN WAY (direct_bench, THE WOOD BENCH'S STACK: the ties on hand;
 # the stack is the instrument's -- THE DUAL-ROD BENCH)
 WB_VARIANT = {"plug": lambda: kept(DB._anchor_plug, I, True),
-              "lid": lambda: DB._lid(I, True)}
+              "lid": lambda: DB._lid(I, True),
+              "yoke": lambda: kept(DB._yoke, I, DB.T_OPEN, False, WB_KEY)}   # under the bench's plate
 WB_DIR = pathlib.Path(__file__).resolve().parents[1] / "coupons" / "woodbench_dual"
 
 

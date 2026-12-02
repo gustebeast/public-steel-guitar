@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """A PRINTED HACKSAW JIG for cutting the nut springs (direct_bench.SPRING_COILS close-wound coils
-of McMaster 9665K36, 3/4 in OD x 0.091 in 302 stainless, 20 in lengths) into pieces.
+of the spring stock -- since 2026-11-24 McMaster 9664K27, 0.625 in OD x 0.063 in music wire, 36 in
+sticks, 41-coil pieces of 65.6, 13 a stick; the text below was written for the 9665K36 stainless,
+3/4 in OD x 0.091 in, 20 in lengths, 42 coils of 97.0 -- the jig is drawn from direct_bench) into pieces.
 
 SHOP TOOL, not a part of the instrument (user, 2026-11-17: no cutters strong enough for the wire,
 and no new tool on the tool list for one cut). The guide rod jig's sibling (src/guide_rod_saw_jig.py):
