@@ -81,6 +81,7 @@ SHELF_REACH = 0.55       # board +X edge to the endplate's joint face (x -20.2 i
 SHELF_GAP = 0.20         # shelf to the comb's rim
 TOE_CLR = 0.10           # the wall's foot round a land that reaches under it
 TOE_H = 0.40             # ...and over it: copper, solder, no lead
+ROOF_T = 0.80            # the +Y box's bridged roof: four 0.2 layers
 NORTH_CLR = 1.75         # the shelf's underside over the +Y end's parts: the SOT-89 regulator stands 1.6
 GUARD_GAP = 0.30         # guard to the nearest part left on top at the +Y end
 EDGE_IN = 0.10           # the foot stops this far inside the board's edge
@@ -243,16 +244,17 @@ def parts() -> dict:
     for lx0, lx1, ly0, ly1 in d["toes"]:
         wall = wall.cut(cq.Workplane("XY").box(bx0 + RIM - lx0 + TOE_CLR + 0.01, ly1 - ly0 + 2 * TOE_CLR, TOE_H + 0.01,
                                                centered=False).translate((lx0 - TOE_CLR, ly0 - TOE_CLR, t - 0.01)))
-    # ...the same from the +X rim, a wall across the +Y end, and a roof bridged between them, NORTH_CLR
-    # over the board (the regulator stands 1.6) and up to the comb's top
+    # ...the same from the +X rim, a wall across the +Y end, and a roof bridged between them: ROOF_T
+    # thick under the comb's top, so its underside is 2.25 over the board and 0.65 over the regulator
+    # (1.6): a bridge sags (the user, 2026-12-02: "aim for extra clearance ... drop that to .8")
     wall2 = (cq.Workplane("XY").box(RIM, d["hl"] - by1 + RIM, STACK_TOP + LIP, centered=False)
              .translate((bx1 - RIM, by1 - RIM, t)))
     for lx0, lx1, ly0, ly1 in d["toes2"]:
         wall2 = wall2.cut(cq.Workplane("XY").box(lx1 - lx0 + TOE_CLR + 0.01, ly1 - ly0 + 2 * TOE_CLR, TOE_H + 0.01,
                                                  centered=False).translate((lx0 - 0.01, ly0 - TOE_CLR, t - 0.01)))
     endw = (cq.Workplane("XY").box(bx1 - bx0, RIM, STACK_TOP + LIP, centered=False).translate((bx0, d["hl"] - RIM, t)))
-    roof = (cq.Workplane("XY").box(bx1 - bx0, d["hl"] - by1, STACK_TOP + LIP - NORTH_CLR, centered=False)
-            .translate((bx0, by1, t + NORTH_CLR)))
+    roof = (cq.Workplane("XY").box(bx1 - bx0, d["hl"] - by1, ROOF_T, centered=False)
+            .translate((bx0, by1, t + STACK_TOP + LIP - ROOF_T)))
     comb = comb.union(guard).union(north).union(wall).union(wall2).union(endw).union(roof)
     # THE SHELF over the +X strip's parts (the user, 2026-12-02: "the comb can't extend +x because there
     # are components in the way. We can cover that section by extending the endplate with a 1.6mm thick
