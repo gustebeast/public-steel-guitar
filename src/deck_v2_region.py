@@ -142,9 +142,42 @@ def optical_panel() -> cq.Workplane:
     # routed board's geometry: every part and land on the board's underside over this panel, POCKET_CLR
     # round them, down to the deck's top (the emitters are drawn hanging 3.4 of the plinth's 3.84). It is open to the panel's
     # -X edge, so it prints as a channel. What is left to carry the board here is the +X ledge and
-    # the two Y ends: branner's posts / ribs are still to come.
+    # the two Y ends.
     px1, py0, py1 = _r2_underside(x0, x1)
-    return w.cut(DK._box(x0 - 0.01, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
+    w = w.cut(DK._box(x0 - 0.01, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
+    # ...and R2's -X STRIP (x OPT_R2_X[0] .. x0, over the pickup piece) rests on the panel too
+    # (branner, 2026-12-02; lead: "the -X edge takes pick strikes, and an edge free over ~113 mm in
+    # Y on 1.6 FR4 will flex and buzz"). Between the converter cells there is no room for a post
+    # that prints (+X -> -X: a post's +X face is a ceiling and wants a 3.84 ramp, the gaps are 1.3),
+    # so the panel reaches out -X instead: a PLATE the board's whole length, cantilevered over the
+    # pickup piece (STRIP_SLIDE_CLR over its top, which carries nothing higher at any slot position)
+    # and under every part on the strip (STRIP_PLATE_TOP), rooted on the pocket's floor back to the
+    # J4 slot's web; and POSTS up off it to the board where its -X edge is bare (STRIP_POSTS, the
+    # free sites read off elec/geom/optical_board.geom.json), each a pad with a 45 deg ramp down to
+    # the plate on its +X side. The plate's length lies along the build, so it prints as walls.
+    xe = OPT_R2_X[0] + STRIP_EDGE_IN
+    sx0, sx1, sy0, sy1 = j4_slot()
+    ya_, yb_ = OPT_R2_Y[0] + STRIP_EDGE_IN, OPT_R2_Y[1] - STRIP_EDGE_IN
+    w = w.union(DK._box(xe, x0 + 0.01, ya_, yb_, TZ + STRIP_SLIDE_CLR, STRIP_PLATE_TOP))
+    # the root: a 45 deg wedge up off the pocket's floor from the slot's web (its +X face would be a
+    # ceiling as tall as the plate; leaned, it reaches the plate's underside short of x0)
+    w = w.union(cq.Workplane("XZ", origin=(0, yb_, 0))
+                .polyline([(x0 - 0.01, TZ - 0.01), (sx0, TZ - 0.01), (x0 - 0.01, TZ + sx0 - x0 + 0.01)])
+                .close().extrude(yb_ - ya_))
+    h = PLINTH_TOP - STRIP_PLATE_TOP
+    for yc, wd in STRIP_POSTS:
+        w = w.union(cq.Workplane("XZ", origin=(0, yc + wd / 2, 0))
+                    .polyline([(xe, STRIP_PLATE_TOP - 0.01), (xe + STRIP_PAD + h, STRIP_PLATE_TOP - 0.01),
+                               (xe + STRIP_PAD, PLINTH_TOP), (xe, PLINTH_TOP)]).close().extrude(wd))
+    # the J4 slot's -X opening stays open (above): the plate's root stops at its web
+    return w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
+
+
+STRIP_EDGE_IN = 0.10            # the plate and the posts stop this far inside the board's edges
+STRIP_SLIDE_CLR = 0.30          # the plate's underside over the pickup piece's top (it slides under)
+STRIP_PLATE_TOP = 8.39          # the strip's lowest part bottom (8.79, check_strip) less POCKET_CLR
+STRIP_PAD = 1.30                # a post's flat top on the board, from the board's -X edge in
+STRIP_POSTS = ((-46.7, 4.0), (-28.5, 4.0), (11.75, 4.0), (28.7, 4.0), (63.35, 1.9))   # (y centre, width)
 
 
 POCKET_CLR = 0.4

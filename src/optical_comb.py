@@ -31,7 +31,7 @@ it). The comb's foot is one flat face on the board: -X of the cells a plate GUAR
 (a pick meets plastic, not solder mask; the five rail probe pads are under it, and the guard comes
 off to probe them: the user, 2026-12-02, "close the probe holes"). +X of the cells the small parts
 that still stand on top (gate capacitors, ballasts, pull-downs) are covered by a shelf of the
-ENDPLATE, not by the comb: see "shelf" in parts(). So the comb prints foot down (builds -Z -> +Z as
+ENDPLATE, not by the comb: see shelf(). So the comb prints foot down (builds -Z -> +Z as
 drawn) with nothing to bridge, and the strip drops into its open seat from above.
 
 THE STRIP IS HELD BY LIPS, NOT GLUE (the user, 2026-12-02: "add 45 lips on the comb that hold it in place
@@ -256,19 +256,37 @@ def parts() -> dict:
     roof = (cq.Workplane("XY").box(bx1 - bx0, d["hl"] - by1, ROOF_T, centered=False)
             .translate((bx0, by1, t + STACK_TOP + LIP - ROOF_T)))
     comb = comb.union(guard).union(north).union(wall).union(wall2).union(endw).union(roof)
+    return {"comb": comb, "filter": strip}
+
+def shelf() -> cq.Workplane:
+    """The endplate's shelf over the board's +X strip, board frame (see parts' rim for bx1, by0, by1)."""
+    d = dims()
+    t, hw = d["t"], d["hw"]
+    (px0, px1), (py0, py1) = d["x"], d["y"]
+    bx1 = px1 + RIM
+    by0, by1 = d["lo"], py1 + END_PLUS
     # THE SHELF over the +X strip's parts (the user, 2026-12-02: "the comb can't extend +x because there
     # are components in the way. We can cover that section by extending the endplate with a 1.6mm thick
-    # shelf"). A STAND-IN for that extension, drawn here so the stack can be seen whole: from the
-    # endplate's face (SHELF_REACH past the board's +X edge) to the comb's rim, SHELF_CLR above the board.
+    # shelf"). PART OF THE ENDPLATE (direct_bench._endplate unions shelf_world(); branner, 2026-12-02):
+    # from the endplate's joint face (SHELF_REACH past the board's +X edge) to the comb's rim,
+    # SHELF_CLR above the board. The endplate prints +X -> -X, so the shelf grows off its joint face
+    # along its own length, every layer the same section.
     shelf = (cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, by1 - by0, SHELF_T, centered=False)
              .translate((bx1 + SHELF_GAP, by0, t + SHELF_CLR)))
     # ...and on past the comb's +Y box to the board's end, one straight strip. Its underside there is
-    # NORTH_CLR up (a stand-in's guess for the regulators and bulk capacitors +X of the box).
+    # NORTH_CLR up (the regulators and bulk capacitors +X of the box).
     top = SHELF_CLR + SHELF_T
     shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, d["hl"] - by1,
                                                top - NORTH_CLR, centered=False)
                         .translate((bx1 + SHELF_GAP, by1 - 0.005, t + NORTH_CLR)))
-    return {"comb": comb, "filter": strip, "shelf": shelf}
+    return shelf
+
+
+def shelf_world() -> cq.Workplane:
+    """shelf() in the instrument: the board's frame is its outline's centre, underside on the plinth."""
+    from . import deck_v2_region as DV
+    (x0, x1), (y0, y1) = DV.OPT_R2_X, DV.OPT_R2_Y
+    return shelf().translate(((x0 + x1) / 2.0, (y0 + y1) / 2.0, DV.PLINTH_TOP))
 
 
 if __name__ == "__main__":
