@@ -61,6 +61,7 @@ import cadquery as cq
 from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
+from cadkit.holes import SHAFT_FIT_TEARDROP
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
 
 
@@ -2775,7 +2776,7 @@ BODY_CLR = 2.0                                      # inside the walls and ends
 FLOOR_CLR = 0.5                                     # the floor under the lowest motor (user, 2026-11-12:
                                                     # the motors hang on their plates; the floor never
                                                     # touches them, but no more gap than print tolerance)
-BODY_WALL = D.WALL_THICKNESS                        # 10.4, every wall
+BODY_END_WALL = D.WALL_THICKNESS                    # 10.4: only the body box's X ends (the endplates are the real ends)
 BODY_FLOOR = 6 * D.BEAD                             # 4.8
 
 
@@ -2826,9 +2827,9 @@ def body_box() -> dict:
     drive = [w for nm, w in _drive(T_OPEN, raw=True) if not nm.startswith("string")]
     lo, hi, ui_bottom = kept(_extents, drive, [w for _, w in ui_parts()[0]], pick)
     top = DECK_UNDER + 9.6                          # the deck's top: the walls' top
-    inner = ((NUT_BLOCK_X0 + BODY_WALL, hi[0] + BODY_CLR), (lo[1] - BODY_CLR, hi[1] + BODY_CLR),
+    inner = ((NUT_BLOCK_X0 + BODY_END_WALL, hi[0] + BODY_CLR), (lo[1] - BODY_CLR, hi[1] + BODY_CLR),
              (lo[2] - FLOOR_CLR, top))
-    outer = ((NUT_BLOCK_X0, inner[0][1] + BODY_WALL),
+    outer = ((NUT_BLOCK_X0, inner[0][1] + BODY_END_WALL),
              (inner[1][0] - BODY_WALL, inner[1][1] + BODY_WALL), (inner[2][0] - BODY_FLOOR, top))
     return dict(inner=inner, outer=outer, ui_bottom_at_anchor=ui_bottom)
 
@@ -2837,7 +2838,7 @@ def body_box() -> dict:
 # standing in Z. The usable height runs from the lowest motor's bottom to the strings' top less
 # 20 (103.6): the bar sits at its top, under a two-bead skin and its clearance. Steel, not
 # aluminium: the bars set the length the strings are stretched over, and steel expands with
-# them (aluminium would drift ~3-4 cents/degC). 1/4 thick keeps the standard 10.4 wall.
+# them (aluminium would drift ~3-4 cents/degC).
 # THE CLAMP (user, 2026-11-12): each endplate screws to the bars' ends, four M3s along X into
 # holes drilled and tapped in the bar ends (+Z+Y, -Z+Y, +Z-Y, -Z-Y; a printed drill jig puts them
 # dead centre), M3 x 16 through a Ø9 washer (DIN 9021 M3: ~9 MPa on the plastic at 0.5 kN, a
@@ -2846,12 +2847,32 @@ def body_box() -> dict:
 # only locates in a shallow POCKET. Sizes from the load (memory endplate-bar-clamp): pocket 5
 # (locating only), wall 8 (bending over the bar's width), the counterbore over it for the head
 # and washer.
-BAR_T, BAR_H = 6.0, 25.4 * 3.5                       # 6.0 across Y, 88.9 in Z: JLCCNC laser-cut
-                                                     # cold-rolled 6 mm sheet (user 2026-11-20: all metal
-                                                     # from JLCCNC; their thickest steel sheet is 6.0)
+# HOT-ROLLED BAR, CUT TO LENGTH (user, 2026-11-24, frugal: "Let's go with the cheaper option and
+# redo the instrument walls to fit the extra .35mm. Also should redo our clamp plan to handle the
+# 1.6mm accuracy"; confirmed 2026-12-02 over JLCCNC's 6 mm sheet, whose thickness tolerance they do
+# not publish): Metals Depot F214312, 1/4 x 3-1/2 A-36, sawn to length by them at +-1/16 in; we
+# drill the anchor's holes and the end holes. The mill's tolerances are carried, not hoped away
+# (ASTM A6 bar-size flats, the conservative side -- measure the delivered bars):
+#   thickness +-0.30 (BAR_T_OVER: the channel takes the thickest),
+#   width +1/16 / -1/32 (BAR_H_OVER: the bar SITS ON ITS CHANNEL'S FLOOR, the overrun rises into
+#     a taller channel; the bar is drawn BAR_H_OVER lower so the channel's roof stays put),
+#   cut length +-1/16 (BAR_L_TOL: see kh_x -- the nut end takes it all).
+BAR_T, BAR_H = 25.4 / 4, 25.4 * 3.5                  # 6.35 across Y, 88.9 in Z, nominal
+BAR_T_OVER, BAR_H_OVER, BAR_L_TOL = 0.30, 25.4 / 16, 25.4 / 16
 BAR_CLR, BAR_SKIN = 0.2, 2 * D.BEAD
+# THE SIDE WALLS are the bar's channel and a SKIN each side of it, in whole beads (user, 2026-12-02:
+# the 2.0 skins were the old 10.4 wall less the channel, not a choice; start at two beads, 1.6, for
+# the width, and go to three, 2.4, if a 1.6 skin does not print true over the section's height)
+WALL_SKIN = 2 * D.BEAD
+BODY_WALL = BAR_T + BAR_T_OVER + 2 * BAR_CLR + 2 * WALL_SKIN   # 10.25 (was 10.4): round the thickest bar
 STRING_TOP = D.STRING_Z + 1.9 / 2                    # the heaviest string's top
-BAR_Z = (STRING_TOP - 20.0 - BAR_SKIN - BAR_CLR - BAR_H, STRING_TOP - 20.0 - BAR_SKIN - BAR_CLR)
+# THE BARS' HEIGHT (2026-12-02): the channel's roof BAR_SKIN under the DECK GROOVE (was: 20 under the
+# strings' top). Printed along X the groove is nozzle-made and deeper (deck_layout.deck_groove), so
+# the bars come down under it; the floor has room. DECK_SEAT is deck_v2.PZ, the walls' tops.
+from . import deck_layout as _DL
+DECK_SEAT = D.DECK_TOP_Z - 3 * D.BEAD
+BAR_ROOF = DECK_SEAT - _DL.deck_groove()[1] - BAR_SKIN        # the channel's roof
+BAR_Z = (BAR_ROOF - BAR_CLR - BAR_H_OVER - BAR_H, BAR_ROOF - BAR_CLR - BAR_H_OVER)
 EP_POCKET, EP_GAP, EP_WALL = 5.0, 1.0, 8.0
 # ISO 7089 / DIN 125-A M3 washer (user, 2026-11-12: the Ø9 DIN 9021 left a razor edge; the head
 # is 2.45 from the wall's outer face, so a washer may reach 0.85 past it and keep 1.6 of wall)
@@ -2859,7 +2880,9 @@ EP_WASHER = (7.0, 0.5)                               # OD, thickness
 EP_TUNNEL = 7.2                                      # the screw's way in from the +X end (as printed,
                                                      # fit=True): 0.1 a side over the washer, 1.6 wall
 EP_M3_CLR = M3H.CLR_PRINTED_D                       # 3.7: printed round (along EP_UP)
-EP_SCREW_Z = (BAR_Z[1] - 8.0, BAR_Z[0] + 5.5)        # the two screws in each bar end (the low one
+EP_SCREW_Z = (BAR_Z[0] + BAR_H - 8.0, BAR_Z[0] + 5.5)  # the two screws in each bar end, both set off
+                                                     # the bar's BOTTOM edge (it sits on it; a wide
+                                                     # bar's extra is all above) (the low one
                                                      # 5.5 up: its tunnel then clears row c's axle)
 
 
@@ -2889,12 +2912,29 @@ def kh_x() -> dict:
     """The -X (nut) endplate's clamp, mirrored from ep_x: from its bed face (x0) the head
     recesses (washer + head, flush), the BACK WALL the screws pull on, the gap, the bar's pocket,
     and the JOINT (x_kj) where the walls and floor end. Its THIN BAND is only what the load needs:
-    an EP_WALL back wall (nut_endplate_study, user 2026-11-20)."""
+    an EP_WALL back wall (nut_endplate_study, user 2026-11-20).
+
+    THE CUT LENGTH'S +-1/16 (2026-11-24): the bar is held along X by the anchor's screws, and their
+    holes are drilled from its +X END (the jig butts that end), so the +X gap is always EP_GAP and
+    the nut end carries the whole tolerance. The bar is ordered at bar_order_l (whole 1/16 in, the
+    longest that, cut 1/16 long, still stops EP_GAP short of this back wall); bar_x0 is the
+    nominal end, bar_x0_long / _short the extremes. The pocket is EP_POCKET past the nominal end, so
+    the shortest bar still sits EP_POCKET - BAR_L_TOL in it (locating only: the wall channel holds
+    the bar along its length)."""
     x0 = NUT_BLOCK_X0
     wall1 = x0 + EP_WASHER[1] + M3H.HEAD_H
     wall0 = wall1 + EP_WALL
-    bar_x0 = wall0 + EP_GAP
-    return dict(x0=x0, wall1=wall1, wall0=wall0, bar_x0=bar_x0, x_kj=bar_x0 + EP_POCKET)
+    bar_x0 = ep_x()["bar_end"] - bar_order_l()
+    return dict(x0=x0, wall1=wall1, wall0=wall0, bar_x0=bar_x0, bar_x0_long=bar_x0 - BAR_L_TOL,
+                bar_x0_short=bar_x0 + BAR_L_TOL, x_kj=bar_x0 + EP_POCKET)
+
+
+def bar_order_l() -> float:
+    """The length to order (whole 1/16 in): the longest whose +1/16 still leaves EP_GAP to the nut
+    endplate's back wall."""
+    wall0 = NUT_BLOCK_X0 + EP_WASHER[1] + M3H.HEAD_H + EP_WALL
+    room = ep_x()["bar_end"] - (wall0 + EP_GAP) - BAR_L_TOL
+    return math.floor(room / (25.4 / 16) + 1e-9) * (25.4 / 16)
 
 
 # McMaster 18-8 M3 SHCS stock lengths (91292A: 20, 22, 25, 30 read 2026-11-12) and the thread in the
@@ -2913,7 +2953,7 @@ def bar_screw_len(end: int = 1) -> float:
         need = e["wall1"] - e["bar_end"] + EP_ENGAGE
     else:
         k = kh_x()
-        need = k["bar_x0"] - k["wall1"] + EP_ENGAGE
+        need = k["bar_x0_short"] - k["wall1"] + EP_ENGAGE   # the shortest bar: the end furthest
     return min(L for L in M3_STOCK if L >= need)
 
 
@@ -2922,13 +2962,23 @@ def _bar_box(yc: float, x0: float, x1: float, grow: float = 0.0) -> cq.Workplane
     return box_at(x1 - x0, BAR_T + 2 * grow, z1 - z0, x=(x0 + x1) / 2, y=yc, z=(z0 + z1) / 2)
 
 
+def bar_channel(yc: float, x0: float, x1: float) -> cq.Workplane:
+    """The printed channel round a wall bar: BAR_CLR round the THICKEST and WIDEST bar the mill
+    sends, its floor BAR_CLR under the bar's bottom (the bar sits there), the width's overrun all
+    above."""
+    t = BAR_T + BAR_T_OVER + 2 * BAR_CLR
+    z0, z1 = BAR_Z[0] - BAR_CLR, BAR_Z[1] + BAR_H_OVER + BAR_CLR
+    return box_at(x1 - x0, t, z1 - z0, x=(x0 + x1) / 2, y=yc, z=(z0 + z1) / 2)
+
+
 def _wall_bars() -> list:
     return [(f"wall_bar_{k}", kept(_wall_bar, k)) for k in range(2)]
 
 
 def wall_bar_blank(k: int = 0) -> cq.Workplane:
-    """The wall bar as JLCCNC laser-cuts it (user 2026-11-20: 6 mm cold-rolled sheet): the outline
-    and the anchor's M4 tap-drill holes through the face. The END holes are ours to drill."""
+    """The wall bar as we drill it (user 2026-11-24, confirmed 2026-12-02: Metals Depot 1/4 x 3-1/2
+    hot-rolled A-36, cut to bar_order_l): the anchor's M4 tap-drill holes through the face, set off
+    the +X END and the BOTTOM edge by a drill jig. The end holes are drilled too."""
     x0, x1, yc = kh_x()["bar_x0"], ep_x()["bar_end"], bar_y()[k]
     b = _bar_box(yc, x0, x1)
     for zp in _anchor_screw_z():                     # the anchor's screws: tapped M4 through
@@ -2946,7 +2996,8 @@ def _wall_bar(k: int) -> cq.Workplane:
     for zc in EP_SCREW_Z:
         depth = bar_screw_len() - (ep_x()["wall1"] - x1) + EP_TAP_EXTRA
         b = b.cut(cyl_x(2.5, depth, x1 - depth, y=yc, z=zc))
-        depth = bar_screw_len(-1) - (x0 - kh_x()["wall1"]) + EP_TAP_EXTRA
+        # the nut end: as deep as the screw reaches into the LONGEST bar (its end the closest)
+        depth = bar_screw_len(-1) - (kh_x()["bar_x0_long"] - kh_x()["wall1"]) + EP_TAP_EXTRA
         b = b.cut(cyl_x(2.5, depth, x0, y=yc, z=zc))
     return b
 
@@ -2982,10 +3033,13 @@ def _bar_washers() -> list:
 #          of the bulkhead's hex and its cable), to the floor. Hex + toothed washer +X, nut -X.
 #   CLIP   one saddle ANT_CLIP_FROM_TIP from the tip, so a stomp cannot wag the dipole: a Ø8 bore
 #          (ANT_CLIP_CLR over the body) open on top to ANT_SNAP_W, a 45 deg lead-in over that.
-# PRINTED with the body, -Z -> +Z: the D-hole is SIDEWAYS, its FLAT ON TOP (+Z) -- the flat is the
-# hole's ceiling, a 3.5 mm bridge, so it needs no teardrop; drawn at the brief's sizes (a sideways
-# hole prints near its drawn size: memory teardrop-hole-oversize) -- UNVERIFIED, a coupon decides.
+# PRINTED with the body, ALONG X (-X -> +X, 2026-12-02), in the middle of a section: the tab's -X
+# face is a ceiling there, so it is SQUARE (to its top, ANT_TAB_R over the axis) and BRIDGES between
+# two CHEEKS, one each side ANT_CHEEK[0] off the axis, that lean 45 deg back down to the floor on
+# its -X side. The cheeks stand clear of the nut: a nut driver (S8, ~13 across) goes on it along the
+# axis before the dipole does. The D-hole lies along the build now (its profile in the layers).
 ANT_TAB_R = 9.24 / 2 + 2 * D.BEAD                 # the nut's corners (S8) + two beads round them
+ANT_CHEEK = (8.0, 2 * D.BEAD)                     # the cheeks: inner face off the axis (y), thick
 ANT_RIB = (2 * D.BEAD, 6.0)                       # the tab's ribs: thick (y), out along +X at the floor
 ANT_CLIP_FROM_TIP = 26.5                          # the saddle's centre from the dipole's tip (lead: x ~ -320)
 ANT_CLIP_L = 8.0                                  # its length along the dipole
@@ -3003,8 +3057,14 @@ def _antenna_mount() -> tuple:
     c0 = body_box()["inner"][2][0]                  # the floor's top
     x0, x1 = A.BOSS_X, A.BOSS_X + A.PANEL_T
     r = ANT_TAB_R
-    tab = box_at(x1 - x0, 2 * r, bz - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + bz) / 2 - 0.005)
-    tab = tab.union(cyl_x(2 * r, x1 - x0, x0, y=by, z=bz))
+    zt = bz + r                                     # the tab's (square) top
+    cg, ct = ANT_CHEEK
+    tab = box_at(x1 - x0, 2 * cg, zt - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + zt) / 2 - 0.005)
+    for sg in (-1, 1):                              # the cheeks: the -X face bridges between them
+        yo = by + sg * (cg + ct / 2)
+        tab = tab.union(cq.Workplane("XZ", origin=(0, yo + ct / 2 + 0.01, 0))
+                        .polyline([(x0 - (zt - c0), c0 - 0.01), (x1, c0 - 0.01), (x1, zt), (x0, zt)])
+                        .close().extrude(ct + 0.02))
     rl, rt = ANT_RIB[1], ANT_RIB[0]
     for sg in (-1, 1):                              # ribs: a right triangle (XZ) at each edge
         yc = by + sg * (r - rt / 2)
@@ -3018,20 +3078,27 @@ def _antenna_mount() -> tuple:
     rb = A.DIPOLE_R + ANT_CLIP_CLR
     zt = bz + math.sqrt(rb * rb - (ANT_SNAP_W / 2) ** 2)     # the mouth: the bore's chord = ANT_SNAP_W
     hw = rb + D.MIN_WALL_2P
-    clip = box_at(ANT_CLIP_L, 2 * hw, zt + ANT_LEAD - c0 + 0.01, x=cx, y=by,
-                  z=(c0 + zt + ANT_LEAD) / 2 - 0.005)
+    # the body builds -X -> +X (BODY_UP): the saddle's -X end leans back 45 deg off the floor, so
+    # it starts on the floor and grows up, the bore through it all
+    zc_top = zt + ANT_LEAD
+    xa_, xb_ = cx - ANT_CLIP_L / 2, cx + ANT_CLIP_L / 2
+    clip = (cq.Workplane("XZ", origin=(0, by + hw, 0))
+            .polyline([(xa_ - (zc_top - c0), c0 - 0.01), (xb_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)])
+            .close().extrude(2 * hw))
     # the hole: Ø D_HOLE_D with its flat on +Z, D_HOLE_FLAT across from the far side
     hd = A.D_HOLE_D
     flat = A.D_HOLE_FLAT - hd / 2                   # the flat's distance from the axis
     hole = cyl_x(hd, x1 - x0 + 2, x0 - 1, y=by, z=bz).cut(
         box_at(x1 - x0 + 4, hd + 1, hd, x=(x0 + x1) / 2, y=by, z=bz + flat + hd / 2))
-    bore = cyl_x(2 * rb, ANT_CLIP_L + 2, cx - ANT_CLIP_L / 2 - 1, y=by, z=bz)
-    mouth = (cq.Workplane("YZ", origin=(cx - ANT_CLIP_L / 2 - 1, 0, 0))
+    xm = xa_ - (zc_top - c0) - 1                    # the bore and mouth run through the lean too
+    lm = xb_ + 1 - xm
+    bore = cyl_x(2 * rb, lm, xm, y=by, z=bz)
+    mouth = (cq.Workplane("YZ", origin=(xm, 0, 0))
              .polyline([(by - ANT_SNAP_W / 2, zt), (by + ANT_SNAP_W / 2, zt),
                         (by + ANT_SNAP_W / 2 + ANT_LEAD + 0.01, zt + ANT_LEAD + 0.01),
                         (by - ANT_SNAP_W / 2 - ANT_LEAD - 0.01, zt + ANT_LEAD + 0.01)]).close()
-             .extrude(ANT_CLIP_L + 2))
-    mouth = mouth.union(box_at(ANT_CLIP_L + 2, ANT_SNAP_W, zt - bz + 0.01, x=cx, y=by,
+             .extrude(lm))
+    mouth = mouth.union(box_at(lm, ANT_SNAP_W, zt - bz + 0.01, x=xm + lm / 2, y=by,
                                z=(bz + zt) / 2))       # the bore's top half up to the mouth
     return [tab, clip], [hole, bore, mouth]
 
@@ -3056,73 +3123,183 @@ def _antenna_parts() -> list:
     return [("antenna_dipole", dip), ("antenna_bulkhead", bulk)]
 
 
+# THE BODY PRINTS ALONG X, IN SECTIONS (user, 2026-12-02: v1's sections printed -Z -> +Z and the
+# printer cannot hold a true right angle up a tall part, so their seams showed; "change the chassis
+# to print along the x axis. This way the seam between sections can be a top/bottom layer"). Every
+# section BUILDS -X -> +X (BODY_UP): its -X face on the bed, its +X face the last layer, so each
+# seam is a bed face against a top face. The bed is the X2D's (255 x 255 x 260): the body's
+# section (177 x 116) fits two to a plate, each at most SECTION_MAX tall. THREE sections (user,
+# 2026-12-02: "get it down to three"):
+#
+# WHERE THE SEAMS ARE: EQUAL THIRDS (user, 2026-12-02), each a whole number of BODY_LAYER from the
+# +X end (the body's -X face is on that grid too: body_x0). Nothing inside pins a seam:
+#   - the anchor screws' depth guides RAMP 45 deg up off the wall from just past the END FOLDS
+#     (user: "start the ramp right at the anchor edge"), and the brain board's U leans on the same
+#     line, so they print in the middle of a section;
+#   - the antenna's tab: its -X face bridges between two cheeks (ANT_CHEEK).
+# THE SEAMS' KEYS: SEAM_KEY square tenons on each section's top face, into sockets in the next
+# one's bed face (peaked +X, so their ends print), one in each wall under its bar's channel. The
+# bars, in their channels the whole length, and the endplates' screws hold the sections together.
+BODY_UP = (1.0, 0.0, 0.0)
+SECTION_MAX = 250.0                                 # tallest section on the X2D (260 build height)
+FOLD_CLR = 0.3                                      # the depth guides' ramp past the fold's edge, at the fold
+BODY_LAYER = 0.4                                    # every section a whole number of layers (user, 2026-12-02)
+SEAM_KEY, SEAM_KEY_L, SEAM_KEY_CLR = 6 * D.BEAD, 6.0, 0.1   # 4.8 square, 6 long; its socket 0.1 a side
+SEAM_KEY_LEAD = D.BEAD                              # the tenon's tip chamfer
+
+
+def body_x0() -> float:
+    """The body's -X face: the nut endplate's joint (kh_x x_kj), moved +X onto the BODY_LAYER grid
+    from the +X joint (user, 2026-12-02: "make the body .004 shorter"), so every section is a whole
+    number of layers. The joint opens by that much (0.004), far under a bead."""
+    xj, n = ep_x()["x_j"], BODY_LAYER
+    return xj - math.floor((xj - kh_x()["x_kj"]) / n + 1e-9) * n
+
+
+def body_seams() -> tuple:
+    """The x of each seam between sections, -X to +X."""
+    x0, xj, n = body_x0(), ep_x()["x_j"], BODY_LAYER
+    L = round((xj - x0) / 3 / n) * n
+    return (xj - 2 * L, xj - L)
+
+
+def anchor_ramp_x0() -> float:
+    """The x where the anchor screws' depth guides (and the brain board's U) leave the wall: their
+    -X faces run 45 deg from here, d off the wall at x0 + d, FOLD_CLR past the fold's edge where
+    the fold starts (ANCHOR_CLR off the wall)."""
+    return ANCHOR[1] + ANCHOR_FL + FOLD_CLR - ANCHOR_CLR
+
+
+def body_spans() -> list:
+    """[(x0, x1)] of each section, -X to +X."""
+    xs = [body_x0(), *body_seams(), ep_x()["x_j"]]
+    spans = list(zip(xs[:-1], xs[1:]))
+    assert all(b - a + SEAM_KEY_L <= SECTION_MAX + 10.0 for a, b in spans), spans
+    return spans
+
+
+def _seam_key_sites() -> list:
+    """(y, z) of the keys at every seam: each wall's middle, under its bar's channel."""
+    z0 = body_box()["outer"][2][0]
+    zk = (z0 + BAR_Z[0] - BAR_CLR) / 2
+    return [(y, zk) for y in bar_y()]
+
+
+def _seam_tenon(x: float, y: float, z: float) -> cq.Workplane:
+    k = SEAM_KEY
+    t = box_at(SEAM_KEY_L + 0.01, k, k, x=x + (SEAM_KEY_L - 0.01) / 2, y=y, z=z)
+    return t.edges(">X").chamfer(SEAM_KEY_LEAD)
+
+
+def _seam_socket(x: float, y: float, z: float) -> cq.Workplane:
+    """Into a bed face at x: the tenon's room and a 45 deg pyramid over it (its end prints)."""
+    k = SEAM_KEY + 2 * SEAM_KEY_CLR
+    d = SEAM_KEY_L + SEAM_KEY_CLR
+    box = box_at(d + 1.0, k, k, x=x + (d - 1.0) / 2, y=y, z=z)
+    tip = (cq.Workplane("YZ", origin=(x + d, y, z)).rect(k, k)
+           .workplane(offset=k / 2).rect(0.01, 0.01).loft())
+    return box.union(tip)
+
+
+def body_section(k: int) -> cq.Workplane:
+    """Section k of the body as it prints (still in the world frame): its slab of _body, the keys'
+    tenons on its +X face, their sockets in its -X face."""
+    spans = body_spans()
+    x0, x1 = spans[k]
+    (_, _), (y0, y1), (z0, z1) = body_box()["outer"]
+    from cadkit.kept import kept as _kept
+    w = _kept(_body).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
+                                      y=(y0 + y1) / 2, z=(z0 + z1) / 2))
+    for y, z in _seam_key_sites():
+        if k + 1 < len(spans):
+            w = w.union(_seam_tenon(x1, y, z))
+        if k > 0:
+            w = w.cut(_seam_socket(x0, y, z))
+    return w
+
+
 def _body() -> cq.Workplane:
-    """The walls and floor up to the endplate, all ending at x_j: one print, so one flat face the
-    endplate bears on. The floor carries the strings' pull across the middle (2026-11-12:
+    """The walls and floor up to the endplate, all ending at x_j: one solid here, PRINTED IN
+    SECTIONS along X (body_section), each building -X -> +X. The floor carries the strings' pull across the middle (2026-11-12:
     no floor gap; the walls alone left the endplate a 168 mm beam at ~16 MPa through a lane).
     Each wall carries its bar's channel, open at +X."""
     from cadkit.holes import teardrop_hole
     (x0, _), (y0, y1), (z0, z1) = body_box()["outer"]
     (a0, _), (b0, b1), (c0, _) = body_box()["inner"]
     xj = ep_x()["x_j"]
-    x0 = kh_x()["x_kj"]                              # the -X end is the nut endplate's
+    x0 = body_x0()                                   # the -X end: the nut endplate's joint, on the layer grid
     w = box_at(xj - x0, y1 - y0, z1 - z0, x=(x0 + xj) / 2, y=(y0 + y1) / 2, z=(z0 + z1) / 2)
     w = w.cut(box_at(xj + 1 - a0, b1 - b0, z1 - c0 + 2.0, x=(a0 + xj + 1) / 2, y=(b0 + b1) / 2,
                      z=(c0 + z1 + 2.0) / 2))
     for yc, yin in zip(bar_y(), (b0, b1)):
-        w = w.cut(_bar_box(yc, x0 - 1, xj + 1, BAR_CLR))
+        w = w.cut(bar_channel(yc, x0 - 1, xj + 1))
         for zp in _anchor_screw_z():                 # the anchor screws through the INNER skin
             lo, hi = min(yc, yin), max(yc, yin)      # only (the outer skin stays whole)
             w = w.cut(teardrop_hole(4.4, hi - lo + 0.5, axis_point=(ANCHOR[1] + ANCHOR_SCREW_DX,
-                                    lo - (0.5 if lo == yin else 0), zp), axis_dir=(0, 1, 0)))
-        # the anchor's REFERENCE RIB (user, 2026-11-12): at the web's -X face, floor to its top
+                                    lo - (0.5 if lo == yin else 0), zp), axis_dir=(0, 1, 0),
+                                    print_up=BODY_UP))
+        # the anchor's REFERENCE RIB (user, 2026-11-12): at the web's -X face, floor to its top. Its
+        # +X face is the reference; built -X -> +X its -X side leans 45 deg back to the wall, so it
+        # grows off the wall's face (a square rib's -X face was a 10-deep ceiling)
         rw, ro, rg = ANCHOR_RIB
         sg = 1 if yin == b0 else -1
         za0, za1 = c0, _anchor_z()[1]
-        w = w.union(box_at(rw, ro, za1 - za0, x=ANCHOR[0] - rg - rw / 2, y=yin + sg * ro / 2,
-                           z=(za0 + za1) / 2))
+        xr1 = ANCHOR[0] - rg
+        xr0 = xr1 - rw
+        yw_ = yin - sg * 0.01
+        rib = (cq.Workplane("XY", origin=(0, 0, za0))
+               .polyline([(xr0 - ro, yw_), (xr1, yw_), (xr1, yin + sg * ro), (xr0, yin + sg * ro)]).close()
+               .extrude(za1 - za0))
+        w = w.union(rib)
         for i in range(N_RODS):                      # the guide rods' way past it, and their
             ry, rz = rod_yz(i)                       # caps on the housings (string 1's meets it)
-            w = w.cut(cyl_x(2 * (GUIDE_SEAT / 2 + GUIDE_WALL) + 2.0, rw + 2, ANCHOR[0] - rg - rw - 1,
+            w = w.cut(cyl_x(2 * (GUIDE_SEAT / 2 + GUIDE_WALL) + 2.0, rw + ro + 2, xr0 - ro - 1,
                             y=ry, z=rz))
-        # THE SPACERS ARE THE BODY'S (user, 2026-11-12): a printed BOSS under each anchor screw's
-        # head, ANCHOR_SPACER_L off the skin, the head tightened down onto it. Printed -Z -> +Z:
-        # a 45 deg RAMP under it, and nothing over the screw -- a block below the shank, its top
-        # at the axis, and a column on its +X side up to the head's top; the -X side stands 1
-        # clear of the end fold's edge, the WINDOW the fold bears on the bare shank through
+        # THE SCREWS' DEPTH GUIDES ARE THE BODY'S (user, 2026-11-12; 2026-12-02: they only show how
+        # far to drive each screw, the fold bears on the bare shank, and the rib places and holds
+        # the tray): a bump under each head, ANCHOR_SPACER_L off the skin. BUILT -X -> +X in the
+        # middle of a section, its -X face RAMPS 45 deg up off the wall from just past the END
+        # FOLD (anchor_ramp_x0) and reaches full height 1.2 into the head's +X rim (of the 1.6 the
+        # hole leaves): a hard stop you see and feel, not a seat. The hole peaked +X
+        x0r = anchor_ramp_x0()
         for zs in _anchor_screw_z():
             xa = ANCHOR[1] + ANCHOR_SCREW_DX
-            xl, xh = xa - 1.0, xa + M4_HEAD[0] / 2 + D.BEAD
+            xh = xa + M4_HEAD[0] / 2 + D.BEAD
             hz, L = M4_HEAD[0] / 2 + D.BEAD, ANCHOR_SPACER_L
-            # (u: off the skin, inward; z) -- block, ramp under it, column beside the shank
-            prof = [(0.0, zs - hz - L), (L, zs - hz), (L, zs), (0.0, zs)]
-            pts = [(yin + sg * u, z_) for u, z_ in prof]
-            blk = cq.Workplane("YZ", origin=(xl, 0, 0)).polyline(pts).close().extrude(xh - xl)
-            col = box_at(xh - (xa + 2.2), L, 2 * hz, x=(xh + xa + 2.2) / 2, y=yin + sg * L / 2,
-                         z=zs + hz / 2 - 0.01)
-            w = w.union(blk).union(col)
+            assert xa + M4_HEAD[0] / 2 - (x0r + L) >= 1.0, "the head no longer overlaps the guide"
+            yw_ = yin - sg * 0.01
+            w = w.union(cq.Workplane("XY", origin=(0, 0, zs - hz))
+                        .polyline([(x0r, yw_), (xh, yw_), (xh, yin + sg * L), (x0r + L, yin + sg * L)])
+                        .close().extrude(2 * hz))
             lo_y = min(yin, yin + sg * L)
-            w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0)))
+            w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0),
+                                    print_up=BODY_UP))
     w = w.union(_ob_channel())                   # the brain board's far end: stop and Y channel
     w = w.cut(_ob_groove())                      # the brain board's bottom edge
     # THE CONNECTOR BOARD'S SEAT (lead / bronner, 2026-12-01): one M4 heat-set boss up off the
     # floor, its top the board's underside (4.9 off the floor; the headers' tails hang 2.2 at
     # most), the insert's pocket in its top; four plain posts under the board's middle; and two
     # HOOKS over its -X edge. The board goes in tilted, that edge first under the hooks, and comes
-    # down onto the boss. Printed -Z -> +Z, so a hook is a post with a 45 deg ramp leaning out over
-    # the edge: the edge can lift CB_HOOK_GAP before the ramp has it.
+    # down onto the boss. A hook is a post with a 45 deg ramp leaning out over the edge: the edge
+    # can lift CB_HOOK_GAP before the ramp has it. BUILT -X -> +X (2026-12-02): the boss and the
+    # posts are TEARDROPS in plan, their points -X (the side they start from), and each hook's back
+    # leans 45 deg down to the floor; the boss's insert pocket peaks +X
     from cadkit.fasteners import M4, cut_pocket
     bx, by, bt = CB_BOSS
-    w = w.union(cyl_z(M4.boss_od, bt - c0 + 0.01, c0 - 0.01, x=bx, y=by))
+    post_up = tuple(-k for k in BODY_UP)            # a POST's point faces the bed
+    w = w.union(teardrop_hole(M4.boss_od, bt - c0 + 0.01, axis_point=(bx, by, c0 - 0.01),
+                              axis_dir=(0, 0, 1), print_up=post_up))
     for rx, ry in CB_REST:
-        w = w.union(cyl_z(CB_REST_D, bt - c0 + 0.01, c0 - 0.01, x=rx, y=ry))
+        w = w.union(teardrop_hole(CB_REST_D, bt - c0 + 0.01, axis_point=(rx, ry, c0 - 0.01),
+                                  axis_dir=(0, 0, 1), print_up=post_up))
     xf = CB_BOX[0][0] - CB_HOOK_GAP                 # the posts' faces
     zb = bt + CB_T                                  # the board's top
-    prof = [(CB_HOOK_X0, c0 - 0.01), (xf, c0 - 0.01), (xf, zb), (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER),
-            (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER + D.BEAD), (CB_HOOK_X0, zb + CB_HOOK_OVER + D.BEAD)]
+    zh = zb + CB_HOOK_OVER + D.BEAD                 # the hook's top
+    prof = [(CB_HOOK_X0 - (zh - c0), c0 - 0.01), (xf, c0 - 0.01), (xf, zb), (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER),
+            (xf + CB_HOOK_OVER, zh), (CB_HOOK_X0, zh)]
     for ya, yb in CB_HOOK_Y:
         w = w.union(cq.Workplane("XZ", origin=(0, yb, 0)).polyline(prof).close().extrude(yb - ya))
-    w = cut_pocket(M4, w, (bx, by, bt), (0, 0, -1), overshoot=0.5, print_up=(0, 0, 1))
+    w = cut_pocket(M4, w, (bx, by, bt), (0, 0, -1), overshoot=0.5, print_up=BODY_UP)
     adds, cuts = _antenna_mount()                   # the Wi-Fi antenna's tab and saddle (src.antenna)
     for a in adds:
         w = w.union(a)
@@ -3149,9 +3326,11 @@ def _body() -> cq.Workplane:
 #   - take the BAR ENDS: a POCKET (locating), the GAP, the BACK WALL the M3s pull on, and a
 #     tunnel from the +X end down to the screw heads.
 # THE AXLE BORES: v1's (bridge_endplate.AXLE_BORE, a teardrop at Ø8 + 0.4, a good fit in PETG-GF;
-# user, 2026-11-18: the + 0.2 they had here printed tight)
-EP_AXLE_BORE = D.BRIDGE_AXLE_D + 0.4
-EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_BORE / 2 + 3 * D.BEAD   # 14.5: over the bridge axle
+# user, 2026-11-18: the + 0.2 they had here printed tight). 2026-12-01: + 0.4 was "a touch loose" on the
+# wood bench; the fit coupon (8.25 / 8.30 / 8.35 / 8.40) picked 8.30, now cadkit's SHAFT_FIT_TEARDROP
+EP_AXLE_BORE = D.BRIDGE_AXLE_D + SHAFT_FIT_TEARDROP
+EP_AXLE_ROOM = D.BRIDGE_AXLE_D + 0.4                 # PINNED at the old bore: the heights and lanes sized off the bore stay put
+EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_ROOM / 2 + 3 * D.BEAD   # 14.5: over the bridge axle (pinned: only the bore itself got smaller)
 LANE_HW = D.BRG688_W / 2 + COMB_CLR                  # 2.6: a string's lane, its bearings in it
 LANE_WALL = 2 * D.BEAD                               # a lane's floor over the next row's axle bore
 EP_BRG_CLR = 1.0                                     # a lane's roof / floor off a bearing's rim
@@ -3318,11 +3497,12 @@ def _ob_channel() -> cq.Workplane:
       * the endplate, slid back on over the board's +X end: its slot is +-Y and +-Z there, its
         cover's inner face +X. Up (+Z) at the far end is the deck panel's rib, 1.2 over the edge.
 
-    The U is one prism off the floor: no overhang, prints with the body (-Z -> +Z). It stands
-    +X of the anchor screws' bosses and fuses with their columns; where the fin would touch a
+    The U is one prism off the floor, its -X side on the anchor screws' guides' 45 deg line back to
+    the wall (the body builds -X -> +X). It stands +X of the anchor screws' bosses and fuses with them; where the fin would touch a
     screw's HEAD it is scalloped 0.3 round the head, so the screws go in and out with the U there:
     four spots 3.7 long where the fin is ONE bead (0.9), meant -- the board's end is 1.6 from the heads,
     and the stop needs its 0.4 (print_check names them SINGLE)."""
+    from cadkit.holes import teardrop_hole
     (_a0, _), (b0, _b1), (c0, _) = body_box()["inner"]
     (ly0, ly1), c = OB["laminate_y"], OB_CLR
     xs = OB["minus_x_edge"] - c                     # the stop's face
@@ -3334,10 +3514,26 @@ def _ob_channel() -> cq.Workplane:
          .polyline([(xf, b0 - 0.01), (xg, b0 - 0.01), (xg, yb - e), (xg - e, yb), (xs, yb), (xs, yf),
                     (xg - e, yf), (xg, yf + e), (xg, yp), (xf, yp)]).close()
          .extrude(OB_CH_TOP - c0 + 0.01))
+    # BUILT -X -> +X (2026-12-02), mid-section: the fin's -X face would be a ceiling off the wall.
+    # The whole U's -X side is the anchor screws' guides' 45 deg line instead (anchor_ramp_x0: it
+    # cannot start further -X, the anchor's end fold is there): filled out to it near the wall,
+    # cut back to it out at the post (the post still grips the board's end over ~2.6)
+    x0r = anchor_ramp_x0()
+    zr0, hr = c0 - 0.01, OB_CH_TOP - c0 + 0.01
+    lean = (cq.Workplane("XY", origin=(0, 0, zr0))
+            .polyline([(x0r, b0 - 0.01), (xf + 0.01, b0 - 0.01), (xf + 0.01, b0 + xf + 0.01 - x0r)]).close()
+            .extrude(hr))
+    back = (cq.Workplane("XY", origin=(0, 0, zr0 - 1))
+            .polyline([(x0r - 30, b0 - 0.01), (x0r, b0 - 0.01), (x0r + yp + 1 - b0, yp + 1), (x0r - 30, yp + 1)])
+            .close().extrude(hr + 2))
+    u = u.union(lean).cut(back)
     xa = ANCHOR[1] + ANCHOR_SCREW_DX
-    for zs in _anchor_screw_z():                    # round each anchor screw's head
+    for zs in _anchor_screw_z():                    # round each anchor screw's head (peaked +X)
         y0 = b0 + ANCHOR_SPACER_L - 0.01
-        u = u.cut(cyl_y(M4_HEAD[0] + 0.6, yp + 1.0 - y0, y0, x=xa, z=zs))
+        u = u.cut(teardrop_hole(M4_HEAD[0] + 0.6, yp + 1.0 - y0, axis_point=(xa, y0, zs),
+                                axis_dir=(0, 1, 0), print_up=BODY_UP))
+        u = u.cut(teardrop_hole(4.4, ANCHOR_SPACER_L + 1.0, axis_point=(xa, b0 - 0.5, zs),   # and its
+                                axis_dir=(0, 1, 0), print_up=BODY_UP))                       # shank (the lean)
     return u
 
 
@@ -3418,7 +3614,7 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
         lo = za_i + WIN_Z[0]
         under = [zc for _, zc in axle_zs() if zc < za_i]
         if under:
-            lo = max(lo, max(under) + EP_AXLE_BORE / 2 + LANE_WALL)
+            lo = max(lo, max(under) + EP_AXLE_ROOM / 2 + LANE_WALL)   # pinned: the lanes do not move with the fit
         # THE LANE IS FILLED OVER ITS BEND BEARING (user, 2026-11-12: no string goes in there):
         # open from the window's floor up to EP_BRG_CLR over the bend bearing (a flat roof: it
         # is a side wall as printed, +X -> -X); solid from there up to a pocket with a flat floor
@@ -3532,7 +3728,7 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
             w = w.cut(_tube_y(SHIELD_D, RACE_D, yb - LANE_HW - COMB_RELIEF, yb - LANE_HW + 0.01, zc))
             w = w.cut(_tube_y(SHIELD_D, RACE_D, yb + LANE_HW - 0.01, yb + LANE_HW + COMB_RELIEF, zc))
     for yc in bar_y():                                           # the bars' ends
-        w = w.cut(_bar_box(yc, xj - 1, e["wall0"], BAR_CLR))      # pocket + gap
+        w = w.cut(bar_channel(yc, xj - 1, e["wall0"]))            # pocket + gap
         for zc in EP_SCREW_Z:
             w = w.cut(cyl_x(EP_M3_CLR, e["wall1"] - e["bar_end"] + 1, e["bar_end"], y=yc, z=zc))
             w = w.cut(cyl_x(EP_TUNNEL, xe + 1 - e["wall1"], e["wall1"], y=yc, z=zc))   # a short
@@ -3596,7 +3792,9 @@ def assembly(t: float = T_OPEN, all_ghosts: bool = False) -> list:
     out += _DK.parts()
     out = [(nm, _made(nm, w)) for nm, w in out] + list(ui_parts()[0])
     out.append(("ob_board", _made("ob_board", kept(_ob_board))))   # bronner's, a stand-in
-    out.append(("body", _made("body", kept(_body))))   # opaque PETG-GF, as the lead's chassis
+    # the body AS IT PRINTS (user, 2026-12-02: "I still see the [body] as one selectable part"): its
+    # three sections (body_section), each its own part, keyed at the seams
+    out += [(f"body_{k}", _made(f"body_{k}", kept(body_section, k))) for k in range(len(body_spans()))]
     out += [(nm, _made(nm, w)) for nm, w in _antenna_parts()]   # the Wi-Fi kit, inside (src.antenna)
     from . import body_adapter_v2 as _BA              # the legs' adapters, one a corner
     out += [(nm, _made(nm, w)) for nm, w in _BA.parts()]
@@ -3655,7 +3853,12 @@ def nut_end_parts() -> list:
     from . import body_adapter_v2 as _BA
     src = hashlib.sha1(b"".join(open(os.path.join(os.path.dirname(__file__), "test", f), "rb").read()
                                 for f in ("nut_endplate_study.py", "nut_flex_study.py"))).hexdigest()
-    ep_key = (tuple(sorted(_BA.frame().items())), src)
+    # ... and on what the study reads of THIS module (it imports it at module level, where kept cannot
+    # follow): the bar clamp's frame. The bar screws and washers carry the same key (2026-11-24: they
+    # stayed M3 x 16 at the old height after the hot-rolled bar moved them)
+    ep_key = (tuple(sorted(_BA.frame().items())), src,
+              (EP_SCREW_Z, tuple(sorted(kh_x().items())), bar_y(), BAR_T, BAR_T_OVER, BAR_H_OVER, BAR_Z,
+               BAR_CLR, EP_TUNNEL, EP_M3_CLR, EP_WASHER, EP_ENGAGE, M3_STOCK))
     out = [("nut_endplate", kept(_nf_part, "endplate", ep_key)), ("nut_datum", kept(_nf_part, "datum")),
            ("nut_floor", kept(_nf_part, "floor")), ("nut_head_plate", kept(_nf_part, "head_plate"))]
     for s in (0, 1):
@@ -3667,8 +3870,8 @@ def nut_end_parts() -> list:
             out.append((f"nut_{kind}_{i}", kept(_nf_part, kind, i)))
         n = len(S.discs(D.nut_y(i)))
         out += [(f"nut_disc_{i}_{k}", kept(_nf_part, "disc", i, k)) for k in range(n)]
-    out += [(f"nut_bar_m3_{k}", kept(_nf_part, "bar_m3", k)) for k in range(2 * len(EP_SCREW_Z))]
-    out += [(f"nut_bar_washer_{k}", kept(_nf_part, "bar_washer", k)) for k in range(2 * len(EP_SCREW_Z))]
+    out += [(f"nut_bar_m3_{k}", kept(_nf_part, "bar_m3", k, ep_key)) for k in range(2 * len(EP_SCREW_Z))]
+    out += [(f"nut_bar_washer_{k}", kept(_nf_part, "bar_washer", k, ep_key)) for k in range(2 * len(EP_SCREW_Z))]
     return out
 
 

@@ -400,8 +400,20 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     return out
 
 
+def check_jack_key() -> float:
+    """The +X jack's socket, with the piece at its +X-most position, clears R2's -X edge by a 2.5
+    key's corner and DL.KEY_CLR (a 90 degree key goes straight down into it). Returns the air."""
+    sx = piece_x(0)[2] + DL.JACK_PX_OFF
+    air = OPT_R2_X[0] - (sx + DL.KEY_HEX_R)
+    assert air >= DL.KEY_CLR - 1e-6, (
+        "the +X jack's socket at x %.2f: a 2.5 key's corner is %.2f from the optical board's edge "
+        "(need %.2f)" % (sx, air, DL.KEY_CLR))
+    return air
+
+
 def parts(pos: int = PIECE_POS) -> list:
     check_j4_mirror()
+    check_jack_key()
     out = [("deck_optical", kept(optical_panel)), ("optical_board", kept(optical_board))]
     out += [(nm, made_of(kept(_j4_piece, nm), m)) for nm, m in
             (("optical_j4", "nylon"), ("optical_idc", "nylon"), ("optical_idc_ribbon", "pvc"))]
