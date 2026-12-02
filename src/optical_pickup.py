@@ -505,7 +505,14 @@ STRING_BOT_MIN = D.STRING_Z
 # _assert_field_clear re-checks this against every placed part, so a part that creeps back
 # under the strings fails loudly rather than silently reopening the gap.
 FIELD_TALLEST  = PD_PKG[2]                                    # 1.10, the PD15s
-PCB_TOP        = STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST
+# R2 (2026-12-02, user: "redraw it at the new height"): THE STRING IS 4.0 mm ABOVE THE BOARD TOP.
+# A 3-D ray trace of the under-board emitter (elec/optical_board.py, "THE STRING IS 4.0 mm ABOVE")
+# found the old 2.2 mm stand-off in a dead zone for a 0.76 mm string and a plateau from 3.0 to
+# 5.0. The line this replaces packed the board as close as the tallest part allowed
+# (STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST = 13.80); that is now only the ceiling.
+R2_STRING_GAP  = 4.0
+PCB_TOP        = STRING_BOT_MIN - R2_STRING_GAP
+assert PCB_TOP <= STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST, "the board is closer than its tallest part allows"
 SENSE_FACE_Z   = PCB_TOP + LED_PKG[2]                         # emitter faces UP
 # ⚠ 1.22, NOT THE 2.00 THIS COMMENT USED TO CLAIM. The number went stale when PCB_TOP was
 # re-datumed onto the axle: it is STRING_BOT_MIN - SENSE_FACE_Z = 16.00 - 14.78, and it has
