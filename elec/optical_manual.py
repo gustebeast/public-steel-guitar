@@ -5,7 +5,6 @@ Written 2026-12-02 against the generator as it stands. Left OPEN on purpose, and
   M2   emitter / photodiode / small-FET rotation against the fab's placement preview (order day)
   M3, M11, M21, M25, M31, M38   read off the ROUTED board and the CAD fit: signed when it is closed
   M12, M29, M30, M37, M42       order-day items (order_check.py, fab_package)
-  M35  errata: not searched yet
 Datasheet figures were read with tools/datasheet.py (LCSC code -> the fab's own PDF), page given."""
 
 MANUAL = {
@@ -131,6 +130,14 @@ MANUAL = {
            "each part's datasheet: SHDNZ active low (pulled high = run); the bus switch's RESET active "
            "low (tied high); U4 / U8 / U9 EN active high; the expander's outputs high = emitter on / rail "
            "on, matching N-FET gates and the EN pin; OPT_EMIT high = row on. No differential pair",
+    "M35": "no processor, PHY or codec with an errata sheet was found: a web search on 2026-12-02 for the "
+           "TLV320ADC3140 (the converter, the one complex part here) returned only its datasheet SBAS993B "
+           "and the application note SBAA381B, no errata document; the same search for the MCP4725 "
+           "returned a 2022 document-only change notice (datasheet renumbered, product unchanged). The "
+           "search was of the open web, not of each maker's product page; the XL9535, TCA9543A and the "
+           "three regulators were not searched. R1 ran five of these converters in the same circuit "
+           "and branner's bench report puts its noise floor in the light-driven stage, 'not the converters' "
+           "(docs/optical-r1-bench-findings.md, on branner's branch)",
     "M36": "no supply leaves this board: its only connector is the one power arrives on",
     "M39": "open by design and named in quality.unconnected: the expander's four spare ports and its "
            "open-drain INT; the bus switch's open-drain INT (its INT0 / INT1 INPUTS are tied to +3V3D); "
