@@ -508,8 +508,12 @@ BOARD_NOTES = {
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "photodiode rotation in the fab's placement preview: Vishay tapes the TEMD7100X01 with its long "
-        "axis ACROSS the tape, cathode toward the sprocket holes (81960 p.5)",
+        "photodiode rotation in the fab's placement preview: land 5 (the anode) is the +X land of the "
+        "+Y row on every one; the VEMD8081's tape orientation has not been read",
+        "the two small FETs' rotation in the fab's placement preview (Qd*: gate and source toward -X; "
+        "Q1: the long drain land)",
+        "MECHANICAL, branner: filter strip (infrared-pass acrylic, cut-on about 900 nm, 1 mm) on the "
+        "photodiodes and a black comb of tilted tunnels over it; neither changes the board",
         "emitter footprint polarity against the fab's placement preview",
         "placement, routing, quality block",
         "BENCH, not a board change: the pair's difference signal (sideways motion, the noise-cancelling "
@@ -519,6 +523,28 @@ BOARD_NOTES = {
         "moving the photodiodes (PD_OFFSET) is the next-revision fix if a common gauge lands on the null",
     ],
 }
+
+
+def photodiode_links():
+    """BOARD_NOTES["tracks"]: each photodiode's seven cathode lands joined under its own body.
+
+    The seven lands and the exposed pad are one cathode (Vishay 80218 p.3), and routed one by one
+    they were 10 joins a summing node on the board's most crowded strip (23 nets open, 2026-12-01).
+    Laid: one track along the row of lands 1-4, one along lands 8-6 (it stops short of land 5, the
+    anode, at the row's +X end), and a link between the rows at the -X end. Under the body, where no
+    other part's copper can be; the router then has ONE piece to reach per photodiode. Board frame,
+    as the placements: lands 1-4 are the -Y row."""
+    out = []
+    cx = BOARD_NOTES["sensor_x"] - PD_OPTICAL_DX
+    for i, y in enumerate(BOARD_NOTES["string_y"], 1):
+        for side, sgn in (("A", -1.0), ("B", 1.0)):
+            net, cy = "TIA_IN_%d%s" % (i, side), y + sgn * PD_OFFSET
+            r = lambda dx, dy: (round(cx + dx, 4), round(cy + dy, 4))
+            out.append((net, "F.Cu", 0.25, [r(0.69, 1.19), r(-2.0, 1.19), r(-2.0, -1.19), r(2.0, -1.19)]))
+    return out
+
+
+BOARD_NOTES["tracks"] = photodiode_links()
 
 
 if __name__ == "__main__":
