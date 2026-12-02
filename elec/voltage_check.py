@@ -77,9 +77,9 @@ OUT = os.path.join(HERE, "out", "volts")              # the report and the per-p
 DECL = os.path.join(HERE, "volts")                    # what the generators load (tracked)
 LEG = ()      # the leg_pogo boards: removed with the v1 leg (main 762d12a8)
 BOARDS = ("can_tee", "pi_cap", "motor_ctrl", "output_panel", "optical", "lever_sensor") + LEG + ("brain", "brain_board",
-                                                                                                "connector_board")
+                                                                                                "connector_board", "optical_board")
 ORDER = ("output_panel", "motor_ctrl", "pi_cap", "optical", "can_tee", "lever_sensor") + LEG + ("brain", "brain_board",
-                                                                                                "connector_board")   # sources before sinks
+                                                                                                "connector_board", "optical_board")   # sources before sinks
 GNDS = ("GND", "PWR_GND", "AGND")    # AGND: the isolated audio domain's own 0 V (brain_board)
 EPS = 1e-6
 
@@ -1035,6 +1035,55 @@ SEEDS["connector_board"] = {
     **{"M%d_%s" % (m, x): ("like", "+24V", 5.5, "charge pump: VS plus one 5VOUT (TMC2209 p.9, VCP tied to VS by 100 nF)")
        for m in range(1, 11) for x in ("CPI", "VCP")},
 }
+# THE NEW INSTRUMENT'S OPTICAL BOARD (elec/optical_board.py, 2026-12-01): no supply of its own.
+# Everything arrives on the brain's 20-way ribbon (harness.OPT_RIBBON): 5 V behind the brain's
+# current-limited switch, and 3.3 V logic lanes.
+SEEDS["optical_board"] = {
+    "+5V": ("from", "brain_board", "+5V_OPT", "the ribbon's 5 V, behind the brain's switch U15"),
+    "+5V_A": ("like", "+5V", 0.0, "+5V through the filter resistor R64"),
+    **{n: ("from", "brain_board", n, "a 3.3 V logic lane on the ribbon")
+       for n in ("SAI_SCK", "SAI_FS", "SAI_SD1", "SAI_SD2", "SAI_SD3", "SAI_SD4", "SAI_SD5", "OPT_EMIT",
+                 "I2C2_SDA", "I2C2_SCL")},
+    "+3V3D": ("ldo", "U8", "TPS7A2033: 3.3 V +1.5 %; +3 % transient"),
+    "+3V3A": ("ldo", "U9", "TPS7A2033: 3.3 V +1.5 %; +3 % transient"),
+    # the emitter rail: an adjustable LDO steered by the DAC. 0.8 V x (1 + 30k/8k2 + 30k/27k) =
+    # 4.62 V with the DAC at zero; reference +1 % and the 1 % resistors at their worst, 4.74 V.
+    # Transient: +3 %. FAULT: the pass device shorted hands on +5V.
+    "V_LED": ("abs", dict(v=4.74, vt=4.88, vf=5.43,
+                          why="AP7361C adjustable: 0.8 V x (1 + 30k/8k2 + 30k/27k) = 4.62 V with the DAC at zero; "
+                              "4.74 V with the reference +1 % and the 1 % resistors at their worst; +3 % transient; "
+                              "FAULT = the pass device shorted: +5V")),
+    "LED_ROW": ("like", "V_LED", 0.0, "emitter cathodes: float up to the anode rail when Q1 is off"),
+    "LED_ADJ": ("abs", dict(v=0.82, vt=1.54, vf=1.61,
+                            why="the regulator's feedback node: 0.8 V in regulation; 1.54 V with V_LED at +5V's 5.17 V "
+                                "and the DAC at 3.35 V, through 30k / 27k into 8k2")),
+    **{"LED_A%d" % i: ("like", "V_LED", 0.0, "an emitter's anode: V_LED through its ballast") for i in range(1, 11)},
+    **{"LED_K%d" % i: ("like", "V_LED", 0.0, "an emitter's cathode: floats up to the anode rail when its switch is off")
+       for i in range(1, 11)},
+    # the amplifier cells: every node sits between +3V3A and ground (the photodiode's anode is ground,
+    # the summing node is held at MID, the drain's FET hangs from +3V3A)
+    **{"%s_%d%s" % (n, i, sd): ("like", "+3V3A", 0.0, why) for i in range(1, 11) for sd in "AB" for n, why in (
+        ("TIA_IN", "summing node: held at MID by the amplifier, bounded by its +3V3A supply"),
+        ("DRAIN_G", "sunlight drain's gate: 0.6 of the amplifier's output"),
+        ("DRAIN_S", "sunlight drain's source: a follower from +3V3A"))},
+}
+
+_RIB5 = ("Single fault, the ribbon's: its 5 V way onto a logic lane (a crushed or mis-crimped IDC ribbon). The "
+         "brain's own end carries the same finding; the ribbon is fitted once, inside the instrument.")
+REVIEW_NOTES["optical_board"] = {
+    **{("U%d" % u, "FAULT"): _RIB5 for u in range(14, 19)},
+    ("R36", "FAULT"): _RIB5 + " Here it is the emitter gate's lane, across the 100 ohm gate resistor.",
+    **{("R%d" % i, "FAULT"): "Single fault: the emitter rail regulator's pass device shorted, +5V on the rail. 0.6 W in a "
+                             "0.5 W ballast and 84 mA in a 100 mA emitter, only while the row is on."
+       for i in range(1, 11)},
+}
+RES_MODEL["optical_board"] = {
+    "R64": ("i", 0.175, "both 3.3 V regulators' input: five converters at 23 mA, the amplifiers, the sunlight drains in "
+                        "full sun and the logic (optical_board.py power_paths)"),
+    "R36": ("i", lambda L, R: L("LED_GATE")["v"] / (R("R36") + R("R38")), "gate series: only R38's pull-down current"),
+    "R42": ("i", 0.001, "MID reference: the photodiodes' microamps; 1 mA allowed"),
+}
+
 FET_VGS["connector_board"] = {
     "Q1": ("div", "+24V", "R34", "R35", "gate divider: Vgs = -VM x R34/(R34+R35) with the cascode fully on"),
     "Q5": ("fixed", 37.61 * 36.0 / 136.0, "gate on R40 / R47 from VM, source at U3's cathode (above ground): "

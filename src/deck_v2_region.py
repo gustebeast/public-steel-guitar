@@ -131,7 +131,48 @@ def optical_panel() -> cq.Workplane:
     w = _body(x1, x0)
     w = w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
     sx0, sx1, sy0, sy1 = j4_slot()
-    return w.cut(DK._box(sx0, sx1, sy0, sy1, BZ - 3.0, PLINTH_TOP + 0.01))
+    w = w.cut(DK._box(sx0, sx1, sy0, sy1, BZ - 3.0, PLINTH_TOP + 0.01))
+    # THE PANEL PRINTS +X -> -X (the user, 2026-12-02), so the slot's -X web is its roof: in the deck
+    # it bridges between the slot's two ends, but the plinth's part of it stood on nothing ("an
+    # unbridgable overhang near the ribbon connector cutout. If we remove the circled area it should
+    # print"). The plinth has no -X web beside the slot: the slot is open to the panel's -X edge there.
+    w = w.cut(DK._box(x0 - 0.01, sx0 + 0.01, sy0, sy1, TZ, PLINTH_TOP + 0.01))
+    # A PROVISIONAL POCKET under R2's underside parts (bronner, 2026-12-02; lead: "cut a provisional
+    # pocket in deck_optical to your underside keep-out (branner can refine it later)"). Read off the
+    # routed board's geometry: every part and land on the board's underside over this panel, POCKET_CLR
+    # round them, down to the deck's top (the emitters are drawn hanging 3.4 of the plinth's 3.84). It is open to the panel's
+    # -X edge, so it prints as a channel. What is left to carry the board here is the +X ledge and
+    # the two Y ends: branner's posts / ribs are still to come.
+    px1, py0, py1 = _r2_underside(x0, x1)
+    return w.cut(DK._box(x0 - 0.01, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
+
+
+POCKET_CLR = 0.4
+
+
+def _r2_underside(x0: float, x1: float) -> tuple:
+    """(+X edge, -Y edge, +Y edge) of the pocket: R2's underside parts and lands over x0..x1, grown
+    POCKET_CLR, instrument mm (elec/geom/optical_board.geom.json)."""
+    import json
+    import os
+    g = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                    "elec", "geom", "optical_board.geom.json")))
+    cx, cy = (OPT_R2_X[0] + OPT_R2_X[1]) / 2.0, (OPT_R2_Y[0] + OPT_R2_Y[1]) / 2.0
+    assert abs(g["outline_mm"][0] - (OPT_R2_X[1] - OPT_R2_X[0])) < 0.01 and abs(
+        g["outline_mm"][1] - (OPT_R2_Y[1] - OPT_R2_Y[0])) < 0.01, "R2's outline is not OPT_R2_X / OPT_R2_Y"
+    boxes = []
+    for f in g["footprints"]:
+        if f["side"] == "B" and f.get("fab"):
+            boxes.append(f["fab"])
+        for l in f.get("lands", ()):
+            if l["side"] == "B":
+                pts = [tuple(float(v) for v in q.split(",")) for q in l["poly"].split()]
+                boxes.append((min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)))
+    over = [b for b in boxes if b[1] + cx > x0 and b[0] + cx < x1]
+    px1 = max(b[1] for b in over) + cx + POCKET_CLR
+    py0, py1 = min(b[2] for b in over) + cy - POCKET_CLR, max(b[3] for b in over) + cy + POCKET_CLR
+    assert x1 - px1 >= 1.5, "R2's +X ledge on the plinth is %.2f wide" % (x1 - px1)
+    return px1, py0, py1
 
 
 def optical_board() -> cq.Workplane:
@@ -414,7 +455,9 @@ def check_jack_key() -> float:
 def parts(pos: int = PIECE_POS) -> list:
     check_j4_mirror()
     check_jack_key()
-    out = [("deck_optical", kept(optical_panel)), ("optical_board", kept(optical_board))]
+    # the board itself is src.new_boards_view's optical_board_pcb now (R2 is routed, 2026-12-02): the
+    # outline stand-in optical_board() is no longer placed beside it
+    out = [("deck_optical", kept(optical_panel))]
     out += [(nm, made_of(kept(_j4_piece, nm), m)) for nm, m in
             (("optical_j4", "nylon"), ("optical_idc", "nylon"), ("optical_idc_ribbon", "pvc"))]
     out += [

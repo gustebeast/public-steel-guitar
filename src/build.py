@@ -530,9 +530,14 @@ _COLORS = {
     # round 3 and needed by bronner's tab (a board must be a solder-mask colour)
     "brain_board_pcb": _BG.mask("brain_board"),
     "connector_board_pcb": _BG.mask("connector_board"),
+    "optical_board_pcb": _BG.mask("optical_board"),
     "brain_board_cm5": _BG.mask_rgb("green"),        # the CM5's own board, as Raspberry Pi make it
     "brain_board_pcb_silk": (0.95, 0.95, 0.93),      # silk ink, as ui_pcb_silk
     "connector_board_pcb_silk": (0.95, 0.95, 0.93),
+    "optical_board_pcb_silk": (0.95, 0.95, 0.93),
+    # optical board R2's comb (black PCTG), its IR-pass filter strip, and the stand-in for the
+    # endplate's shelf over the board's +X strip (src/optical_comb.py)
+    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04), "optical_shelf": (0.46, 0.52, 0.55),
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
     "brain_board_cm5_plug": (0.90, 0.88, 0.82),      # DF40 plug body

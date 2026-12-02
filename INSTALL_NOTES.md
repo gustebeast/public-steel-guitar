@@ -2916,6 +2916,20 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   the string's direction setting in firmware puts it right. A coil split across the pairs (one
   wire on 2, one on 3) does not run: the motor buzzes.
 
+## Optical board R2: the ribbon header moved to the +Y end, and it is not keyed (2026-12-02)
+
+Replaces the header position in "Optical ribbon: plug it under the board" above; the three steps
+there still hold.
+
+- J4 is on the board's underside at its **+Y end** now (centre x -26.46, y +54.0 in the instrument),
+  way 1 toward -Y. The red stripe is way 1.
+- **The header has no shroud and no key: the socket goes on either way round.** Turned round it
+  puts the brain's 5 V on this board's ground, and the optical board is not built to survive that.
+  Check the stripe against the `1` mark on BOTH boards before pressing the socket on, and fit the
+  ribbon with the instrument unpowered. The brain only switches the optical board's 5 V on when its
+  firmware asks, so a first power-up with a turned ribbon shows as OPT_FAULT_N, not smoke -- but
+  do not rely on it.
+
 ### Endplate: the axle seats are 8.30 (2026-12-01)
 
 - The endplate's bores for the 8 mm bridge and bend axles are drawn 8.30 (they were 8.40, which was a touch loose on the wood bench). A printed coupon with holes at 8.25 / 8.30 / 8.35 / 8.40 picked 8.30 for an 8 mm ground rod.
