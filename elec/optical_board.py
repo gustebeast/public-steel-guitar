@@ -504,6 +504,9 @@ BOARD_NOTES = {
     # footprint graphics moved to the fab layer (cadkit A18): no ink round the optics, and the
     # converters' and the DAC's own outlines lie on the capacitors that stand at their pins
     "strip_silk": ("D", "PD", "U14", "U15", "U16", "U17", "U18", "U5"),
+    # ...but ink only has to keep out of the comb's cells: the photodiodes stand in black walls, and
+    # everything else on top is under the comb's guard or the endplate's shelf (elec/silk.py)
+    "silk_dark": ("PD",), "silk_optics_clr": 1.5,
     # the ribbon header's way-1 dot may stand inside its own courtyard: under the board the trench
     # is as wide as the header, and every site beside way 1 is inside that outline
     "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
