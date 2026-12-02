@@ -344,29 +344,37 @@ def optical_board():
             out += u[o]
             _res("Rf" + n, "47k 1%", "amplifier feedback, string " + n, summing, out)
             _cap("Cf" + n, "10pF", "amplifier feedback, string %s: C0G, 339 kHz pole" % n, summing, out)
-            # THE SUNLIGHT DRAIN (2026-12-01, the user: daylight must not blind the pickup, and a cover
-            # over the strings is not wanted). Daylight is a steady photocurrent far over the 50 uA
-            # the amplifier has room for (estimates: open shade 150 uA, direct sun 1.6 mA). An N-FET
-            # follower from +3V3A feeds that steady current into the summing node through Rd: its
-            # gate is the amplifier's own output through Rg / Cg, so the loop only acts below about
-            # 10 Hz and the string's signal still sees the full 47k. Indoors the output rests at
-            # 0.57 V, under the FET's threshold above MID: the FET is off and adds no noise.
-            # Sized in scratchpad drain/sim.py: with Vth 0.5-1.0 V and 680 ohm the output rests at
-            # 2.2-2.7 V at 1.6 mA, loop gain 60, corner (1 + 60) / (2 pi Rg Cg) = 10 Hz at 4.7 uF
-            # (about 15 Hz once the capacitor's value has sagged under bias). 200k, not 1M: the
-            # FET's protected gate may leak 1 uA (Diodes DS35101 p.2), which is 0.2 V across Rg.
-            # It removes the steady current, NOT its shot noise: outdoors the signal is intact and
-            # the noise is the sun's.
+            # THE SUNLIGHT DRAIN (2026-12-01, the user: daylight must not blind the pickup, a cover over
+            # the strings is not wanted, and indoor performance comes first). Daylight is a steady
+            # photocurrent far over the 50 uA the amplifier has room for (estimates: open shade
+            # 150 uA, direct sun 1.6 mA). An N-FET follower from +3V3A feeds that steady current into
+            # the summing node through Rd; its gate is 0.6 of the amplifier's own output (Rg / Rk),
+            # held by Cg, so the loop only acts below about 10 Hz and the string's signal still sees
+            # the full 47k. It removes the steady current, NOT its shot noise.
+            # THE 0.6 DIVIDER keeps the FET off indoors. Scratchpad drain/sim2.py (subthreshold model,
+            # Vth 0.5-1.0 V, Diodes DS35101 p.2): with the gate on the whole output a low-threshold
+            # FET already drains 21 % of an 8 uA resting current (+0.7 dB noise) and half of 16 uA
+            # (+1.6 dB); at 0.6 it drains nothing at 8 uA and 0-8 % at 16 uA (+0.3 dB at worst), and
+            # with Rd 470 the output still rests at 2.8-3.6 V at 1.6 mA (clear of the rail at 1.0 mA
+            # for every threshold, at 1.6 mA for Vth up to 0.75). Passing through the turn-on region
+            # costs up to 1.7 dB against the light's own shot noise, less above it.
+            # 200k / 300k: 120k at the gate, 0.12 V for the protected gate's 1 uA worst-case leak.
+            # 10 uF: corner (1 + T) / (2 pi 120k Cg) with T = 0.6 x 47k / 470 = 60 is 8 Hz, about
+            # 12 Hz once the capacitor has sagged under bias -- and only while the FET is on.
             dg, dsrc = Net("DRAIN_G_" + n), Net("DRAIN_S_" + n)
             qd = _named("Qd" + n, "DMG1012T-7", "sunlight drain, string %s: N-FET follower, Vth 0.5-1.0 V "
                         "(LCSC C20512, SOT-523)" % n, "Package_TO_SOT_SMD:SOT-523", {"G": 1, "S": 2, "D": 3})
             dg += qd["G"]
             dsrc += qd["S"]
             v3a += qd["D"]
-            _res("Rd" + n, "680R 1%", "sunlight drain's source resistor, string " + n, dsrc, summing)
-            _res("Rg" + n, "200k 1%", "sunlight drain's gate filter, string " + n, out, dg)
-            _cap("Cg" + n, "4.7uF", "sunlight drain's gate filter, string %s: 10 Hz corner" % n, dg, gnd)
-            _tp("TP%d" % (2 * (i - 1) + (1 if side == "A" else 2)), "OUT " + n, out)
+            _res("Rd" + n, "470R", "sunlight drain's source resistor, string " + n, dsrc, summing)
+            _res("Rg" + n, "200k 1%", "sunlight drain's gate divider, top, string " + n, out, dg)
+            _res("Rk" + n, "300k 1%", "sunlight drain's gate divider, bottom, string " + n, dg, gnd)
+            _cap("Cg" + n, "10uF", "sunlight drain's gate filter, string %s: 8 Hz corner" % n, dg, gnd)
+            # NO PROBE PAD on the output (2026-12-01; R1 and the first R2 draft had twenty, TP1-TP20,
+            # +X of the photodiodes): each one dragged its output across the photodiode column, and
+            # every output is already seen whole through its converter over USB (the project's rule:
+            # a probe pad OR USB). A scope tip still lands on Rf's output-side land.
             tia_out[(i, side)] = out
     _tp("TP22", "MID", mid)
     _tp("TP23", "GND", gnd)

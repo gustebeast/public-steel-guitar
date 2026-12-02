@@ -416,7 +416,7 @@ PASSIVES = {
     ("200k 1%", "R_0402_1005Metric"):        "C25764",   # UniOhm 0402WGF2003TCE, 1 %; basic
     ("220R", "R_0402_1005Metric"):           "C25091",   # UniOhm 0402WGF2200TCE, 1 %; basic
     ("24k9 1%", "R_0402_1005Metric"):        "C138027",   # Yageo RC0402FR-0724K9L, 1 %; 356,026 in stock
-    ("680R 1%", "R_0402_1005Metric"):        "C25130",   # UniOhm 0402WGF6800TCE, 1 %; extended, 466k (2026-12-01)
+    ("300k 1%", "R_0402_1005Metric"):        "C25774",   # UniOhm 0402WGF3003TCE, 1 %; extended, 1.86 M (2026-12-01)
     ("47k 1%", "R_0402_1005Metric"):         "C25792",   # UniOhm 0402WGF4702TCE, 1 %; basic
     ("249k 1%", "R_0402_1005Metric"):        "C2076822",   # Panasonic ERJ2RKF2493X, 1 %; 30,031 in stock
     ("2R2", "R_0603_1608Metric"):            "C22939",    # UniOhm 0603WAF220KT5E, 1 %, 100 mW (brain board FB1, 2026-11-30)
