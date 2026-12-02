@@ -2915,3 +2915,9 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   two wires swapped (or the two coils swapped) only reverses that motor; nothing is damaged, and
   the string's direction setting in firmware puts it right. A coil split across the pairs (one
   wire on 2, one on 3) does not run: the motor buzzes.
+
+### Endplate: the axle seats are 8.30 (2026-12-01)
+
+- The endplate's bores for the 8 mm bridge and bend axles are drawn 8.30 (they were 8.40, which was a touch loose on the wood bench). A printed coupon with holes at 8.25 / 8.30 / 8.35 / 8.40 picked 8.30 for an 8 mm ground rod.
+- Expect the axle to push in by hand with no rattle. If it will not go in by hand, say so: do not ream the plastic.
+- Nothing else moved: the endplate's top and the string lanes are where they were.
