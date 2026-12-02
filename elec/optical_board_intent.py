@@ -279,17 +279,19 @@ r("keepout", "top side over the ribbon header's two pad rows: no via sites", "la
   poly=[[jx - 3.3, jy - 6.0], [jx + 3.3, jy - 6.0], [jx + 3.3, jy + 6.0], [jx - 3.3, jy + 6.0]],
   **{"except": ["U4", "C9", "R60", "R61", "R62", "J4"]})
 r("fixed", "emitter rail regulator at the ribbon end, over the header", GEN, ref="U4",
-  xy=[jx - 1.8, jy - 4.5], rot=180.0, hold="physical")
+  xy=[jx - 1.05, jy - 4.2], rot=180.0, hold="physical")
+# (2026-12-02: 0.75 toward +X and 0.3 toward +Y of its first seat, so its -X lands and leads are clear
+# of the comb's straight 0.8 mm wall and its body of the comb's +Y end; the feedback parts follow 0.4 and R63 0.43 toward +X)
 r("fixed", "regulator input capacitor at the +5 V pin, ground pad outside the header's pad row", GEN,
   ref="C9", xy=[jx - 4.06, jy - 1.1], rot=180.0, hold="physical")      # 0.5 mm off U4 (IPC medium density)
 # the bus switch's bypass at its VCC pin (pin 14, the +X end of its +Y row): free, it seated at
 # U9's enable pin 6.4 mm away (ob33 quality A2)
 r("fixed", "bus switch bypass at its VCC pin", GEN, ref="C15", xy=[-0.55, 49.6], rot=0.0, hold="physical")
 r("fixed", "feedback ground leg at the ADJ pin, ground pad on the lane between the header's rows", GEN,
-  ref="R61", xy=[jx + 0.055, jy - 1.05], rot=90.0, hold="physical")
+  ref="R61", xy=[jx + 0.055, jy - 0.65], rot=90.0, hold="physical")
 for ref, dx, dy, rot, why in (
-        ("R60", -1.4, -1.3, 0.0, "feedback top leg, ADJ end beside the ground leg"),
-        ("R62", 1.5, -1.4, 180.0, "DAC's steering resistor, ADJ end beside the ground leg"),
+        ("R60", -1.4, -0.9, 0.0, "feedback top leg, ADJ end beside the ground leg"),
+        ("R62", 1.5, -1.0, 180.0, "DAC's steering resistor, ADJ end beside the ground leg"),
         ("C10", -5.45, -5.65, 90.0, "emitter rail bulk at the regulator's output pin, -X of the header"),
         ("U5", -8.4, -4.65, 180.0, "the DAC -X of the header: both its ground pins have via sites")):
     r("fixed", why, GEN, ref=ref, xy=[jx + dx, jy + dy], rot=rot, hold="physical")
