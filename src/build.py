@@ -79,6 +79,14 @@ PARTS = {
     lambda: heal(_m("direct_bench").screw_spinner()),
     "tools/screw_spin_jig.step",
     "TOOL — runs a leadscrew in fast at install: collar A's clamp body (formed thread, split, M3 x 10 into the insert used as a nut) clamped on the screw's motor end, on a 3/8 in hex shank (9.55 AF, 8 long: the hex_fit_38 coupon's best) for a driver's 3/8 in hex socket. A cap bridges the bore on the body's top, the screw bottoming on it from the bed side; the hex straight on the cap; the split runs through all. PETG-GF on the 0.8, printed as collar A, its -X face on the bed"),
+    "wall_bar_drill_plate": (
+    lambda: heal(_m("wall_bar_drill_jig").print_pose("plate")),
+    "tools/wall_bar_drill_plate.step",
+    "TOOL — the wall bars' ANCHOR-HOLE jig (hot-rolled bars bought cut to length, user 2026-11-24, confirmed 2026-12-02): a plate on the bar's face, its stop on the +X END and its lip under the BOTTOM edge (the two datums the clamp plan measures from), four Ø3.3 bores 10 long for the M4 tap drill at the anchor's screws. Mark each bar's +X end and bottom first. PETG-GF, printed face down (the bores along the build)"),
+    "wall_bar_drill_cap": (
+    lambda: heal(_m("wall_bar_drill_jig").print_pose("cap")),
+    "tools/wall_bar_drill_cap.step",
+    "TOOL — the wall bars' END-HOLE jig: a cap over a bar end, its slot round the bar's thickness (hold the grooved wall to the face), its floor under the bottom edge, its back on the end face; two Ø2.5 bores 20 long for the M3 tap drill at the end screws' heights, centred on the thickness. One cap, both ends. PETG-GF, printed standing on its back (the bores along the build)"),
     "pin_drill_jig": (
     lambda: heal(_m("pin_drill_jig").body()),
     "tools/pin_drill_jig.step",
@@ -120,7 +128,7 @@ PARTS = {
     "tools/spring_saw_jig.step",
     "TOOL — hacksaw jig for cutting each 20 in length of the nut spring stock (McMaster 9665K36) into 42-coil pieces (direct_bench.SPRING_COILS, 97.0) with one Quick-Grip and no vise or screws: one straight cut square to the axis parts the close-wound spring along one turn, its flat end butting the stop for the next piece. The guide rod jig's sibling: the stock rests in a diamond-tunnel guide -X of a 1.3 saw slot (McMaster 6927A16), the piece in a supported 90 deg V trough out to an end stop at 97.0 from the slot's +X face, clamped next to the slot through the LEADSCREW JIG'S CAP (saw_jig_cap, riding the spring on its notch's edges). PETG-GF, printed as drawn (table face on the bed)"),
     "key_seat_plate": (lambda: _m("direct_bench").key_seat_plate(), "steel/key_seat_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): keyhole v4's POCKET sheet, ONE per string under the 3 mm keyhole plate, on the yoke -- the outline with a lobe round each stack screw's Ø3.4 hole, the 3.2 slit, the Ø5.4 entry, and a 4.25 x 3.2 rectangle round the axis that only a hole-up ball fits. Not printed"),
-    "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "LASER-CUT COLD-ROLLED STEEL, 6 mm, x2 (JLCCNC, no finish): the chassis wall bar blank, 614 x 88.9, with the anchor's M4 tap-drill holes (Ø3.3) cut through -- tap them M4. The two M3 holes in EACH END we drill and tap ourselves (drill jig), then zinc spray. Not printed"),
+    "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "HOT-ROLLED A-36 FLAT BAR, 1/4 x 3-1/2 in, x2, bought CUT TO LENGTH (Metals Depot F214312, direct_bench.bar_order_l, +-1/16): the chassis wall bar as we drill it -- the anchor's M4 tap-drill holes (Ø3.3) set off the +X END and the BOTTOM edge with a drill jig (wall_bar_drill_plate), tapped M4; the two M3 holes in EACH END drilled and tapped (wall_bar_drill_cap). Wire-wheel the mill scale, then zinc spray. Not printed"),
     "keyhole_plate": (lambda: _m("direct_bench").key_sheet(0), "steel/keyhole_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): the direct-drive yoke's roof, over the 3 mm key_seat_plate (3 + 3 = 6; keyhole v4: the ball sits hole up in its pocket). The ball pulls on this one. The string's ball end bears on it; a lobe round each of the stack's two Ø3.4 CLEAR holes (no tapping, at +-Y over the nut flange's own holes): the M3 x 35s go in from +X, heads on this plate, through the yoke and the flange into inserts used as nuts on the collar's lip. Not printed"),
 }
 # ONE PRINT, TWO FILAMENTS, ONE FILE (user, 2026-11-03). A part named here is a body of
@@ -823,10 +831,12 @@ def _direct_parts():
             else:
                 STRING_FAMILIES[ld][2].append(key)
                 with_[key] = ld
-    out["body"] = (partial(kept, DB._body), "petg-gf/body.step",
-                      "PETG-GF -- the direct instrument's BODY: walls and floor to the endplate "
-                      "joint, the bars' channels, the anchor's bosses and the brain board's "
-                      "grooves. src.direct_bench._body")
+    # THE BODY PRINTS ALONG X IN SECTIONS (user, 2026-12-02): one STEP each, -X to +X
+    for k, (x0, x1) in enumerate(DB.body_spans()):
+        out[f"body_{k}"] = (partial(kept, DB.body_section, k), f"petg-gf/body_{k}.step",
+                            f"PETG-GF -- the direct instrument's BODY, section {k + 1} of "
+                            f"{len(DB.body_spans())} (x {x0:.1f} .. {x1:.1f}): walls and floor, the bars' "
+                            "channels, keyed to the next. src.direct_bench.body_section")
     out["endplate"] = (DB.endplate_full, "petg-gf/endplate.step",
                           "PETG-GF -- the +X ENDPLATE (rod plate, axles, lanes, the bars' ends). "
                           "PRINTED +X -> -X. src.direct_bench._endplate")
@@ -853,6 +863,10 @@ PRINT_ORIENTATION["endplate"] = PO.from_build_dir(
     (-1, 0, 0), "direct_bench: the endplate PRINTS +X -> -X (user, 2026-11-13: a clean exterior, "
                 "round holes along X); the axle bores peak -X, the lanes reach EP_DROOP into the "
                 "rod plate for the bridge's sag")
+for _n in [n for n in PARTS if n.startswith("body_") and n[5:].isdigit()]:
+    PRINT_ORIENTATION[_n] = PO.from_build_dir(
+        DB_.BODY_UP, "direct_bench.BODY_UP: every body section PRINTS -X -> +X, its -X face on the bed "
+                     "(user, 2026-12-02: seams are a bed face on a top face)")
 for _n in [n for n in PARTS if n.startswith("collar_") and n[7:].isdigit()]:
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
         DB_.COLLAR_UP, "direct_bench.COLLAR_UP: the collar PRINTS +X -> -X, its +X face on the bed (user, "

@@ -2921,3 +2921,63 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
 - The endplate's bores for the 8 mm bridge and bend axles are drawn 8.30 (they were 8.40, which was a touch loose on the wood bench). A printed coupon with holes at 8.25 / 8.30 / 8.35 / 8.40 picked 8.30 for an 8 mm ground rod.
 - Expect the axle to push in by hand with no rattle. If it will not go in by hand, say so: do not ream the plastic.
 - Nothing else moved: the endplate's top and the string lanes are where they were.
+
+## Body: three sections, printed along X (2026-12-02)
+
+- The body prints in **three equal sections**, `body_0`, `body_1`, `body_2`, from -X to +X. Each one prints **-X face down on the bed**, building toward +X, so every seam is a bed face against a top face.
+- Section lengths: 210.4 mm each, a whole number of 0.4 layers. The body's -X face sits 0.15 short of the nut endplate's joint so that the total lands on the layer grid; the endplate screws pull it closed. With its keys, a section stands up to 216.4 on the bed. The footprint is 116 x 178, so two fit side by side on one X2D plate (232 across X), and the third goes on another plate.
+- **Assembly:** each seam has two square keys, one in each wall under the bar channel. Push the keys on one section's +X face into the sockets of the next section. The steel wall bars run through all three sections, and the endplate screws pull the stack tight.
+- **Anchor screws, depth guides:** under each screw head there is a bump that ramps 45 deg up off the wall from just past the tray's end fold. Drive each screw until its head stops on the bump. The head only catches the bump with its +X edge (1.2 mm), so stop when it touches, and don't crank it down. The fold bears on the bare shank -X of the bump, as before. The reference rib still places the tray and stops it falling back -X before the drivetrain is in.
+- **Antenna tab:** it is now square-topped with a cheek on each side. The cheeks lean down to the floor on the tab's -X side, 8 mm off the antenna axis. Tighten the nut with an 8 mm nut driver along the axis before the dipole goes on. An open-end wrench will not fit between the cheeks.
+- **Walls: 10.25 mm** (the channel for the thickest Metals Depot bar, 6.35 + 0.30, plus 0.2 clearance a side, and two beads of skin each side), down from 10.4. If a 1.6 skin does not print true over a section's height, go to three beads (11.85).
+- **Deck joint:** the groove down each wall top is now nozzle-made (the body prints along X), so it is cadkit's minimum for that pair: 5.4 wide and 9.1 deep at 0.30 clearance, with 2.4 lips. The panels' tongues are narrower to match. The clearance is extrapolated from a 12 mm coupon: print a deck-joint coupon first.
+- **Bars lower:** the bars now sit two beads under that groove, about 2 mm lower than before. Their holes moved with them (see Wall bars).
+
+### Wall bars: hot-rolled bar bought cut to length, drilled with jigs (2026-11-24, confirmed 2026-12-02)
+- **Buy:** Metals Depot F214312, 1/4" x 3-1/2" hot-rolled A-36, **cut to 25-1/4"** (641.35,
+  `direct_bench.bar_order_l`; their cut is +-1/16"). Two a instrument. Replaces the JLCCNC
+  laser-cut 6 mm bars (JLCCNC publishes no thickness tolerance for its sheet).
+- **Mill tolerances are designed in:** each channel fits the thickest bar (+0.30) and the widest
+  (+1/16"). The bar sits on its channel's floor; any extra width rises into the channel.
+- **The two datums:** mark each bar's **+X END** and **BOTTOM EDGE** before drilling, and fit
+  it that way round. Every hole is measured from those two.
+- **Length tolerance goes to the nut end:** the anchor screws hold the bar along X, and their
+  holes are measured from the +X end. So the +X end always stops 1.0 short of the +X endplate's
+  back wall. The nut end stops 2.5 to 5.6 short of the nut endplate's, depending on the cut, and
+  sits 3.4 to 6.6 into its pocket. Don't file the bars to length.
+- **Anchor holes:** use the drill plate `tools/wall_bar_drill_plate.step` (PETG-GF, printed face
+  down).
+  1. Lay the bar flat on the drill press table.
+  2. Push the plate onto the bar's face, its stop on the +X end and its lip under the bottom edge,
+     and clamp it.
+  3. Drill the four holes 3.3 through, oil, slow.
+  4. Tap them M4.
+- **End holes:** use the end cap `tools/wall_bar_drill_cap.step` (printed standing on its back).
+  1. Slide it over a bar end, the grooved wall held to the bar's face.
+  2. Drill the two holes 2.5 to the depth in `direct_bench._wall_bar` (11.5 at the nut end).
+  3. Tap them M3.
+  4. Repeat at the other end.
+  - The nut end's screws are M3 x 20, which reach 6.4 into the shortest bar and 9.5 into the
+    longest.
+- **Finish:** wire-wheel off the mill scale and spray cold-galvanizing paint before fitting.
+- **Tools:** a 3.3 and a 2.5 cobalt bit, M4 and M3 hand taps, cutting oil.
+- **Hole heights** (2026-12-02, the bars now sit lower, under the deck groove): the anchor holes
+  are 3.5, 26.5, 49.49 and 72.49 off the bottom edge, 157.5 from the +X end; the end holes 5.5
+  and 80.9 off the bottom edge. The drill press's anchor-hole risers were cut for the old
+  heights (3.5, 25.81, 48.13, 70.44): use the drill plate, or reprint the risers.
+
+### Nut datum and floor: stock 304 flat, cut to length (2026-11-24, ordered; confirmed 2026-12-02)
+- **Buy:** Metals Depot F512112, 1/2" x 1-1/2" 304 stainless flat, **cut to 3-1/2"**, two per
+  instrument (one datum, one floor). The model uses the bar exactly as bought: 12.7 x 38.1.
+  Was a JLCCNC-machined 12 x 32 datum and a 14 x ~37 floor.
+- **Datum:** the +X face stays on the fret-0 bar clearance, so the extra 6 mm sticks out -X,
+  over the strings. Grind the underside and the +X lower edge's R1.5 as before.
+- **Floor:** the -X face sits on the printed wall, as before.
+- **Holes only, no sawing:** drill the tie-screw clearance holes and counterbores in 304 with a
+  cobalt bit, cutting fluid and a slow speed. Don't file either bar to length.
+- **Checks** (`src/test/nut_flex_study.py`), all OK:
+  - The datum's bar force to level at fret 1 is 0.98 N (was 1.39).
+  - Stresses: datum 110 MPa, floor 115 MPa.
+  - The weakest clamp after 4 passes is 526 N (slip is 447).
+  - Tie threads go 9.7 and 11.1 into the standoff.
+- **Antenna moved 0.4 mm +Y** (base at y -73.6, was -74.0): the thicker, lower Metals Depot bar came within 14.8 mm of the dipole (the gate needs 15). It now sits about 15.2 from both the -Y wall bar and motor 8.

@@ -47,7 +47,7 @@ TP_GZ0, TP_GZ1 = 0.0, D.DECK_TOP_Z     # deck plate z-plane: bottom rests on the
 # it also ties the rails in Y. The tongue runs along X -> plates still slide out -X.
 # top_plate.py builds the matching tongue; the rail top is lowered to z0 in the deck
 # X-span so the plate sits flush on top.
-TP_TG_DEPTH    = 9 * D.BEAD             # 7.2: the reserved groove ZONE below the deck: the
+# (TP_TG_DEPTH, the old reserved groove zone, is gone 2026-12-02: deck_groove() gives the depth)
 
 # ── THE DECK JOINT IS THE FIT-TESTED MOUTH-UP PAIR (user, 2026-10-16) ──────────────────
 # The deck panels print TOP-FACE-DOWN (their leadscrew head pockets open at the bed), so the
@@ -56,23 +56,40 @@ TP_TG_DEPTH    = 9 * D.BEAD             # 7.2: the reserved groove ZONE below th
 # B: neck 3.2, head 6.4, straight sides 2.4, a flat groove floor, end relief in the groove
 # only). Plate 8 B1, 0.25: "ideal, low friction and wobble". The panel's underside rests on
 # the rail top, so the seat is 0. Built by cadkit.fitted_joint.halves (step 4, 2026-11-03).
-TP_TG_W    = 8 * D.BEAD                # 6.4 across the head
-TP_TG_CLR  = 0.25                      # plate 8 B1
-DECK_FIT   = {"neck": 4 * D.BEAD, "head": TP_TG_W, "side": 3 * D.BEAD}
-_DECK_HOST_W = 10 * D.BEAD             # 8.0 the tongue's root slab, inside the rail's 10.4
+# 2026-12-02: THE BODY PRINTS ALONG X (direct_bench.BODY_UP), so the groove's profile lies in its
+# layers: NOZZLE-MADE. The pair is now "up"/"N" (the panel's tongue still head-up), at cadkit's
+# MINIMUM size for it (user: "give cadkit a smaller bounding box and have it design a joint that fits
+# the new smaller space") and fitted_joint.suggest's clearance -- EXTRAPOLATED from a 12 mm coupon:
+# print a deck-joint coupon before trusting it. A nozzle-made groove needs bigger corner radii than
+# the old layer-made one: it is NARROWER (5.4 vs 7.0) but DEEPER (9.1 vs 6.7); the wall bars sit
+# under it (direct_bench.BAR_Z reads deck_groove()).
+TP_TG_PAIR = ("up", "N")
+TP_TG_CLR  = 0.30                      # fitted_joint.suggest("up", "N"): 0.30 (bracket 0.30-0.40)
+DECK_FIT   = None                      # cadkit's minimum
+_DECK_HOST_W = 10 * D.BEAD             # 8.0 the tongue's root slab in the panel
+
+
+def deck_groove() -> tuple:
+    """(width, depth) of the deck groove (the socket's profile at TP_TG_CLR), depth down from the
+    panel's underside -- pure arithmetic, safe at import (direct_bench.BAR_Z uses it)."""
+    S = FIT.shape(*TP_TG_PAIR, TP_TG_CLR, DECK_FIT)
+    P = FIT.profile(S, o=TP_TG_CLR)
+    ys, zs = [p[0] for p in P], [p[1] for p in P]
+    return max(ys) - min(ys), max(zs)
 
 
 @functools.lru_cache(maxsize=None)
 def _deck_halves(length, drop=0.0):
     """(tongue, groove) of the deck joint, `length` along X, in the joint frame (X the slide,
     Y across, Z down from the panel's underside once _deck_tg turns it over)."""
-    ten, cav, _S = FIT.halves("up", "down", TP_TG_CLR, length, 0.0, _DECK_HOST_W, size=DECK_FIT,
+    ten, cav, _S = FIT.halves(*TP_TG_PAIR, TP_TG_CLR, length, 0.0, _DECK_HOST_W, size=DECK_FIT,
                               drop=drop)
+    w, dz = deck_groove()
     bb = cav.val().BoundingBox()
-    assert bb.zmax <= TP_TG_DEPTH + 1e-6, (
-        "the deck groove reaches %.2f, past the reserved zone TP_TG_DEPTH %.2f" % (bb.zmax, TP_TG_DEPTH))
-    assert (T - 2 * bb.ymax) / 2 >= D.MIN_WALL_2P - 1e-6, (
-        "deck groove leaves %.2f of rail wall per side, under the tier" % ((T - 2 * bb.ymax) / 2))
+    assert bb.zmax <= dz + 1e-6, "the deck groove reaches %.2f, past deck_groove's %.2f" % (bb.zmax, dz)
+    from . import direct_bench as DB
+    assert (DB.BODY_WALL - w) / 2 >= D.MIN_WALL_2P - 1e-6, (
+        "deck groove leaves %.2f of wall per side, under the tier" % ((DB.BODY_WALL - w) / 2))
     return ten, cav
 
 

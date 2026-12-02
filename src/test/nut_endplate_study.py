@@ -51,7 +51,8 @@ HEAD_REC = (S.TS["head_d"] + 0.8, S.TS["head_h"] + 0.4)   # bottom tie heads' th
 X0 = S.X_BACK_NEW                                # the bed face
 WALL1 = X0 + DB.EP_WASHER[1] + M3H.HEAD_H        # thin band, from the bed: the bar screws' head recess,
 WALL0 = WALL1 + DB.EP_WALL                       # the back wall they pull on (8: the load's),
-BAR_X0 = WALL0 + DB.EP_GAP                       # the gap, the bar's locating pocket,
+_K = DB.kh_x()
+BAR_X0 = WALL0 + (_K["bar_x0"] - _K["wall0"])    # the gap (the cut length's +-1/16 in it), the pocket,
 X_KJ = BAR_X0 + DB.EP_POCKET                     # and the joint, where the walls and floor end
 FX1 = S._floor_sec()[1]                          # the floor block's +X end
 X_FRONT = S.X_FRONT                              # GREEN's +X face: the crown's tangent
@@ -209,7 +210,7 @@ def bar_clamp_world():
     out = None
     xa, w1, w0, kj = (v + AT[0] for v in (X0, WALL1, WALL0, X_KJ))
     for yc in DB.bar_y():
-        c = DB._bar_box(yc, w0, kj + 1.0, DB.BAR_CLR)
+        c = DB.bar_channel(yc, w0, kj + 1.0)
         for zc in DB.EP_SCREW_Z:
             c = c.union(stepped_bore_cutter([(DB.EP_TUNNEL, w1 - xa + 1.0), (DB.EP_M3_CLR, w0 - w1 + 0.5)],
                                             (xa - 1.0, yc, zc), (1.0, 0.0, 0.0), print_up=PRINT_UP))
