@@ -872,7 +872,7 @@ for _n in [n for n in PARTS if n.startswith("body_") and n[5:].isdigit()]:
     _up = DB_.SECTION_UP[int(_n[5:])]
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
         _up, "direct_bench.SECTION_UP: this body section PRINTS %s, its %s face on the bed (user, "
-             "2026-12-02: the middle one +X -> -X, the antenna's tab flat on its bed)"
+             "2026-12-02: every section the same way, keyed at each seam)"
              % (("-X -> +X", "-X") if _up[0] > 0 else ("+X -> -X", "+X")))
 for _n in [n for n in PARTS if n.startswith("collar_") and n[7:].isdigit()]:
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
