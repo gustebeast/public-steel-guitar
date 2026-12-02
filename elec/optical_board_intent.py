@@ -238,10 +238,10 @@ for ref, dx, dy, rot, why in (
     r("fixed", why, GEN, ref=ref, xy=[jx + dx, jy + dy], rot=rot, hold="physical")
 tall = sorted(ref for ref, p in parts.items() if p["fpid"].split(":")[-1] in TALL_FP)
 r("in_region", "power enters at the ribbon, and everything over 1.10 tall stands past the strings: the +Y end",
-  BR, refs=sorted(set(["J4", "C1", "C2", "FB1", "C3", "C9", "R61", "R60", "R62", "C10"] + tall)), region="north")
+  BR, refs=sorted(set(["J4", "C1", "C2", "R64", "C3", "C9", "R61", "R60", "R62", "C10"] + tall)), region="north")
 for ref, tgt, mm, why in (
-        ("C1", "J4", 8.0, "5 V bulk at the ribbon"), ("C2", "J4", 8.0, ""), ("FB1", "J4", 12.0, ""),
-        ("C3", "FB1", 5.0, ""), ("U8", "C3", 7.0, ""), ("U9", "C3", 9.0, ""),
+        ("C1", "J4", 8.0, "5 V bulk at the ribbon"), ("C2", "J4", 8.0, ""), ("R64", "J4", 12.0, ""),
+        ("C3", "R64", 5.0, ""), ("U8", "C3", 7.0, ""), ("U9", "C3", 9.0, ""),
         ("C4", "U8", 3.5, ""), ("C5", "U8", 3.5, ""), ("C6", "U9", 3.5, ""), ("C7", "U9", 3.5, ""),
         ("C8", "U9", 14.0, "analog bulk: anywhere on the rail at the +Y end"),
 

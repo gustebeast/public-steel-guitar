@@ -1040,7 +1040,7 @@ SEEDS["connector_board"] = {
 # current-limited switch, and 3.3 V logic lanes.
 SEEDS["optical_board"] = {
     "+5V": ("from", "brain_board", "+5V_OPT", "the ribbon's 5 V, behind the brain's switch U15"),
-    "+5V_A": ("like", "+5V", 0.0, "+5V through the bead FB1"),
+    "+5V_A": ("like", "+5V", 0.0, "+5V through the filter resistor R64"),
     **{n: ("from", "brain_board", n, "a 3.3 V logic lane on the ribbon")
        for n in ("SAI_SCK", "SAI_FS", "SAI_SD1", "SAI_SD2", "SAI_SD3", "SAI_SD4", "SAI_SD5", "OPT_EMIT",
                  "I2C2_SDA", "I2C2_SCL")},
@@ -1078,6 +1078,8 @@ REVIEW_NOTES["optical_board"] = {
        for i in range(1, 11)},
 }
 RES_MODEL["optical_board"] = {
+    "R64": ("i", 0.175, "both 3.3 V regulators' input: five converters at 23 mA, the amplifiers, the sunlight drains in "
+                        "full sun and the logic (optical_board.py power_paths)"),
     "R36": ("i", lambda L, R: L("LED_GATE")["v"] / (R("R36") + R("R38")), "gate series: only R38's pull-down current"),
     "R42": ("i", 0.001, "MID reference: the photodiodes' microamps; 1 mA allowed"),
 }

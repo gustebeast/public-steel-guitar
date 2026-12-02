@@ -18,7 +18,7 @@
   "+5V_A": {
    "peak": 5.432,
    "v": 5.174,
-   "why": "+5V through the bead FB1 [= +5V+0]"
+   "why": "+5V through the filter resistor R64 [= +5V+0]"
   },
   "ADC1_AREG": {
    "v": 1.8,
@@ -2660,16 +2660,6 @@
    "src": "VSMB2000X01 (C5137034): Vishay VSMB2000X01 datasheet (81930 rev 1.5) p.1 absolute maximum ratings (IF 100 mA, VR 5 V, PV 160 mW); p.2 VF 1.15 min / 1.35 typ / 1.6 max @100 mA (min entered, the conservative side for current). Read 2026-12-01",
    "why": "70.4 mA of 100 mA DC, 81 mW of 160 mW (VF typ 1.1 V)"
   },
-  "FB1.1": {
-   "max": "none",
-   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
-   "why": "no voltage rating applies; current checked below"
-  },
-  "FB1.2": {
-   "max": "none",
-   "src": "BLM18KG601SN1D (C85833): Murata BLM18KG datasheet p.1: BLM18KG601SN1 rated current 1300 mA (85 C), DCR 0.15 ohm",
-   "why": "no voltage rating applies; current checked below"
-  },
   "J4.1": {
    "max": 500.0,
    "src": "rated V -- HX PZ1.27-2x10P TP (C41376042): JLCPCB parts API attributes for C41376042 (Voltage Rating (Max) 500 V, Current Rating 1 A), read 2026-11-18; the hanxia PZ1.27 family's rating (as C22438114)"
@@ -3955,6 +3945,14 @@
   "R63.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R64.1": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
+  },
+  "R64.2": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF220KT5E (C22939): UNI-ROYAL 0603WA series, as C22787 of the same series: 1/10 W, 75 V max working (JLCPCB catalogue C22939, datasheet fetched 2026-11-30 with tools/datasheet.py)"
   },
   "R7.1": {
    "max": 200.0,

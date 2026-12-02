@@ -101,6 +101,9 @@ _HEIGHT: dict = {
     "D_0805_2012Metric": 0.85,
     "SOT-89-5": 1.6,
     "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm": 1.7,
+    # ...and since 2026-12-01: VEMD8081 photodiode 0.48 (Vishay 80218 p.3), the sunlight drains'
+    # SOT-523 0.8 max (Diodes DS35101), the row switch's X2-DFN1006-3 0.4 max (Diodes DS35269)
+    "Vishay_VEMD8081_4.8x2.5mm": 0.48, "SOT-523": 0.8, "Diodes_DFN1006-3": 0.4,
     # output_panel R2. SOD-123F: SMF24A, 1.1 max; MSOP-10: INA226, 1.1 max; SOIC-16: CH340C, 1.75 max;
     # X2QFN-12: TUSB320, 0.4 max; UQFN-10: TS3USB221, 0.55 max; MX128: as src/screw_terminal.py draws it
     "D_SOD-123F": 1.10, "MSOP-10_3x3mm_P0.5mm_Tight": 1.10, "SOIC-16_3.9x9.9mm_P1.27mm": 1.75,
@@ -221,6 +224,8 @@ BODY_MATERIAL = {
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),   # brain_board J8
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "SOT-89-5": ("epoxy", BLACK),                                      # optical R2 U4 (AP7361C)
+    "Vishay_VEMD8081_4.8x2.5mm": ("epoxy", BLACK),                    # optical R2 photodiode
+    "SOT-523": ("epoxy", BLACK), "Diodes_DFN1006-3": ("epoxy", BLACK),
     "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm": ("epoxy", (0.10, 0.10, 0.25)),   # optical R2 emitter: dark blue-black IR-pass epoxy
     "Fuse_2920_7451Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": "stainless",       # USB-C receptacle shell

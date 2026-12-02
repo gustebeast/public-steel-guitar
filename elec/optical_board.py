@@ -183,11 +183,17 @@ def optical_board():
     # 10 uF / 10 V (2026-12-01): the 22 uF 0603 was a 6.3 V part at 82 % of its rating on 5.17 V
     _cap("C1", "10uF", "5 V entry bulk, at J4", v5, gnd, C0603)
     _cap("C2", "100nF", "5 V entry bypass, at J4", v5, gnd)
-    # the analog and logic regulators sit behind a bead, the pulsed emitter rail in front of it
-    # (R1's arrangement and its part: 600 ohm at 100 MHz, 1.3 A)
-    _two("FB1", "BLM18KG601SN1D", "bead: the regulators' 5 V, behind the emitter rail's pulses "
-         "(LCSC C85833, R1's)", v5, v5a, "Inductor_SMD:L_0603_1608Metric", prefix="FB")
-    _cap("C3", "10uF", "bead-side bulk for both 3.3 V regulators", v5a, gnd, C0603)
+    # the analog and logic regulators sit behind a 2.2 ohm resistor, the pulsed emitter rail in
+    # front of it. A RESISTOR, NOT R1's BEAD (2026-12-01, manual review M17): the BLM18KG601 is
+    # about 1.6 uH below 1 MHz, and against the ~5 uF these capacitors keep at 5 V it resonates
+    # near 56 kHz with a Q of about 3 -- it would LIFT the 48 kHz emitter carrier by some 10 dB
+    # on its way to the regulators (R1 damped it with 1 ohm + 10 uF more; no room for those here).
+    # 2.2 ohm into the same capacitors is a plain 14 kHz corner: 11 dB down at 48 kHz, no peak.
+    # 0.175 A worst case (below) drops 0.39 V and burns 67 mW of its 100 mW; the regulators keep
+    # 1.0 V of headroom at 4.75 V in. The brain board filters its own analog feed the same way.
+    _res("R64", "2R2", "RC filter with C3: the regulators' 5 V, behind the emitter rail's pulses "
+         "(LCSC C22939, 0603, 100 mW)", v5, v5a, "Resistor_SMD:R_0603_1608Metric")
+    _cap("C3", "10uF", "filtered-side bulk for both 3.3 V regulators", v5a, gnd, C0603)
     u8 = _named("U8", "TPS7A2033PDBVR", "3.3 V logic regulator: converter IOVDD, expander, DAC, bus "
                 "switch (LCSC C2862740)", SOT235, LDO_PINS)
     v5a += u8["IN"], u8["EN"]
@@ -550,13 +556,16 @@ QUALITY = {
     # the rail's maximum are 10 x (4.62 - 1.35) / 51 = 0.64 A, all of it through U4, the ballasts,
     # the enable switches and the row switch. The analog side: ten dual op-amps (0.54 mA a channel,
     # SBOS839), five converters (about 10 mA of AVDD each, SBAS993B), and the twenty sunlight drains
-    # at 1.6 mA each in full sun = 32 mA: 0.1 A declared. Digital: 0.05 A.
+    # at 1.6 mA each in full sun = 32 mA. 0.18 A declared (2026-12-01; the first figure, 0.1 A,
+    # took 10 mA a converter: SBAS993B p.107 gives over 23 mA with the PLL on and four channels at
+    # 48 kHz, so five are 0.12 A, the amplifiers 0.011 A, the drains 0.032 A in sun = 0.165 A, 55 % of
+    # U9's 300 mA; indoors 0.133 A). Digital: 0.05 A.
     "power_paths": (
-        [{"net": "+5V", "from": "J4.%d" % w, "to": ["U4.4", "FB1.1"], "amps": 0.45} for w in (1, 2)]
-        + [{"net": "+5V_A", "from": "FB1.2", "to": ["U8.1", "U9.1"], "amps": 0.15},
+        [{"net": "+5V", "from": "J4.%d" % w, "to": ["U4.4", "R64.1"], "amps": 0.45} for w in (1, 2)]
+        + [{"net": "+5V_A", "from": "R64.2", "to": ["U8.1", "U9.1"], "amps": 0.2},
            {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"] + [u + ".19" for u in _ADC], "amps": 0.05},
            {"net": "+3V3A", "from": "U9.5", "to": ["U11.5"] + [u + ".1" for u in _ADC] + [u + ".8" for u in _AMP]
-            + ["Qd%s.3" % n for n in _CH], "amps": 0.1},
+            + ["Qd%s.3" % n for n in _CH], "amps": 0.18},
            # the two emitter trunks are tapped ten times along the board ("split": a uniformly
            # tapped trunk drops what half its current would), and their drop is no supply budget:
            # the rail is set by the DAC, and 150 mV along it is 3 mA of 64 on the far emitter,
