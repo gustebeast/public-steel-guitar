@@ -1,17 +1,20 @@
 """ANTENNA D-HOLE COUPON (lead, 2026-11-23): the Wi-Fi antenna's floor tab cut out of the REAL body.
 
 The SC0480 kit's SMA bulkhead keys into a D-hole (Ø6.5, a flat 6.0 across; src.antenna), drawn at the
-kit's panel sizes and printed SIDEWAYS in the body (builds -Z -> +Z, the flat as the hole's ceiling).
-INSTALL_NOTES calls it unverified until a coupon shows the thread passes and the flat keys it.
+kit's panel sizes. The body prints ALONG X (-X -> +X, 2026-12-02), so the hole's profile lies in the
+layers, but the tab's -X face is a BRIDGE between its cheeks: its first layer leaves a slot, the second
+a square over it, and the D starts behind those (a round hole cannot be bridged). INSTALL_NOTES calls it
+unverified until a coupon shows the bridge holds, the thread passes and the flat keys it.
 
 The coupon is the body itself -- kept(direct_bench._body) intersected with a box round the tab, its
-ribs and the floor under them -- so it cannot drift from the instrument (cadkit AGENTS.md: share the
-real geometry). Printed as the body prints: the floor on the bed, -Z -> +Z, PETG-GF on the 0.8.
+cheeks and the floor under them -- so it cannot drift from the instrument (cadkit AGENTS.md: share the
+real geometry). Printed as the body prints: its -X face on the bed, -X -> +X, PETG-GF on the 0.8.
 
     py -3.12 -m src.test.antenna_dhole            # sizes and the fit over the bulkhead's thread
     py -3.12 -m src.test.antenna_dhole --export   # ...and write src/test/test_antenna_dhole.step
 
-THE TEST: push the bulkhead through from the ribs' side (+X), flat up. It should pass the hole
+THE TEST: the bridge's underside (the -X face round the hole) flat, the slot and square open. Push
+the bulkhead through from +X, flat up. It should pass the hole
 without forcing, and NOT turn once in (the flat keys it); the nut then runs down to the tab by
 hand. Tight: the hole printed small (sideways holes print near size -- memory teardrop-hole-oversize);
 turns: the flat printed high.
@@ -30,18 +33,18 @@ from src import antenna as A                            # noqa: E402
 from src import direct_bench as DB                      # noqa: E402
 from cadkit.kept import kept                            # noqa: E402
 
-MARGIN = 3.0                       # round the tab and its ribs, in X and Y
+MARGIN = 3.0                       # round the tab and its cheeks, in X and Y
 THREAD_D, THREAD_FLAT = 6.35, 5.85  # the bulkhead's 1/4-36 thread and its flat across (direct_bench._antenna_parts)
 
 
 def coupon() -> cq.Workplane:
     """The body round the antenna tab, in the world (as the body sits)."""
     bx, by, bz = A.BASE
-    x0 = A.BOSS_X - MARGIN
-    x1 = A.BOSS_X + A.PANEL_T + DB.ANT_RIB[1] + MARGIN
-    hw = DB.ANT_TAB_R + MARGIN
     z0 = DB.body_box()["outer"][2][0] - 1.0            # the floor's underside, and a little
-    z1 = bz + DB.ANT_TAB_R + 1.0                       # over the tab's round top
+    z1 = bz + DB.ANT_TAB_R + 1.0                       # over the tab's square top
+    x0 = A.BOSS_X - (bz + DB.ANT_TAB_R - DB.body_box()["inner"][2][0]) - MARGIN   # the cheeks' 45 deg leans
+    x1 = A.BOSS_X + A.PANEL_T + MARGIN
+    hw = DB.ANT_CHEEK[0] + DB.ANT_CHEEK[1] + MARGIN
     box = DB.box_at(x1 - x0, 2 * hw, z1 - z0, x=(x0 + x1) / 2, y=by, z=(z0 + z1) / 2)
     out = kept(DB._body).intersect(box)
     assert len(out.solids().vals()) == 1, "the coupon is one piece"
@@ -49,11 +52,10 @@ def coupon() -> cq.Workplane:
 
 
 def placed() -> cq.Workplane:
-    """The coupon on the bed: the floor's underside at z 0, centred on the hole in X/Y."""
-    w = coupon()
+    """The coupon on the bed as the body prints: its -X face at z 0 (world +X up)."""
+    w = coupon().rotate((0, 0, 0), (0, 1, 0), -90)
     bb = w.val().BoundingBox()
-    _, by, _ = A.BASE
-    return w.translate((-(bb.xmin + bb.xmax) / 2, -by, -bb.zmin))
+    return w.translate((-bb.center.x, -bb.center.y, -bb.zmin))
 
 
 def report(w: cq.Workplane) -> list:
@@ -62,7 +64,8 @@ def report(w: cq.Workplane) -> list:
     return [f"coupon {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, {w.val().Volume() / 1000:.2f} cm3",
             f"D-hole Ø{A.D_HOLE_D} with its flat {flat} across, over the bulkhead's Ø{THREAD_D} thread "
             f"(flat {THREAD_FLAT}): {A.D_HOLE_D - THREAD_D:.2f} on the Ø, {flat - THREAD_FLAT:.2f} on the flat",
-            f"tab {A.PANEL_T} thick (the kit's panel), round top R {DB.ANT_TAB_R:.2f}"]
+            f"tab {A.PANEL_T} thick (the kit's panel): {DB.BODY_LAYER} slot + {DB.BODY_LAYER} square bridge, "
+            f"then {A.PANEL_T - 2 * DB.BODY_LAYER:.2f} of D; square top {DB.ANT_TAB_R:.2f} over the axis"]
 
 
 def main() -> int:

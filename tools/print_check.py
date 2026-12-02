@@ -19,7 +19,12 @@ run -- see _up_of), and the test runs on its mesh, where every question is exact
 vectorised:
   FACE     a facet whose normal is within (90 - ANGLE) of straight down, off the bed: a
            ceiling (flat: span reported, one bead or under is a ledge) or an overhang past
-           ANGLE (a curved roof, a steep chamfer).
+           ANGLE (a curved roof, a steep chamfer). A narrow ceiling is a LEDGE only if a wall
+           runs down from it along its length (a CONCAVE edge, at least half its length), or
+           it is a bridge (walls at two or more separate places on its rim): otherwise it is
+           UNANCHORED -- a strip starting in mid-air, held at most at an end
+           (user, 2026-12-02: a post standing off a wall along the build, teardrop in plan,
+           read as a ledge; its point is a strip with nothing under it).
   RIDGE    an underside EDGE -- convex, both its faces rising away from it, so nothing is
            under it -- that climbs at less than (90 - ANGLE): each layer would start past the
            last. This is what check_floating sampled for: the wedge between two 45 deg
@@ -456,6 +461,7 @@ def analyse(shape, up, angle=ANGLE, tess=TESS):
     tips = _tips(V, F, FN, np.array(m.face_adjacency), ev,
                  np.degrees(np.array(m.face_adjacency_angles)), convex, bed, R)
     a, b = V[ev[:, 0]], V[ev[:, 1]]
+    elen = np.linalg.norm(b - a, axis=1)
     d = b - a
     d /= np.linalg.norm(d, axis=1)[:, None]
     mid = (a + b) / 2
@@ -531,14 +537,25 @@ def analyse(shape, up, angle=ANGLE, tess=TESS):
         length = sum(w[i] for i in idx if kind[i] == "ridge")
         worst = min(ang[i] for i in idx)                    # off the build direction: 0 = flat
         flat = [i for i in idx if kind[i] == "face" and ang[i] < 5.0]
-        span = None
+        span, anchored = None, True
         if flat:                    # the roof's width: the widest circle it holds (flat AND sloped facets)
-            span = _span(V[F[[fidx[i] for i in idx if kind[i] == "face"]]][:, :, :2])
+            fs_ = [fidx[i] for i in idx if kind[i] == "face"]
+            span = _span(V[F[fs_]][:, :, :2])
+            ins = np.zeros(len(F), bool)
+            ins[fs_] = True         # the walls running DOWN from it: concave edges on its rim
+            rim = ins[adj[:, 0]] ^ ins[adj[:, 1]]
+            hold = np.flatnonzero(rim & sharp & ~convex)
+            anchored = elen[hold].sum() >= 0.5 * area / max(span, 1e-6)
+            if not anchored and len(hold) > 1:        # ...or a bridge: held in 2+ separate places
+                ue, inv = np.unique(ev[hold].ravel(), return_inverse=True)
+                inv = inv.reshape(-1, 2)
+                gh = coo_matrix((np.ones(len(hold)), (inv[:, 0], inv[:, 1])), shape=(len(ue), len(ue)))
+                anchored = connected_components(gh, directed=False)[0] > 1
         k = ("FLOATING" if ks == {"island"} else
              "CEILING" if flat else
              "RIDGE" if "face" not in ks else "OVERHANG")
         where = P[idx].mean(0) @ Rinv.T
-        sites.append(dict(kind=k, area=area, length=length, angle=worst, span=span,
+        sites.append(dict(kind=k, area=area, length=length, angle=worst, span=span, anchored=anchored,
                           height=float(min(z[i] for i in idx) - bed), at=where, n=len(idx),
                           geo=[geo[i] @ Rinv.T for i in idx]))
     order = {"FLOATING": 0, "RIDGE": 1, "OVERHANG": 2, "CEILING": 3}
@@ -550,7 +567,7 @@ def report(name, sites, up, min_area=0.0, min_length=0.0, ledge=2 * BEAD, quiet_
     shown = [s for s in sites if not (s["kind"] in ("CEILING", "OVERHANG") and s["area"] < min_area)
              and not (s["kind"] == "RIDGE" and s["length"] < min_length)
              and not (quiet_ledges and s["kind"] == "CEILING" and s["span"] is not None
-                      and s["span"] <= ledge)]
+                      and s["span"] <= ledge and s.get("anchored", True))]
     print("%-26s build up (%+.2f,%+.2f,%+.2f): %d site(s)%s" % (
         name, up[0], up[1], up[2], len(sites),
         "" if len(shown) == len(sites) else "  (%d not shown)" % (len(sites) - len(shown))))
@@ -563,8 +580,10 @@ def report(name, sites, up, min_area=0.0, min_length=0.0, ledge=2 * BEAD, quiet_
         s = ss[0]
         x, y, zz = s["at"]
         if s["kind"] == "CEILING":
-            what = "%7.2f mm^2  span %.2f%s" % (s["area"], s["span"],
-                                                "  (a ledge, not a bridge)" if s["span"] <= ledge else "")
+            what = "%7.2f mm^2  span %.2f%s" % (
+                s["area"], s["span"],
+                "  UNANCHORED: no wall runs down from it, it starts in mid-air" if not s.get("anchored", True)
+                else "  (a ledge, not a bridge)" if s["span"] <= ledge else "")
         elif s["kind"] == "OVERHANG":
             what = "%7.2f mm^2  %.0f deg off flat" % (s["area"], s["angle"])
         elif s["kind"] == "RIDGE":

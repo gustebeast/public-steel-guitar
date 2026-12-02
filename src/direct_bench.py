@@ -3032,12 +3032,12 @@ def _bar_washers() -> list:
 #          ANT_TAB_R = the nut's corners + two beads. Hex + toothed washer +X, nut -X.
 #   CLIP   one saddle ANT_CLIP_FROM_TIP from the tip, so a stomp cannot wag the dipole: a Ø8 bore
 #          (ANT_CLIP_CLR over the body) open on top to ANT_SNAP_W, a 45 deg lead-in over that.
-# PRINTED with the body, ALONG X: the tab's +X face IS the seam between the middle and last
-# sections (user, 2026-12-02: src.antenna puts it there), and the middle section builds +X -> -X
-# from that face, so the tab prints FLAT ON THE PLATE (washer side down, nut side its top). Two
-# CHEEKS, one each side ANT_CHEEK[0] off the axis, rib it to the floor on its -X side, clear of the
-# nut: a nut driver (S8, ~13 across) goes on it along the axis before the dipole does. The D-hole
-# lies along the build (its profile in the layers).
+# PRINTED with the body, ALONG X (-X -> +X), in the middle of a section (user, 2026-12-02: every
+# section the same way): the tab's -X face is a ceiling there, so it is SQUARE (to its top,
+# ANT_TAB_R over the axis) and BRIDGES between two CHEEKS, one each side ANT_CHEEK[0] off the axis,
+# that lean 45 deg back down to the floor on its -X side. The cheeks stand clear of the nut: a nut
+# driver (S8, ~13 across) goes on it along the axis before the dipole does. The D-hole lies along
+# the build (its profile in the layers), so it needs no bridge of its own.
 ANT_TAB_R = 9.24 / 2 + 2 * D.BEAD                 # the nut's corners (S8) + two beads round them
 ANT_CHEEK = (8.0, 2 * D.BEAD)                     # the cheeks: inner face off the axis (y), thick
 ANT_CLIP_FROM_TIP = 26.5                          # the saddle's centre from the dipole's tip (lead: x ~ -320)
@@ -3045,6 +3045,17 @@ ANT_CLIP_L = 8.0                                  # its length along the dipole
 ANT_CLIP_CLR = 0.2                                # its bore over the dipole's Ø8
 ANT_SNAP_W = 7.2                                  # its mouth: the Ø8 jacket squeezes through
 ANT_LEAD = 0.8                                    # the mouth's 45 deg lead-in
+
+
+def _x_post(cx: float, cy: float, d: float, z0: float, z1: float) -> cq.Workplane:
+    """A round post Ø d at (cx, cy) up from z0 to z1, PRINTABLE BUILT -X -> +X: its -X half is a
+    45 deg ramp, d wide, from its top's -X edge down to z0 (it reaches z1 - z0 past the post there)."""
+    h = z1 - z0
+    post = cq.Workplane("XY", origin=(cx, cy, z0 - 0.01)).circle(d / 2).extrude(h + 0.01)
+    ramp = (cq.Workplane("XZ", origin=(0, cy + d / 2, 0))
+            .polyline([(cx - d / 2 - h, z0 - 0.01), (cx, z0 - 0.01), (cx, z1), (cx - d / 2, z1)])
+            .close().extrude(d))
+    return post.union(ramp)
 
 
 def _antenna_mount() -> tuple:
@@ -3055,13 +3066,12 @@ def _antenna_mount() -> tuple:
     assert A.AXIS == (-1.0, 0.0, 0.0), "the mount is drawn for a dipole lying along -X"
     c0 = body_box()["inner"][2][0]                  # the floor's top
     x0, x1 = A.BOSS_X, A.BOSS_X + A.PANEL_T
-    assert abs(x1 - body_seams()[1]) < 1e-6 and body_up_at(x0 - 0.1)[0] < 0, \
-        "the antenna's tab is not on the middle section's bed (src.antenna.BASE vs body_seams)"
+    assert body_up_at(x0)[0] > 0, "the tab's -X face bridges between the cheeks only built -X -> +X"
     r = ANT_TAB_R
     zt = bz + r                                     # the tab's (square) top
     cg, ct = ANT_CHEEK
     tab = box_at(x1 - x0, 2 * cg, zt - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + zt) / 2 - 0.005)
-    for sg in (-1, 1):                              # the cheeks: ribs to the floor, -X side
+    for sg in (-1, 1):                              # the cheeks: the -X face bridges between them
         yo = by + sg * (cg + ct / 2)
         tab = tab.union(cq.Workplane("XZ", origin=(0, yo + ct / 2 + 0.01, 0))
                         .polyline([(x0 - (zt - c0), c0 - 0.01), (x1, c0 - 0.01), (x1, zt), (x0, zt)])
@@ -3085,8 +3095,17 @@ def _antenna_mount() -> tuple:
     # the hole: Ø D_HOLE_D with its flat on +Z, D_HOLE_FLAT across from the far side
     hd = A.D_HOLE_D
     flat = A.D_HOLE_FLAT - hd / 2                   # the flat's distance from the axis
-    hole = cyl_x(hd, x1 - x0 + 2, x0 - 1, y=by, z=bz).cut(
+    # A round hole cannot be bridged (user, 2026-12-02): the tab's -X face is a bridge between the
+    # cheeks, so its first BODY_LAYER leaves a SLOT hd tall right across between them (the strands run
+    # along Y, cheek to cheek, above and below it), the second bridges along Z over that slot and
+    # leaves an hd SQUARE, and the D-hole starts behind those two (the nut bears on the slot's edges
+    # and the square's; the D keys the thread in the rest of PANEL_T).
+    L = BODY_LAYER
+    assert x1 - x0 - 2 * L >= 1.5, "the tab is too thin for two bridge layers and a keyed D"
+    hole = cyl_x(hd, x1 - x0 - 2 * L + 1, x0 + 2 * L, y=by, z=bz).cut(
         box_at(x1 - x0 + 4, hd + 1, hd, x=(x0 + x1) / 2, y=by, z=bz + flat + hd / 2))
+    hole = hole.union(box_at(L + 1, 2 * cg, hd, x=x0 + L - (L + 1) / 2, y=by, z=bz))      # the slot
+    hole = hole.union(box_at(L + 0.01, hd, hd, x=x0 + 1.5 * L, y=by, z=bz))               # the square
     lm = xn - xm                                    # the bore and mouth run through the lean too
     bore = cyl_x(2 * rb, lm, xm, y=by, z=bz)
     mouth = (cq.Workplane("YZ", origin=(xm, 0, 0))
@@ -3121,10 +3140,9 @@ def _antenna_parts() -> list:
 
 # THE BODY PRINTS ALONG X, IN SECTIONS (user, 2026-12-02: v1's sections printed -Z -> +Z and the
 # printer cannot hold a true right angle up a tall part, so their seams showed; "change the chassis
-# to print along the x axis. This way the seam between sections can be a top/bottom layer"). Each
-# section builds along X in SECTION_UP: the first and last -X -> +X (BODY_UP), the MIDDLE +X -> -X
-# (user, 2026-12-02: so the antenna's tab starts flat on its bed). Its seams: a top face on a top
-# face (first | middle), and a bed face on a bed face (middle | last). The bed is the X2D's (255 x 255 x 260): the body's
+# to print along the x axis. This way the seam between sections can be a top/bottom layer"). EVERY
+# section builds -X -> +X (SECTION_UP, all BODY_UP; user, 2026-12-02: "get all the chassis sections
+# printed the same direction", so every seam is a top face on a bed face and carries its keys). The bed is the X2D's (255 x 255 x 260): the body's
 # section (177 x 116) fits two to a plate, each at most SECTION_MAX tall. THREE sections (user,
 # 2026-12-02: "get it down to three"):
 #
@@ -3133,14 +3151,13 @@ def _antenna_parts() -> list:
 #   - the anchor screws' depth guides RAMP 45 deg up off the wall from just past the END FOLDS
 #     (user: "start the ramp right at the anchor edge"), and the brain board's U leans on the same
 #     line, so they print in the middle of a section;
-#   - the antenna's tab is ON the middle | last seam (src.antenna follows the seam).
+#   - the antenna's tab bridges between two cheeks (ANT_CHEEK).
 # THE SEAMS' KEYS: SEAM_KEY square tenons, one in each wall under its bar's channel, on a section's
-# TOP face into a socket in the other's (peaked, so its end prints). A BED-to-BED seam has none:
-# neither face can grow one (user, 2026-12-02: the endplates' clamp holds the sections where they
-# were when it was tightened -- line them up on a flat table and a straightedge). The bars, in their
-# channels the whole length, and the endplates' screws hold the sections together.
+# TOP face into a socket in the next one's bed face (peaked, so its end prints). They line the
+# sections up (user, 2026-12-02: an end user who takes the endplates off may not think to re-check
+# the alignment); the bars, in their channels the whole length, and the endplates' screws hold them.
 BODY_UP = (1.0, 0.0, 0.0)
-SECTION_UP = ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0))   # each section's build direction
+SECTION_UP = (BODY_UP,) * 3                          # each section's build direction: all -X -> +X
 SECTION_MAX = 250.0                                 # tallest section on the X2D (260 build height)
 FOLD_CLR = 0.3                                      # the depth guides' ramp past the fold's edge, at the fold
 BODY_LAYER = 0.4                                    # every section a whole number of layers (user, 2026-12-02)
@@ -3309,17 +3326,16 @@ def _body() -> cq.Workplane:
     # most), the insert's pocket in its top; four plain posts under the board's middle; and two
     # HOOKS over its -X edge. The board goes in tilted, that edge first under the hooks, and comes
     # down onto the boss. A hook is a post with a 45 deg ramp leaning out over the edge: the edge
-    # can lift CB_HOOK_GAP before the ramp has it. BUILT -X -> +X (2026-12-02): the boss and the
-    # posts are TEARDROPS in plan, their points -X (the side they start from), and each hook's back
-    # leans 45 deg down to the floor; the boss's insert pocket peaks +X
+    # can lift CB_HOOK_GAP before the ramp has it. BUILT -X -> +X (2026-12-02): a post standing up
+    # off the floor starts, along X, as a 4.9 tall edge with nothing under it but the floor at its
+    # foot (user, 2026-12-02: a teardrop in plan does not help -- its point is that edge), so the
+    # boss and every post are ROUND with a 45 deg RAMP down to the floor on their -X side
+    # (_x_post); each hook's back leans the same way; the boss's insert pocket peaks +X
     from cadkit.fasteners import M4, cut_pocket
     bx, by, bt = CB_BOSS
-    post_up = tuple(-k for k in BODY_UP)            # a POST's point faces the bed
-    w = w.union(teardrop_hole(M4.boss_od, bt - c0 + 0.01, axis_point=(bx, by, c0 - 0.01),
-                              axis_dir=(0, 0, 1), print_up=post_up))
+    w = w.union(_x_post(bx, by, M4.boss_od, c0, bt))
     for rx, ry in CB_REST:
-        w = w.union(teardrop_hole(CB_REST_D, bt - c0 + 0.01, axis_point=(rx, ry, c0 - 0.01),
-                                  axis_dir=(0, 0, 1), print_up=post_up))
+        w = w.union(_x_post(rx, ry, CB_REST_D, c0, bt))
     xf = CB_BOX[0][0] - CB_HOOK_GAP                 # the posts' faces
     zb = bt + CB_T                                  # the board's top
     zh = zb + CB_HOOK_OVER + D.BEAD                 # the hook's top
