@@ -21,9 +21,9 @@ plated holes, so the board itself blocks the direct path; these two parts deal w
     sits ABOVE the walls, not on the photodiodes: lying on them it would carry emitter light
     sideways over the walls' feet.
 
-HEIGHT. The strings' undersides are 4.0 above the board (optical_pickup.R2_STRING_GAP). The stack
-tops out 2.70 above the board, 1.30 under the strings; the old board kept 1.10 between a string and
-the tallest part under it (optical_pickup.PART_STRING_CLR).
+HEIGHT. The strings' undersides are 4.0 above the board (optical_pickup.R2_STRING_GAP). The strip's
+top is 2.70 above the board and the lips over its edges 3.05, 0.95 under the strings; the old board
+kept 1.10 between a string and the tallest part under it (optical_pickup.PART_STRING_CLR).
 
 THE PICK GUARD (2026-12-02, the user: the board's top -X of the photodiodes is bare now -- those parts
 went underneath -- so a player can pick over it, and the comb should lie flat on the board and cover
@@ -34,8 +34,14 @@ that still stand on top (gate capacitors, ballasts, pull-downs) are covered by a
 ENDPLATE, not by the comb: see "shelf" in parts(). So the comb prints foot down (builds -Z -> +Z as
 drawn) with nothing to bridge, and the strip drops into its open seat from above.
 
+THE STRIP IS HELD BY LIPS, NOT GLUE (the user, 2026-12-02: "add 45 lips on the comb that hold it in place
+physically ... such that it doesn't mess with the optics"). The seat is open at the -Y end; the strip
+slides in under a 45-degree lip on each long rim and stops under the +Y end's. The lips are LIP wide,
+the width the cells' X walls already come in by at the top (X_TAPER), so they cover wall, not opening.
+They add LIP to the stack: its top is 3.05 above the board, 0.95 under the strings.
+
 NOT DECIDED: how the comb is held down (drawn loose: a bead of glue at each end is the first guess),
-the strip's exact material, and whether the lean is worth its printing trouble (a bench question).
+what stops the strip sliding back out of the open -Y end, the strip's exact material, and whether the lean is worth its printing trouble (a bench question).
 """
 from __future__ import annotations
 
@@ -50,7 +56,8 @@ _GEOM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMB_H = 1.70            # the walls, board top to the strip's underside
 STRIP_T = 1.00           # the filter strip
 RIM = 0.45               # the comb's rim beside the strip, up to the strip's top
-END = 1.00               # comb past the outermost photodiode at the -Y end
+# (the comb runs to the board's -Y edge: the user, 2026-12-02, "fill this space (minus a hole for the
+# filter to enter)" -- the strip's seat and its mouth run out through that end)
 END_PLUS = 0.45          # ...and at the +Y end, where the emitter regulator (U4) stands 0.66 on
 RELIEF_H = 0.65          # pocket under the -X rim for each amplifier's bypass capacitor (0402, 0.5 tall)
 RELIEF_CLR = 0.10
@@ -62,11 +69,17 @@ LEAN = 1.00              # how far a cell's outer wall comes in over its photodi
 X_TAPER = 0.35           # the cell's two X walls come in this much by the top
 GUARD_T = 0.80           # the pick guard over the bare board -X of the cells: four 0.2 layers
 SHELF_T = 1.60           # the endplate's shelf over the +X strip's parts (two 0.8 beads)
-SHELF_CLR = 0.75         # its underside above the board: the tallest part there stands 0.55
-SHELF_REACH = 0.70       # board +X edge to where the endplate begins at this height (measured: the gate overlap, 2026-12-02)
+SHELF_CLR = 1.16         # its underside above the board. Set so the shelf's TOP is the endplate's top there (z 14.60
+                         # in the instrument, measured off the built endplate; the board's top is at 11.84): the user,
+                         # 2026-12-02, "match the endplate +z extent". The tallest part under it stands 0.55.
+SHELF_REACH = 0.55       # board +X edge to the endplate's joint face (x -20.2 in the instrument)
 SHELF_GAP = 0.20         # shelf to the comb's rim
+NORTH_CLR = 1.75         # the shelf's underside over the +Y end's parts: the SOT-89 regulator stands 1.6
 GUARD_GAP = 0.30         # guard to the nearest part left on top at the +Y end
 EDGE_IN = 0.10           # the foot stops this far inside the board's edge
+MOUTH_END = 1.00         # the mouth's -Y end past the outermost photodiode
+LIP = 0.35               # the rims' lips over the strip's edges: X_TAPER wide, so none overhangs a cell's opening
+SEAT_CLR = 0.05          # strip to lip
 STACK_TOP = COMB_H + STRIP_T
 
 
@@ -88,7 +101,7 @@ def dims() -> dict:
     cells = sorted((b[2] - PD_CLR, b[3] + PD_CLR) for b in pds)
     gaps = [b[0] - a[1] for a, b in zip(cells, cells[1:])]
     wall_next = min(v for v in gaps if v < 1.5)          # between two strings' cells
-    box = (x0 - RIM, x1 + RIM, y0 - END, y1 + END_PLUS)
+    box = (x0 - RIM, x1 + RIM, -(g["outline_mm"][1] / 2.0 - EDGE_IN), y1 + END_PLUS)
     under = [(f["ref"], f["fab"]) for f in g["footprints"]
              if f["side"] == "F" and not f["ref"].startswith("PD") and f.get("fab")
              and f["fab"][1] > box[0] and f["fab"][0] < box[1] and f["fab"][3] > box[2] and f["fab"][2] < box[3]]
@@ -98,15 +111,21 @@ def dims() -> dict:
              if f["side"] == "F" and f.get("fab") and not f["ref"].startswith("PD")
              and f["fab"][3] > box[2] and f["fab"][2] < box[3] and not (f["fab"][1] > box[0] and f["fab"][0] < box[1])]
     low = [(r, b) for r, b in plate if not r.startswith("TP")]
-    # the +Y end's regulators and their capacitors stay on top (the ribbon header is under them):
-    # the guard stops short of the first of them
-    north = [b for _, b in low if b[0] <= box[1]]
-    guard_y1 = min([b[2] for b in north] + [box[3] + GUARD_GAP]) - GUARD_GAP
-    assert guard_y1 > max(y for _, y in ems) + 2.5, "a part stands on top -X of the cells, among the strings: %s" % [
-        r for r, b in low if b[0] <= box[1] and b[2] < max(y for _, y in ems) + 2.5]
+    assert not [r for r, b in low if b[0] <= box[1]], "a part stands on top -X of the cells: %s" % [
+        r for r, b in low if b[0] <= box[1]]
+    # THE +Y END, past the cells: the emitter regulator's group and the parts +X of the ribbon header
+    # stay on top. The guard runs on to the board's +Y end beside them, up to GUARD_GAP from their
+    # nearest LAND (the regulator's pins reach 1.3 past its body); they are under the shelf.
+    hl = g["outline_mm"][1] / 2.0 - EDGE_IN
+    lands = []
+    for f in g["footprints"]:
+        if f["side"] == "F" and not f["ref"].startswith(("PD", "TP")) and f.get("fab") and f["fab"][2] >= box[3] - 0.5:
+            xs = [float(q.split(",")[0]) for l in f.get("lands", ()) for q in l["poly"].split()] or [f["fab"][0]]
+            lands.append(min(xs + [f["fab"][0]]))
+    north_x = min(lands) - GUARD_GAP if lands else hw
     low = [(r, b) for r, b in low if b[0] > box[1]]
     return dict(t=g["thickness_mm"], ems=ems, pds=pds, x=(x0, x1), y=(y0, y1), wall_next=wall_next,
-                under=[b for _, b in low], hw=hw, guard_y1=guard_y1)
+                under=[b for _, b in low], hw=hw, hl=hl, north_x=north_x)
 
 
 def parts() -> dict:
@@ -115,14 +134,27 @@ def parts() -> dict:
     t = d["t"]
     (px0, px1), (py0, py1) = d["x"], d["y"]
     bx0, bx1 = px0 - RIM, px1 + RIM
-    by0, by1 = py0 - END, py1 + END_PLUS
-    comb = (cq.Workplane("XY").box(bx1 - bx0, by1 - by0, STACK_TOP, centered=False)
+    by0, by1 = -d["hl"], py1 + END_PLUS
+    comb = (cq.Workplane("XY").box(bx1 - bx0, by1 - by0, STACK_TOP + LIP, centered=False)
             .translate((bx0, by0, t)))
     # the strip's seat: everything inside the rim, above the walls
     sx0, sx1, sy0, sy1 = bx0 + RIM, bx1 - RIM, by0 + RIM, by1 - RIM
-    seat = (cq.Workplane("XY").box(sx1 - sx0, sy1 - sy0, STRIP_T + 0.01, centered=False)
-            .translate((sx0, sy0, t + COMB_H)))
+    # ...open at the -Y end: the strip slides in from there, under the two long rims' LIPS and up to
+    # the +Y end's (45 degrees, so they print without support; they start at the strip's top edge
+    # and stop over the walls' tops, short of every cell's opening)
+    seat = (cq.Workplane("XY").box(sx1 - sx0, sy1 - by0 + 1.0, STRIP_T + SEAT_CLR, centered=False)
+            .translate((sx0, by0 - 1.0, t + COMB_H)))
     comb = comb.cut(seat)
+    z0 = t + COMB_H + STRIP_T + SEAT_CLR
+    # the mouth over the strip opens only over the cells: past the last photodiode the block that
+    # fills the board's -Y end is roofed over, and the strip goes in through a HOLE in its end face
+    my0 = py0 - MOUTH_END
+    mouth = (cq.Workplane("XY").workplane(offset=z0)
+             .polyline([(sx0, my0), (sx1, my0), (sx1, sy1), (sx0, sy1)]).close()
+             .workplane(offset=LIP + 0.01)
+             .polyline([(sx0 + LIP, my0 + LIP), (sx1 - LIP, my0 + LIP), (sx1 - LIP, sy1 - LIP), (sx0 + LIP, sy1 - LIP)]).close()
+             .loft(combine=True))
+    comb = comb.cut(mouth)
     strip = (cq.Workplane("XY").box(sx1 - sx0 - 0.2, sy1 - sy0 - 0.2, STRIP_T, centered=False)
              .translate((sx0 + 0.1, sy0 + 0.1, t + COMB_H)))
     ey = {round(y, 3): x for x, y in d["ems"]}
@@ -153,14 +185,32 @@ def parts() -> dict:
         comb = comb.cut(funnel)
     # the pick guard: the foot carried out to the board's two long edges
     hw = d["hw"]
-    guard = (cq.Workplane("XY").box(bx0 + hw, d["guard_y1"] - by0, GUARD_T, centered=False).translate((-hw, by0, t)))
-    comb = comb.union(guard)
+    guard = (cq.Workplane("XY").box(bx0 + hw, by1 - by0, GUARD_T, centered=False).translate((-hw, by0, t)))
+    north = (cq.Workplane("XY").box(d["north_x"] + hw, d["hl"] - by1, GUARD_T, centered=False).translate((-hw, by1, t)))
+    # ...and the comb's -X rim carried on along that edge of the guard to the board's +Y end, full
+    # height (the user, 2026-12-02: "extend the -x wall of the comb all the way so we don't end up with
+    # an air gap" under the shelf's edge). It steps RIM toward -X past the cells: the regulator's lands.
+    wall = (cq.Workplane("XY").box(RIM, d["hl"] - by1 + RIM, STACK_TOP + LIP, centered=False)
+            .translate((d["north_x"] - RIM, by1 - RIM, t)))
+    link = (cq.Workplane("XY").box(bx0 + RIM - (d["north_x"] - RIM), RIM, STACK_TOP + LIP, centered=False)
+            .translate((d["north_x"] - RIM, by1 - RIM, t)))
+    comb = comb.union(guard).union(north).union(wall).union(link)
     # THE SHELF over the +X strip's parts (the user, 2026-12-02: "the comb can't extend +x because there
     # are components in the way. We can cover that section by extending the endplate with a 1.6mm thick
     # shelf"). A STAND-IN for that extension, drawn here so the stack can be seen whole: from the
     # endplate's face (SHELF_REACH past the board's +X edge) to the comb's rim, SHELF_CLR above the board.
     shelf = (cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, by1 - by0, SHELF_T, centered=False)
              .translate((bx1 + SHELF_GAP, by0, t + SHELF_CLR)))
+    # ...and over the +Y end's parts beside the guard (the user's sketch, 2026-12-02), to the same top.
+    # Its underside is NORTH_CLR up: the emitter regulator (SOT-89) stands 1.6.
+    top = SHELF_CLR + SHELF_T
+    nx0 = d["north_x"] + SHELF_GAP
+    shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - nx0, d["hl"] + EDGE_IN - by1 - SHELF_GAP,
+                                               top - NORTH_CLR, centered=False)
+                        .translate((nx0, by1 + SHELF_GAP, t + NORTH_CLR)))
+    shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, SHELF_GAP + 0.01,
+                                               top - NORTH_CLR, centered=False)
+                        .translate((bx1 + SHELF_GAP, by1 - 0.005, t + NORTH_CLR)))      # the two, one piece
     return {"comb": comb, "filter": strip, "shelf": shelf}
 
 
@@ -168,6 +218,6 @@ if __name__ == "__main__":
     d = dims()
     p = parts()
     print("comb x %.2f..%.2f  y %.2f..%.2f  top %.2f above the board" % (
-        d["x"][0] - RIM, d["x"][1] + RIM, d["y"][0] - END, d["y"][1] + END_PLUS, STACK_TOP))
+        d["x"][0] - RIM, d["x"][1] + RIM, -d["hl"], d["y"][1] + END_PLUS, STACK_TOP))
     print("wall between two strings' cells %.2f, chimney to cell %.2f" % (d["wall_next"], WALL_EMIT))
     print("volume: comb %.0f mm3, strip %.0f mm3" % (p["comb"].val().Volume(), p["filter"].val().Volume()))

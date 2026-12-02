@@ -3141,8 +3141,7 @@ def _body() -> cq.Workplane:
 # JOINT (x_j, where the walls and floor end) to the end, the full height (the bed under it to the
 # bridge axle's top), PRINTED +X -> -X (EP_UP). Just enough of it to:
 #   - hold each GUIDE ROD (its seat from the plate's back, ~24 deep: ROD_TIP);
-#   - be the ROD PLATE (x_j .. ROD_PLATE[1]), with the balls' windows; it stays under the pickup
-#     (PLATE_TOP) where the pickup reaches it;
+#   - be the ROD PLATE (x_j .. ROD_PLATE[1]), with the balls' windows;
 #   - hold the 4 AXLES (the three bend rows and the bridge): each slides in from the -Y face to a
 #     STOP AXLE_STOP_T short of the +Y face, where a PUSH hole lets a 2.5 key push it back out;
 #   - put a FINGER in all 9 gaps between the strings (each lane LANE_HW each side of a string,
@@ -3153,9 +3152,6 @@ def _body() -> cq.Workplane:
 # user, 2026-11-18: the + 0.2 they had here printed tight)
 EP_AXLE_BORE = D.BRIDGE_AXLE_D + 0.4
 EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_BORE / 2 + 3 * D.BEAD   # 14.5: over the bridge axle
-PLATE_TOP = -20.5                                    # under the pickup ...
-PLATE_LOW_X = -20.0                                  # ... where it reaches (x -21)
-PICK_Y = (-52.9, 51.1)                               # the pickup's y, and 1 each side
 LANE_HW = D.BRG688_W / 2 + COMB_CLR                  # 2.6: a string's lane, its bearings in it
 LANE_WALL = 2 * D.BEAD                               # a lane's floor over the next row's axle bore
 EP_BRG_CLR = 1.0                                     # a lane's roof / floor off a bearing's rim
@@ -3407,10 +3403,9 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
     e = ep_x()
     xj, xe = e["x_j"], e["x_end"]
     w = box_at(xe - xj, y1 - y0, EP_TOP - z0, x=(xj + xe) / 2, y=(y0 + y1) / 2, z=(z0 + EP_TOP) / 2)
-    if PLATE_LOW_X > xj:                                         # low under the pickup
-        w = w.cut(box_at(PLATE_LOW_X - xj + 1, PICK_Y[1] - PICK_Y[0], EP_TOP - PLATE_TOP + 1,
-                         x=(xj - 1 + PLATE_LOW_X) / 2, y=sum(PICK_Y) / 2,
-                         z=(PLATE_TOP + EP_TOP + 1) / 2))
+    # (NO RELIEF UNDER THE PICKUP any more: user, 2026-12-02. It was a step down to z -20.5 across the
+    # pickup's width where the pickup reached x -20; the pickup ends at x -34 now and the joint face is
+    # at -20.2, so all that was left of it was a 0.2 mm skim off this face.)
     heads = []        # the M3 heads' holes, cut AFTER the rods' bosses (a boss filled one back in)
     head_ends = []    # ...each one's float, end to end (the seats' walls are judged on them)
     for i in strings:                                           # the lanes, and the windows
@@ -3564,7 +3559,12 @@ def ep_raised_y() -> tuple:
     ys = sorted(y_of(i) for i in range(N))
     finger = min(b - a for a, b in zip(ys, ys[1:])) - 2 * LANE_HW
     a, b = axle_span()
-    return min(ys[0] - LANE_HW - finger, a), max(ys[-1] + LANE_HW + finger, b + AXLE_STOP_T)
+    # ...AND AS FAR AS THE OPTICAL BOARD REACHES (user, 2026-12-02: "extend the prism we draw initially
+    # for the string rollers to go all the way to the PCB extent"): R2's board runs 11.5 past the
+    # band at +Y (its ribbon end), and the raised block beside it ended short, leaving a notch.
+    from . import deck_v2_region as _VR
+    return (min(ys[0] - LANE_HW - finger, a, _VR.OPT_R2_Y[0]),
+            max(ys[-1] + LANE_HW + finger, b + AXLE_STOP_T, _VR.OPT_R2_Y[1]))
 
 
 @_lru_cache(maxsize=None)

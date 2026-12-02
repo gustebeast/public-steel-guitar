@@ -305,7 +305,7 @@ for ref, tgt, mm, why in (
         
         ("R63", "U4", 6.0, ""), ("C13", "U5", 3.5, ""),
         ("R34", "U11", 4.0, "MID divider at its buffer"), ("R35", "U11", 4.0, ""), ("C114", "U11", 4.0, ""),
-        ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "R42", 5.0, ""),
+        ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "U11", 6.0, ""),
 
         ("R52", "U6", 6.0, ""), ("R53", "U6", 6.0, ""), ("R54", "U6", 6.0, ""), ("R55", "U6", 6.0, "")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
@@ -336,6 +336,48 @@ if os.path.exists(_kept) and not os.environ.get("OPTICAL_NO_PLACEMENT"):
             for g in R:                       # a held part answers to no floorplan band
                 if g.get("kind") == "region":
                     g["free"] = sorted(set(g.get("free", [])) | {ref})
+
+# THE +Y END'S PARTS -X OF THE RIBBON HEADER GO UNDERNEATH TOO (2026-12-02, the user: "the area -x of
+# the ribbon is empty on the board underside. Could we move more components there from the top?").
+# The regulators, the bus switch, the DAC, the MID buffer and their small parts. The placer seats a
+# FREE underside part only inside the trench, so each keeps its top-side seat, turned over in place
+# with its own group: a group mirrored about its chip's centre keeps every capacitor at its pin.
+#   Y mirror about yc: (x, y, rot) -> (x, 2 yc - y, -rot)       X mirror about xc: -> (2 xc - x, y, 180 - rot)
+# What stays on top there: the emitter regulator's group (it stands over the header, its output
+# capacitor with it) and the parts +X of the header.
+_fx = {g["ref"]: g for g in R if g.get("kind") == "fixed"}
+NORTH_GROUPS = (                      # (chip, axis, the parts that turn with it)
+    ("U9", "x", ("U9", "C6", "C7")),                           # rows on its -X / +X sides: they change sides
+    ("U6", "y", ("U6", "C15", "R52", "R53", "R54", "R55")),
+    ("U11", "y", ("U11", "R34", "R42", "C114", "C133")),
+    ("U5", "y", ("U5",)),
+    ("C8", "y", ("C8",)), ("C13", "y", ("C13",)),
+)
+NORTH_UNDER = [x for _, _, m in NORTH_GROUPS for x in m]
+for _chip, _ax, _mem in NORTH_GROUPS:
+    _c = list(_fx[_chip]["xy"])
+    for _ref in _mem:
+        _g = _fx[_ref]
+        if _ax == "y":
+            _g["xy"], _g["rot"] = [_g["xy"][0], round(2 * _c[1] - _g["xy"][1], 4)], (-_g["rot"]) % 360.0
+        else:
+            _g["xy"], _g["rot"] = [round(2 * _c[0] - _g["xy"][0], 4), _g["xy"][1]], (180.0 - _g["rot"]) % 360.0
+        r("side", "the +Y end, -X of the ribbon header: underneath", "user 2026-12-02", ref=_ref, side="B")
+# ...and moved clear of what they now share a side with: the header's courtyard (the MID buffer's group
+# stood over it), and each other where a mirrored capacitor landed on a neighbour
+for _ref, (_dx, _dy) in {"U11": (-1.6, 0.0), "R34": (-1.6, 0.0), "R42": (-1.6, 0.0), "C114": (-1.6, 0.0),
+                         "C133": (-1.6, 0.0), "C8": (-3.9, 0.0), "U5": (0.15, 0.0), "R55": (0.0, 0.4)}.items():
+    _fx[_ref]["xy"] = [round(_fx[_ref]["xy"][0] + _dx, 4), round(_fx[_ref]["xy"][1] + _dy, 4)]
+
+# ...and the emitter regulator's two capacitors, which stood on top -X of the regulator (the user,
+# 2026-12-02: keep the top clear -X of the regulator so the comb's guard covers it): underneath, the
+# output one where it was, the input one 1.75 further -X, clear of the header's courtyard. Each keeps
+# its rail pad toward the regulator's pin (an X mirror: rot -> 180 - rot).
+for _ref, _dx, _dy in (("C10", 0.0, 0.5), ("C9", -1.75, -0.5)):
+    _g = _fx[_ref]
+    _g["xy"], _g["rot"] = [round(_g["xy"][0] + _dx, 4), round(_g["xy"][1] + _dy, 4)], (180.0 - _g["rot"]) % 360.0
+    r("side", "the +Y end, -X of the emitter regulator: underneath", "user 2026-12-02", ref=_ref, side="B")
+NORTH_UNDER += ["C9", "C10"]
 
 json.dump(R, open(os.path.join(HERE, "intent.json"), "w"), indent=1)
 print(len(R), "rules;", len(back), "parts underneath")
