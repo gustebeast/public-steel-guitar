@@ -979,19 +979,19 @@
    "v": 0.0,
    "why": "not connected"
   },
-  "U3_P13_NC": {
+  "U3_P02_NC": {
    "v": 0.0,
    "why": "not connected"
   },
-  "U3_P14_NC": {
+  "U3_P05_NC": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U3_P10_NC": {
    "v": 0.0,
    "why": "not connected"
   },
   "U3_P15_NC": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U3_P16_NC": {
    "v": 0.0,
    "why": "not connected"
   },

@@ -150,12 +150,25 @@ for k in range(5):
       xy=[ADC_X - 3.1, cy - 2.0], rot=90.0, hold="physical")
 # the expander mid-board (its ten enable lines fan both ways), above the third converter's
 # capacitors: placed free it came after the input capacitors and found no room
+U3_Y = (SY[4] + SY[5]) / 2.0 + 8.9        # the generator's expander_fan uses the same figure
 r("fixed", "expander mid-board, between the second and third converters", "hand", ref="U3",
-  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 8.3], rot=0.0, hold="physical")   # 2.3 mm above the capacitors below:
-# its bottom row is five signals, and at 1.3 mm there was one via site for them (EMIT_EN8 / 9 open, ob38)
-# its bypass above its VCC pin (pin 21): free, it seated 17 mm away (ob38 quality A2)
-r("fixed", "expander bypass above its VCC pin", GEN, ref="C14",
-  xy=[ADC_X + 0.73, (SY[4] + SY[5]) / 2.0 + 8.3 + 3.25], rot=0.0, hold="physical")   # under converter 2's input row
+  xy=[ADC_X, U3_Y], rot=0.0, hold="physical")
+# 8.9: its -Y via row stands 0.55 above the three tracks the converter below sends +X over its
+# capacitors, and its bypass ends 0.19 under converter 2's input-row vias (2026-12-02)
+# its bypass in the notch of its -X +Y corner, supply pad toward VCC (pin 21, 2.4 mm along the +Y
+# face): above the pins it stood under converter 2's via row. Free, it seated 17 mm away (ob38 A2)
+r("fixed", "expander bypass at its -X +Y corner", GEN, ref="C14",
+  xy=[ADC_X - 2.6, U3_Y + 2.75], rot=180.0, hold="physical")
+r("keepout", "the expander's ring of vias", "optical_board.expander_fan",
+  poly=[[ADC_X - 3.45, U3_Y - 3.3], [ADC_X + 3.45, U3_Y - 3.3], [ADC_X + 3.45, U3_Y + 3.2], [ADC_X - 3.45, U3_Y + 3.2]],
+  **{"except": ["U3", "C14"]})
+for k in range(5):
+    cy = (SY[2 * k] + SY[2 * k + 1]) / 2.0
+    for nm, (x0, x1, y0, y1) in (("the via row under the input capacitors", (-3.4, 3.4, -6.6, -5.97)),
+                                 ("the audio-bus tracks over the +Y capacitors", (-2.7, 3.38, 4.75, 5.75)),
+                                 ("the bus vias +X of the cell", (2.65, 3.38, -1.1, 4.75))):
+        r("keepout", "converter cell: " + nm, "optical_board.converter_escapes",
+          poly=[[ADC_X + x0, cy + y0], [ADC_X + x1, cy + y0], [ADC_X + x1, cy + y1], [ADC_X + x0, cy + y1]])
 r("near", "shutdown line's delay capacitor and pull-up by the first converter", GEN, ref="Cs19", target="U14",
   max_mm=8.0, hard=False)
 r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)
