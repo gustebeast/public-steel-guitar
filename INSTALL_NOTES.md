@@ -2995,3 +2995,6 @@ there still hold.
   - The weakest clamp after 4 passes is 526 N (slip is 447).
   - Tie threads go 9.7 and 11.1 into the standoff.
 - **Antenna moved 0.4 mm +Y** (base at y -73.6, was -74.0): the thicker, lower Metals Depot bar came within 14.8 mm of the dipole (the gate needs 15). It now sits about 15.2 from both the -Y wall bar and motor 8.
+- **Middle section flipped** (2026-12-02): `body_1` now prints **+X face down**, building toward -X, so the antenna tab starts flat on the plate. The antenna moved 2.65 mm +X to put the tab right on that seam (still 15.2 mm from the nearest metal). `body_0` and `body_2` still print -X face down.
+- **Seam keys:** only between `body_0` and `body_1` (two square pegs). Between `body_1` and `body_2` both faces are bed faces, so there are none: line the sections up on a flat table with a straightedge along the walls before tightening the endplates; the clamp holds them where they are.
+- **Antenna tab:** the cheeks are now plain ribs on its -X side; the old ribs on its +X side are gone. The nut driver still goes on along the axis before the dipole.
