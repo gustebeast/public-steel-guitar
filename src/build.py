@@ -864,9 +864,11 @@ PRINT_ORIENTATION["endplate"] = PO.from_build_dir(
                 "round holes along X); the axle bores peak -X, the lanes reach EP_DROOP into the "
                 "rod plate for the bridge's sag")
 for _n in [n for n in PARTS if n.startswith("body_") and n[5:].isdigit()]:
+    _up = DB_.SECTION_UP[int(_n[5:])]
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
-        DB_.BODY_UP, "direct_bench.BODY_UP: every body section PRINTS -X -> +X, its -X face on the bed "
-                     "(user, 2026-12-02: seams are a bed face on a top face)")
+        _up, "direct_bench.SECTION_UP: this body section PRINTS %s, its %s face on the bed (user, "
+             "2026-12-02: the middle one +X -> -X, the antenna's tab flat on its bed)"
+             % (("-X -> +X", "-X") if _up[0] > 0 else ("+X -> -X", "+X")))
 for _n in [n for n in PARTS if n.startswith("collar_") and n[7:].isdigit()]:
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
         DB_.COLLAR_UP, "direct_bench.COLLAR_UP: the collar PRINTS +X -> -X, its +X face on the bed (user, "

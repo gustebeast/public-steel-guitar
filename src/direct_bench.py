@@ -3029,18 +3029,17 @@ def _bar_washers() -> list:
 #   TAB    a tombstone standing up off the floor, its -X face at BOSS_X, PANEL_T thick, carrying
 #          the kit's D-hole (Ø6.5, one flat 6.0 across -- the bulkhead's thread is keyed by it, so
 #          the nut tightens with no spanner on the hex) on the dipole's axis; round over the axis,
-#          ANT_TAB_R = the nut's corners + two beads. Two ribs on its +X side, at its edges (clear
-#          of the bulkhead's hex and its cable), to the floor. Hex + toothed washer +X, nut -X.
+#          ANT_TAB_R = the nut's corners + two beads. Hex + toothed washer +X, nut -X.
 #   CLIP   one saddle ANT_CLIP_FROM_TIP from the tip, so a stomp cannot wag the dipole: a Ø8 bore
 #          (ANT_CLIP_CLR over the body) open on top to ANT_SNAP_W, a 45 deg lead-in over that.
-# PRINTED with the body, ALONG X (-X -> +X, 2026-12-02), in the middle of a section: the tab's -X
-# face is a ceiling there, so it is SQUARE (to its top, ANT_TAB_R over the axis) and BRIDGES between
-# two CHEEKS, one each side ANT_CHEEK[0] off the axis, that lean 45 deg back down to the floor on
-# its -X side. The cheeks stand clear of the nut: a nut driver (S8, ~13 across) goes on it along the
-# axis before the dipole does. The D-hole lies along the build now (its profile in the layers).
+# PRINTED with the body, ALONG X: the tab's +X face IS the seam between the middle and last
+# sections (user, 2026-12-02: src.antenna puts it there), and the middle section builds +X -> -X
+# from that face, so the tab prints FLAT ON THE PLATE (washer side down, nut side its top). Two
+# CHEEKS, one each side ANT_CHEEK[0] off the axis, rib it to the floor on its -X side, clear of the
+# nut: a nut driver (S8, ~13 across) goes on it along the axis before the dipole does. The D-hole
+# lies along the build (its profile in the layers).
 ANT_TAB_R = 9.24 / 2 + 2 * D.BEAD                 # the nut's corners (S8) + two beads round them
 ANT_CHEEK = (8.0, 2 * D.BEAD)                     # the cheeks: inner face off the axis (y), thick
-ANT_RIB = (2 * D.BEAD, 6.0)                       # the tab's ribs: thick (y), out along +X at the floor
 ANT_CLIP_FROM_TIP = 26.5                          # the saddle's centre from the dipole's tip (lead: x ~ -320)
 ANT_CLIP_L = 8.0                                  # its length along the dipole
 ANT_CLIP_CLR = 0.2                                # its bore over the dipole's Ø8
@@ -3056,42 +3055,39 @@ def _antenna_mount() -> tuple:
     assert A.AXIS == (-1.0, 0.0, 0.0), "the mount is drawn for a dipole lying along -X"
     c0 = body_box()["inner"][2][0]                  # the floor's top
     x0, x1 = A.BOSS_X, A.BOSS_X + A.PANEL_T
+    assert abs(x1 - body_seams()[1]) < 1e-6 and body_up_at(x0 - 0.1)[0] < 0, \
+        "the antenna's tab is not on the middle section's bed (src.antenna.BASE vs body_seams)"
     r = ANT_TAB_R
     zt = bz + r                                     # the tab's (square) top
     cg, ct = ANT_CHEEK
     tab = box_at(x1 - x0, 2 * cg, zt - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + zt) / 2 - 0.005)
-    for sg in (-1, 1):                              # the cheeks: the -X face bridges between them
+    for sg in (-1, 1):                              # the cheeks: ribs to the floor, -X side
         yo = by + sg * (cg + ct / 2)
         tab = tab.union(cq.Workplane("XZ", origin=(0, yo + ct / 2 + 0.01, 0))
                         .polyline([(x0 - (zt - c0), c0 - 0.01), (x1, c0 - 0.01), (x1, zt), (x0, zt)])
                         .close().extrude(ct + 0.02))
-    rl, rt = ANT_RIB[1], ANT_RIB[0]
-    for sg in (-1, 1):                              # ribs: a right triangle (XZ) at each edge
-        yc = by + sg * (r - rt / 2)
-        rib = (cq.Workplane("XZ", origin=(0, yc + rt / 2, 0))
-               .polyline([(x1 - 0.01, c0 - 0.01), (x1 + rl, c0 - 0.01), (x1 - 0.01, bz)]).close()
-               .extrude(rt))
-        tab = tab.union(rib)
     # the saddle clip
     tip = bx - A.DIPOLE_L
     cx = tip + ANT_CLIP_FROM_TIP
     rb = A.DIPOLE_R + ANT_CLIP_CLR
     zt = bz + math.sqrt(rb * rb - (ANT_SNAP_W / 2) ** 2)     # the mouth: the bore's chord = ANT_SNAP_W
     hw = rb + D.MIN_WALL_2P
-    # the body builds -X -> +X (BODY_UP): the saddle's -X end leans back 45 deg off the floor, so
-    # it starts on the floor and grows up, the bore through it all
+    # the saddle's end toward its section's BED (body_up_at) leans back 45 deg off the floor, so it
+    # starts on the floor and grows up, the bore through it all
     zc_top = zt + ANT_LEAD
     xa_, xb_ = cx - ANT_CLIP_L / 2, cx + ANT_CLIP_L / 2
-    clip = (cq.Workplane("XZ", origin=(0, by + hw, 0))
-            .polyline([(xa_ - (zc_top - c0), c0 - 0.01), (xb_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)])
-            .close().extrude(2 * hw))
+    h_ = zc_top - c0
+    if body_up_at(cx)[0] > 0:
+        prof, xm, xn = [(xa_ - h_, c0 - 0.01), (xb_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)], xa_ - h_ - 1, xb_ + 1
+    else:
+        prof, xm, xn = [(xa_, c0 - 0.01), (xb_ + h_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)], xa_ - 1, xb_ + h_ + 1
+    clip = (cq.Workplane("XZ", origin=(0, by + hw, 0)).polyline(prof).close().extrude(2 * hw))
     # the hole: Ø D_HOLE_D with its flat on +Z, D_HOLE_FLAT across from the far side
     hd = A.D_HOLE_D
     flat = A.D_HOLE_FLAT - hd / 2                   # the flat's distance from the axis
     hole = cyl_x(hd, x1 - x0 + 2, x0 - 1, y=by, z=bz).cut(
         box_at(x1 - x0 + 4, hd + 1, hd, x=(x0 + x1) / 2, y=by, z=bz + flat + hd / 2))
-    xm = xa_ - (zc_top - c0) - 1                    # the bore and mouth run through the lean too
-    lm = xb_ + 1 - xm
+    lm = xn - xm                                    # the bore and mouth run through the lean too
     bore = cyl_x(2 * rb, lm, xm, y=by, z=bz)
     mouth = (cq.Workplane("YZ", origin=(xm, 0, 0))
              .polyline([(by - ANT_SNAP_W / 2, zt), (by + ANT_SNAP_W / 2, zt),
@@ -3125,9 +3121,10 @@ def _antenna_parts() -> list:
 
 # THE BODY PRINTS ALONG X, IN SECTIONS (user, 2026-12-02: v1's sections printed -Z -> +Z and the
 # printer cannot hold a true right angle up a tall part, so their seams showed; "change the chassis
-# to print along the x axis. This way the seam between sections can be a top/bottom layer"). Every
-# section BUILDS -X -> +X (BODY_UP): its -X face on the bed, its +X face the last layer, so each
-# seam is a bed face against a top face. The bed is the X2D's (255 x 255 x 260): the body's
+# to print along the x axis. This way the seam between sections can be a top/bottom layer"). Each
+# section builds along X in SECTION_UP: the first and last -X -> +X (BODY_UP), the MIDDLE +X -> -X
+# (user, 2026-12-02: so the antenna's tab starts flat on its bed). Its seams: a top face on a top
+# face (first | middle), and a bed face on a bed face (middle | last). The bed is the X2D's (255 x 255 x 260): the body's
 # section (177 x 116) fits two to a plate, each at most SECTION_MAX tall. THREE sections (user,
 # 2026-12-02: "get it down to three"):
 #
@@ -3136,11 +3133,14 @@ def _antenna_parts() -> list:
 #   - the anchor screws' depth guides RAMP 45 deg up off the wall from just past the END FOLDS
 #     (user: "start the ramp right at the anchor edge"), and the brain board's U leans on the same
 #     line, so they print in the middle of a section;
-#   - the antenna's tab: its -X face bridges between two cheeks (ANT_CHEEK).
-# THE SEAMS' KEYS: SEAM_KEY square tenons on each section's top face, into sockets in the next
-# one's bed face (peaked +X, so their ends print), one in each wall under its bar's channel. The
-# bars, in their channels the whole length, and the endplates' screws hold the sections together.
+#   - the antenna's tab is ON the middle | last seam (src.antenna follows the seam).
+# THE SEAMS' KEYS: SEAM_KEY square tenons, one in each wall under its bar's channel, on a section's
+# TOP face into a socket in the other's (peaked, so its end prints). A BED-to-BED seam has none:
+# neither face can grow one (user, 2026-12-02: the endplates' clamp holds the sections where they
+# were when it was tightened -- line them up on a flat table and a straightedge). The bars, in their
+# channels the whole length, and the endplates' screws hold the sections together.
 BODY_UP = (1.0, 0.0, 0.0)
+SECTION_UP = ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0))   # each section's build direction
 SECTION_MAX = 250.0                                 # tallest section on the X2D (260 build height)
 FOLD_CLR = 0.3                                      # the depth guides' ramp past the fold's edge, at the fold
 BODY_LAYER = 0.4                                    # every section a whole number of layers (user, 2026-12-02)
@@ -3185,25 +3185,45 @@ def _seam_key_sites() -> list:
     return [(y, zk) for y in bar_y()]
 
 
-def _seam_tenon(x: float, y: float, z: float) -> cq.Workplane:
+def body_up_at(x: float) -> tuple:
+    """The build direction of the section that holds x."""
+    for (a, b), up in zip(body_spans(), SECTION_UP):
+        if a <= x <= b:
+            return up
+    raise ValueError(f"x {x:.2f} is off the body")
+
+
+def _seam_tenon(x: float, y: float, z: float, d: float = 1.0) -> cq.Workplane:
+    """A key standing on a face at x, out along d (+1: +X)."""
     k = SEAM_KEY
-    t = box_at(SEAM_KEY_L + 0.01, k, k, x=x + (SEAM_KEY_L - 0.01) / 2, y=y, z=z)
-    return t.edges(">X").chamfer(SEAM_KEY_LEAD)
+    t = box_at(SEAM_KEY_L + 0.01, k, k, x=x + d * (SEAM_KEY_L - 0.01) / 2, y=y, z=z)
+    return t.edges(">X" if d > 0 else "<X").chamfer(SEAM_KEY_LEAD)
 
 
-def _seam_socket(x: float, y: float, z: float) -> cq.Workplane:
-    """Into a bed face at x: the tenon's room and a 45 deg pyramid over it (its end prints)."""
+def _seam_socket(x: float, y: float, z: float, s: float = 1.0) -> cq.Workplane:
+    """Into a face at x, along s (+1: +X): the tenon's room and a 45 deg pyramid past it (in a bed
+    face its end is then a roof that prints; in a top face a pit, harmless)."""
     k = SEAM_KEY + 2 * SEAM_KEY_CLR
     d = SEAM_KEY_L + SEAM_KEY_CLR
-    box = box_at(d + 1.0, k, k, x=x + (d - 1.0) / 2, y=y, z=z)
-    tip = (cq.Workplane("YZ", origin=(x + d, y, z)).rect(k, k)
-           .workplane(offset=k / 2).rect(0.01, 0.01).loft())
+    box = box_at(d + 1.0, k, k, x=x + s * (d - 1.0) / 2, y=y, z=z)
+    tip = (cq.Workplane("YZ", origin=(x + s * d, y, z)).rect(k, k)
+           .workplane(offset=s * k / 2).rect(0.01, 0.01).loft())
     return box.union(tip)
 
 
+def seam_keys(j: int):
+    """Seam j (between sections j and j + 1): which side carries the keys' tenons -- 'lo' (section j,
+    its +X face a top face), 'hi' (section j + 1, its -X face a top face) or None (bed on bed)."""
+    if SECTION_UP[j][0] > 0:
+        return "lo"
+    if SECTION_UP[j + 1][0] < 0:
+        return "hi"
+    return None
+
+
 def body_section(k: int) -> cq.Workplane:
-    """Section k of the body as it prints (still in the world frame): its slab of _body, the keys'
-    tenons on its +X face, their sockets in its -X face."""
+    """Section k of the body as it prints (still in the world frame): its slab of _body, the seams'
+    keys (seam_keys) -- a tenon where its face is a top face, the socket in the other."""
     spans = body_spans()
     x0, x1 = spans[k]
     (_, _), (y0, y1), (z0, z1) = body_box()["outer"]
@@ -3211,10 +3231,18 @@ def body_section(k: int) -> cq.Workplane:
     w = _kept(_body).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
                                       y=(y0 + y1) / 2, z=(z0 + z1) / 2))
     for y, z in _seam_key_sites():
-        if k + 1 < len(spans):
-            w = w.union(_seam_tenon(x1, y, z))
-        if k > 0:
-            w = w.cut(_seam_socket(x0, y, z))
+        if k + 1 < len(spans):                       # its +X seam
+            side = seam_keys(k)
+            if side == "lo":
+                w = w.union(_seam_tenon(x1, y, z, 1.0))
+            elif side == "hi":
+                w = w.cut(_seam_socket(x1, y, z, -1.0))
+        if k > 0:                                    # its -X seam
+            side = seam_keys(k - 1)
+            if side == "lo":
+                w = w.cut(_seam_socket(x0, y, z, 1.0))
+            elif side == "hi":
+                w = w.union(_seam_tenon(x0, y, z, -1.0))
     return w
 
 
