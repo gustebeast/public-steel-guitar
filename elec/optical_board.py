@@ -53,7 +53,7 @@ P = Pin.types.PASSIVE
 # A 22 uF 0603 at 4.6 V keeps roughly a third of its value: the emitter rail carries three, and
 # its droop inside one 10 us pulse (about 0.3 V at full current) repeats every cycle, so it is
 # part of the waveform the lock-in sees, not noise.
-C0402, C0805 = "Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0603_1608Metric"
+C0402, C0603 = "Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0603_1608Metric"
 R0402, R1206 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_1206_3216Metric"
 SOT23, SOT235, SOT236 = ("Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5",
                          "Package_TO_SOT_SMD:SOT-23-6")
@@ -94,7 +94,7 @@ FIRMWARE_NOTES = (
     "U3 P00-P07 = emitter enable strings 1-8, P10 / P11 = strings 9 / 10 (high = on; pulled down, so "
     "every emitter is off until the port is written). P12 = SHDNZ of all five converters (drive low to "
     "shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter sleeps "
-    "by its own I2C register). P13-P16 spare. P17 = emitter rail "
+    "by its own I2C register). P13-P16 are spare and open: set them as outputs driven low at start-up (as each converter's unused GPIO1, by its GPIO register). P17 = emitter rail "
     "enable (high = on; pulled down)",
     "Emitter rail: V = 4.62 - 1.11 x Vdac (U5 on 3.3 V). Emitter current = (V - 1.35) / 51 ohm: "
     "about 62 mA at Vdac 0, 0 below about 1.3 V of rail (Vdac 3.0 V). The DAC powers up at mid-scale "
@@ -180,13 +180,14 @@ def optical_board():
         rib[w] += j4[i + 1]
 
     # ── power: 5 V from the brain (its TPS2553 limits it to 1.6 A) ───────────────────────────
-    _cap("C1", "22uF", "5 V entry bulk, at J4", v5, gnd, C0805)
+    # 10 uF / 10 V (2026-12-01): the 22 uF 0603 was a 6.3 V part at 82 % of its rating on 5.17 V
+    _cap("C1", "10uF", "5 V entry bulk, at J4", v5, gnd, C0603)
     _cap("C2", "100nF", "5 V entry bypass, at J4", v5, gnd)
     # the analog and logic regulators sit behind a bead, the pulsed emitter rail in front of it
     # (R1's arrangement and its part: 600 ohm at 100 MHz, 1.3 A)
     _two("FB1", "BLM18KG601SN1D", "bead: the regulators' 5 V, behind the emitter rail's pulses "
          "(LCSC C85833, R1's)", v5, v5a, "Inductor_SMD:L_0603_1608Metric", prefix="FB")
-    _cap("C3", "10uF", "bead-side bulk for both 3.3 V regulators", v5a, gnd, C0805)
+    _cap("C3", "10uF", "bead-side bulk for both 3.3 V regulators", v5a, gnd, C0603)
     u8 = _named("U8", "TPS7A2033PDBVR", "3.3 V logic regulator: converter IOVDD, expander, DAC, bus "
                 "switch (LCSC C2862740)", SOT235, LDO_PINS)
     v5a += u8["IN"], u8["EN"]
@@ -204,7 +205,7 @@ def optical_board():
     Net("U9_NC").connect(u9["NC"])
     _cap("C6", "1uF", "U9 input", v5a, gnd)
     _cap("C7", "1uF", "U9 output", v3a, gnd)
-    _cap("C8", "10uF", "analog rail bulk", v3a, gnd, C0805)
+    _cap("C8", "10uF", "analog rail bulk", v3a, gnd, C0603)
 
     # ── MID: the amplifiers' virtual earth, R1's circuit (0.33 V, buffered, isolated from its bypass) ──
     mid_raw, mid_buf = Net("MID_RAW"), Net("MID_BUF")
@@ -221,7 +222,7 @@ def optical_board():
     v3a += u11["V+"]
     _cap("C115", "100nF", "U11 supply bypass", v3a, gnd)
     _res("R42", "100R", "isolates the buffer from MID's bypass (feedback taken before it)", mid_buf, mid)
-    _cap("C133", "10uF", "MID bypass: 0.33 ohm at the 48 kHz carrier", mid, gnd, C0805)
+    _cap("C133", "10uF", "MID bypass: 0.33 ohm at the 48 kHz carrier", mid, gnd, C0603)
 
     # ── the emitter rail: 0.9 to 4.6 V by I2C ──────────────────────────────────────────────
     # U4's feedback node gets a third resistor from the DAC: V = 0.8 (1 + R1/R2) + (0.8 - Vdac) R1/R3
@@ -235,10 +236,12 @@ def optical_board():
     vled += u4["OUT"]
     led_adj += u4["ADJ"]
     led_en += u4["EN"]
-    _cap("C9", "10uF", "U4 input", v5, gnd, C0805)
+    _cap("C9", "10uF", "U4 input", v5, gnd, C0603)
     for k in range(3):
-        _cap("C%d" % (10 + k), "22uF", "emitter rail bulk: ten emitters at 62 mA for 10 us droop it "
-             "0.1 V", vled, gnd, C0805)
+        # the 10 V part (2026-12-01): the 6.3 V one stood at 82 % of its rating on a 4.74 V rail
+        # (voltage_check). Still an 0603, for the height under the strings (see C0603 above)
+        _cap("C%d" % (10 + k), "22uF/10V", "emitter rail bulk: ten emitters at 62 mA for 10 us droop it "
+             "about 0.3 V", vled, gnd, C0603)
     _res("R60", "30k 1%", "emitter rail feedback, top", vled, led_adj)
     _res("R61", "8k2 1%", "emitter rail feedback, bottom", led_adj, gnd)
     _res("R62", "27k 1%", "the DAC's arm into the feedback node", dac_out, led_adj)
@@ -303,7 +306,9 @@ def optical_board():
         en += u3[port]
         # 51 ohm on a 0.25 W 1206: 62 mA and 0.20 W at the rail's maximum with the gate stuck on.
         # THE SAME VALUE ON EVERY STRING (gauge agnostic): level is firmware's
-        _res("R%d" % i, "51R", "emitter ballast, string %d: (V_LED - 1.35) / 51" % i, vled, a, R1206)
+        # a 0.5 W 1206 (2026-12-01): at the rail's worst-case maximum (4.74 V, a 1.15 V emitter) the
+        # ballast carries 70 mA = 0.25 W, the whole rating of the plain 0.25 W part (voltage_check)
+        _res("R%d" % i, "51R/0.5W", "emitter ballast, string %d: (V_LED - 1.35) / 51" % i, vled, a, R1206)
         d = _part("D%d" % i, "LED_IR", "VSMB2000X01",
                   "IR emitter 940 nm, +-12 deg, reverse gullwing: under the board, dome up through "
                   "a plated hole on string %d's line (LCSC C5137034)" % i, EMITTER_FP,
@@ -474,6 +479,9 @@ J4_INSTRUMENT = (-26.46, 54.0)
 BOARD_NOTES = {
     "name": "optical_board",
     "silk_name": "OPTICAL BOARD", "silk_rev": "r2",
+    # footprint graphics moved to the fab layer (cadkit A18): no ink round the optics, and the
+    # converters' and the DAC's own outlines lie on the capacitors that stand at their pins
+    "strip_silk": ("D", "PD", "U14", "U15", "U16", "U17", "U18", "U5"),
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
     "board_x_instrument": list(BOARD_X), "board_y_instrument": list(BOARD_Y),
     "origin_instrument": list(ORIGIN_INSTRUMENT),
@@ -533,6 +541,127 @@ BOARD_NOTES = {
 }
 
 
+# ── cadkit's quality declarations (PCB_QUALITY.md) ──────────────────────────────────────────────
+_AMP = ["U%d" % (20 + i) for i in range(1, STRINGS + 1)]
+_ADC = ["U%d" % (14 + k) for k in range(5)]
+_CH = ["%d%s" % (i, sd) for i in range(1, STRINGS + 1) for sd in "AB"]
+QUALITY = {
+    # A1 / A26. +5 V arrives on two ribbon ways from the brain. The emitters are the big load: ten at
+    # the rail's maximum are 10 x (4.62 - 1.35) / 51 = 0.64 A, all of it through U4, the ballasts,
+    # the enable switches and the row switch. The analog side: ten dual op-amps (0.54 mA a channel,
+    # SBOS839), five converters (about 10 mA of AVDD each, SBAS993B), and the twenty sunlight drains
+    # at 1.6 mA each in full sun = 32 mA: 0.1 A declared. Digital: 0.05 A.
+    "power_paths": (
+        [{"net": "+5V", "from": "J4.%d" % w, "to": ["U4.4", "FB1.1"], "amps": 0.45} for w in (1, 2)]
+        + [{"net": "+5V_A", "from": "FB1.2", "to": ["U8.1", "U9.1"], "amps": 0.15},
+           {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"] + [u + ".19" for u in _ADC], "amps": 0.05},
+           {"net": "+3V3A", "from": "U9.5", "to": ["U11.5"] + [u + ".1" for u in _ADC] + [u + ".8" for u in _AMP]
+            + ["Qd%s.3" % n for n in _CH], "amps": 0.1},
+           # the two emitter trunks are tapped ten times along the board ("split": a uniformly
+           # tapped trunk drops what half its current would), and their drop is no supply budget:
+           # the rail is set by the DAC, and 150 mV along it is 3 mA of 64 on the far emitter,
+           # inside what the per-string gain calibration takes out. Unsplit at the default 50 mV
+           # the router drew them 1.00 / 0.95 mm and left 46 nets open (ob33, 2026-12-01).
+           # 300, not 150: the router's own sizing does not halve a split path (router.model.
+           # power_width charges the whole current to the far end), so 300 there is 150 real.
+           {"net": "V_LED", "from": "U4.5", "to": ["R%d.1" % i for i in range(1, STRINGS + 1)], "amps": 0.64,
+            "split": True, "max_drop_mv": 300},
+           {"net": "LED_ROW", "from": "Q1.3", "to": ["Q%d.2" % (10 + i) for i in range(1, STRINGS + 1)], "amps": 0.64,
+            "split": True, "max_drop_mv": 300}]
+        + [{"net": "LED_A%d" % i, "from": "R%d.2" % i, "to": ["D%d.2" % i], "amps": 0.064} for i in range(1, STRINGS + 1)]
+        + [{"net": "LED_K%d" % i, "from": "D%d.1" % i, "to": ["Q%d.3" % (10 + i)], "amps": 0.064}
+           for i in range(1, STRINGS + 1)]),
+    # A31: which pins on a power net are supplies (the rest are straps and enables)
+    "supply_pins": dict(
+        {"U3": {"21": "VCC"}, "U4": {"4": "IN"}, "U5": {"3": "VDD"}, "U6": {"14": "VCC"},
+         "U8": {"1": "IN"}, "U9": {"1": "IN"}, "U11": {"5": "V+"}},
+        **{u: {"1": "AVDD", "19": "IOVDD"} for u in _ADC},
+        **{u: {"8": "V+"} for u in _AMP}),
+    # A13: what the design leaves open
+    "unconnected": dict(
+        {"U3.13": "XL9535 P13, spare port pin: firmware sets P13-P16 as outputs driven low (FIRMWARE_NOTES)",
+         "U3.14": "XL9535 P14, spare port pin (as P13)", "U3.15": "XL9535 P15, spare port pin (as P13)",
+         "U3.16": "XL9535 P16, spare port pin (as P13)",
+         "U3.22": "XL9535 INT, an open-drain output: nothing on this board changes an input",
+         "U6.11": "TCA9543A INT, an open-drain output: no interrupt is routed through the switch",
+         "U8.4": "the maker's NC pin", "U9.4": "the maker's NC pin"},
+        **{u + ".5": "TLV320ADC3140 MICBIAS output: powered down at reset and never enabled (the photodiodes "
+                    "are biased from MID)" for u in _ADC},
+        **{u + ".20": "TLV320ADC3140 GPIO1: left at its reset function and unused; firmware sets it as a "
+                     "driven-low output (FIRMWARE_NOTES)" for u in _ADC}),
+    "waive": dict(
+        {"A32:R%d V_LED>LED_A%d" % (i, i): "V_LED is the trunk to all ten ballasts (0.64 A, split); this "
+                                           "ballast passes its own emitter's tenth of it" for i in range(1, STRINGS + 1)},
+        # the converters' supply and reference capacitors stand at their pins (TI SBAS993B s11.1
+        # Layout Guidelines, p.114: "decoupling capacitors for the power supplies must be placed
+        # close to the device pins"), 0.41-0.92 mm from the QFN against JLC's recommended 1.00 and
+        # over the IPC medium-density floor; JLC's DFM review is the check
+        **{"A34:Cs%d%d/U%d" % (k, j, 13 + k): "a converter's supply / reference capacitor at its pin (TI SBAS993B s11.1 "
+                                             "Layout Guidelines p.114); over the IPC medium-density floor -- JLC's DFM "
+                                             "review is the check" for k in range(1, 6) for j in (1, 3, 5, 6, 8)},
+        **{"A34:" + pair: "the row switch (a 1.0 x 0.6 DFN) stands in the 2 mm of the +X strip between string 5's "
+                          "pull-down and string 4's ballast: 0.6-0.7 mm to each neighbour against the recommended "
+                          "1.00, over the IPC medium-density floor (0.40) -- JLC's DFM review is the check"
+           for pair in ("Cg5B/Q1", "Q1/R15")},
+        # A17: an IDC ribbon is pressed whole, wire n = way n, with the same constant
+        # (harness.OPT_RIBBON) at both ends: nobody crimps or probes it by a way's name
+        **{"A17:J4 ways": "a 20-way 1.27 mm IDC ribbon header under the board, in the trench: the ribbon is pressed "
+                          "whole (wire n = way n, harness.OPT_RIBBON at both ends), nothing is crimped by name, and "
+                          "neither face has room for twenty words; way 1 is marked and the way order is in "
+                          "INSTALL_NOTES"}),
+    "net_groups": [
+        {"name": "twenty summing nodes: seven cathode lands, the amplifier's input, Rf, Cf and the drain's Rd",
+         "nets_like": "TIA_IN_[0-9]+[AB]", "count": 20, "pads": 11},
+        {"name": "twenty amplifier outputs: the output pin, Rf, Cf, the drain's Rg and the converter's capacitor",
+         "nets_like": "TIA_OUT_[0-9]+[AB]", "count": 20, "pads": 5},
+        {"name": "twenty sunlight drains: gate node (FET, two divider resistors, capacitor)",
+         "nets_like": "DRAIN_G_[0-9]+[AB]", "count": 20, "pads": 4},
+        {"name": "twenty sunlight drains: source node (FET and Rd)", "nets_like": "DRAIN_S_[0-9]+[AB]",
+         "count": 20, "pads": 2},
+        {"name": "ten emitters: anode from its ballast, cathode to its enable switch, the switch's gate",
+         "nets_like": "(LED_A|LED_K|EMIT_EN)[0-9]+", "count": 30},
+    ],
+    # A4: each multi-pin part's pin order, against its maker's document
+    "pinouts": {
+        "VSMB2000X01": "Vishay 81930 rev 1.5 p.4 (drawing 6.544-5391.02-4), read as an image 2026-12-01: seen from the "
+                       "dome side the cathode is on the left; the footprint is seen from the body side, so pad 1 "
+                       "(cathode) is at +X, pad 2 anode, pad 3 the plated hole on GND. To be checked against the "
+                       "fab's placement preview (open_items)",
+        "PZ1.27-2x10P TP": "HX PZ1.27 family drawing (as the brain's PZ1.27-2x8P ZZ, LCSC C22438123, p.1; this is "
+                           "the family's SMD TP, C41376042): a plain straight two-row header, the maker numbers "
+                           "nothing -- the numbering is KiCad's PinHeader_2x10_P1.27mm_Vertical_SMD (odd pads one "
+                           "row, even the other, 1 / 2 at one end) and the way order is the brain's optical "
+                           "ribbon (IDC: wire n = pin n)",
+        "VEMD8081": "Vishay 80218 rev 1.0 p.3, read as an image 2026-12-01: pin 1 bottom left seen from the top, 1-4 "
+                    "along the bottom, 8-5 along the top; pin 5 anode, the other seven and the exposed pad cathode. "
+                    "Footprint Steel:Vishay_VEMD8081_4.8x2.5mm drawn from the same page",
+        "DMN2300UFB4-7B": "Diodes DS35269 p.1 top view, read as an image 2026-12-01: the long land is the drain, of "
+                          "the two short ones the upper is the source and the lower the gate; turned 180 deg that "
+                          "is KiCad's Diodes_DFN1006-3 with pad 1 gate, 2 source, 3 (long) drain",
+        "AO3400A": "AOS AO3400A datasheet rev 3 p.1, package drawing: 1 G, 2 S, 3 D. Read 2026-09-30",
+        "DMG1012T-7": "Diodes DS35101 p.1 top view, read as an image 2026-12-01: gate bottom left, source bottom "
+                      "right, drain alone on top = SOT-523 pads 1 G, 2 S, 3 D",
+        "TLV9061IDBVR": "TI SBOS839N p.5 Figure 5-1 + Table 5-1, DBV: 1 OUT, 2 V-, 3 IN+, 4 IN-, 5 V+ (read 2026-11-18)",
+        "TLV9062IDGKR": "TI SBOS839N p.6 Figure 5-6 + Table 5-3, DGK: 1 OUT1, 2 IN1-, 3 IN1+, 4 V-, 5 IN2+, 6 IN2-, "
+                        "7 OUT2, 8 V+ (read 2026-11-18)",
+        "TLV320ADC3140IRTWT": "TI SBAS993B pp.4-5 RTW pinout + Pin Functions: 1 AVDD, 2 AREG, 3 VREF, 4 AVSS, 5 MICBIAS, "
+                              "6-13 IN1P..IN4M, 14 SHDNZ, 15 ADDR1, 16 ADDR0, 17 SCL, 18 SDA, 19 IOVDD, 20 GPIO1, "
+                              "21 SDOUT, 22 BCLK, 23 FSYNC, 24 DREG, pad VSS (read 2026-11-18)",
+        "XL9535QF24": "XINLUDA XL9535 datasheet rev 2.4 Table 2, QFN column: 1-8 P00-P07, 9 GND, 10-17 P10-P17, 18 A0, "
+                      "19 SCL, 20 SDA, 21 VCC, 22 INT, 23 A1, 24 A2 (the generator's XL_PINS)",
+        "AP7361C-Y5-13": "Diodes DS37274 rev 5-2 p.1, SOT89-5 top view, looked at as an image: 1 EN, 2 GND (and the "
+                         "tab), 3 ADJ, 4 IN, 5 OUT",
+        "MCP4725A0T-E/CH": "Microchip DS22039D p.1, SOT-23-6: 1 VOUT, 2 VSS, 3 VDD, 4 SDA, 5 SCL, 6 A0 (checked "
+                           "against the drawing 2026-12-01)",
+        "TCA9543APWR": "TI TCA9543A datasheet (ZHCSC97B) p.3, PW top view + Pin Functions, read 2026-12-01 (TSSOP-14): 1 A0, 2 A1, 3 RESET, 4 INT0, 5 SD0, 6 SC0, 7 GND, "
+                       "8 INT1, 9 SD1, 10 SC1, 11 INT, 12 SCL, 13 SDA, 14 VCC (the generator's SW_PINS)",
+        "TPS7A2033PDBVR": "TI SBVS338 fig. 5-4, DBV: 1 IN, 2 GND, 3 EN, 4 N/C, 5 OUT. Read 2026-10-04",
+    },
+}
+BOARD_NOTES["quality"] = QUALITY
+BOARD_NOTES["supply_pins"] = QUALITY["supply_pins"]
+
+
 def photodiode_links():
     """BOARD_NOTES["tracks"]: each photodiode's seven cathode lands joined under its own body.
 
@@ -542,17 +671,22 @@ def photodiode_links():
     anode, at the row's +X end), and a link between the rows at the -X end. Under the body, where no
     other part's copper can be; the router then has ONE piece to reach per photodiode. Board frame,
     as the placements: lands 1-4 are the -Y row."""
-    out = []
+    out, vias = [], []
     cx = BOARD_NOTES["sensor_x"] - PD_OPTICAL_DX
     for i, y in enumerate(BOARD_NOTES["string_y"], 1):
         for side, sgn in (("A", -1.0), ("B", 1.0)):
             net, cy = "TIA_IN_%d%s" % (i, side), y + sgn * PD_OFFSET
             r = lambda dx, dy: (round(cx + dx, 4), round(cy + dy, 4))
-            out.append((net, "F.Cu", 0.25, [r(0.69, 1.19), r(-2.0, 1.19), r(-2.0, -1.19), r(2.0, -1.19)]))
-    return out
+            out.append((net, "F.Cu", 0.25, [r(0.69, 1.14), r(-2.0, 1.14), r(-2.0, -1.14), r(2.0, -1.14)]))
+            # THE NODE'S WAY DOWN to its drain resistor underneath: one via on the link between the
+            # two rows, under the body, 0.6 mm from either land. Routed, five of these came back as
+            # open holes INSIDE a 0.54 x 0.45 land, where the hole takes the joint's paste (ob33
+            # quality A12 / A14, 2026-12-01).
+            vias.append((net,) + r(-2.0, 0.0))
+    return out, vias
 
 
-BOARD_NOTES["tracks"] = photodiode_links()
+BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = photodiode_links()
 
 
 if __name__ == "__main__":
@@ -561,6 +695,13 @@ if __name__ == "__main__":
     net_path = os.path.join(OUT_DIR, "optical_board.net")
     generate_netlist(file_=net_path)
     netcheck.no_orphan_pins(net_path)
+    try:
+        import volts_decl                   # A16: generated by voltage_check.py --declare optical_board
+        volts_decl.into(BOARD_NOTES, "optical_board")
+    except Exception as e:                  # the declaration is rebuilt once the netlist settles
+        print("volts_decl:", e)
+    import part_alternates
+    part_alternates.stamp(BOARD_NOTES)    # cadkit M42: alternates + waivers, one table
     with open(os.path.join(OUT_DIR, "optical_board.board.json"), "w") as f:
         json.dump(BOARD_NOTES, f, indent=2)
     print("optical_board netlist written; %d open items" % len(BOARD_NOTES["open_items"]))

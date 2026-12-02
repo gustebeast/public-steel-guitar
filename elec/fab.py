@@ -449,10 +449,12 @@ PASSIVES = {
     ("3R", "R_0603_1608Metric"):             "C23157",   # UniOhm 0603WAF300KT5E, 1 %, 100 mW; 26,653 in stock
     ("4mR 1W", "R_2512_6332Metric"):         "C326588",   # Yageo PA2512FKF7W0R004E, 1 %, 2 W; 9,402 in stock
     # optical_board R2 (2026-12-01)
+    ("51R/0.5W", "R_1206_3216Metric"):       "C6458010",  # Yageo AC1206FR-7W51RL, 1 %, 500 mW; extended, 3.4k (2026-12-01). The optical board's ballasts: 0.25 W at the rail's maximum
     ("51R", "R_1206_3216Metric"):            "C18019",   # UniOhm 1206W4F510JT5E, 1 %, 250 mW; 442,650 in stock
     ("30k 1%", "R_0402_1005Metric"):         "C25776",   # UniOhm 0402WGF3002TCE, 1 %; 5.1 M in stock
     ("27k 1%", "R_0402_1005Metric"):         "C25771",   # UniOhm 0402WGF2702TCE, 1 %; 305,460 in stock
     ("8k2 1%", "R_0402_1005Metric"):         "C25924",   # UniOhm 0402WGF8201TCE, 1 %; 467,083 in stock
+    ("22uF/10V", "C_0603_1608Metric"):       "C86295",   # Samsung CL10A226MP8NUNE, 10 V X5R 20 %; extended, 2.98 M (2026-12-01). The optical board's emitter rail (4.74 V max)
     ("22uF", "C_0603_1608Metric"):           "C59461",   # Samsung CL10A226MQ8NRNC, 6.3 V X5R 20 %; basic, 4.7 M in stock
     ("10uF", "C_0603_1608Metric"):           "C19702",   # Samsung CL10A106KP8NNNC, 10 V X5R 10 %; basic, 11.6 M in stock
     ("22uF", "C_0805_2012Metric"):           "C5674",    # Samsung CL21A226MQQNNNE, 6.3 V X5R 20 %; 5.7 M in stock. On 5 V or the emitter rail (4.6 V max)

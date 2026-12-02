@@ -141,7 +141,7 @@ for k in range(5):
 # the expander mid-board (its ten enable lines fan both ways), above the third converter's
 # capacitors: placed free it came after the input capacitors and found no room
 r("fixed", "expander mid-board, between the second and third converters", "hand", ref="U3",
-  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 7.5], rot=0.0, hold="physical")
+  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 7.9], rot=0.0, hold="physical")   # 1.0 mm off the capacitors below
 r("near", "shutdown line's delay capacitor and pull-up by the first converter", GEN, ref="Cs19", target="U14",
   max_mm=8.0, hard=False)
 r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)
@@ -179,7 +179,7 @@ for i, y in enumerate(SY, 1):
     # +X of the photodiodes (4.35 mm to the edge): the two probe pads, then along the edge the gate
     # pull-down beside them and the ballast on the line between this string and the next
     r("fixed", "ballast along the +X edge, on the line between two strings", GEN, ref="R%d" % i,
-      xy=[SX + 6.1, y - (4.58 if i == len(SY) else 4.68)], rot=90.0, hold="physical")
+      xy=[SX + 6.05, y - (4.52 if i == len(SY) else 4.68)], rot=90.0, hold="physical")
     r("fixed", "gate pull-down along the +X edge, beside its string's probe pads", GEN, ref="R%d" % (10 + i),
       xy=[SX + 6.2, y], rot=90.0, hold="physical")
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
@@ -224,14 +224,17 @@ r("keepout", "top side over the ribbon header's two pad rows: no via sites", "la
 r("fixed", "emitter rail regulator at the ribbon end, over the header", GEN, ref="U4",
   xy=[jx - 1.8, jy - 4.5], rot=180.0, hold="physical")
 r("fixed", "regulator input capacitor at the +5 V pin, ground pad outside the header's pad row", GEN,
-  ref="C9", xy=[jx - 3.995, jy - 1.25], rot=180.0, hold="physical")
+  ref="C9", xy=[jx - 4.06, jy - 1.25], rot=180.0, hold="physical")      # 0.5 mm off U4 (IPC medium density)
+# the bus switch's bypass at its VCC pin (pin 14, the +X end of its +Y row): free, it seated at
+# U9's enable pin 6.4 mm away (ob33 quality A2)
+r("fixed", "bus switch bypass at its VCC pin", GEN, ref="C15", xy=[-0.55, 49.6], rot=0.0, hold="physical")
 r("fixed", "feedback ground leg at the ADJ pin, ground pad on the lane between the header's rows", GEN,
   ref="R61", xy=[jx + 0.055, jy - 1.05], rot=90.0, hold="physical")
 for ref, dx, dy, rot, why in (
-        ("R60", -1.4, -1.4, 0.0, "feedback top leg, ADJ end beside the ground leg"),
+        ("R60", -1.4, -1.3, 0.0, "feedback top leg, ADJ end beside the ground leg"),
         ("R62", 1.5, -1.4, 180.0, "DAC's steering resistor, ADJ end beside the ground leg"),
         ("C10", -5.45, -5.65, 90.0, "emitter rail bulk at the regulator's output pin, -X of the header"),
-        ("U5", -8.4, -5.05, 180.0, "the DAC -X of the header: both its ground pins have via sites")):
+        ("U5", -8.4, -4.95, 180.0, "the DAC -X of the header: both its ground pins have via sites")):
     r("fixed", why, GEN, ref=ref, xy=[jx + dx, jy + dy], rot=rot, hold="physical")
 tall = sorted(ref for ref, p in parts.items() if p["fpid"].split(":")[-1] in TALL_FP)
 r("in_region", "power enters at the ribbon, and everything over 1.10 tall stands past the strings: the +Y end",
@@ -246,7 +249,7 @@ for ref, tgt, mm, why in (
         ("R63", "U4", 6.0, ""), ("C13", "U5", 3.5, ""),
         ("R34", "U11", 4.0, "MID divider at its buffer"), ("R35", "U11", 4.0, ""), ("C114", "U11", 4.0, ""),
         ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "R42", 5.0, ""),
-        ("C14", "U3", 3.5, ""), ("C15", "U6", 4.0, ""),
+        ("C14", "U3", 3.5, ""),
         ("R50", "U3", 10.0, "bus pull-ups"), ("R51", "U3", 10.0, ""),
         ("R52", "U6", 6.0, ""), ("R53", "U6", 6.0, ""), ("R54", "U6", 6.0, ""), ("R55", "U6", 6.0, "")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
