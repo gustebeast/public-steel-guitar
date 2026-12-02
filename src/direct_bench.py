@@ -61,6 +61,7 @@ import cadquery as cq
 from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
+from cadkit.holes import SHAFT_FIT_TEARDROP
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
 
 
@@ -3150,9 +3151,11 @@ def _body() -> cq.Workplane:
 #   - take the BAR ENDS: a POCKET (locating), the GAP, the BACK WALL the M3s pull on, and a
 #     tunnel from the +X end down to the screw heads.
 # THE AXLE BORES: v1's (bridge_endplate.AXLE_BORE, a teardrop at Ø8 + 0.4, a good fit in PETG-GF;
-# user, 2026-11-18: the + 0.2 they had here printed tight)
-EP_AXLE_BORE = D.BRIDGE_AXLE_D + 0.4
-EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_BORE / 2 + 3 * D.BEAD   # 14.5: over the bridge axle
+# user, 2026-11-18: the + 0.2 they had here printed tight). 2026-12-01: + 0.4 was "a touch loose" on the
+# wood bench; the fit coupon (8.25 / 8.30 / 8.35 / 8.40) picked 8.30, now cadkit's SHAFT_FIT_TEARDROP
+EP_AXLE_BORE = D.BRIDGE_AXLE_D + SHAFT_FIT_TEARDROP
+EP_AXLE_ROOM = D.BRIDGE_AXLE_D + 0.4                 # PINNED at the old bore: the heights and lanes sized off the bore stay put
+EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_ROOM / 2 + 3 * D.BEAD   # 14.5: over the bridge axle (pinned: only the bore itself got smaller)
 PLATE_TOP = -20.5                                    # under the pickup ...
 PLATE_LOW_X = -20.0                                  # ... where it reaches (x -21)
 PICK_Y = (-52.9, 51.1)                               # the pickup's y, and 1 each side
@@ -3423,7 +3426,7 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
         lo = za_i + WIN_Z[0]
         under = [zc for _, zc in axle_zs() if zc < za_i]
         if under:
-            lo = max(lo, max(under) + EP_AXLE_BORE / 2 + LANE_WALL)
+            lo = max(lo, max(under) + EP_AXLE_ROOM / 2 + LANE_WALL)   # pinned: the lanes do not move with the fit
         # THE LANE IS FILLED OVER ITS BEND BEARING (user, 2026-11-12: no string goes in there):
         # open from the window's floor up to EP_BRG_CLR over the bend bearing (a flat roof: it
         # is a side wall as printed, +X -> -X); solid from there up to a pocket with a flat floor
