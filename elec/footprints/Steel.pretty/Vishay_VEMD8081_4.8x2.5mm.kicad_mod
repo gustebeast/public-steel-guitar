@@ -75,16 +75,6 @@
 		(layer "F.Fab")
 		(uuid "22d1aa3d-c333-4135-8d8d-7ab65d87e9cc")
 	)
-	(fp_line
-		(start -2.6 0.6)
-		(end -2.6 1.5)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "d9312bdd-9f24-4e6c-8313-9737ccd084a5")
-	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(layer "F.Fab")

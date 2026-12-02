@@ -488,6 +488,9 @@ BOARD_NOTES = {
     # footprint graphics moved to the fab layer (cadkit A18): no ink round the optics, and the
     # converters' and the DAC's own outlines lie on the capacitors that stand at their pins
     "strip_silk": ("D", "PD", "U14", "U15", "U16", "U17", "U18", "U5"),
+    # the ribbon header's way-1 dot may stand inside its own courtyard: under the board the trench
+    # is as wide as the header, and every site beside way 1 is inside that outline
+    "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
     "board_x_instrument": list(BOARD_X), "board_y_instrument": list(BOARD_Y),
     "origin_instrument": list(ORIGIN_INSTRUMENT),
@@ -703,6 +706,23 @@ def photodiode_links():
 
 
 BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = photodiode_links()
+
+
+def row_switch_gate():
+    """Q1's gate pad gets its way out before anything is routed: a 0.5 mm stub toward -X and a via.
+
+    Routed free (ob38, 2026-12-01) the drain's track left its pad, went round the +Y side of the
+    part to a via at -X, and with the source's ground stitch on the -Y side the 0.4 x 0.25 gate pad
+    was sealed: LED_GATE stayed open. Q1 stands at (sensor_x + 6.1, string 5 + 1.7), rot 0, gate pad
+    at (-0.233, +0.225) from its centre (the intent's figures; the two must move together)."""
+    qx, qy = BOARD_NOTES["sensor_x"] + 6.1, BOARD_NOTES["string_y"][4] + 1.7
+    pad, via = (round(qx - 0.233, 4), round(qy + 0.225, 4)), (round(qx - 0.755, 4), round(qy + 0.268, 4))
+    return [("LED_GATE", "F.Cu", 0.2, [pad, via])], [("LED_GATE",) + via]
+
+
+_t, _v = row_switch_gate()
+BOARD_NOTES["tracks"] += _t
+BOARD_NOTES["vias"] += _v
 
 
 if __name__ == "__main__":

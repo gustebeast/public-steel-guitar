@@ -1049,11 +1049,9 @@
    "n": "SHDNZ"
   },
   "U14.15": {
-   "gnd": true,
    "n": "ADDR1_MISO"
   },
   "U14.16": {
-   "gnd": true,
    "n": "ADDR0_SCLK"
   },
   "U14.17": {
@@ -1128,11 +1126,9 @@
    "n": "SHDNZ"
   },
   "U15.15": {
-   "gnd": true,
    "n": "ADDR1_MISO"
   },
   "U15.16": {
-   "gnd": true,
    "n": "ADDR0_SCLK"
   },
   "U15.17": {
@@ -1207,11 +1203,9 @@
    "n": "SHDNZ"
   },
   "U16.15": {
-   "gnd": true,
    "n": "ADDR1_MISO"
   },
   "U16.16": {
-   "gnd": true,
    "n": "ADDR0_SCLK"
   },
   "U16.17": {
@@ -1286,11 +1280,9 @@
    "n": "SHDNZ"
   },
   "U17.15": {
-   "gnd": true,
    "n": "ADDR1_MISO"
   },
   "U17.16": {
-   "gnd": true,
    "n": "ADDR0_SCLK"
   },
   "U17.17": {
@@ -1365,11 +1357,9 @@
    "n": "SHDNZ"
   },
   "U18.15": {
-   "gnd": true,
    "n": "ADDR1_MISO"
   },
   "U18.16": {
-   "gnd": true,
    "n": "ADDR0_SCLK"
   },
   "U18.17": {

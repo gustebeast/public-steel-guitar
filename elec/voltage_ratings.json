@@ -1680,13 +1680,11 @@
     },
     "15": {
      "n": "ADDR1_MISO",
-     "max": "IOVDD+0.3",
-     "gnd": true
+     "max": "IOVDD+0.3"
     },
     "16": {
      "n": "ADDR0_SCLK",
-     "max": "IOVDD+0.3",
-     "gnd": true
+     "max": "IOVDD+0.3"
     },
     "17": {
      "n": "SCL_SSZ",
