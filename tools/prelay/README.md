@@ -19,3 +19,8 @@ Run from this folder. KiCad's python for `cudump.py` and `mazeapply.py`, plain p
 - `ampeco.py`, `pieceeco.py`, `forcevia.py`: take nets up whole and re-lay them around a join.
 
 The placement the copper was drawn on is `elec/optical_board_placement.json`; the intent holds it.
+
+Later additions: `cleanjoin.py` (join a net's pieces only by paths that cross nothing, any length),
+`localeco.py` (take up only the copper near a crossing), `stitchkeep.py` (copy the placed board's own
+stub and ground via of named pads into the pre-lay and list them under `"stitched"`, which the
+generator reads into `stitch_exceptions`). Use `MAZE_CS=0.19`: 0.165 fails the flow's pad check.

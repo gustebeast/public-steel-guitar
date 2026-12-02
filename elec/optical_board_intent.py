@@ -303,7 +303,7 @@ for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,
 # The pre-laid copper (elec/optical_board_prelaid.json) was drawn on one placement: every part the
 # rules above leave free is held where that placement put it. Delete both files to place afresh.
 _kept = os.path.join(os.path.dirname(os.path.abspath(__file__)), "optical_board_placement.json")
-if os.path.exists(_kept) and not os.environ.get("OPTICAL_NO_PRELAID"):
+if os.path.exists(_kept) and not os.environ.get("OPTICAL_NO_PLACEMENT"):
     _held = {x.get("ref") for x in R if x.get("kind") == "fixed"}
     for ref, (x, y, rot) in sorted(json.load(open(_kept)).items()):
         if ref in parts and ref not in _held:
