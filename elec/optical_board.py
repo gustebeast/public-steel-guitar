@@ -563,9 +563,16 @@ QUALITY = {
     "power_paths": (
         [{"net": "+5V", "from": "J4.%d" % w, "to": ["U4.4", "R64.1"], "amps": 0.45} for w in (1, 2)]
         + [{"net": "+5V_A", "from": "R64.2", "to": ["U8.1", "U9.1"], "amps": 0.2},
-           {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"] + [u + ".19" for u in _ADC], "amps": 0.05},
-           {"net": "+3V3A", "from": "U9.5", "to": ["U11.5"] + [u + ".1" for u in _ADC] + [u + ".8" for u in _AMP]
-            + ["Qd%s.3" % n for n in _CH], "amps": 0.18},
+           # THE 3.3 V RAILS ARE DECLARED PER LOAD, each at what that pin draws (2026-12-01). As one
+           # path at the rail's total, the router sized every pin's track for the whole 0.18 A over
+           # 100 mm at a 50 mV drop -- about 0.4 mm to each of 51 pins on a rail that is a PLANE (In4)
+           # -- and the board went from 11 open to 29. Converter AVDD 25 mA (SBAS993B p.107: over
+           # 23), a dual amplifier 1.1 mA, a drain 1.6 mA in full sun, IOVDD 0.1 mA (p.10).
+           {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"], "amps": 0.01},
+           {"net": "+3V3D", "from": "U8.5", "to": [u + ".19" for u in _ADC], "amps": 0.001},
+           {"net": "+3V3A", "from": "U9.5", "to": [u + ".1" for u in _ADC], "amps": 0.025},
+           {"net": "+3V3A", "from": "U9.5", "to": ["U11.5"] + [u + ".8" for u in _AMP]
+            + ["Qd%s.3" % n for n in _CH], "amps": 0.002},
            # the two emitter trunks are tapped ten times along the board ("split": a uniformly
            # tapped trunk drops what half its current would), and their drop is no supply budget:
            # the rail is set by the DAC, and 150 mV along it is 3 mA of 64 on the far emitter,
