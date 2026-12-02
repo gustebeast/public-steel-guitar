@@ -132,8 +132,9 @@ def dims() -> dict:
     lo, hl = (v - yc for v in ep_raised_y())
     assert lo <= -g["outline_mm"][1] / 2.0 and hl >= g["outline_mm"][1] / 2.0, "the endplate's band is shorter than the board"
     # THE WALL IS STRAIGHT (the user, 2026-12-02: "a straight wall with no turn"): the comb's own -X rim,
-    # carried on, solid. The regulator was moved 0.75 toward +X for it (optical_board_intent), so no
-    # land comes under it; toes = (x0, x1, y0, y1) of any that ever does, relieved in the foot.
+    # carried on. The regulator stands centred between it and the +X wall (optical_board_intent): its
+    # LANDS reach 0.1 under each wall's inner face, its leads stop 0.37 short. toes = (x0, x1, y0, y1)
+    # of every land that comes under the wall, relieved TOE_H high in the foot's inner face only.
     wall_x1 = box[0] + RIM
     toes, bodies = [], []
     for f in g["footprints"]:
@@ -147,9 +148,28 @@ def dims() -> dict:
     assert all(t[0] > box[0] + 0.15 for t in toes), "a land reaches through the wall: %s" % toes
     assert min(bodies) > wall_x1 + 0.5, "a part's body stands in the wall"
     north_x = box[0]
+    toes2 = []
+    # THE +Y END IS THE COMB'S TOO (the user, 2026-12-02: a 0.8 wall on from the +X rim and one across the
+    # +Y end, "bridge from it to the -x wall and let the comb take the full Y length rather than needing
+    # the endplate to jump in at the end"). Every part there is either inside that box or +X of it.
+    for f in g["footprints"]:
+        if f["side"] == "F" and not f["ref"].startswith(("PD", "TP")) and f.get("fab") and f["fab"][2] >= box[3] - 0.5:
+            pts = [tuple(float(v) for v in q.split(",")) for l in f.get("lands", ()) for q in l["poly"].split()]
+            lx0, lx1, ly1 = min(q[0] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts)
+            if lx0 < x1:
+                assert lx0 > box[0] + 0.4 and ly1 < hl - RIM - 0.1, "%s is under a wall of the +Y box" % f["ref"]
+                # the regulator's tab LAND (bare past the tab) reaches 0.33 under the +X wall's inner
+                # face: the foot is relieved over it, TOE_H high, and the wall's outer face stays whole
+                for l in f.get("lands", ()):
+                    q = [tuple(float(v) for v in w.split(",")) for w in l["poly"].split()]
+                    if max(v[0] for v in q) > x1 - TOE_CLR:
+                        assert max(v[0] for v in q) < x1 + RIM - 0.4, "%s reaches through the +X wall" % f["ref"]
+                        toes2.append((x1, max(v[0] for v in q), min(v[1] for v in q), max(v[1] for v in q)))
+            else:
+                assert lx0 > x1 + RIM + 0.1, "%s is under the +Y box's +X wall" % f["ref"]
     low = [(r, b) for r, b in low if b[0] > box[1]]
     return dict(t=g["thickness_mm"], ems=ems, pds=pds, x=(x0, x1), y=(y0, y1), wall_next=wall_next,
-                under=[b for _, b in low], hw=hw, hl=hl, lo=lo, north_x=north_x, toes=toes)
+                under=[b for _, b in low], hw=hw, hl=hl, lo=lo, north_x=north_x, toes=toes, toes2=toes2)
 
 
 def parts() -> dict:
@@ -223,23 +243,29 @@ def parts() -> dict:
     for lx0, lx1, ly0, ly1 in d["toes"]:
         wall = wall.cut(cq.Workplane("XY").box(bx0 + RIM - lx0 + TOE_CLR + 0.01, ly1 - ly0 + 2 * TOE_CLR, TOE_H + 0.01,
                                                centered=False).translate((lx0 - TOE_CLR, ly0 - TOE_CLR, t - 0.01)))
-    comb = comb.union(guard).union(north).union(wall)
+    # ...the same from the +X rim, a wall across the +Y end, and a roof bridged between them, NORTH_CLR
+    # over the board (the regulator stands 1.6) and up to the comb's top
+    wall2 = (cq.Workplane("XY").box(RIM, d["hl"] - by1 + RIM, STACK_TOP + LIP, centered=False)
+             .translate((bx1 - RIM, by1 - RIM, t)))
+    for lx0, lx1, ly0, ly1 in d["toes2"]:
+        wall2 = wall2.cut(cq.Workplane("XY").box(lx1 - lx0 + TOE_CLR + 0.01, ly1 - ly0 + 2 * TOE_CLR, TOE_H + 0.01,
+                                                 centered=False).translate((lx0 - 0.01, ly0 - TOE_CLR, t - 0.01)))
+    endw = (cq.Workplane("XY").box(bx1 - bx0, RIM, STACK_TOP + LIP, centered=False).translate((bx0, d["hl"] - RIM, t)))
+    roof = (cq.Workplane("XY").box(bx1 - bx0, d["hl"] - by1, STACK_TOP + LIP - NORTH_CLR, centered=False)
+            .translate((bx0, by1, t + NORTH_CLR)))
+    comb = comb.union(guard).union(north).union(wall).union(wall2).union(endw).union(roof)
     # THE SHELF over the +X strip's parts (the user, 2026-12-02: "the comb can't extend +x because there
     # are components in the way. We can cover that section by extending the endplate with a 1.6mm thick
     # shelf"). A STAND-IN for that extension, drawn here so the stack can be seen whole: from the
     # endplate's face (SHELF_REACH past the board's +X edge) to the comb's rim, SHELF_CLR above the board.
     shelf = (cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, by1 - by0, SHELF_T, centered=False)
              .translate((bx1 + SHELF_GAP, by0, t + SHELF_CLR)))
-    # ...and over the +Y end's parts beside the guard (the user's sketch, 2026-12-02), to the same top.
-    # Its underside is NORTH_CLR up: the emitter regulator (SOT-89) stands 1.6.
+    # ...and on past the comb's +Y box to the board's end, one straight strip. Its underside there is
+    # NORTH_CLR up (a stand-in's guess for the regulators and bulk capacitors +X of the box).
     top = SHELF_CLR + SHELF_T
-    nx0 = d["north_x"] + RIM + SHELF_GAP
-    shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - nx0, d["hl"] - by1 - SHELF_GAP,
+    shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, d["hl"] - by1,
                                                top - NORTH_CLR, centered=False)
-                        .translate((nx0, by1 + SHELF_GAP, t + NORTH_CLR)))
-    shelf = shelf.union(cq.Workplane("XY").box(hw + EDGE_IN + SHELF_REACH - bx1 - SHELF_GAP, SHELF_GAP + 0.01,
-                                               top - NORTH_CLR, centered=False)
-                        .translate((bx1 + SHELF_GAP, by1 - 0.005, t + NORTH_CLR)))      # the two, one piece
+                        .translate((bx1 + SHELF_GAP, by1 - 0.005, t + NORTH_CLR)))
     return {"comb": comb, "filter": strip, "shelf": shelf}
 
 

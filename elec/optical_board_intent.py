@@ -279,7 +279,7 @@ r("keepout", "top side over the ribbon header's two pad rows: no via sites", "la
   poly=[[jx - 3.3, jy - 6.0], [jx + 3.3, jy - 6.0], [jx + 3.3, jy + 6.0], [jx - 3.3, jy + 6.0]],
   **{"except": ["U4", "C9", "R60", "R61", "R62", "J4"]})
 r("fixed", "emitter rail regulator at the ribbon end, over the header", GEN, ref="U4",
-  xy=[jx - 1.05, jy - 4.2], rot=180.0, hold="physical")
+  xy=[jx - 1.29, jy - 4.2], rot=180.0, hold="physical")     # centred between the comb's two walls: leads 0.37 clear each side
 # (2026-12-02: 0.75 toward +X and 0.3 toward +Y of its first seat, so its -X lands and leads are clear
 # of the comb's straight 0.8 mm wall and its body of the comb's +Y end; the feedback parts follow 0.4 and R63 0.43 toward +X)
 r("fixed", "regulator input capacitor at the +5 V pin, ground pad outside the header's pad row", GEN,
@@ -291,7 +291,9 @@ r("fixed", "feedback ground leg at the ADJ pin, ground pad on the lane between t
   ref="R61", xy=[jx + 0.055, jy - 0.65], rot=90.0, hold="physical")
 for ref, dx, dy, rot, why in (
         ("R60", -1.4, -0.9, 0.0, "feedback top leg, ADJ end beside the ground leg"),
-        ("R62", 1.5, -1.0, 180.0, "DAC's steering resistor, ADJ end beside the ground leg"),
+        # (2026-12-02: R62 stands +X of the comb's +X wall, which now runs on to the board's +Y end; the user:
+        # "move the two components here ... such that we can add a .8mm thick wall")
+        ("R62", 2.655, -1.0, 90.0, "DAC's steering resistor, +X of the comb's wall"),
         ("C10", -5.45, -5.65, 90.0, "emitter rail bulk at the regulator's output pin, -X of the header"),
         ("U5", -8.4, -4.65, 180.0, "the DAC -X of the header: both its ground pins have via sites")):
     r("fixed", why, GEN, ref=ref, xy=[jx + dx, jy + dy], rot=rot, hold="physical")
