@@ -2980,3 +2980,4 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   - Stresses: datum 110 MPa, floor 115 MPa.
   - The weakest clamp after 4 passes is 526 N (slip is 447).
   - Tie threads go 9.7 and 11.1 into the standoff.
+- **Antenna moved 0.4 mm +Y** (base at y -73.6, was -74.0): the thicker, lower Metals Depot bar came within 14.8 mm of the dipole (the gate needs 15). It now sits about 15.2 from both the -Y wall bar and motor 8.
