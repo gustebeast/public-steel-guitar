@@ -134,19 +134,28 @@ for k in range(5):
     for j, (dx, dy, rot) in ADC_CELL.items():
         r("fixed", "converter supply / reference capacitor at its pin", "SBAS993B layout",
           ref="Cs%d%d" % (k + 1, j), xy=[ADC_X + dx, cy + dy], rot=rot, hold="physical")
-    for s_ in range(1, 5):
-        r("near", "input coupling at the converter", "SBAS993B layout", ref="Ci%d%d" % (k + 1, s_), target=u,
-          max_mm=7.0, hard=False)
-        r("near", "IN-M to ground at the converter", "SBAS993B layout", ref="Cm%d%d" % (k + 1, s_), target=u,
-          max_mm=7.0, hard=False)
+    # THE INPUT CAPACITORS, BY HAND (2026-12-01). Free ("near", 7 mm) they seated wherever the strip had
+    # room -- on the converter's far side when the expander stood below it -- and three to six of
+    # these two-pad nets stayed open on every route (ob38-ob42). The eight inputs are the chip's
+    # -Y row (pins 7-12) and the bottom pin of each side (6, 13): seven capacitors stand in a row
+    # 3 mm below that row, pin-side pad up, on a 0.95 pitch (pin 13's is the +X one: beside the pin
+    # it overlapped the converter and the amplifier next to it); IN1P's stands below the reference
+    # capacitor on the -X side. The generator lays the eight pin tracks
+    # (optical_board.converter_fans); the outer pads face the open strip below for their vias.
+    for j, (ref, rot) in enumerate((("Cm%d1", 270.0), ("Ci%d2", 90.0), ("Cm%d2", 270.0), ("Ci%d3", 90.0),
+                                    ("Cm%d3", 270.0), ("Ci%d4", 90.0), ("Cm%d4", 270.0))):
+        r("fixed", "converter input capacitor below its pin", "hand", ref=ref % (k + 1),
+          xy=[ADC_X - 2.85 + 0.95 * j, cy - 5.0], rot=rot, hold="physical")
+    r("fixed", "converter input capacitor at pin 6", "hand", ref="Ci%d1" % (k + 1),
+      xy=[ADC_X - 3.1, cy - 2.0], rot=90.0, hold="physical")
 # the expander mid-board (its ten enable lines fan both ways), above the third converter's
 # capacitors: placed free it came after the input capacitors and found no room
 r("fixed", "expander mid-board, between the second and third converters", "hand", ref="U3",
-  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 8.9], rot=0.0, hold="physical")   # 2.3 mm above the capacitors below:
+  xy=[ADC_X, (SY[4] + SY[5]) / 2.0 + 8.3], rot=0.0, hold="physical")   # 2.3 mm above the capacitors below:
 # its bottom row is five signals, and at 1.3 mm there was one via site for them (EMIT_EN8 / 9 open, ob38)
 # its bypass above its VCC pin (pin 21): free, it seated 17 mm away (ob38 quality A2)
 r("fixed", "expander bypass above its VCC pin", GEN, ref="C14",
-  xy=[ADC_X + 0.25, (SY[4] + SY[5]) / 2.0 + 8.9 + 4.2], rot=90.0, hold="physical")
+  xy=[ADC_X + 0.73, (SY[4] + SY[5]) / 2.0 + 8.3 + 3.25], rot=0.0, hold="physical")   # under converter 2's input row
 r("near", "shutdown line's delay capacitor and pull-up by the first converter", GEN, ref="Cs19", target="U14",
   max_mm=8.0, hard=False)
 r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)

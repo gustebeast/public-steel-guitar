@@ -520,7 +520,10 @@ BOARD_NOTES = {
     # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
     # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7
     # and 13 across the lane; the header's seven other ground pins keep their vias
-    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10", "Cg5B.2"),
+    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10", "Cg5B.2")
+    # each converter's VREF capacitor: its ground pad lies on pin 4 itself (AVSS, which runs into the
+    # exposed pad), and the site its own via had is the IN1P capacitor's since 2026-12-01
+    + tuple("Cs%d5.2" % k for k in range(1, 6)),
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
     "order_options": {
@@ -618,6 +621,9 @@ QUALITY = {
         **{"A34:Cs%d%d/U%d" % (k, j, 13 + k): "a converter's supply / reference capacitor at its pin (TI SBAS993B s11.1 "
                                              "Layout Guidelines p.114); over the IPC medium-density floor -- JLC's DFM "
                                              "review is the check" for k in range(1, 6) for j in (1, 3, 5, 6, 8)},
+        **{"A34:%s/U%d" % (c % k, 13 + k): "a converter's input capacitor at its pin (TI SBAS993B s11.1 Layout "
+                                           "Guidelines p.114); over the IPC medium-density floor -- JLC's DFM review "
+                                           "is the check" for k in range(1, 6) for c in ("Ci%d1",)},
         **{"A34:" + pair: "the row switch (a 1.0 x 0.6 DFN) stands in the 2 mm of the +X strip between string 5's "
                           "pull-down and string 4's ballast: 0.6-0.7 mm to each neighbour against the recommended "
                           "1.00, over the IPC medium-density floor (0.40) -- JLC's DFM review is the check"
@@ -727,6 +733,27 @@ def row_switch_gate():
             [("LED_GATE",) + via, ("GND",) + gv])
 
 
+def converter_fans():
+    """The eight input pins of each converter to their capacitors' pads, laid (see the intent's
+    INPUT CAPACITORS note; the two files' figures move together). Offsets from the converter's
+    centre, board axes; Texas RTW pads: the -Y row at y -1.962, x -1.25..1.25, pins 6 / 13 at
+    (-/+1.963, -1.25)."""
+    out = []
+    ax = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8
+    sy = BOARD_NOTES["string_y"]
+    for k in range(5):
+        cy = (sy[2 * k] + sy[2 * k + 1]) / 2.0
+        P = lambda dx, dy: (round(ax + dx, 4), round(cy + dy, 4))
+        for j, name in enumerate(("IN1M", "IN2P", "IN2M", "IN3P", "IN3M", "IN4P")):
+            xp, xc = -1.25 + 0.5 * j, -2.85 + 0.95 * j
+            out.append(("ADC%d_%s" % (k + 1, name), "F.Cu", 0.15,
+                        [P(xp, -1.962), P(xp, -2.5), P(xc, -2.5 - abs(xc - xp)), P(xc, -4.52)]))
+        out.append(("ADC%d_IN1P" % (k + 1), "F.Cu", 0.15, [P(-1.963, -1.25), P(-2.6, -1.25), P(-2.87, -1.52), P(-3.1, -1.52)]))
+        out.append(("ADC%d_IN4M" % (k + 1), "F.Cu", 0.15, [P(1.963, -1.25), P(2.85, -1.25), P(2.85, -4.52)]))
+    return out
+
+
+BOARD_NOTES["tracks"] += converter_fans()
 _t, _v = row_switch_gate()
 BOARD_NOTES["tracks"] += _t
 BOARD_NOTES["vias"] += _v
