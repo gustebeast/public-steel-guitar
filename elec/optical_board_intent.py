@@ -44,19 +44,40 @@ BACK_FP = ("SOT-23", "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm", "PinHeader_2x1
 # on top past the strings, at the +Y end, where 2.0 is free
 TALL_FP = ("SOT-23-5", "SOT-23-6", "SOT-89-5", "TSSOP-14_4.4x5mm_P0.65mm")
 SOUTH_ADC = ()
-back = sorted(ref for ref, p in parts.items()
-              if p["fpid"].split(":")[-1] in BACK_FP or ref in SOUTH_ADC)
+DRAIN = sorted(ref for ref in parts if ref[:2] in ("Qd", "Rd", "Rg", "Cg"))
+back = sorted(set(ref for ref, p in parts.items()
+                  if p["fpid"].split(":")[-1] in BACK_FP or ref in SOUTH_ADC) | set(DRAIN))
 for ref in back:
     r("side", "over 1.10 tall (or the emitter / the ribbon header): in the trench under the board", BR,
       ref=ref, side="B")
+
+# THE SUNLIGHT DRAIN, underneath, by hand (the back pass cannot seat a free part under a dense
+# front). Between two strings the emitters' courtyards leave a band 2.16 tall from the trench's -X
+# wall to x +5.1, and +X of that, beside the enable switches, a field 3.9 wide: each band takes the
+# drain of the string below's +Y photodiode and of the string above's -Y one, mirrored about the
+# band's centre line. Per channel: gate and source resistors in a row in the narrow band (the
+# source resistor at the photodiode's pad row, one via up), the FET and its gate capacitor in the
+# field. The two end channels use the same pattern: 1B clears the ribbon header, 10A the trench end.
+for i, y in enumerate(SY, 1):
+    for side, sgn in (("A", -1.0), ("B", 1.0)):
+        n = "%d%s" % (i, side)
+        yc = y + sgn * 4.68
+        row, fld = yc - sgn * 0.5, yc - sgn * 1.2
+        for ref, xy, rot in (("Rg" + n, [SX - 1.55, row], 0.0), ("Rd" + n, [SX + 0.55, row], 0.0),
+                             ("Qd" + n, [SX + 3.15, fld], 0.0),
+                             ("Cg" + n, [SX + 5.15, fld], 90.0 if sgn > 0 else 270.0)):
+            r("fixed", "sunlight drain, in the band between two strings' emitters", GEN, ref=ref,
+              xy=xy, rot=rot, hold="physical")
 
 # ---------------------------------------------------------------- what the instrument fixes
 for i, y in enumerate(SY, 1):
     r("fixed", "emitter on its string's line, leads along Y so they stay inside the trench", BR,
       ref="D%d" % i, xy=[SX, y], rot=90.0, hold="mechanical")
     for side, sgn in (("A", -1.0), ("B", 1.0)):       # the amplifier's B half is its +Y pin row
-        r("fixed", "photodiode %.1f mm from the emitter's hole: shadowed from the dome by the rim" % PDO,
-          "optray.py 2026-12-01", ref="PD%d%s" % (i, side), xy=[SX, y + sgn * PDO], rot=0.0, hold="physical")
+        r("fixed", "photodiode %.2f mm from the emitter's hole, long side along the string, its sensitive area "
+          "centred on the emitter's line" % PDO,
+          "optray3d 2026-12-01", ref="PD%d%s" % (i, side), xy=[SX - notes["pd_optical_dx"], y + sgn * PDO],
+          rot=0.0, hold="physical")
 jx, jy = notes["j4_xy"]
 r("fixed", "ribbon header on the underside at the +Y end, pin 1 toward -Y", "lead 2026-12-01",
   ref="J4", xy=[jx, jy], rot=0.0, hold="mechanical")
@@ -74,7 +95,8 @@ for n, p in REG.items():
     # the trench is an underside region: the top-side pull-downs over it are the switches' netlist
     # neighbours and are held by their own rules
     r("region", "floorplan band", "hand", name=n, poly=p, exclusive=False,
-      **({"free": ["R%d" % i for i in range(1, 21)] + ["R36", "R38"]} if n == "trench" else {}))
+      **({"free": ["R%d" % i for i in range(1, 21)] + ["R36", "R38"]
+                   + sorted(x for x in parts if x[:2] == "PD")} if n == "trench" else {}))
 r("in_region", "underside parts only inside the trench (the board rests on the ledges)", BR,
   refs=[x for x in back if x != "J4"], region="trench")
 
@@ -92,10 +114,11 @@ r("in_region", "converters and the expander -X of the amplifiers", "hand", refs=
 #   -X face: AREG (2) and VREF (3) each end on a capacitor standing beside the pins
 # The input capacitors stay free, below the -Y face.
 # VREF's capacitor straddles pins 3 (VREF) and 4 (ground): both ends land on their pins and pin 4
-# shares its via. AREG's stands one column further out, reached over the top of VREF's.
-ADC_X = -X1 + 4.8
-ADC_CELL = {1: (-2.25, 3.6, 90.0), 6: (-1.25, 3.6, 90.0), 8: (1.25, 3.6, 90.0),
-            3: (-4.15, 1.43, 90.0), 5: (-3.1, -0.1, 270.0)}
+# shares its via. AREG's stands above it in the same column (ONE column, so the converter stands
+# far enough -X for the string cell's amplifier, its bypass and the 4.8 mm photodiode beside it).
+ADC_X = -X1 + 3.8
+ADC_CELL = {1: (-2.25, 3.75, 90.0), 6: (-1.25, 3.75, 90.0), 8: (1.25, 3.75, 90.0),
+            3: (-3.1, 1.85, 90.0), 5: (-3.1, -0.1, 270.0)}
 for k in range(5):
     u = "U%d" % (14 + k)
     cy = (SY[2 * k] + SY[2 * k + 1]) / 2.0
@@ -123,15 +146,16 @@ r("near", "", GEN, ref="Rs11", target="U14", max_mm=8.0, hard=False)
 # and its A half (pins 1-3) the -Y one. Each feedback resistor lies just past its pin row with the
 # summing pad toward the photodiode: pin -> resistor -> photodiode cathode is one straight 3 mm run
 # with nothing beside it but its own capacitor. The probe pad sits outboard on the output.
-U_DX, A_ROT = -4.5, 90.0
+U_DX, A_ROT = -5.2, 90.0
 CELL = {                       # ref pattern: (dx, dy, rot) in BOARD axes from the amplifier
-    "Rf%dB": (0.0, 3.65, 180.0), "Cf%dB": (2.245, 3.14, 270.0),
-    "Rf%dA": (0.0, -3.65, 180.0), "Cf%dA": (2.245, -3.14, 90.0),
-    "Cd%d": (2.245, 0.0, 270.0),         # between the amplifier and the hole; V+ and ground by via
+    "Rf%dB": (0.0, 3.65, 180.0), "Rf%dA": (0.0, -3.65, 180.0),
+    # the two feedback capacitors lie beyond the resistors, on the line between two strings: this
+    # string's B one toward -X, its A one toward +X, so the neighbour's opposite one sits beside it
+    "Cf%dB": (-0.75, 4.65, 180.0), "Cf%dA": (1.3, -4.65, 180.0),
+    "Cd%d": (2.3, 0.0, 270.0),           # between the amplifier and the photodiodes; V+ and ground by via
 }
-# probe pads +X of the photodiodes (the outputs leave on an inner layer anyway): the -X side of
-# the amplifiers stays one clear column, wide enough for the converters
-TPS = {"A": (4.5 + 3.4, -1.6), "B": (4.5 + 3.4, 1.6)}
+# probe pads +X of the photodiodes (the outputs leave on an inner layer anyway)
+TPS = {"A": (-U_DX + 4.2, -1.35), "B": (-U_DX + 4.2, 1.35)}
 
 
 def _local(dx, dy, rot):
@@ -145,29 +169,41 @@ for i, y in enumerate(SY, 1):
       ref=u, xy=[SX + U_DX, y], rot=A_ROT, hold="physical")
     mem = {k % i: _local(*v) for k, v in CELL.items()}
     for sd, (tx, ty) in TPS.items():
+        if i == len(SY) and sd == "A":
+            ty += 0.1            # the last string's ballast stops 0.1 short of the board's -Y edge
         mem["TP%d" % (2 * (i - 1) + (1 if sd == "A" else 2))] = _local(tx, ty, 0.0)
     r("group", "the amplifier cell: feedback at the summing pins, bypass at V+, probe pads on the outputs",
       "TLV9062 pinout + hand", anchor=u, members=mem)
     r("fixed", "enable switch in the trench beside its emitter", GEN, ref="Q%d" % (10 + i),
       xy=[SX + 3.7, y], rot=90.0, hold="physical")
-    # the ballast stands along the +X edge beside the two probe pads; the gate pull-down lies in the
-    # gap between this string's probe pads and the next string's (free placement stranded both)
-    r("fixed", "ballast along the +X edge beside its string's probe pads", GEN, ref="R%d" % i,
-      xy=[SX + 5.95, y], rot=90.0, hold="physical")
-    r("fixed", "gate pull-down between two strings' probe pads", GEN, ref="R%d" % (10 + i),
-      xy=[SX + 5.2, y - 4.68], rot=0.0, hold="physical")
+    # +X of the photodiodes (4.35 mm to the edge): the two probe pads, then along the edge the gate
+    # pull-down beside them and the ballast on the line between this string and the next
+    r("fixed", "ballast along the +X edge, on the line between two strings", GEN, ref="R%d" % i,
+      xy=[SX + 6.1, y - (4.58 if i == len(SY) else 4.68)], rot=90.0, hold="physical")
+    r("fixed", "gate pull-down along the +X edge, beside its string's probe pads", GEN, ref="R%d" % (10 + i),
+      xy=[SX + 6.2, y], rot=90.0, hold="physical")
     r("tight", "summing nodes: 249k and a few pF, the board's most sensitive copper", "R1 bench report",
-      hard=False, nets=["TIA_IN_%dA" % i, "TIA_IN_%dB" % i], max_mm=8.0, weight=10.0)
+      hard=False, nets=["TIA_IN_%dA" % i, "TIA_IN_%dB" % i], max_mm=10.0, weight=10.0)
 
-# the row switch in the trench, in line with the ten enable switches and midway along them: LED_ROW
-# is then one straight bus down the column. Fixed, because the back pass cannot seat a free part
-# under a dense front (every front part leaves a mark on its grid)
-r("fixed", "row switch midway along the enable switches' column", GEN, ref="Q1",
-  xy=[SX + 3.7, (SY[4] + SY[5]) / 2.0], rot=90.0, hold="physical")
+# the analog regulator where every placement that seated it has put it: it is the last part the
+# front pass seats at the +Y end, and with the row switch's gate parts there too it got no place
+r("fixed", "analog regulator at the +Y end, -X of the emitter regulator", GEN, ref="U9",
+  xy=[-7.705, 41.45], rot=180.0, hold="physical")
 
-for ref, dy in (("R36", 0.6), ("R38", -0.6)):
-    r("fixed", "row switch's gate parts over it, in the gap between strings 5 and 6", GEN, ref=ref,
-      xy=[SX + 2.75, (SY[4] + SY[5]) / 2.0 + dy], rot=0.0, hold="physical")
+# ...and the digital regulator likewise
+r("fixed", "digital regulator in the +X corner at the +Y end", GEN, ref="U8",
+  xy=[8.795, 54.15], rot=90.0, hold="physical")
+
+# ...and the bus switch and the MID buffer: the +Y end's tall parts are one arrangement that fits,
+# and the order the front pass seats them in decides whether it finds it
+r("fixed", "I2C bus switch at the +Y end", GEN, ref="U6", xy=[-5.405, 48.15], rot=0.0, hold="physical")
+r("fixed", "MID buffer at the +Y end", GEN, ref="U11", xy=[0.095, 53.25], rot=90.0, hold="physical")
+
+# the row switch is a 1.0 x 0.6 part on top since 2026-12-01 (see the generator): free, wherever
+# the +X strip has a gap, with its gate parts near it
+# the row switch's gate parts: anywhere near it on top (the +X strip is full at every string)
+for ref in ("R36", "R38"):
+    r("near", "row switch's gate parts", GEN, ref=ref, target="Q1", max_mm=14.0, hard=False)
 
 # ---------------------------------------------------------------- power and logic
 # The emitter rail's regulator stands on top over the ribbon header, whose two pad rows on the

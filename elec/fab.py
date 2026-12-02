@@ -291,6 +291,9 @@ LCSC = {
                                     # a boost whose output caps carry ~5.8 A RMS between them
     # optical_board R2 (2026-12-01), JLC parts API stock on that day
     "VSMB2000X01": "C5137034",      # Vishay IR emitter 940 nm +-12 deg, reverse gullwing; 6,456
+    "DMN2300UFB4-7B": "C154728",    # Diodes N-FET X2-DFN1006-3, 1.3 A 0.175 ohm; 15,363 (2026-12-01): optical row switch
+    "DMG1012T-7": "C20512",         # Diodes N-FET SOT-523, Vth 0.5-1.0 V; 44,219 (2026-12-01): optical sunlight drain
+    "VEMD8081": "C3001848",         # Vishay PIN photodiode, 5.4 mm2, 4.8 x 2.5 x 0.48, clear; 2,585 (2026-12-01)
     "TEMD7100X01": "C145452",       # Vishay PIN photodiode, daylight filter, 2.0 x 1.25 x 0.85; 5,109
     "XL9535QF24": "C5444301",       # XINLUDA 16-bit I2C expander, QFN-24 4x4; 4,382
     "TCA9543APWR": "C2653307",      # TI 2-channel I2C switch, TSSOP-14; 782
@@ -354,6 +357,7 @@ PASSIVES = {
     ("1uF/16V", "C_0402_1005Metric"):        "C52923",
     ("1uF/25V", "C_0402_1005Metric"):        "C52923",
     ("2.2nF C0G", "C_0402_1005Metric"):      "C2987940",   # Murata GRM1555C1H222GA01D, 50 V C0G 2 %; 103,502 in stock
+    ("10pF", "C_0402_1005Metric"):           "C32949",   # Samsung CL05C100JB5NNNC, 50 V C0G 5 %; basic
     ("2.2pF", "C_0402_1005Metric"):          "C325452",   # Yageo CC0402BRNPO9BN2R2, 50 V NP0 +-0.1 pF: the TIA's Cf, tighter than the +-10 % its stability sum assumes
     ("22nF/50V", "C_0402_1005Metric"):       "C1532",   # FH 0402B223K500NT, 50 V X7R 10 %; basic
     ("4.7uF", "C_0402_1005Metric"):          "C23733",   # Samsung CL05A475MP5NRNC, 10 V X5R 20 %; basic. On 3.3 V
@@ -412,6 +416,8 @@ PASSIVES = {
     ("200k 1%", "R_0402_1005Metric"):        "C25764",   # UniOhm 0402WGF2003TCE, 1 %; basic
     ("220R", "R_0402_1005Metric"):           "C25091",   # UniOhm 0402WGF2200TCE, 1 %; basic
     ("24k9 1%", "R_0402_1005Metric"):        "C138027",   # Yageo RC0402FR-0724K9L, 1 %; 356,026 in stock
+    ("680R 1%", "R_0402_1005Metric"):        "C25130",   # UniOhm 0402WGF6800TCE, 1 %; extended, 466k (2026-12-01)
+    ("47k 1%", "R_0402_1005Metric"):         "C25792",   # UniOhm 0402WGF4702TCE, 1 %; basic
     ("249k 1%", "R_0402_1005Metric"):        "C2076822",   # Panasonic ERJ2RKF2493X, 1 %; 30,031 in stock
     ("2R2", "R_0603_1608Metric"):            "C22939",    # UniOhm 0603WAF220KT5E, 1 %, 100 mW (brain board FB1, 2026-11-30)
     ("2R2", "R_0402_1005Metric"):            "C327251",   # Yageo RC0402FR-072R2L, 1 %; 758,197 in stock

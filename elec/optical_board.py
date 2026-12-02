@@ -58,7 +58,10 @@ R0402, R1206 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_1206_3216Metric
 SOT23, SOT235, SOT236 = ("Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5",
                          "Package_TO_SOT_SMD:SOT-23-6")
 EMITTER_FP = "Steel:Vishay_VSMB2000_ReverseGullwing_Hole2.3mm"
-PD_FP = "Diode_SMD:D_0805_2012Metric"          # TEMD7100X01: 2.0 x 1.25 x 0.85; land to be checked against Vishay's
+PD_FP = "Steel:Vishay_VEMD8081_4.8x2.5mm"       # VEMD8081: 4.8 x 2.5 x 0.48, 5.4 mm2 (Vishay 80218)
+# seven cathode lands and one anode (pin 5), Vishay 80218 p.3
+PD_PINS = {"K1": 1, "K2": 2, "K3": 3, "K4": 4, "A": 5, "K6": 6, "K7": 7, "K8": 8}
+PD_OPTICAL_DX = -0.25      # the sensitive area's centre from the body's, toward pin 1's end
 RIBBON_FP = "Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical_SMD"
 ADC_FP = "Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 
@@ -282,7 +285,16 @@ def optical_board():
 
     # ── the emitter row: rail -> ballast -> emitter -> that string's enable FET -> the gated row ──
     led_row, gate = Net("LED_ROW"), Net("LED_GATE")
-    _fet("Q1", "emitter row switch: the brain's 48 kHz gate", gate, gnd, led_row)
+    # Q1 is a DMN2300UFB4 in a 1.0 x 0.6 package, not an AO3400A in SOT-23 (2026-12-01): the gap the
+    # SOT-23 had under the board is two channels' sunlight drains now, and no other gap underneath
+    # or on top takes one. 1.3 A, 0.175 ohm at 4.5 V (Diodes DS35269 p.2): ten emitters at the rail's
+    # maximum are 0.62 A, under 0.1 W of its 0.5 W. Pads by position against the datasheet's top
+    # view (p.1, read as an image): library pad 1 = gate, 2 = source, 3 (the long one) = drain.
+    q1 = _named("Q1", "DMN2300UFB4-7B", "emitter row switch: the brain's 48 kHz gate (LCSC C154728, "
+                "X2-DFN1006-3)", "Package_DFN_QFN:Diodes_DFN1006-3", {"G": 1, "S": 2, "D": 3})
+    gate += q1["G"]
+    gnd += q1["S"]
+    led_row += q1["D"]
     _res("R36", "100R", "row switch gate series", opt_emit, gate)
     _res("R38", "100k", "emitters off while the brain is in reset or the ribbon is out", gate, gnd)
     for i in range(1, STRINGS + 1):
@@ -305,7 +317,14 @@ def optical_board():
 
     # ── twenty amplifiers: one dual a string, R1's circuit and values ─────────────────────────
     # Photodiode at zero bias: anode on MID, cathode on the summing node, so the output rises
-    # from MID with light. 249k / 2.2 pF: 289 kHz pole, about 12 uA to the rail.
+    # from MID with light.
+    # 47k / 10 pF, NOT R1's 249k / 2.2 pF (2026-12-01): the VEMD8081 collects 18-20 times the light of
+    # the 0805 part (ray trace, scratchpad optray3d/report_bigpd.txt: 2.6-7.8 uA at rest at 20 mA with
+    # the string 4.0 above the board). Worst case to the rail: 62 mA emitter, tin-plated heavy string,
+    # board 1 mm high: about 45 uA, plus 5 uA of room light = 50 uA x 47k = 2.35 V of the 2.9 V above
+    # MID. 47k's own noise (0.59 pA/rtHz) is under the light's shot noise from 0.55 uA up, so every
+    # gauge is shot-limited. 10 pF: the 50 pF photodiode (0 V) and a 10 MHz amplifier need about
+    # 4.5 pF for 45 deg; 10 pF puts the pole at 339 kHz, clear of the 48 kHz carrier's 3rd harmonic.
     tia_out = {}
     for i in range(1, STRINGS + 1):
         u = _part("U%d" % (20 + i), "TLV9062", "TLV9062IDGKR",
@@ -317,15 +336,36 @@ def optical_board():
         for side, (o, inn, inp) in (("A", (1, 2, 3)), ("B", (7, 6, 5))):
             n = "%d%s" % (i, side)
             summing, out = Net("TIA_IN_" + n), Net("TIA_OUT_" + n)
-            pd = _part("PD" + n, "PHOTODIODE", "TEMD7100X01",
-                       "PIN photodiode with daylight filter, string %d side %s: on top, 3.6 mm "
-                       "from the emitter's hole (LCSC C145452)" % (i, side), PD_FP,
-                       [Pin(num=1, name="K", func=P), Pin(num=2, name="A", func=P)])
+            pd = _named("PD" + n, "VEMD8081", "PIN photodiode, 5.4 mm2, string %d side %s: on top, %.2f mm "
+                        "from the emitter's hole, long side along the string (LCSC C3001848)"
+                        % (i, side, PD_OFFSET), PD_FP, PD_PINS)
             mid += pd["A"], u[inp]
-            summing += pd["K"], u[inn]
+            summing += u[inn], *[pd[k] for k in PD_PINS if k != "A"]
             out += u[o]
-            _res("Rf" + n, "249k 1%", "amplifier feedback, string " + n, summing, out)
-            _cap("Cf" + n, "2.2pF", "amplifier feedback, string %s: C0G, 289 kHz pole" % n, summing, out)
+            _res("Rf" + n, "47k 1%", "amplifier feedback, string " + n, summing, out)
+            _cap("Cf" + n, "10pF", "amplifier feedback, string %s: C0G, 339 kHz pole" % n, summing, out)
+            # THE SUNLIGHT DRAIN (2026-12-01, the user: daylight must not blind the pickup, and a cover
+            # over the strings is not wanted). Daylight is a steady photocurrent far over the 50 uA
+            # the amplifier has room for (estimates: open shade 150 uA, direct sun 1.6 mA). An N-FET
+            # follower from +3V3A feeds that steady current into the summing node through Rd: its
+            # gate is the amplifier's own output through Rg / Cg, so the loop only acts below about
+            # 10 Hz and the string's signal still sees the full 47k. Indoors the output rests at
+            # 0.57 V, under the FET's threshold above MID: the FET is off and adds no noise.
+            # Sized in scratchpad drain/sim.py: with Vth 0.5-1.0 V and 680 ohm the output rests at
+            # 2.2-2.7 V at 1.6 mA, loop gain 60, corner (1 + 60) / (2 pi Rg Cg) = 10 Hz at 4.7 uF
+            # (about 15 Hz once the capacitor's value has sagged under bias). 200k, not 1M: the
+            # FET's protected gate may leak 1 uA (Diodes DS35101 p.2), which is 0.2 V across Rg.
+            # It removes the steady current, NOT its shot noise: outdoors the signal is intact and
+            # the noise is the sun's.
+            dg, dsrc = Net("DRAIN_G_" + n), Net("DRAIN_S_" + n)
+            qd = _named("Qd" + n, "DMG1012T-7", "sunlight drain, string %s: N-FET follower, Vth 0.5-1.0 V "
+                        "(LCSC C20512, SOT-523)" % n, "Package_TO_SOT_SMD:SOT-523", {"G": 1, "S": 2, "D": 3})
+            dg += qd["G"]
+            dsrc += qd["S"]
+            v3a += qd["D"]
+            _res("Rd" + n, "680R 1%", "sunlight drain's source resistor, string " + n, dsrc, summing)
+            _res("Rg" + n, "200k 1%", "sunlight drain's gate filter, string " + n, out, dg)
+            _cap("Cg" + n, "4.7uF", "sunlight drain's gate filter, string %s: 10 Hz corner" % n, dg, gnd)
             _tp("TP%d" % (2 * (i - 1) + (1 if side == "A" else 2)), "OUT " + n, out)
             tia_out[(i, side)] = out
     _tp("TP22", "MID", mid)
@@ -414,7 +454,14 @@ BOARD_Y = (-49.0, 64.5)
 ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
 STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9.3635 * k for k in range(5))
-PD_OFFSET = 3.6          # photodiode centre from its string's line, along Y; one number, every string
+# THE STRING IS 4.0 mm ABOVE THE BOARD TOP, AND THE PHOTODIODES 3.05 OUT (2026-12-01, 3-D ray trace,
+# scratchpad optray3d/). At 2.2 mm / 3.6 mm -- the first R2 geometry -- both signals pass through
+# zero near a 0.76 mm string; from 3.0 to 5.0 mm the sum of the pair answers vertical motion at about
+# 1.8 % of its resting level per 50 um for every gauge, and the difference keeps one sign. branner
+# sets optical_pickup.PCB_TOP = 12.00 for it (strings' undersides 16.0). 3.05: the model's best is
+# 2.9-3.1; at 3.05 the lands clear the emitter hole's ring by 0.24 and the next string's by 0.33.
+STRING_GAP = 4.0
+PD_OFFSET = 3.05         # photodiode centre from its string's line, along Y; one number, every string
 J4_INSTRUMENT = (-26.46, 54.0)
 BOARD_NOTES = {
     "name": "optical_board",
@@ -425,6 +472,8 @@ BOARD_NOTES = {
     "sensor_x": round(SENSOR_X - ORIGIN_INSTRUMENT[0], 3),
     "string_y": [round(y - ORIGIN_INSTRUMENT[1], 4) for y in STRING_Y],
     "pd_offset": PD_OFFSET,
+    "pd_optical_dx": PD_OPTICAL_DX,
+    "string_gap": STRING_GAP,
     "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
     "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
@@ -440,6 +489,13 @@ BOARD_NOTES = {
     "stitch_nets": ["GND"],
     # 0.3 mm pour to other copper: the connector board's figure, the fab's table has room
     "zone_clearance": 0.3,
+    # each converter's three ground pins (4, 15, 16) run 0.2 mm inward into its own grounded exposed
+    # pad on the top layer, and that pad's vias reach the plane (as on R1, elec/optical.py)
+    # ...and the ribbon header's pin 10: the only site for its via is under the rail's ferrite, and a
+    # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
+    # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7
+    # and 13 across the lane; the header's seven other ground pins keep their vias
+    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10",),
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
     "order_options": {
