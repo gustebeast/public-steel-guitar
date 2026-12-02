@@ -157,6 +157,10 @@ class FastenerSpec:
     # by hand, held by the screw, never melted; None: insert_od + NUT_SLIP). See FITTED INSERTS.
     insert_od:      Optional[float] = None
     insert_nut_d:   Optional[float] = None
+    # ITS KNURLED LENGTH: the rest of insert_l is a plain pilot (the end that goes into a
+    # heat-set pocket first). None: knurled all along. Only the knurl needs plastic round it
+    # when the insert is a NUT (knurl_only=).
+    insert_knurl_l: Optional[float] = None
     head_recess_d:  Optional[float] = None   # cap-head counterbore (None = headless)
     head_recess_h:  Optional[float] = None
     screw_l:        Optional[float] = None   # dummy screw length, if modelled
@@ -199,15 +203,17 @@ class FastenerSpec:
         insert_pilot_td_d when it is teardropped (see that field)."""
         return _fit_d(self.insert_pilot_d, self.insert_pilot_td_d, direction, print_up)
 
-    def insert_pocket_d(self, mode, direction=None, print_up=None) -> float:
+    def insert_pocket_d(self, mode, direction=None, print_up=None, material=None) -> float:
         """THE ONE PLACE an insert's pocket Ø comes from (see FITTED INSERTS): HEAT_SET -> pilot_d
         (the drop-in pocket the iron melts it home from), NUT -> the slide-in pocket, insert_nut_d
-        (default insert_od + NUT_SLIP) round, holes.as_printed_d of it sideways."""
+        (default insert_od + NUT_SLIP) round, holes.as_printed_d of it sideways, adjusted for the
+        part's `material` by NUT_MATERIAL_ADJ (the nut fit was measured in PETG-GF)."""
         if mode == HEAT_SET:
             return self.pilot_d(direction, print_up)
         if mode == NUT:
             od = self.insert_od if self.insert_od is not None else self.insert_pilot_d
             nut_d = self.insert_nut_d if self.insert_nut_d is not None else od + NUT_SLIP
+            nut_d += NUT_MATERIAL_ADJ.get((material or "").lower(), 0.0)
             return _fit_d(nut_d, None, direction, print_up)
         raise ValueError("insert mode %r: HEAT_SET or NUT" % (mode,))
 
@@ -227,6 +233,10 @@ HEAT_SET = "heat_set"
 NUT = "nut"
 NUT_SLIP = 0.8          # a nut pocket over the insert's OD when the spec has no measured one
 NUT_END_SLIP = 0.3      # a nut pocket's depth over the insert's length (it slides home)
+# A NUT pocket's Ø by the part's material, over the measured (PETG-GF) fit. PCTG -0.1 (user,
+# 2026-11-24: the collar's M3 inserts at 5.5 "a hair too loose", they spin; "use this for all nut
+# style inserts in PCTG"). Pass material= to insert_pocket_d / fitted_insert_cutter.
+NUT_MATERIAL_ADJ = {"pctg": -0.1}
 
 
 # M2 cap screw + McMaster 94459A110 heat-set insert.
@@ -251,9 +261,18 @@ M2 = FastenerSpec(
 # default for every teardropped pocket. It no longer drops in: start it square with the iron).
 M4 = FastenerSpec(
     name="M4", screw_d=4.0, pitch=0.7,
-    selftap_d=4.2, shaft_clr_d=4.4,
-    insert_pilot_d=6.1, insert_depth=5.0, insert_l=5.0, insert_bore_d=4.4,
+    selftap_d=4.2, shaft_clr_d=4.7, shaft_clr_td_d=4.4,   # printed ROUND (along the build) 4.4 came out
+                                    # under the thread's 3.9: the screw had to be threaded through (user,
+                                    # 2026-12-01, the drill press's roller pins). 4.7 is M3's measured rule
+                                    # (3.7: nominal + 0.7); sideways it stays the 4.4 that has been passing
+    insert_pilot_d=6.1, insert_depth=5.0, insert_l=4.7, insert_bore_d=4.4,
     boss_prot=6.0, insert_pilot_td_d=5.7,
+    # THE PART: McMaster 94459A150, its drawing (read 2026-12-01): 4.7 long, 6.3 over the knurl,
+    # a 5.5 plain pilot. The drawing does not give the knurl's length, and draws the pilot
+    # shorter than it is: by caliper (user, 2026-12-01) the knurl is 3.0, the pilot 1.6, 4.6 in
+    # all. insert_l stays the published 4.7 (the envelope). insert_nut_d pins the nut pocket at the 6.9 that has been fitting (it was
+    # insert_pilot_d + NUT_SLIP before the part's own OD was written down).
+    insert_od=6.3, insert_nut_d=6.9, insert_knurl_l=3.0,
     head_recess_d=None, head_recess_h=None, screw_l=10.0,
 )
 
@@ -630,18 +649,18 @@ def insert(spec):
     # ITS LOOK (cadkit.mesh_parts): the knurl and the thread inside, over the plain tube
     from .mesh_parts import insert_mesh, with_mesh
     return with_mesh(made_of(body.cut(bore), "brass"),
-                     insert_mesh(spec.screw_d, spec.pitch, od, spec.insert_l))
+                     insert_mesh(spec.screw_d, spec.pitch, od, spec.insert_l, knurl_l=spec.insert_knurl_l))
 
 
 def fitted_insert_cutter(spec, pnt, direction, mode, depth=None, overshoot=0.0, print_up=None,
-                         roof=True):
+                         roof=True, material=None, knurl_only=False):
     """THE insert pocket (see FITTED INSERTS): Ø spec.insert_pocket_d(mode, ...) from the mouth
     `pnt` into the part along `direction`, `depth` deep (default: insert_depth heat-set,
     insert_l + NUT_END_SLIP as a nut). roof=True closes a pocket drilled INTO the build with a
     45 degree cone to a point (no flat ceiling): cut the screw's own hole on past it after."""
     if depth is None:
-        depth = spec.insert_depth if mode == HEAT_SET else spec.insert_l + NUT_END_SLIP
-    d = spec.insert_pocket_d(mode, direction, print_up)
+        depth = spec.insert_depth if mode == HEAT_SET else nut_depth(spec, knurl_only)
+    d = spec.insert_pocket_d(mode, direction, print_up, material)
     mouth = _back(pnt, direction, overshoot)
     out = _bore(d, depth + overshoot, mouth, direction, print_up)
     if roof:
@@ -652,15 +671,32 @@ def fitted_insert_cutter(spec, pnt, direction, mode, depth=None, overshoot=0.0, 
 
 
 def cut_fitted_insert(spec, w, pnt, direction, mode, depth=None, overshoot=0.0, print_up=None,
-                      roof=True):
-    return w.cut(fitted_insert_cutter(spec, pnt, direction, mode, depth, overshoot, print_up, roof))
+                      roof=True, material=None):
+    return w.cut(fitted_insert_cutter(spec, pnt, direction, mode, depth, overshoot, print_up, roof,
+                                      material))
 
 
-def fitted_insert(spec, pnt, direction):
+def nut_depth(spec, knurl_only=False):
+    """A NUT pocket's depth: the insert's length and its slip, or with knurl_only just its KNURL
+    and the slip (user, 2026-12-01: only the knurl needs plastic round it; the plain pilot stands
+    out of the mouth, so the part round a nut can be that much shorter)."""
+    k = spec.insert_knurl_l if knurl_only and spec.insert_knurl_l else spec.insert_l
+    return k + NUT_END_SLIP
+
+
+def fitted_insert(spec, pnt, direction, knurl_only=False):
     """THE insert as drawn everywhere (see FITTED INSERTS): its mouth end at `pnt`, running
     `direction` into the part -- the same (pnt, direction) its pocket was cut with. Heat-set or
-    nut, it is the same brass part."""
-    return seated_insert(spec, pnt, direction)
+    nut, it is the same brass part, its PILOT the deep end (what goes into a heat-set pocket
+    first). knurl_only: the nut of a knurl_only pocket, turned round -- its knurled end on the
+    pocket floor, its pilot standing out of the mouth."""
+    if not knurl_only:
+        return seated_insert(spec, pnt, direction)
+    from .mesh_parts import placed
+    u = _unit(direction)
+    back = (-u.x, -u.y, -u.z)
+    at = (cq.Vector(*pnt) + u * (nut_depth(spec, True) - spec.insert_l)).toTuple()
+    return placed(insert(spec), lambda w: _rot_z_onto(w, back).translate(at))
 
 
 def _rot_z_onto(shape, direction):

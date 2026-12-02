@@ -8,6 +8,10 @@ shared code behind a set of printable-hardware projects. Vendored into each proj
 
 ```
 cadkit/
+  bearings.py        ball_bearing() / linear_bushing(): bought bearings drawn as the part (608,
+                     688, LM8UU ... or any od x bore x width), placed by point + direction;
+                     bearing_axle(): the printed axle a bearing runs on (shoulder on the inner race, pin at
+                     the measured fit, optional clamp-screw hole); printed_pin_d(): that pin's diameter
   fasteners.py       M2/M4 hole + heat-set-insert geometry (self-tap now, insert later);
                      one FastenerSpec API, print-undersize aware
   threads.py         self-supporting 45° FDM screw threads (read THREADS_README.md first)
@@ -16,7 +20,9 @@ cadkit/
                      (horizontal cylinder off a wall, printed -Z→+Z)
   holes.py           teardrop_hole() — cutter for SIDEWAYS round holes: 45°
                      teardrop ceiling replaces the sagging round top; round
-                     lower half untouched (pins/rods bear as in a round bore)
+                     lower half untouched (pins/rods bear as in a round bore);
+                     shaft_hole() / shaft_hole_d(): a ground shaft's seat at the
+                     measured fit, teardrop or round by how it lies in the print
   printing.py        FDM minimum-material rule, counted in WHOLE BEADS (no
                      buffer — Arachne fills exact nozzle multiples cleanly).
                      min_wall(nozzle) = one bead = the hard floor;

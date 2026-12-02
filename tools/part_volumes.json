@@ -407,7 +407,7 @@
   },
   "ui_clamp": {
    "material": "petg-gf",
-   "volume_mm3": 18259.1
+   "volume_mm3": 18252.2
   },
   "ui_knob": {
    "material": "pctg",

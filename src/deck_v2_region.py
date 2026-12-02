@@ -14,7 +14,7 @@ User, 2026-11-14. From the +X endplate going -X:
                   PICKUP PIECE in any run of them and plain FILLERS in the rest. Swapping which
                   slots hold the piece coarse-moves the magnetic pickup; it slides +-X_SLIDE on its
                   height plate in between. The piece carries v1's mount unchanged: the cavity, the
-                  -Y skirt, three top-access M4 x 20 jacks lifting/tilting the height plate, the
+                  -Y skirt, three top-access M3 x 16 socket-head jacks lifting/tilting the height plate, the
                   +Y wall and -Y retention screw on the plate. The region ends at panel 3's seam,
                   so panels 1-3 (the LED cradle, the UI) never move.
 
@@ -112,7 +112,7 @@ SKIRT_T = DL.SKIRT_T
 JACKS = [(jx - DL.PICKUP_X_NOM, jy) for jx, jy in DL.JACK_POS]      # (dx, y) off the centre
 # the end walls stop short of the +Y jacks' nubs, which reach out under them (v1's piece was 80 wide
 # and its walls cleared them; at this pitch the nub's boss reaches 1.7 into the wall)
-END_WALL_Y1 = min(jy for _, jy in JACKS if jy > 0) - DL.NUB_W / 2 - 1.0
+END_WALL_Y1 = DL.RAIL_Y1
 FILL_UP = DL.PIECE_UP                           # the piece and the fillers print deck-down, as v1
 
 
@@ -299,6 +299,27 @@ def _cavity(ctr: float, grow: float = 0.0) -> cq.Workplane:
                   x=ctr, y=DL.PLATE_CTR_Y, z=(BZ + TZ) / 2)
 
 
+def rail_reach() -> float:
+    """How far a rail stands in from its end wall at the bottom: the air between the wall and the
+    tray's edge and the tray's chamfer, less the tray's drop onto it."""
+    x0, x1, _ = piece_x()
+    gap = (x0 - x1) / 2 - WALL - (DL.CAVITY_X / 2 + DL.LIGHT_FLANGE)
+    assert gap > 0.5, ("the tray's edge is %.2f from the end wall: no room to slide in" % gap)
+    return gap + DL.TRAY_CH - DL.TRAY_REST
+
+
+def tray_slide_clear(step: float = 4.0) -> float:
+    """The tray slid in from +Y along the rails, at its lowest setting: the most it ever shares with
+    the piece (mm3). Run by hand (py -3.12 -m src.deck_v2_region) -- the gate only sees it home."""
+    piece, tray = pickup_piece(), pickup_plate()
+    worst, dy = 0.0, 0.0
+    far = DL.HY_CLAMP + END_WALL_Y1 + 10.0           # the tray's -Y tip past the rails' +Y end
+    while dy <= far + 1e-9:
+        worst = max(worst, piece.intersect(tray.translate((0.0, dy, 0.0))).val().Volume())
+        dy += step
+    return worst
+
+
 def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     """v1's _pickup_piece at slot position `pos`: solid deck but for the cavity and the jacks' bores,
     the -Y skirt and the two end walls under it, the retention screw's relief and slot."""
@@ -310,6 +331,12 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     for xe in (x0 - WALL / 2, x1 + WALL / 2):
         body = body.union(box_at(WALL, END_WALL_Y1 - ya, BZ - DL.SKIRT_DEEP_BOT,
                                  x=xe, y=(ya + END_WALL_Y1) / 2, z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
+    # THE RAILS the tray lands on (DL.TRAY_CH): a 45 degree wedge along each end wall's bottom edge,
+    # pointing inward, its face meeting the tray's chamfer when the tray's bottom is at the walls'
+    for sg, xw in ((1.0, x0 - WALL), (-1.0, x1 + WALL)):
+        zb, r = DL.SKIRT_DEEP_BOT, rail_reach()
+        body = body.union(DL._prism_y([(xw + sg * 0.5, zb), (xw - sg * r, zb), (xw, zb + r),
+                                       (xw + sg * 0.5, zb + r)], ya - 0.5, END_WALL_Y1))
     # the retention screw's relief over its boss, and its slot through the -Y skirt (v1's, after
     # every union: a later union would refill them)
     body = body.cut(box_at(DL.RET_RELIEF_W, DL.RET_RELIEF_Y1 - DL.RET_RELIEF_Y0,
@@ -320,12 +347,29 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     # the jacks: each head captured in the solid deck from the top, through cadkit's counterbore
     for dx, jy in JACKS:
         body = cut_counterbore(body, DL.HEAD_POCKET_D, TZ - DL.JACK_HEAD_Z,
-                               M4.shaft_clr_d + 0.4, TZ - (BZ - 1.0),
+                               DL.JACK.shaft_clr_d + 0.4, TZ - (BZ - 1.0),
                                (c + dx, jy, TZ), (0.0, 0.0, -1.0),
                                print_up=FILL_UP, overshoot=1.0)
+    # the bosses' reliefs in the underside. One that comes within two beads of the cavity's X wall
+    # is opened INTO the cavity as a square slot: a round cut that just meets a wall leaves a knife
+    # edge either side (the M3 boss's relief is tangent to it, 0.03 through)
+    rd = DL.JACK.boss_od + D.BEAD
     for dx, jy in JACKS:
-        body = body.cut(cyl(M4.boss_od + D.BEAD, DL.JACK_BOSS_RELIEF + 0.5, z=BZ - 0.5)
-                        .translate((c + dx, jy, 0.0)))
+        body = body.cut(cyl(rd, DL.JACK_BOSS_RELIEF + 0.5, z=BZ - 0.5).translate((c + dx, jy, 0.0)))
+        gap = abs(dx) - DL.CAVITY_X / 2 - rd / 2
+        if gap < D.MIN_WALL_2P and abs(jy - DL.PLATE_CTR_Y) < DL.CAVITY_Y / 2 - rd / 2:
+            sg = 1.0 if dx > 0 else -1.0
+            xw = c + sg * (DL.CAVITY_X / 2 - 0.5)                  # just inside the cavity
+            body = body.cut(box_at(abs(c + dx - xw), rd, DL.JACK_BOSS_RELIEF + 0.5,
+                                   x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
+        # the same where a relief comes within two beads of the retention relief's side wall (the -Y
+    # jack's does)
+        gap = abs(dx) - rd / 2 - DL.RET_RELIEF_W / 2
+        if gap < D.MIN_WALL_2P and DL.RET_RELIEF_Y0 + rd / 2 < jy < DL.RET_RELIEF_Y1 - rd / 2:
+            sg = 1.0 if dx > 0 else -1.0
+            xw = c + sg * (DL.RET_RELIEF_W / 2 - 0.5)              # just inside the relief
+            body = body.cut(box_at(abs(c + dx - xw), rd, DL.JACK_BOSS_RELIEF + 0.5,
+                                   x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
     return heal(body)
 
 
@@ -342,9 +386,9 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     out = [("pickup", PM.pickup_demo().translate((c, DL.PK_CTR_Y, PM.PK_TOP)))]
     js, ji = None, None
     for dx, jy in JACKS:
-        s = headed_screw(M4, DL.JACK_SCREW_L, head_d=DL.JACK_HEAD_D, head_h=DL.JACK_HEAD_H,
-                         socket_af=2.5).translate((c + dx, jy, DL.JACK_HEAD_Z + DL.JACK_HEAD_H))
-        n = f_insert(M4).translate((c + dx, jy, DL.JACK_MOUTH_Z))
+        s = headed_screw(DL.JACK, DL.JACK_SCREW_L, head_d=DL.PJ_HEAD_D, head_h=DL.PJ_HEAD_H,
+                         socket_af=2.5).translate((c + dx, jy, DL.JACK_HEAD_Z + DL.PJ_HEAD_H))
+        n = f_insert(DL.JACK).translate((c + dx, jy, DL.JACK_MOUTH_Z))
         js = s if js is None else js.union(s)
         ji = n if ji is None else ji.union(n)
     out += [("pickup_jack_screw", js), ("pickup_jack_insert", ji)]
@@ -380,3 +424,9 @@ def report() -> str:
             f"slots: {N_SLOTS} x {band_w():.2f} (pitch {pitch():.3f}), region {slot0_x():.2f}..{region_end():.2f}\n"
             f"piece {PIECE_SLOTS} slots = {piece_x()[0] - piece_x()[1]:.2f}; pickup centre at the {N_POS} "
             f"positions {c}, each +-{DL.X_SLIDE} on the plate")
+
+
+if __name__ == "__main__":
+    print(report())
+    print("rails: reach %.2f; tray sliding in from +Y shares at most %.3f mm3 with the piece"
+          % (rail_reach(), tray_slide_clear()))

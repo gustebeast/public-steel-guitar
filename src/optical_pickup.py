@@ -1137,7 +1137,7 @@ def _block(out, y, items, x0, x1, reserve=None, reserve_y=None):
 # the hole is centred in the gap above U1, so a shared-row cluster there still fouls it by
 # 2.20 at O4.4. And the pull is not the hole's doing either; it is U2's cluster below that
 # sets it. Both survive the diameter change untouched.
-JACK_ACCESS_XY = DL.JACK_POS[0]                 # THE JACK'S OWN POSITION, read from
+JACK_ACCESS_XY = DL.OPT_JACK_XY                 # THE JACK'S POSITION AS THE R1 BOARD WAS CUT, read from
                                                 # top_plate -- not a copy of it, so the
                                                 # hole cannot drift off the screw
 # SIZED FOR THE DRIVER, NOT THE SCREW (user). It was O8.0 -- big enough to pass the M4
