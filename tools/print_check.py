@@ -316,6 +316,9 @@ def _rot_to_z(up):
     return np.eye(3) + k * s + k @ k * (1 - c)
 
 
+SLIVER = 0.10    # a ceiling narrower than this is a leftover, never an UNANCHORED strip
+
+
 def _held(mesh, pts, angle):
     """For points in the BUILD frame: is there material one layer down, within the overhang
     cone (straight below, or up to LAYER * tan(angle) to the side)? The mesh tests find the
@@ -545,7 +548,8 @@ def analyse(shape, up, angle=ANGLE, tess=TESS):
             ins[fs_] = True         # the walls running DOWN from it: concave edges on its rim
             rim = ins[adj[:, 0]] ^ ins[adj[:, 1]]
             hold = np.flatnonzero(rim & sharp & ~convex)
-            anchored = elen[hold].sum() >= 0.5 * area / max(span, 1e-6)
+            # a sliver (span under SLIVER: a boolean's or a tessellation's leftover) is not a strip
+            anchored = span < SLIVER or elen[hold].sum() >= 0.5 * area / span
             if not anchored and len(hold) > 1:        # ...or a bridge: held in 2+ separate places
                 ue, inv = np.unique(ev[hold].ravel(), return_inverse=True)
                 inv = inv.reshape(-1, 2)
