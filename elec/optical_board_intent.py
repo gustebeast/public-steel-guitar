@@ -277,7 +277,7 @@ for ref, tgt, mm, why in (
         ("R34", "U11", 4.0, "MID divider at its buffer"), ("R35", "U11", 4.0, ""), ("C114", "U11", 4.0, ""),
         ("C115", "U11", 3.5, ""), ("R42", "U11", 4.0, ""), ("C133", "R42", 5.0, ""),
 
-        ("R50", "U3", 10.0, "bus pull-ups"), ("R51", "U3", 10.0, ""),
+        ("R50", "U3", 14.0, "bus pull-ups"), ("R51", "U3", 14.0, ""),
         ("R52", "U6", 6.0, ""), ("R53", "U6", 6.0, ""), ("R54", "U6", 6.0, ""), ("R55", "U6", 6.0, "")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
 r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=False, nets=["LED_ADJ"],
@@ -299,6 +299,19 @@ for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,
     if any(x.get("kind") in ("near", "fixed") and x.get("ref") == c.get("cap") for x in R):
         continue
     R.append(c)
+
+# The pre-laid copper (elec/optical_board_prelaid.json) was drawn on one placement: every part the
+# rules above leave free is held where that placement put it. Delete both files to place afresh.
+_kept = os.path.join(os.path.dirname(os.path.abspath(__file__)), "optical_board_placement.json")
+if os.path.exists(_kept) and not os.environ.get("OPTICAL_NO_PRELAID"):
+    _held = {x.get("ref") for x in R if x.get("kind") == "fixed"}
+    for ref, (x, y, rot) in sorted(json.load(open(_kept)).items()):
+        if ref in parts and ref not in _held:
+            r("fixed", "held where the pre-laid copper was drawn", "elec/optical_board_placement.json",
+              ref=ref, xy=[x, y], rot=rot, hold="snapshot")
+            for g in R:                       # a held part answers to no floorplan band
+                if g.get("kind") == "region":
+                    g["free"] = sorted(set(g.get("free", [])) | {ref})
 
 json.dump(R, open(os.path.join(HERE, "intent.json"), "w"), indent=1)
 print(len(R), "rules;", len(back), "parts underneath")

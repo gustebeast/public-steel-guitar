@@ -537,7 +537,13 @@ BOARD_NOTES = {
     + tuple("Cs%d%d.2" % (k, j) for k in range(1, 6) for j in (1, 6, 8))
     # the expander's ground pin and its three ground-strapped address pins run inward into its own
     # grounded exposed pad, as the converters' do (expander_fan): its ring of vias leaves them no site
-    + ("U3.9", "U3.18", "U3.23", "U3.24"),
+    + ("U3.9", "U3.18", "U3.23", "U3.24")
+    # pads whose via site the pre-laid tracks (optical_board_prelaid.json) pass through. The first
+    # six have their ground via in that file; the last three reach ground through the top pour only
+    # (a drain gate capacitor's and an amplifier's ground pad, both beside poured ground) -- a pour
+    # the route orphans there shows as an open in DRC, so the board cannot close without them
+    + (() if os.environ.get("OPTICAL_NO_PRELAID") else
+       ("U28.4", "U27.4", "U23.4", "J4.7", "Cg5A.2", "Cg2A.2", "Cg3A.2", "Cg4A.2", "U21.4")),
     "track_mm": 0.15,
     "via_mm": (0.60, 0.30),
     "order_options": {
