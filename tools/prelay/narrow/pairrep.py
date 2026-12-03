@@ -59,7 +59,7 @@ for k in range(5):
         net = rename(g[0][1][0], k); bad = None
         for it in g:
             if it[0] == "v":
-                bad = bad or clash(net, "*", it[1][1][0], it[1][1][1] + dy, 0.3 + CL)
+                bad = bad or clash(net, "*", it[1][1][0], it[1][1][1] + dy, it[1][2] / 2 + CL)
             else:
                 (x0, y0), (x1, y1) = it[1][2], it[1][3]; n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 0.1))
                 for i in range(n + 1):

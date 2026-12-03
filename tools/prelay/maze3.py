@@ -93,7 +93,7 @@ def lay(b, net, tracks, vias):
             b.tracks.append(item)
             b.new_t.append(item)
     for v in vias:
-        item = [v[0], [v[1], v[2]], 0.6, True]
+        item = [v[0], [v[1], v[2]], 2 * M.VIA_R, True]
         b.vias.append(item)
         b.new_v.append(item)
 

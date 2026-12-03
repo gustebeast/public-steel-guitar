@@ -9,8 +9,12 @@ if sys.argv[4] == "add":
     T = [t for t in d["tracks"] if key(t) not in old and t[0] != "FENCE"]; V = [v for v in d["vias"] if key(v) not in old]
     for dy in (-PITCH, PITCH):
         for t in T:
-            if max(abs(t[2][1] + dy), abs(t[3][1] + dy)) < 15 and min(abs(t[2][1] + dy), abs(t[3][1] + dy)) < 10.5:
-                d["tracks"].append(["GHOST_" + t[0], t[1], [t[2][0], round(t[2][1] + dy, 4)], [t[3][0], round(t[3][1] + dy, 4)], t[4]])
+            a, b = [t[2][0], t[2][1] + dy], [t[3][0], t[3][1] + dy]
+            if min(abs(a[1]), abs(b[1])) >= 14.5 and a[1] * b[1] > 0: continue
+            for p, q in ((a, b), (b, a)):          # clip a long run to the window
+                if abs(p[1]) > 14.5:
+                    yl = 14.5 if p[1] > 0 else -14.5; f = (yl - q[1]) / (p[1] - q[1]); p[0] = q[0] + (p[0] - q[0]) * f; p[1] = yl
+            d["tracks"].append(["GHOST_" + t[0], t[1], [round(a[0], 4), round(a[1], 4)], [round(b[0], 4), round(b[1], 4)], t[4]])
         for v in V:
-            if abs(v[1][1] + dy) < 10.5: d["vias"].append(["GHOST_" + v[0], [v[1][0], round(v[1][1] + dy, 4)]] + v[2:])
+            if abs(v[1][1] + dy) < 14.5: d["vias"].append(["GHOST_" + v[0], [v[1][0], round(v[1][1] + dy, 4)]] + v[2:])
 json.dump(d, open(sys.argv[3], "w")); print(sum(1 for t in d["tracks"] if t[0].startswith("GHOST_")), "ghost tracks")

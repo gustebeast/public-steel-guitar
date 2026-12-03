@@ -18,14 +18,14 @@ if os.environ.get("MAZE_LAYERS"):
     LAYERS = os.environ["MAZE_LAYERS"].split(",")
 CS = float(os.environ.get('MAZE_CS', '0.165'))            # clearance + raster slack
 CLR = 0.127
-VIA_R = 0.3
+VIA_R = float(os.environ.get("MAZE_VIA", "0.6")) / 2
 VIA_COST = 30.0
 PEN, PEN_M, PEN_V = 40.0, 80.0, 400.0
 MARG = 0.8
 EDGE = float(os.environ.get("MAZE_EDGE", "0.305"))
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
-LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_")
+LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_") + tuple(x for x in os.environ.get("MAZE_LOCK_PREFIX", "").split(",") if x)
 HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 
@@ -206,10 +206,10 @@ class Board:
             nexp += 1
             if nexp > 12000000:
                 break
-            okk, pk = ok[k], pen[k]
+            okk, pk = ok[k], pen[k]; NJ, NI = okk.shape
             for dj, di, c in MOV:
                 j2, i2 = j + dj, i + di
-                if okk[j2, i2]:
+                if 0 <= j2 < NJ and 0 <= i2 < NI and okk[j2, i2]:
                     c2 = gc + c + pk[j2, i2]
                     if c2 < g[k, j2, i2]:
                         g[k, j2, i2] = c2
@@ -424,7 +424,7 @@ def main():
                 item = [nn, L, a_, e_, w_, False]
                 b.tracks.append(item); b.new_t.append(item)
         for nn, x_, y_ in pre.get("vias", []):
-            item = [nn, [x_, y_], 0.6, False]
+            item = [nn, [x_, y_], 2 * VIA_R, False]
             b.vias.append(item); b.new_v.append(item)
     import copy
     left, done, total = [], 0, 0
@@ -466,7 +466,7 @@ def main():
                     b.tracks.append(item)
                     b.new_t.append(item)
             for v in vias:
-                item = [v[0], [v[1], v[2]], 0.6, True]
+                item = [v[0], [v[1], v[2]], 2 * VIA_R, True]
                 b.vias.append(item)
                 b.new_v.append(item)
             ln = sum(math.hypot(a[0] - e[0], a[1] - e[1]) for t in tracks for a, e in zip(t[3], t[3][1:]))

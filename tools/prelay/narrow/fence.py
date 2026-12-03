@@ -2,8 +2,10 @@
 routed while they stand stays in the cell, so the copies tile"""
 import json, sys
 d = json.load(open(sys.argv[1]))
-d["tracks"] = [t for t in d["tracks"] if t[0] != "FENCE"]
+d["tracks"] = [t for t in d["tracks"] if t[0] != "GHOST_FENCE"]
 if sys.argv[2] == "add":
     for l in ("F.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "B.Cu"):
-        for e in (-9.3635 - 0.45, 9.3635 + 0.45): d["tracks"].append(["FENCE", l, [-9, e], [9, e], 0.1])
+        import os
+        F = float(os.environ.get('FENCE', '0.45'))
+        for e in (-9.3635 - F, 9.3635 + F): d["tracks"].append(["GHOST_FENCE", l, [-9, e], [9, e], 0.1])
 json.dump(d, open(sys.argv[1], "w"))

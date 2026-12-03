@@ -111,9 +111,11 @@ for i, y0 in enumerate(SY, 1):
         up = (0, 1.0 if pad("Qd" + n, "1")[1] > yr else -1.0)
         _, e, _, _ = seat("Rk" + n, "F", rot_for("Rk" + n, "F", "1", up), s0=e + G, y=yr)
         seat("Cg" + n, "F", rot_for("Cg" + n, "F", "1", up), s0=e + G, y=yr)
-        # the gate's series resistor underneath at its amplifier's output pin (the string's line on top is kept
-        # clear: the converter's input capacitors bring their vias up there)
-        seat("Rg" + n, "B", rot_for("Rg" + n, "B", "1", (-1, 0)), s0=SL + 0.32 + 2 * H2 + G, y=y0 + sg * 3.66)
+        # the gate's series resistor on top beside the gate capacitor it feeds (2026-12-03): the gate node is then
+        # 1 mm long and the run across the board is the amplifier's driven output, which goes that way to its
+        # converter capacitor anyway. Underneath beside the amplifier, the four gate nets of a pair each crossed
+        # the whole cell and the cell would not route with the converter buses in it.
+        seat("Rg" + n, "F", rot_for("Rg" + n, "F", "2", (1, 0)), s=7.99, y=y0 + sg * 0.5)
     q = "Q%d" % (10 + i)
     _, e, _, _ = seat(q, "F", rot_for(q, "F", "3", (-1, 0)), s0=2.93, y=y0 + 4.682)
     seat("R%d" % (10 + i), "F", rot_for("R%d" % (10 + i), "F", "1", (-1, 0)), s0=e + G, y=y0 + 4.682)
@@ -167,6 +169,8 @@ seat("C12", "B", rot_for("C12", "B", "1", (1, 0)), s=0.0, y=(SY[5] + SY[6]) / 2.
 # its three small parts upright beside it under the last emitter
 assert SB5 > 0, "converter 5's input side faces the expander: its second row is in the way"
 _, _, eb, _ = seat("U3", "B", 0.0, s0=2.3, y1=SY[9] + 4.682 - (2.62 + 0.03 + 2 * H2) - 1.0)
+# (the expander's bypass C14 stays 5 mm from its supply pin: right under pin 21 it would stand on the strip the
+# board's -Y end rests on, tried 2026-12-03; a port expander switching at audio-frame rates does not need better)
 for ref, num, s_ in (("Rs11", "1", -0.92), ("C14", "1", 0.0), ("Cs19", "1", 0.92)):
     seat(ref, "B", rot_for(ref, "B", num, (0, 1)), s=s_, y1=SY[9] - 3.62)
 # rail probe pads on top, -X of the photodiodes between two strings

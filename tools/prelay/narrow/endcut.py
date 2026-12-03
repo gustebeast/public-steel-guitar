@@ -8,7 +8,13 @@ for t in d["tracks"]:
     (x0, y0), (x1, y1) = t[2], t[3]
     cut = False
     if ins(y0) and ins(y1): pass
-    elif abs(x0 - x1) < 1e-6 and max(y0, y1) > lo and min(y0, y1) < hi: y0, y1 = max(lo, min(y0, y1)), min(hi, max(y0, y1)); cut = True
+    elif max(y0, y1) > lo and min(y0, y1) < hi:      # crosses the window's edge: clipped there
+        vert = abs(x0 - x1) < 1e-6
+        def clip(xa, ya, xb, yb):
+            yl = min(hi, max(lo, ya))
+            return (xa if ya == yb else xa + (xb - xa) * (yl - ya) / (yb - ya)), yl
+        (x0, y0), (x1, y1) = clip(x0, y0, x1, y1), clip(x1, y1, x0, y0)
+        cut = vert
     else: continue
     if cut: extra.append(["LANE", str(len(extra) + 1), t[0], [x0, round((y1 if y1 == hi else y0) - yc, 4)], 0.15, 0.15, t[1]])
     T.append([t[0], t[1], [x0, round(y0 - yc, 4)], [x1, round(y1 - yc, 4)], t[4]])

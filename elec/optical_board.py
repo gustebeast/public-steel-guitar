@@ -558,7 +558,12 @@ BOARD_NOTES = {
     # stub and ground via (copied from the placed board it was drawn on) and lists the pads
     + _prelaid_stitched(),
     "track_mm": 0.15,
-    "via_mm": (0.60, 0.30),
+    # 0.45 pad / 0.20 hole: the narrow board runs out of via SITES long before it runs out of track room
+    # (2026-12-03: at 0.60 the inner layers stood nearly empty and one converter pair's cell would not
+    # close; at 0.45 a via fits between the photodiode's rows and beside the 0.5 mm pins). JLCPCB's own
+    # limit for no surcharge: a 0.2 or 0.25 hole costs more only under a 0.45 pad (capabilities page,
+    # read 2026-12-03); 1.6 mm board, 8:1 aspect.
+    "via_mm": (0.45, 0.20),
     "order_options": {
         "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
                       "into the photodiodes. Keep src/board_geom.MASK in step.",

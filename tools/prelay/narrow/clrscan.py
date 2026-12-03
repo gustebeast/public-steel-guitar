@@ -16,7 +16,7 @@ def seg_rect(a, b, c, w, h):
         x = a[0] + (b[0] - a[0]) * i / n; y = a[1] + (b[1] - a[1]) * i / n
         m = min(m, math.hypot(max(abs(x - c[0]) - w / 2, 0), max(abs(y - c[1]) - h / 2, 0)))
     return m
-T = [t for t in d["tracks"] if ylo <= t[2][1] <= yhi and not t[0].startswith(("LANE", "GHOST", "FENCE", "EDGE"))]
+T = [t for t in d["tracks"] if ylo <= t[2][1] <= yhi and not t[0].startswith(("LANE", "FENCE", "EDGE") + (() if __import__("os").environ.get("WITH_GHOST") else ("GHOST",)))]
 G = {}
 for i, t in enumerate(T):
     for gx in range(int(min(t[2][0], t[3][0]) - 0.5) , int(max(t[2][0], t[3][0]) + 0.5) + 1):
@@ -36,7 +36,7 @@ for t in T:
             if g < MIN: out.add((round(g, 3), "trk %s / pad %s.%s %s" % (t[0], p[0], p[1], t[1])))
     for v in d["vias"]:
         if v[0] != t[0] and abs(v[1][0] - t[2][0]) < 3 and abs(v[1][1] - t[2][1]) < 3:
-            g = pt_seg(v[1], t[2], t[3]) - 0.3 - t[4] / 2
+            g = pt_seg(v[1], t[2], t[3]) - v[2] / 2 - t[4] / 2
             if g < MIN: out.add((round(g, 3), "trk %s %s / via %s (%.2f, %.2f)" % (t[0], t[1], v[0], v[1][0], v[1][1])))
-for g, s in sorted(out)[:25]: print(g, s)
+for g, s in sorted(out)[:(9999 if __import__("os").environ.get("ALL") else 25)]: print(g, s)
 print(len(out), "gap(s) under", MIN)

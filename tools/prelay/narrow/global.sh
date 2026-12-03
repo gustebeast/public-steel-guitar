@@ -1,7 +1,7 @@
 #!/bin/bash
 # global.sh <cu.json with the pairs' copper>: the rest of the board: end chips' pin escapes, short links, plane vias, buses, rails
 S0=/c/Users/gus/AppData/Local/Temp/claude/d7c5053f615b294d/11eba392-9443-4a32-bb35-73391c2d652f/scratchpad; cd $S0
-export MAZE_HOLD=1 MAZE_EDGE=0.22 MAZE_HX=8.13 MAZE_LAYERS=F.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,B.Cu MAZE_CS=0.19 MAZE_LOCK="GND,+3V3A"
+export MAZE_VIA=0.45 MAZE_HOLD=1 MAZE_LOCK_PREFIX=TIA_IN MAZE_EDGE=0.22 MAZE_HX=8.13 MAZE_LAYERS=F.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,B.Cu MAZE_CS=0.19 MAZE_LOCK="GND,+3V3A"
 b=nw/$(basename $1 .json); R=${RIPS:-6}; k=0; cur=$1
 mg() { py -3.12 mzmerge.py ${cur} ${b}_g$k.json ${b}_s$k.json; cur=${b}_s$k.json; }
 esc() { k=$((k+1)); py -3.12 nw/pinjobs.py ${cur} ${b}_pj.json "$1" "$2" | tail -1; py -3.12 maze2.py ${cur} ${b}_pj.json ${b}_g$k.json ${3:-0} 2>&1 | tail -1; mg; }

@@ -12,7 +12,7 @@ moved = stuck = 0
 for t in list(d["tracks"]):
     if t[0].startswith(("LANE", "GHOST", "FENCE", "EDGE")): continue
     obs = [(p[3], p[4], p[5]) for p in d["pads"] if p[0] not in ("BUS", "LANE") and p[2] != t[0] and p[6] in (t[1], "*") and abs(p[3][0] - t[2][0]) < 3 and abs(p[3][1] - t[2][1]) < 3]
-    obs += [(v[1], 0.0, 0.0, 0.3) for v in d["vias"] if v[0] != t[0] and abs(v[1][0] - t[2][0]) < 2 and abs(v[1][1] - t[2][1]) < 2]
+    obs += [(v[1], 0.0, 0.0, v[2] / 2) for v in d["vias"] if v[0] != t[0] and abs(v[1][0] - t[2][0]) < 2 and abs(v[1][1] - t[2][1]) < 2]
     for c, w, h, *rr in [o if len(o) == 4 else o for o in obs]:
         r0 = rr[0] if rr else 0.0
         n = max(2, int(math.hypot(t[3][0] - t[2][0], t[3][1] - t[2][1]) / 0.02)); best = (9, None, None)
