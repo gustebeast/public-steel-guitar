@@ -102,7 +102,7 @@ FIRMWARE_NOTES = (
     "pulled down, so every emitter is off until the port is written). P12 = SHDNZ of all five converters "
     "(drive low to shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter "
     "sleeps by its own I2C register). P11 = emitter rail enable (high = on; pulled down). P02, P05, P10, "
-    "P15 are spare and open: set them as outputs driven low at start-up (as each converter's unused "
+    "P15 are spare (P15 is tied to ground on the board: an input, or low): set the open ones as outputs driven low at start-up (as each converter's unused "
     "GPIO1, by its GPIO register)",
     "Emitter rail: V = 4.62 - 1.11 x Vdac (U5 on 3.3 V). Emitter current = (V - 1.35) / 51 ohm: "
     "about 62 mA at Vdac 0, 0 below about 1.3 V of rail (Vdac 3.0 V). The DAC powers up at mid-scale "
@@ -410,8 +410,12 @@ def optical_board():
     shdnz += u3["P12"]
     _res("Rs11", "10k", "converters' SHDNZ pull-up", shdnz, v3d)
     _cap("Cs19", "1uF", "SHDNZ release delay: 10 ms after the logic rail (SBAS993B Fig 169)", shdnz, gnd)
-    for port in ("P02", "P05", "P10", "P15"):
+    for port in ("P02", "P05", "P10"):
         Net("U3_%s_NC" % port).connect(u3[port])
+    # P15 IS GROUNDED (2026-12-03): the ground via for string 10's gate parts (Cg10A, Rk10A) stands in this
+    # spare pin's land, the one spot there that is clear on all eight layers. An input at reset, so a grounded
+    # pin draws nothing; FIRMWARE: leave P15 an input or drive it LOW, never high.
+    gnd += u3["P15"]
     adcs = []
     for kk in range(5):
         tag = kk + 1
@@ -655,7 +659,6 @@ QUALITY = {
     "unconnected": dict(
         {"U3.3": "XL9535 P02, spare port pin: firmware sets the four spares as outputs driven low (FIRMWARE_NOTES)",
          "U3.6": "XL9535 P05, spare port pin (as P02)", "U3.10": "XL9535 P10, spare port pin (as P02)",
-         "U3.15": "XL9535 P15, spare port pin (as P02)",
          "U3.22": "XL9535 INT, an open-drain output: nothing on this board changes an input",
          "U6.11": "TCA9543A INT, an open-drain output: no interrupt is routed through the switch",
          "U8.4": "the maker's NC pin", "U9.4": "the maker's NC pin"},
@@ -680,6 +683,9 @@ QUALITY = {
                           "pull-down and string 4's ballast: 0.6-0.7 mm to each neighbour against the recommended "
                           "1.00, over the IPC medium-density floor (0.40) -- JLC's DFM review is the check"
            for pair in ("Cg5B/Q1", "Q1/R15")},
+        **{"A34:" + pair: "the row switch (a 1.0 x 0.6 DFN) 0.72-0.74 mm from its gate resistors against the recommended "
+                          "1.00, over the IPC medium-density floor (0.40): moved further off, its ground land loses the "
+                          "only via site it has -- JLC's DFM review is the check" for pair in ("Q1/R38", "Q1/R55")},
         # A17: an IDC ribbon is pressed whole, wire n = way n, with the same constant
         # (harness.OPT_RIBBON) at both ends: nobody crimps or probes it by a way's name
         **{"A17:J4 ways": "a 20-way 1.27 mm IDC ribbon header under the board, in the trench: the ribbon is pressed "
@@ -737,6 +743,31 @@ QUALITY = {
 }
 import optical_manual                               # noqa: E402  (the M rules' evidence)
 QUALITY["manual"] = dict(optical_manual.MANUAL)
+# A12 / A14: the vias in the drain transistors' supply lands (and any other land) are ordered filled and
+# capped, as brain_board's are: JLCPCB does that on six layers and over at no charge, and the cell has no
+# other site for them (tools/prelay/cell_pre.py).
+QUALITY["fab"] = dict(QUALITY.get("fab") or {}, via_in_pad=True)
+# A15: six nets run on In5, 0.1 mm over the +3V3A plane on In6 (bypassed to ground at every converter and
+# amplifier). The rule reads the nearest GROUND copper, which for In5 is the back pour two layers down, cut by
+# the +3V3D trunk and the parts there; the plane these tracks actually return in is In6, sampled present under
+# each stretch (SAI_SD1, the only megahertz line of the six: unbroken over its whole run). The three EMIT_EN
+# are static enables, ADC_SCL0 is 400 kHz I2C, SAI_FS the 48 kHz frame. Figures = the crossings measured on
+# the board of 2026-12-03 (scratch a15.py).
+_IN5 = "In5 track over the unbroken +3V3A plane on In6; the rule measures the back pour two layers away"
+QUALITY["return_slot_ok"] = {n: {"mm": mm, "why": _IN5 + w} for n, mm, w in (
+    ("SAI_SD1", 11.76, ""), ("SAI_FS", 7.24, " (48 kHz frame)"), ("EMIT_EN5", 5.82, " (static enable)"),
+    ("EMIT_EN4", 5.78, " (static enable)"), ("EMIT_EN2", 5.60, " (static enable)"), ("ADC_SCL0", 5.11, " (400 kHz I2C)"))}
+# A16: the converters' address straps (ADDR1 15, ADDR0 16) are tied to IOVDD itself where they are high
+QUALITY["pin_volts"] = {"U1[4-8].1[56]": {
+    "max": 3.6, "src": "TI SBAS993B p.6: digital input (except INxP_GPIx) 0 .. IOVDD recommended, IOVDD 3.6 max "
+                       "(absolute maximum IOVDD + 0.3, IOVDD 3.9); read 2026-12-03",
+    "why": "an address strap tied to the IOVDD pin's own net"}}
+# A2: the port expander's bypass capacitor stands 5.3 mm from its supply pin, 0.3 over the rule. Its two
+# faces at the -Y end are full (the converter's capacitors on one side, the ribbon of emitter enables on the
+# other: tools/prelay/narrow_place.py), and the part switches ten enable lines and five shutdown lines at
+# human rates, 400 kHz I2C.
+QUALITY["waive"]["A2:U3.21"] = ("XL9535 bypass C14 at 5.3 mm against 5.0: no nearer seat on either face at the "
+                                "-Y end; a slow port expander (static outputs, 400 kHz I2C)")
 BOARD_NOTES["quality"] = QUALITY
 BOARD_NOTES["supply_pins"] = QUALITY["supply_pins"]
 
