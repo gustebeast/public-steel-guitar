@@ -3008,3 +3008,14 @@ there still hold.
 - **Unverified: install order.** The plate overhangs the pickup piece's +X end when the piece is in slot 0. Sliding the piece along X under it is clear. If the piece is ever lowered straight down into slot 0, put it in before the optical panel.
 - **The endplate shelf is real now:** the 1.6 mm shelf over the board's +X strip is part of the bridge endplate (`direct_bench._endplate`, shape from `optical_comb.shelf()`). It runs from the joint face to the comb's rim, its top level with the endplate's top. Over the +Y regulators it is 1.0 thick (one bead) and clears the parts by 0.30. The separate `optical_shelf` stand-in is gone.
 - **print_check:** slivers narrower than 0.1 mm are no longer reported as UNANCHORED.
+
+### Optical R2: the narrow board's pocket, posts and endplate seat (2026-12-02)
+Replaces the -X plate, its five posts and the endplate shelf above: the board is narrower now (bronner),
+x -33.76 to -17.50 (`deck_v2_region.OPT_R2_X`: 1.6 mm -X over the pickup piece, 3.25 mm +X over the
+bridge endplate). Everything below is read off `elec/geom/optical_board.geom.json` and `OPT_R2_X`, so a
+change to the board's layout or its -X edge redraws it.
+- **The pocket under the board's underside parts** is open to the optical panel's -X edge, as before. When the parts reach within 1.5 mm of the panel's +X edge, the pocket runs through that edge too, and the board's +X end rests on the endplate instead of the plinth.
+- **The endplate seat:** from the endplate's joint face to 0.3 mm past the board's +X edge, across the board's length, the endplate is cut down to the board's underside (it gives up its comb bridges there). Any underside part that reaches past the joint face gets the pocket carried on into the endplate. The build stops if the board rests on less than 1.5 mm of seat.
+- **Posts at the panel's -X edge** go wherever the board's underside leaves a gap at least 1.9 mm wide in Y for a post and its ramp (up to 4 mm wide, clear of the J4 slot): a 1.3 mm flat pad under the board, 1.6 mm in from its -X edge, with a 45 degree ramp on its +X side. There may be none if the parts leave no gap.
+- **No more endplate shelf:** the comb's lid covers the board's +X strip (bronner).
+- **Install order:** with the -X plate gone, the pickup piece can go in or out with the optical panel in place.

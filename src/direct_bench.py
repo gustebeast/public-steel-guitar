@@ -3786,10 +3786,9 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
                          y=(ys0 + ys1) / 2, z=(_DK.TZ + EP_TOP + 1) / 2))
     if only is None:
         w = w.cut(_ob_pocket())                                  # the brain board
-        # THE SHELF over optical R2's +X strip (user, 2026-12-02: "extending the endplate with a
-        # 1.6mm thick shelf"), off the joint face to the comb's rim, its top the endplate's top
-        from . import optical_comb as _OC
-        w = w.union(_OC.shelf_world())
+        # optical R2's SEAT: the board reaches over the endplate (deck_v2_region.r2_seat_cut)
+        from . import deck_v2_region as _VR
+        w = w.cut(_VR.r2_seat_cut(xj))
     from . import body_adapter_v2 as _BA                         # the +X adapters' sockets
     w = w.cut(_BA.end_cut(1))
     return w

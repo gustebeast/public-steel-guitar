@@ -527,6 +527,17 @@
       "per_instrument": 1,
       "what": "one 10-string pedal steel set"
     },
+    "filter_strip_ir": {
+      "usd": 8.2,
+      "verified": "v",
+      "per_instrument": 1,
+      "vendor": "Southern Acrylics (UK)",
+      "sku": "IRT 720 infrared transmitting acrylic, 1 mm, 200 x 200 mm",
+      "url": "https://southernacrylics.co.uk/product/infrared-transmitting-acrylic-sheets-thin/",
+      "date": "2026-12-03",
+      "order": "one 200 x 200 x 1 mm sheet GBP 12.43 + GBP 52.15 flat-rate shipping to the US = GBP 64.58 (about $82, read off their checkout; import charges, if any, not included), priced over ten instruments. The sheet yields about twenty strips, so one sheet really covers twenty (user 2026-12-03: buy that way, but the BOM stays on the ten-instrument basis).",
+      "what": "optical board R2 FILTER STRIP (src/optical_comb.py, STRIP_T 1.00): black infrared-pass acrylic cut to the comb seat (about 8 x 112 mm). Passes from about 650 nm, about 90 % by 720 nm; takes out room LED light (visible), not the near infrared of sunlight, which is the drain circuit and the comb walls. USER 2026-12-03: plan on this 1 mm sheet; switch to CLAREX NIR-85N / NIR-90N 1.0 mm (edge 810 / 860 nm, the better filter; Astra Products quote requested by email) if the quote is favourable. Same listing has 0.5 mm (GBP 13.22), blocking at that thickness not published. NOT CHOSEN: Edmund Optics #43-954, 4 x 5 in, 1.5 mm CR-39, $48.50 + $9.99 shipping (+ tax $4.97) = $63.46 delivered: about $19 a sheet cheaper, same kind of filter (edge about 670 nm, a few percent visible leak on its graph), but the extra 0.5 mm comes out of the comb wall height, https://www.edmundoptics.com/p/4quot-x-5quot-optical-cast-plastic-ir-longpass-filter/5423/ ."
+    },
     "hookup_wire": {
       "usd": 5.7,
       "verified": "m",

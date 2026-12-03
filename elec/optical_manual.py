@@ -57,7 +57,7 @@ MANUAL = {
           "DAC: VDD 3.3 V inside its 2.7-5.5 V (C144198 p.3), output into 27k",
     "M8": "address straps, all tied directly: U3 A0-A2 ground (0x20); U5 A0 ground (0x60); U6 A0 / A1 "
           "ground (0x70), RESET to +3V3D; converters' ADDR1 / ADDR0 to ground or IOVDD by position "
-          "(0x4C-0x4F, the fifth alone on the switch's second branch). SHDNZ: 10k to +3V3D with 1 uF, "
+          "(0x4C-0x4F; U14, beside the switch, alone on its second branch). SHDNZ: 10k to +3V3D with 1 uF, "
           "releases 10 ms after the rail (SBAS993B Fig 169). Emitter enables: 10k to ground each. Rail "
           "enable: 100k to ground. Row gate: 100k to ground. I2C2 and both branches: 4k7 to +3V3D. The "
           "expander's ports are high-impedance inputs at reset (C5444301 p.14: the XL9535, unlike the "

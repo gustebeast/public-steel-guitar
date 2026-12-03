@@ -9,7 +9,8 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt as edt
 
 P = 0.05
-HX, HY = 10.705, 56.75
+import os as _os
+HX, HY = float(_os.environ.get("MAZE_HX", 10.705)), float(_os.environ.get("MAZE_HY", 56.75))
 NX, NY = int(round(2 * HX / P)) + 1, int(round(2 * HY / P)) + 1
 LAYERS = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]
 import os
@@ -17,14 +18,15 @@ if os.environ.get("MAZE_LAYERS"):
     LAYERS = os.environ["MAZE_LAYERS"].split(",")
 CS = float(os.environ.get('MAZE_CS', '0.165'))            # clearance + raster slack
 CLR = 0.127
-VIA_R = 0.3
+VIA_R = float(os.environ.get("MAZE_VIA", "0.6")) / 2
 VIA_COST = 30.0
 PEN, PEN_M, PEN_V = 40.0, 80.0, 400.0
 MARG = 0.8
-EDGE = 0.3
+EDGE = float(os.environ.get("MAZE_EDGE", "0.305"))
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
-LOCK_PREFIX = ("LED_A", "LED_K")
+LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_") + tuple(x for x in os.environ.get("MAZE_LOCK_PREFIX", "").split(",") if x)
+HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 
 def locked(n):
@@ -105,10 +107,10 @@ class Board:
         for n, lay, a, e, w, mz in self.tracks:
             if lay in LAYERS:
                 k = LAYERS.index(lay)
-                capsule(O[k] if n == net else H[k] if locked(n) else M[k] if mz else S[k], a, e, w)
+                capsule(O[k] if n == net else H[k] if (locked(n) or (HOLD and not mz)) else M[k] if mz else S[k], a, e, w)
         for n, p, w, mz in self.vias:
             for k in range(len(LAYERS)):
-                capsule(O[k] if n == net else H[k] if locked(n) else M[k] if mz else S[k], p, p, w)
+                capsule(O[k] if n == net else H[k] if (locked(n) or (HOLD and not mz)) else M[k] if mz else S[k], p, p, w)
             if n == net:
                 i, j = ij(*p)
                 OV[j, i] = True
@@ -135,6 +137,9 @@ class Board:
         for k in range(len(LAYERS)):
             viaok &= dH[k] >= tv
             vpen += np.where(dS[k] < tv, PEN_V, 0.0) + np.where(dM[k] < tv, 3 * PEN_V, 0.0)
+        if job.get("b") == "plane":          # a plane via may not land on other nets' laid copper (any layer): it cannot rip
+            for k in range(len(LAYERS)):
+                viaok &= (dS[k] >= tv) & (dM[k] >= tv)
         if OP.any():
             viaok &= edt(~OP) * P >= 0.26
         if OV.any():
@@ -201,10 +206,10 @@ class Board:
             nexp += 1
             if nexp > 12000000:
                 break
-            okk, pk = ok[k], pen[k]
+            okk, pk = ok[k], pen[k]; NJ, NI = okk.shape
             for dj, di, c in MOV:
                 j2, i2 = j + dj, i + di
-                if okk[j2, i2]:
+                if 0 <= j2 < NJ and 0 <= i2 < NI and okk[j2, i2]:
                     c2 = gc + c + pk[j2, i2]
                     if c2 < g[k, j2, i2]:
                         g[k, j2, i2] = c2
@@ -419,7 +424,7 @@ def main():
                 item = [nn, L, a_, e_, w_, False]
                 b.tracks.append(item); b.new_t.append(item)
         for nn, x_, y_ in pre.get("vias", []):
-            item = [nn, [x_, y_], 0.6, False]
+            item = [nn, [x_, y_], 2 * VIA_R, False]
             b.vias.append(item); b.new_v.append(item)
     import copy
     left, done, total = [], 0, 0
@@ -461,7 +466,7 @@ def main():
                     b.tracks.append(item)
                     b.new_t.append(item)
             for v in vias:
-                item = [v[0], [v[1], v[2]], 0.6, True]
+                item = [v[0], [v[1], v[2]], 2 * VIA_R, True]
                 b.vias.append(item)
                 b.new_v.append(item)
             ln = sum(math.hypot(a[0] - e[0], a[1] - e[1]) for t in tracks for a, e in zip(t[3], t[3][1:]))
