@@ -112,7 +112,7 @@
 		(at 0 0)
 		(size 2.8 2.8)
 		(drill 2.3)
-		(layers "*.Cu" "*.Mask")
+		(layers "*.Cu" "F.Mask")
 		(remove_unused_layers no)
 		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f100b")
 	)

@@ -93,7 +93,7 @@ def lay(b, net, tracks, vias):
             b.tracks.append(item)
             b.new_t.append(item)
     for v in vias:
-        item = [v[0], [v[1], v[2]], 0.6, True]
+        item = [v[0], [v[1], v[2]], 2 * M.VIA_R, True]
         b.vias.append(item)
         b.new_v.append(item)
 
@@ -154,6 +154,7 @@ def main():
     nets = [n for n in pads if len(pads[n]) >= 2 and not SKIP.match(n) and (pat is None or pat.search(n))]
     span = lambda n: max(p[0] for p in pads[n]) - min(p[0] for p in pads[n]) + max(p[1] for p in pads[n]) - min(p[1] for p in pads[n])
     nets.sort(key=span)
+    if os.environ.get("MAZE_MAXSPAN"): nets = [n for n in nets if span(n) <= float(os.environ["MAZE_MAXSPAN"])]
     prio = json.load(open(os.environ["MAZE_PRIO"])) if os.environ.get("MAZE_PRIO") else []
     nets = [n for n in prio if n in nets] + [n for n in nets if n not in prio]
     left, t00 = [], time.time()

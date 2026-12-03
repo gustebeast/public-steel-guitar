@@ -59,6 +59,9 @@ R0402, R1206 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_1206_3216Metric
 SOT23, SOT235, SOT236 = ("Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5",
                          "Package_TO_SOT_SMD:SOT-23-6")
 EMITTER_FP = "Steel:Vishay_VSMB2000_ReverseGullwing_Hole2.3mm"
+# (the hole's ring is under solder mask on the side the light leaves by -- the footprint's own back, the
+# board's TOP once the part is flipped underneath: the user, 2026-12-02, saw the bare ring round each hole
+# in the view and asked whether it reflects. It stood inside its own chimney, but black is better.)
 PD_FP = "Steel:Vishay_VEMD8081_4.8x2.5mm"       # VEMD8081: 4.8 x 2.5 x 0.48, 5.4 mm2 (Vishay 80218)
 # seven cathode lands and one anode (pin 5), Vishay 80218 p.3
 PD_PINS = {"K1": 1, "K2": 2, "K3": 3, "K4": 4, "A": 5, "K6": 6, "K7": 7, "K8": 8}
@@ -67,15 +70,17 @@ RIBBON_FP = "Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical_SMD"
 ADC_FP = "Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 
 STRINGS = 10
-EMIT_PORTS = ("P00", "P01", "P03", "P04", "P06", "P07", "P13", "P14", "P16", "P17")   # string 1..10
+EMIT_PORTS = ("P00", "P01", "P03", "P04", "P06", "P07", "P17", "P16", "P14", "P13")   # string 1..10: the pin nearest
+# the edge lanes drives the nearest string (tools/prelay/narrow/trunks.py), so the ten run out side by side
 # TLV320ADC3140 (SBAS993B Pin Functions), as R1 wired it
 ADC_PINS = {"AVDD": 1, "AREG": 2, "VREF": 3, "AVSS": 4, "MICBIAS": 5, "IN1P": 6, "IN1M": 7,
             "IN2P": 8, "IN2M": 9, "IN3P": 10, "IN3M": 11, "IN4P": 12, "IN4M": 13, "SHDNZ": 14,
             "ADDR1": 15, "ADDR0": 16, "SCL": 17, "SDA": 18, "IOVDD": 19, "GPIO1": 20,
             "SDOUT": 21, "BCLK": 22, "FSYNC": 23, "DREG": 24, "EP": 25}
 # converter k (0..4): (bus branch, ADDR1:ADDR0). Four addresses exist (0x4C..0x4F), so the fifth
-# converter is alone on the switch's second branch.
-ADC_BUS = ((0, 0), (0, 1), (0, 2), (0, 3), (1, 0))
+# converter is alone on the switch's second branch: the one beside the switch (U14, +Y end), so that branch is
+# a few millimetres long and only one converter bus runs the board's length (2026-12-03)
+ADC_BUS = ((1, 0), (0, 0), (0, 1), (0, 2), (0, 3))
 # XL9535QF24 (XINLUDA datasheet rev 2.4 Table 2, QFN column)
 XL_PINS = dict({"P0%d" % i: 1 + i for i in range(8)}, GND=9,
                **dict({"P1%d" % i: 10 + i for i in range(8)},
@@ -91,9 +96,9 @@ DAC_PINS = {"VOUT": 1, "VSS": 2, "VDD": 3, "SDA": 4, "SCL": 5, "A0": 6}
 LDO_PINS = {"IN": 1, "GND": 2, "EN": 3, "NC": 4, "OUT": 5}
 
 FIRMWARE_NOTES = (
-    "I2C2, this board: U3 expander 0x20, U5 DAC 0x60, U6 bus switch 0x70. Converters U14-U17 are "
-    "0x4C-0x4F behind the switch's channel 0, U18 is 0x4C behind channel 1: enable ONE channel at a time",
-    "U3 emitter enables, strings 1-10 in order: P00, P01, P03, P04, P06, P07, P13, P14, P16, P17 (high = on; "
+    "I2C2, this board: U3 expander 0x20, U5 DAC 0x60, U6 bus switch 0x70. Converters U15-U18 are "
+    "0x4C-0x4F behind the switch's channel 0, U14 is 0x4C behind channel 1: enable ONE channel at a time",
+    "U3 emitter enables, strings 1-10 in order: P00, P01, P03, P04, P06, P07, P17, P16, P14, P13 (high = on; "
     "pulled down, so every emitter is off until the port is written). P12 = SHDNZ of all five converters "
     "(drive low to shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter "
     "sleeps by its own I2C register). P11 = emitter rail enable (high = on; pulled down). P02, P05, P10, "
@@ -278,7 +283,7 @@ def optical_board():
     Net("U3_INT_NC").connect(u3["INT"])
     _cap("C14", "100nF", "U3 supply bypass", v3d, gnd)
     led_en += u3["P11"]
-    u6 = _named("U6", "TCA9543APWR", "2-channel I2C switch: converters U14-U17 on channel 0, U18 on "
+    u6 = _named("U6", "TCA9543APWR", "2-channel I2C switch: converters U15-U18 on channel 0, U14 on "
                 "channel 1 (LCSC C2653307, address 0x70)", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", SW_PINS)
     v3d += u6["VCC"], u6["RESET"], u6["INT0"], u6["INT1"]
     gnd += u6["GND"], u6["A0"], u6["A1"]
@@ -471,12 +476,19 @@ def optical_board():
 #   end: back-side parts up to 2.5 tall inside it; the rest of the underside is bare (it rests on
 #   plastic). Top side: 1.10 under the strings (y < 47), 2.0 at the +Y end.
 #   J4 on the underside at the +Y end, centre (-26.46, +54.0), pin 1 toward -Y (lead).
-# EXT_X is 10.0 of the 10.618 the plate reserves today (8.0 left the converters no column: a 4 x 4 QFN
-# with its escape room wants 7.3 beside the amplifiers); that number is about to change (M3 screws,
-# owner) -- it is one constant here and the placement follows it.
+# THE NARROW BOARD (owner 2026-12-02, evening): "we only really need 1.6mm +x of the pickup cavity
+# opening versus the 10.618 we have now ... the optical board only extend 1.6mm over the neighboring
+# top panel towards -x. I'm thinking we should deprioritize room for picks and let components go on
+# top", and "we could also extend the board +x and have it overlap the endplate ... That would let us
+# grow the board +x by about 3.25mm". So EXT_X is 1.6 (it was 10.0) and the +X edge lies OVER_ENDPLATE
+# over the endplate: 16.26 wide. Top-side parts stand under the comb's walled lid (src/optical_comb.py);
+# the underside carries parts from the -X edge to x -20.5 (the endplate's face is at -20.2) and rests on
+# the endplate from there to the +X edge. What stands where: elec/optical_board_placement.json (the
+# column plan is in tools/prelay/narrow_place.py, which wrote it).
 # Board frame: centre origin, +X = instrument +X, +Y = instrument +Y.
-EXT_X = 10.0
-BOARD_X = (-32.16 - EXT_X, -20.75)
+EXT_X = 1.6
+OVER_ENDPLATE = 3.25
+BOARD_X = (-32.16 - EXT_X, -20.75 + OVER_ENDPLATE)
 BOARD_Y = (-49.0, 64.5)
 ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
@@ -490,6 +502,14 @@ STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9
 STRING_GAP = 4.0
 PD_OFFSET = 3.05         # photodiode centre from its string's line, along Y; one number, every string
 J4_INSTRUMENT = (-26.46, 54.0)
+def _prelaid_list(key):
+    """a list out of the pre-lay file (none without the file)"""
+    path = os.environ.get("OPTICAL_PRELAID", os.path.join(_ELEC_DIR, "optical_board_prelaid.json"))
+    if os.environ.get("OPTICAL_NO_PRELAID") or not os.path.isfile(path):
+        return ()
+    return tuple(json.load(open(path)).get(key, ()))
+
+
 def _prelaid_stitched():
     """pads the pre-lay file stitches itself (its "stitched" list); none without the file"""
     path = os.environ.get("OPTICAL_PRELAID", os.path.join(_ELEC_DIR, "optical_board_prelaid.json"))
@@ -531,33 +551,33 @@ BOARD_NOTES = {
     #   In5   signals / rails overflow                     In6  +3V3A plane (amplifiers, AVDD)
     #   B.Cu  emitters, switches, signals, GND pour
     "layers": 8,
-    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In6.Cu", 0.3], ["GND", "B.Cu", 0.3]],
+    "zones": [["GND", "F.Cu", 0.2], ["GND", "In1.Cu", 0.2], ["+3V3A", "In6.Cu", 0.2], ["GND", "B.Cu", 0.2]],
     "plane_layers": ["In1.Cu", "In6.Cu"],
     "stitch_nets": ["GND"],
-    # 0.3 mm pour to other copper: the connector board's figure, the fab's table has room
-    "zone_clearance": 0.3,
-    # each converter's three ground pins (4, 15, 16) run 0.2 mm inward into its own grounded exposed
-    # pad on the top layer, and that pad's vias reach the plane (as on R1, elec/optical.py)
-    # ...and the ribbon header's pin 10: the only site for its via is under the rail's ferrite, and a
+    # 0.2 mm pour to other copper: 414 signal vias stand in the ground plane, and at 0.3 their rings merge into
+    # six slots over 4 mm (longest 7.2); at 0.2 none is over 3.4 (measured 2026-12-03)
+    "zone_clearance": 0.2,
+    # the ribbon header's pin 10: the only site for its via is under the rail's ferrite, and a
     # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
     # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7
     # and 13 across the lane; the header's seven other ground pins keep their vias
-    "stitch_exceptions": tuple("U%d.%d" % (u, p) for u in range(14, 19) for p in (4, 15, 16)) + ("J4.10", "Cg5B.2")
-    # each converter's VREF capacitor: its ground pad lies on pin 4 itself (AVSS, which runs into the
-    # exposed pad), and the site its own via had is the IN1P capacitor's since 2026-12-01
-    + tuple("Cs%d5.2" % k for k in range(1, 6))
-    # the input row's four ground pads and the three supply capacitors on the +Y face: their vias are
-    # laid here (converter_fans), where they leave the signal pads beside them a way out
-    + tuple("Cm%d%d.2" % (k, s) for k in range(1, 6) for s in range(1, 5))
-    + tuple("Cs%d%d.2" % (k, j) for k in range(1, 6) for j in (1, 6, 8))
-    # the expander's ground pin and its three ground-strapped address pins run inward into its own
-    # grounded exposed pad, as the converters' do (expander_fan): its ring of vias leaves them no site
-    + ("U3.9", "U3.18", "U3.23", "U3.24")
+    #
+    # the pre-lay file's "pour_only" lands (narrow board, 2026-12-03): ground lands of top-side parts with no
+    # via site beside them -- the sunlight drains' gate dividers and gate capacitors (300k, and a filter
+    # capacitor behind 120k), the emitter enables' 100k pull-downs, all over or beside the via-free +X edge
+    # corridor, and four more over the ribbon header's lands (R35, R38, R63, Q1.2). Microamp loads (R35: the
+    # MID divider's 1.6 mA); they reach ground through the top pour, which runs unbroken down the corridor.
+    "stitch_exceptions": ("J4.10",) + _prelaid_list("pour_only")
     # pads whose stitching site the pre-laid tracks crowd: the pre-lay file carries each one's own
     # stub and ground via (copied from the placed board it was drawn on) and lists the pads
     + _prelaid_stitched(),
     "track_mm": 0.15,
-    "via_mm": (0.60, 0.30),
+    # 0.45 pad / 0.20 hole: the narrow board runs out of via SITES long before it runs out of track room
+    # (2026-12-03: at 0.60 the inner layers stood nearly empty and one converter pair's cell would not
+    # close; at 0.45 a via fits between the photodiode's rows and beside the 0.5 mm pins). JLCPCB's own
+    # limit for no surcharge: a 0.2 or 0.25 hole costs more only under a 0.45 pad (capabilities page,
+    # read 2026-12-03); 1.6 mm board, 8:1 aspect.
+    "via_mm": (0.45, 0.20),
     "order_options": {
         "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
                       "into the photodiodes. Keep src/board_geom.MASK in step.",
@@ -743,237 +763,6 @@ def photodiode_links():
 BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = photodiode_links()
 
 
-def row_switch_gate():
-    """Q1's gate pad gets its way out before anything is routed: a 0.75 mm stub toward -X and a via,
-    level with the part so the drain's track still has 0.69 mm to pass on the +Y side.
-
-    Routed free (ob38, 2026-12-01) the drain's track left its pad, went round the +Y side of the
-    part to a via at -X, and with the source's ground stitch on the -Y side the 0.4 x 0.25 gate pad
-    was sealed: LED_GATE stayed open. Q1 stands at (sensor_x + 6.1, string 5 + 1.7), rot 0, gate pad
-    at (-0.233, +0.225) from its centre (the intent's figures; the two must move together)."""
-    qx, qy = BOARD_NOTES["sensor_x"] + 6.1, BOARD_NOTES["string_y"][4] + 1.7
-    pad, via = (round(qx - 0.233, 4), round(qy + 0.225, 4)), (round(qx - 0.955, 4), round(qy - 0.032, 4))
-    # ...and string 5's B gate capacitor, moved 0.35 toward its photodiode to make that site, gets
-    # its ground via laid too (the stitcher found none beside it, ob41): pad 2 at (sensor_x + 4.33,
-    # string 5 + 1.35), the via 0.75 away toward -Y +X, over the bare middle of Q15 underneath
-    cg = (round(qx - 1.77, 4), round(qy - 0.35, 4))
-    gv = (round(qx - 1.355, 4), round(qy - 0.982, 4))
-    # (level out of the pad first: straight to the via it passed 0.14 mm from the source pad)
-    return ([("LED_GATE", "F.Cu", 0.2, [pad, (round(qx - 0.65, 4), round(qy + 0.225, 4)), via]), ("GND", "F.Cu", 0.25, [cg, gv])],
-            [("LED_GATE",) + via, ("GND",) + gv])
-
-
-def drain_cells():
-    """THE SUNLIGHT DRAIN'S COPPER, LAID: one cell, twenty times (2026-12-02).
-
-    Routed free, every full run left a different handful of these two- and four-pad nets open under
-    the board (DRAIN_S / DRAIN_G / TIA_IN / LED_K, ob38-ob45: 9-17 unconnected), each a 3 mm hop
-    between parts that never move. Figures are board x and dy from the string's line, s = +1 for
-    the B channel (+Y of its string), -1 for A; read off a routed cell (ob45, string 3 B) and the
-    intent's placements, which they must move with:
-      Rg  pads at x 1.395 (TIA_OUT) / 2.415 (DRAIN_G), dy s4.18          (rot 0)
-      Rd  pads at x 3.495 (TIA_IN) / 4.515 (DRAIN_S), dy s4.18           (rot 180)
-      Qd  gate / source at x 6.175, dy fld -/+ 0.5 (fld = s3.48), drain at x 7.465  (rot 0: NOT mirrored)
-      Rk  gate-side pad at (8.605, s2.97)
-      the emitter's lead pads at (3.455, +/-2.5), 0.75 x 1.7; its switch's drain at (7.155, +1.25)
-      Cg  gate-side pad on top at (sx + 3.72, s1.35) for B, (sx + 4.68, s1.35) for A
-    TIA_IN comes down on a via under the photodiode, between lands 3 and 6, clear of the emitter's
-    lead pad underneath; DRAIN_G crosses on top under the photodiode's body (between the via and
-    the inner row of lands) and comes down again +X of the photodiode."""
-    T, V = [], []
-    sx = BOARD_NOTES["sensor_x"]
-    for i, y in enumerate(BOARD_NOTES["string_y"], 1):
-        for side, s in (("A", -1.0), ("B", 1.0)):
-            n = "%d%s" % (i, side)
-            P = lambda x, dy: (round(x, 4), round(y + s * dy, 4))
-            tin, ds, dg = "TIA_IN_" + n, "DRAIN_S_" + n, "DRAIN_G_" + n
-            # the summing node: via under the photodiode, stub to the outer row's land, track to Rd
-            V.append((tin,) + P(4.395, 3.05))
-            T.append((tin, "F.Cu", 0.25, [P(4.395, 3.05), P(4.395, 4.19)]))
-            T.append((tin, "B.Cu", 0.15, [P(4.395, 3.05), P(4.395, 3.3), P(4.07, 3.62), P(3.7, 3.62), P(3.495, 3.95)]))
-            # the drain's gate node: Rg -> via -> top, under the photodiode -> via -> Qd, Rk, and Cg on top
-            V.append((dg,) + P(2.5, 3.05))
-            V.append((dg,) + P(6.895, 2.64))
-            T.append((dg, "B.Cu", 0.15, [P(2.415, 4.18), P(2.415, 3.6), P(2.5, 3.05)]))
-            T.append((dg, "F.Cu", 0.15, [P(2.5, 3.05), P(3.1, 2.45), P(6.3, 2.45), P(6.895, 2.64)]))
-            T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(8.145, 2.64), P(8.4, 2.9), P(8.605, 2.97)]))
-            if side == "B":
-                cgx = sx + (3.85 if n == "5B" else 4.2) - 0.48
-                T.append((dg, "F.Cu", 0.15, [P(6.895, 2.64), P(cgx, 2.2), P(cgx, 1.6)]))
-                T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(6.5, 2.8), P(6.175, 2.98)]))
-                T.append((ds, "B.Cu", 0.15, [P(4.515, 4.18), P(5.6, 4.18), P(5.92, 3.98), P(6.175, 3.98)]))
-            else:
-                T.append((dg, "F.Cu", 0.15, [P(6.895, 2.64), P(7.7, 2.64), P(sx + 4.68, 2.2), P(sx + 4.68, 1.6)]))
-                T.append((dg, "B.Cu", 0.15, [P(6.895, 2.64), P(6.82, 3.2), P(6.82, 3.98), P(6.175, 3.98)]))
-                T.append((ds, "B.Cu", 0.15, [P(4.515, 4.18), P(5.3, 3.4), P(5.72, 2.98), P(6.175, 2.98)]))
-        # the emitter's cathode to its switch
-        T.append(("LED_K%d" % i, "B.Cu", 0.2, [(3.455, round(y + 2.3, 4)), (6.45, round(y + 2.3, 4)),
-                                                (6.9, round(y + 1.85, 4)), (7.155, round(y + 1.69, 4))]))
-    return T, V
-
-
-def converter_fans():
-    """The eight input pins of each converter to their capacitors' pads, laid (see the intent's
-    INPUT CAPACITORS note; the two files' figures move together). Offsets from the converter's
-    centre, board axes; Texas RTW pads: the -Y row at y -1.962, x -1.25..1.25, pins 6 / 13 at
-    (-/+1.963, -1.25)."""
-    out = []
-    ax = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8
-    sy = BOARD_NOTES["string_y"]
-    for k in range(5):
-        cy = (sy[2 * k] + sy[2 * k + 1]) / 2.0
-        P = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
-        for j, name in enumerate(("IN1M", "IN2P", "IN2M", "IN3P", "IN3M", "IN4P")):
-            xp, xc = -1.25 + 0.5 * j, -2.85 + 0.95 * j
-            out.append(("ADC%d_%s" % (k + 1, name), "B.Cu", 0.15,
-                        [P(xp, -1.962), P(xp, -2.5), P(xc, -2.5 - abs(xc - xp)), P(xc, -4.52)]))
-        out.append(("ADC%d_IN1P" % (k + 1), "B.Cu", 0.15, [P(-1.963, -1.25), P(-2.6, -1.25), P(-2.87, -1.52), P(-3.1, -1.52)]))
-        out.append(("ADC%d_IN4M" % (k + 1), "B.Cu", 0.15, [P(1.963, -1.25), P(2.85, -1.25), P(2.85, -4.52)]))
-    return out
-
-
-def converter_escapes():
-    """EVERY OTHER PIN OF THE CONVERTER CELL GETS ITS VIA HERE, one design, five times (2026-12-02).
-
-    A single-net router run on the EMPTY placed board (scratch maze3.py, shortest span first) could
-    not reach SAI_FS at any converter, SHDNZ at four, a bus pin at three, nor one input capacitor in
-    five: the stitcher's ground vias and the first tracks laid take the only sites. Offsets from
-    the converter's centre, board axes; the capacitors' places are the intent's (ADC_CELL, the
-    input row at dy -5.0), and the two files move together.
-      * the input row: one via 0.75 below each of the seven outer pads (ground, output, ground ...),
-        0.95 apart, and one below IN1P's capacitor;
-      * the +Y face's three capacitors: ground vias above the two -X ones and BESIDE the +X one,
-        which leaves the lane between them open;
-      * SDOUT / BCLK / FSYNC (pins 21-23) go up that lane as three tracks, turn +X over the
-        capacitors and come down on three vias +X of the cell, under the next amplifier's body
-        (a via row above the lane would stand where the expander's own vias are, at converter 3);
-      * SDA / SCL / SHDNZ (18, 17, 14) each end on a via 0.75 past the +X face."""
-    T, V = [], []
-    ax = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8
-    sy = BOARD_NOTES["string_y"]
-    for k in range(5):
-        cy = (sy[2 * k] + sy[2 * k + 1]) / 2.0
-        P = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
-
-        def out(ch):
-            return "TIA_OUT_%d%s" % (ch // 2 + 1, "A" if ch % 2 == 0 else "B")
-        for j in range(7):
-            x = -2.85 + 0.95 * j
-            net = "GND" if j % 2 == 0 else out(4 * k + (j + 1) // 2)
-            T.append((net, "B.Cu", 0.25 if net == "GND" else 0.15, [P(x, -5.48), P(x, -6.23)]))
-            V.append((net,) + P(x, -6.23))
-        T.append((out(4 * k), "B.Cu", 0.15, [P(-3.1, -2.48), P(-3.1, -3.23)]))
-        V.append((out(4 * k),) + P(-3.1, -3.23))
-        for x in (-2.25, -1.25):
-            T.append(("GND", "B.Cu", 0.25, [P(x, 4.23), P(x, 5.07)]))
-            V.append(("GND",) + P(x, 5.07))
-        T.append(("GND", "B.Cu", 0.25, [P(1.25, 4.23), P(2.055, 4.23)]))
-        V.append(("GND",) + P(2.055, 4.23))
-        T.append(("SAI_FS", "B.Cu", 0.15, [P(-0.75, 1.962), P(-0.75, 2.45), P(-0.6, 2.6), P(-0.6, 5.45),
-                                           P(3.85, 5.45), P(4.15, 5.15), P(4.15, 5.0)]))
-        V.append(("SAI_FS",) + P(4.15, 5.0))
-        T.append(("SAI_SCK", "B.Cu", 0.15, [P(-0.25, 1.962), P(-0.25, 2.45), P(-0.15, 2.55), P(-0.15, 5.125),
-                                            P(3.3, 5.125), P(3.45, 4.975), P(3.45, 4.3)]))
-        V.append(("SAI_SCK",) + P(3.45, 4.3))
-        sd = "SAI_SD%d" % (k + 1)
-        T.append((sd, "B.Cu", 0.15, [P(0.25, 1.962), P(0.25, 2.45), P(0.3, 2.5), P(0.3, 4.8),
-                                     P(2.65, 4.8), P(2.8, 4.65), P(2.8, 3.9)]))
-        V.append((sd,) + P(2.8, 3.9))
-        b = 0 if k < 4 else 1
-        T.append(("ADC_SDA%d" % b, "B.Cu", 0.15, [P(1.963, 1.25), P(2.6, 1.25), P(2.87, 1.52), P(3.0, 1.65), P(3.155, 1.65)]))
-        V.append(("ADC_SDA%d" % b,) + P(3.155, 1.65))
-        T.append(("ADC_SCL%d" % b, "B.Cu", 0.15, [P(1.963, 0.75), P(2.7, 0.75), P(2.85, 0.9), P(3.155, 0.9)]))
-        V.append(("ADC_SCL%d" % b,) + P(3.155, 0.9))
-        T.append(("SHDNZ", "B.Cu", 0.15, [P(1.963, -0.75), P(3.105, -0.75)]))
-        V.append(("SHDNZ",) + P(3.105, -0.75))
-        # THE DIGITAL SUPPLY'S OWN VIAS (2026-12-02). With every signal net laid, an address pin
-        # strapped high (15, 16) had no way out between the SCL and SHDNZ vias, and IOVDD (19) with
-        # its capacitor none between the capacitor and the clock lane: seven of them stayed open
-        # on five boards' worth of tries. One via in the pocket between those two vias, one between
-        # pin 19 and its capacitor; the rail joins them on an inner layer (tools/prelay).
-        a1, a0 = divmod(ADC_BUS[k][1], 2)
-        for pin_dy, high in ((-0.25, a1), (0.25, a0)):
-            if high:
-                T.append(("+3V3D", "B.Cu", 0.15, [P(1.963, pin_dy), P(2.6, pin_dy), P(3.055, 0.075)]))
-        if a1 or a0:
-            V.append(("+3V3D",) + P(3.055, 0.075))
-        T.append(("+3V3D", "B.Cu", 0.2, [P(1.25, 1.963), P(1.2, 2.7), P(1.2, 3.25)]))
-        V.append(("+3V3D",) + P(1.2, 2.7))
-    return T, V
-
-
-def amplifier_links():
-    """Each amplifier's two reference inputs (pins 3 and 5, MID) joined under its own body, with the
-    via the rail arrives on (2026-12-02). Left to the router, the first channel's input track went
-    from pin 2 round over pins 3 and 4 to its photodiode and pin 3 was sealed: no lane fits between
-    the pin row and the feedback parts below it, so the link has to be there first. The amplifier
-    stands 5.16 +X of the converter column on its string's line (the intent's figures)."""
-    T, V = [], []
-    ax = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8 + 5.16
-    for cy in BOARD_NOTES["string_y"]:
-        A = lambda dx, dy: (round(ax + dx, 4), round(cy - dy, 4))      # underneath: mirrored in Y
-        T.append(("MID", "B.Cu", 0.15, [A(0.325, -1.7), A(0.325, -1.3), A(0.745, -0.81), A(0.975, -0.58),
-                                        A(0.975, 1.7)]))
-        V.append(("MID",) + A(0.745, -0.81))
-    return T, V
-
-
-def expander_fan():
-    """The expander's twelve port pins and its two bus pins, each to its own via (see EMIT_PORTS).
-    The part stands at (converter column, converter 3 + 8.9), unturned (the intent's figures): pins
-    1-6 down its -X face, 7-12 along -Y, 13-18 up +X, 19-24 back along +Y, 0.5 apart, pad centres
-    1.94 from the middle."""
-    T, V = [], []
-    cx = -BOARD_NOTES["outline_mm"][0] / 2.0 + 3.8
-    sy = BOARD_NOTES["string_y"]
-    c3 = (sy[4] + sy[5]) / 2.0 - 8.9
-    P = lambda dx, dy: (round(cx + dx, 4), round(c3 - dy, 4))      # underneath: mirrored in Y
-    net = {}
-    for i, port in enumerate(EMIT_PORTS, 1):
-        net[XL_PINS[port]] = "EMIT_EN%d" % i
-    net[XL_PINS["P11"]], net[XL_PINS["P12"]] = "LED_EN", "SHDNZ"
-    for n, off in ((1, 0.12), (2, -0.12), (4, 0.12), (5, -0.12)):          # -X face
-        y = 1.25 - 0.5 * (n - 1)
-        T.append((net[n], "B.Cu", 0.15, [P(-1.94, y), P(-2.5, y), P(-2.62, y + off), P(-2.9, y + off)]))
-        V.append((net[n],) + P(-2.9, y + off))
-    for n, off in ((13, -0.12), (14, 0.12), (16, -0.12), (17, 0.12)):      # +X face
-        y = -1.25 + 0.5 * (n - 13)
-        T.append((net[n], "B.Cu", 0.15, [P(1.94, y), P(2.5, y), P(2.62, y + off), P(2.9, y + off)]))
-        V.append((net[n],) + P(2.9, y + off))
-    for n, off in ((7, -0.12), (8, 0.12), (11, -0.12), (12, 0.12)):        # -Y face
-        x = -1.25 + 0.5 * (n - 7)
-        T.append((net[n], "B.Cu", 0.15, [P(x, -1.94), P(x, -2.5), P(x + off, -2.62), P(x + off, -2.9)]))
-        V.append((net[n],) + P(x + off, -2.9))
-    # +Y face: SCL (19, the corner pin) and SDA (20)
-    T.append(("I2C2_SCL", "B.Cu", 0.15, [P(1.25, 1.94), P(1.25, 2.45), P(1.48, 2.68), P(1.48, 2.75)]))
-    V.append(("I2C2_SCL",) + P(1.48, 2.75))
-    T.append(("I2C2_SDA", "B.Cu", 0.15, [P(0.75, 1.94), P(0.75, 2.75)]))
-    V.append(("I2C2_SDA",) + P(0.75, 2.75))
-    # ground (pin 9) and the address straps (18, 23, 24) inward to the exposed pad (1.3 from the middle)
-    for a, b in ((P(-0.25, -1.94), P(-0.25, -1.15)), (P(1.94, 1.25), P(1.15, 1.25)),
-                 (P(-0.75, 1.94), P(-0.75, 1.15)), (P(-1.25, 1.94), P(-1.25, 1.15))):
-        T.append(("GND", "B.Cu", 0.2, [a, b]))
-    # the supply pin (21): out between the bus vias and the strapped pins to its own via, and on
-    # along the +Y face to its capacitor (C14, the intent's place) -- with the bus laid first it
-    # had no way out (2026-12-02)
-    T.append(("+3V3D", "B.Cu", 0.2, [P(0.25, 1.94), P(0.25, 2.5), P(-0.05, 2.8), P(-0.25, 2.85), P(-2.12, 2.85)]))
-    V.append(("+3V3D",) + P(-0.25, 2.85))
-    return T, V
-
-
-BOARD_NOTES["tracks"] += converter_fans()
-for _f in (converter_escapes, expander_fan, amplifier_links):
-    _t, _v = _f()
-    BOARD_NOTES["tracks"] += _t
-    BOARD_NOTES["vias"] += _v
-_t, _v = drain_cells()
-BOARD_NOTES["tracks"] += _t
-BOARD_NOTES["vias"] += _v
-_t, _v = row_switch_gate()
-BOARD_NOTES["tracks"] += _t
-BOARD_NOTES["vias"] += _v
-
-
 def prelaid():
     """THE SIGNAL COPPER LAID BEFORE THE ROUTER RUNS (2026-12-02): elec/optical_board_prelaid.json.
 
@@ -999,11 +788,11 @@ def prelaid():
         segs.remove(hit[0])
     vias = list(BOARD_NOTES["vias"])
     for n, p in pre.get("remove_vias", []):
-        hit = [v for v in vias if v[0] == n and near(v[1:], p)]
+        hit = [v for v in vias if v[0] == n and near(v[1:3], p)]
         assert len(hit) == 1, ("prelaid: no declared via", n, p)
         vias.remove(hit[0])
     segs += [(n, lay, w, [tuple(p) for p in pts]) for n, lay, w, pts in pre["tracks"]]
-    vias += [(n, x, y) for n, x, y in pre["vias"]]
+    vias += [tuple(v) for v in pre["vias"]]          # (net, x, y[, drill, diameter]): the flow lays a bare one 0.3 / 0.6
     BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = segs, vias
 
 
