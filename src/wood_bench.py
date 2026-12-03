@@ -63,8 +63,11 @@ from cadkit.kept import kept
 
 I = 5                                            # string 6
 HOOK = I + DB.SHARE_NB                           # rod 8: string 9's own rod, which string 6's collar hooks
-BENCH_KEEP = {"plug", "hb", "insert", "lid"}     # the bench's variants kept: its ties (M3 x 30 on hand);
-                                                 # the stack (yoke, collar, nut, M3s, inserts) is the instrument's
+# THE DRIVETRAIN IS THE INSTRUMENT'S, EVERY PART (user, 2026-12-03: "update the bench test to use
+# real instrument parts for the drivetrain. We can keep standins for the anchor and endplates"; the
+# M3 x 35 / x 40 and the steel keyplates are on hand): no bench variants (BENCH_KEEP, WB_KEY's
+# printed keyplate and its yoke, the printed tie spacers are gone). The plug is drawn RAW (no
+# clearance for the body walls' anchor M4s: the anchor here is the stand-in, with no wall screws).
 Y5, Z5, XR = DB.y_of(I), DB.za(I), DB.x_ref(I)   # the screw's axis; XR its pulley plane
 BASE_T = PB.BASE_T                               # 4.8
 # THE PLANK: the motor block's axis height over the wood (its pad under the can) sets it
@@ -586,9 +589,8 @@ def opt_hardware() -> list:
 
 # ── THE ASSEMBLY ─────────────────────────────────────────────────────────────────────────────
 def assembly(t: float = DB.T_OPEN) -> list:
-    out = [_swap(nm, w, t) for nm, w in DB.string_parts(I, t, bench=BENCH_KEEP)
-           if not nm.startswith(("mplate", "string", "keyseat"))]   # the bench's printed
-                                                                       # keyplate is one piece
+    out = [(nm, w) for nm, w in DB.string_parts(I, t, raw=True)
+           if not nm.startswith(("mplate", "string"))]   # the motor mount replaces the plate
     out.append((f"wb_string_{I}", kept(bench_string, t)))
     hy, hz = DB.rod_yz(HOOK)
     out.append(("wb_hook_rod", cyl_x(DB.GUIDE_D, DB.ROD_L, DB.ROD_END, y=hy, z=hz)))   # rod 8
@@ -629,8 +631,7 @@ def _made(nm, w):
     return made_of(w, m) if m else w
 
 
-PRINTS = ("wb_motor_mount", "wb_anchor", "wb_endplate", "wb_keyhead", "wb_nut_shoe", "wb_tie_spacer",
-          "wb_keyplate", "wb_motor_spacer")
+PRINTS = ("wb_motor_mount", "wb_anchor", "wb_endplate", "wb_keyhead", "wb_nut_shoe", "wb_motor_spacer")
 
 
 # each bench print's build direction (the comments at each part say why)
@@ -645,10 +646,8 @@ WB_PRINT_UP = {"wb_motor_mount": MM_UP, "wb_anchor": A_UP, "wb_endplate": DB.EP_
 WB_NOT_USED = ("mplate",)
 # ...and the ones it prints ITS OWN WAY (direct_bench, THE WOOD BENCH'S STACK: the ties on hand;
 # the stack is the instrument's -- THE DUAL-ROD BENCH)
-WB_VARIANT = {"plug": lambda: kept(DB._anchor_plug, I, True),
-              "lid": lambda: DB._lid(I, True),
-              "yoke": lambda: kept(DB._yoke, I, DB.T_OPEN, False, WB_KEY)}   # under the bench's plate
-WB_DIR = pathlib.Path(__file__).resolve().parents[1] / "coupons" / "woodbench_dual"
+WB_VARIANT = {"plug": lambda: kept(DB._anchor_plug_raw, I)}   # raw: no wall anchor screws here
+WB_DIR = pathlib.Path(__file__).resolve().parents[1] / "coupons" / "woodbench_v3"   # (woodbench_dual: as printed)
 
 
 def main():
