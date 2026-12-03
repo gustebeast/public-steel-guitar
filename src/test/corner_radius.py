@@ -1,7 +1,7 @@
 """CORNER RADIUS FINDER: what is the sharpest corner the printer actually makes?
 
     py -3.12 -m src.test.corner_radius            # the table: what each number is
-    py -3.12 -m src.test.corner_radius --export   # ...and write src/test/test_corner_radius_plate.step
+    py -3.12 -m src.test.corner_radius --export   # ...and queue the plates in step_files/ to print
 
 The user's idea (2026-10-14), before the next joint round: the same shape printed over
 and over with its corners drawn at a growing radius. A drawn right angle prints with
@@ -85,7 +85,7 @@ def assembly(origin=(-560.0, 450.0, 160.0)):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--export", action="store_true", help="write src/test/test_corner_radius_plate.step")
+    ap.add_argument("--export", action="store_true", help="queue the plates in step_files/ to print")
     a = ap.parse_args(argv)
     print("number  drawn r   outside: flats / diagonal    hole: flats / diagonal")
     for k, r in enumerate(RADII):
@@ -100,12 +100,12 @@ def main(argv=None):
             k + len(RADII) + 1, r, OUT_S, diagonal(OUT_S, r), IN_S, diagonal(IN_S, r)))
     pl2 = pieces(RADII_2, len(RADII) + 1)
     if a.export:
-        from cadkit.step_export import export_step
-        for name, part in (("test_corner_radius_plate.step", pl), ("test_corner_radius_plate_2.step", pl2)):
-            path = HERE / name
-            export_step(cq.Workplane("XY").newObject(
-                [cq.Compound.makeCompound([s for _n, s in part])]), str(path))
-            print("wrote", path)
+        from cadkit import print_queue as pq          # STEPs only into step_files/ (user, 2026-12-03)
+        from cadkit.orientation import PrintOrientation as PO
+        for name, part in (("test_corner_radius_plate", pl), ("test_corner_radius_plate_2", pl2)):
+            print("queued", pq.export_part(name, cq.Workplane("XY").newObject(
+                [cq.Compound.makeCompound([s for _n, s in part])]), PO(None, "as drawn"), "petg-gf",
+                note="corner radius coupon"))
     return 0
 
 

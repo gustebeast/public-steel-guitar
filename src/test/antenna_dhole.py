@@ -70,16 +70,16 @@ def report(w: cq.Workplane) -> list:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--export", action="store_true", help="write src/test/test_antenna_dhole.step")
+    ap.add_argument("--export", action="store_true", help="queue it in step_files/ to print")
     a = ap.parse_args()
     w = placed()
     for ln in report(w):
         print(ln, flush=True)
     if a.export:
-        from cadkit.step_export import export_step
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_antenna_dhole.step")
-        export_step(w, path)
-        print("wrote", path)
+        from cadkit import print_queue as pq          # STEPs only into step_files/ (user, 2026-12-03)
+        from cadkit.orientation import PrintOrientation as PO
+        print("queued", pq.export_part("test_antenna_dhole", w, PO(None, "as drawn"), "petg-gf",
+                                       note="antenna D-hole coupon"))
     return 0
 
 
