@@ -368,6 +368,23 @@ def filler(slot: int) -> cq.Workplane:
     return _body(a, b)
 
 
+# THE PICKUP SITS AT THE PIECE'S +X END (user, 2026-12-03): the opening's +X side is just the end
+# wall, DL.END_WALL_T, and the optical board reaches that far over the piece and no further. So the
+# pickup (opening, plate, jacks, retention) is PK_SHIFT +X of the piece's centre, and every coarse
+# position puts it as far toward the bridge as the piece allows.
+R2_OVER = DL.END_WALL_T                         # the optical board's reach -X over the pickup piece
+
+
+def pk_shift() -> float:
+    x0, x1, _ = piece_x()
+    return (x0 - x1) / 2 - DL.END_WALL_T - DL.CAVITY_X / 2
+
+
+def pk_ctr(pos: int = PIECE_POS) -> float:
+    """The pickup's (and its opening's) centre x with the piece at `pos`."""
+    return piece_x(pos)[2] + pk_shift()
+
+
 def _cavity(ctr: float, grow: float = 0.0) -> cq.Workplane:
     return box_at(DL.CAVITY_X + 2 * grow, DL.CAVITY_Y + 2 * grow, (TZ - BZ) + 2,
                   x=ctr, y=DL.PLATE_CTR_Y, z=(BZ + TZ) / 2)
@@ -376,38 +393,48 @@ def _cavity(ctr: float, grow: float = 0.0) -> cq.Workplane:
 def rail_reach() -> float:
     """How far a rail stands in from its end wall at the bottom: the air between the wall and the
     tray's edge and the tray's chamfer, less the tray's drop onto it."""
-    x0, x1, _ = piece_x()
-    gap = (x0 - x1) / 2 - WALL - (DL.CAVITY_X / 2 + DL.LIGHT_FLANGE)
-    assert gap > 0.5, ("the tray's edge is %.2f from the end wall: no room to slide in" % gap)
-    return gap + DL.TRAY_CH - DL.TRAY_REST
+    return DL.TRAY_AIR + DL.TRAY_CH - DL.TRAY_REST
 
 
 def tray_slide_clear(step: float = 4.0) -> float:
     """The tray slid in from +Y along the rails, at its lowest setting: the most it ever shares with
     the piece (mm3). Run by hand (py -3.12 -m src.deck_v2_region) -- the gate only sees it home."""
+    # (2026-12-03: the whole way in, from clear of the piece's +Y edge. It ENTERS LOW, ENTER_DROP
+    # under its resting height, to pass under the +Y tenon -- the Y-clamp boss is 0.22 too tall to
+    # pass it level -- and rises to resting height before its edges reach the rails.)
     piece, tray = pickup_piece(), pickup_plate()
-    worst, dy = 0.0, 0.0
-    far = DL.HY_CLAMP + END_WALL_Y1 + 10.0           # the tray's -Y tip past the rails' +Y end
-    while dy <= far + 1e-9:
-        worst = max(worst, piece.intersect(tray.translate((0.0, dy, 0.0))).val().Volume())
-        dy += step
+    tb = tray.val().BoundingBox()
+    out = DK.walls()["y1"] + 1.0 - tb.ymin              # the tray's -Y tip past the piece's +Y edge
+    rise = END_WALL_Y1 + 3.0 - DL.PLATE_Y0              # its edges still short of the rails
+    worst, dy = 0.0, out
+    while dy >= -1e-9:
+        dz = -ENTER_DROP if dy > rise else 0.0
+        worst = max(worst, piece.intersect(tray.translate((0.0, dy, dz))).val().Volume())
+        dy -= step
     return worst
+
+
+ENTER_DROP = D.BEAD
 
 
 def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     """v1's _pickup_piece at slot position `pos`: solid deck but for the cavity and the jacks' bores,
     the -Y skirt and the two end walls under it, the retention screw's relief and slot."""
-    x0, x1, c = piece_x(pos)
+    x0, x1, cp = piece_x(pos)
+    c = pk_ctr(pos)
     body = _body(x0, x1).cut(_cavity(c))
     body = body.union(box_at(x0 - x1, SKIRT_T, BZ - DL.SKIRT_DEEP_BOT,
-                             x=c, y=-(DL.HY_CLAMP + SKIRT_T / 2), z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
+                             x=cp, y=-(DL.HY_CLAMP + SKIRT_T / 2), z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
     ya = -DL.HY_CLAMP
-    for xe in (x0 - WALL / 2, x1 + WALL / 2):
-        body = body.union(box_at(WALL, END_WALL_Y1 - ya, BZ - DL.SKIRT_DEEP_BOT,
+    # the end walls, END_WALL_T thick, flush with the opening's X edges (2026-12-03: were WALL at the
+    # piece's ends, with the plate's light flange between)
+    hw = DL.CAVITY_X / 2
+    for xe in (c + hw + DL.END_WALL_T / 2, c - hw - DL.END_WALL_T / 2):
+        body = body.union(box_at(DL.END_WALL_T, END_WALL_Y1 - ya, BZ - DL.SKIRT_DEEP_BOT,
                                  x=xe, y=(ya + END_WALL_Y1) / 2, z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
     # THE RAILS the tray lands on (DL.TRAY_CH): a 45 degree wedge along each end wall's bottom edge,
     # pointing inward, its face meeting the tray's chamfer when the tray's bottom is at the walls'
-    for sg, xw in ((1.0, x0 - WALL), (-1.0, x1 + WALL)):
+    for sg, xw in ((1.0, c + hw), (-1.0, c - hw)):
         zb, r = DL.SKIRT_DEEP_BOT, rail_reach()
         body = body.union(DL._prism_y([(xw + sg * 0.5, zb), (xw - sg * r, zb), (xw, zb + r),
                                        (xw + sg * 0.5, zb + r)], ya - 0.5, END_WALL_Y1))
@@ -448,15 +475,15 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
 
 
 def pickup_plate(pos: int = PIECE_POS) -> cq.Workplane:
-    """v1's height plate, at the piece's centre."""
-    return DL.pickup_zplate.translate((piece_x(pos)[2] - DL.PICKUP_X_NOM, 0.0, 0.0))
+    """v1's height plate, at the pickup's centre."""
+    return DL.pickup_zplate.translate((pk_ctr(pos) - DL.PICKUP_X_NOM, 0.0, 0.0))
 
 
 def _mount_hardware(pos: int = PIECE_POS) -> list:
     """The pickup, its three jacks (screw + insert nut) and its retention screw + insert: v1's
-    _pickup_mount_components, at the piece's centre."""
+    _pickup_mount_components, at the pickup's centre."""
     from cadkit.fasteners import insert as f_insert, headed_screw, seated_insert, m4_button_screw
-    c = piece_x(pos)[2]
+    c = pk_ctr(pos)
     out = [("pickup", PM.pickup_demo().translate((c, DL.PK_CTR_Y, PM.PK_TOP)))]
     js, ji = None, None
     for dx, jy in JACKS:
@@ -476,9 +503,11 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
 
 def check_jack_key() -> float:
     """The +X jack's socket, with the piece at its +X-most position, clears R2's -X edge by a 2.5
-    key's corner and DL.KEY_CLR (a 90 degree key goes straight down into it). Returns the air."""
-    sx = piece_x(0)[2] + DL.JACK_PX_OFF
-    air = OPT_R2_X[0] - (sx + DL.KEY_HEX_R)
+    key's corner and DL.KEY_CLR (a 90 degree key goes straight down into it). Returns the air.
+    The edge is where R2 is to stop (R2_OVER over the piece, user 2026-12-03); the stand-in may
+    still be the wide board until bronner's narrow one lands (r2_over_now says by how much)."""
+    sx = pk_ctr(0) + DL.JACK_PX_OFF
+    air = (piece_x(0)[0] - R2_OVER) - (sx + DL.KEY_HEX_R)
     assert air >= DL.KEY_CLR - 1e-6, (
         "the +X jack's socket at x %.2f: a 2.5 key's corner is %.2f from the optical board's edge "
         "(need %.2f)" % (sx, air, DL.KEY_CLR))
@@ -506,12 +535,17 @@ def parts(pos: int = PIECE_POS) -> list:
 
 def report() -> str:
     x0, x1 = optical_x()
-    c = [round(piece_x(p)[2], 2) for p in range(N_POS)]
+    c = [round(pk_ctr(p), 2) for p in range(N_POS)]
     return (f"optical panel x {x0:.2f}..{x1:.2f} ({x1 - x0:.2f}); sensors at {sense_x():.2f}, "
             f"{SENSE_D} off the termination at {termination_x():.2f}\n"
             f"slots: {N_SLOTS} x {band_w():.2f} (pitch {pitch():.3f}), region {slot0_x():.2f}..{region_end():.2f}\n"
             f"piece {PIECE_SLOTS} slots = {piece_x()[0] - piece_x()[1]:.2f}; pickup centre at the {N_POS} "
-            f"positions {c}, each +-{DL.X_SLIDE} on the plate")
+            f"positions {c}, each +-{DL.X_SLIDE} on the plate\n"
+            f"R2 reaches {r2_over_now():.2f} over the piece (target {R2_OVER:.2f})")
+
+
+def r2_over_now() -> float:
+    return piece_x(0)[0] - OPT_R2_X[0]
 
 
 if __name__ == "__main__":

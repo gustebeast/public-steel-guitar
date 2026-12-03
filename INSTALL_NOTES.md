@@ -3008,3 +3008,8 @@ there still hold.
 - **Unverified: install order.** The plate overhangs the pickup piece's +X end when the piece is in slot 0. Sliding the piece along X under it is clear. If the piece is ever lowered straight down into slot 0, put it in before the optical panel.
 - **The endplate shelf is real now:** the 1.6 mm shelf over the board's +X strip is part of the bridge endplate (`direct_bench._endplate`, shape from `optical_comb.shelf()`). It runs from the joint face to the comb's rim, its top level with the endplate's top. Over the +Y regulators it is 1.0 thick (one bead) and clears the parts by 0.30. The separate `optical_shelf` stand-in is gone.
 - **print_check:** slivers narrower than 0.1 mm are no longer reported as UNANCHORED.
+
+### Pickup tray sits +X in its piece, 1.6 end walls (2026-12-03)
+- **The pickup now sits 9.02 toward +X inside the pickup piece.** Its end walls are 1.6 thick (no light flange; the body is not lit). The tray fills the opening with 0.75 of air each side in X. The +X jack is 21.68 off the pickup centre on the +Y side, and its key hole is 2.9 clear of the optical board's -X edge.
+- **Sliding the tray in from +Y:** keep it about one bead (0.8) lower than its resting height while it passes under the +Y tenon, because the -Y retention boss is 0.22 too tall to pass level. Lift it to resting height before its X edges reach the rails, then push home. The rails stop it lowering below its lowest setting, as before.
+- Waits on the narrow optical R2 board (1.6 over this piece). Until it lands, the wide stand-in's support plate still overlaps the pickup.
