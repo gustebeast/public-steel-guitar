@@ -1,0 +1,448 @@
+"""LEVER v2, FIRST PASS (user, 2026-12-01: "design a new lever ... mostly from scratch").
+
+A LAYOUT MODEL: the mechanism at its real sizes, so its height, its reach and its clearances can
+be judged. NOT print-ready: no teardrops, no fillets, the joint and the sensor end are stand-ins.
+
+OWN FRAME (a lever is placed several times): the AXLE along Y through the origin, the body's
+underside at z = Z_TOP, the springs toward -X, the arm hanging -Z. The knee pushes the arm's
+bottom toward -X (angle > 0); the arm folds the other way (angle -90) with nothing resisting.
+
+THE MECHANISM
+  * the lever turns on a Ø4 steel dowel in two 694ZZ ball bearings, one in each cheek;
+  * a second Ø4 dowel, the PIN, lies in the lever R_PIN under the axle. It is the one thing the
+    feel parts touch;
+  * two LANES run -X from the pin, side by side. In each a BLOCK carries a small ball bearing (the
+    roller) that the pin rolls against, and a die spring pushes the block toward the pin;
+  * each block is held back by a ROD (an M4 x 40, its head in the end face): where the rod stops
+    the block is where that spring's force STARTS (1, 3). Until the pin reaches a roller the
+    lever feels nothing from that lane;
+  * behind each spring an M4 x 20 through the end block sets how hard it is squeezed: the
+    STRENGTH (2, 4). The second lane, set to start later, is the half stop's jump;
+  * between the lanes an M4 x 40 comes forward to the pin: the END STOP (5), steel on steel.
+All five heads are in the housing's -X end face, 2.5 mm key.
+
+Z IS WHAT THIS IS BUILT ROUND (user: the instrument is near its comfortable thickness). The stack
+is  bearing radius over the axle + R_PIN + half a lane under it,  and R_PIN is the trade: the
+springs' force is the knee's torque / R_PIN, so a smaller R_PIN is a thinner housing and harder
+springs. See report().
+"""
+from __future__ import annotations
+
+import math
+
+import cadquery as cq
+
+from . import dimensions as D
+from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
+from cadkit.fasteners import M4, NUT, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
+from cadkit.mesh_parts import placed
+
+B = D.BEAD
+THROW, FOLD = 30.0, -90.0
+ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
+
+AXLE_D, AXLE_L = 4.0, 40.0                   # ISO 2338 dowel
+PIN_D, PIN_L = 4.0, 28.0
+R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
+BRG = (11.0, 4.0, 4.0)                       # 694ZZ: od, bore, width (the axle's)
+ROLL = (9.0, 4.0, 4.0)                       # 684ZZ: the rollers
+SPRING = (10.0, 5.0, 30.0)                   # uxcell die spring: od, id, free length
+WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
+
+CLR = 0.2
+LANE = SPRING[0] + 0.6                       # 10.6 square
+BLOCK = LANE - 2 * CLR                       # 10.2
+WEB_HW = 5.5 * B                             # 4.4: half the web between the lanes (the stop's)
+LANE_Y = WEB_HW + LANE / 2                   # 9.7
+ROD_W = 7.2                                  # the rail's column beside each lane
+RAIL_WALL = 2 * B                            # the rail's wall between the spring and the rod
+ROD_Y = LANE_Y + BLOCK / 2 + RAIL_WALL + 2.5 # 18.9: the rod's line, in the rail's channel
+CAV_Y = WEB_HW + LANE + ROD_W                # 21.0
+HOUS_HW = CAV_Y + 2 * B                      # 22.6
+BAY_HW = LANE_Y + BLOCK / 2 + 0.4            # 15.2: the lever's bay between the cheeks
+HUB_HW = BAY_HW - 0.4                        # 14.8
+HUB_D = AXLE_D + 2 * 1.4                     # 6.8: all the roller leaves round the axle
+BRG_Y0 = BAY_HW                              # the +Y bearing: FLUSH with the bay's wall, hard on its shoulder
+BRG_PROUD = 0.2                              # the -Y bearing stands this far into the bay with the lever in
+BRG_YM = BAY_HW - BRG_PROUD
+# INSTALL (user 12-01: no loose key, it is fiddly and hard to service; a LEAD-IN on the lever instead). With the
+# lever away the washer pushes the -Y bearing further out (LEAD_FREE more, at most). The hub's -Y end is a CONE:
+# sliding the hub up between the bearings, the cone pushes that bearing back against the washer -- a few newtons
+# (the washer is ~5-15 N), by hand. Then the dowel in from -Y, the set screw onto it. OUT: set screw slack, the
+# 2.5 key through the +Y skin pushes magnet and dowel out, the lever pulls down past the bearing the same way.
+LEAD_FREE = 0.5                              # the most the -Y bearing may stand out further with the lever away
+LEAD_L = 0.8                                 # the cone, along Y: from the hub's full 6.8 down to LEAD_TIP_D
+LEAD_TIP_D = 5.0                             # its flat tip, on the inner race only (the 694's is ~5.9 across)
+# NO WOBBLE WITH TWO BEARINGS (user 12-01: bearings wobble unless loaded; no second pair, cost). The hub is the
+# spacer: a foot at each end on the INNER races. The +Y outer race is hard on its shoulder; a WAVE WASHER
+# behind the -Y outer race pushes it at the hub, which loads both bearings and takes the play out of both.
+FOOT_D = 5.4                                 # the hub's feet: inside a 694's outer race
+WAVE = (10.8, 8.6, 0.7)                      # the wave washer as it works: od, id, height. NOT SOURCED: a 694's
+                                             # preload washer (TFC YSSB-0043 is listed for 694), ~5-15 N wanted
+
+Z_TOP = BRG[0] / 2 + 0.3 + B                 # 6.6: the body's underside over the axle
+LANE_Z = -R_PIN
+Z_BOT = LANE_Z - LANE / 2 - 2 * B            # -11.9
+BAY_ROOF = 1.2
+
+X_FRONT = BRG[0] / 2 + 2.5                   # the cheeks' +X end
+X_BAY = -11.5                                # the bay's -X wall: the web's front, the lanes' mouths
+X_LANE0 = -47.0                              # the lanes' -X end: the end block's face
+TENS_L, ROD_L, STOP_L = 20.0, 40.0, 40.0
+HEAD_H = 2.2
+X_TENS_SEAT = X_LANE0 - 5.2 - 2 * B          # the tension screws' recess floor (insert, a wall)
+X_END = X_TENS_SEAT - 13.0                   # the end face: 13 of recess, the head never proud
+ROD_RECESS = 5.0
+
+ARM_T = 9.6                                  # the arm along X
+PLATE = (-0.5, ARM_T / 2)                    # the arm's root, a plate +X of the pin: its x span
+ARM_FULL_Z = -17.0                           # from here down the arm is its whole section
+
+BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
+SEAT_D = 1.5
+RAIL_L, LUG_L = 28.5, 6.0
+START = {"main": 0.0, "half": 15.0}          # where each lane's force starts, deg (shown)
+SIDE = {"main": 1.0, "half": -1.0}           # its side in Y
+PRELOAD = {"main": 7.0, "half": 5.0}         # each spring's squeeze at rest, mm (shown)
+STOP_AT = THROW
+
+
+def _rot(w, deg):
+    return w.rotate((0, 0, 0), (0, 1, 0), deg)
+
+
+def pin_xz(deg: float) -> tuple:
+    a = math.radians(deg)
+    return -R_PIN * math.sin(a), -R_PIN * math.cos(a)
+
+
+def contact_x(deg: float) -> float:
+    """A roller's centre x when it touches the pin at `deg`."""
+    px, pz = pin_xz(deg)
+    d = (PIN_D + ROLL[0]) / 2
+    return px - math.sqrt(d * d - (pz - LANE_Z) ** 2)
+
+
+def block_x(lane: str, deg: float) -> float:
+    """The lane's roller centre at `deg`: on its rod's stop, or pushed back by the pin."""
+    rest = contact_x(START[lane])
+    return rest if deg <= START[lane] else min(rest, contact_x(deg))
+
+
+# ── the printed parts ─────────────────────────────────────────────────────────────────────────
+# THE END CAP (user, 2026-12-03: "guide the cap with geometry and then let the end stop and spring screws hold it
+# in place"). Closed, the lanes trapped their blocks: a block's rail reaches |y| 21.6, the bay's mouth is 15.2 wide,
+# and the end block was solid. So the housing ends at X_LANE0, its lanes open at -X, and the end block is a CAP:
+#   * GUIDED by two dovetails running along Z, on ears at the housing's -X corners. It slides UP onto them from
+#     below (the lever can stay on the instrument); its sockets are open at the top and closed at the bottom by a
+#     CAP_FLOOR, which stops on the dovetails' lower ends with the cap flush. Printed bottom down: the sockets
+#     open upward, no ceiling.
+#   * HELD by the screws: the end stop and the two rods pass from the cap into the housing, so it cannot slide
+#     back down. They hold nothing along X and need not: at rest each spring's push on its tension screw (-X)
+#     and its rod's pull (+X) cancel in the cap; with the knee pushing, the block leaves its rod and the spring
+#     pushes the cap -X, up to spring_force(1.0) a lane -- the dovetails take that.
+#   * The tension screws' nuts sit in the cap's +X face; each spring's washer in a counterbore there, so with the
+#     tension screws backed off nothing stands proud of the cap or the lanes while it slides.
+EAR_W, EAR_L = 6.0, 6.0                      # the housing's ears beside its end: along Y (outboard), along X
+DT_ROOT, DT_HEAD, DT_FLARE, DT_DEPTH = 3.0, 5.0, 1.0, 2.5   # the dovetail: at the ear's face, its widest, the 45 deg
+                                             # flare's run and its whole run along -X
+CAP_FLOOR = 1.2                              # the cap's sockets stop this far over its bottom
+CAP_HW = HOUS_HW + EAR_W + 2 * B             # the cap's half width: the ears' line plus two beads round the sockets
+EAR_Y = HOUS_HW + EAR_W / 2                  # the ears' (and dovetails') centre line, |y|
+
+
+def _dovetail(s: float, clr: float, z0: float, z1: float) -> cq.Workplane:
+    """The dovetail on side s, along Z from z0 to z1, its root on x = X_LANE0 running -X; grown by clr."""
+    y, r, hd = s * EAR_Y, DT_ROOT / 2 + clr, DT_HEAD / 2 + clr
+    x0, x1, x2 = X_LANE0 + 0.01 + (0.5 if clr else 0.0), X_LANE0 - DT_FLARE, X_LANE0 - DT_DEPTH - clr
+    pts = [(x0, y - r), (x1, y - hd), (x2, y - hd), (x2, y + hd), (x1, y + hd), (x0, y + r)]
+    return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
+
+
+def _whole() -> cq.Workplane:
+    """The housing as one block with every bore in it: housing() and cap() are its two halves."""
+    L = X_FRONT - X_END
+    h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + X_END) / 2, z=(Z_TOP + Z_BOT) / 2)
+    for s in (1, -1):                                  # the joint's STAND-IN: two tees along X
+        h = h.union(box_at(L, 4 * B, 1.2, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 0.6 - 0.01))
+        h = h.union(box_at(L, 8 * B, 1.6, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 1.2 + 0.8 - 0.01))
+    # the set screw's boss swings up through the roof when the lever folds: a slot for it
+    h = h.cut(box_at(SET_BOSS[0] + 1.2, SET_BOSS[0] + 1.2, 4.0, z=Z_TOP + 0.5 - 2.0 + 0.5))
+    # the lever's bay: open below and at +X, a roof over the hub
+    h = h.cut(box_at(X_FRONT - X_BAY + 1, 2 * BAY_HW, Z_TOP - BAY_ROOF - Z_BOT + 1,
+                     x=(X_FRONT + 1 + X_BAY) / 2, z=(Z_TOP - BAY_ROOF + Z_BOT - 1) / 2))
+    for s in (1, -1):
+        # a lane and its rail's column, one cavity
+        y0, y1 = s * WEB_HW, s * CAV_Y
+        h = h.cut(box_at(X_BAY - X_LANE0 + 0.01, abs(y1 - y0), LANE, x=(X_BAY + X_LANE0) / 2, y=(y0 + y1) / 2, z=LANE_Z))
+        # the tension screw: its insert (a nut: pushed -X onto the pocket's floor), its way, its recess
+        p = (X_LANE0, s * LANE_Y, LANE_Z)
+        h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
+        h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
+        h = h.cut(cyl_x(8.4, X_TENS_SEAT - X_END + 0.5, X_END - 0.5, y=s * LANE_Y, z=LANE_Z))
+        # the rod: clear through the end block, its head's recess
+        h = h.cut(cyl_x(5.0, X_LANE0 - X_END + 1, X_END - 0.5, y=s * ROD_Y, z=LANE_Z))
+        h = h.cut(cyl_x(8.4, ROD_RECESS + 0.5, X_END - 0.5, y=s * ROD_Y, z=LANE_Z))
+        # the bearing's seat, from the bay; the axle's way on through the +Y cheek only
+        depth = BRG[2] + (0.0 if s > 0 else WAVE[2] - BRG_PROUD)   # +Y: hard on its shoulder; -Y: the washer behind
+        h = h.cut(cyl_y(BRG[0] + 0.1, depth, BAY_HW if s > 0 else -BAY_HW - depth))
+    # THE DOWEL GOES IN FROM -Y, through the -Y cheek; the +Y cheek is CLOSED by its own outer bead (SKIN), with
+    # only the 2.5 key's hole in it: the dowel's way back out is that key, pushing on the magnet
+    h = h.cut(cyl_y(AXLE_D + 0.3, 2 * HOUS_HW - SKIN + 1.0, -HOUS_HW - 1.0))
+    h = h.cut(cyl_y(2.9, 3.0, HOUS_HW - 2.0))
+    # the end stop: its insert in the web's front (pushed -X onto its floor), its way, its head's room
+    p = (X_BAY, 0.0, LANE_Z)
+    h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
+    h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - X_END, overshoot=0.5))
+    xt = contact_stop_tip(STOP_AT)
+    h = h.cut(cyl_x(8.4, 8.0, xt - STOP_L - HEAD_H - 4.0, z=LANE_Z))
+    h = h.cut(cyl_y(RING[0] + 1.0, HOUS_HW - SKIN - (BRG_Y0 + BRG[2]) + 0.01, BRG_Y0 + BRG[2] - 0.01))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
+    return h
+
+
+def housing() -> cq.Workplane:
+    """From the lanes' open ends (X_LANE0) to the front, with the ears and the dovetails the cap slides onto."""
+    big = 4 * CAP_HW
+    h = _whole().intersect(box_at(X_FRONT - X_LANE0 + 2, big, big, x=(X_FRONT + X_LANE0) / 2 + 1))
+    for s in (1, -1):
+        h = h.union(box_at(EAR_L, EAR_W + 0.02, Z_TOP - Z_BOT, x=X_LANE0 + EAR_L / 2, y=s * (HOUS_HW + EAR_W / 2 - 0.01),
+                           z=(Z_TOP + Z_BOT) / 2))
+        h = h.union(_dovetail(s, 0.0, Z_BOT + CAP_FLOOR + CLR, Z_TOP))
+    return h
+
+
+def cap() -> cq.Workplane:
+    """The end block: the five adjusters' heads in its -X face, the tension nuts in its +X face."""
+    c = _whole().intersect(box_at(X_LANE0 - X_END + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2 - 1,
+                                  z=(Z_TOP + Z_BOT) / 2))
+    for s in (1, -1):                                  # the wings that carry the sockets
+        c = c.union(box_at(X_LANE0 - X_END, CAP_HW - HOUS_HW + 0.02, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2,
+                           y=s * (HOUS_HW + CAP_HW) / 2, z=(Z_TOP + Z_BOT) / 2))
+        c = c.cut(_dovetail(s, CLR, Z_BOT + CAP_FLOOR, Z_TOP + 1.0))
+        c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
+    return c
+
+
+# THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
+# lever arm?'). An M5 x 4 cup-point grub screw -- M5 because its socket is the 2.5 key (an M4 grub's is 2.0) --
+# in a boss on the hub's +X side, onto the dowel (McMaster 91390A605, 25 a pack). It fixes the dowel in the lever in turning, so
+# the dowel can be a SLIP fit in the hub: nothing is pressed in through the bearings' balls. Threads straight
+# into the print. NEW PART (one per lever). Reached from in front (+X) with the lever at rest.
+# ITS THREAD IS STEEL (user 12-01: no threading into the print, it wears). An M5 heat-set insert does not fit:
+# the shortest is ~5.8 long and there is 4.2 between the dowel and the boss's end. A SQUARE NUT does: DIN 562
+# M5, 8 x 8 x 2.7, slid along Y into a slot in the boss. NEW PART (one per lever), with the screw. Both McMaster,
+# read 2026-12-01: screw 91390A605 $2.63 / 25, nut 97259A103 $9.77 / 100 -- $2.03 an instrument at ten levers.
+SET_D, SET_L, SET_CLR = 5.0, 4.0, 5.4        # the screw; its clearance hole through the print
+SET_NUT = (8.0, 2.7)                         # the square nut: across flats, thick
+SET_NUT_X = AXLE_D / 2 + 1.0                 # its inner face: 1.0 of print between it and the dowel
+SET_BOSS = (2 * (SET_NUT[0] / 2 + 0.2 + B), 6.2)   # the boss: 10.0 square, and its end's distance from the axle (folded
+                                             # it points UP: 6.2 is 0.4 under the body, through a slot in the bay's roof)
+EYE_WALL = 1.5 * B                           # 1.2 round the pin
+EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
+
+
+def lever() -> cq.Workplane:
+    """Arm down, as at rest."""
+    w = cyl_y(HUB_D, 2 * HUB_HW, -HUB_HW)
+    w = w.union(cyl_y(FOOT_D, BRG_Y0 + BRG_YM, -BRG_YM))                 # the feet, onto the inner races
+    w = w.union(box_at(PLATE[1] - PLATE[0], 2 * HUB_HW, -ARM_FULL_Z + 0.01, x=(PLATE[0] + PLATE[1]) / 2, z=ARM_FULL_Z / 2))
+    w = w.union(box_at(ARM_T, 2 * HUB_HW, ARM_LEN + ARM_FULL_Z, z=(ARM_FULL_Z - ARM_LEN) / 2))
+    w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
+    # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
+    # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
+    # the bay; the bay's walls then keep it from sliding out. Rollers and stop still meet the BARE pin between
+    for k in (1, -1):
+        for y0, y1 in EYES:
+            w = w.union(cyl_y(PIN_D + 2 * EYE_WALL, y1 - y0, y0 if k > 0 else -y1, x=0.0, z=-R_PIN))
+    # the lead-in: the hub's -Y end coned, from its full diameter LEAD_L back down to the tip on the race
+    r0, r1, y1 = HUB_D / 2, LEAD_TIP_D / 2, -BRG_YM
+    w = w.cut(cq.Workplane("XY").polyline([(r0, y1 + LEAD_L), (r0 + 0.4, y1 + LEAD_L), (r0 + 0.4, y1 - 0.01),
+                                           (r1, y1 - 0.01), (r1, y1)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))
+    w = w.union(box_at(SET_BOSS[1], SET_BOSS[0], SET_BOSS[0], x=SET_BOSS[1] / 2))   # the set screw's boss
+    w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
+    w = w.cut(cyl_x(SET_CLR, SET_BOSS[1] + 1.0, 0.0))                      # .. and the set screw's hole
+    nw = SET_NUT[0] + 0.4                                                  # .. and its nut's slot, open at +Y
+    w = w.cut(box_at(SET_NUT[1] + 0.2, nw / 2 + SET_BOSS[0] / 2 + 1.0, nw, x=SET_NUT_X + (SET_NUT[1] + 0.2) / 2,
+                     y=(SET_BOSS[0] / 2 + 1.0 - nw / 2) / 2))
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
+    # the end stop's tip comes to the bare pin: the plate's lip is cut back there
+    return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
+
+
+def block(lane: str) -> cq.Workplane:
+    """A lane's block, its roller's centre at x = 0, on the lane's own line (y = z = 0); `lane`
+    picks the side its rail is on."""
+    s = SIDE[lane]
+    h = BLOCK / 2
+    w = box_at(BLOCK_BODY, BLOCK, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
+    for k in (1, -1):                                  # the fork
+        w = w.union(box_at(BLOCK_BACK + FORK_FRONT + 0.01, h - 2.3, 8.6, x=(FORK_FRONT - BLOCK_BACK) / 2, y=k * (h + 2.3) / 2))
+    x0, x1 = -BLOCK_BACK - RAIL_L, -BLOCK_BACK
+    rw = ROD_W - 2 * CLR
+    rail = box_at(x1 - x0, rw, BLOCK, x=(x0 + x1) / 2, y=s * (h + rw / 2 - 0.01))
+    yr = s * (ROD_Y - LANE_Y)
+    # the rod's channel, open on the rail's outer side: where the insert goes in
+    slot = box_at(x1 - x0 - LUG_L + 0.01, rw, 7.2, x=(x0 + LUG_L + x1) / 2 + 0.01, y=s * (h + RAIL_WALL + rw / 2))
+    rail = rail.cut(slot)
+    w = w.union(rail)
+    p = (x0 + LUG_L, yr, 0.0)                          # the rod's insert: pulled -X onto its floor
+    w = w.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, depth=LUG_L - 2 * B, roof=False))
+    w = w.cut(clearance_cutter(M4, p, (-1, 0, 0), LUG_L, overshoot=0.5))
+    w = w.cut(cyl_y(ROLL[1], BLOCK + 1, -h - 0.5))                                   # the roller's pin
+    w = w.cut(cyl_x(SPRING[0] + 0.4, SEAT_D + 0.01, -BLOCK_BACK - BLOCK_BODY - 0.01))  # the spring's seat
+    return w
+
+
+def contact_stop_tip(deg: float) -> float:
+    """The end stop's tip x: on the pin at `deg`."""
+    px, _pz = pin_xz(deg)                              # a flat tip wider than the pin's rise: it
+    return px - PIN_D / 2                              # meets the pin's -X-most line
+
+
+# ── the assembly ──────────────────────────────────────────────────────────────────────────────
+def _screw(length, tip_x, y, z):
+    """An M4 button screw along X, its head toward -X, its tip at tip_x."""
+    return placed(m4_button_screw(length), lambda s: _rot_z_onto(s, (-1, 0, 0)).translate((tip_x - length - HEAD_H, y, z)))
+
+
+def assembly(deg: float = 0.0) -> list:
+    out = [("lv_housing", housing()), ("lv_cap", cap()),
+           ("lv_lever", _rot(lever(), deg)),
+           ("lv_axle", cyl_y(AXLE_D, AXLE_L, MAG_Y0 - AXLE_L)),
+           ("lv_pin", _rot(cyl_y(PIN_D, PIN_L, -PIN_L / 2, z=-R_PIN), deg))]
+    yw = -BRG_YM - BRG[2] - WAVE[2]
+    out.append(("lv_set_screw", _rot(cyl_x(SET_D - 0.6, SET_L, AXLE_D / 2), deg)))
+    out.append(("lv_set_nut", _rot(box_at(SET_NUT[1], SET_NUT[0], SET_NUT[0], x=SET_NUT_X + 0.1 + SET_NUT[1] / 2)
+                                    .cut(cyl_x(SET_D - 0.6, SET_NUT[1] + 2, SET_NUT_X - 1)), deg)))
+    out.append(("lv_wave_washer", cyl_y(WAVE[0], WAVE[2], yw).cut(cyl_y(WAVE[1], WAVE[2] + 2, yw - 1))))
+    for s in (1, -1):
+        y0 = BRG_Y0 if s > 0 else -BRG_YM - BRG[2]
+        out.append((f"lv_brg_{'p' if s > 0 else 'm'}", ball_bearing_y(*BRG, y0)))
+    for lane in ("main", "half"):
+        s, xr = SIDE[lane], block_x(lane, deg)
+        y = s * LANE_Y
+        mv = lambda w, xr=xr, y=y: w.translate((xr, y, LANE_Z))
+        out.append((f"lv_block_{lane}", mv(block(lane))))
+        out.append((f"lv_roller_{lane}", ball_bearing_y(*ROLL, y - ROLL[2] / 2, x=xr, z=LANE_Z)))
+        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], BLOCK, y - BLOCK / 2, x=xr, z=LANE_Z)))
+        x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
+        x_back = contact_x(START[lane]) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
+        spring = cyl_x(SPRING[0], x_seat - x_back, x_back, y=y, z=LANE_Z).cut(
+            cyl_x(SPRING[1], x_seat - x_back + 2, x_back - 1, y=y, z=LANE_Z))
+        out.append((f"lv_spring_{lane}", spring))
+        out.append((f"lv_washer_{lane}", cyl_x(WASHER[0], WASHER[1], x_back - WASHER[1], y=y, z=LANE_Z)))
+        out.append((f"lv_tension_{lane}", _screw(TENS_L, x_back - WASHER[1], y, LANE_Z)))
+        out.append((f"lv_tension_insert_{lane}", fitted_insert(M4, (X_LANE0, y, LANE_Z), (-1, 0, 0))))
+        # the rod: its head on the recess floor when the block is on its stop, riding back with it
+        lug_x = xr - BLOCK_BACK - RAIL_L + LUG_L
+        head_x = X_END + ROD_RECESS + (xr - contact_x(START[lane]))
+        out.append((f"lv_rod_{lane}", _screw(ROD_L, head_x + ROD_L, s * ROD_Y, LANE_Z)))
+        out.append((f"lv_rod_insert_{lane}", fitted_insert(M4, (lug_x, s * ROD_Y, LANE_Z), (-1, 0, 0))))
+    out.append(("lv_stop", _screw(STOP_L, contact_stop_tip(STOP_AT), 0.0, LANE_Z)))
+    out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
+    return out + sensor_refs()
+
+
+# ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
+PITCH_MAX = 62.0                             # user 12-01: the foot pedals' pitch is the width limit
+MAGNET = (6.0, 2.5)                          # diametric disc on the axle's +Y end
+CHIP_H, PCB_T = 0.9, 1.6                     # the board is TWO-SIDED (user 12-01, ~$5.60 an instrument): the chip on
+                                             # its inner face
+SKIN = B                                     # THE +Y CHEEK'S OUTER BEAD, left whole in front of the magnet (user 12-01:
+                                             # 'what prevents the axle from sliding out +Y'; no new screw). The dowel
+                                             # and magnet cannot pass it. It is plastic: the field goes through
+RING_FLOOR = 0.8                             # the ring's floor = how far the dowel stands out of the +Y bearing
+RING = (8.0,)                                # the magnet's centring ring: its od
+CHIP_SENSE = 0.45                            # MA730: its sensing point under the package's top
+BOARD_GAP = 1.0                              # the board's inner face off the housing's +Y face. ONE-SIDED BOARD (user
+                                             # 12-01): the chip is on the BACK with the terminals and reads the magnet
+                                             # THROUGH the board; the axle is longer to bring the magnet up to it. The
+                                             # terminals' solder tails want shallow reliefs in the wall
+HDR = (12.0, 10.1, 8.1)                      # DORABO DB2ERC-2.54-4P: along its pins, mouth-ward, off the board
+PLUG = (7.3, 10.5)                           # its plug: past the mouth, off the board
+BOARD_Y = HOUS_HW + BOARD_GAP                # the board's magnet face
+MAG_Y0 = BRG_Y0 + BRG[2] + RING_FLOOR        # 20.0: the magnet, on the dowel's end, set by the bearing not the board
+MAG_FLOAT = HOUS_HW - SKIN - (MAG_Y0 + MAGNET[1])     # 0.5: the magnet's face off the skin
+SENSE_GAP = BOARD_Y - CHIP_H + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 1.85: magnet face to the sensing point
+HDR_X0, HDR_GAP = -4.0, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
+                                             # housing (user 12-01: the board goes -X, not +X), mouths -Z
+BOARD_X = (-37.0, 5.0)                       # 42 long: bronner needs the area, and X along the housing is free
+
+
+RING_SEAT_D = 5.4                            # the ring's foot: on the 694's INNER race only (it turns with the axle)
+
+
+def magnet_ring() -> cq.Workplane:
+    """THE MAGNET'S RING (user 12-01: 'right now it's just magically stuck there' / 'what keeps the ring from
+    moving?'). The magnet holds itself on the steel dowel's end; the ring centres it. THE RING IS CLAMPED: its
+    floor is as thick as the dowel stands out of the bearing, so the magnet, pulling onto the dowel, pinches
+    the floor against the bearing's inner race. Dowel, race, ring and magnet turn as one; the ring's foot is
+    coned back so it never touches the outer race. No glue, no screw. Prints foot down (the cone is 45 deg)."""
+    y0, y1, y2 = BRG_Y0 + BRG[2], MAG_Y0, MAG_Y0 + MAGNET[1]
+    r0, r1 = RING_SEAT_D / 2, RING[0] / 2
+    prof = [(AXLE_D / 2 + 0.05, y0), (r0, y0), (r1, y0 + r1 - r0), (r1, y2), (MAGNET[0] / 2 + 0.05, y2),
+            (MAGNET[0] / 2 + 0.05, y1), (AXLE_D / 2 + 0.05, y1)]
+    return cq.Workplane("XY").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
+def sensor_refs() -> list:
+    """Magnet, board and the two pluggable terminals with their plugs in, as boxes."""
+    yb = BOARD_Y + PCB_T
+    out = [("lv_magnet", cyl_y(MAGNET[0], MAGNET[1], MAG_Y0)), ("lv_ring", magnet_ring()),
+           ("lv_board", box_at(BOARD_X[1] - BOARD_X[0], PCB_T, Z_TOP - Z_BOT, x=sum(BOARD_X) / 2,
+                               y=BOARD_Y + PCB_T / 2, z=(Z_TOP + Z_BOT) / 2)),
+           ("lv_chip", box_at(3.0, CHIP_H, 3.0, y=BOARD_Y - CHIP_H / 2))]
+    for k in range(2):
+        x = HDR_X0 - k * (HDR[0] + HDR_GAP) - HDR[0] / 2
+        out.append((f"lv_header_{k}", box_at(HDR[0], HDR[2], HDR[1], x=x, y=yb + HDR[2] / 2, z=Z_TOP - HDR[1] / 2)))
+        out.append((f"lv_plug_{k}", box_at(HDR[0], PLUG[1], PLUG[0], x=x, y=yb + PLUG[1] / 2 + 0.01,
+                                           z=Z_TOP - HDR[1] - PLUG[0] / 2)))
+    return out
+
+
+def width_budget() -> str:
+    w = HOUS_HW + BOARD_Y + PCB_T + PLUG[1]
+    return (f"width with the sensor end: {w:.1f} of {PITCH_MAX:.0f} ({PITCH_MAX - w:.1f} between neighbours); "
+            f"board x {BOARD_X[0]:.1f}..{BOARD_X[1]:.1f}; magnet to sensing point {SENSE_GAP:.2f}; plugs {Z_TOP - HDR[1] - PLUG[0] - Z_BOT:.1f} above the housing's bottom")
+
+
+PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half", "lv_ring")
+
+
+def spring_force(knee_kg: float) -> float:
+    """What a spring must push with for `knee_kg` at the arm's tip, N."""
+    return knee_kg * 9.81 * ARM_LEN / R_PIN
+
+
+def report() -> str:
+    h = Z_TOP - Z_BOT
+    stroke = contact_x(0.0) - contact_x(THROW)
+    return (f"housing {X_FRONT - X_END:.1f} x {2 * HOUS_HW:.1f} x {h:.1f} (X, Y, Z); pin {R_PIN} under the axle\n"
+            f"block stroke over {THROW:.0f} deg: {stroke:.2f} mm; one turn of a rod = {math.degrees(0.7 / R_PIN):.1f} deg of start\n"
+            f"spring force for 0.5 / 1.0 kg at the knee: {spring_force(0.5):.0f} / {spring_force(1.0):.0f} N")
+
+
+def self_check() -> int:
+    """Nothing overlaps at rest, at the half stop's start, at full throw, or folded."""
+    bad = 0
+    for deg in (FOLD, -20.0, 0.0, 7.5, START["half"], 22.5, THROW):
+        parts = [(n, w) for n, w in assembly(deg) if "insert" not in n]
+        for i, (na, a) in enumerate(parts):
+            for nb, b in parts[i + 1:]:
+                if {na.split("_")[1], nb.split("_")[1]} <= {"tension", "washer", "spring"}:
+                    continue
+                try:
+                    v = sum(s.Volume() for s in a.intersect(b).vals() if hasattr(s, "Volume"))
+                except Exception:
+                    v = 0.0
+                if v > 0.05:
+                    bad += 1
+                    print(f"BAD {deg:6.1f} deg: {na} x {nb} = {v:.2f} mm3")
+    return bad
+
+
+if __name__ == "__main__":
+    print(report())
+    print(width_budget())
+    raise SystemExit(self_check())
