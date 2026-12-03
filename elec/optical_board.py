@@ -70,15 +70,17 @@ RIBBON_FP = "Connector_PinHeader_1.27mm:PinHeader_2x10_P1.27mm_Vertical_SMD"
 ADC_FP = "Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 
 STRINGS = 10
-EMIT_PORTS = ("P00", "P01", "P03", "P04", "P06", "P07", "P13", "P14", "P16", "P17")   # string 1..10
+EMIT_PORTS = ("P00", "P01", "P03", "P04", "P06", "P07", "P17", "P16", "P14", "P13")   # string 1..10: the pin nearest
+# the edge lanes drives the nearest string (tools/prelay/narrow/trunks.py), so the ten run out side by side
 # TLV320ADC3140 (SBAS993B Pin Functions), as R1 wired it
 ADC_PINS = {"AVDD": 1, "AREG": 2, "VREF": 3, "AVSS": 4, "MICBIAS": 5, "IN1P": 6, "IN1M": 7,
             "IN2P": 8, "IN2M": 9, "IN3P": 10, "IN3M": 11, "IN4P": 12, "IN4M": 13, "SHDNZ": 14,
             "ADDR1": 15, "ADDR0": 16, "SCL": 17, "SDA": 18, "IOVDD": 19, "GPIO1": 20,
             "SDOUT": 21, "BCLK": 22, "FSYNC": 23, "DREG": 24, "EP": 25}
 # converter k (0..4): (bus branch, ADDR1:ADDR0). Four addresses exist (0x4C..0x4F), so the fifth
-# converter is alone on the switch's second branch.
-ADC_BUS = ((0, 0), (0, 1), (0, 2), (0, 3), (1, 0))
+# converter is alone on the switch's second branch: the one beside the switch (U14, +Y end), so that branch is
+# a few millimetres long and only one converter bus runs the board's length (2026-12-03)
+ADC_BUS = ((1, 0), (0, 0), (0, 1), (0, 2), (0, 3))
 # XL9535QF24 (XINLUDA datasheet rev 2.4 Table 2, QFN column)
 XL_PINS = dict({"P0%d" % i: 1 + i for i in range(8)}, GND=9,
                **dict({"P1%d" % i: 10 + i for i in range(8)},
@@ -94,9 +96,9 @@ DAC_PINS = {"VOUT": 1, "VSS": 2, "VDD": 3, "SDA": 4, "SCL": 5, "A0": 6}
 LDO_PINS = {"IN": 1, "GND": 2, "EN": 3, "NC": 4, "OUT": 5}
 
 FIRMWARE_NOTES = (
-    "I2C2, this board: U3 expander 0x20, U5 DAC 0x60, U6 bus switch 0x70. Converters U14-U17 are "
-    "0x4C-0x4F behind the switch's channel 0, U18 is 0x4C behind channel 1: enable ONE channel at a time",
-    "U3 emitter enables, strings 1-10 in order: P00, P01, P03, P04, P06, P07, P13, P14, P16, P17 (high = on; "
+    "I2C2, this board: U3 expander 0x20, U5 DAC 0x60, U6 bus switch 0x70. Converters U15-U18 are "
+    "0x4C-0x4F behind the switch's channel 0, U14 is 0x4C behind channel 1: enable ONE channel at a time",
+    "U3 emitter enables, strings 1-10 in order: P00, P01, P03, P04, P06, P07, P17, P16, P14, P13 (high = on; "
     "pulled down, so every emitter is off until the port is written). P12 = SHDNZ of all five converters "
     "(drive low to shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter "
     "sleeps by its own I2C register). P11 = emitter rail enable (high = on; pulled down). P02, P05, P10, "
@@ -281,7 +283,7 @@ def optical_board():
     Net("U3_INT_NC").connect(u3["INT"])
     _cap("C14", "100nF", "U3 supply bypass", v3d, gnd)
     led_en += u3["P11"]
-    u6 = _named("U6", "TCA9543APWR", "2-channel I2C switch: converters U14-U17 on channel 0, U18 on "
+    u6 = _named("U6", "TCA9543APWR", "2-channel I2C switch: converters U15-U18 on channel 0, U14 on "
                 "channel 1 (LCSC C2653307, address 0x70)", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", SW_PINS)
     v3d += u6["VCC"], u6["RESET"], u6["INT0"], u6["INT1"]
     gnd += u6["GND"], u6["A0"], u6["A1"]
@@ -541,11 +543,12 @@ BOARD_NOTES = {
     #   In5   signals / rails overflow                     In6  +3V3A plane (amplifiers, AVDD)
     #   B.Cu  emitters, switches, signals, GND pour
     "layers": 8,
-    "zones": [["GND", "F.Cu", 0.3], ["GND", "In1.Cu", 0.3], ["+3V3A", "In6.Cu", 0.3], ["GND", "B.Cu", 0.3]],
+    "zones": [["GND", "F.Cu", 0.2], ["GND", "In1.Cu", 0.2], ["+3V3A", "In6.Cu", 0.2], ["GND", "B.Cu", 0.2]],
     "plane_layers": ["In1.Cu", "In6.Cu"],
     "stitch_nets": ["GND"],
-    # 0.3 mm pour to other copper: the connector board's figure, the fab's table has room
-    "zone_clearance": 0.3,
+    # 0.2 mm pour to other copper: 414 signal vias stand in the ground plane, and at 0.3 their rings merge into
+    # six slots over 4 mm (longest 7.2); at 0.2 none is over 3.4 (measured 2026-12-03)
+    "zone_clearance": 0.2,
     # the ribbon header's pin 10: the only site for its via is under the rail's ferrite, and a
     # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
     # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7

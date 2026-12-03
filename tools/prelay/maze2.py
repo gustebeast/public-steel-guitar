@@ -25,7 +25,7 @@ MARG = 0.8
 EDGE = float(os.environ.get("MAZE_EDGE", "0.305"))
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
-LOCK_PREFIX = ("LED_A", "LED_K")
+LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_")
 HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 

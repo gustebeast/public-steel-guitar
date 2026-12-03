@@ -63,7 +63,7 @@ for i in range(1, 11):
 # the expander (24 pins at 0.5): every signal pin a short stub and a via just outside its own row. Left to the
 # router the first vias box the later pins in; the unused pins (3, 6, 10, 15, 22) and the ground pins give the
 # room to spread them to 0.8 apart. Positions along the side, from its first pin.
-FAN = {1: -0.4, 2: 1.1, 4: (1.85, 1.25), 5: 2.7, 7: -0.4, 8: 0.4, 11: (2.3, 1.25), 12: 3.15, 13: 0.1, 14: 0.9, 16: 1.7, 17: 2.5, 19: -0.4, 20: 0.4, 21: 1.2}
+FAN = {1: -0.4, 2: 1.1, 4: (1.85, 1.25), 5: 2.7, 7: -0.4, 8: 0.4, 11: (2.3, 1.25), 12: 3.15, 13: 0.1, 14: 0.9, 16: 1.7, 17: 2.5, 19: (-1.0, 0.3), 20: 0.4, 21: 1.2}   # 19 round the corner: 20 passes under it to the outer lane
 u3 = P.get("U3", {})
 if all(str(i) in u3 for i in range(1, 25)) and (not ONLY or "U3" in ONLY):
     cx = sum(u3[str(i)][3][0] for i in range(1, 25)) / 24.0; cy = sum(u3[str(i)][3][1] for i in range(1, 25)) / 24.0
@@ -76,7 +76,7 @@ if all(str(i) in u3 for i in range(1, 25)) and (not ONLY or "U3" in ONLY):
             if pin not in FAN or not u3[str(pin)][2]: continue
             q = u3[str(pin)][3]; al, ra = FAN[pin] if isinstance(FAN[pin], tuple) else (FAN[pin], 0.95)
             v = (a[0] + al * ux + ra * nx, a[1] + al * uy + ra * ny)
-            trk(u3[str(pin)][2], "B.Cu", [q, (q[0] + 0.5 * nx, q[1] + 0.5 * ny), v]); via(u3[str(pin)][2], *v); n[5] += 1
+            trk(u3[str(pin)][2], "B.Cu", [q, (q[0] + 0.5 * nx, q[1] + 0.5 * ny), v] if ra >= 0.5 else [q, v]); via(u3[str(pin)][2], *v); n[5] += 1
 # each sunlight-drain transistor's gate straight across to its gate resistor on top (2.3 mm; a plane via's stub
 # takes the gap if this is left to the router)
 for ref in sorted(P):

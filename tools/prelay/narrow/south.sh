@@ -16,7 +16,7 @@ sig '^TIA_IN_(9|10)' 0
 esc '^U18$' '^(ADC_S|SHDNZ)'
 esc '^U18$' '^(I2C|SAI_|SHDNZ|ADC_S|\+3V3D)'
 sig "$LOC|^(\+3V3D)$" 0 6
-sig '^(SHDNZ|ADC_S..1|SAI_.*)$' 6
+sig '^(SHDNZ|ADC_S..0|SAI_.*)$' 6
 esc '^(Q19|Q20|R19|R20|PD(9|10)[AB]?|U29|U30)$' '^(EMIT_EN(9|10)|MID)$'
 k=$((k+1)); MAZE_SKIP='^(GND|\+3V3A)$' MAZE_WIDTHS='LED_ROW=0.3,V_LED=0.3,+3V3D=0.2' py -3.12 maze3.py ${cur} ${b}_g$k.json '^(LED_ROW|V_LED|\+3V3D)$' 4 2>&1 | tail -1 | cut -c1-300; mg
 sig "$LOC" 0 6

@@ -9,9 +9,12 @@ d=json.load(open(sys.argv[1])); C=2.37; B=len(sys.argv)>3
 X=[8.8,9.15,9.5,9.85,10.2]
 P={(p[0],p[1]):p for p in d["pads"]}
 ey=lambda i: P[("R%d"%(10+i),"1")][3][1] if ("R%d"%(10+i),"1") in P else 0.0
-L=[("LED_ROW","In2.Cu",8.875,0.3,-44.3,54.0),("LED_EN","In2.Cu",X[2],0.15,-51.4,45.0),("ADC_SCL1","F.Cu",X[3],0.15,-46.0,48.1),("ADC_SDA1","F.Cu",X[4],0.15,-46.5,47.5),
-   ("V_LED","In3.Cu",8.875,0.3,-54.4,54.3),("I2C2_SDA","In2.Cu",X[3],0.15,-55.3,50.1),("I2C2_SCL","In2.Cu",X[4],0.15,-55.3,50.1),
-   ("+3V3D","B.Cu",X[0],0.2,-49.0,52.2)]
+L=[("LED_ROW","In2.Cu",8.875,0.3,-44.3,54.0),("V_LED","In3.Cu",8.875,0.3,-54.4,54.3),
+   # through nets: an outer lane runs further than the one inside it at BOTH ends, or it cannot be reached
+   # converter bus 0 from the switch (+Y end) past pair 1 (bus 1, beside the switch) to pair 2's cell edge
+   ("ADC_SCL0","F.Cu",X[3],0.15,20.6,48.1),("ADC_SDA0","F.Cu",X[4],0.15,20.1,48.7),
+   ("+3V3D","B.Cu",X[0],0.2,-49.0,41.0),("LED_EN","B.Cu",X[2],0.15,-51.4,45.0),
+   ("I2C2_SCL","B.Cu",X[3],0.15,-55.3,50.0),("I2C2_SDA","B.Cu",X[4],0.15,-55.8,50.6)]
 for j,i in enumerate((10,9,8,7,6)): L.append(("EMIT_EN%d"%i,"In4.Cu",X[j],0.15,-50.0-0.5*j,ey(i)))
 for j,i in enumerate((5,4,3,2,1)): L.append(("EMIT_EN%d"%i,"In5.Cu",X[j],0.15,-50.0-0.5*j,ey(i)))
 for n,(net,lay,s,w,y0,y1) in enumerate(L):

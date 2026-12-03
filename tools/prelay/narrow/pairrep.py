@@ -4,7 +4,7 @@ for a pair where it would touch or crowd a pad of another net there (the address
 ends of the board differ), and reported."""
 import json, sys, re, math
 full = json.load(open(sys.argv[1])); b0 = json.load(open(sys.argv[2])); b1 = json.load(open(sys.argv[3]))
-PITCH = 9.3635 * 2; HOME = 2; CL = 0.12
+PITCH = 9.3635 * 2; HOME = 2; CL = 0.09
 P = {}
 for p in full["pads"]: P.setdefault(p[0], {})[p[1]] = p
 sy = [P["D%d" % i]["3"][3][1] for i in range(1, 11)]
@@ -40,7 +40,7 @@ def rename(net, k):
     if net.startswith("ADC3_"): return "ADC%d_%s" % (k + 1, net[5:])
     if net == "SAI_SD3": return "SAI_SD%d" % (k + 1)
     m = re.match(r"^ADC_(SCL|SDA)0$", net)
-    if m: return "ADC_%s%d" % (m.group(1), 0 if k < 4 else 1)
+    if m: return "ADC_%s%d" % (m.group(1), 1 if k == 0 else 0)
     return net
 out = {"pads": full["pads"], "tracks": list(full["tracks"]), "vias": list(full["vias"])}
 def clash(net, lay, x, y, r):
@@ -69,6 +69,8 @@ for k in range(5):
             dropped += 1; print("  pair %d: left out a %s piece (%d items): %s" % (k + 1, net, len(g), bad)); continue
         kept += 1
         for it in g:
+            # pair 1's converter is on the other bus branch: its lane must not reach pair 2's at the shared edge
+            if k == 0 and net.startswith("ADC_S") and min(p[0][1] for p in pts(it)) < -PITCH / 2 + 0.7: continue
             if it[0] == "v": out["vias"].append([net, [it[1][1][0], round(it[1][1][1] + dy, 4)]] + it[1][2:])
             else: out["tracks"].append([net, it[1][1], [it[1][2][0], round(it[1][2][1] + dy, 4)], [it[1][3][0], round(it[1][3][1] + dy, 4)], it[1][4]])
 json.dump(out, open(sys.argv[4], "w")); print("%d pieces copied, %d left out; %d tracks, %d vias" % (kept, dropped, len(out["tracks"]), len(out["vias"])))
