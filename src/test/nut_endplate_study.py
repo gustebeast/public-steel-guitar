@@ -307,8 +307,6 @@ def overlaps(ps):
 
 
 if __name__ == "__main__":
-    out = os.path.join("out", "nut_flex_study")
-    os.makedirs(out, exist_ok=True)
     for ln in report():
         print(" ", ln)
     ps = parts()
@@ -317,6 +315,9 @@ if __name__ == "__main__":
     ep = ps[0][1]
     print(f"  endplate volume {ep.val().Volume() / 1000:.1f} cm3, valid {ep.val().isValid()}")
     # print pose: +X build -> +Z up
-    pose = ep.rotate((0, 0, 0), (0, 1, 0), -90)
-    cq.exporters.export(pose, os.path.join(out, "nut_endplate_print.step"))
-    print(f"  wrote {out}/nut_endplate_print.step (print pose, +Z up)")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        print("queued", _pq.export_part("nut_endplate_print", ep, _PO(((0, 1, 0), -90), "+X build -> +Z up"),
+                                        "petg-gf", note="nut endplate study"))

@@ -138,7 +138,11 @@ def draw(path="leader_study.png"):
 
 if __name__ == "__main__":
     rows = report()
-    os.makedirs("quotes", exist_ok=True)
-    cq.exporters.export(link_solid(), "quotes/leader_link.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        print("queued", _pq.export_part("leader_link", link_solid(), _PO(None, "as drawn"), "steel",
+                                        note="leader study"))
     draw()
-    print("wrote leader_study.png, quotes/leader_link.step")
+    print("wrote leader_study.png")

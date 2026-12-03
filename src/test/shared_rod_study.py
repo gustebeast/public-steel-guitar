@@ -197,7 +197,10 @@ if __name__ == "__main__":
     print(f"{len(hits)} overlaps")
     for h in hits:
         print("  ", h)
-    os.makedirs("out/shared_rod", exist_ok=True)
-    for i in (3, 4, 9):
-        cq.exporters.export(collar(i, 0.0), f"out/shared_rod/collar_{i + 1}_shared.step")
-    print("wrote out/shared_rod/collar_*_shared.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        for i in (3, 4, 9):
+            print("queued", _pq.export_part(f"collar_{i + 1}_shared", collar(i, 0.0), _PO(None, "as drawn"),
+                                            "pctg", note="shared rod study"))

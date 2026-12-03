@@ -123,7 +123,10 @@ def report():
 
 if __name__ == "__main__":
     report()
-    os.makedirs("out/keyhole_v4", exist_ok=True)
-    for nm, s in sheets().items():
-        cq.exporters.export(s, f"out/keyhole_v4/keyplate_v4_{nm}.step")
-    print("wrote out/keyhole_v4/keyplate_v4_*.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        for nm, s in sheets().items():
+            print("queued", _pq.export_part(f"keyplate_v4_{nm}", s, _PO(None, "as drawn"), "steel",
+                                            note="keyhole v4 study"))
