@@ -58,6 +58,11 @@ def optical_declared(vtype, refs):
     g = [_re.fullmatch(r"(Rg|Qd)(\d+[AB])", r) for r in refs]
     if all(g) and {x.group(1) for x in g} == {"Rg", "Qd"} and g[0].group(2) == g[1].group(2):
         return True
+    # ...and one string's two gate resistors, Rg<n>A / Rg<n>B, whose courtyards came to touch when each half's
+    # group was nudged for the assembly spacing to the emitter switch between strings (2026-12-03, quality A34
+    # passes: the parts themselves keep the assembler's room). Only the two halves of one string.
+    if all(g) and {x.group(1) for x in g} == {"Rg"} and g[0].group(2)[:-1] == g[1].group(2)[:-1]:
+        return True
     m = [_re.fullmatch(r"(D|PD)(\d+)([AB]?)", r) for r in refs]
     if not all(m):
         return False
