@@ -10,8 +10,8 @@ User, 2026-11-14. From the +X endplate going -X:
                   redesigned (bronner), so it is drawn as a stand-in strip on the panel's plinth.
                   The plinth stands in the same y band as the endplate's raised part, so the two
                   read as one raised block; outside it the panel is flush with the deck.
-  SLOT REGION     v1's system (src/top_plate.py), ported: N_SLOTS equal slots, a PIECE_SLOTS-wide
-                  PICKUP PIECE in any run of them and plain FILLERS in the rest. Swapping which
+  SLOT REGION     v1's system (src/top_plate.py), ported: a PICKUP PIECE trimmed to the pickup
+                  and N_SMALL equal small FILLER panels, any number of them +X of it. Swapping which
                   slots hold the piece coarse-moves the magnetic pickup; it slides +-X_SLIDE on its
                   height plate in between. The piece carries v1's mount unchanged: the cavity, the
                   -Y skirt, three top-access M3 x 16 socket-head jacks lifting/tilting the height plate, the
@@ -70,10 +70,15 @@ def sense_x() -> float:
 
 
 # ── the slot region ───────────────────────────────────────────────────────────────────────────
-N_SLOTS = 6
-PIECE_SLOTS = 4
-N_POS = N_SLOTS - PIECE_SLOTS + 1               # 3 coarse positions
-PIECE_POS = 0                                   # shown: the piece in the +X-most slots, as v1
+# (2026-12-03, user: TRIM THE PIECE to the pickup.) The piece is only as wide as the pickup's
+# opening needs: the 1.6 end wall +X of the opening, and -X of it the -X jack, its boss relief and
+# a 1.6 wall past that. The rest of the region is N_SMALL equal small panels. Each one moved from
+# -X of the piece to +X of it moves the pickup one pitch -X, and a pitch is no more than the
+# pickup's own slide on its plate (2 X_SLIDE), so every X in reach is covered.
+def piece_w() -> float:
+    px = DL.CAVITY_X / 2 + DL.END_WALL_T                                       # +X of the centre
+    mx = DL.JACK_INSET_X + (DL.JACK.boss_od + D.BEAD) / 2 + D.MIN_WALL_2P      # -X of it
+    return px + mx
 
 
 def slot0_x() -> float:
@@ -85,24 +90,34 @@ def region_end() -> float:
     return DK.panel_x(DK.N_PANELS - 1)[1] + GAP
 
 
+def _small_len() -> float:
+    """The region less the piece: what the small panels share, each with its GAP."""
+    return (slot0_x() + GAP - region_end()) - (piece_w() + GAP)
+
+
+N_SMALL = int(-(-(_small_len() / (2 * DL.X_SLIDE)) // 1))   # the fewest with a pitch <= 2 X_SLIDE
+N_POS = N_SMALL + 1                             # coarse positions: 0 .. N_SMALL small panels +X of it
+PIECE_POS = 0                                   # shown: the piece at the +X end, as v1
+
+
 def pitch() -> float:
-    return (slot0_x() + GAP - region_end()) / N_SLOTS
+    return _small_len() / N_SMALL
 
 
 def band_w() -> float:
     return pitch() - GAP
 
 
-def slot_x(i: int) -> tuple:
-    """Slot i's (x0, x1), +X face first."""
-    a = slot0_x() - i * pitch()
+def slot_x(i: int, pos: int = PIECE_POS) -> tuple:
+    """Small panel i's (x0, x1), +X face first, with `pos` of them +X of the piece."""
+    a = slot0_x() - i * pitch() - (0.0 if i < pos else piece_w() + GAP)
     return a, a - band_w()
 
 
 def piece_x(pos: int = PIECE_POS) -> tuple:
-    """(+X face, -X face, centre) of the piece in slots pos .. pos + PIECE_SLOTS - 1."""
-    a = slot_x(pos)[0]
-    b = slot_x(pos + PIECE_SLOTS - 1)[1]
+    """(+X face, -X face, centre) of the piece with `pos` small panels +X of it."""
+    a = slot0_x() - pos * pitch()
+    b = a - piece_w()
     return a, b, (a + b) / 2
 
 
@@ -395,8 +410,8 @@ def check_j4_mirror() -> None:
         "optical J4 has %d ways, its header %d pins" % (len(OPT_J4_PINOUT), 2 * OPT_J4_N))
 
 
-def filler(slot: int) -> cq.Workplane:
-    a, b = slot_x(slot)
+def filler(slot: int, pos: int = PIECE_POS) -> cq.Workplane:
+    a, b = slot_x(slot, pos)
     return _body(a, b)
 
 
@@ -516,7 +531,9 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     _pickup_mount_components, at the pickup's centre."""
     from cadkit.fasteners import insert as f_insert, headed_screw, seated_insert, m4_button_screw
     c = pk_ctr(pos)
-    out = [("pickup", PM.pickup_demo().translate((c, DL.PK_CTR_Y, PM.PK_TOP)))]
+    # shown slid its whole X_SLIDE +X on the plate, against the +X end (user 2026-12-03): the
+    # position nearest the bridge
+    out = [("pickup", PM.pickup_demo().translate((c + DL.X_SLIDE, DL.PK_CTR_Y, PM.PK_TOP)))]
     js, ji = None, None
     for dx, jy in JACKS:
         s = headed_screw(DL.JACK, DL.JACK_SCREW_L, head_d=DL.PJ_HEAD_D, head_h=DL.PJ_HEAD_H,
@@ -556,12 +573,8 @@ def parts(pos: int = PIECE_POS) -> list:
             (("optical_j4", "nylon"), ("optical_idc", "nylon"), ("optical_idc_ribbon", "pvc"))]
     out += [
            ("deck_pickup", kept(pickup_piece, pos)), ("pickup_plate", kept(pickup_plate, pos))]
-    held = range(pos, pos + PIECE_SLOTS)
-    k = 0
-    for i in range(N_SLOTS):
-        if i not in held:
-            k += 1
-            out.append((f"deck_filler_{k}", kept(filler, i)))
+    for i in range(N_SMALL):
+        out.append((f"deck_filler_{i + 1}", kept(filler, i, pos)))
     return out + _mount_hardware(pos)
 
 
@@ -570,8 +583,8 @@ def report() -> str:
     c = [round(pk_ctr(p), 2) for p in range(N_POS)]
     return (f"optical panel x {x0:.2f}..{x1:.2f} ({x1 - x0:.2f}); sensors at {sense_x():.2f}, "
             f"{SENSE_D} off the termination at {termination_x():.2f}\n"
-            f"slots: {N_SLOTS} x {band_w():.2f} (pitch {pitch():.3f}), region {slot0_x():.2f}..{region_end():.2f}\n"
-            f"piece {PIECE_SLOTS} slots = {piece_x()[0] - piece_x()[1]:.2f}; pickup centre at the {N_POS} "
+            f"small panels: {N_SMALL} x {band_w():.2f} (pitch {pitch():.3f}), region {slot0_x():.2f}..{region_end():.2f}\n"
+            f"piece {piece_w():.2f}, opening {DL.CAVITY_X:.2f}; pickup centre at the {N_POS} "
             f"positions {c}, each +-{DL.X_SLIDE} on the plate\n"
             f"R2 reaches {r2_over_now():.2f} over the piece (target {R2_OVER:.2f})")
 
