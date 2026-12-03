@@ -355,17 +355,9 @@ def boards() -> list:
             # the comb and the filter strip between the board and the strings (src/optical_comb.py,
             # a draft the user asked to see, 2026-12-02)
             from . import optical_comb as OC
-            # ⚠ 2026-12-03: the comb is drawn for the WIDE board; on the narrow board its own checks refuse
-            # (parts stand where its cells were). It is left out of the view until it is redrawn as the walled
-            # lid, and said so here, so the board itself can be looked at.
-            try:
-                oc = OC.parts()
-            except AssertionError as e:
-                print("new_boards_view: optical comb NOT DRAWN (to be redrawn for the narrow board): %s" % str(e)[:90])
-                oc = None
-            if oc:
-                out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
-                out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
+            oc = OC.parts()
+            out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
+            out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)
