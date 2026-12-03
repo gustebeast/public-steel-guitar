@@ -9,7 +9,8 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt as edt
 
 P = 0.05
-HX, HY = 10.705, 56.75
+import os as _os
+HX, HY = float(_os.environ.get("MAZE_HX", 10.705)), float(_os.environ.get("MAZE_HY", 56.75))
 NX, NY = int(round(2 * HX / P)) + 1, int(round(2 * HY / P)) + 1
 LAYERS = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]
 import os
@@ -21,7 +22,7 @@ VIA_R = 0.3
 VIA_COST = 30.0
 PEN, PEN_M, PEN_V = 40.0, 80.0, 400.0
 MARG = 0.8
-EDGE = 0.3
+EDGE = 0.305
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
 LOCK_PREFIX = ("LED_A", "LED_K")
@@ -135,6 +136,9 @@ class Board:
         for k in range(len(LAYERS)):
             viaok &= dH[k] >= tv
             vpen += np.where(dS[k] < tv, PEN_V, 0.0) + np.where(dM[k] < tv, 3 * PEN_V, 0.0)
+        if job.get("b") == "plane":          # a plane via may not land on other nets' laid copper (any layer): it cannot rip
+            for k in range(len(LAYERS)):
+                viaok &= (dS[k] >= tv) & (dM[k] >= tv)
         if OP.any():
             viaok &= edt(~OP) * P >= 0.26
         if OV.any():
