@@ -61,6 +61,7 @@ import cadquery as cq
 from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
+from cadkit.fasteners import M3 as CK_M3, clearance_cutter
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
 
 
@@ -810,7 +811,8 @@ TIE_L = 40.0                                        # M3 x 40 (user, 2026-11-17:
 # room for a nut's 5.5), its knurl only stopping it turning; the floor's hole is PLUG_FLOOR_HOLE,
 # tighter than the clearance, for more bearing under the insert's end.
 PLUG_INS_FLOOR = 7 * D.BEAD                         # 5.6
-PLUG_FLOOR_HOLE = 3.4
+# (12-03: the floor's hole was PLUG_FLOOR_HOLE 3.4 round along the build -- the M3 had to THREAD
+# through it; now cadkit's M3 clearance_cutter, 3.7 along the build)
 BENCH_TIE_L = KEY_M3_L                              # M3 x 30: the wood bench's plug keeps its heat-set
                                                     # inserts flush in the -X face (user, 2026-11-17:
                                                     # "35 shouldn't be anywhere, I never bought that
@@ -1950,7 +1952,8 @@ def _anchor_plug_raw(i: int, bench: bool = False) -> cq.Workplane:
     x_end = out.val().BoundingBox().xmax
     xi = a0 + PLUG_INS_FLOOR                     # the ties' inserts: on the floor, as nuts
     for ty, tz in (() if bench else tie_offsets(i)):  # the tie's way through the floor, then the insert's bore down to it
-        out = out.cut(cyl_x(PLUG_FLOOR_HOLE, PLUG_INS_FLOOR + 2.0, a0 - 1.0, y=y + ty, z=z + tz))
+        out = out.cut(clearance_cutter(CK_M3, (a0, y + ty, z + tz), (1.0, 0.0, 0.0), PLUG_INS_FLOOR + 1.0,
+                                       overshoot=1.0, print_up=PLUG_UP))   # cadkit's M3 clearance
         out = out.cut(fitted_insert_cutter(INS, (x_end + 0.01, y + ty, z + tz), (-1.0, 0.0, 0.0),
                                            HEAT_SET, depth=x_end + 0.01 - xi, overshoot=1.0,
                                            print_up=PLUG_UP, roof=False))
