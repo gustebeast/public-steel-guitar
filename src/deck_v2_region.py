@@ -137,55 +137,36 @@ def optical_panel() -> cq.Workplane:
     # unbridgable overhang near the ribbon connector cutout. If we remove the circled area it should
     # print"). The plinth has no -X web beside the slot: the slot is open to the panel's -X edge there.
     w = w.cut(DK._box(x0 - 0.01, sx0 + 0.01, sy0, sy1, TZ, PLINTH_TOP + 0.01))
-    # A PROVISIONAL POCKET under R2's underside parts (bronner, 2026-12-02; lead: "cut a provisional
-    # pocket in deck_optical to your underside keep-out (branner can refine it later)"). Read off the
-    # routed board's geometry: every part and land on the board's underside over this panel, POCKET_CLR
-    # round them, down to the deck's top (the emitters are drawn hanging 3.4 of the plinth's 3.84). It is open to the panel's
-    # -X edge, so it prints as a channel. What is left to carry the board here is the +X ledge and
-    # the two Y ends.
-    px1, py0, py1 = _r2_underside(x0, x1)
-    w = w.cut(DK._box(x0 - 0.01, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
-    # ...and R2's -X STRIP (x OPT_R2_X[0] .. x0, over the pickup piece) rests on the panel too
-    # (branner, 2026-12-02; lead: "the -X edge takes pick strikes, and an edge free over ~113 mm in
-    # Y on 1.6 FR4 will flex and buzz"). Between the converter cells there is no room for a post
-    # that prints (+X -> -X: a post's +X face is a ceiling and wants a 3.84 ramp, the gaps are 1.3),
-    # so the panel reaches out -X instead: a PLATE the board's whole length, cantilevered over the
-    # pickup piece (STRIP_SLIDE_CLR over its top, which carries nothing higher at any slot position)
-    # and under every part on the strip (STRIP_PLATE_TOP), rooted on the pocket's floor back to the
-    # J4 slot's web; and POSTS up off it to the board where its -X edge is bare (STRIP_POSTS, the
-    # free sites read off elec/geom/optical_board.geom.json), each a pad with a 45 deg ramp down to
-    # the plate on its +X side. The plate's length lies along the build, so it prints as walls.
-    xe = OPT_R2_X[0] + STRIP_EDGE_IN
-    sx0, sx1, sy0, sy1 = j4_slot()
-    ya_, yb_ = OPT_R2_Y[0] + STRIP_EDGE_IN, OPT_R2_Y[1] - STRIP_EDGE_IN
-    w = w.union(DK._box(xe, x0 + 0.01, ya_, yb_, TZ + STRIP_SLIDE_CLR, STRIP_PLATE_TOP))
-    # the root: a 45 deg wedge up off the pocket's floor from the slot's web (its +X face would be a
-    # ceiling as tall as the plate; leaned, it reaches the plate's underside short of x0)
-    w = w.union(cq.Workplane("XZ", origin=(0, yb_, 0))
-                .polyline([(x0 - 0.01, TZ - 0.01), (sx0, TZ - 0.01), (x0 - 0.01, TZ + sx0 - x0 + 0.01)])
-                .close().extrude(yb_ - ya_))
-    h = PLINTH_TOP - STRIP_PLATE_TOP
-    for yc, wd in STRIP_POSTS:
-        w = w.union(cq.Workplane("XZ", origin=(0, yc + wd / 2, 0))
-                    .polyline([(xe, STRIP_PLATE_TOP - 0.01), (xe + STRIP_PAD + h, STRIP_PLATE_TOP - 0.01),
-                               (xe + STRIP_PAD, PLINTH_TOP), (xe, PLINTH_TOP)]).close().extrude(wd))
-    # the J4 slot's -X opening stays open (above): the plate's root stops at its web
+    # THE POCKET under R2's underside parts (bronner, 2026-12-02), read off the routed board's geometry
+    # (r2_pocket): every part and land on the board's underside, POCKET_CLR round them, down to the
+    # deck's top. It is open to the panel's -X edge, so it prints as a channel. When the parts come
+    # within POCKET_LEDGE of the panel's +X edge it runs out through that edge too: the board's +X
+    # end then rests on the endplate's seat (r2_seat_cut), not on the plinth.
+    px1, py0, py1 = r2_pocket()
+    w = w.cut(DK._box(x0 - 0.01, px1 if x1 - px1 >= POCKET_LEDGE else x1 + 0.01, py0, py1,
+                      TZ, PLINTH_TOP + 0.01))
+    # POSTS up off the pocket's floor to the board where the parts leave room (r2_posts): at the
+    # panel's -X edge, so they carry the board a short way in from its -X edge (the edge takes pick
+    # strikes; lead, 2026-12-02). The panel prints +X -> -X, so a post's +X face would be a ceiling:
+    # each is a POST_PAD flat top with a 45 deg ramp down to the floor on its +X side.
+    h = PLINTH_TOP - TZ
+    for ya_, yb_ in r2_posts():
+        w = w.union(cq.Workplane("XZ", origin=(0, yb_, 0))
+                    .polyline([(x0, TZ - 0.01), (x0 + POST_PAD + h, TZ - 0.01),
+                               (x0 + POST_PAD, PLINTH_TOP), (x0, PLINTH_TOP)]).close().extrude(yb_ - ya_))
+    # the J4 slot's -X opening stays open (above)
     return w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
 
 
-STRIP_EDGE_IN = 0.10            # the plate and the posts stop this far inside the board's edges
-STRIP_SLIDE_CLR = 0.30          # the plate's underside over the pickup piece's top (it slides under)
-STRIP_PLATE_TOP = 8.39          # the strip's lowest part bottom (8.79, check_strip) less POCKET_CLR
-STRIP_PAD = 1.30                # a post's flat top on the board, from the board's -X edge in
-STRIP_POSTS = ((-46.7, 4.0), (-28.5, 4.0), (11.75, 4.0), (28.7, 4.0), (63.35, 1.9))   # (y centre, width)
-
-
 POCKET_CLR = 0.4
+POCKET_LEDGE = 1.5              # the narrowest +X ledge on the plinth worth keeping
+POST_PAD = 1.30                 # a post's flat top, from the panel's -X edge in
+POST_W = (1.9, 4.0)             # a post's width in Y: the least worth printing, the most drawn
 
 
-def _r2_underside(x0: float, x1: float) -> tuple:
-    """(+X edge, -Y edge, +Y edge) of the pocket: R2's underside parts and lands over x0..x1, grown
-    POCKET_CLR, instrument mm (elec/geom/optical_board.geom.json)."""
+def _r2_boxes() -> list:
+    """R2's underside parts and lands as (x0, x1, y0, y1) boxes, instrument mm
+    (elec/geom/optical_board.geom.json, the board's frame its outline's centre)."""
     import json
     import os
     g = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -201,11 +182,60 @@ def _r2_underside(x0: float, x1: float) -> tuple:
             if l["side"] == "B":
                 pts = [tuple(float(v) for v in q.split(",")) for q in l["poly"].split()]
                 boxes.append((min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)))
-    over = [b for b in boxes if b[1] + cx > x0 and b[0] + cx < x1]
-    px1 = max(b[1] for b in over) + cx + POCKET_CLR
-    py0, py1 = min(b[2] for b in over) + cy - POCKET_CLR, max(b[3] for b in over) + cy + POCKET_CLR
-    assert x1 - px1 >= 1.5, "R2's +X ledge on the plinth is %.2f wide" % (x1 - px1)
-    return px1, py0, py1
+    return [(b[0] + cx, b[1] + cx, b[2] + cy, b[3] + cy) for b in boxes]
+
+
+def r2_pocket() -> tuple:
+    """(+X edge, -Y edge, +Y edge) of the pocket: R2's underside parts and lands, grown POCKET_CLR."""
+    x0, x1 = optical_x()
+    over = [b for b in _r2_boxes() if b[1] > x0 - POCKET_CLR]
+    return (max(b[1] for b in over) + POCKET_CLR, min(b[2] for b in over) - POCKET_CLR,
+            max(b[3] for b in over) + POCKET_CLR)
+
+
+def r2_posts() -> list:
+    """[(y0, y1)] of the posts: every run along the panel's -X edge, inside the board's ends and clear
+    of the J4 slot, where no underside part comes within POCKET_CLR of a post and its ramp, at least
+    POST_W[0] wide; a run wider than POST_W[1] takes one post that wide, in its middle."""
+    x0, _ = optical_x()
+    xr = x0 + POST_PAD + (PLINTH_TOP - TZ)
+    _, _, sy0, sy1 = j4_slot()
+    lo, hi = OPT_R2_Y[0] + POST_EDGE_IN, OPT_R2_Y[1] - POST_EDGE_IN
+    block = sorted([(b[2] - POCKET_CLR, b[3] + POCKET_CLR) for b in _r2_boxes()
+                    if b[0] - POCKET_CLR < xr and b[1] + POCKET_CLR > x0] + [(sy0, sy1)])
+    out, y = [], lo
+    for b0, b1 in block + [(hi, hi)]:
+        top = min(b0, hi)
+        if top - y >= POST_W[0]:
+            m, wd = (y + top) / 2.0, min(top - y, POST_W[1])
+            out.append((m - wd / 2.0, m + wd / 2.0))
+        y = max(y, b1)
+    return out
+
+
+POST_EDGE_IN = 0.10             # a post stops this far inside the board's ends
+
+
+def r2_seat_cut(xj: float) -> cq.Workplane:
+    """What the bridge endplate gives up for R2 (bronner / the user, 2026-12-02): the board reaches
+    OPT_R2_X[1] over the endplate, so from its joint face xj to SEAT_CLR past the board's +X edge, over
+    the board's Y extent, the endplate stands only to the board's underside (PLINTH_TOP): the SEAT.
+    Where the board's underside parts reach past xj, the pocket goes on into it. A wall left between
+    the seat and the raised band's edge thinner than MIN_WALL_2P goes too."""
+    (_, bx1), (by0, by1) = OPT_R2_X, OPT_R2_Y
+    ya, yb = _db().ep_raised_y()
+    y0, y1 = by0 - SEAT_CLR, by1 + SEAT_CLR
+    y0 = ya - 1.0 if y0 - ya < D.MIN_WALL_2P else y0
+    y1 = yb + 1.0 if yb - y1 < D.MIN_WALL_2P else y1
+    cut = DK._box(xj - 1.0, bx1 + SEAT_CLR, y0, y1, PLINTH_TOP, PLINTH_TOP + 20.0)
+    px1, py0, py1 = r2_pocket()
+    if px1 > xj:
+        cut = cut.union(DK._box(xj - 1.0, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
+    assert bx1 - max(px1, xj) >= POCKET_LEDGE, "R2's seat on the endplate is %.2f wide" % (bx1 - max(px1, xj))
+    return cut
+
+
+SEAT_CLR = 0.30                 # the board's +X edge to the endplate's step, and its ends to the band's
 
 
 def optical_board() -> cq.Workplane:
@@ -265,8 +295,10 @@ J4_PLASTIC = 1.30                               # HX PZ1.27: 5.3 off the board, 
 SLOT_WEB = D.MIN_WALL_2P                        # the plinth's wall either side of the slot
 SLOT_CLR = 0.5                                  # socket to slot, along Y
 OPT_J4_XY = (-26.46, 54.0)                      # J4's body centre, instrument mm (R2, lead 2026-12-01)
-OPT_R2_EXT = 10.0                               # R2's reach -X over the pickup plate's screw strip (elec/optical_board.py EXT_X)
-OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75)        # R2's board: 19.41 wide
+OPT_R2_EXT = 1.6                                # R2's reach -X over the neighbouring panel (elec/optical_board.py EXT_X;
+                                                # 10.0 -> 1.6, the narrow board, bronner 2026-12-02)
+OPT_R2_EP = 3.25                                # ...and +X over the bridge endplate (r2_seat_cut)
+OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75 + OPT_R2_EP)   # R2's board: 16.26 wide
 OPT_R2_Y = (-49.0, 64.5)                        # the stand-in's -Y end; +Y past the raised part, for J4
 
 
