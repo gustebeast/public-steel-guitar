@@ -405,10 +405,12 @@ SLEEVE_OD = SPRING_OD + 0.2 + 2 * SLEEVE_WALL        # 22.45
 # inside valleys (user, 2026-11-17, bench: at +0.4 "a bit too loose ... the overall diameter could
 # be larger"). The bore and the post's blank only need to lie between
 # the wire's centre line and the cusps (the grooves then cut every bit of them): asserted.
-SLEEVE_GROOVE_P = (SPRING_WIRE + 0.35, 0.0)          # Ø, its centre off R_COIL (+ out): the plug's
+SLEEVE_GROOVE_P = (SPRING_WIRE + 0.40, 0.0)          # Ø, its centre off R_COIL (+ out): the plug's
                                                      # (PETG-GF) OUTER thread (user, 2026-11-17: +0.3
                                                      # a touch tight, "a bit too much wrist strength";
-                                                     # 11-29 1.6 wire coupons: +0.35 "felt good")
+                                                     # 11-29 1.6 wire coupons: +0.35 "felt good" alone;
+                                                     # 12-03 the real plug, post and sleeve together:
+                                                     # too tight, the outer thread blamed -> +0.40)
 SLEEVE_GROOVE_C = (SPRING_WIRE + 0.30, 0.0)          # the collar's (PCTG): user 11-29, spring_thread_pctg
                                                      # sleeves 025..045, "the second tightest" = +0.30
 # THE 1.6 WIRE'S POST (user, 2026-11-29, spring_thread coupons, PETG-GF on the 0.8 nozzle): +0.2..0.4
