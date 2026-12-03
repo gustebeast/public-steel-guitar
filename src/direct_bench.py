@@ -1500,10 +1500,27 @@ def _collar(i: int, t: float, bench: bool = False) -> cq.Workplane:
     return _share_cuts(i, t, out)
 
 
+def _grip_split(i: int, t: float, x_from: float) -> cq.Workplane:
+    """The post's split in the grip, x_from .. the stop flange: a radial wedge to CH_WEDGE_R_GRIP
+    (only the spring's room past the post) at each STACK_ANG, and its edges' 45 deg chamfers, ONE
+    cutter (fused first: they are plain prisms; 2026-12-03, eight cuts against the threaded collar
+    took 95 of its 153 s)."""
+    f0 = x_collar(t)[1][0]
+    tools = [_sector_x(i, x_from, f0, a - CH_TH, a + CH_TH, CH_WEDGE_R_GRIP) for a in STACK_ANG]
+    tools += [_split_chamfer(i, x_from, f0, e, sg, CH_POST_CREST - CH_CHAMFER, CH_WEDGE_R_GRIP)
+              for a in STACK_ANG for e, sg in ((a + CH_TH, 1.0), (a - CH_TH, -1.0))]
+    cutter = tools[0]
+    for u in tools[1:]:
+        cutter = cutter.union(u)
+    return cutter
+
+
 def _stack_channels(i: int, t: float, out: cq.Workplane, x_lo: float) -> cq.Workplane:
     """THE STACK WITHOUT EARS' holes in the collar: each channel, its insert's pocket and the screw's
-    hole through the lip; the post's split (a radial wedge, tangent to the channels) and its
-    edges' chamfers in the grip."""
+    hole through the lip; the post's split (a radial wedge, tangent to the channels) through the
+    stop flange and the band, and in the grip with its edges' chamfers (_grip_split), ONE cut.
+    (2026-12-03: cutting the grip's split from the post alone, before the union, handed back an
+    inside-out solid -- volume -1291 -- and every later cut crawled: 678 s.)"""
     y, z = y_of(i), za(i)
     pb, (f0, f1), _ = x_collar(t)
     mouth, floor = f1, pb - CH_LIP
@@ -1519,14 +1536,11 @@ def _stack_channels(i: int, t: float, out: cq.Workplane, x_lo: float) -> cq.Work
     # THE SPLIT: in the grip to CH_WEDGE_R_GRIP (only the spring's room past the post); through the
     # stop flange and the band to the tangent points (no notch in the solid); to the pockets' floor
     r_tan = math.sqrt(STACK_R ** 2 - (CH_D / 2) ** 2)
-    for (x0, x1, rc) in ((x_lo - 1, f0, CH_WEDGE_R_GRIP), (f0 - 0.01, floor, r_tan)):
-        for a in STACK_ANG:
-            out = out.cut(_sector_x(i, x0, x1, a - CH_TH, a + CH_TH, rc))
-    for a in STACK_ANG:                        # the split's edges in the grip: 45 deg
-        for e, sg in ((a + CH_TH, 1.0), (a - CH_TH, -1.0)):
-            out = out.cut(_split_chamfer(i, x_lo - 1, f0, e, sg, CH_POST_CREST - CH_CHAMFER,
-                                         CH_WEDGE_R_GRIP))
-    return out
+    cutter = _sector_x(i, f0 - 0.01, floor, STACK_ANG[0] - CH_TH, STACK_ANG[0] + CH_TH, r_tan)
+    for a in STACK_ANG[1:]:                    # through the stop flange and the band: one cut
+        cutter = cutter.union(_sector_x(i, f0 - 0.01, floor, a - CH_TH, a + CH_TH, r_tan))
+    cutter = cutter.union(_grip_split(i, t, x_lo - 1))
+    return out.cut(cutter)
 
 
 def _sector_x(i: int, x0: float, x1: float, a0: float, a1: float, r: float) -> cq.Workplane:
