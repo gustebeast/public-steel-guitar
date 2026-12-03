@@ -49,12 +49,16 @@ assert set(table) == set(parts), ("placement table and netlist differ", sorted(s
 # the parts whose place is the instrument's, not the layout's: emitters and photodiodes on their string,
 # the ribbon header where the lead put it
 PHYSICAL = ("D", "PD", "J")
+# capacitors the flow's own bypass rule would otherwise pull off their seat (it releases a "snapshot" hold for a
+# hard rule): the pre-laid copper is drawn to these seats. C14 is the expander's bypass, 5 mm from its pin by
+# choice (tools/prelay/narrow_place.py says why); C8 / C9 are the analog rail's bulk at the +Y end.
+COPPER_HELD = ("C14", "C8", "C9")
 for ref, (x, y, rot, side) in sorted(table.items()):
     if side == "B":
         r("side", "underneath: the table's face for it", TABLE, ref=ref, side="B")
     phys = ref.rstrip("0123456789AB") in PHYSICAL
     r("fixed", "on its string / at the ribbon" if phys else "seated by the table the copper is drawn on", TABLE,
-      ref=ref, xy=[x, y], rot=rot, hold="physical" if phys else "snapshot")
+      ref=ref, xy=[x, y], rot=rot, hold="physical" if phys or ref in COPPER_HELD else "snapshot")
 r("tight", "emitter rail feedback node", "AP7361C: a high-impedance node", hard=False, nets=["LED_ADJ"],
   max_mm=6.0, weight=5.0)
 r("tight", "MID divider node", GEN, hard=False, nets=["MID_RAW"], max_mm=6.0, weight=5.0)

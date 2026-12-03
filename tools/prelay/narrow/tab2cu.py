@@ -12,6 +12,9 @@ for ref, (x, y, rot, side) in tab.items():
         if abs(pr - 90.0) < 1: w, h = h, w
         lay = "*" if q.get("tht") else ("B.Cu" if side == "B" else "F.Cu")
         pads.append([ref, q["num"], q["net"] or "", [round(x + c * px - s * m * py, 4), round(y + s * px + c * m * py, 4)], w, h, lay])
+        if parts[ref]["fpid"] == "SOT-89-5" and q["num"] == "2":       # a custom land: the tab AND the bar across to both
+            w2, h2 = (1.0, 5.2) if abs(pr - 90.0) < 1 else (5.2, 1.0)   # lead rows (the parts file gives its anchor only)
+            pads.append([ref, q["num"], q["net"] or "", pads[-1][3], w2, h2, lay])
 tr = []
 for n, lay, w, pts in notes.get("tracks", []):
     for p, q in zip(pts, pts[1:]): tr.append([n, lay, list(p), list(q), w])

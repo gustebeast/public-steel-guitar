@@ -25,4 +25,24 @@ for n,(net,lay,s,w,y0,y1) in enumerate(L):
 if not B and ("R10","1") in P:      # string 10's ballast sits over the corridor: a via in its supply pad, onto the lane under it
     # (6+ layer boards come with filled and capped vias)
     d["vias"].append(["V_LED",[round(8.875-C,4),-54.3],0.6])
+if not B and all((r,n) in P for r in("R60","R61","R62","R63") for n in "12") and ("U5","1") in P and ("U4","3") in P:
+    # the emitter rail's set resistors stand on top over the ribbon header's lands (no via sites there): their
+    # links by hand on F.Cu -- the feedback node R60.2 - R62.2 - R61.1 - U4.3, the DAC's output up the middle of
+    # U5 to R62.1, and the enable pull-down's one via in the gap beside it
+    q=lambda r,n:(P[(r,n)][3][0],P[(r,n)][3][1]); o=lambda p,dx,dy:[round(p[0]+dx,4),round(p[1]+dy,4)]
+    def T(net,pts):
+        for a_,b_ in zip(pts,pts[1:]): d["tracks"].append([net,"F.Cu",list(a_),list(b_),0.15])
+    a2,b2,c1,e1,u43,u51,dac=q("R60","2"),q("R62","2"),q("R61","1"),q("R63","1"),q("U4","3"),q("U5","1"),q("R62","1")
+    assert P[("R62","2")][2]=="LED_ADJ" and abs(b2[0]-a2[0]-1.25)<0.02 and abs(c1[0]-b2[0]-1.02)<0.02 and abs(b2[1]-c1[1]-0.94)<0.02, "north block moved: redraw trunks.py's hand links"
+    assert abs(u43[0]-c1[0]-2.57)<0.03 and abs(u43[1]-c1[1]-2.38)<0.03 and abs(u51[0]-dac[0]+1.72)<0.03 and abs(u51[1]-dac[1]-3.14)<0.03
+    T("LED_ADJ",[a2,b2]); T("LED_ADJ",[b2,o(b2,0.27,-0.19),o(b2,0.84,-0.76),c1])
+    T("LED_ADJ",[c1,o(c1,0.14,0.06),o(c1,0.57,0.49),o(c1,0.57,0.94),o(c1,0.84,1.21),o(c1,1.8,1.21),o(c1,2.57,1.98),u43])
+    # the DAC's output: a via each end in the gap between the header's two columns of lands and In5 between them
+    # (the top layer's run up the middle of U5 shut its clock pin in), and the clock pin's own via in that gap
+    T("LED_DAC",[dac,o(dac,0,0.15),o(dac,-0.5,0.65)]); d["vias"].append(["LED_DAC",o(dac,-0.5,0.65),0.45])
+    d["tracks"]+=[["LED_DAC","In5.Cu",a_,b_,0.15] for a_,b_ in zip(*[[o(dac,-0.5,0.65),o(dac,-0.93,1.08),o(u51,0.79,-0.15),o(u51,0.94,0)][i:] for i in (0,1)])]
+    d["vias"].append(["LED_DAC",o(u51,0.94,0),0.45]); T("LED_DAC",[o(u51,0.94,0),u51])
+    scl=q("U5","5"); assert P[("U5","5")][2]=="I2C2_SCL" and abs(scl[0]-dac[0]-0.56)<0.03
+    T("I2C2_SCL",[scl,o(scl,-1.01,0)]); d["vias"].append(["I2C2_SCL",o(scl,-1.01,0),0.45])
+    T("LED_EN",[e1,o(e1,0.625,0)]); d["vias"].append(["LED_EN",o(e1,0.625,0),0.45])
 json.dump(d,open(sys.argv[2],"w")); print(len(L),"lanes")

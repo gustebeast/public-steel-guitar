@@ -125,12 +125,20 @@ for i in range(1, 11):
 # (a list: the whole path as (along, out) points -- the -X and +X sides, whose vias must miss the lands on top:
 # the photodiode's rows beside the -X side, the gate parts and the ballast beside the +X side)
 FAN = {1: -0.4, 2: [(0.5, 0.5), (1.04, 1.04), (1.04, 1.36)], 4: [(1.5, 1.52), (1.69, 1.71)], 5: [(2.0, 0.95)],
-       7: -0.4, 8: 0.4, 11: (2.3, 1.25), 12: 3.15,
+       7: -0.4, 8: 0.4, 11: (2.3, 1.25), 12: (2.85, 0.75),    # 12: 0.45 clear of the gate divider's land on top
+      
        13: [(0.0, 1.12), (0.2, 1.32), (1.06, 1.37)], 14: [(0.5, 0.5), (0.77, 0.77), (1.01, 0.77)], 16: [(1.5, 0.74), (1.71, 0.95)],
        17: [(2.0, 0.5), (2.45, 0.95), (2.56, 0.95)], 19: (-1.0, 0.3), 20: 0.4, 21: 1.2}   # 19 round the corner: 20 passes under it to the outer lane
 u3 = P.get("U3", {})
 if all(str(i) in u3 for i in range(1, 25)) and (not ONLY or "U3" in ONLY):
     cx = sum(u3[str(i)][3][0] for i in range(1, 25)) / 24.0; cy = sum(u3[str(i)][3][1] for i in range(1, 25)) / 24.0
+    e3 = u3.get("25")              # its ground: two vias in the exposed pad (clear of the lands on top), pins 9, 18 into it
+    if e3:
+        for s2 in (0.35, -0.35): via("GND", e3[3][0] - 0.5, e3[3][1] + s2)
+        trk("GND", "B.Cu", [u3["9"][3], (u3["9"][3][0], e3[3][1] + 1.0)], 0.2); trk("GND", "B.Cu", [u3["18"][3], (e3[3][0] + 1.0, u3["18"][3][1])], 0.2)
+    rg = P.get("Rg10A", {}).get("1")          # the last string's gate divider stands over the fan: its amplifier-output
+    if rg and e3 and abs(rg[3][1] - (e3[3][1] + 2.9)) < 0.1:       # land gets its via at its own -X edge, the one site
+        via(rg[2], rg[3][0] - 0.38, rg[3][1])
     for side in range(4):
         a, b = u3[str(side * 6 + 1)][3], u3[str(side * 6 + 6)][3]
         ux, uy = (b[0] - a[0]) / 2.5, (b[1] - a[1]) / 2.5

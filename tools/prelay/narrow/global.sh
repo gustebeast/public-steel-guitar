@@ -7,7 +7,7 @@ mg() { py -3.12 mzmerge.py ${cur} ${b}_g$k.json ${b}_s$k.json; cur=${b}_s$k.json
 esc() { k=$((k+1)); py -3.12 nw/pinjobs.py ${cur} ${b}_pj.json "$1" "$2" | tail -1; py -3.12 maze2.py ${cur} ${b}_pj.json ${b}_g$k.json ${3:-0} 2>&1 | tail -1; mg; }
 sig() { k=$((k+1)); MAZE_SKIP='^(GND|\+3V3A)$' MAZE_MAXSPAN=${3:-999} py -3.12 maze3.py ${cur} ${b}_g$k.json "$1" $2 2>&1 | tail -1 | cut -c1-700; mg; }
 SIGS='^(?!(V_LED|LED_ROW|\+5V|\+5V_A|\+3V3D|MID)$)'
-esc '^(U4|U5|U6|U8|U9|U11|R[3-6]\d|R42|C\d\d?\d?|Q1|J4|TP2\d)$' '^(?!(GND|\+3V3A)$)' 4
+esc '^(U4|U5|U6|U8|U9|U11|R[3-6]\d|R42|C\d\d?\d?|Q1|J4|TP2\d)$' '^(?!(GND|\+3V3A|LED_DAC|LED_ADJ|LED_EN|I2C2_SCL)$).+' 4
 sig '^(EMIT_EN\d+|I2C2_S..|LED_EN|SHDNZ|ADC_S..\d|LED_ADJ|SAI_.*|MID_RAW|LED_DAC.*)$' 6
 unset MAZE_HOLD
 sig "$SIGS" 0 6

@@ -45,7 +45,7 @@ def rename(net, k):
 out = {"pads": full["pads"], "tracks": list(full["tracks"]), "vias": list(full["vias"])}
 def clash(net, lay, x, y, r):
     for p in full["pads"]:
-        if p[2] == net or (lay != "*" and p[6] not in (lay, "*")): continue
+        if p[2] == net or (not p[1] and net == "GND") or (lay != "*" and p[6] not in (lay, "*")): continue   # (a chip's unnumbered paste lands are its ground pad)
         dx = max(abs(p[3][0] - x) - p[4] / 2, 0.0); dy = max(abs(p[3][1] - y) - p[5] / 2, 0.0)
         if math.hypot(dx, dy) < r: return "%s.%s" % (p[0], p[1])
     return None

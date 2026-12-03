@@ -97,7 +97,7 @@ def _load():
     return g, fp
 
 
-def dims() -> dict:
+def dims(strict: bool = True) -> dict:
     """The figures the drawing is made from, measured off the routed board's geometry."""
     g, fp = _load()
     ems = sorted((fp["D%d" % i]["x"], fp["D%d" % i]["y"]) for i in range(1, 11))
@@ -113,13 +113,13 @@ def dims() -> dict:
     under = [(f["ref"], f["fab"]) for f in g["footprints"]
              if f["side"] == "F" and not f["ref"].startswith("PD") and f.get("fab")
              and f["fab"][1] > box[0] and f["fab"][0] < box[1] and f["fab"][3] > box[2] and f["fab"][2] < box[3]]
-    assert not under, "a part is under the comb's cells: %s" % under
+    assert not (strict and under), "a part is under the comb's cells: %s" % under
     hw = g["outline_mm"][0] / 2.0 - EDGE_IN
     plate = [(f["ref"], f["fab"]) for f in g["footprints"]
              if f["side"] == "F" and f.get("fab") and not f["ref"].startswith("PD")
              and f["fab"][3] > box[2] and f["fab"][2] < box[3] and not (f["fab"][1] > box[0] and f["fab"][0] < box[1])]
     low = [(r, b) for r, b in plate if not r.startswith("TP")]
-    assert not [r for r, b in low if b[0] <= box[1]], "a part stands on top -X of the cells: %s" % [
+    assert not (strict and [r for r, b in low if b[0] <= box[1]]), "a part stands on top -X of the cells: %s" % [
         r for r, b in low if b[0] <= box[1]]
     # THE +Y END, past the cells: the emitter regulator's group and the parts +X of the ribbon header
     # stay on top. The guard runs on to the board's +Y end beside them, up to GUARD_GAP from their
@@ -131,7 +131,7 @@ def dims() -> dict:
     from .direct_bench import ep_raised_y
     yc = (_VR.OPT_R2_Y[0] + _VR.OPT_R2_Y[1]) / 2.0
     lo, hl = (v - yc for v in ep_raised_y())
-    assert lo <= -g["outline_mm"][1] / 2.0 and hl >= g["outline_mm"][1] / 2.0, "the endplate's band is shorter than the board"
+    assert (not strict) or lo <= -g["outline_mm"][1] / 2.0 and hl >= g["outline_mm"][1] / 2.0, "the endplate's band is shorter than the board"
     # THE WALL IS STRAIGHT (the user, 2026-12-02: "a straight wall with no turn"): the comb's own -X rim,
     # carried on. The regulator stands centred between it and the +X wall (optical_board_intent): its
     # LANDS reach 0.1 under each wall's inner face, its leads stop 0.37 short. toes = (x0, x1, y0, y1)
@@ -146,8 +146,8 @@ def dims() -> dict:
                 lx0, lx1 = min(q[0] for q in pts), max(q[0] for q in pts)
                 if lx0 < wall_x1 + TOE_CLR:
                     toes.append((lx0, lx1, min(q[1] for q in pts), max(q[1] for q in pts)))
-    assert all(t[0] > box[0] + 0.15 for t in toes), "a land reaches through the wall: %s" % toes
-    assert min(bodies) > wall_x1 + 0.5, "a part's body stands in the wall"
+    assert (not strict) or all(t[0] > box[0] + 0.15 for t in toes), "a land reaches through the wall: %s" % toes
+    assert (not strict) or min(bodies) > wall_x1 + 0.5, "a part's body stands in the wall"
     north_x = box[0]
     toes2 = []
     # THE +Y END IS THE COMB'S TOO (the user, 2026-12-02: a 0.8 wall on from the +X rim and one across the
@@ -158,16 +158,16 @@ def dims() -> dict:
             pts = [tuple(float(v) for v in q.split(",")) for l in f.get("lands", ()) for q in l["poly"].split()]
             lx0, lx1, ly1 = min(q[0] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts)
             if lx0 < x1:
-                assert lx0 > box[0] + 0.4 and ly1 < hl - RIM - 0.1, "%s is under a wall of the +Y box" % f["ref"]
+                assert (not strict) or lx0 > box[0] + 0.4 and ly1 < hl - RIM - 0.1, "%s is under a wall of the +Y box" % f["ref"]
                 # the regulator's tab LAND (bare past the tab) reaches 0.33 under the +X wall's inner
                 # face: the foot is relieved over it, TOE_H high, and the wall's outer face stays whole
                 for l in f.get("lands", ()):
                     q = [tuple(float(v) for v in w.split(",")) for w in l["poly"].split()]
                     if max(v[0] for v in q) > x1 - TOE_CLR:
-                        assert max(v[0] for v in q) < x1 + RIM - 0.4, "%s reaches through the +X wall" % f["ref"]
+                        assert (not strict) or max(v[0] for v in q) < x1 + RIM - 0.4, "%s reaches through the +X wall" % f["ref"]
                         toes2.append((x1, max(v[0] for v in q), min(v[1] for v in q), max(v[1] for v in q)))
             else:
-                assert lx0 > x1 + RIM + 0.1, "%s is under the +Y box's +X wall" % f["ref"]
+                assert (not strict) or lx0 > x1 + RIM + 0.1, "%s is under the +Y box's +X wall" % f["ref"]
     low = [(r, b) for r, b in low if b[0] > box[1]]
     return dict(t=g["thickness_mm"], ems=ems, pds=pds, x=(x0, x1), y=(y0, y1), wall_next=wall_next,
                 under=[b for _, b in low], hw=hw, hl=hl, lo=lo, north_x=north_x, toes=toes, toes2=toes2)
@@ -260,7 +260,7 @@ def parts() -> dict:
 
 def shelf() -> cq.Workplane:
     """The endplate's shelf over the board's +X strip, board frame (see parts' rim for bx1, by0, by1)."""
-    d = dims()
+    d = dims(strict=False)       # (2026-12-03: the shelf's own extents hold on the narrow board; the comb's cells do not)
     t, hw = d["t"], d["hw"]
     (px0, px1), (py0, py1) = d["x"], d["y"]
     bx1 = px1 + RIM

@@ -502,6 +502,14 @@ STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9
 STRING_GAP = 4.0
 PD_OFFSET = 3.05         # photodiode centre from its string's line, along Y; one number, every string
 J4_INSTRUMENT = (-26.46, 54.0)
+def _prelaid_list(key):
+    """a list out of the pre-lay file (none without the file)"""
+    path = os.environ.get("OPTICAL_PRELAID", os.path.join(_ELEC_DIR, "optical_board_prelaid.json"))
+    if os.environ.get("OPTICAL_NO_PRELAID") or not os.path.isfile(path):
+        return ()
+    return tuple(json.load(open(path)).get(key, ()))
+
+
 def _prelaid_stitched():
     """pads the pre-lay file stitches itself (its "stitched" list); none without the file"""
     path = os.environ.get("OPTICAL_PRELAID", os.path.join(_ELEC_DIR, "optical_board_prelaid.json"))
@@ -553,7 +561,13 @@ BOARD_NOTES = {
     # keep-clear there splits the +X strip so the rail's parts no longer seat (place_init, 2026-12-01).
     # It reaches ground through the back pour in the 1.5 mm lane between the header's rows, to pins 7
     # and 13 across the lane; the header's seven other ground pins keep their vias
-    "stitch_exceptions": ("J4.10",)
+    #
+    # the pre-lay file's "pour_only" lands (narrow board, 2026-12-03): ground lands of top-side parts with no
+    # via site beside them -- the sunlight drains' gate dividers and gate capacitors (300k, and a filter
+    # capacitor behind 120k), the emitter enables' 100k pull-downs, all over or beside the via-free +X edge
+    # corridor, and four more over the ribbon header's lands (R35, R38, R63, Q1.2). Microamp loads (R35: the
+    # MID divider's 1.6 mA); they reach ground through the top pour, which runs unbroken down the corridor.
+    "stitch_exceptions": ("J4.10",) + _prelaid_list("pour_only")
     # pads whose stitching site the pre-laid tracks crowd: the pre-lay file carries each one's own
     # stub and ground via (copied from the placed board it was drawn on) and lists the pads
     + _prelaid_stitched(),
@@ -774,11 +788,11 @@ def prelaid():
         segs.remove(hit[0])
     vias = list(BOARD_NOTES["vias"])
     for n, p in pre.get("remove_vias", []):
-        hit = [v for v in vias if v[0] == n and near(v[1:], p)]
+        hit = [v for v in vias if v[0] == n and near(v[1:3], p)]
         assert len(hit) == 1, ("prelaid: no declared via", n, p)
         vias.remove(hit[0])
     segs += [(n, lay, w, [tuple(p) for p in pts]) for n, lay, w, pts in pre["tracks"]]
-    vias += [(n, x, y) for n, x, y in pre["vias"]]
+    vias += [tuple(v) for v in pre["vias"]]          # (net, x, y[, drill, diameter]): the flow lays a bare one 0.3 / 0.6
     BOARD_NOTES["tracks"], BOARD_NOTES["vias"] = segs, vias
 
 

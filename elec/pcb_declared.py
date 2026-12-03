@@ -51,6 +51,13 @@ def optical_declared(vtype, refs):
     # courtyard overlap involving a test pad should still fail.
     if set(refs) == {"TP8", "R30"}:
         return True
+    # optical R2, narrow board (2026-12-03): each string half's gate resistor Rg stands on top between its own
+    # drain transistor Qd and the next half's, and the two courtyards meet at one corner -- the flow reports
+    # the contact as an overlap of 0.000 mm2 (20 of them, one per half). The lands are 0.9 mm apart. Only
+    # this pair, only within one half.
+    g = [_re.fullmatch(r"(Rg|Qd)(\d+[AB])", r) for r in refs]
+    if all(g) and {x.group(1) for x in g} == {"Rg", "Qd"} and g[0].group(2) == g[1].group(2):
+        return True
     m = [_re.fullmatch(r"(D|PD)(\d+)([AB]?)", r) for r in refs]
     if not all(m):
         return False
