@@ -111,57 +111,70 @@ for i, y0 in enumerate(SY, 1):
         up = (0, 1.0 if pad("Qd" + n, "1")[1] > yr else -1.0)
         _, e, _, _ = seat("Rk" + n, "F", rot_for("Rk" + n, "F", "1", up), s0=e + G, y=yr)
         seat("Cg" + n, "F", rot_for("Cg" + n, "F", "1", up), s0=e + G, y=yr)
-        seat("Rg" + n, "F", rot_for("Rg" + n, "F", "2", (1, 0)), s=4.6 if ch == "A" else 6.6, y=y0)
+        # the gate's series resistor underneath at its amplifier's output pin (the string's line on top is kept
+        # clear: the converter's input capacitors bring their vias up there)
+        seat("Rg" + n, "B", rot_for("Rg" + n, "B", "1", (-1, 0)), s0=SL + 0.32 + 2 * H2 + G, y=y0 + sg * 3.66)
     q = "Q%d" % (10 + i)
     _, e, _, _ = seat(q, "F", rot_for(q, "F", "3", (-1, 0)), s0=2.93, y=y0 + 4.682)
     seat("R%d" % (10 + i), "F", rot_for("R%d" % (10 + i), "F", "1", (-1, 0)), s0=e + G, y=y0 + 4.682)
 
 # ------------------------------------------------------------------ per converter (two strings)
+ROW1 = 4.28                                       # the outer pads' vias then come up on the string's line, clear on top
 SLOT_S = [1.67 + V2 + 0.93 * j for j in range(6)]
 PIN = {"1": "1", "3": "2", "5": "3", "6": "24", "8": "19"}     # Cs<k><n> stands at this pin of its converter
 for k in range(5):
     u = "U%d" % (14 + k)
     yc = (SY[2 * k] + SY[2 * k + 1]) / 2.0
     seat(u, "B", rot_for(u, "B", "2", (-1, 0)), s0=1.67, y=yc)
-    caps = {}                                     # cap -> (its pad at the pin, the pin)
-    for n, pin in PIN.items():
-        caps["Cs%d%s" % (k + 1, n)] = ("1", pin)
-    for j in range(1, 5):
-        caps["Ci%d%d" % (k + 1, j)] = ("2", str(4 + 2 * j))
-        caps["Cm%d%d" % (k + 1, j)] = ("1", str(5 + 2 * j))
-    # the pocket between the pair's two emitters, at the analogue side: AREG and VREF, lying toward the pins
-    for c, dy in (("Cs%d3" % (k + 1), 1), ("Cs%d5" % (k + 1), -1)):
-        py = pad(u, caps[c][1])[1]
-        seat(c, "B", rot_for(c, "B", "1", (1, 0)), s1=1.67 - G, y=yc + (0.47 if py > pad(u, "3" if c.endswith("3") else "2")[1] else -0.47))
-        del caps[c]
-    free = [(s_, yc + sg * (2.62 + 0.03 + H2), sg) for sg in (1, -1) for s_ in SLOT_S]
-    order = sorted(caps, key=lambda c: (c[:2] != "Cs", c))
-    for c in order:
-        px, py = pad(u, caps[c][1])
-        best = min(free, key=lambda f: math.hypot(f[0] - px, (f[1] - f[2] * H2 * 0.5) - py))
-        free.remove(best)
-        seat(c, "B", rot_for(c, "B", caps[c][0], (0, -best[2])), s=best[0], y=best[1])
+    kk = k + 1
+    # the pocket between the pair's two emitters, at the analogue side: AREG and VREF, lying toward their pins
+    for c, pin in (("Cs%d3" % kk, "2"), ("Cs%d5" % kk, "3")):
+        other = "3" if pin == "2" else "2"
+        seat(c, "B", rot_for(c, "B", "1", (1, 0)), s1=1.67 - G, y=yc + (0.47 if pad(u, pin)[1] > pad(u, other)[1] else -0.47))
+    sb = 1.0 if pad(u, "9")[1] > yc else -1.0     # the input side (pins 7-12) faces this way
+    # the input row stands ROW1 out from the chip (the eight pin tracks fan out to the 0.93 pitch in between),
+    # the two behind it another 1.0 out (a row of via sites for the first row's outer pads)
+    row = lambda sg, n: yc + sg * (ROW1 + n * (2 * H2 + 1.0))
+    # the input side: six capacitors upright in pin order, the two corner pins' (6, 13) behind the row's ends
+    six = sorted([("Cm%d1" % kk, "1", "7"), ("Ci%d2" % kk, "2", "8"), ("Cm%d2" % kk, "1", "9"), ("Ci%d3" % kk, "2", "10"),
+                  ("Cm%d3" % kk, "1", "11"), ("Ci%d4" % kk, "2", "12")], key=lambda c: pad(u, c[2])[0])
+    for (c, num, pin), s_ in zip(six, SLOT_S):
+        seat(c, "B", rot_for(c, "B", num, (0, -sb)), s=s_, y=row(sb, 0))
+    for c, num, pin in (("Ci%d1" % kk, "2", "6"), ("Cm%d4" % kk, "1", "13")):
+        seat(c, "B", rot_for(c, "B", num, (0, -sb)), s=SLOT_S[0] if pad(u, pin)[0] < 4.29 else SLOT_S[5], y=row(sb, 1))
+    # the far side (pins 19-24): AVDD and DREG at the analogue corner, IOVDD at the other end, and the middle
+    # left open: the three audio-bus pins (21-23) get their vias there
+    far = yc - sb * (2.62 + 0.03 + H2)
+    seat("Cs%d1" % kk, "B", rot_for("Cs%d1" % kk, "B", "1", (0, sb)), s=SLOT_S[0], y=far)
+    seat("Cs%d6" % kk, "B", rot_for("Cs%d6" % kk, "B", "1", (0, sb)), s=SLOT_S[1], y=far)
+    seat("Cs%d8" % kk, "B", rot_for("Cs%d8" % kk, "B", "1", (0, sb)), s=SLOT_S[5], y=far)
+    if k == 4:
+        SB5 = sb
 
 # the ballasts, underneath between the converters' cells (strings 2-9), and at the two ends
+J = notes["j4_xy"]
+BAL = 1.96
 for k in range(4):
     yb = (SY[2 * k + 1] + SY[2 * k + 2]) / 2.0
     for ref, dy in (("R%d" % (2 * k + 2), 1.13), ("R%d" % (2 * k + 3), -1.13)):
-        seat(ref, "B", rot_for(ref, "B", "2", (-1, 0)), s1=UR, y=yb + dy)
-seat("R1", "B", rot_for("R1", "B", "2", (-1, 0)), s1=UR, y=SY[0] + 3.0)
-seat("R10", "B", rot_for("R10", "B", "2", (1, 0)), s1=1.65, y=SY[9] - 4.76)
+        seat(ref, "B", rot_for(ref, "B", "2", (-1, 0)), s1=UR, y=yb + BAL + dy)     # off the input rows below them
+seat("R1", "B", rot_for("R1", "B", "2", (-1, 0)), s1=UR, y0=J[1] + 6.84 + 0.05)   # string 1's: past the ribbon header
+seat("R10", "F", rot_for("R10", "F", "2", (-1, 0)), s1=SR - WALL - 0.1, y=SY[9] - 4.5)       # string 10's: on top at the -Y end (trunks.py ties its pad to the V_LED lane)
 # the emitter rail's bulk, between two emitters where no converter's pocket is, level with the ballasts
 seat("C11", "B", rot_for("C11", "B", "1", (1, 0)), s=0.0, y=(SY[1] + SY[2]) / 2.0)
 seat("C12", "B", rot_for("C12", "B", "1", (1, 0)), s=0.0, y=(SY[5] + SY[6]) / 2.0)
-# the expander, at the -Y end under the last converter's input row, its three small parts below it
-_, _, eb, _ = seat("U3", "B", 0.0, s0=1.69, y1=SY[9] + 4.682 - (2.62 + 0.03 + 2 * H2) - 0.03)
-for ref, num, s_ in (("Rs11", "1", 2.61), ("C14", "1", 4.47), ("Cs19", "1", 6.33)):
-    seat(ref, "B", rot_for(ref, "B", num, (0, 1)) if False else rot_for(ref, "B", num, (-1, 0)), s=s_, y1=eb - G)
+# the expander, at the -Y end under the last converter (1.0 below its capacitors: a row of via sites for both),
+# its three small parts upright beside it under the last emitter
+assert SB5 > 0, "converter 5's input side faces the expander: its second row is in the way"
+_, _, eb, _ = seat("U3", "B", 0.0, s0=2.3, y1=SY[9] + 4.682 - (2.62 + 0.03 + 2 * H2) - 1.0)
+for ref, num, s_ in (("Rs11", "1", -0.92), ("C14", "1", 0.0), ("Cs19", "1", 0.92)):
+    seat(ref, "B", rot_for(ref, "B", num, (0, 1)), s=s_, y1=SY[9] - 3.62)
 # rail probe pads on top, -X of the photodiodes between two strings
-for ref, i in (("TP21", 3), ("TP22", 4), ("TP23", 5), ("TP24", 6), ("TP25", 7)):
+# (between two converters' pairs: at a pair's middle the pocket capacitors' ground via comes up there)
+for ref, i in (("TP21", 1), ("TP22", 3), ("TP23", 5), ("TP24", 7), ("TP25", 9)):
     seat(ref, "F", 0.0, s=-3.67, y=SY[i - 1] + 4.682)
 
 # ------------------------------------------------------------------ the +Y end, by hand
-J = notes["j4_xy"]
 seat("J4", "B", 0.0, s=J[0] - SX, y=J[1])
 NY = SY[0]
 NORTH = json.load(open(os.path.join(HERE, "narrow_north.json"))) if os.path.exists(os.path.join(HERE, "narrow_north.json")) else {}

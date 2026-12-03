@@ -22,10 +22,11 @@ VIA_R = 0.3
 VIA_COST = 30.0
 PEN, PEN_M, PEN_V = 40.0, 80.0, 400.0
 MARG = 0.8
-EDGE = 0.305
+EDGE = float(os.environ.get("MAZE_EDGE", "0.305"))
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
 LOCK_PREFIX = ("LED_A", "LED_K")
+HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 
 def locked(n):
@@ -106,10 +107,10 @@ class Board:
         for n, lay, a, e, w, mz in self.tracks:
             if lay in LAYERS:
                 k = LAYERS.index(lay)
-                capsule(O[k] if n == net else H[k] if locked(n) else M[k] if mz else S[k], a, e, w)
+                capsule(O[k] if n == net else H[k] if (locked(n) or (HOLD and not mz)) else M[k] if mz else S[k], a, e, w)
         for n, p, w, mz in self.vias:
             for k in range(len(LAYERS)):
-                capsule(O[k] if n == net else H[k] if locked(n) else M[k] if mz else S[k], p, p, w)
+                capsule(O[k] if n == net else H[k] if (locked(n) or (HOLD and not mz)) else M[k] if mz else S[k], p, p, w)
             if n == net:
                 i, j = ij(*p)
                 OV[j, i] = True
