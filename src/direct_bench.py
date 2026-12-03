@@ -419,7 +419,8 @@ SLEEVE_GROOVE_C = (SPRING_WIRE + 0.30, 0.0)          # the collar's (PCTG): user
 # wire's per-material fits (11-17: collar PCTG +0.2, plug PETG-GF +0.3) did not carry over. PCTG
 # (user 11-29, spring_thread_pctg ladder up20..up40): up35, one step bigger than PETG-GF.
 POST_GROOVE_C = (SPRING_WIRE + 0.1, 0.35)            # the collar's (PCTG) post
-POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.30)            # the plug's (PETG-GF)
+POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.25)            # the plug's (PETG-GF): 0.30 -> 0.25 (12-03: the real
+                                                     # plug still too tight with the sleeve at +0.40)
 CREST_FLAT = 0.05                                    # the blank this far short of the cusps
 
 
