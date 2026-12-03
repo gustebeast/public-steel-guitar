@@ -535,9 +535,8 @@ _COLORS = {
     "brain_board_pcb_silk": (0.95, 0.95, 0.93),      # silk ink, as ui_pcb_silk
     "connector_board_pcb_silk": (0.95, 0.95, 0.93),
     "optical_board_pcb_silk": (0.95, 0.95, 0.93),
-    # optical board R2's comb (black PCTG), its IR-pass filter strip, and the stand-in for the
-    # endplate's shelf over the board's +X strip (src/optical_comb.py)
-    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04), "optical_shelf": (0.46, 0.52, 0.55),
+    # optical board R2's comb (black PCTG) and its IR-pass filter strip (src/optical_comb.py)
+    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04),
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
     "brain_board_cm5_plug": (0.90, 0.88, 0.82),      # DF40 plug body
@@ -872,7 +871,7 @@ for _n in [n for n in PARTS if n.startswith("body_") and n[5:].isdigit()]:
     _up = DB_.SECTION_UP[int(_n[5:])]
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
         _up, "direct_bench.SECTION_UP: this body section PRINTS %s, its %s face on the bed (user, "
-             "2026-12-02: the middle one +X -> -X, the antenna's tab flat on its bed)"
+             "2026-12-02: every section the same way, keyed at each seam)"
              % (("-X -> +X", "-X") if _up[0] > 0 else ("+X -> -X", "+X")))
 for _n in [n for n in PARTS if n.startswith("collar_") and n[7:].isdigit()]:
     PRINT_ORIENTATION[_n] = PO.from_build_dir(

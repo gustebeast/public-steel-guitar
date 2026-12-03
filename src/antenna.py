@@ -24,9 +24,7 @@ toward the dipole fails the build instead of quietly detuning the Wi-Fi.
 """
 from __future__ import annotations
 
-BASE = (-235.35, -73.6, -100.0)     # the dipole's knurled base (where the SMA joins), mm; x -238.0 -> -235.35
-                                    # (user, 2026-12-02): the tab's +X face ON the body's seam (direct_bench
-                                    # body_seams()[1]), so it prints flat on the middle section's bed; y -74.0 -> -73.6 (2026-12-02): the Metals Depot bar (thicker, lower) came to 14.8; -73.6 balances it against motor 8 (~15.2 each)
+BASE = (-238.0, -73.6, -100.0)      # the dipole's knurled base (where the SMA joins), mm; y -74.0 -> -73.6 (2026-12-02): the Metals Depot bar (thicker, lower) came to 14.8; -73.6 balances it against motor 8 (~15.2 each)
 AXIS = (-1.0, 0.0, 0.0)             # the dipole lies from BASE along this
 DIPOLE_L = 108.5                    # straight, incl. its Ø10 base (brief: 108.5 +- 1)
 DIPOLE_R = 4.0                      # its Ø8 body ...

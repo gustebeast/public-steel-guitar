@@ -179,8 +179,6 @@ def _filament_of(name: str):
         return "pctg-black"
     if base == "optical_filter":
         return "glass"
-    if base == "optical_shelf":           # a stand-in for a shelf of the endplate
-        return "petg-gf"
     # PRINTED, AND IN NO PARTS ROW (they are exported inside a coupon, or not yet at all):
     # the build table cannot say what these are made of, so this does. PCTG, like every
     # other small fine-feature part (user, 2026-10-12: the nut's sliding inserts and the
