@@ -71,13 +71,13 @@ def sense_x() -> float:
 
 # ── the slot region ───────────────────────────────────────────────────────────────────────────
 # (2026-12-03, user: TRIM THE PIECE to the pickup.) The piece is only as wide as the pickup's
-# opening needs: the 1.6 end wall +X of the opening, and -X of it the -X jack, its boss relief and
-# a 1.6 wall past that. The rest of the region is N_SMALL equal small panels. Each one moved from
+# opening needs: the 1.6 end wall +X of the opening, and -X of it the -X jack's head pocket and a
+# 1.6 wall past that (the boss relief in the underside, wider than the head, opens out the -X face). The rest of the region is N_SMALL equal small panels. Each one moved from
 # -X of the piece to +X of it moves the pickup one pitch -X, and a pitch is no more than the
 # pickup's own slide on its plate (2 X_SLIDE), so every X in reach is covered.
 def piece_w() -> float:
     px = DL.CAVITY_X / 2 + DL.END_WALL_T                                       # +X of the centre
-    mx = DL.JACK_INSET_X + (DL.JACK.boss_od + D.BEAD) / 2 + D.MIN_WALL_2P      # -X of it
+    mx = DL.JACK_INSET_X + DL.HEAD_POCKET_D / 2 + D.MIN_WALL_2P                # -X of it
     return px + mx
 
 
@@ -97,7 +97,8 @@ def _small_len() -> float:
 
 N_SMALL = int(-(-(_small_len() / (2 * DL.X_SLIDE)) // 1))   # the fewest with a pitch <= 2 X_SLIDE
 N_POS = N_SMALL + 1                             # coarse positions: 0 .. N_SMALL small panels +X of it
-PIECE_POS = 0                                   # shown: the piece at the +X end, as v1
+PIECE_POS = N_SMALL                             # shown: the piece at the -X end (user 2026-12-03, to see
+SHOW_SLIDE = -1.0                               # the reach) with the pickup slid all the way -X
 
 
 def pitch() -> float:
@@ -504,6 +505,11 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     rd = DL.JACK.boss_od + D.BEAD
     for dx, jy in JACKS:
         body = body.cut(cyl(rd, DL.JACK_BOSS_RELIEF + 0.5, z=BZ - 0.5).translate((c + dx, jy, 0.0)))
+        xf = x0 if dx > 0 else x1                                  # the piece's face on its side
+        if abs(xf - (c + dx)) - rd / 2 < D.MIN_WALL_2P:            # under two beads: open it out
+            body = body.cut(box_at(abs(xf - (c + dx)) + 0.5, rd, DL.JACK_BOSS_RELIEF + 0.5,
+                                   x=(c + dx + xf + (0.5 if dx > 0 else -0.5)) / 2, y=jy,
+                                   z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
         gap = abs(dx) - DL.CAVITY_X / 2 - rd / 2
         if gap < D.MIN_WALL_2P and abs(jy - DL.PLATE_CTR_Y) < DL.CAVITY_Y / 2 - rd / 2:
             sg = 1.0 if dx > 0 else -1.0
@@ -531,9 +537,9 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     _pickup_mount_components, at the pickup's centre."""
     from cadkit.fasteners import insert as f_insert, headed_screw, seated_insert, m4_button_screw
     c = pk_ctr(pos)
-    # shown slid its whole X_SLIDE +X on the plate, against the +X end (user 2026-12-03): the
-    # position nearest the bridge
-    out = [("pickup", PM.pickup_demo().translate((c + DL.X_SLIDE, DL.PK_CTR_Y, PM.PK_TOP)))]
+    # shown slid its whole X_SLIDE one way on the plate (SHOW_SLIDE: +1 against the +X end, -1
+    # against the -X end)
+    out = [("pickup", PM.pickup_demo().translate((c + SHOW_SLIDE * DL.X_SLIDE, DL.PK_CTR_Y, PM.PK_TOP)))]
     js, ji = None, None
     for dx, jy in JACKS:
         s = headed_screw(DL.JACK, DL.JACK_SCREW_L, head_d=DL.PJ_HEAD_D, head_h=DL.PJ_HEAD_H,
