@@ -14,8 +14,13 @@ clamp the collars, slide the gauge off. One gauge serves every string (the plugs
 
 The C: GAUGE_ARC of a ring GAUGE_ID / GAUGE_OD, bearing on the two stop flanges' faces (Ø22.45) outside
 the grip walls (direct_bench.SLEEVE_OD); its mouth is wider than those walls so it goes on from the
-side. Ø GAUGE_OD stays clear of the guide rods (direct_bench.GUIDE_R less the rod's radius). PRINTED
-STANDING ON ONE END (+Z = the spring's axis): a straight C prism, nothing overhangs.
+side. Ø GAUGE_OD stays clear of the guide rods (direct_bench.GUIDE_R less the rod's radius).
+
+PRINTED ON ITS SIDE, MOUTH UP (user, 2026-12-03: standing on its end it is a 110 tall, 25 wide
+tower that will not print reliably). Lying down, the C's outer round below its 45 deg points would
+be an overhang: from those points it runs on as two 45 deg flats to a flat FLOOR at the round's
+bottom (R_o (sqrt2 - 1) each side of the middle, ~10.3 wide), the floor on the bed. The bore's
+lower half faces up; above the axis it is within 10 deg of vertical up to the C's tips.
 """
 from __future__ import annotations
 
@@ -31,6 +36,7 @@ GAUGE_ID = DB.SLEEVE_OD + 2 * GAUGE_CLR            # ~19.98
 GAUGE_WALL = 2.4                                   # three beads
 GAUGE_OD = GAUGE_ID + 2 * GAUGE_WALL               # ~24.8
 GAUGE_ARC = 200.0                                  # deg of ring: the mouth's chord past the grip walls
+GAUGE_UP = (1.0, 0.0, 0.0)                         # builds -X -> +X: the floor (-X) on the bed, the mouth up
 
 
 def gauge_len() -> float:
@@ -52,7 +58,14 @@ assert len({round(DB.x_plug(i)[1][1], 4) for i in range(DB.N)}) == 1, "the plugs
 def body() -> cq.Workplane:
     """The C, its axis along +Z from z 0 to gauge_len()."""
     L = gauge_len()
-    ring = (cq.Workplane("XY").circle(GAUGE_OD / 2).circle(GAUGE_ID / 2).extrude(L))
+    R = GAUGE_OD / 2
+    c45 = R / math.sqrt(2.0)
+    # the round, plus the 45 deg flats off its 45 deg points (toward -X) to the floor at x = -R
+    flats = (cq.Workplane("XY").polyline([(0, 0), (-c45, c45), (-R * math.sqrt(2.0), 0), (-c45, -c45)])
+             .close().extrude(L))
+    floor = cq.Workplane("XY").box(2 * R + 2, 2 * R + 2, L + 2, centered=(False, True, False)).translate((-R, 0, -1))
+    ring = (cq.Workplane("XY").circle(R).extrude(L).union(flats).intersect(floor)
+            .cut(cq.Workplane("XY").circle(GAUGE_ID / 2).extrude(L + 2).translate((0, 0, -1))))
     half = (360.0 - GAUGE_ARC) / 2.0
     r = GAUGE_OD
     mouth_cut = (cq.Workplane("XY")

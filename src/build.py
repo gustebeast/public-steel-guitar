@@ -130,7 +130,7 @@ PARTS = {
     "spring_gauge": (
     lambda: heal(_m("spring_gauge").body()),
     "tools/spring_gauge.step",
-    "TOOL — sets each string's screw tip at assembly now that the soft 9664K27 spring never closes near the travel: a 200 deg C round the spring, from the plug's stop flange to the collar's (spring_gauge.gauge_len, the nut at direct_bench.T_TIP), slipped on sideways; the spring pulls the collar onto it while the screw is threaded to the keyplate and backed off. One serves every string. PETG-GF, printed standing on an end"),
+    "TOOL — sets each string's screw tip at assembly now that the soft 9664K27 spring never closes near the travel: a 200 deg C round the spring, from the plug's stop flange to the collar's (spring_gauge.gauge_len, the nut at direct_bench.T_TIP), slipped on sideways; the spring pulls the collar onto it while the screw is threaded to the keyplate and backed off. One serves every string. PETG-GF, printed on its side, mouth up: 45 deg flats to a flat floor under the round (spring_gauge.GAUGE_UP)"),
     "key_seat_plate": (lambda: _m("direct_bench").key_seat_plate(), "steel/key_seat_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): keyhole v4's POCKET sheet, ONE per string under the 3 mm keyhole plate, on the yoke -- the outline with a lobe round each stack screw's Ø3.4 hole, the 3.2 slit, the Ø5.4 entry, and a 4.25 x 3.2 rectangle round the axis that only a hole-up ball fits. Not printed"),
     "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "HOT-ROLLED A-36 FLAT BAR, 1/4 x 3-1/2 in, x2, bought CUT TO LENGTH (Metals Depot F214312, direct_bench.bar_order_l, +-1/16): the chassis wall bar as we drill it -- the anchor's M4 tap-drill holes (Ø3.3) set off the +X END and the BOTTOM edge with a drill jig, tapped M4; the two M3 holes in EACH END drilled and tapped. Wire-wheel the mill scale, then zinc spray. Not printed"),
     "keyhole_plate": (lambda: _m("direct_bench").key_sheet(0), "steel/keyhole_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): the direct-drive yoke's roof, over the 3 mm key_seat_plate (3 + 3 = 6; keyhole v4: the ball sits hole up in its pocket). The ball pulls on this one. The string's ball end bears on it; a lobe round each of the stack's two Ø3.4 CLEAR holes (no tapping, at +-Y over the nut flange's own holes): the M3 x 35s go in from +X, heads on this plate, through the yoke and the flange into inserts used as nuts on the collar's lip. Not printed"),
@@ -183,6 +183,10 @@ def _declared():
         (["screw_spin_jig"], _m("direct_bench").COLLAR_A_UP,
          "direct_bench.COLLAR_A_UP — as collar A, its -X face on the bed: the flat cap bridges the bore, "
          "the hex stands on it, the pockets peaked +X as the collar's"),
+        (["spring_gauge"], _m("spring_gauge").GAUGE_UP,
+         "spring_gauge.GAUGE_UP — on its side, the floor on the bed and the mouth up (user, 2026-12-03: "
+         "standing on an end it is a 110 tall tower): the round below its 45 deg points runs on as 45 deg "
+         "flats to the floor"),
         (["saw_jig_cap"], SJG.CAP_UP,
          "saw_jig.CAP_UP — as drawn: the rod notch's two 45 deg faces rise off the bed, the "
          "pad pocket opens up"),
