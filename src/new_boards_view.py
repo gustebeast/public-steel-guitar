@@ -366,7 +366,6 @@ def boards() -> list:
             if oc:
                 out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
                 out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
-            # (the endplate's shelf over the +X strip is the endplate's own: direct_bench._endplate)
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)
