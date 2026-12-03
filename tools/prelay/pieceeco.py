@@ -3,7 +3,7 @@ whole, lay the join, re-lay the nets taken up. All or nothing per piece."""
 import json, os, re, subprocess, sys, numpy as np
 import maze2 as M, maze3 as Z
 LOCKED = set(os.environ.get("MAZE_LOCK", "").split(","))
-POWER = {"MID": 0.2, "+3V3D": 0.2, "V_LED": 0.3, "LED_ROW": 0.25}
+POWER = {"MID": 0.2, "+3V3D": 0.2, "V_LED": 0.45, "LED_ROW": 0.4}   # the widths the power gate passes on inner foil
 def run(*a, **e):
     r = subprocess.run([sys.executable, *a], env=dict(os.environ, **e), capture_output=True, text=True)
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "ERR " + r.stderr[-300:]

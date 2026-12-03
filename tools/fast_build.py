@@ -3,7 +3,7 @@
 ZERO staleness risk: it builds fresh from the current source every time -- the only thing
 cached is the name->module MAP (rebuilt whenever build.py changes), never geometry.
 
-  py -3.12 -m tools.fast_build carriage            # rebuild just carriage.step, fast
+  py -3.12 -m tools.fast_build carriage            # rebuild carriage and queue it in step_files/, fast
   py -3.12 -m tools.fast_build kv_housing kv_lever # a few parts
   py -3.12 -m tools.fast_build --list              # parts this fast path can handle
   py -3.12 -m tools.fast_build --refresh           # force-rebuild the name->module map
@@ -120,8 +120,12 @@ def fast_build(name, entries):
     if rec["heal"]:
         from src.helpers import heal
         obj = heal(obj)
-    dest = ROOT / rec["path"]
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    # STEPs only into step_files/, queued (user, 2026-12-03): <material>-<name>.step
+    from cadkit import print_queue as pq
+    mat = rec["path"].split("/")[0]
+    if mat not in ("petg-gf", "pctg", "tpu", "steel"):
+        return None                      # a shop tool: src.build --part reads its filament from its note
+    dest = pq.register(pq.file_name(mat, name), [name], "fast_build", None, "part", ROOT)
     rot = rec.get("print_rot", _MISSING)
     if rot is _MISSING:                  # a map written before bed faces were
         return None                      # recorded -- refresh it, do not guess
@@ -131,7 +135,7 @@ def fast_build(name, entries):
     export_print(obj, PO(tuple(rot) if isinstance(rot, list) else rot,
                          rec.get("print_why") or "from the fast-build map",
                          rec.get("print_confirmed", True)),
-                 str(dest))
+                 str(dest), dest.stem)
     return time.perf_counter() - t
 
 
@@ -162,7 +166,7 @@ def main() -> None:
             print(f"  {name}: not fast-buildable (fused/multi-module) -- "
                   f"py -3.12 -m src.build --part {name}", file=sys.stderr)
         else:
-            print(f"  {name}: rebuilt in {dt:.2f}s ({entries[name]['path']})")
+            print(f"  {name}: rebuilt in {dt:.2f}s, queued in step_files/")
 
 
 if __name__ == "__main__":

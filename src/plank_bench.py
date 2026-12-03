@@ -35,7 +35,7 @@ left its room ceiling cantilevered round the holes through it, which print_check
 span read as a 7.4 bridge. Built -X the room, the lane and the rail run along the build and every
 Z bore is a teardrop, exactly screw_rail's. PETG-GF. No tee dummy: the real tee board holds the motor down.
 
-    py -3.12 -m src.plank_bench      -> coupons/plank_head.step, plank_station.step, ...
+    py -3.12 -m src.plank_bench      --queue  -> queues each print in step_files/
 """
 
 from __future__ import annotations
@@ -209,8 +209,6 @@ Y0_AX = ARM_Y0 - WALL_HI
 X1_AX = SX + (D.SUPPORT_BRG_OD + 0.2) / 2 + 3 * D.BEAD   # -1.5
 SCALE_SPAN_AX = BX_AX - CROWN_X                  # 594.8
 
-OUT = pathlib.Path(__file__).resolve().parents[1] / "coupons"
-_MAIN_COUPONS = pathlib.Path(__file__).resolve().parents[2] / "public-steel-guitar" / "coupons"
 
 
 def _box(x0, x1, y0, y1, z0, z1):
@@ -1099,12 +1097,14 @@ def print_parts():
 
 
 if __name__ == "__main__":
-    from cadkit.step_export import export_step
+    import sys
+    from cadkit import print_queue as pq                 # STEPs only into step_files/ (user, 2026-12-03)
+    from cadkit.orientation import PrintOrientation as PO
     print(f"scale span {SCALE_SPAN:.2f} (axial rig {SCALE_SPAN_AX:.2f})  plank top z {Z_PLANK:.2f}  edge y {Y_EDGE:.2f}")
     for nm, w in print_parts().items():
         bb = w.val().BoundingBox()
         print(f"{nm:14s} {bb.xlen:6.1f} x {bb.ylen:5.1f} x {bb.zlen:5.1f}  vol {w.val().Volume():8.0f} mm3"
               f"  solids {len(w.solids().vals())}")
-        for d in (OUT, _MAIN_COUPONS):
-            if d.is_dir():
-                export_step(w, str(d / f"{nm}.step"))
+        if "--queue" in sys.argv:                       # on request only: PETG-GF, as drawn
+            print("  queued", pq.export_part(nm, w, PO(None, "print_parts() lays each on its bed"),
+                                             "petg-gf", note="plank bench"))

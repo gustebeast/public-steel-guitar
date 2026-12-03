@@ -6,5 +6,5 @@ d['tracks']=[t for t in d['tracks'] if not any(t[0]==n and t[1]==L and near(t[2]
 d['vias']=[v for v in d['vias'] if not any(v[0]==n and near(v[1],p) for n,p in pre.get('remove_vias',[]))]
 for n,L,w,pts in pre['tracks']:
     for a,e in zip(pts,pts[1:]): d['tracks'].append([n,L,a,e,w])
-for n,x,y in pre['vias']: d['vias'].append([n,[x,y],0.6])
+for n,x,y in pre['vias']: d['vias'].append([n,[x,y],float(__import__('os').environ.get('MAZE_VIA','0.6'))])
 json.dump(d,open(sys.argv[3],'w'))

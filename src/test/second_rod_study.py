@@ -156,7 +156,10 @@ if __name__ == "__main__":
     print(f"{len(hits)} overlaps")
     for h in hits:
         print("  ", h)
-    os.makedirs("out/second_rod", exist_ok=True)
-    cq.exporters.export(ear_plate("plate"), "out/second_rod/keyplate_ear_3mm.step")
-    cq.exporters.export(ear_plate("seat"), "out/second_rod/keyseat_ear_4mm.step")
-    print("wrote out/second_rod/keyplate_ear_3mm.step, keyseat_ear_4mm.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        for nm, k in (("keyplate_ear_3mm", "plate"), ("keyseat_ear_4mm", "seat")):
+            print("queued", _pq.export_part(nm, ear_plate(k), _PO(None, "as drawn"), "steel",
+                                            note="second rod study"))

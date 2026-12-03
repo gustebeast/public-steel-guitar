@@ -275,7 +275,7 @@ HEAD_POCKET_D  = PJ_HEAD_D + 0.4                   # Ø5.9 head counterbore, ope
 JACK_SCREW_L   = 16.0                              # M3 x 16 (m3_shcs_16, a length the instrument buys)
 JACK_TIP_Z     = JACK_HEAD_Z - JACK_SCREW_L        # -12.90
 # THE ENVELOPE IS HELD WHERE THE M4 x 20 JACKS' TIPS WERE (-16.10): the fret light's floor and the
-# motor stack are sized against it, and the skirt's depth is the light seal. The M3 x 16 tips stop
+# motor stack are sized against it. The M3 x 16 tips stop
 # 3.2 inside it. An M3 x 20 would reach 0.8 past it and move everything underneath.
 SKIRT_DEEP_BOT = (TZ - (JACK_HEAD_H + HEAD_SINK)) - 20.0   # -16.10, the deepest thing in the pickup region
 assert JACK_TIP_Z >= SKIRT_DEEP_BOT, "the jack screws' tips reach below the piece's envelope"
@@ -386,6 +386,14 @@ NUB_W     = 14 * D.NOZZLE_D                        # 11.2 (was 11.0) nub/arm wid
 RET_RELIEF_W  = NUB_W + 2 * D.BEAD                 # the boss (NUB_W) + a bead of air each side
 CAVITY_X  = PLATE_X + 1.5                          # pickup cavity in the deck (green + clearance)
 CAVITY_Y  = PLATE_Y + 1.5
+# NO LIGHT FLANGE ANY MORE (user, 2026-12-03). The plate used to reach 2.0 past the deck opening
+# all round (2026-09-17) to lap the deck's underside: v1 lit the whole body, and the gap round the
+# plate's edge was a line of sight out through the opening. Nothing lights the body now (the floor
+# LEDs are in a closed channel pointing down, the fret LEDs shine up through the deck), so the
+# plate sits INSIDE the opening, TRAY_AIR clear of it each side, and the opening's +X side needs
+# only the end wall (END_WALL_T).
+TRAY_AIR   = (CAVITY_X - PLATE_X) / 2                  # 0.75: the plate to the opening, each side
+END_WALL_T = D.MIN_WALL_2P                             # 1.6: the piece's end walls, flush with the opening
 JACK_POCKET_WALL = JACK_INSET_X - CAVITY_X / 2 - HEAD_POCKET_D / 2     # 1.60
 assert JACK_POCKET_WALL >= D.MIN_WALL_2P - 1e-9, (
     "the -X jack's head pocket stands %.2f from the cavity's X wall: under two beads" % JACK_POCKET_WALL)
@@ -397,19 +405,14 @@ assert JACK_POCKET_WALL >= D.MIN_WALL_2P - 1e-9, (
 # JACK_PY: the insert boss's relief in the deck's underside stands two beads off the cavity.
 KEY_HEX_R  = 2.5 / math.sqrt(3.0)                  # 1.44: a 2.5 hex key's corner off its axis
 KEY_CLR    = 0.5                                   # ... and air from that corner to the board's edge
-JACK_PX_OFF = 24.75                                # +X jack, off the pickup centre (was JACK_INSET_X, 30.6)
+# 2026-12-03: the opening's +X side is only the END_WALL_T wall now, so the +X jack is held inside
+# the piece: its boss relief keeps MIN_WALL_2P to the piece's +X face (the relief is the widest of
+# head pocket, relief and arm). The optical board reaches only END_WALL_T over the piece (user).
+JACK_PX_OFF = CAVITY_X / 2 + END_WALL_T - D.MIN_WALL_2P - (JACK.boss_od + D.BEAD) / 2   # 21.68
 JACK_PY    = PLATE_CTR_Y + CAVITY_Y / 2 + D.MIN_WALL_2P + (JACK.boss_od + D.BEAD) / 2   # 58.43
 JACK_POS   = [(PICKUP_X_NOM + JACK_PX_OFF, JACK_PY),
               (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
               (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
-# LIGHT FLANGE (user, 2026-09-17): the plate's BOTTOM reaches this far PAST the deck opening on
-# every side, so it laps the deck's underside instead of stopping 0.75 short of the opening --
-# the gap round its edge was a clear line of sight from the lit body out through the cavity.
-# 2.0 is what the room allows: probed through the plate's whole travel band, the ring outside
-# the cavity is clear of everything at +2.0 and hits the chassis at +3.0. It costs no lift
-# either -- the flange tops out 2.5 below the deck's underside at the jacks' highest (the boss
-# top reaches the head shoulder first, 8.53 up), so it never has to enter the opening.
-LIGHT_FLANGE = 2.0
 MARKER_FRETS = {3, 5, 7, 9, 12, 15, 17, 19, 21, 24}
 
 # ── fret lines + fretboard border as a MATERIAL split, not an engraving ──────
@@ -535,11 +538,10 @@ def _pickup_zplate():
     from the boss top; the screw tail passes through a Ø4.4 hole in the flat plate). RETENTION
     (user): a +Y WALL the pickup butts + a -Y horizontal grub that pushes it +Y against the
     wall, locking the pickup to the PLATE only (so the plate still travels)."""
-    # the prism is the DECK OPENING plus LIGHT_FLANGE round -Y/-X/+X (+Y stops at the wall), not the pickup's own footprint:
-    # the pickup only needs PLATE_X x PLATE_Y to rest and slide on, but the plate is also the
-    # lid over a lit body, and light does not care where the pickup ends (user)
-    fy0 = PLATE_CTR_Y - CAVITY_Y / 2 - LIGHT_FLANGE    # -Y: the flange laps the deck
-    plate = box_at(CAVITY_X + 2 * LIGHT_FLANGE, PLATE_Y1 - fy0, ZPL_T,   # +Y: no flange
+    # the prism is the pickup's rest-and-slide area, PLATE_X x PLATE_Y, inside the deck opening
+    # (TRAY_AIR round it; no light flange since 2026-12-03)
+    fy0 = PLATE_Y0
+    plate = box_at(PLATE_X, PLATE_Y1 - fy0, ZPL_T,
                    x=PICKUP_X_NOM, y=(fy0 + PLATE_Y1) / 2, z=(ZPL_BOT + ZPL_TOP) / 2)
     for jx, jy in JACK_POS:
         dx, dy = jx - PICKUP_X_NOM, jy - PLATE_CTR_Y
@@ -579,7 +581,7 @@ def _pickup_zplate():
                             reason="set screw: -Y pickup-retention grub, must not self-tap")
     # THE TRAY'S TWO X EDGES ARE CHAMFERED UNDERNEATH (TRAY_CH): they land on the piece's rails
     # (see TRAY_CH). Only where the rails run: short of the +Y jacks' arms.
-    hx = CAVITY_X / 2 + LIGHT_FLANGE
+    hx = PLATE_X / 2
     for sg in (1.0, -1.0):
         xe = PICKUP_X_NOM + sg * hx
         pts = [(xe + sg * 1.0, ZPL_BOT - 1.0), (xe - sg * (TRAY_CH + 1.0), ZPL_BOT - 1.0),
