@@ -27,7 +27,9 @@ def add(kind, deg, tag, dx, dy):
             # THE ROUTED BOARD WITH ITS REAL PARTS (user, 2026-12-04): the solid and its lettering, moved together
             # and otherwise untouched, so the web export finds the board and swaps its boxes for component models
             mv = lambda w, dx=dx, dy=dy: w.translate((dx, dy, 0))   # noqa: E731
-            solid, ink = (mv(q) for q in L.sensor_board(view=True))
+            solid, ink, plug, heads = (mv(q) for q in L.sensor_board(view=True))
+            parts.append((f"lever_sensor_tb_plug_{tag}", made_of(plug, "nylon"), (0.10, 0.45, 0.20)))
+            parts.append((f"lever_sensor_tb_screws_{tag}", made_of(heads, "steel"), (0.75, 0.75, 0.78)))
             parts.append((f"lever_sensor_pcb_{tag}", made_of(solid, "board"), mask_rgb("green")))
             parts.append((f"lever_sensor_pcb_{tag}_silk", made_of(ink, "ink"), (0.95, 0.95, 0.95)))
             continue

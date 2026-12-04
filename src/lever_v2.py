@@ -527,7 +527,10 @@ def sensor_board(view: bool = False):
         return (q.rotate((0, 0, 0), (1, 0, 0), 90.0).rotate((0, 0, 0), (0, 0, 1), 180.0)
                 .translate((u4["x"], BOARD_Y, -u4["y"])))
     if view:            # for the viewer: the board UNTOUCHED and its lettering, posed alike (cadkit/PCB_README.md 6)
-        return pose(BG.BOARDS.solid("lever_sensor")), pose(BG.BOARDS.ink("lever_sensor"))
+        from . import pluggable_terminal as PT       # the mated screw plugs in J1 / J2, as the other boards draw theirs
+        tb = PT.parts("lever_sensor")
+        return (pose(BG.BOARDS.solid("lever_sensor")), pose(BG.BOARDS.ink("lever_sensor")),
+                pose(tb["housing"]), pose(tb["metal"]))
     w = pose(BG.BOARDS.solid("lever_sensor", mated=True))
     x0, x1 = u4["x"] - g["outline_mm"][0] / 2, u4["x"] + g["outline_mm"][0] / 2
     z0, z1 = -u4["y"] - g["outline_mm"][1] / 2, -u4["y"] + g["outline_mm"][1] / 2
