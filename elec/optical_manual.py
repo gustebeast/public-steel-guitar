@@ -184,16 +184,20 @@ MANUAL.update({
           "and the ribbon are all at the +Y end, 10 mm and more beyond the nearest converter (U14 at y 29.7) "
           "-- and the lock-in: the row current IS the carrier. Not measured on a board: bench item, the "
           "carrier's level on a shorted input",
-    "M11": "elec/cad_geom_check.py optical_board, 2026-12-03: 335 of 335 routed parts where the CAD draws "
-           "them (J4 included, with src.deck_v2_region's socket), 11 of 11 silk labels, no cutout. Outline "
-           "16.26 x 113.5, no mounting hole: the board is trapped by the printed parts (branner's seat; "
-           "the comb src/optical_comb.py stands on it by 0.40 mm feet, which builds against this geom). "
-           "The ten 2.3 mm holes are plated emitter holes on ground, not fixings. Copper stands 0.43 mm in "
-           "from the -X edge and 0.30 from +X (asked 0.30); the nearest land to an edge is 0.46. J4 is on "
-           "the underside at the +Y end and is plugged before the board goes down into its seat (ribbon "
-           "first, INSTALL_NOTES). Every part is placed by the fab: 35 of 35 rows matched, none by hand. "
-           "OPEN WITH BRANNER, not with this board: the underside posts go in the ten 3.85 mm gaps between "
-           "each amplifier and the next Cd, in board x -8.13..-4.97 (branner 2026-12-03: theirs to place)",
+    "M11": "elec/cad_geom_check.py optical_board, 2026-12-03, on main 07d8fdce (brenner's mount a49557cc "
+           "merged): 335 of 335 routed parts where the CAD draws them (J4 included, with "
+           "src.deck_v2_region's socket), 13 of 13 silk labels, 2 of 2 cutouts (17.0 mm2). Outline 16.26 x "
+           "124.5. HELD (mounting): a 3.00 mm hole at +Y and a 3.00 x 4.00 slot at -Y on the plinth's two "
+           "2.80 mm printed pins; the comb lid is the clamp, hooked under the plinth's lip at +Y and on one "
+           "M3 x 10 through its ear at -Y (src/optical_comb.py, src/deck_v2_region.py). Brenner's check on "
+           "the assembled parts: scoped overlap gate 0; the board moved 0.15 in Y or 0.30 in X meets a pin; "
+           "the lid lifted 0.3 meets the lip. The ten 2.3 mm holes are plated emitter holes on ground, not "
+           "fixings. Copper stands 0.43 mm in from the -X edge and 0.30 from +X (asked 0.30); the nearest "
+           "land to an edge is 0.46. J4 is on the underside at the +Y end and is plugged before the board "
+           "goes down onto its pins (ribbon first, INSTALL_NOTES). Every part is placed by the fab: 35 of "
+           "35 rows matched, none by hand. The underside posts: ten, one in each gap between strings, "
+           "placed by branner on this board (agent/branner-bodyx 24cbf5cd). NOT DONE: the lid's print check "
+           "(src/optical_comb declares no build direction yet)",
     "M21": "TLV320ADC3140 (SBAS993B: AVSS and VSS tied at the part, thermal pad to VSS and the ground "
            "plane): on each of U14-U18 pins 4, 15, 16 and the 2.7 mm pad are all GND, the pad has two vias "
            "into In1, and In1 is solid under 85-88 % of each body (the rest is via clearance, no slot). No "
@@ -274,11 +278,4 @@ MANUAL.update({
            "E96 value and stays",
 })
 
-# M11 IS OPEN AGAIN (2026-12-03). The board grew 5.5 past each end for its two locating holes (quality
-# A35: elec/optical_board.py MOUNT_EXT) and the sign-off above describes the 113.5 board that lay loose
-# on the plinth. Checked on the grown board so far: cad_geom_check 335 of 335 parts, 13 of 13 labels,
-# the two cutouts match; the lid (src/optical_comb.py) builds on it with its tab and ear. NOT yet in
-# the model: the plinth's two pins, the lip over the tab and the insert boss under the ear (brenner).
-# Sign it again when those are drawn and the overlap gate has seen board, lid and plinth together.
-MANUAL.pop("M11", None)
 
