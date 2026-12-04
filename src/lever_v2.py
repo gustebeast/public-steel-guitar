@@ -62,6 +62,14 @@ SPRING = (10.0, 5.0, 30.0)                   # die spring: od, id, free length
 # springs. Each spring's own range at the knee, screw backed off to the 300,000-cycle limit: main 0.25 .. 1.18 kg,
 # the half stop's step 0 .. 1.18 kg
 SPRING_RATE = {"main": 40.8, "half": 40.8}   # N/mm
+# THE SPRING'S WIRE, FOR THE VIEW (user, 2026-12-04: "an accurate helix ... like we did for the drivetrain ones").
+# A die spring is wound from FLAT wire. Misumi publish OD, ID, length and rate, not the wire or the coil count, so
+# those are WORKED BACK FROM THE RATE (an estimate, to be counted on the first spring bought): the wire is
+# (OD - ID) / 2 = 2.5 across; 1.6 thick with 12 working coils gives 40.2 N/mm by the flat-wire formula
+# k = 4 G J / (pi D^3 n) (G 79 GPa, J = 0.197 * 2.5 * 1.6^3, D 7.5) against the published 40.8, and a solid height
+# of 22.4 = 25 % of travel, which is the heavy class's limit. One closed coil at each end.
+SPRING_WIRE = (2.5, 1.6)                     # across (radial), thick (along the spring)
+SPRING_COILS = 12                            # working coils; one more, closed, at each end
 WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
 
 CLR = 0.2
@@ -412,6 +420,33 @@ def block(lane: str) -> cq.Workplane:
     w = w.cut(cyl_y(ROLL[1], BLOCK + 1, -h - 0.5))                                   # the roller's pin
     w = w.cut(cyl_x(SPRING[0] + 0.4, SEAT_D + 0.01, -BLOCK_BACK - BLOCK_BODY - 0.01))  # the spring's seat
     return w
+
+
+_COILS = {}
+
+
+def spring_coils(length: float) -> list:
+    """THE VIEW'S SPRING: the flat wire on its helix, squeezed to `length`, along +X from x = 0 about the X axis --
+    a closed coil ground flat, SPRING_COILS working coils sharing what is left, a closed ground coil. Three pieces (each piece starts
+    at angle 0, whole turns). The overlap check keeps the plain tube (assembly's lv_spring_*)."""
+    key = round(length, 2)
+    if key not in _COILS:
+        wr, wt = SPRING_WIRE
+        r = (SPRING[0] - wr) / 2
+        pc = wt + 0.02                                                       # a closed coil's pitch
+        act = key - 2 * pc
+        assert act > SPRING_COILS * wt, "the spring is drawn past solid at %.2f" % key
+        slab = cq.Workplane("XY").box(SPRING[0] + 2, SPRING[0] + 2, key, centered=(True, True, False))
+        out = []
+        for z0, pitch, h in ((0.0, pc, pc), (pc, act / SPRING_COILS, act), (pc + act, pc, pc)):
+            hx = cq.Wire.makeHelix(pitch=pitch, height=h, radius=r)
+            w = (cq.Workplane("XZ").center(r, 0).rect(wr, wt).sweep(cq.Workplane("XY").add(hx), isFrenet=True)
+                 .translate((0, 0, z0)))
+            if pitch == pc:                                                  # the ends are GROUND flat
+                w = w.intersect(slab)
+            out.append(w.rotate((0, 0, 0), (0, 1, 0), 90.0))                 # +Z -> +X
+        _COILS[key] = out
+    return _COILS[key]
 
 
 def contact_stop_tip(deg: float) -> float:

@@ -36,6 +36,17 @@ def add(kind, deg, tag, dx, dy):
             parts.append((f"lever_sensor_pcb_{tag}_silk", made_of(ink, "ink"), (0.95, 0.95, 0.95)))
             continue
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
+        if key == "lv_spring":
+            # THE WIRE ON ITS HELIX (user, 2026-12-04), at this pose's length; one part per solid, so each keeps
+            # its material through the export
+            bb = wp.val().BoundingBox()
+            at = (bb.xmin + dx, (bb.ymin + bb.ymax) / 2 + dy, (bb.zmin + bb.zmax) / 2)
+            n = 0
+            for piece in L.spring_coils(bb.xmax - bb.xmin):
+                for sol in piece.translate(at).solids().vals():
+                    parts.append((f"{name}_{tag}_{n}", made_of(sol, "steel"), (0.16, 0.50, 0.22)))
+                    n += 1
+            continue
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
         mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
