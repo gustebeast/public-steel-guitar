@@ -97,7 +97,11 @@ def copper(origin, turn, v_in="+24V", v_out=None, v_cc="BUCK_VCC"):
         run(v_in, 1.00, (c1, VIN_Y), (c1, -1.475)),
         run(v_in, 1.00, (c2, VIN_Y), (c2, -1.475)),
         run(v_in, 0.30, (-3.20, 0.635), (-3.20, -0.635)),
-        # the pad's heat, on the back: a plate under the package into the heat band
+        # the pad's heat on the part's own face: TI's figure 10-2 runs the pad straight out
+        # into a ground "heatsink" area. Out of the pad's +y end between PGND's land and
+        # SW's (0.43 from the switch land), into the heat band and its eleven vias.
+        run("GND", 3.00, (0.0, 1.00), (0.0, _RNX.HEAT_Y)),
+        # ...and on the back: a plate under the package into the band there
         run("GND", 3.00, (0.0, -1.00), (0.0, _RNX.HEAT_Y), layer="B.Cu"),
     ]
     if v_out:

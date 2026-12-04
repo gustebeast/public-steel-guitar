@@ -1,12 +1,6 @@
-"""FRET LIGHTING boards -- one RGBW zone per fret, four LEDs per zone. x2.
+"""FRET LIGHTING board -- one RGBW zone per fret, four LEDs per zone.
 
-    py -3.12 elec/fret_led.py     # -> elec/out/fret_led_{mid,key}.{net,board.json}
-
-TWO BOARDS FROM ONE MODULE, because there are two deck panels and each board has to
-come off with its own panel:
-
-    fret_led_mid   frets 24..10   15 zones   60 channels   5 x TLC5971   210.3 x 70.4
-    fret_led_key   frets  9.. 1    9 zones   36 channels   3 x TLC5971   245.5 x 70.4
+    py -3.12 elec/fret_led.py     # -> elec/out/fret_led.{net,board.json}
 
 ⚠ THE GEOMETRY IS AN INPUT, NOT AN OUTPUT -- the second board in elec/ of which that
 is true (the first is optical.py, for the same reason). Every fret's X, the four LED
@@ -21,38 +15,6 @@ Series is the whole economy of the board -- a series string draws the same curre
 a single LED, so four-per-fret costs rail VOLTS, not rail amps, and the channel count
 follows FRETS (24) rather than LEDs (92). A TLC5971 carries 3 RGBW zones, so zones
 come in threes and both boards land on a whole number of drivers with nothing wasted.
-
-ONE CHAIN ACROSS TWO BOARDS, JOINED AT THE PANEL SEAM BY FOUR TIP-TO-TIP POGOS
-(docs/fret-led.md 9.1f). The keyhead board carries the harness plug, the fuse and the
-24 V -> 14.5 V buck for BOTH; the seam carries +14V5, GND and the TLC5971 chain out of
-key's last driver into mid's first:
-
-    Pi cap --J1--> fret_led_key: U1 (fret 1) .. U3 (fret 8)
-                     --SCK_SEAM/SDT_SEAM, +14V5, GND over the seam-->
-                   fret_led_mid: U1 (fret 10) .. U5 (fret 24), chain end
-
-⚠ THE SUPPLY MOVED TO KEY BECAUSE MID'S BAY COULD NOT HOLD IT AND THE JOINT. The pads
-have to sit within ~3.3 mm of each board's seam edge -- the two setbacks SUM to the
-tip-to-tip span, 2 x (6.30 - 2.25) - 1.45 = 6.65, so neither can be generous -- and
-mid's seam end is its 9.70 mm bay, which already held J1, the buck column and L1.
-Key's bay is at the far (nut) end and has 17 mm. Moving the harness there also makes
-the whole fretboard ONE chain in ascending X with no trace doubling back: the harness
-lands at key's -X end, key's chain runs +X to the seam, crosses, and mid's runs +X to
-the bridge. And one SDT does both boards, so the Pi cap's second fret header goes.
-
-⚠ AND THE SEAM CARRIES 14.5 V, NOT 24. §9.1b assumed each board made its own rail; with
-one buck the rail crosses instead, which is what lets mid lose its whole supply. The
-part is unchanged -- C5203987 is still the only side-mount pogo in the library rated
-above 12 V, and 14.5 is above 12.
-
-⚠ THE HISTORY, for whoever reads 9.1: the joint was retracted there on a contact-height
-argument that was right (a side-mount pin fires 1.90 above its own board and misses a
-coplanar neighbour's EDGE) and a length argument that was wrong (the 12.00 is a SUM of
-two setbacks, not a gap they must fit in). Tip to tip, both axes are 1.90 up.
-
-THE INSTALL ORDER: attach each board to its panel, slide the mid panel on, slide the
-keyhead panel on until the panels butt (the pogos load in that last few mm -- 9.1e),
-plug J1 on key, fit the endplate.
 """
 from __future__ import annotations
 
@@ -102,10 +64,7 @@ R_FP = "Resistor_SMD:R_0402_1005Metric"
 C_FP = "Capacitor_SMD:C_0402_1005Metric"
 C08_FP = "Capacitor_SMD:C_0805_2012Metric"
 C12_FP = "Capacitor_SMD:C_1206_3216Metric"
-POGO_FP = "Steel:Xinyangze_YZF0002-38080-02"
 TP_FP = "TestPoint:TestPoint_Pad_D1.5mm"
-# the board that carries the harness plug and the buck -- see the module docstring
-HARNESS = "key"
 
 # ⚠ THE LED IS TOP-MOUNT, WHICH IS THE ONE THING THIS BOARD NEEDS OF IT AND WHICH THIS
 # PROJECT HAD RECORDED WRONG. docs/fret-led.md section 5.3 called XL-5050RGBW "a
@@ -467,16 +426,13 @@ MOUNTING_ALL = {
 }
 
 
-def _trios(panel, zs):
+def _trios(zs):
     """[(trio, di)] the zones each driver takes and which of them it stands on.
 
     Threes, the driver on the middle one; a short pair's driver is on its -X fret. The v2
     board has 25 rows on nine drivers: a pair at each end, turned so the driver is the INNER
     fret of each (fret 1 and fret 23) -- a driver on fret 0 or fret 24 would stand 3 mm from the
     board's end, where there is no room for its stitching vias (the keyhead board's lesson)."""
-    if panel != ALL:
-        out = [zs[i:i + 3] for i in range(0, len(zs), 3)]
-        return [(tr, 1 if len(tr) == 3 else 0) for tr in out]
     assert len(zs) == 25, len(zs)
     return ([(zs[0:2], 1)] + [(zs[i:i + 3], 1) for i in range(2, 23, 3)] + [(zs[23:25], 0)])
 
@@ -490,30 +446,6 @@ def _idle_by_driver(trios):
         if idle:
             out[k + 1] = tuple(idle)
     return out
-
-
-def _idle_outs(n_drv, n_zone):
-    """Outputs of the LAST driver that no fret uses: a short trio sits at sides 0 and +1
-    (see build), so the -X zone's four are the idle ones."""
-    short = 3 * n_drv - n_zone
-    assert short in (0, 1), (n_drv, n_zone)
-    return ZONE_OUTS[-1] if short else ()
-
-
-def _unconnected(panel, n_drv, n_zone):
-    d = {"U[1-%d]" % n_drv: {"pins": "3 4 14 17",
-                             "why": "TLC5971 RGE: no internal connection (SBVS146D)"}}
-    idle = _idle_outs(n_drv, n_zone)
-    if idle:
-        d["U%d.2[1-4]" % n_drv] = ("constant-current sinks no fret uses (%d frets on %d "
-                                  "drivers): left open, GS data 0" % (n_zone, n_drv))
-        assert tuple(idle) == (21, 22, 23, 24), idle
-    if panel == HARNESS:
-        d["U10.4"] = "LMR33630 PG: an open drain, left open as its sheet allows"
-        d["J1.MP"] = "the socket's two mounting lands: solder only"
-    else:
-        d["U%d.[56]" % n_drv] = "SCKO / SDTO of the last driver in the chain"
-    return d
 
 
 def _unconnected_all(trios):
@@ -575,6 +507,7 @@ R_SERIES = "1k 1%"
 # ── the buck's cell in the bay: buck_cell's frame, +x towards the inductor ────────────
 CELL_Y = -4.10                       # U10: +Y of J1, which stands at the -Y edge (0.90 further
                                      # for the padded package's longer cell, 2026-12-03)
+V24_IN_W = 0.60                      # the socket-to-fuse track: 1.01 A wants 0.30 on an outer layer
 FUSE_DY = 24.80                      # F1 from the bay's datum: it did not move with the cell
                                      # and the output HF capacitor 2.2 from the -Y edge
 CELL_REFS = {"CIN_A": "C32", "CBOOT": "C33", "CVCC": "C34",
@@ -611,30 +544,6 @@ def _c(ref, value, desc, fp=C_FP):
     return Part(name="C", ref_prefix="C", ref=ref, tag=ref, dest="NETLIST", tool="skidl",
                 value=value, description=desc, footprint=fp,
                 pins=[Pin(num=1, func=P), Pin(num=2, func=P)])
-
-
-def zones_for(x_lo, x_hi):
-    """[(fret, world x)] the frets this board serves, KEYHEAD END FIRST -- off fret_light.
-
-    ⚠ THE ORDER IS THE SPI CHAIN'S ORDER AND IT DECIDES TWO THINGS, both of which came
-    out backwards when this simply took `fret_xs()` as it comes (bridge end first):
-
-    1. **The clock would have run the length of the board and back.** The harness lands
-       in the bay at the -X end, so a chain starting at the bridge end means SCK and SDT
-       travel 200 mm +X to reach driver one and the chain then walks back -- two passes
-       of a clocked edge over the rail plane, the outbound one ending at the board's +X
-       tip, which is the end that comes within 14.08 mm of the magnetic pickup. Starting
-       at the bay makes it one pass, away from the pickup, and costs nothing.
-    2. **The driver's pin mapping was mirrored.** ZONE_OUTS keys a trio by which side of
-       its driver a zone sits on, and with the list descending in X, `trio[0]` was the
-       +X zone being handed the -X pin column and the unrotated footprint. Both are the
-       wrong way round: its cathodes faced away from the driver and its returns had to
-       cross the package. The router coped; it should not have been asked to.
-
-    Ascending X puts trio[0] on the -X side, which is what ZONE_OUTS and
-    ROT_TOWARD_DRIVER are written for, and puts driver one next to the connector."""
-    return sorted(((n, x) for n, x in FL.fret_xs() if x_lo <= x <= x_hi),
-                  key=lambda t: t[1])
 
 
 def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
@@ -824,7 +733,7 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
         place[ref] = BC.at(org, turn, *BC.CORE[role])
     for ref, (dx, dy, rot) in CELL_BULK.items():
         place[ref] = BC.at(org, turn, dx, dy, rot)
-    place["F1"] = (col, FUSE_DY, 180.0)
+    place["F1"] = (col, FUSE_DY, 0.0)       # pad 1, the socket's side of it, towards the board edge
     # the two series resistors, just past J1's courtyard on their own lands' lines (the
     # lands' centres are 3.25 +X of the pad centroid, the courtyard ends at 6.05, and
     # each stands on the line of the way it is in series with)
@@ -849,77 +758,20 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
     return sck, sdt
 
 
-# the rail and its return cross the seam on one spring pin each, 0.90 A, and each enters
-# its plane on three barrels, not the stitcher's one (buck_cell.land_vias, M3)
-SEAM_SUPPLY = {"+14V5": "+14V5", "GND": "GND"}
-seam_vias = []
-
-
-def _seam(panel, place, fps, cx, nets):
-    """The four seam pogos at this board's seam edge -- geometry from fret_light.
-
-    ⚠ NOT PLACED HERE. The pad X is where the two setbacks sum to the tip-to-tip span
-    with the panels butted, and the lanes are between key's fret-9 LED rows; both are
-    deck facts, so src/fret_light.py owns them and this reads them (pogo_pads)."""
-    rot = 0.0 if FL.pogo_fire(panel) < 0 else 180.0     # the footprint fires -X
-    for i, (x, y, net) in enumerate(FL.pogo_pads(panel)):
-        ref = "J%d" % (11 + i)
-        j = Part(name="POGO", ref_prefix="J", ref=ref, tag=ref, dest="NETLIST",
-                 tool="skidl", value=FL.POGO_MPN,
-                 description="seam pogo, %s -- tip to tip with the other board's %s "
-                             "(LCSC C5203987)" % (net, ref),
-                 footprint=POGO_FP, pins=[Pin(num=1, func=P)])
-        nets[net] += j[1]
-        place[ref] = (x - cx, y, rot)
-        fps[ref] = POGO_FP
-        if net in SEAM_SUPPLY:
-            seam_vias.extend(BC.land_vias(SEAM_SUPPLY[net], x - cx, y))
-
-
-def _arrival(place, fps, gnd, vrail, bay_x0, cx):
-    """Mid's end of the rail: bulk where it comes in over the seam.
-
-    Every driver has its own local bulk, which is what its zones' PWM draws from; this
-    is for the JOINT -- 0.90 A arriving through two spring contacts has an inductance a
-    plane does not, and the step each time a zone switches should not ring against it."""
-    bx0 = bay_x0 - cx
-    col = bx0 + FL.pogo_set()["mid"]          # the pogos' own column, in the -Y half
-    for ref, val, fp, xy, why in (
-            ("C36", "10uF/50V", C12_FP, (col, -9.40), "rail arrival bulk"),
-            ("C37", "10uF/50V", C12_FP, (col, -12.60), "rail arrival bulk"),
-            ("C38", "100nF/50V", C_FP, (bx0 + 7.50, -4.50), "rail arrival HF bypass")):
-        c = _c(ref, val, why + " -- the rail comes in over the seam pogos", fp)
-        vrail += c[1]
-        gnd += c[2]
-        place[ref] = xy + (0.0,)
-        fps[ref] = fp
-
-
-
-def _manual(panel, n_drv, n_zone, facts):
-    """The manual quality items (cadkit/PCB_QUALITY.md), signed 2026-10-05 against the
-    routed boards and the makers' sheets. M12 is left open on purpose: what remains of
-    it can only be done on the day of the order (.ins/WORKLIST-brenner.md, NEEDS USER).
+def _manual(n_drv, n_zone, facts):
+    """The v2 board's manual review, signed 2026-12-03 on the routed board (scratch run fv4) and
+    the makers' sheets. The circuit is the keyhead board's, so its entries are taken where they
+    still hold and rewritten where the board changed: no seam, no M4s, the bay on the back, 100
+    channels on one buck. LEFT OPEN ON PURPOSE: M12 / M30 / M42 (order day), M28 (the back-side
+    parts' angles must be seen in the fab's preview: elec/fab.py's back-side frame was only
+    proven on the optical board), M29 (the fab's table against a 459 mm two-sided board), M31
+    (the lettering has not been read on this board) and M37 (no fab package yet).
     `facts` are the numbers measured after the last route (MEASURED, below)."""
-    key = panel == HARNESS
     n_ch = 4 * n_zone
-    seam_y = "+14V5 at -9.05, GND -4.55, SCK 11.35, SDT 15.85"
+    i_led = n_ch * I_CHAN
+    # M16, M18 and M20 are rewritten below, not carried over: the keyhead board's speak of the Pi
+    # cap and the output panel's switch, and this board is fed from the brain over the ribbon.
     m = {
-        "M1": ("two joints. J1 to the Pi cap's J3: a 4-way JST XH lead, straight through, "
-               "way n to way n -- " + J1_ORDER + " at both ends "
-               "(harness.LED_DROP, read here and in pi_cap.py; this board's lands "
-               "read " + J1_NETS + " on the routed board). XH is "
-               "shrouded and keyed. The seam, J11..J14 to the mid board's J11..J14: "
-               "spring pins tip to tip, both boards face up under one deck, so equal Y "
-               "is the same pin -- %s on BOTH routed boards. SCK_SEAM here is U3's SCKO "
-               "and is the mid board's U1 SCKI" % seam_y
-               if key else
-               "one joint, the seam: J11..J14 meet the keyhead board's J11..J14 tip to "
-               "tip, both boards face up under one deck, so equal Y is the same pin -- "
-               "%s on BOTH routed boards. SCK_SEAM is key's U3 SCKO and this board's U1 "
-               "SCKI. Each board is screwed to its own panel and the panels butt on "
-               "the deck's rails, which is what holds the pins in line; nothing else "
-               "plugs into this board" % seam_y),
         "M2": "the only polarised parts are the LEDs. XINGLIGHT's drawing: pads 1 to 4 "
               "are the four anodes, 5 to 8 their cathodes; the netlist takes the rail, "
               "through its driver's feed link, to an anode and the cathode on to the "
@@ -927,290 +779,27 @@ def _manual(panel, n_drv, n_zone, facts):
               "output. The fab's own library footprint for C7371891 was compared with "
               "ours pad for pad: identical at 0 degrees, so the reel's orientation is "
               "the CPL's angle unchanged. No diode, electrolytic or tantalum",
-        "M3": "ground is a whole inner layer (In2), broken only by via clearances, and "
-              "the rail is poured over the whole back, 0.21 mm from it, round the two "
-              "M4 keep-outs, one 6 mm feed track at each driver and the data chain's "
-              "hops. Every LED string returns on its own feed track on In1, directly "
-              "under it (the note at _link_tracks). "
-              + ("24 V arrives on a 0.30 mm track and returns through the ground plane "
-                 "to J1's ground land, which has a via in it and a second 0.8 mm past "
-                 "its toe. The rail leaves L1 on 1.0 mm of laid copper to both output "
-                 "capacitors, four vias down, and crosses to the mid board on J11 with "
-                 "three vias in the land; its return comes back on J12, three vias"
-                 if key else
-                 "The rail's 0.90 A arrives on J11 and returns on J12, each a 5.0 x 3.5 "
-                 "land with THREE vias to its plane (it was one, the stitcher's)") +
-              ". Each driver's ground is its pad's five vias",
-        "M4": ("LMR33630 (SNVSAN3F 9.2.2.6 to 9.2.2.8). Input: 2 x 10 uF / 50 V 1206 on "
-               "24 V (asked: 10 uF, rated twice the input if possible) and 100 nF / 50 V "
-               "at each of the RNX package's two VIN/PGND pairs. Bootstrap 100 nF / 50 V "
-               "(asked 100 nF, 10 V). VCC 1 uF / 25 V (asked 1 uF, 16 V). Output: TI's "
-               "table for 12 V at 1.4 MHz is 4.7 uH and 4 x 10 uF; this rail has 2 x "
-               "10 uF at the inductor, 2 x 10 uF where it lands on the mid board and "
-               "eight 4.7 uF at the drivers, 77.6 uF by the markings, all 50 V parts at "
-               "29 % of their rating. TI's equation 6 for all 1.38 A arriving as one "
-               "step with a 2 % dip asks 6.1 uF. " if key else
-               "no regulator here: the rail is made on the keyhead board. Where it "
-               "lands, 2 x 10 uF / 50 V (C36, C37) and 100 nF stand beside the two "
-               "supply pins for the joint's own inductance. ") +
-              "Each driver: 1 uF on VREG (its sheet requires it), 100 nF on VCC and its "
-              "own 4.7 uF / 50 V for the 0.18 A its twelve channels switch together",
-        "M5": ("24 V bus: U10 36 V operating and 38 V absolute, capacitors 50 V, F1 "
-               "63 V. " if key else "") +
-              "The rail: 14.52 V, 14.0 to 15.0 with the 1.5 % reference and 1 % "
-              "resistors, on drivers rated 17 V (18 absolute) at VCC and at every "
-              "output, 50 V capacitors, and a spring pin whose catalogue line is 24 V. "
-              "Logic: SCK and SDT are 3.3 V into inputs rated VREG + 0.6 V, VREG 3.1 to "
-              "3.5 V" + ("; a live plug is M16, a dark board with live signals M18"
-                         if key else ""),
-        "M6": "no parallel bus and nothing matched. SCK and SDT are a 10 MHz-capable "
-              "pair that the Pi clocks far slower; each driver re-drives both (10 ns "
-              "edges) to the next, %s mm at the longest, which is %s ns of flight. They "
-              "run on the front or In1 over the ground plane, or on the back against "
-              "it" % (facts["hop_mm"], facts["hop_ns"]),
-        "M7": ("divider: 100k over 7k68 || 200k = 7.396k on the 1.000 V reference is "
+        "M7": "divider: 100k over 7k68 || 200k = 7.396k on the 1.000 V reference is "
                "14.52 V. Inductor 4.7 uH: TI's table value at 1.4 MHz; their floor of "
                "0.28 x Vout / fsw is 2.9 uH against 3.76 at the part's -20 %; ripple "
                "0.87 A, 29 % of the 3 A they size it on. EN is tied to VIN on laid "
                "copper (TI: may go straight to VIN, must not float); PG is an open "
-               "drain that 'can be left open when not used'. The RNX has no exposed "
-               "pad. " if key else "") +
+               "drain that 'can be left open when not used'. The DDA's exposed pad is "
+               "AGND, on ground (M25). "
               "TLC5971: IREF 3k3 gives 41 x 1.21 V / 3.3k = 15.0 mA; its thermal pad is "
               "on GND",
-        "M8": "nothing here has a reset, boot or address pin. A TLC5971 powers up with "
-              "BLANK set, every output off, until a write that begins with command 25h. "
-              "Its two inputs are driven, "
-              + ("through R21 / R22, by Pi pins whose reset state is a pull-down (GPIO "
-                 "9 to 27); with the lead off the board has no supply either" if key else
-                 "by the keyhead board's last driver, which is on the same rail") +
-              ". IREF has its resistor to ground" + ("; the buck's EN is tied" if key else ""),
-        "M9": ("no MCU. Three bare 1.5 mm pads in the bay, each named in silk: +24V "
-               "(after the fuse), +14V5 and GND. SCK and SDT can be probed at R21 / "
-               "R22 and at the seam lands" if key else
-               "no MCU. The rail and ground are the seam lands J11 and J12, 5.0 x 3.5 "
-               "and named on the back; C36's pads are the same two nets from the "
-               "front. SCK and SDT are J13 and J14"),
-        "M10": ("decision: no TVS. J1 is inside the instrument, on a 4-way lead from the "
-                "Pi cap that is plugged with the instrument off. Over-current: F1, 2 A "
-                "fast, 63 V, ahead of everything. Reverse supply: the XH housing is "
-                "keyed and its two supply ways are the XH bus's own order. The two "
-                "signal ways have 1 k in series beside the socket (R21, R22), which is "
-                "what an ESD strike or a foreign lead meets before a driver's input. "
-                "The seam lands are only reachable with the panels apart and the "
-                "instrument off" if key else
-                "decision: no TVS and no fuse of its own. No cable reaches this board: "
-                "its four lands meet the keyhead board's spring pins under the deck, "
-                "and they can only be touched with the panels apart and the "
-                "instrument off. Its supply is the keyhead board's buck, which limits "
-                "at 3.85 to 5.05 A and hiccups into a short, behind that board's 2 A "
-                "fuse"),
-        "M11": "elec/cad_geom_check.py %s, 2026-10-05: every routed part is where the "
-               "CAD draws it and the cut-outs match. check_walls (this file): no part's "
-               "body under a wall of the light-cell comb. Two M4s through 4.5 mm "
-               "unplated holes with a keep-out on every layer, the button heads on the "
-               "back; the lip takes the -Y edge. %s"
-               % ("fret_led_" + panel,
-                  "J1's mouth is at the -X end, plugged last, before the endplate "
-                  "(INSTALL_NOTES). Tallest part: J1 at 5.75 mm, then the inductor at 4.0"
-                  if key else "Nothing is plugged into it"),
-        "M15": ("U10 is internally compensated for ceramic outputs and TI give no ESR "
+        "M15": "U10 is internally compensated for ceramic outputs and TI give no ESR "
                 "window, only the table's inductance and capacitance (M4). Capacitance "
                 "under bias is NOT read off a curve: every part is at 29 % of its "
-                "rating, and a tenth of the marked 77.6 uF still covers TI's equation "
+                "rating, and a tenth of the marked 62.3 uF still covers TI's equation "
                 "6. No linear regulator: the buck is at 61 % duty against a 98 % "
-                "maximum" if key else "no regulator on this board"),
-        "M16": ("J1 is plugged with the instrument off, and 24 V then arrives through "
-                "the output panel's switch at about 1.5 V/ms: no ring. Plugged live it "
-                "would be a lead of about 0.5 uH into about 11 uF of biased ceramic, "
-                "0.2 ohm characteristic, against 0.13 ohm in F1 alone (JDT's cold "
-                "resistance) plus the lead and four contacts: close to critically "
-                "damped, a few percent over 24 V. U10's 38 V is the lowest limit on "
-                "the net" if key else
-                "no cable. The rail arrives across the seam, which is made by sliding "
-                "the keyhead panel home with the instrument off; it then rises with "
-                "the buck's 4 ms soft start"),
-        "M18": ("decision, and two resistors. The Pi can be up while this board is "
-                "dark (F1 open, the motor board's lights fuse open, a Pi on USB power "
-                "on the bench), and a TLC5971 input is rated to VREG + 0.6 V with "
-                "VREG then 0. R21 and R22, 1 k at the socket, hold what the Pi can "
-                "push through the input's protection diode to 2.7 mA. Nothing here "
-                "drives back towards the Pi" if key else
-                "one supply: this board's drivers are fed by the same rail, over the "
-                "same joint, as the keyhead board's last driver that drives their "
-                "inputs. Neither can be up without the other"),
-        "M20": "no I2C and no CAN. SCK and SDT are terminated at their source: 68 ohm "
-               "in series at the Pi cap. On the board each hop is from a driver with "
-               "10 ns edges and a small fraction of the edge in flight (M6): lumped, "
-               "nothing to terminate",
+                "maximum",
         "M21": "no ADC, DAC, codec or analog reference on the board",
         "M22": "no op-amp or comparator on the board",
-        "M25": "TLC5971 (RGE): the pad is on GND, as TI name it, solid, with five vias "
-               "(the centre and four on the axes between the paste panes; TI draw "
-               "nine) and paste in four panes. At full white a driver burns 0.68 W "
-               "typical and 0.86 W worst (12 x 15 mA across the rail less four LEDs, "
-               "plus its own supply current); at TI's 38 C/W for this package that is "
-               "26 to 33 C over ambient, 78 C at 45 C against 150 C -- and at the "
-               "68.6 of the HTSSOP it replaced, on fewer vias than TI draw, still "
-               "104 C. " + (
-               "U10 has no pad: its heat leaves through the pins into the laid slabs, "
-               "a second ground band front and back, and nine more vias. Loss, off "
-               "TI's 24 V curve for this package at 1.4 MHz (figure 9-15) at 1.4 A: "
-               "1.1 W, all of it charged to the IC. Thermal resistance is an "
-               "ESTIMATE, 57 C/W: TI's 23.5 junction to board, then this board's "
-               "copper; their figure 9-4 gives 50 to 63 for the package on four "
-               "layers of heavier copper. 45 C ambient (under the deck, over the "
-               "motors) + 1.1 x 57 = 107 C against 125 C operating, 165 C shutdown. "
-               "That is every fret at full white, which the firmware's lights cap "
-               "does NOT prevent (this board alone at full is 0.93 A of the 1.07 A "
-               "cap). The 2.1 MHz part it had loses 1.45 W, 127 C: that is why it "
-               "was changed (elec/buck_cell.py)" if key else "No regulator and no "
-               "tab on this board"),
-        "M26": "one link, a daisy chain. Read off TI's pin table (RGE): 1 SDTI, 2 SCKI, "
-               "11 SCKO, 12 SDTO. " + ("SDT_IN and SCK_IN (from the cable through R22 "
-               "/ R21) reach U1 pins 1 and 2; each driver's 6 and 5 go to the next "
-               "one's 1 and 2; U3's leave as SDT_SEAM / SCK_SEAM on J14 / J13. At the "
-               "Pi the two are an SPI's MOSI and SCLK" if key else "SDT_SEAM and "
-               "SCK_SEAM (J14, J13) reach U1 pins 1 and 2; each driver's 6 and 5 "
-               "go to the next one's 1 and 2; U5's are the end of the chain"),
         "M27": "no strap, reset or debug net on the board",
-        "M28": "no transistor or small regulator. Each IC's pin order is read from its "
-               "own sheet (pinouts, above). Compared pad for pad with the fab's "
-               "library footprint for the LCSC code: XL-5050RGBW C7371891" + (
-               ", LMR33630BRNXR C2071384 (and the alternate C part's, C2071783: the "
-               "same frame), S4B-XH-SM4-TB C161861" if key else "") + " -- matching under "
-               "a pure rotation. TLC5971RGER C543004 (land: KiCad's Texas_RGE0024H, "
-               "TI's own drawing for the package) was not laid pad on pad; it was "
-               "SEEN in the fab's placement preview on this board, 2026-10-06: body "
-               "centred on its lands, the fab's pin-1 dot on the board's pin-1 mark, "
-               "at the angle KiCad wrote",
-        "M29": "four layers, 1.6 mm, 1 oz outside and 0.5 oz inside: JLCPCB's standard "
-               "table, read 2026-10-04 (A12 measured against it). 211 x 70.4 mm plus "
-               "the ear is inside the size limits. Every 0402's plane-side pad reaches "
-               "its plane through a via beside the pad on a short track, as the other "
-               "pad has: no pad sits in a pour. The rail's pour is on the back, where "
-               "nothing is soldered",
-        "M30": "JLCPCB's assembly page, read 2026-10-05: Economic PCBA takes "
-               "single-sided assembly on 2, 4 or 6 layers at 1.6 mm, a single board "
-               "from 10 x 10 to 470 x 500 mm, parts from 0402 and IC pitch from 0.4 mm; "
-               "Standard starts at 70 x 70, which this board (70.4 wide) also clears. "
-               "Finest pitch here " + ("0.5 mm (U10)" if key else "0.65 mm (the "
-               "drivers)") + ". Every part is in the assembly library; the extended "
-               "ones are the LED, the driver, the spring pin, the 4.7 uF / 50 V" + (
-               ", the buck, the inductor, the fuse, the socket and the 7k68" if key
-               else ""),
-        "M31": "'FRET LED %s r1' on the front. " % panel.upper() + (
-               "The three test pads are named (+24V, +14V5, GND). J1's four ways are "
-               "named on the back: " + J1_NETS + ". "
-               if key else "") + "Each seam land is named on the back with its net. "
-               "A designator stands beside every LED and driver" + (
-               ", the regulator, the inductor and the fuse" if key else "") +
-               " (silk_refs: every one found a site, 2026-10-06). "
-               "All text 1.0 mm or more with a 0.15 stroke (A12). Pin-1 and LED "
-               "polarity marks are the footprints', outside the bodies. The legend is "
-               "cut back from every mask opening: the gerber carries the pads in "
-               "clear polarity",
-        "M32": ("J1: lands 2.50 mm apart measured on the footprint, which is XH (PH is "
-                "2.00); 3 A a contact against 0.93 A; pad 1 per JST's drawing. " if key
-                else "") + "The spring pins are not a pitch series: single lands, 12 A "
-               "each against 0.90 A on the rail pin and on the ground pin",
-        "M33": ("the rail, both boards: 92 channels x 15 mA = 1.38 A, plus eight "
-                "drivers at no more than 22 mA (TI's maximum at twice this current "
-                "setting, with data clocking), 1.56 A of a 3 A regulator: 52 %. 1.38 A is what is declared "
-                "on +14V5. The 24 V side at 90 %: 0.93 A, through J1's 3 A contact and "
-                "the 2 A fuse" if key else
-                "this board's share of the keyhead board's rail: %d channels x 15 mA "
-                "= %.2f A, plus five drivers at no more than 22 mA. It arrives on one "
-                "12 A spring pin and returns on another; the regulator's budget is "
-                "the keyhead board's M33 (52 %% of 3 A for both boards)"
-                % (n_ch, n_ch * 0.015)),
-        "M34": "SCK and SDT: a 3.3 V output into an input that wants 0.7 x VREG, "
-               "2.45 V at VREG's 3.5 V maximum, with 0.2 x VREG of hysteresis -- the "
-               "Pi's at the head of the chain, a VREG-level output between drivers. "
-               "The protocol has no chip select and no enable" + (
-               ". U10's EN is active high, 1.23 V threshold, tied to VIN as its sheet "
-               "allows" if key else ""),
-        "M35": "TI's product page for TLC5971, read 2026-10-06" + (
-               ", and for LMR33630, read 2026-10-05" if key else "") +
+        "M35": "TI's product page for TLC5971, read 2026-10-06"
+               ", and for LMR33630, read 2026-10-05"
                ": active, no errata document listed",
-        "M36": ("the rail is offered to the mid board at the seam. It is U10's output: "
-                "limited at 3.85 to 5.05 A, hiccup into a short, and behind F1 (2 A) "
-                "on the 24 V side. 24 V itself does not leave the board" if key else
-                "no supply leaves this board"),
-        "M38": ("decision, stated at the cell: the four 1206s lie along the board's "
-                "length, within 10 mm of its -X end, on a 211 x 70 board held by two "
-                "M4s and a lip -- not a strip that bends. The 0805s are in the "
-                "drivers' rows, 20 mm and more from any edge. " if key else
-                "C36 and C37 (1206) are 3.3 mm from the seam edge and lie along the "
-                "board's length; the board is 211 x 70, held by two M4s and a lip, and "
-                "is ordered as a routed single with no V-score or tab. The 0805s are "
-                "13 mm and more from any edge. ") +
-               "Both M4 holes are unplated and isolated, with no copper under the "
-               "button head. " + ("J1's plug goes on from the open -X end; the test "
-               "pads are 1.5 mm, 9 mm apart" if key else "Nothing is plugged in"),
-        "M39": "no unused input. " + ("Four of the 36 outputs are unused (eight zones "
-               "of four on three drivers): constant-current sinks, left open, which "
-               "need no load. U10's PG is an open drain left open, as its sheet "
-               "allows" if key else "All 60 outputs are used. U5's SCKO and SDTO are "
-               "the end of the chain: push-pull outputs, left open"),
-        "M40": "0R (the feed links: any 0402 jumper), 3k3" + (", 7k68 (an E96 value), 100k, 200k, 1k" if key else "") +
-               ", 100 nF, 1 uF, 4.7 uF and 10 uF are stock values, and every "
-               "capacitor's voltage is in its value. Do-not-substitute parts say so "
-               "where they are defined: " + ("L1 and U10 (elec/buck_cell.py: "
-               "saturation, and heat), F1 (a part number: speed and 63 V), " if key
-               else "") + "the 4.7 uF, which must be the 50 V part on this rail, and "
-               "the LED, whose 3.0 to 3.4 V sets the rail",
-        "M42": "JLCPCB stock on 2026-10-05: LED 40,185, driver 3,826, spring pin 594, "
-               "4.7 uF / 50 V 343 k" + (", buck LMR33630BRNXR 260 (THIN: the "
-               "alternate is the 2.1 MHz LMR33630CRNXR, 3,453, on the same land with "
-               "no other change, and then full white is capped in firmware -- "
-               "elec/buck_cell.py), inductor C48496 8,632, fuse 11 k, socket 20,309" if
-               key else "") + "; the other passives are basic parts. TI parts active. "
-               "Single-maker parts: the spring pin (Xinyangze, no second source on "
-               "this land: the thin one, eight a pair of boards) and the LED (other "
-               "5050 RGBW parts exist but their pad order must be read first)",
-    }
-    if key:
-        m["M13"] = ("measured on the routed board, pad edge to pad edge, against TI's RNX "
-                    "layout: C32 and C35 %s mm from VIN and from PGND at their own pair, "
-                    "on the part's layer, on laid copper with no via in either loop; the "
-                    "bulk pair on the same slabs. The switch node is a laid 0.5 mm "
-                    "track, %s mm from the pin to the inductor's land, no via, no pour. "
-                    "The feedback parts are on the opposite side of the package from "
-                    "it: R11 %s mm and R10 %s mm from FB, R12 on R11, none of it under "
-                    "the inductor. Bootstrap %s mm from BOOT. VCC's capacitor %s mm "
-                    "from its pin, its ground pad on the track from AGND"
-                    % (facts["cin"], facts["sw"], facts["r11"], facts["r10"],
-                       facts["boot"], facts["vcc"]))
-        m["M14"] = ("L1 SWPA5040S4R7MT, 4.7 uH +-20 %. Ripple 14.52 x (1 - 14.52/24) / "
-                    "(4.7 uH x 1.4 MHz) = 0.87 A, so the peak at both boards' 1.38 A is "
-                    "1.82 A. Saturation (Sunlord: 30 % inductance drop, 20 C) 3.50 A "
-                    "guaranteed, 3.90 typical; heating current 3.0 A. TI: saturation "
-                    "'must not be less than the device low-side current limit', 3.5 A "
-                    "typical (2.9 to 4.1) -- met at the guarantee, with nothing over. "
-                    "The high-side limit is 4.5 A typical, above this part: accepted. "
-                    "A dead short on the rail pulls FB under 0.4 V and the part "
-                    "hiccups at 94 ms. The 4 x 4 part this replaced saturated at 2.90 A")
-        m["M37"] = facts["m37"]
-    else:
-        m["M37"] = facts["m37"]
-    return {k: v for k, v in m.items() if v}
-
-
-def _manual_all(n_drv, n_zone, facts):
-    """The v2 board's manual review, signed 2026-12-03 on the routed board (scratch run fv4) and
-    the makers' sheets. The circuit is the keyhead board's, so its entries are taken where they
-    still hold and rewritten where the board changed: no seam, no M4s, the bay on the back, 100
-    channels on one buck. LEFT OPEN ON PURPOSE: M12 / M30 / M42 (order day), M28 (the back-side
-    parts' angles must be seen in the fab's preview: elec/fab.py's back-side frame was only
-    proven on the optical board), M29 (the fab's table against a 459 mm two-sided board), M31
-    (the lettering has not been read on this board) and M37 (no fab package yet)."""
-    k = _manual(HARNESS, n_drv, n_zone, dict(facts, m37=""))
-    n_ch = 4 * n_zone
-    i_led = n_ch * I_CHAN
-    # M16, M18 and M20 are rewritten below, not carried over: the keyhead board's speak of the Pi
-    # cap and the output panel's switch, and this board is fed from the brain over the ribbon.
-    m = {q: k[q] for q in ("M2", "M7", "M15", "M21", "M22", "M27", "M35")}
-    m.update({
         "M1": "one joint. J1 to the connector board's J4 (FRET LED): a 4-way lead, " + J1_ORDER +
               " (harness.LED_DROP, read here and in connector_board.py; this board's lands read "
               + J1_NETS + "). J1 is a shrouded, keyed XH on the UNDERSIDE between rows 0 and 1, "
@@ -1272,7 +861,22 @@ def _manual_all(n_drv, n_zone, facts):
                "and R11 %s mm from FB on a 0.2 mm strip under the package, on the side away "
                "from the switch node; bootstrap %s mm from BOOT; VCC's capacitor %s mm from its "
                "pin. The thermal pad is joined to PGND's land on the front and has six vias "
-               "under its masked ends. DRC reads 0 violations with that copper in place"
+               "under its masked ends. COMPARED PART BY PART WITH TI's FIGURE 10-2 (SNVSAN3F, "
+               "'Example Layout for HSOIC (DDA) Package'), 2026-12-03. The same: the small input "
+               "capacitor against pins 1 and 2 with the bulk beside it on the same ground and "
+               "input copper; the bootstrap capacitor upright beside pins 7 and 8; the VCC "
+               "capacitor at pin 6; the divider at pin 5 on the side away from the switch "
+               "node, its rail end fed from the rail's own via and not past SW; the pad "
+               "running out into ground copper on the part's own face (a 3 mm strip into the "
+               "band) with vias to the plane; the switch node short, to the inductor's near "
+               "land. Different: TI's six vias are IN the soldered pad, these are under its "
+               "masked ends so no barrel takes paste; TI's ground heatsink is a pour on the "
+               "top layer and this flow has no local pours, so it is the strip, the band and "
+               "the plate on the other face; the VCC capacitor stands upright with its ground "
+               "on a via where TI's lies flat; the switch node is a 0.5 mm track where TI "
+               "draws a pour (the power gate passes it at the RMS current); the inductor and "
+               "the output capacitors are in line with the package, not folded back beside "
+               "it. DRC reads 0 violations with that copper in place"
                % (facts["cin"], facts["sw"], facts["fb"], facts["boot"], facts["vcc"]),
         "M14": "L1 SWPA5040S4R7MT, 4.7 uH +-20 %%. Ripple 14.52 x (1 - 14.52/24) / (4.7 uH x "
                "1.4 MHz) = 0.87 A, so the peak at this board's %.2f A is %.2f A. Saturation "
@@ -1370,103 +974,60 @@ def _manual_all(n_drv, n_zone, facts):
                "U10 (elec/buck_cell_dda.py: saturation, and heat), F1 (a part number: speed and "
                "63 V), the 4.7 uF, which must be the 50 V part on this rail, and the LED, whose "
                "3.0 to 3.4 V sets the rail",
-    })
+    }
     return {q: v for q, v in m.items() if v}
 
 
 # What was measured on the routed boards after the last route (scratch scripts in the
 # session; the figures are re-read whenever a board is re-routed).
 MEASURED = {
-    "key": {"hop_mm": "84", "hop_ns": "0.5", "cin": "0.60", "sw": "4.4",
-            "r11": "1.17", "r10": "2.35", "boot": "1.07", "vcc": "0.42",
-            "m37": (
-                "elec/fab.py fret_led_key, 2026-10-06, run after finish.py's refill and DRC; "
-                "gerbers and drill written together. Opened outside KiCad: every layer "
-                "rendered with pygerber 2.4.3 and looked at, the Excellon file parsed "
-                "separately and laid over the copper -- all 165 plated holes have copper all "
-                "round them on both outer layers. Paste only on soldered lands; stack-up and "
-                "the via choice are in ORDER.txt")},
     # the v2 board, routed 2026-12-03 (fv4): the longest driver-to-driver hop is SCK_2
     # the buck's figures are the laid cell's own (elec/buck_cell_dda.py), land edge to pad edge
-    "all": {"hop_mm": "84", "hop_ns": "0.5", "cin": "0.72", "sw": "2.3",
-            "fb": "0.74", "boot": "0.72", "vcc": "0.72",
-            "r11": "0.74", "r10": "0.74"},      # the base text's keys; _manual_all replaces it
-    "mid": {"hop_mm": "54", "hop_ns": "0.3", "m37": (
-                "elec/fab.py fret_led_mid, 2026-10-06, run after finish.py's refill and DRC; "
-                "gerbers and drill written together. Opened outside KiCad: every layer "
-                "rendered with pygerber 2.4.3 and looked at, the Excellon file parsed "
-                "separately and laid over the copper -- all 175 plated holes have copper all "
-                "round them on both outer layers. Paste only on soldered lands; stack-up and "
-                "the via choice are in ORDER.txt")},
+    "hop_mm": "84", "hop_ns": "0.5", "cin": "0.72", "sw": "2.3",
+    "fb": "0.74", "boot": "0.72", "vcc": "0.72",
 }
 
-def build(panel):
-    """One board: its netlist and its board.json."""
-    name = FL.BOARD_NAME[panel]
+def build():
+    """The board: its netlist and its board.json."""
+    name = FL.BOARD_NAME[ALL]
     skidl.reset()
-    x_lo, x_hi = FL.panel_range(panel)
-    zs = FL.rows_all() if panel == ALL else zones_for(x_lo, x_hi)
+    zs = FL.rows_all()
     assert zs, "%s: fret_light gives this panel no lit frets" % name
-    trios = _trios(panel, zs)
+    trios = _trios(zs)
     n_drv = len(trios)
-    harness = panel in (HARNESS, ALL)
-    board_w = 2.0 * FL.half_w(panel)
+    board_w = 2.0 * FL.half_w(ALL)
     xs = [x for _n, x in zs]
-    bnd = FL._boundaries(xs, x_lo, x_hi)
-    # ⚠ THE COMB'S WALLS, FOR check_walls -- NOT `bnd`. `xs` runs keyhead end first and
-    # _boundaries expects the bridge end first, so bnd's two END entries are not walls at
-    # all (4.05 inside the first and last rows; found 2026-12-03 when the one beside fret
-    # 24 refused a capacitor the real wall clears). bnd still sets the bay's edge, which
-    # the keyhead board is routed to. The mid board has no wall past fret 24's row: the
-    # panel's own end wall stands beyond the board (src/deck_v2._comb).
-    comb = FL._boundaries(sorted(xs, reverse=True), x_lo, x_hi)
-    if panel == "mid":
-        comb = comb[1:]
-    if panel == ALL:
-        # the v2 deck's walls: one midway between every two rows, none past either end row
-        # (the nut block is the -X end, the panels' own end wall stands beyond the board)
-        comb = [(a + b) / 2.0 for a, b in zip(xs, xs[1:])]
-    x0, x1 = FL.board_span(panel)
-    cx = FL.board_cx(panel)
+    # the v2 deck's walls: one midway between every two rows, none past either end row
+    # (the nut block is the -X end, the panels' own end wall stands beyond the board)
+    comb = [(a + b) / 2.0 for a, b in zip(xs, xs[1:])]
+    x0, x1 = FL.board_span(ALL)
+    cx = FL.board_cx(ALL)
     length = x1 - x0
 
     gnd, v24, vrail = Net("GND"), Net("+24V"), Net("+14V5")
     for n in (gnd, v24, vrail):
         n.drive = Pin.drives.POWER
     place, fps = {}, {}
-    seam = {"+14V5": vrail, "GND": gnd,
-            "SCK_SEAM": Net("SCK_SEAM"), "SDT_SEAM": Net("SDT_SEAM")}
-    back, bay_axis = [], None
-    if panel == ALL:
-        # THE BAY IS ON THE BACK, BETWEEN ROWS 0 AND 1 (brenner 2026-12-03: 80 mm free under the
-        # board at x -612..-532, and nothing over 1.9 may stand on top while the board slides
-        # in under the comb). It is the keyhead board's bay as a block -- the same cell, the
-        # same laid copper -- moved +Y off the deck's lip (BAY_EDGE_Y stands for the old -Y
-        # edge) and turned over about the cell's own column. On top, that stretch carries only
-        # the fret-0 zone's returns and feed, along the drivers' line at y +16 and up.
-        gap0, gap1 = xs[0] + FL.LED_CRTYD / 2.0, xs[1] - FL.LED_CRTYD / 2.0
-        bay_axis = round((gap0 + gap1) / 2.0 + BAY_AXIS_DX - cx, 3)
-        sck, sdt = _supply(place, fps, gnd, v24, vrail, bay_axis - 5.25 + cx, bay_axis + 12.0 + cx,
-                           cx, edge_y=BAY_EDGE_Y)
-        for ref in BAY_REFS:
-            x, y, rot = place[ref]
-            place[ref] = (round(2 * bay_axis - x, 4), y, BACK_ROT(rot))
-            back.append(ref)
-        lo_x = min(place[r][0] for r in BAY_REFS) + cx
-        hi_x = max(place[r][0] for r in BAY_REFS) + cx
-        assert gap0 + 2.0 < lo_x and hi_x < gap1 - 2.0, (
-            "the bay's parts (%.2f..%.2f) leave the gap between rows 0 and 1 (%.2f..%.2f)"
-            % (lo_x, hi_x, gap0, gap1))
-        del seam_vias[:]
-    elif panel == HARNESS:
-        sck, sdt = _supply(place, fps, gnd, v24, vrail, x0, min(bnd), cx)
-    else:
-        # the chain comes in over the seam, from the harness board's last driver
-        sck, sdt = seam["SCK_SEAM"], seam["SDT_SEAM"]
-        _arrival(place, fps, gnd, vrail, x0, cx)
-    if panel != ALL:
-        del seam_vias[:]
-        _seam(panel, place, fps, cx, seam)
+    back = []
+    # THE BAY IS ON THE BACK, BETWEEN ROWS 0 AND 1 (brenner 2026-12-03: 80 mm free under the
+    # board at x -612..-532, and nothing over 1.9 may stand on top while the board slides
+    # in under the comb). It is the keyhead board's bay as a block -- the same cell, the
+    # same laid copper -- moved +Y off the deck's lip (BAY_EDGE_Y stands for the old -Y
+    # edge) and turned over about the cell's own column. On top, that stretch carries only
+    # the fret-0 zone's returns and feed, along the drivers' line at y +16 and up.
+    gap0, gap1 = xs[0] + FL.LED_CRTYD / 2.0, xs[1] - FL.LED_CRTYD / 2.0
+    bay_axis = round((gap0 + gap1) / 2.0 + BAY_AXIS_DX - cx, 3)
+    sck, sdt = _supply(place, fps, gnd, v24, vrail, bay_axis - 5.25 + cx, bay_axis + 12.0 + cx,
+                       cx, edge_y=BAY_EDGE_Y)
+    for ref in BAY_REFS:
+        x, y, rot = place[ref]
+        place[ref] = (round(2 * bay_axis - x, 4), y, BACK_ROT(rot))
+        back.append(ref)
+    lo_x = min(place[r][0] for r in BAY_REFS) + cx
+    hi_x = max(place[r][0] for r in BAY_REFS) + cx
+    assert gap0 + 2.0 < lo_x and hi_x < gap1 - 2.0, (
+        "the bay's parts (%.2f..%.2f) leave the gap between rows 0 and 1 (%.2f..%.2f)"
+        % (lo_x, hi_x, gap0, gap1))
 
     drivers = []
     for k in range(n_drv):
@@ -1493,13 +1054,10 @@ def build(panel):
         sck += u[2]
         for n in (3, 4, 14, 17):          # no internal connection (SBVS146D, pin functions)
             Net("U%d_P%d_NC" % (k + 1, n)).connect(u[n])
-        # the LAST driver's re-buffered outputs: on the harness board they ARE the
-        # chain's way across the seam; on the other they go nowhere, and the names say
+        # the LAST driver's re-buffered outputs go nowhere, and the names say
         # NC rather than leaving netcheck to find a pin wired to nothing.
         if k < n_drv - 1:
             sck, sdt = Net("SCK_%d" % (k + 1)), Net("SDT_%d" % (k + 1))
-        elif panel == HARNESS:
-            sck, sdt = seam["SCK_SEAM"], seam["SDT_SEAM"]
         else:
             sck, sdt = Net("SCKO_CHAIN_END_NC"), Net("SDTO_CHAIN_END_NC")
         sck += u[5]
@@ -1624,33 +1182,8 @@ def build(panel):
                                                   (xz - sc * LANE_C, ya)])))
             laid_vias.append((fn, round(xz - sc * LANE_C, 3), round(ya, 3)))
             up = [(xz - sc * LANE_C, ya), (xz, ya + LANE_C)]
-            # ⚠ ONE COLUMN STANDS ON THE SEAM'S LANDS: the keyhead board's last fret,
-            # whose centre line runs over all four pogo pads (5.0 wide, 0.9 from the
-            # board's end). Its links past the pads are the router's, and its feed
-            # goes between two of a supply land's three vias.
-            pogos = [] if panel == ALL else FL.pogo_pads(panel)
-            seam_x = [px - cx for px, _py, _n in pogos
-                      if abs(px - cx - xz) < 4.0]
-            n_laid = (0, 1, 2) if not seam_x else (0,)
-            if seam_x:
-                mx = seam_x[0] + (-0.80 if xz < seam_x[0] else 0.80)
-                up += [(xz, LED_ROW[1] + LANE_JOG[0]), (mx, LED_ROW[1] + LANE_JOG[1]),
-                       (mx, LED_ROW[2] - LANE_JOG[1]), (xz, LED_ROW[2] - LANE_JOG[0])]
-                # ⚠ AND A SEAM LAND ABOVE THE DRIVER'S ROW IS WALLED IN: this zone's
-                # returns come down F.Cu between it and the driver, their feed is on In1
-                # under them, and the land is 0.9 mm from the board's end. The data line
-                # that ends there gets a via in the land (5.0 x 3.5: A14 allows it) and
-                # 6 mm of the back, under the wall, to a via the router can reach. Left
-                # to the router it was the one net open on the board (2026-10-06).
-                for px, py, pnet in pogos:
-                    if pnet in ("+14V5", "GND") or py < DRV_Y - 1.35:
-                        continue
-                    hop = [(px - cx - sc * BC.POGO_VIA_DX[1], py),
-                           (xz + sc * (RET_LANE0 + 3 * RET_LANE + 1.15), py)]
-                    laid.append((pnet, "B.Cu", 0.25, _r3(hop)))
-                    laid_vias += [(pnet, round(x, 3), round(y, 3)) for x, y in hop]
             if side == 0:
-                assert not seam_x and sc == 1.0, fret
+                assert sc == 1.0, fret
                 for n in (0, 1):
                     laid += _link_tracks(fret, xz, sc, LED_ROW[n], LED_ROW[n + 1], n)
                 _t, _v = _own_tracks(fret, fn, xd, outs, east=east_ln)
@@ -1659,7 +1192,7 @@ def build(panel):
                 laid.append((fn, "In1.Cu", FEED_W, _r3([root] + up[::-1])))
             else:
                 assert sc == -side, (fret, side, rot)   # cathodes face the driver
-                for n in n_laid:
+                for n in (0, 1, 2):
                     laid += _link_tracks(fret, xz, sc, LED_ROW[n], LED_ROW[n + 1], n)
                 ln = lanes_for(abs(xz - xd))
                 assert side > 0 or ln is WIDE, (
@@ -1677,18 +1210,13 @@ def build(panel):
     # the buck's cell is laid out to TI's figure, closer than the lane-keeping gap this
     # check enforces; real courtyard overlaps are still DRC's to refuse
     cell = ["U10"] + sorted(CELL_REFS.values()) + sorted(CELL_BULK)
-    exempt = ([(a, b) for i, a in enumerate(cell) for b in cell[i + 1:]]
-              if harness else [])
-    if panel == ALL:
-        # two faces: a courtyard keeps other parts off its own face only, and the comb's
-        # walls hang over the top
-        top = {r: v for r, v in place.items() if r not in back}
-        check_placement(name, top, fps)
-        check_placement(name, {r: place[r] for r in back}, fps, exempt=exempt)
-        check_walls(name, top, fps, comb, x0 - 1.0, cx)
-    else:
-        check_placement(name, place, fps, exempt=exempt)
-        check_walls(name, place, fps, comb, min(bnd), cx)
+    exempt = [(a, b) for i, a in enumerate(cell) for b in cell[i + 1:]]
+    # two faces: a courtyard keeps other parts off its own face only, and the comb's
+    # walls hang over the top
+    top = {r: v for r, v in place.items() if r not in back}
+    check_placement(name, top, fps)
+    check_placement(name, {r: place[r] for r in back}, fps, exempt=exempt)
+    check_walls(name, top, fps, comb, x0 - 1.0, cx)
     ERC()
     net = os.path.join(OUT_DIR, "%s.net" % name)
     generate_netlist(file_=net)
@@ -1698,33 +1226,14 @@ def build(panel):
     notes = dict(BOARD_NOTES)
     notes["outline_mm"] = (round(length, 3), board_w)
     notes["placements"] = {k: list(v) for k, v in place.items()}
-    # ⚠ TWO M4s, BOTH ON THE +Y SIDE, opposite the tilt-in lip (fret_light.m4_xys): one in
-    # the BAY at the -X end, and one on an EAR off the +Y edge at the +X end, outside the
-    # lit line -- so neither keepout takes anything off a cell's floor and neither boss
-    # stands in a cell. Both positions are READ from the deck, not retyped.
-    # head_d: the M4's button head bears on the UNDERSIDE (fret_light.m4_joint), so no
-    # copper runs under it on that face
-    from cadkit.fasteners import M4_BUTTON_HEAD_D
     hl, hw = length / 2.0, board_w / 2.0
-    if panel == ALL:
-        # NO HOLE AND NO EAR: the deck's rails, lips, nut block and corner tabs hold it
-        # (mounting, below). The rectangle less the two +X corner notches the tabs stand in.
-        (nx0, _nx1, _a, ny_in), _n2 = FL.stop_notches()
-        nx, ny = round(nx0 - cx, 4), round(abs(ny_in), 4)
-        notes["outline_poly"] = [list(pt) for pt in (
-            (-hl, -hw), (nx, -hw), (nx, -ny), (hl, -ny), (hl, ny), (nx, ny), (nx, hw), (-hl, hw))]
-        notes["back_refs"] = list(back)
-        notes["single_sided"] = False
-        notes["mounting"] = MOUNTING_ALL
-    else:
-        notes["cutouts"] = [{"xy": [round(wx - cx, 4), round(wy, 4)], "d": 4.50,
-                             "head_d": M4_BUTTON_HEAD_D, "head_side": "back"}
-                            for wx, wy in FL.m4_xys(panel)]
-        # the rectangle, plus the ear. outline_mm above stays the LAYOUT REGION.
-        ex0, ex1, ey = FL.ear_span(panel)
-        assert abs((ex1 - cx) - hl) < 1e-6, (ex1 - cx, hl)
-        notes["outline_poly"] = [[round(v, 4) for v in pt] for pt in (
-            (-hl, -hw), (hl, -hw), (hl, ey), (ex0 - cx, ey), (ex0 - cx, hw), (-hl, hw))]
+    # NO HOLE AND NO EAR: the deck's rails, lips, nut block and corner tabs hold it
+    # (BOARD_NOTES' mounting). The rectangle less the two +X corner notches the tabs stand in.
+    (nx0, _nx1, _a, ny_in), _n2 = FL.stop_notches()
+    nx, ny = round(nx0 - cx, 4), round(abs(ny_in), 4)
+    notes["outline_poly"] = [list(pt) for pt in (
+        (-hl, -hw), (nx, -hw), (nx, -ny), (hl, -ny), (hl, ny), (nx, ny), (nx, hw), (-hl, hw))]
+    notes["back_refs"] = list(back)
     notes["qty_per_instrument"] = 1
     # Designators for what a hand reworks or probes -- the drivers, the regulator and
     # its inductor, the fuse, and every LED (a dead one is reported by number).
@@ -1733,7 +1242,7 @@ def build(panel):
     notes["vias"] = list(notes.get("vias", [])) + [
         ("GND", round(xd + dx, 3), round(DRV_Y + dy, 3))
         for _u, xd, _trio, _di, _f in drivers for dx, dy in DRV_PAD_VIAS] \
-        + list(seam_vias) + laid_vias
+        + laid_vias
     # ⚠ IREF IS LAID, NOT ROUTED: 3 mm from pin 16 to its resistor. Left to the router it
     # was the one net unrouted at EVERY driver, because the stitcher runs first and stood
     # the VREG capacitor's ground via in the only gap the track had (2026-10-06).
@@ -1744,108 +1253,102 @@ def build(panel):
         for k, (_u, xd, _trio, _di, _f) in enumerate(drivers)] + laid
     def _bay(tracks=(), vias=()):
         """The bay's laid copper, as it is on this board (turned over on the v2 board)."""
-        if panel == ALL:
-            return _over(bay_axis, tracks, vias)
-        return list(tracks), list(vias)
+        return _over(bay_axis, tracks, vias)
 
-    if harness:
-        # ...and the socket's ground way, which is the whole instrument's fret-light return
-        # buck_cell's ground via, for this J1: a quarter turn on from the rot 270 it is written for
-        _jx, _jy = place["J1"][:2]
-        if panel == ALL:
-            _jx = 2 * bay_axis - _jx          # the block's own frame, before it turns over
-        _gx = round(_jx - BC.xh_way_dy(BC.xh_way(LED_WAYS, "GND")), 3)
-        _gy = round(_jy + BC.XH_TOE_VIA, 3)
-        _t, _v = _bay([("GND", "F.Cu", 0.40, [(_gx, round(_jy + 3.50, 3)), (_gx, _gy)])],
-                      [("GND", _gx, _gy)])
-        notes["tracks"] = list(notes.get("tracks", [])) + _t
-        notes["vias"] = notes["vias"] + _v
-    # WHAT EACH SUPPLY NET CARRIES, all-white. The 14 V rail is made on the key board and
-    # crosses the seam pogos to the mid board, so the key board's rail is held to BOTH
-    # boards' channels. On either board a string's current reaches its LEDs through its
-    # driver's FEED path (below), so the mid board's rail itself carries only the
-    # drivers' logic supply.
-    rail_j = ["J%d" % (11 + i) for i, (_x, _y, _net) in enumerate(
-                  [] if panel == ALL else FL.pogo_pads(panel))
-              if _net == "+14V5"]            # the seam pogo(s) the rail crosses on
-    i_all = 4 * I_CHAN * (len(zs) if panel == ALL else
-                          sum(len(zones_for(*FL.panel_range(q))) for q in ("mid", "key")))
-    if harness:
-        i_24 = i_all * V_RAIL / 24.0 / 0.90
-        paths = [
-            {"net": "+24V_IN", "from": "J1.%d" % BC.xh_way(LED_WAYS, "V24"), "to": "F1.1",
-             "amps": round(i_24, 3)},
-            {"net": "+24V", "from": "F1.2", "to": "U10.%d" % BC.U_VIN_PINS[0], "amps": round(i_24, 3)},
-            # the switch node, as HEATING current: the load with the inductor's triangle on it
-            # (0.87 A pk-pk at 14.52 V out of 24 V, 1.4 MHz, 4.7 uH -- the note at L1), whose
-            # RMS is sqrt(I^2 + ripple^2 / 12). The peak (I + 0.44) is the inductor's question.
-            {"net": "SW", "from": "U10.%d" % BC.U_SW_PIN, "to": ["L1.1"],
-             "amps": round((i_all ** 2 + 0.87 ** 2 / 12.0) ** 0.5, 2)},
-            # the rail: out of the inductor, onto the plane, across the seam pogos. Held
-            # to the WHOLE rail rather than the mid board's share, because the stretch
-            # that matters is L1's own exit and all of it leaves there. A driver's VCC is
-            # only its logic supply (the LED current enters at the anodes, off the plane).
-        ] + ([{"net": "+14V5", "from": "L1.2", "to": [r + ".1" for r in rail_j],
-               "amps": round(i_all, 3)}] if rail_j else []) + [
-            {"net": "+14V5", "from": "L1.2",
-             "to": ["U%d.13" % (k + 1) for k in range(n_drv)], "amps": I_VCC},
-        ]
-        pin = {"S4B-XH-SM4-TB": (
-            "JST XH catalogue (LCSC C161861) p.6, 'Header / SMT type' drawing: top view, mouth "
-            "away, tails toward the viewer, No. 1 circuit the right-hand post. KiCad "
-            "JST_XH_S4B-XH-SM4-TB: tails -Y, mouth +Y, pad 1 at -X, the same post. Board: 1 the "
-            "24 V way, 2 GND, 3 / 4 data (harness.XH_PINOUT / LED_DROP) (read 2026-11-18)"
-        ),
-            BC.U_VALUE: "TI LMR33630 datasheet SNVSAN3F, Table 6-1, HSOIC (DDA) column",
-        }
-        # ⚠ NO SECOND BARREL IN THE INDUCTOR'S LAND, which this board once declared. The
-        # 5 x 5 part's land is 1.4 x 4.2 and the stitcher puts its own via IN it; a second
-        # open barrel there holds 0.23 of the land's 0.71 mm3 of paste, over the quarter
-        # cadkit quality A12 allows. All 1.38 A still has more than one way down:
-        # buck_cell lays 1.0 mm of copper from this land to both output capacitors, each
-        # with its own via, and A1 measures the path.
-        notes["vias"] = list(notes.get("vias", []))
-        # the switch node and the two input loops are laid, not routed (buck_cell.tracks)
-        _cell_t = BC.copper(*cell_org, v_out="+14V5") + BC.heat_copper(*cell_org)
-        # ⚠ THE 24 V FEED FROM THE FUSE IS LAID, 0.5 mm. F1 stands on the far side of J1
-        # from the cell, and the way between them is the 2.6 mm of board under the
-        # socket's body, between its four lands and its two mounting lands. The router
-        # left this net for last and its repair closed it with 24 mm of 0.20 track,
-        # which is 0.93 A on copper sized for 0.7. Along the cell's own input slab's
-        # line, so it arrives end-on.
-        _fx = -(FUSE_DY - CELL_Y)                  # the fuse, in the cell's frame (_supply)
-        _cell_t += [("+24V", "F.Cu", 0.50, [
-            BC.at(*cell_org, dx=_fx, dy=-1.40)[:2],
-            BC.at(*cell_org, dx=_fx + 1.30, dy=-1.40)[:2],
-            BC.at(*cell_org, dx=_fx + 2.85, dy=0.15)[:2],
-            BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
-            BC.at(*cell_org, dx=BC.BULK["CIN_2"][0], dy=0.15)[:2]]),
-            ("+24V", "F.Cu", 0.50, [BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
-                                    BC.at(*cell_org, dx=BC.TP_IN_X, dy=5.00)[:2]])]
-        _t, _v = _bay(_cell_t, BC.vias(*cell_org) + BC.heat_vias(*cell_org))
-        notes["tracks"] = list(notes.get("tracks", [])) + _t
-        notes["vias"] = notes["vias"] + _v
-        notes["stitch_exceptions"] = BC.STITCH_EXCEPTIONS
-        notes["supply_pins"] = dict({"U%d" % (k + 1): {"13": "VCC"} for k in range(n_drv)},
-                                    U10={str(n): "VIN" for n in BC.U_VIN_PINS})
-        waive = {
-            **{"A34:%s/U10" % c: "the buck's own cell (elec/buck_cell.py): TI's layout example puts the "
-                                 "input, bootstrap and VCC capacitors and the feedback divider against "
-                                 "the package (SNVSAN3F 10.2), nearer than the fab's 1.00 mm "
-                                 "recommendation; 0402s beside the regulator, placed by machine"
-               for c in ("C32", "C33", "C34", "R10", "R11", "R12")},
-            "A2:J1": "the harness plug, ahead of the fuse; the input capacitors C30-C32 "
-                     "are on the fused side so a shorted one blows F1",
-        }
-        for _rj in rail_j:
-            waive["A2:" + _rj] = ("a seam pogo handing the rail to the mid board, not a "
-                                 "load; the rail is a plane with C36-C38 on it")
-    else:
-        # the rail arrives on a pogo land that is stitched straight to the plane; what
-        # leaves the plane by a track is a driver's logic supply
-        paths = [{"net": "+14V5", "from": rail_j[0] + ".1",
-                  "to": ["U%d.13" % (k + 1) for k in range(n_drv)], "amps": I_VCC}]
-        pin, waive = {}, {}
+    # ...and the socket's ground way, which is the whole instrument's fret-light return
+    # buck_cell's ground via, for this J1: a quarter turn on from the rot 270 it is written for
+    _jx, _jy = place["J1"][:2]
+    _jx = 2 * bay_axis - _jx          # the block's own frame, before it turns over
+    _gx = round(_jx - BC.xh_way_dy(BC.xh_way(LED_WAYS, "GND")), 3)
+    _gy = round(_jy + BC.XH_TOE_VIA, 3)
+    _t, _v = _bay([("GND", "F.Cu", 0.40, [(_gx, round(_jy + 3.50, 3)), (_gx, _gy)])],
+                  [("GND", _gx, _gy)])
+    notes["tracks"] = list(notes.get("tracks", [])) + _t
+    notes["vias"] = notes["vias"] + _v
+    # WHAT EACH SUPPLY NET CARRIES, all-white. A string's current reaches its LEDs through
+    # its driver's FEED path (below).
+    i_all = 4 * I_CHAN * len(zs)
+    i_24 = i_all * V_RAIL / 24.0 / 0.90
+    paths = [
+        {"net": "+24V_IN", "from": "J1.%d" % BC.xh_way(LED_WAYS, "V24"), "to": "F1.1",
+         "amps": round(i_24, 3)},
+        {"net": "+24V", "from": "F1.2", "to": "U10.%d" % BC.U_VIN_PINS[0], "amps": round(i_24, 3)},
+        # the switch node, as HEATING current: the load with the inductor's triangle on it
+        # (0.87 A pk-pk at 14.52 V out of 24 V, 1.4 MHz, 4.7 uH -- the note at L1), whose
+        # RMS is sqrt(I^2 + ripple^2 / 12). The peak (I + 0.44) is the inductor's question.
+        {"net": "SW", "from": "U10.%d" % BC.U_SW_PIN, "to": ["L1.1"],
+         "amps": round((i_all ** 2 + 0.87 ** 2 / 12.0) ** 0.5, 2)},
+        # a driver's VCC is only its logic supply (the LED current enters at the
+        # anodes, off the plane)
+        {"net": "+14V5", "from": "L1.2",
+         "to": ["U%d.13" % (k + 1) for k in range(n_drv)], "amps": I_VCC},
+    ]
+    pin = {"S4B-XH-SM4-TB": (
+        "JST XH catalogue (LCSC C161861) p.6, 'Header / SMT type' drawing: top view, mouth "
+        "away, tails toward the viewer, No. 1 circuit the right-hand post. KiCad "
+        "JST_XH_S4B-XH-SM4-TB: tails -Y, mouth +Y, pad 1 at -X, the same post. Board: 1 the "
+        "24 V way, 2 GND, 3 / 4 data (harness.XH_PINOUT / LED_DROP) (read 2026-11-18)"
+    ),
+        BC.U_VALUE: "TI LMR33630 datasheet SNVSAN3F, Table 6-1, HSOIC (DDA) column",
+    }
+    # ⚠ NO SECOND BARREL IN THE INDUCTOR'S LAND, which this board once declared. The
+    # 5 x 5 part's land is 1.4 x 4.2 and the stitcher puts its own via IN it; a second
+    # open barrel there holds 0.23 of the land's 0.71 mm3 of paste, over the quarter
+    # cadkit quality A12 allows. All 1.38 A still has more than one way down:
+    # buck_cell lays 1.0 mm of copper from this land to both output capacitors, each
+    # with its own via, and A1 measures the path.
+    notes["vias"] = list(notes.get("vias", []))
+    # the switch node and the two input loops are laid, not routed (buck_cell.tracks)
+    _cell_t = BC.copper(*cell_org, v_out="+14V5") + BC.heat_copper(*cell_org)
+    # ⚠ THE 24 V FEED FROM THE FUSE IS LAID, 0.5 mm. F1 stands on the far side of J1
+    # from the cell, and the way between them is the 2.6 mm of board under the
+    # socket's body, between its four lands and its two mounting lands. The router
+    # left this net for last and its repair closed it with 24 mm of 0.20 track,
+    # which is 0.93 A on copper sized for 0.7. Along the cell's own input slab's
+    # line, so it arrives end-on.
+    _fx = -(FUSE_DY - CELL_Y)                  # the fuse, in the cell's frame (_supply)
+    _cell_t += [("+24V", "F.Cu", 0.50, [
+        BC.at(*cell_org, dx=_fx, dy=+1.40)[:2],
+        BC.at(*cell_org, dx=_fx + 1.30, dy=+1.40)[:2],
+        BC.at(*cell_org, dx=_fx + 2.85, dy=0.15)[:2],
+        BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
+        BC.at(*cell_org, dx=BC.BULK["CIN_2"][0], dy=0.15)[:2]]),
+        ("+24V", "F.Cu", 0.50, [BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
+                                BC.at(*cell_org, dx=BC.TP_IN_X, dy=5.00)[:2]])]
+    # ⚠ AND SO IS THE SOCKET'S 24 V TO THE FUSE, WITH TWO BARRELS AT EACH LAYER CHANGE
+    # (2026-12-03). J1 and F1 stand at opposite ends of the cell, and the router took
+    # this net under it on an inner layer through five single vias: about 1.0 A, the
+    # whole board's supply, on one barrel at a time. Laid instead, in the cell's frame:
+    # along the board-edge side of the bay on the bay's own face as far as the cell
+    # (lane y -3.44: 1.5 from the board edge, clear of the fuse's feed on the other side
+    # of the axis), over to the other face past zone 0's return tracks and before the
+    # input bulk, along the same lane there (0.65 or more from the thermal pad's vias
+    # and the divider's ground vias), and back through a second pair beside the
+    # output HF capacitor into the socket's way 1. Two outer layers, two pairs of vias.
+    _ly = -3.44
+    _in_bay = [(_fx, -1.40), (_fx + 2.00, _ly), (-10.10, _ly)]
+    _in_top = [(-11.10, _ly), (17.10, _ly), (17.90, -2.29), (17.90, -1.39)]
+    _in_j1 = [(17.90, -2.29), (17.90, -1.39), (19.40, -1.39), (19.95, -0.80)]
+    _in_vias = [(-11.10, _ly), (-10.10, _ly), (17.90, -2.29), (17.90, -1.39)]
+    for _layer, _pts in (("F.Cu", _in_bay), ("B.Cu", _in_top), ("F.Cu", _in_j1)):
+        _cell_t.append(("+24V_IN", _layer, V24_IN_W,
+                        [BC.at(*cell_org, dx=_x, dy=_y)[:2] for _x, _y in _pts]))
+    _t, _v = _bay(_cell_t, BC.vias(*cell_org) + BC.heat_vias(*cell_org)
+                  + [("+24V_IN",) + BC.at(*cell_org, dx=_x, dy=_y)[:2] for _x, _y in _in_vias])
+    notes["tracks"] = list(notes.get("tracks", [])) + _t
+    notes["vias"] = notes["vias"] + _v
+    notes["stitch_exceptions"] = BC.STITCH_EXCEPTIONS
+    notes["supply_pins"] = dict({"U%d" % (k + 1): {"13": "VCC"} for k in range(n_drv)},
+                                U10={str(n): "VIN" for n in BC.U_VIN_PINS})
+    waive = {
+        **{"A34:%s/U10" % c: "the buck's own cell (elec/buck_cell.py): TI's layout example puts the "
+                             "input, bootstrap and VCC capacitors and the feedback divider against "
+                             "the package (SNVSAN3F 10.2), nearer than the fab's 1.00 mm "
+                             "recommendation; 0402s beside the regulator, placed by machine"
+           for c in ("C32", "C33", "C34", "R10", "R11", "R12")},
+        "A2:J1": "the harness plug, ahead of the fuse; the input capacitors C30-C32 "
+                 "are on the fused side so a shorted one blows F1",
+    }
     # each driver's feed, from its 0 ohm link to each zone's first LED: one zone's four
     # strings, 60 mA, down a branch of its own. (Declared at the driver's whole 180 mA
     # the check read 0.4 ohm of In1 as a 75 mV drop on a branch that carries a third of
@@ -1871,17 +1374,15 @@ def build(panel):
                 "TI TLC5971 datasheet SBVS146D (rev. Dec 2015) pp.3-4 Pin Functions table, RGE "
                 "column: 1 SDTI, 2 SCKI, 3/4/14/17 NC, 5 SCKO, 6 SDTO, 7-12 OUTR2..OUTB3, 13 VCC,"
                 " 15 VREG, 16 IREF, 18 GND, 19-24 OUTR0..OUTB1, pad GND; pads as KiCad's "
-                "Texas_RGE0024H -- U1-U5 (fret_led_key/mid, foot_led_a/b): 13 the LED supply, 15 "
+                "Texas_RGE0024H -- U1-U9: 13 the LED supply, 15 "
                 "VREG cap, 16 IREF, 5/6 to the next driver's 2/1 (read 2026-11-18)"
             ),
         }, **pin),
         "waive": waive,
-        "manual": (_manual_all(n_drv, len(zs), MEASURED[panel]) if panel == ALL
-                   else _manual(panel, n_drv, len(zs), MEASURED[panel])),
+        "manual": _manual(n_drv, len(zs), MEASURED),
         # WHAT THE DESIGN MEANS, for cadkit quality A13 to hold the routed board to:
         # written from the counts (drivers, frets, four LEDs a string), not read off it.
-        "unconnected": (_unconnected_all(trios) if panel == ALL
-                        else _unconnected(panel, n_drv, len(zs))),
+        "unconnected": _unconnected_all(trios),
         "net_groups": [
             {"name": "driver outputs in use: four a fret, every one on its own return",
              "pins": ["U%d.%d" % (k + 1, p) for k in range(n_drv) for p in DRV_OUT_PINS
@@ -1895,10 +1396,9 @@ def build(panel):
              "pins": ["U[1-%d].1[56]" % n_drv], "nets": 2 * n_drv, "each": 1},
             {"name": "the chain between drivers: SCK and SDT, driver to driver",
              "nets_like": "S(CK|DT)_[0-9]+", "count": 2 * (n_drv - 1), "pads": 2},
-        ] + ([{"name": "the seam: four pins, four ways",
-               "pins": ["J1[1-4].1"], "nets": 4, "each": 1, "pins_count": 4}] if panel != ALL else [])
-        + ([{"name": "the cable socket: four ways", "pins": ["J1.[1-4]"],
-             "nets": 4, "each": 1}] if harness else []),
+            {"name": "the cable socket: four ways", "pins": ["J1.[1-4]"],
+             "nets": 4, "each": 1},
+        ],
     }
     notes["world_x"] = [round(x0, 3), round(x1, 3)]
     notes["board_frame"] = {"cx": round(cx, 4), "z_bot": FL.BOARD_BOT}
@@ -1915,13 +1415,7 @@ def build(panel):
 BOARD_NOTES = {
     # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
     # with its own screws, then one screw through the board.
-    "mounting": {
-        "retired": (
-                    "superseded: both boards are being respun as one 80 mm board for the v2 deck's "
-                    "screwless cradle (rails and lips, nut block and corner tabs). These two are "
-                    "70.4 wide with an ear and two M4 holes for v1 deck bosses, and must not be "
-                    "fitted"),
-    },
+    "mounting": MOUNTING_ALL,
     "layers": 4,
     "thickness_mm": 1.6,
     # ⚠ THE RAIL IS THE BACK OF THE BOARD, GND IS In2, AND In1 CARRIES THE FEEDS.
@@ -1944,27 +1438,21 @@ BOARD_NOTES = {
     # Every rail and GND pad gets its own via down. A string's anodes are on a feed
     # net, not the rail, and get none.
     "stitch_nets": ("+14V5", "GND"),
-    "single_sided": True,      # every part on the face that fires into the cells
+    "single_sided": False,     # the bay is on the back (back_refs, in build)
     "refs_on_fab": True,       # 92 LEDs: silkscreen refs would be ink over copper
-    "no_mounting_holes": True,  # the hole is declared per board, in the bay
+    "no_mounting_holes": True,
     "router_passes": 20,
     # THE RAILS' OWN WIDTHS, from the currents in build()'s quality block (IPC-2221, 1 oz,
     # 10 C): 0.93 A of 24 V wants 0.27 and was routed at 0.19-0.25; the 14 V rail's whole
     # 1.38 A left L1 on ONE 0.25 track and wants 0.47. The plane carries the rail the
     # length of the board -- these are the stubs that reach it.
-    # +24V_IN 0.80: it crosses the bay under the cell on an inner layer, which is half-ounce
-    # copper, and 1.01 A wants 0.30 mm of outer-layer equivalent there (power gate, 2026-12-03)
-    "net_widths": {"+24V_IN": 0.80, "+24V": 0.40, "+14V5": 0.50},
+    # +24V_IN is laid (build: the socket's 24 V to the fuse), on outer layers only
+    "net_widths": {"+24V_IN": V24_IN_W, "+24V": 0.40, "+14V5": 0.50},
     "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
 
 if __name__ == "__main__":
-    tot_z = tot_d = 0
-    # the v2 deck's one board; `py elec/fret_led.py v1` builds the pair it replaces
-    for panel in (("mid", "key") if "v1" in sys.argv[1:] else (ALL,)):
-        z, d = build(panel)
-        tot_z += z
-        tot_d += d
+    tot_z, tot_d = build()
     print("%d zones, %d channels, %d drivers, %.2f A at %.2f V all-white"
           % (tot_z, 4 * tot_z, tot_d, 4 * tot_z * I_CHAN, V_RAIL))
