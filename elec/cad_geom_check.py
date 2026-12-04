@@ -68,12 +68,6 @@ def _cad(board):
         # the v2 deck's one fret board, as src/fret_light places the routed geom
         from src import fret_light as FL
         return FL.pcb("all"), FL.silk("all")
-    if board in ("fret_led_mid", "fret_led_key"):
-        # the two fret boards: the laminate with every routed body, and the LEDs, which
-        # src/fret_light.py draws as their own part so they read as lit
-        from src import fret_light as FL
-        panel = board.rsplit("_", 1)[1]
-        return FL.pcb(panel), FL.silk(panel)
     if board == "connector_board":
         # the new connector board (src/new_boards_view.py), in its own frame, with the MX15EDGK
         # plugs src/pluggable_terminal.py seats in J4 / J5 / J11-J20 -- drawn as their own

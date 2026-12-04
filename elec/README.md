@@ -17,11 +17,10 @@ If you are reading this because you want to change something, read
 | `motor_ctrl` | CH32V307 + dual CAN + the 24→5 V supply | 1 |
 | `output_panel` | the front panel, both audio conversions, a USB hub | 1 |
 | `optical` | 10-string optical pickup: 20 photodiodes, 20 TIAs, USB HS | 1 |
-| `fret_led_mid` | frets 24–10: 15 RGBW zones, 60 LEDs, 5× TLC59711 | 1 |
-| `fret_led_key` | frets 9–1: 9 RGBW zones, 36 LEDs, 3× TLC59711 | 1 |
+| `fret_led` | frets 24–0 on one board: 25 RGBW zones, 100 LEDs, 9× TLC5971, the supply bay on the underside | 1 |
 
-⚠ **`fret_led_*` is the SECOND board whose geometry is an INPUT rather than an output**
-(the first is `optical`). One module, `fret_led.py`, cuts to two panels; every fret X, the
+⚠ **`fret_led` is the SECOND board whose geometry is an INPUT rather than an output**
+(the first is `optical`). One module, `fret_led.py`; every fret X, the
 four LED Y positions, the board width and the Z stack come from `src/fret_light.py`. It
 also carries two checks the rest of the directory does not need -- `check_placement`
 (courtyards, read out of the footprint files) and `check_walls` (the DECK hangs a 1.6 mm

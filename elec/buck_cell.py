@@ -230,16 +230,10 @@ def heat_vias(origin, turn):
 # ── A SUPPLY DOES NOT ENTER A PLANE THROUGH ONE VIA (manual quality pass M3) ────────────
 # Not part of the cell, but both LED boards need it and this is the file they share. The
 # stitcher gives a plane-net land one via. For a decoupling capacitor that is right; for
-# the land a whole board's supply or its return arrives on -- a seam spring pin, the
-# cable socket's ground way -- it is 0.9 A through a single plated barrel, which carries
+# the land a whole board's supply or its return arrives on -- the cable
+# socket's ground way -- it is 0.9 A through a single plated barrel, which carries
 # it (about 1.5 A at a 10 C rise) and is still the one thing whose crack darkens the
 # board. So those lands get two more.
-POGO_VIA_DX = (-1.60, +1.60)         # along the 5.0 mm land, either side of the stitcher's
-
-
-def land_vias(net, x, y):
-    """Two more vias in a 5.0 x 3.5 spring-pin land centred (x, y)."""
-    return [(net, round(x + dx, 3), round(y, 3)) for dx in POGO_VIA_DX]
 
 
 # The XH socket's lands are 4.5 x 1.3, too small for a second open barrel (it would hold
@@ -298,7 +292,7 @@ def net_volts(rail, rail_max, rail_why):
     }
 
 
-def pin_volts(pogo_mpn, resistors, pogo_accepted=None):
+def pin_volts(resistors):
     """quality.pin_volts for the same boards. `resistors` are the 0402 values fitted."""
     r0402 = {"max": 50.0, "src": "UNI-ROYAL 0402WGF series (and Yageo RC0402): maximum "
                                  "working voltage 50 V"}
@@ -328,13 +322,6 @@ def pin_volts(pogo_mpn, resistors, pogo_accepted=None):
             }},
         "JFC1206-1200FS": fuse, "JFC1206-1100FS": fuse,
         "S4B-XH-SM4-TB": {"max": 250.0, "src": "JST XH series: rated 250 V"},
-        pogo_mpn: dict({"max": 24.0, "src": "Xinyangze YZF0002-38080-02 specification A.0: "
-                                            "voltage rating 24 V AC (rms) / DC"},
-                       **({"accepted": pogo_accepted, "peak": "none",
-                           "why": "the sheet gives one voltage and no transient rating, "
-                                  "and the input declares no transient above its steady "
-                                  "worst case: the leads are plugged with the "
-                                  "instrument off (M16)"} if pogo_accepted else {})),
         "XL-5050RGBW": {
             "max": "none", "src": "XINGLIGHT XL-5050RGBW sheet, absolute maximum ratings",
             "why": "a die in a series string has no rating to ground: its limits are "
@@ -346,13 +333,3 @@ def pin_volts(pogo_mpn, resistors, pogo_accepted=None):
     }
     d.update({v: r0402 for v in resistors})
     return d
-
-
-# The pogo pin is rated a nominal 24 V and a board that passes the raw input through one
-# runs it at the supply's top tolerance, 3 % over. Accepted by the user, for that voltage
-# and no more: a board whose pin carries the input passes this to pin_volts().
-POGO_24V_ACCEPTED = {
-    "v": V24_MAX, "by": "user", "date": "2026-10-06",
-    "why": "\"If it's rated 24V it seems likely it could handle a 3% increase\": a nominal "
-           "24 V rating on a nominal 24 V supply at the top of its +-3 % (24.72 V), on "
-           "single pins standing on lands more than 2 mm apart"}

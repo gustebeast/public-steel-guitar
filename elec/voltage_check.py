@@ -700,7 +700,7 @@ CURRENTS = {
     "pi_cap": [
         ("J2", 2, 3.0, "5 V to the Pi on two contacts"),
         ("J4", 1, 1.70, "lighting bus in"),
-        ("J3", 1, 1.70, "to fret_led_key"),
+        ("J3", 1, 1.70, "to fret_led"),
         ("J6", 1, 0.77, "to foot_led_a"),
         ("J5", 1, 0.57, "UI ribbon 3V3, the TPS2553's maximum limit"),
         ("J1", 2, 3.0, "5 V into the Pi on header pins 2 and 4"),

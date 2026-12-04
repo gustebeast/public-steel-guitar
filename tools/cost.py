@@ -111,7 +111,7 @@ def board_qty(board):
     times is exactly the kind of quiet error this file exists to stop.
     """
     src = os.path.join(ROOT, "elec", "%s.py" % board)
-    stem = board                                      # fret_led_mid/key share one generator,
+    stem = board                                      # a board name may be a generator plus a suffix,
     while not os.path.isfile(src) and "_" in stem:    # and leg_pogo_female_top is two deep
         stem = stem.rsplit("_", 1)[0]
         src = os.path.join(ROOT, "elec", "%s.py" % stem)

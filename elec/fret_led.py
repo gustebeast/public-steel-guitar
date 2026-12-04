@@ -391,14 +391,13 @@ def _ret_tracks(fret, xf, s, xd, outs, ln=None):
 
 # ── WHAT EVERY NET REACHES, AND WHAT EVERY PIN ON IT IS RATED FOR (quality A16) ───────
 # Declared once, in elec/buck_cell.py, for every board that carries the LED cell: the
-# same regulator, drivers, LEDs and seam pins, so the same readings. This board's own
+# same regulator, drivers and LEDs, so the same readings. This board's own
 # numbers are the rail at the top of its divider's tolerance (M5) and its feed nets.
 V_RAIL_MAX = 15.0
 NET_VOLTS = BC.net_volts("+14V5", V_RAIL_MAX, "14.52 V at the top of the reference's "
                          "1.5 % and the divider's 1 %")
 NET_VOLTS["FEED*"] = {"v": V_RAIL_MAX, "why": "the rail, through a 0 ohm link"}
-PIN_VOLTS = BC.pin_volts(FL.POGO_MPN, ("0R", "3k3", "1k 1%", "100k 1%", "200k 1%",
-                                       "7k68 1%"))
+PIN_VOLTS = BC.pin_volts(("0R", "3k3", "1k 1%", "100k 1%", "200k 1%", "7k68 1%"))
 
 
 ALL = "all"                          # the v2 deck's one board (src/fret_light.BOARD_NAME)

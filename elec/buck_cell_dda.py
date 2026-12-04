@@ -141,8 +141,8 @@ def heat_vias(origin, turn):
     return [("GND",) + at(origin, turn, x, HEAT_Y)[:2] for x in HEAT_VIAS_X]
 
 
-def pin_volts(pogo_mpn, resistors, pogo_accepted=None):
-    d = _RNX.pin_volts(pogo_mpn, resistors, pogo_accepted)
+def pin_volts(resistors):
+    d = _RNX.pin_volts(resistors)
     d.pop(_RNX.U_VALUE)
     d[U_VALUE] = {
         "src": "TI LMR33630 datasheet SNVSAN3F, 7.1 absolute maximum ratings",

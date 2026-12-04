@@ -497,7 +497,7 @@ def connector_board():
             gnd += d[2]
 
     # ── J4 / J5: the lights (fused 24 V at the brain), the motors' pluggable terminal ────
-    _ways("J4", "MX15EDGRC-3.5-04P", "to fret_led_key J1 -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
+    _ways("J4", "MX15EDGRC-3.5-04P", "to fret_led J1 -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
           "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws", TB4,
           harness.LED_DROP, {"V24": v24l, "GND": gnd, "SCK": n["SCK"], "SDT": n["SDT"]},
           power=("V24",))

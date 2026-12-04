@@ -397,11 +397,8 @@ def assembly() -> list:
 #                                  UI station +Y by ui_parts()[1]
 #   optical                        DECLARED, not routed: src.deck_v2_region's J4 (j4_pose), the
 #                                  interface the redesigned board keeps (2 x 10 under the strip)
-#   fret_led_key, fret_led_mid     src.fret_light's own placing of the routed board (_placed: its
-#                                  x span and the ear offset), at the DIRECT deck's board height
-#                                  (src.deck_v2.BOARD_BOT): the deck draws that board as a stand-in
-#                                  slab over the same frets (deck_v2.board_x() ends at the mid
-#                                  board's +X end, -149.7), so the routed board is where the slab is
+#   fret_led                       src.fret_light's own placing of the routed board (_placed), at
+#                                  the deck's board height (src.deck_v2.BOARD_BOT)
 def header_pose(board: str, ref: str) -> tuple:
     """(x, y, z) in instrument mm of the middle of footprint `ref`'s F.Fab body on `board`, 1 mm
     tall off the board's component face (what a lead's end is measured from)."""
@@ -432,9 +429,4 @@ def header_pose(board: str, ref: str) -> tuple:
     if board == "fret_led":
         from . import fret_light as FL, deck_v2 as DK
         return (FL.board_cx("all") + (x0 + x1) / 2, (y0 + y1) / 2, DK.BOARD_BOT + zf)
-    if board.startswith("fret_led_"):
-        from . import fret_light as FL, deck_v2 as DK
-        panel = {v: k for k, v in FL.BOARD_NAME.items()}[board]
-        return (FL.board_cx(panel) + (x0 + x1) / 2, FL.ear_h() / 2 + (y0 + y1) / 2,
-                DK.BOARD_BOT + zf)
     raise KeyError("header_pose: %s is not placed in the instrument" % board)
