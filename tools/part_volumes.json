@@ -147,43 +147,43 @@
   },
   "coupler_0": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_1": {
    "material": "petg-gf",
-   "volume_mm3": 4992.6
+   "volume_mm3": 4993.7
   },
   "coupler_2": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_3": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_4": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_5": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_6": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_7": {
    "material": "petg-gf",
-   "volume_mm3": 4992.6
+   "volume_mm3": 4993.7
   },
   "coupler_8": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_9": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "endplate": {
    "material": "petg-gf",
