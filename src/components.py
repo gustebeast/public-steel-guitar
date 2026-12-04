@@ -15,7 +15,7 @@ import cadquery as cq
 from . import dimensions as D
 from .helpers import ball_bearing, ball_bearing_y, box_at, cyl, cyl_y
 
-from cadkit.threads import threaded_rod
+from cadkit.threads import helical_body, threaded_rod
 
 # PER-PART NOZZLE. The two GT2 pulleys are the only PRINTED parts in this module of
 # dummies, and they need a finer nozzle than the project's 0.8 for their 2 mm tooth pitch.
@@ -77,12 +77,9 @@ def screw(length: float = D.SCREW_LEN, whole_mesh: bool = False) -> cq.Workplane
     end (it is sawn from threaded stock, so there are no journals -- the bearing, the nut
     and the pulley's socket all ride the crests), single start, D.SCREW_HAND.
 
-    ONE TRUE HELIX, cut the way cadkit.threads cuts: the groove's section swept along a
-    helix and subtracted from a chamfered Ø8 blank, so the crests ARE the old plain
-    cylinder's surface and nothing stands outside it. (Not cadkit.threads itself: that
-    is the printable 45 deg form, and this is the bought rod's 30 deg one.) The sweep
-    runs whole turns and overshoots both ends; the section rides the helix's own frame,
-    which leans it by the lead angle (6.6 deg at the root, 0.7% on the groove's width).
+    ONE TRUE HELIX from cadkit.threads.helical_body, given the bought rod's own 30 deg section
+    (cadkit's ready-made threads are the printable 45 deg form): the crests ARE the plain Ø8
+    cylinder's surface and nothing stands outside it; both ends chamfered crest to root.
 
     `whole_mesh` (the benches' long screws) also holds the phase to every face meshing, so the
     viewer draws the thread. NOT the instrument's: at SCREW_LEN the only phases that mesh whole
@@ -94,47 +91,30 @@ def screw(length: float = D.SCREW_LEN, whole_mesh: bool = False) -> cq.Workplane
     key = (length, whole_mesh)
     if key not in _SCREWS:
         p, rc, rr, ch = D.SCREW_PITCH, D.SCREW_OD / 2, _TR_ROOT_D / 2, _TR_CHAMFER
-        blank = (cq.Workplane("XZ")
-                 .polyline([(0, 0), (rc - ch, 0), (rc, ch), (rc, length - ch),
-                            (rc - ch, length), (0, length)]).close()
-                 .revolve(360, (0, 0, 0), (0, 1, 0)))
-        ro = rc + 0.3                                               # cutter past the crest
-        # OCCT CANNOT SWEEP SOME HELIX HEIGHTS: MakePipeShell fails outright from about 312 to
-        # 352 of Tr8x2 (the direct bench's 336 mm screw, 2026-11-09), and is fine either side.
-        # The groove overshoots both ends anyway, so on a failure overshoot by more turns.
-        for _extra in (2, 12, 22, 32):
-            turns = math.ceil(length / p) + _extra
-            try:
-                groove = (cq.Workplane("XZ")
-                          .polyline([(rr, -_tr_groove_w(rr) / 2), (ro, -_tr_groove_w(ro) / 2),
-                                     (ro, _tr_groove_w(ro) / 2), (rr, _tr_groove_w(rr) / 2)])
-                          .close()
-                          .sweep(cq.Workplane("XY").add(cq.Wire.makeHelix(
-                              pitch=p, height=turns * p, radius=rr,
-                              lefthand=D.SCREW_HAND == "LH")), isFrenet=True))
-                break
-            except Exception:
-                continue
-        else:
-            raise AssertionError(f"the leadscrew's groove would not sweep at {length} mm")
-        # OCCT can hand back a smooth rod, or half of one, without a word
-        # (cadkit/THREADS_README.md): hold the result to the thread's own arithmetic.
-        _fill = 1 - ((rc ** 2 - rr ** 2) * (_tr_groove_w(rr) + _tr_groove_w(rc)) / 2 / p
-                     - (rc - rr) ** 2 * (_tr_groove_w(rc) - _tr_groove_w(rr)) / (3 * p)) / rc ** 2
-        # WHERE THE HELIX STARTS is a phase, nothing physical, but it decides whether that boolean
-        # holds: at 36.28 the centred sweep cut 0.37 of the rod and a quarter-turn on cut it right.
-        # So try phases until one passes the check.
-        # quarter turns first, then the eighths between them (the mesh check rejects more)
-        for _ph in (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75,
-                    0.125, 0.375, 0.625, 0.875, 1.125, 1.375, 1.625, 1.875):
-            out = blank.cut(groove.translate((0, 0, -(turns * p - length) / 2 + _ph)), clean=False)
-            _vol = out.val().Volume() / (math.pi * rc ** 2 * length)
-            if (out.val().isValid() and len(out.val().Solids()) == 1 and abs(_vol - _fill) < 0.03
-                    and (not whole_mesh or _meshes_whole(out.val()))):
+        # BUILT, NOT CUT (2026-12-03): cadkit.threads.helical_body sweeps ONE PITCH of the rod's own section
+        # -- core wall out to the 30 deg trapezoid -- and raises unless the solid holds what the section says.
+        # It was a groove swept the screw's whole length and subtracted, which OCCT could not sweep at some
+        # heights (312-352 mm) and could cut wrong by where the helix started (0.37 of the rod at 36.28),
+        # so it was retried over overshoots and phases. The blank only chamfers the ends now.
+        # WHERE THE HELIX STARTS is still a phase, nothing physical: 0.25 first (what the instrument's
+        # length always took), the others only for whole_mesh.
+        turns = math.ceil(length / p) + 2
+        sec = [(1.0, -p / 2), (rc, -p / 2), (rc, -_tr_groove_w(rc) / 2), (rr, -_tr_groove_w(rr) / 2),
+               (rr, _tr_groove_w(rr) / 2), (rc, _tr_groove_w(rc) / 2), (rc, p / 2), (1.0, p / 2)]
+        for _ph in (0.25, 0.0, 0.5, 0.75, 0.125, 0.375, 0.625, 0.875):
+            rod = helical_body(sec, p, 0.0, length, z0=-(turns * p - length) / 2 + _ph,
+                               lefthand=D.SCREW_HAND == "LH", core=1.5)
+            out = rod
+            for z_end, sg in ((0.0, 1.0), (length, -1.0)):          # the end chamfers: a 45 deg ring off each
+                ring = (cq.Workplane("XZ").polyline([(rc - ch, z_end), (rc + 1.0, z_end),
+                                                     (rc + 1.0, z_end + sg * (ch + 1.0))]).close()
+                        .revolve(360, (0, 0, 0), (0, 1, 0)))
+                out = out.cut(ring, clean=False, tol=0.005)
+            assert out.val().isValid() and len(out.val().Solids()) == 1, "the leadscrew's ends did not chamfer"
+            if not whole_mesh or _meshes_whole(out.val()):
                 break
         else:
-            raise AssertionError(f"the leadscrew's thread did not cut at any phase: {_vol:.3f} "
-                                 f"of its cylinder, want {_fill:.3f}")
+            raise AssertionError(f"the leadscrew's thread meshes whole at no phase ({length} mm)")
         _SCREWS[key] = out
     return _SCREWS[key]
 
