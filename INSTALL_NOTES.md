@@ -3091,3 +3091,11 @@ the sections above. One board, 459.1 x 80, lights frets 0 to 24.
 - **The deck now draws bronner's routed fret_led board** (459.1 x 80, one piece) in place of the slab. It clears all three panels where it sits, and nothing touches it anywhere along its slide in from -X (checked every 10 mm). Its supply bay hangs under the -X end, x -605..-591, down to z -12.95. Nothing is under it there.
 - **Install:** with the keyhead (nut endplate) off, slide the board in from -X, +X end first, LEDs up, along the lips, until its corner notches meet the stop tabs. Plug the connector board's FRET LED lead into J1 from -Y before the keyhead goes back on. The keyhead's face then closes the -X end.
 - **Its leading (+X) bottom edge wants a 0.5 x 45 degree chamfer** to ride over a lip step between panels: a fab edge-bevel note, or file it by hand.
+
+## Grip threads and leadscrew model built by the shared helix helper (2026-12-03)
+
+Nothing changes at assembly. The collars' and plugs' spring grooves, and the drawn leadscrew, are now built by `cadkit.threads.helical_body` instead of a groove cut from the wall one turn at a time.
+
+- The groove is the true round arc now (it was 32 flats). Each part's volume moved by under 0.6 mm3, so already-printed collars and plugs are the same parts.
+- The thread fits (groove diameters and clearances) are unchanged.
+- All ten collars and ten plugs build in about 70 s where they took about 20 minutes.

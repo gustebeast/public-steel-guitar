@@ -35,43 +35,43 @@
   },
   "collar_0": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_1": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_2": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_3": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_4": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_5": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_6": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_7": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_8": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_9": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4658.4
   },
   "collar_a_0": {
    "material": "petg-gf",
@@ -355,43 +355,43 @@
   },
   "plug_0": {
    "material": "petg-gf",
-   "volume_mm3": 7943.7
+   "volume_mm3": 7943.8
   },
   "plug_1": {
    "material": "petg-gf",
-   "volume_mm3": 7562.3
+   "volume_mm3": 7562.6
   },
   "plug_2": {
    "material": "petg-gf",
-   "volume_mm3": 7621.4
+   "volume_mm3": 7621.6
   },
   "plug_3": {
    "material": "petg-gf",
-   "volume_mm3": 7430.3
+   "volume_mm3": 7430.5
   },
   "plug_4": {
    "material": "petg-gf",
-   "volume_mm3": 7843.9
+   "volume_mm3": 7844.1
   },
   "plug_5": {
    "material": "petg-gf",
-   "volume_mm3": 7484.7
+   "volume_mm3": 7485.0
   },
   "plug_6": {
    "material": "petg-gf",
-   "volume_mm3": 7430.3
+   "volume_mm3": 7430.5
   },
   "plug_7": {
    "material": "petg-gf",
-   "volume_mm3": 9633.2
+   "volume_mm3": 9633.7
   },
   "plug_8": {
    "material": "petg-gf",
-   "volume_mm3": 9984.4
+   "volume_mm3": 9984.9
   },
   "plug_9": {
    "material": "petg-gf",
-   "volume_mm3": 10231.1
+   "volume_mm3": 10231.4
   },
   "ream_jig": {
    "material": null,

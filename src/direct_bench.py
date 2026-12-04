@@ -62,6 +62,7 @@ from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
 from cadkit.holes import SHAFT_FIT_TEARDROP
+from cadkit.threads import helical_body, no_clean
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
 
 
@@ -1406,6 +1407,14 @@ assert BENCH_COLLAR_L + M3_HEAD[1] <= COLLAR_L + STOP_T, "the bench head reaches
 
 
 def _collar(i: int, t: float, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _collar_thread(i, t, bench)
+
+
+def _collar_thread(i: int, t: float, bench: bool = False) -> cq.Workplane:
     """Printed COLLAR_UP. Every solid first, then every hole (user, 2026-11-17: a part unioned after
     a hole fills it back in)."""
     y, z = y_of(i), za(i)
@@ -1549,47 +1558,24 @@ def _helix(z0: float, pitch: float, h: float, d: float, r: float = R_COIL) -> cq
             .sweep(cq.Workplane("XY").add(hx), isFrenet=True).translate((0, 0, z0)))
 
 
-def _groove_turn(z0: float, groove, side: float) -> cq.Workplane:
-    """One turn of the groove's cutter from z0: its circle (Ø, centre off R_COIL) clipped at
-    CREST_FLAT/2 short of the blank's surface on `side` (-1: the post, material inside;
-    +1: the sleeve, material outside) -- under a pitch wide there, so turns never overlap."""
+def _grip_section(groove, side: float, r_far: float) -> list:
+    """ONE PITCH of a grip wall's meridian section for cadkit.threads.helical_body: plain wall from `r_far` to
+    the surface the cusps stand on, and the coils' round groove let into that surface. `groove` (Ø, centre off
+    R_COIL): SLEEVE_GROOVE or POST_GROOVE_C / _P. `side` -1: the post (material inside, r_far its bore);
+    +1: the sleeve (material outside, r_far its outside).
+    THE WALL IS BUILT WITH ITS GROOVE, NEVER CUT (2026-12-03, cadkit 758bf16). The groove was a helical cutter
+    taken out of the wall one turn at a time: 60-120 s a part, and before that a single sweep that OCCT's cut
+    could miss altogether (plug_5 and sleeve_p_5 went out with no groove, user 2026-11-16). helical_body sweeps
+    this section and raises unless the solid holds what the section says. The groove is the true arc (it was
+    32 chords) and runs out through both end faces, as it did (user, 2026-11-17: a spring stuck at a face the
+    groove stopped short of)."""
     rc, gr = R_COIL + groove[1], groove[0] / 2
-    r_blank = R_COIL + side * (groove_cusp(groove) + side * groove[1] + CREST_FLAT)
-    c0 = (r_blank - side * CREST_FLAT / 2 - rc) / gr            # the clip line, as cos(theta)
-    th0 = math.acos(c0)
-    if side < 0:                                                # inner arc: theta0 .. 2pi - theta0
-        ths = [th0 + (2 * math.pi - 2 * th0) * k / 32 for k in range(33)]
-    else:                                                       # outer arc: -theta0 .. theta0
-        ths = [-th0 + 2 * th0 * k / 32 for k in range(33)]
-    pts = [(rc + gr * math.cos(t), gr * math.sin(t)) for t in ths]
-    assert 2 * abs(pts[0][1]) < GRIP_PITCH, "the clipped groove is a pitch wide"
-    hx = cq.Wire.makeHelix(pitch=GRIP_PITCH, height=GRIP_PITCH, radius=R_COIL)
-    return (cq.Workplane("XZ").polyline(pts).close()
-            .sweep(cq.Workplane("XY").add(hx), isFrenet=True).translate((0, 0, z0)))
-
-
-def _groove(body: cq.Workplane, z0: float, groove, side: float = 0.0) -> cq.Workplane:
-    """`body` with the grip coils' groove cut: the helix of _helix from z0, SEAT_L long; `groove`
-    (Ø, centre off R_COIL): SLEEVE_GROOVE or POST_GROOVE_C / _P.
-    ⚠ ONE TURN AT A TIME, AND CHECKED. As one SEAT_L sweep, OCCT's cut found no overlap with the
-    sleeve or the post and handed the part back whole -- plug_5 and sleeve_p_5 went out with no
-    groove at all, nothing said (user, 2026-11-16). It failed or not by where the part's far end
-    fell (sleeve top at 9.0 cut; 9.05, 9.1 -- where it is -- 7.8, 6.5 did not), with or without a
-    fuzzy tolerance. Abutting one-turn sweeps, cut in turn (cadkit/threads.py's rule for long
-    helices), cut at every height tried and take the same volume (1332.9 vs 1333.0 where both
-    work). A groove that removes nothing stops the build instead of shipping a plain part."""
-    n = round(SEAT_L / GRIP_PITCH)
-    assert abs(n * GRIP_PITCH - SEAT_L) < 1e-6, "the grip groove is whole turns"
-    out = body
-    # ONE TURN PAST EACH END (user, 2026-11-17, bench: a spring threaded through stuck at the face
-    # the groove stopped 1.16 short of -- the collar sleeve's bed end, the plug sleeve's top): the
-    # groove runs out through both faces
-    for k in range(-1, n + 1):
-        out = out.cut(_groove_turn(z0 + k * GRIP_PITCH, groove, side), clean=False, tol=1e-3)
-    before, after = body.val().Volume(), out.val().Volume()
-    assert after < before - 1.0, "the grip groove cut nothing (%.2f -> %.2f mm3)" % (before, after)
-    assert len(out.solids().vals()) == 1 and out.val().isValid(), "the grip groove broke the part"
-    return out
+    r_wall = R_COIL + side * (groove_cusp(groove) + side * groove[1] + CREST_FLAT)
+    w = math.sqrt(gr ** 2 - (r_wall - rc) ** 2)                 # the groove's half-width at the wall
+    assert 2 * w < GRIP_PITCH, "the groove is a pitch wide at the wall"
+    h = GRIP_PITCH / 2
+    return [(r_far, -h), (r_wall, -h), (r_wall, -w), ("arc", (rc + side * gr, 0.0), (r_wall, w)),
+            (r_wall, h), (r_far, h)]
 
 
 def _in_spring(wp: cq.Workplane, i: int, x0: float) -> cq.Workplane:
@@ -1641,9 +1627,10 @@ def _post(i: int, x0: float, z0: float, bore: float, groove=POST_GROOVE_C) -> cq
     # the other (where the pitch changes, the next turn would ride over its last crest)
     lo = -SPRING_WIRE / 2 if z0 <= 0 else GRIP_PITCH / 2
     hi = SPRING_WIRE / 2 if z0 > 0 else -GRIP_PITCH / 2
-    post = cq.Workplane("XY").add(cq.Solid.makeCylinder(R_COIL - post_in(groove), SEAT_L - lo + hi,
-                                                        cq.Vector(0, 0, z0 + lo)))
-    post = _groove(post, z0, groove, -1.0)
+    assert abs(round(SEAT_L / GRIP_PITCH) * GRIP_PITCH - SEAT_L) < 1e-6, "the grip groove is whole turns"
+    # (built 0.5 inside its bore and bored after: a section ending ON the bore leaves a face on the very
+    # cylinder the part's screw hole is cut with later, and those cuts then hang or come out invalid)
+    post = helical_body(_grip_section(groove, -1.0, bore / 2 - 0.5), GRIP_PITCH, z0 + lo, z0 + SEAT_L + hi, z0)
     # the lead-in at the free end (the end the spring starts on): a 45 deg chamfer off the cusps
     free = z0 + SEAT_L + hi if z0 <= 0 else z0 + lo
     sg = -1.0 if z0 <= 0 else 1.0                    # into the post from the free end
@@ -1651,15 +1638,8 @@ def _post(i: int, x0: float, z0: float, bore: float, groove=POST_GROOVE_C) -> cq
     r_f = R_COIL - SPRING_WIRE / 2 - LEAD_PAST
     post = post.cut(_lead_in(free, sg, r_f, r_c, outside=True))
     post = post.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(bore / 2, SEAT_L - lo + hi + 2,
-                                                                 cq.Vector(0, 0, z0 + lo - 1))))
+                                                                 cq.Vector(0, 0, z0 + lo - 1))), clean=False)
     return _in_spring(post, i, x0)
-
-
-def _ring(r0: float, r1: float, z0: float, z1: float) -> cq.Workplane:
-    """An annulus r0..r1 about local z, z0..z1 (either order), in the spring's frame."""
-    lo, hi = min(z0, z1), max(z0, z1)
-    o = cq.Solid.makeCylinder(r1, hi - lo, cq.Vector(0, 0, lo))
-    return cq.Workplane("XY").add(o.cut(cq.Solid.makeCylinder(r0, hi - lo, cq.Vector(0, 0, lo))))
 
 
 def _sleeve_local(zf: float, z_far: float, z0: float) -> cq.Workplane:
@@ -1669,8 +1649,7 @@ def _sleeve_local(zf: float, z_far: float, z0: float) -> cq.Workplane:
     part?"): the spring screws into the slot between it and the post. No lock: the spring's two
     ends are one helix in two fixed threads, so turning it walks it deeper into one end until it
     bottoms there (user: "the spring ends up hitting the end of the threads at one side")."""
-    body = _ring(R_COIL + SLEEVE_CLR, SLEEVE_OD / 2, zf, z_far)
-    body = _groove(body, z0, SLEEVE_GROOVE, 1.0)
+    body = helical_body(_grip_section(SLEEVE_GROOVE, 1.0, SLEEVE_OD / 2), GRIP_PITCH, zf, z_far, z0)
     r_c = R_COIL + groove_cusp(SLEEVE_GROOVE) + SLEEVE_GROOVE[1]
     r_f = R_COIL + SPRING_WIRE / 2 + LEAD_PAST
     body = body.cut(_lead_in(z_far, 1.0 if zf > z_far else -1.0, r_f, r_c))   # the slot's mouth
@@ -1813,6 +1792,14 @@ def _cone_x(r0: float, r1: float, x0: float, x1: float, y: float, z: float) -> c
 
 
 def _anchor_plug(i: int, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _anchor_plug_thread(i, bench)
+
+
+def _anchor_plug_thread(i: int, bench: bool = False) -> cq.Workplane:
     """The plug, clear of the ANCHOR's M4 heads by 0.5 (string 1's stop flange reached one, 0.8
     deep, with the 2.31 grip). Kept apart from _anchor_plug_raw because the anchor screws sit on the
     body's walls, and the body is sized from the drive -- body_box measures the RAW plugs (a cut
@@ -1872,6 +1859,14 @@ def _ear_sides(i: int, x0: float, x1: float):
 
 
 def _anchor_plug_raw(i: int, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _anchor_plug_raw_thread(i, bench)
+
+
+def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
     """Printed -X -> +X (PLUG_UP). Every step out in radius going +X is a 45 deg cone (user,
     2026-11-14): under the stop flange, and from each insert's pocket down to its screw's hole; and
     the screws' holes run right out through the teeth, which would otherwise hang over them. Every
