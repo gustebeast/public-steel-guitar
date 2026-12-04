@@ -212,9 +212,11 @@ C0603 = "Capacitor_SMD:C_0603_1608Metric"
 # Pinout citations for the PD parts, read 2026-11-13 against the maker's sheets AND the KiCad
 # footprints' pad numbering (output_split's power half and the brain cite them from here).
 PD_PINOUTS = {
-    "NCEP4090GU": "NCE NCEP4090GU datasheet V4.0 (LCSC C502976) p.1 'DFN 5X6' top/bottom view + "
-                  "schematic: 1-3 S, 4 G, 5-8 D, drain tab = 5-8 (bottom view); p.5 DFN5X6-8L(G) "
-                  "outline. KiCad TDSON-8-1: pads 1-4 the leads, pad 5 the tab spanning 5-8",
+    "WSD40120DN56G": "Winsok WSD40120DN56G datasheet Dec.2014 (LCSC C507088) p.1 'DFN5X6-8 Pin "
+                     "Configuration' photo + schematic: S S S G on the four separate leads from the "
+                     "pin-1 dot (1-3 S, 4 G), drain the tab side. The sheet has no outline drawing; "
+                     "the land is the common DFN5x6 one (NCE NCEP4090GU V4.0 p.5, the part it "
+                     "replaced). KiCad TDSON-8-1: pads 1-4 the leads, pad 5 the tab spanning 5-8",
     "HUSB238_002DD": "Hynetek HUSB238 datasheet (2023, LCSC C7471904) p.4 fig. 2 + table 1, DFN-10 "
                      "top view: 1 VIN, 2 D+, 3 D-, 4 CC1, 5 CC2 down the left; 6 SDA, 7 SCL, 8 VSET, "
                      "9 ISET, 10 GATE up the right; 11 GND, the pad. p.13 outline: 3 x 3, 0.5 pitch, "
@@ -222,7 +224,7 @@ PD_PINOUTS = {
                      "counter-clockwise from the top left as the sheet, pad 11 the EP",
     "DMP4015SPS-13": "Diodes DMP4015SPS datasheet (LCSC C155290) p.1 PowerDI5060-8 top view + "
                      "internal schematic: 1-3 S, 4 G, 5-8 D. KiCad TDSON-8-1: pads 1-4 the "
-                     "leads, pad 5 the drain tab spanning 5-8 (as the NCEP4090GU beside it)",
+                     "leads, pad 5 the drain tab spanning 5-8 (as the WSD40120DN56G beside it)",
     "PTCFW-H22A-005": "YUWENFA PTCFW-H22A-005 drawing P-TCF-003 rev A0 (LCSC C54829820) sheet 2/3, "
                       "PIN ASSIGNMENTS: A1/A12/B1/B12 GND, A4/A9/B4/B9 VBUS, A5 CC1, B5 CC2, A6/B6 D+, "
                       "A7/B7 D-, A8/B8 SBU; its recommended layout (component side) puts A1/B12 at the "
@@ -235,19 +237,20 @@ PD_PINOUTS = {
 }
 C1206, C1210 = "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
-# NCEP4090GU, DFN5x6-8L, 40 V 2.2 mR at 10 V / 3.3 mR at 4.5 V (LCSC C502976). The usual
-# PowerPAK SO-8 land: pads 1-3 source, 4 gate, 5 the drain tab -- confirmed against NCE's
-# sheet V4.0 p.1 on 2026-11-13 (PD_PINOUTS).
+# WSD40120DN56G, DFN5x6-8, 40 V 1.8 mR at 10 V / 2.6 mR at 4.5 V max (LCSC C507088). The usual
+# PowerPAK SO-8 land: pads 1-3 source, 4 gate, 5 the drain tab -- confirmed against Winsok's
+# sheet p.1 on 2026-12-04 (PD_PINOUTS).
 FET_FP = "Package_TO_SOT_SMD:TDSON-8-1"
 
 
 # PCB_QUALITY M40: the FET every power switch on the board shares, and why it may not change
-NFET_DNS = ("DO NOT SUBSTITUTE: NCEP4090GU -- 40 V, RDS(on) specified at a 4.5 V gate and ohmic at "
-            "3.5 V (the port switches' gate-drive margin, M19)")
+NFET_DNS = ("DO NOT SUBSTITUTE without re-checking: WSD40120DN56G -- 40 V, +-20 V gate (the LM74700's "
+            "charge pump puts up to 15 V on it), RDS(on) specified at a 4.5 V gate, 45 nC (the LM5122's "
+            "drive loss); the NCEP4090GU it replaced on 2026-12-04 (out of stock) fits the same land")
 
 
-def _nfet(tag, desc, value="NCEP4090GU"):
-    if value == "NCEP4090GU":
+def _nfet(tag, desc, value="WSD40120DN56G"):
+    if value == "WSD40120DN56G":
         desc = desc + ". " + NFET_DNS
     return Part(name="Q_NMOS", ref_prefix="Q", ref=tag, tag=tag, dest="NETLIST", tool="skidl",
                 value=value, description=desc, footprint=FET_FP,
@@ -2445,10 +2448,11 @@ def brain_board():
             ("R22", "100k", ring_in, vmid, "ring buffer bias to VMID -- R16's mirror"),
             ("R23", "470R", proc_r, dac_r_filt, "DAC right output filter, with C45 -- R13's "
              "mirror. The right channel needs TI's filter for the same reason the left does"),
-            ("R24", "10k", dac_r_filt, ring_att, "DAC right -6 dB with R25 -- R14's mirror. "
+            ("R24", "10k", dac_r_filt, ring_att, "DAC right -6 dB with R28 -- R14's mirror. "
              "2.1 Vrms is more than a 5 V rail carries on EITHER channel"),
-            ("R25", "10k", ring_att, agnd, "ring attenuator bottom -- R15's mirror, and it "
-             "holds the node at 0 V so nothing steps when the DAC starts"),
+            ("R25", "1M", ring_att, agnd, "holds the node at 0 V so nothing steps when the DAC "
+             "starts. 1M, not 10k (2026-12-04): R28 on pole B is already the divider's bottom "
+             "as R15 is the left's, and a second 10k here left the right channel 2.5 dB low"),
             ("R26", "10k 0.1%", buf, inv_n, "inverter input -- 0.1% because this pair IS "
              "the balanced output's CMRR (1% would be ~34 dB, 0.1% ~54 dB)"),
             ("R27", "10k 0.1%", inv_n, inv_out, "inverter feedback -- the other half of "

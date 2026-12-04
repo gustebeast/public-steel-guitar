@@ -85,8 +85,9 @@ int main(void)
         }
         if (l.want_loader) to_loader(&l);
         if (l.want_release) hw_release(l.want_release, l.release_cycle);
-        if (l.want_next) { hw_next(l.want_next == 1); l.want_next = 0; }
-        else if (!l.held && now_us() - t_start >= NEXT_AFTER_US) { hw_next(1); l.held = 1; }
+        if (l.want_next) { hw_next(l.want_next == 1); lever_next(&l, l.want_next == 1); l.want_next = 0; }
+        else if (!l.held && now_us() - t_start >= NEXT_AFTER_US) { hw_next(1); lever_next(&l, 1); l.held = 1; }
+        hw_term(lever_term(&l));
         if (l.cfg.slot != slot) { slot = l.cfg.slot; filter_ids(slot, ids); hw_can_filter(ids); }
         while (hw_mailbox_free() && lever_poll(&l, now_us(), &f)) hw_can_send(&f);
     }

@@ -62,7 +62,7 @@ OPEN ITEMS (BOARD_NOTES["open_items"]):
     hold -- measure; the LMR33640 (4 A) takes the same land.
   - LM5122 OPT tied to AGND (single-phase master) -- confirm in SNVS954H.
   - L4: placeholder land (R2-6: XR181810VC / CDEP15D90).
-  - (closed 2026-11-13) NCEP4090GU pinout read from NCE's sheet: brain_board.PD_PINOUTS.
+  - (closed 2026-12-04) WSD40120DN56G pinout read from Winsok's sheet: brain_board.PD_PINOUTS.
   - CM5 variant: an eMMC one (no SD socket on this board), e.g. CM5104032.
 """
 from __future__ import annotations
@@ -142,14 +142,15 @@ def _diode(tag, value, desc, k, a, fp="Diode_SMD:D_SOD-523"):
 # where it is defined, with the parameter and "DO NOT SUBSTITUTE". brain_board._renumber moves
 # every brain-local ref named in a description, so these lines name refs only where the
 # brain-local one is meant.
-NFET_DNS = ("DO NOT SUBSTITUTE: NCEP4090GU -- 40 V, RDS(on) specified at a 4.5 V gate and ohmic at "
-            "3.5 V (the port switches' gate-drive margin, M19)")
+NFET_DNS = ("DO NOT SUBSTITUTE without re-checking: WSD40120DN56G -- 40 V, +-20 V gate (the LM74700's "
+            "charge pump puts up to 15 V on it), RDS(on) specified at a 4.5 V gate, 45 nC (the LM5122's "
+            "drive loss); the NCEP4090GU it replaced on 2026-12-04 (out of stock) fits the same land")
 CAP_2220_DNS = "DO NOT SUBSTITUTE: X7R, 50 V (the rail runs 21-25.7 V)"
 
 
-def _nfet(tag, desc, d, g, s, value="NCEP4090GU"):
-    """NCEP4090GU DFN5x6: 1-3 S, 4 G, 5 the drain tab (see the open items)."""
-    if value == "NCEP4090GU":
+def _nfet(tag, desc, d, g, s, value="WSD40120DN56G"):
+    """WSD40120DN56G DFN5x6: 1-3 S, 4 G, 5 the drain tab (see the open items)."""
+    if value == "WSD40120DN56G":
         desc = desc + ". " + NFET_DNS
     q = _part(tag, "Q_NMOS", value, desc, FET_FP,
               [Pin(num=n, func=P) for n in range(1, 6)])
@@ -1376,7 +1377,7 @@ BOARD_NOTES = {
         "D13": 1.10,     # BAT54WS: SOD323 dim A2 1.00-1.10 (Diodes DS30098 Rev. 14-2, package outline)
         "L3": 4.0,       # SWPA5040S4R7MT: C max 4.0 (Sunlord SWPA catalogue p.2, Shape and Dimensions)
         "L4": 7.3,       # APS1513M100F / SRP1513CA: 7.0 +- 0.3 (Bourns SRP1513CA p.1, Product Dimensions)
-        "Q8": 1.10, "Q9": 1.10,       # NCEP4090GU: DFN5X6-8L(G) dim A 0.90-1.10 (NCE V4.0 p.5)
+        "Q8": 1.10, "Q9": 1.10,       # WSD40120DN56G: DFN5x6, no outline in Winsok's sheet; the package family's 1.10 max (NCE V4.0 p.5)
         "R109": 0.88,    # PA2512FKF7W0R004E: H 0.63 +- 0.25 (Yageo PA_E 2512 spec V.10 p.4, Table 1)
         "J5": 5.3,       # HX PZ1.27-2x8P ZZ: 1.00 plastic + 3.90 pin, +-0.2 each (Hanxia drawing p.1, C22438123)
         "U20": 1.10,     # LM5122 PWP0020A: 1.1 MAX (TI SNVS954H, mechanical data PWP0020A)
@@ -1438,8 +1439,8 @@ BOARD_NOTES["quality"] = {
                                      "numbering is the footprint's (KiCad PinHeader_2x08_P1.27mm_"
                                      "Vertical: odd pads one row, even the other, 1 / 2 at one end) "
                                      "and the way order is harness.UI_RIBBON, as pi_cap.py's 2x8"}
-               | {"NCEP4090GU": "as brain_board.py: "
-                                + __import__("brain_board").PD_PINOUTS["NCEP4090GU"]}
+               | {"WSD40120DN56G": "as brain_board.py: "
+                                + __import__("brain_board").PD_PINOUTS["WSD40120DN56G"]}
                | {"S6B-XH-SM4-TB": "JST eXH.pdf p.6, Header / SMT type: the same drawing as the "
                                    "4-way S4B-XH-SM4-TB (pi_cap.py's citation): No. 1 circuit is "
                                    "the right-hand post seen from above, mouth away; KiCad "
