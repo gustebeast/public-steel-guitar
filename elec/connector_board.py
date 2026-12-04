@@ -981,23 +981,26 @@ def _silk_fixed():
         # field plug is the same 2.54 mm part since 2026-12-04, so a key and a name at each group is
         # all that tells a light lead from an arm lead from a motor lead
         ["LED PLUG\n1 24V\n2 GND\n3 CLOCK\n4 DATA", 143.6, 93.0, "front", 1.5, 0.0],
-        ["FRET LED", 51.8, 69.2, "front", 1.5, 90.0],
+        # over J4, clear of its bulk cap and pull-down
+        ["FRET LED", 56.8, 67.5, "front", 1.5, 0.0],
         # behind J5's pins: its name, and the light plugs' way numbers (owner 2026-12-04: "for a given
         # rotation we should have at least one connector feature 1,2,3,4 labels to make it clear how
         # the legend applies")
-        ["FOOT", 69.46, 69.9, "front", 1.5, 0.0],
+        ["FOOT", 69.46, 69.0, "front", 1.5, 0.0],
         ["1", 65.65, 71.7, "front", 1.3, 0.0], ["2", 68.19, 71.7, "front", 1.3, 0.0],
         ["3", 70.73, 71.7, "front", 1.3, 0.0], ["4", 73.27, 71.7, "front", 1.3, 0.0],
-        # the arms' plugs at the +Y edge: names and numbers past the plugs' wire faces
+        # the arms' plugs at the +Y edge: way numbers in front of the header, under the mated
+        # plug (read whenever it is out; 15 mm from the pins they were not taken as J3's
+        # way-1 mark, cb20), names past the plugs' wire faces
         ["PEDAL", 93.65, 71.5, "front", 1.5, 0.0],
         ["LEVER", 106.35, 71.5, "front", 1.5, 0.0],
-        ["1", 89.84, 69.9, "front", 1.3, 0.0], ["2", 92.38, 69.9, "front", 1.3, 0.0],
-        ["3", 94.92, 69.9, "front", 1.3, 0.0], ["4", 97.46, 69.9, "front", 1.3, 0.0],
-        ["1", 102.54, 69.9, "front", 1.3, 0.0],
+        ["1", 89.84, 63.5, "front", 1.3, 0.0], ["2", 92.38, 63.5, "front", 1.3, 0.0],
+        ["3", 94.92, 63.5, "front", 1.3, 0.0], ["4", 97.46, 63.5, "front", 1.3, 0.0],
+        ["1", 102.54, 63.5, "front", 1.3, 0.0],
         ["ARM PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 143.6, 106.2, "front", 1.5, 0.0],
-        # the motor plugs (all one way round) show their four ways at STR3 (J13), behind its pin row
-        ["1", 88.19, 139.45, "front", 1.3, 0.0], ["2", 90.73, 139.45, "front", 1.3, 0.0],
-        ["3", 93.27, 139.45, "front", 1.3, 0.0], ["4", 95.81, 139.45, "front", 1.3, 0.0],
+        # every field plug is the same part the same way round, so J2's row of four numbers stands
+        # for all of them; each motor plug keeps its own "1" (the row that was at STR3 lost its 1
+        # and 4 to the plug's own mark and C130 on run cb19)
         # one name a plug (owner 2026-12-01: "I see two fret led labels, we only need one"): the
         # second pair, under the plugs' mouths, is gone
     ]

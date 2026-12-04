@@ -34,7 +34,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 
 | # | Required behaviour | Verdict | Note |
 |---|---|---|---|
-| B1 | Runs from a USB-C PD charger on either front port, 9 to 20 V | PASS | HUSB238 per port, P-FET switch, ideal diode into the 24 V boost |
+| B1 | Runs from a USB-C PD charger on either front port, 9 to 20 V, up to 100 W (20 V / 5 A) on one port | PASS on paper | STUSB4500 per port (2026-12-04; its 20 V / 5 A request is a documented setting, ST DS12499 3.3.1 and UM2650 1.4), P-FET switch, ideal diode into the 24 V boost. Firmware writes the request at each attach; before that the port is held to 20 W |
 | B2 | Two sources at once: no back-feed, no fight, either can be pulled | PASS | Ideal diodes OR the ports; the higher voltage carries the load |
 | B3 | With two sources, uses the stronger one | ACCEPT | Hardware picks the higher voltage, not the higher wattage. Firmware reads each port's contract and can ask a port for a lower voltage to steer; a 20 V 45 W brick wins over a 15 V 65 W one unless firmware steps in |
 | B4 | A PC port (5 V only) plus a brick: runs from the brick, PC stays as data | PASS | 5 V never wins the OR |
