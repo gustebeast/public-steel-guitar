@@ -35,6 +35,7 @@ import cadquery as cq
 from . import dimensions as D
 from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
 from cadkit.fasteners import M3, M4, NUT, NUT_END_SLIP, headed_screw, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
+from cadkit.holes import teardrop_hole
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
@@ -274,9 +275,14 @@ def lever() -> cq.Workplane:
                                            (r1, y1 - 0.01), (r1, y1)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
-    w = w.cut(cyl_x(SET_CLR, FACE_X + 1.0, 0.0))                           # .. and the set screw's hole
+    # .. and the set screw's hole: it lies across the build (LEVER_UP), so cadkit's teardrop
+    w = w.cut(teardrop_hole(SET_CLR, FACE_X + 1.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), LEVER_UP))
     nw, nt = SET_NUT[0] + 0.4, SET_NUT[1] + 0.2                            # .. and its nut's slit, open at the top
     w = w.cut(box_at(nt, nw, nw / 2 + FACE_X, x=SET_NUT_X + nt / 2, z=(FACE_X - nw / 2) / 2))
+    # the slit's +Y end is its ceiling as printed: a 45 deg gable over it
+    x0, x1 = SET_NUT_X, SET_NUT_X + nt
+    w = w.cut(cq.Workplane("XY").polyline([(x0, nw / 2 - 0.01), (x1, nw / 2 - 0.01), ((x0 + x1) / 2, nw / 2 + nt / 2)]).close()
+              .extrude(nw / 2 + FACE_X).translate((0, 0, -nw / 2)))
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
