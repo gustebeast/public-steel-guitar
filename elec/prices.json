@@ -4844,21 +4844,6 @@
       "verified": "v",
       "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
-    "brain_board:C94": {
-      "usd": 0.0069,
-      "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
-    },
-    "brain_board:C95": {
-      "usd": 0.0069,
-      "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
-    },
-    "brain_board:C98": {
-      "usd": 0.0069,
-      "verified": "v",
-      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3670"
-    },
     "brain_board:U46": {
       "usd": 0.3185,
       "verified": "v",

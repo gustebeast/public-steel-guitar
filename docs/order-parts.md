@@ -102,6 +102,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `4mR 1W` | C326588 | 2 | brain_board |
 | `4u7/10V` | C1705 | 1 | brain_board |
 | `51R/0.5W` | C6458010 | 10 | optical_board |
+| `52271-2079` | C588186 | 1 | ui_board |
 | `56k` | C25796 | 1 | brain_board |
 | `5k1` | C25905 | 6 | brain_board, optical |
 | `649k 0.1%` | C5266147 | 1 | brain_board |
@@ -602,11 +603,11 @@ A part that is not in this file is not on a board, whatever another document say
 |--:|---|---|---|---|
 | 1 | C1 | `100nF` | C_0402_1005Metric | C307331 |
 | 1 | C2 | `10uF/25V` | C_0805_2012Metric | C15850 |
+| 1 | J1 | `52271-2079` | Molex_52271-2079_1x20-1MP_P1.0mm_Horizontal | C588186 |
 | 1 | J2 | `PZ1.27-2x8P` | PinHeader_2x08_P1.27mm_Horizontal | C22438114 |
 | 7 | R1-R7 | `10k` | R_0402_1005Metric | C25744 |
 | 1 | SW1 | `RKJXT1F42001` | Alps_RKJXT1F42001 | C160841 |
 | 1 | SW2 | `PB-22E85-S-5.7C-C-W` | Legion_PB-22E85 | C22462024 |
-| 1 | J1 | `KH-2.54PH180-1X20P-L11.5` | PinHeader_1x20_P2.54mm_Vertical | NO CODE |
 
 ## `fret_led`
 
