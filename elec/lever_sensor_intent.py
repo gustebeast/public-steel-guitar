@@ -57,7 +57,7 @@ for n, p in REG.items():
     r("region", "floorplan field", "hand", name=n, poly=p, exclusive=False)
 r("in_region", "the supply, the downstream switch and the transceiver, where J1 is: off the sensor, "
   "the linear regulator's heat with them", GEN,
-  refs=["U1", "R8", "C1", "Q1", "R9", "Q2", "R10", "C3", "U2", "U6", "TP1", "TP2", "TP3", "TP4"], region="supply")
+  refs=["U1", "R8", "C1", "Q1", "R9", "Q2", "R10", "C3", "D4", "U2", "U6", "TP1", "TP2", "TP3", "TP4"], region="supply")
 r("in_region", "the MCU, its crystal, the pair switch and the BOOT0 detector: round the sensor, on the far side of the plugs from the supply", GEN,
   refs=["U4", "U3", "Y1", "U5", "D2", "D3", "Q3", "C16"], region="sensor")
 
@@ -84,7 +84,7 @@ r("group", "sensor bypass across VDD / GND, 1.0 mm off the lands (A34)", "TLE501
 for ref, tgt, mm, why in (
         ("C7", "U3.7", 4.0, "NRST filter at the pin"),
         ("U5", "U3", 10.0, "pair switch by the MCU's USB pins"),
-        ("R3", "U2.8", 4.0, "slope resistor"), ("C4", "U2.3", 3.0, "transceiver decoupling"),
+        ("R3", "U2.8", 4.0, "STB pull-down"), ("C4", "U2.3", 3.0, "transceiver decoupling"), 
         ("C9", "U3.24", 3.5, "MCU VDD"), ("C8", "U3.36", 3.5, "MCU VDD"), ("C12", "U3.48", 3.5, "MCU VDD and VBAT (pins 48 and 1, one corner)"),
         ("C15", "U3.9", 3.5, "MCU VDDA"),
         ("Q3", "U3.40", 8.0, "transceiver supply switch at PB4"), ("R11", "Q3", 4.0, ""),
@@ -97,7 +97,7 @@ for ref, tgt, mm, why in (
         ("C10", "U4", 6.0, "sensor rail bulk"), ("R19", "U4.4", 4.0, "MOSI onto DATA at the pin"),
         ("R8", "U1.1", 5.0, "hot-plug damper at the regulator"), ("C1", "U1.1", 3.0, "regulator input"),
         ("C2", "U1.5", 3.0, "regulator output"), ("U2", "J1", 14.0, "transceiver at the bus"), ("R9", "Q1", 4.0, ""), ("Q2", "Q1", 6.0, "gate level shift"),
-        ("R10", "Q2", 4.0, ""), ("C3", "J1.1", 12.0, "bus bypass"), ("C16", "J2.1", 9.0, "downstream bypass at the 5 V way of the plug it feeds (A2); that way is J2's sensor-side end since the board was mirrored")):
+        ("R10", "Q2", 4.0, ""), ("C3", "J1.1", 12.0, "bus bypass"), ("D4", "J1.1", 14.0, "reverse clamp at the plug"), ("C16", "J2.1", 9.0, "downstream bypass at the 5 V way of the plug it feeds (A2); that way is J2's sensor-side end since the board was mirrored")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
 for t in ("TP1", "TP2", "TP3", "TP4"):
     r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=3.2, side="top", hard=True)

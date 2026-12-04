@@ -34,10 +34,14 @@ void clock_init(void)
  * state while the pin floats -- in reset, and in WCH's ROM loader:
  *   PB3 USB_SEL    high: the pair goes to the terminator (CAN); pulled low: to PB6 / PB7 (USB)
  *   PB4 XCVR_EN_N  low: the transceiver is powered; pulled high: off, its bus pins high-Z
- *   PB5 DS_EN      high: the next board has 5 V; pulled low: it is dark */
+ *   PB5 DS_EN      high: the next board has 5 V; pulled low: it is dark
+ *   PA15 PAIR_OFF  high: the pair switch is open (neither USB nor the terminator on the pair);
+ *                  pulled low: closed, on whichever side PB3 selects. With PB3 high this pin IS
+ *                  the terminator: low = R4 across the pair, high = the pair free. */
 #define PIN_SEL  GPIO_Pin_3
 #define PIN_XCVR GPIO_Pin_4
 #define PIN_DS   GPIO_Pin_5
+#define PIN_OFF  GPIO_Pin_15                         /* port A */
 
 void hw_bus_init(void)
 {
@@ -48,7 +52,17 @@ void hw_bus_init(void)
     g.GPIO_Speed = GPIO_Speed_2MHz; g.GPIO_Mode = GPIO_Mode_Out_PP;
     g.GPIO_Pin = PIN_SEL | PIN_XCVR | PIN_DS;
     GPIO_Init(GPIOB, &g);
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
+    GPIO_ResetBits(GPIOA, PIN_OFF);                  /* terminated until lever_term() says not */
+    g.GPIO_Pin = PIN_OFF;
+    GPIO_Init(GPIOA, &g);
     GPIO_ResetBits(GPIOB, PIN_XCVR);                 /* transceiver on; the next board waits */
+}
+
+void hw_term(int on)
+{
+    if (on) GPIO_ResetBits(GPIOA, PIN_OFF);
+    else GPIO_SetBits(GPIOA, PIN_OFF);
 }
 
 void hw_next(int on)
@@ -64,6 +78,7 @@ void hw_release(uint16_t ms, int cycle)
     g.GPIO_Pin = GPIO_Pin_8 | GPIO_Pin_9;            /* CAN pins off the dead transceiver */
     GPIO_Init(GPIOB, &g);
     GPIO_SetBits(GPIOB, PIN_XCVR);                   /* transceiver off; PB3 stays high */
+    GPIO_SetBits(GPIOA, PIN_OFF);                    /* and the pair switch open: no R4 across D+ / D- */
     if (cycle) {
         GPIO_ResetBits(GPIOB, PIN_DS);               /* next board dark ... */
         uint32_t t = now_us();
@@ -85,6 +100,15 @@ void hw_can_filter(const uint16_t ids[4])
     f.CAN_FilterMaskIdLow = (uint16_t)(ids[3] << 5);
     f.CAN_FilterFIFOAssignment = CAN_Filter_FIFO0;
     f.CAN_FilterActivation = ENABLE;
+    CAN_FilterInit(&f);
+    /* bank 1: every board's HELLO (29-bit, 0x1E000000 | uid24), for lever_term's TERM_AUTO.
+     * 32-bit mask mode: the register holds id << 3 | IDE (bit 2) | RTR (bit 1). */
+    uint32_t id = (0x1E000000u << 3) | 0x4u, mask = (0x1F000000u << 3) | 0x6u;
+    f.CAN_FilterNumber = 1;
+    f.CAN_FilterMode = CAN_FilterMode_IdMask;
+    f.CAN_FilterScale = CAN_FilterScale_32bit;
+    f.CAN_FilterIdHigh = (uint16_t)(id >> 16); f.CAN_FilterIdLow = (uint16_t)id;
+    f.CAN_FilterMaskIdHigh = (uint16_t)(mask >> 16); f.CAN_FilterMaskIdLow = (uint16_t)mask;
     CAN_FilterInit(&f);
 }
 

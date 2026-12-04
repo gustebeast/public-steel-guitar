@@ -2873,6 +2873,22 @@
    "src": "Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
    "mpn": "NCEP4090GU"
   },
+  "C507088": {
+   "kind": "fet",
+   "ch": "N",
+   "vds": 40.0,
+   "vgs": 20.0,
+   "id": 120.0,
+   "pins": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D"
+   },
+   "src": "Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
+   "mpn": "WSD40120DN56G"
+  },
   "C597931": {
    "kind": "conn",
    "v": 30.0,

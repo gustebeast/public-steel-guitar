@@ -149,6 +149,7 @@ _HEIGHT: dict = {
     # TMC2209-LA: QFN28 5 x 5, 0.85 +-0.05. The sense resistors, UNI-ROYAL 1210: 0.55 +-0.10
     "CP_Elec_10x10": 10.5,
     "QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm": 0.90,
+    "TMC2209_QFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm": 0.90,
     "R_1210_3225Metric": 0.65,
     # the fret board's buck, LMR33630BDDAR (2026-12-03): DDA0008 "1.7 mm max height" (SNVSAN3F outline)
     "Texas_DDA0008_HSOP-8-1EP_3.9x4.9mm_P1.27mm": 1.7,

@@ -215,6 +215,18 @@ def lever_sensor():
     # does not mind: nothing else is on this net but the connector and the resistor.
     c_bus = _c("C3", "100nF/16V", "bus HF bypass at J1 -- rated for the hot-plug ring")
     v5 += c_bus[1]; gnd += c_bus[2]
+    # REVERSED WIRES AT THE PLUG (2026-12-04; the owner fits these wires by hand). With 5 V and
+    # GND swapped at J1 the regulator's substrate diode conducted through R8 -- 0.5 A, the arm
+    # switch's limit, 0.55 W in an 0402 -- and the pair switch's I/O sat 2.7 V below its ground.
+    # D4 takes that current instead: it holds the reversed rail at -0.45 V, the brain's TPS2553
+    # folds back and raises its fault line, and nothing on any board of the arm is outside its
+    # ratings. B5819WS, 1 A 40 V, SOD-323 (LCSC C22624, JCET; about 520,000 in stock that day).
+    d_rev = Part(name="D", ref_prefix="D", ref="D4", tag="D4", dest="NETLIST", tool="skidl",
+                 value="B5819WS", description="reverse-polarity clamp across the bus supply at J1 "
+                 "(LCSC C22624): K on +5V, A on GND",
+                 footprint="Diode_SMD:D_SOD-323",
+                 pins=[Pin(num=1, name="K", func=P), Pin(num=2, name="A", func=P)])
+    v5 += d_rev["K"]; gnd += d_rev["A"]
     v5_ldo = Net("+5V_LDO")
     r_in = _r("R", "R8", "2R2", "damps the input capacitor against a hot-plugged bus")
     v5 += r_in[1]; v5_ldo += r_in[2]
@@ -227,28 +239,40 @@ def lever_sensor():
     cout = _c("C2", "1uF", "LDO output")
     v33 += cout[1]; gnd += cout[2]
 
-    # ── CAN transceiver, SN65HVD230DR (LCSC C12084) ──────────────────────────
-    # SOIC-8: 1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 Rs.
-    # (TI SLOS346O section 7 "Pin Functions", read 2026-09-30. Rs hard to GND = high speed.)
+    # ── CAN transceiver, TCAN3413DR (LCSC C22433320), the brain's bus-A part ──────────────
+    # SOIC-8: 1 TXD, 2 GND, 3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STB (pull-up inside: R3 to
+    # GND holds normal mode). TI SLLSFS8 (ZHCSRW5A) table 4-1, read 2026-12-04.
+    # ⚠ NOT THE SN65HVD230 THAT STOOD HERE UNTIL 2026-12-04, AND THE REASON IS THE BOOT0
+    # DETECTOR (U6). An unpowered SN65HVD230 is not high impedance: its bus pins take 100 to
+    # 350 uA at 7 V with VCC = 0 (SLOS346 p.8), 20 to 70 kohm to ground each. Every board's
+    # transceiver hangs on the pass-through pair whether the board is powered or not, and the
+    # only bias while the first board of an arm boots is the brain's own transceiver, 2.3 V
+    # behind 20 to 50 kohm. Eight unpowered parts pull CAN_H to about 0.3 V (0.7 V at best)
+    # against the detector's 0.94 V: the first board reads "USB", starts the ROM loader, never
+    # powers the next, and the arm never comes up. One board on a bench passes, which is how it
+    # hid. The TCAN3413 leaks 5 uA at most at 5 V unpowered (SLLSFS8 7.5, ILKG(IOFF)): eight of
+    # them and eight detectors take under 13 uA at 0.94 V, the brain supplies 27 uA there at
+    # its weakest, so CAN_H rests at 1.4 V or more (about 2 V typical). It also stands +-58 V on
+    # the bus pins (the SN65HVD230: -4..16 V) and has a dominant time-out. Found by the
+    # 2026-12-04 pre-order validation; calculated, not bench-proven.
     can_tx, can_rx = Net("CAN_TX"), Net("CAN_RX")
     # ⚠ ref= PINNED: this part has always been U2 on the board (skidl numbered it second,
     # after the buck), and with the buck gone creation order would make it U1.
-    u3 = Part(name="SN65HVD230DR", ref_prefix="U", ref="U2", tag="U3", dest="NETLIST",
-              tool="skidl", value="SN65HVD230DR", description="3.3 V CAN transceiver",
+    u3 = Part(name="TCAN3413DR", ref_prefix="U", ref="U2", tag="U3", dest="NETLIST",
+              tool="skidl", value="TCAN3413DR", description="3.3 V CAN transceiver, high impedance unpowered",
               footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
               pins=[Pin(num=1, name="D", func=I), Pin(num=2, name="GND", func=PWR),
                     Pin(num=3, name="VCC", func=PWR), Pin(num=4, name="R", func=O),
-                    Pin(num=5, name="Vref", func=O), Pin(num=6, name="CANL", func=P),
-                    Pin(num=7, name="CANH", func=P), Pin(num=8, name="Rs", func=I)])
+                    Pin(num=5, name="VIO", func=PWR), Pin(num=6, name="CANL", func=P),
+                    Pin(num=7, name="CANH", func=P), Pin(num=8, name="STB", func=I)])
     can_tx += u3["D"]; can_rx += u3["R"]
     v33_can = Net("+3V3_CAN")
-    gnd += u3["GND"]; v33_can += u3["VCC"]
+    gnd += u3["GND"]; v33_can += u3["VCC"]; v33_can += u3["VIO"]
     can_l += u3["CANL"]; can_h += u3["CANH"]
-    # Rs to GND through a resistor sets slope control; 0 R would be full speed.
-    # 10 k slews the edges, which is the right default on a metre of cable in a
-    # box full of motors -- bus B runs at 500 k-1 M, nowhere near the limit.
-    rs = _r("R", "R3", "10k", "transceiver slope control")
-    u3["Rs"] += rs[1]; gnd += rs[2]
+    # STB has a pull-up inside the part (standby unless driven): R3 holds it low, normal mode.
+    # (R3 was the SN65HVD230's slope resistor; same land, same value.)
+    rs = _r("R", "R3", "10k", "transceiver STB held low: normal mode")
+    u3["STB"] += rs[1]; gnd += rs[2]
     c_xcvr = _c("C4", "100nF", "transceiver decoupling")
     v33_can += c_xcvr[1]; gnd += c_xcvr[2]
 
@@ -257,13 +281,14 @@ def lever_sensor():
     # can forget). R4 hangs on the pair switch's 2D port, and the switch's OE is a GPIO: the end
     # board selects 2D with OE low (terminated), every other board raises OE (the pair free).
     # The Pi knows the chain order -- each board powers the next (Q1) -- and tells the last one.
-    # Until it has, the bus runs on the connector board's own terminator alone.
+    # Until it has, firmware/lever_sensor decides for itself (hw.c): there is NO fixed terminator
+    # on bus B anywhere (the brain's transceiver sits mid-bus between the two arms).
     # R4 is 0402: a single 120R across the pair sees ~17 mA in normal traffic, 0.034 W.
     # ⚠ A 100 mW 0402 (Panasonic ERJ2RKF1200X, C413065), NOT THE HOUSE 62.5 mW ONE
     # (2026-10-06, found by elec/voltage_check.py when this board was added to it). The
     # 34 mW is a typical drive at a typical duty. A transceiver's dominant output may be
-    # 3 V (SLOS346, VOD max), and the SN65HVD230 has no dominant time-out: firmware that
-    # parks TXD low holds 3 V across this part for as long as it stays there, 75 mW, 120 %
+    # 3 V (the brain's SN65HVD230, SLOS346 VOD max; the TCAN3413 here gives the same 3 V and
+    # times a stuck TXD out), so a parked-dominant bus holds 75 mW across this part, 120 %
     # of the house part. Same land, same value.
     rt = _r("R", "R4", "120R 100mW", "CAN termination, in circuit when U5 selects 2D with OE low",
             "Resistor_SMD:R_0402_1005Metric")
@@ -407,8 +432,8 @@ def lever_sensor():
         a += r[1]; b += r[2]
 
     # ── THE TRANSCEIVER'S SUPPLY, default off: AO3401A (LCSC C15127) ──────────
-    # Unpowered, the SN65HVD230's bus pins are high impedance (SLOS346); powered, its
-    # receiver bias would hold both lines near 2.3 V and wreck USB's single-ended states.
+    # Unpowered, the TCAN3413's bus pins are high impedance (5 uA at 5 V); powered, its
+    # receiver bias would hold both lines near 1.9 V and wreck USB's single-ended states.
     # So it is off until the application turns it on (PB4 low). AO3401A SOT-23: 1 G, 2 S,
     # 3 D (AOS datasheet); Vgs -3.3 V gives about 60 mohm against 50 mA.
     def _pfet(tag, what):
@@ -739,7 +764,7 @@ BOARD_NOTES = {
     # warning nobody looked at.
     "refs_on_fab": True,
     # A31: which pins are supplies (the rest on a power net are straps)
-    "supply_pins": {"U1": {"1": "VIN"}, "U2": {"3": "VCC"},
+    "supply_pins": {"U1": {"1": "VIN"}, "U2": {"3": "VCC", "5": "VIO"},
                     "U3": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
                     "U4": {"6": "VDD"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
     # THE WAYS ARE NAMED AT THE WAYS: one word in front of each contact, reading up the board, in
@@ -759,7 +784,15 @@ BOARD_NOTES = {
     "quality": {
         # A16, PCB_QUALITY.md 'Steady and transient': U5's pins declared here (so the generated
         # U5 entries step aside), the bus side with its transient judged on the part's ESD rating
+        # A2: U2's two supply pins are on opposite rows of the SOIC-8 and the supply field has no
+        # seat at the package end (tried 2026-12-04: a cap pinned there leaves TP4 no room)
+        "decoupling": {"exempt": {
+            "U2.5": "TCAN3413 VIO, the TXD / RXD level shifter's supply (a few mA at 500 kbit/s): the "
+                    "same net as VCC (pin 3), whose 100 nF (C4) is 3 mm from pin 3 and under 7 mm of "
+                    "track from this pin"}},
         "pin_volts": {
+            **{"D4.%d" % n: {"max": 40.0, "src": "JCET B5819WS data sheet p.1: VRRM 40 V, 1 A average, "
+                                                 "IFSM 9 A"} for n in (1, 2)},
             # the sensor and its DATA resistor, by hand until elec/voltage_check.py is re-seeded
             # for this board (it still seeds the lever's supply from motor_ctrl)
             **{"U4.%d" % n: {"max": 6.5, "src": "Infineon TLE5012B data sheet rev 2.0 table 4-1: "
@@ -800,13 +833,12 @@ BOARD_NOTES = {
             {"net": "+3V3", "from": "U1.5", "to": ["U3.24", "U3.36", "U3.48", "U3.9", "Q3.2",
                                                   "U4.6", "U5.10", "U6.5"],
              "amps": 0.08},
-            {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U2.3"], "amps": 0.06},
+            {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U2.3", "U2.5"], "amps": 0.06},
         ],
         # A13 (cadkit/PCB_QUALITY.md): what the DESIGN leaves open, and how many nets each
         # repeated structure is on. The pass fails on any difference from the routed board.
         "unconnected": {
             "U1.4": "the maker's NC pin",
-            "U2.5": "SN65HVD230 Vref output: nothing here uses the reference",
             "U3": {
                 "pins": "2 3 4 10 11 12 13 18 19 21 22 25 26 27 28 29 30 31 32 33",
                 "why": "GPIO this board gives no function: left open, firmware leaves it an input with pull-down"
@@ -860,6 +892,12 @@ BOARD_NOTES = {
             "AP2112K-3.3TRG1": "Diodes DS39724 p.1-2, Pin Descriptions, SOT25 column: 1 VIN, "
                                "2 GND, 3 EN (high = on), 4 NC, 5 VOUT. Board: 1 +5V_LDO, 2 GND, "
                                "3 +5V_LDO, 4 open, 5 +3V3. Read 2026-10-04",
+            "TCAN3413DR": (
+                "TI TCAN3413 data sheet SLLSFS8 (ZHCSRW5A, Nov 2023) p.3 table 4-1, D package: "
+                "1 TXD, 2 GND, 3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STB; pads as KiCad's "
+                "SOIC-8 -- U2 (lever_sensor): 1 CAN_TX, 3 and 5 +3V3_CAN, 4 CAN_RX, 8 to GND "
+                "through R3 (read 2026-12-04)"
+            ),
             "SN65HVD230DR": (
                 "TI SN65HVD230 datasheet SLOS346O (rev. Apr 2018) p.5 D-package top view + Pin "
                 "Functions table: 1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 RS; pads as "
@@ -965,7 +1003,7 @@ BOARD_NOTES = {
             "M5": "+5V bus: C3 (16 V), R8, Q1 (VDS 30 V) and R9 only; +5V_OUT: Q1, C16 (16 V) "
                   "and J2. +5V_LDO: U1, absolute maximum 6.5 V, behind R8 (M16). +3V3: MCU "
                   "3.6 V max operating, sensor 3.3-5 V, transceiver 3.6 V, U5 4.6 V, U6 5.5 V. "
-                  "CAN pins: the SN65HVD230 stands -4..16 V and the bus supply is 5 V, so no "
+                  "CAN pins: the TCAN3413 stands +-58 V and the bus supply is 5 V, so no "
                   "fault on this bus exceeds it; U5's I/O 7 V (5.5 V operating); U6's input "
                   "sees 0.32 of CAN_H through 1M (2.5 V for bus B's 7.8 V transient, against "
                   "its 3.3 V); PB6 / PB7 see the pair only in USB mode (elec/voltage_check.py); "
@@ -974,10 +1012,10 @@ BOARD_NOTES = {
                   "62 mW and was not used). R8 carries 80 mA: 14 mW",
             "M6": "full-speed USB (12 Mbit/s) on the bus pair, in USB mode only: the harness "
                   "eye is simulated (docs/lever-usb-flash.md), on the board the pair is under "
-                  "15 mm. CAN at 1 Mbit/s with slope control, SPI to the sensor at a few MHz "
+                  "15 mm. CAN at 500 kbit/s, SPI to the sensor at a few MHz "
                   "over about 20 mm (1 Mbit/s; the part takes 8), an 8 MHz crystal beside its pins",
-            "M7": "U1: EN tied to IN, fixed 3.3 V part. U2 (SLOS346): RS through 10 k to "
-                  "GND = slope control; Vref left open, as the sheet allows. U4 (TLE5012B "
+            "M7": "U1: EN tied to IN, fixed 3.3 V part. U2 (SLLSFS8): STB through 10 k to "
+                  "GND = normal mode; VIO on VCC's own switched rail. U4 (TLE5012B "
                   "rev 2.0 chapter 3): 100 nF at VDD, MOSI onto DATA through 2k2 (R19), "
                   "IFA / IFB / IFC open. U3: 8 MHz crystal on OSC_IN / OSC_OUT (M24), "
                   "100 nF on NRST, VDDA and each VDD pair with a capacitor, VBAT on +3V3, "
@@ -987,7 +1025,7 @@ BOARD_NOTES = {
             "M8": "BOOT0 (pin 44): R17 10k up, U6's open drain down -- low (the application) "
                   "whenever the pair is a biased CAN bus, high (WCH's ROM loader) when it is "
                   "held low by a USB host or floats (R14). BOOT1 / PB2: tied to GND. NRST: the "
-                  "MCU's internal pull-up and C7. U1 EN: tied to IN. U2 RS: R3 to GND. U5 S: "
+                  "MCU's internal pull-up and C7. U1 EN: tied to IN. U2 STB: R3 to GND. U5 S: "
                   "R12 down (USB) until PB3; OE: R18 down (enabled) until PA15. Q1 off (R9 up, Q2 held off by R10), "
                   "Q3 off (R11 up) until firmware. U4 CSQ: the sensor's own pull-up, always enabled "
                   "(table 4-5), holds it high (deselected) until PA4 drives it",
@@ -1016,8 +1054,8 @@ BOARD_NOTES = {
                    "bus side rings freely and is a 16 V part with nothing else on its net",
             "M18": "the first board takes its 5 V from motor_ctrl's switch and each one after "
                    "from the board before it (Q1), so a board is never powered while its "
-                   "neighbour drives its pins: an unpowered board's SN65HVD230 bus pins are "
-                   "high-impedance (SLOS346), U5's I/O leak 2 uA (Ioff), U6's input arrives "
+                   "neighbour drives its pins: an unpowered board's TCAN3413 bus pins leak 5 uA "
+                   "at most (SLLSFS8 ILKG(IOFF)), U5's I/O leak 2 uA (Ioff), U6's input arrives "
                    "through 1M. On a powered board the transceiver itself is unpowered until "
                    "firmware (Q3), and PB8 / PB9 are inputs while it is. An SWD probe is the one "
                    "outside driver and is connected with the board powered",
@@ -1055,7 +1093,7 @@ BOARD_NOTES = {
                    "LMV331IDBVR is the DBV SOT-23-5 column. TLE5012B E1000 is the PG-DSO-8, the only "
                    "package it comes in; E1000 is the derivate with the incremental "
                    "interface, which this board leaves open and reads over SSC. AP2112K-3.3TRG1 is the SOT-25 "
-                   "part and SN65HVD230DR the SOIC-8. Each read against the footprint the "
+                   "part and TCAN3413DR the SOIC-8. Each read against the footprint the "
                    "board places (quality.pinouts)",
             "M31": "no polarised two-pad part to mark. Each IC's pin-1 mark is the KiCad "
                    "footprint's own silk, outside the body; J1, J2 and the four SWD pads are "
@@ -1086,7 +1124,7 @@ BOARD_NOTES = {
                    "(2.8 deep; tails 1.9 nominal, 2.36 at most: DORABO draws the pins 3.50 +-0.30 below the body, through a 1.6 -10 % board)",
             "M39": "MCU: unused GPIO are left open and set by firmware to pulled inputs; "
                    "PB8 is grounded with BOOT0. U4: IFA, IFB and IFC are outputs, "
-                   "left open. U2 Vref: an output, open. U1 pin 4: NC",
+                   "left open. U2: no unused pin. U1 pin 4: NC",
             "M40": "the generator carries the record beside each value: the crystal and "
                    "its capacitors (M24), R8 (M16), the BOOT0 detector's divider and why "
                    "it is 1M / 470k (U6), the pair switch's default (USB), the 0.50 / 0.25 "
@@ -1110,6 +1148,12 @@ if __name__ == "__main__":
     # table row) until elec/voltage_check.py is re-seeded for the connector board's lever arm
     _pv = BOARD_NOTES["quality"]["pin_volts"]
     _pv.setdefault("U3.38", _pv["U3.39"])
+    # U2 became a TCAN3413 on 2026-12-04: its own ratings, not the SN65HVD230 seed's
+    _t = "TI TCAN3413 data sheet SLLSFS8A s5.1: VCC, VIO, TXD, STB, RXD -0.3..6 V; CANH, CANL -58..58 V"
+    for _k in "123458":
+        _pv["U2." + _k] = {"max": 6.0, "src": _t}
+    for _k in "67":
+        _pv["U2." + _k] = dict(_pv.get("U2." + _k, {}), max=58.0, src=_t)
     for _k in ("1", "2"):               # R18 is R12's twin: the same 100k 0402 on the same rail
         if "R12." + _k in _pv:
             _pv.setdefault("R18." + _k, _pv["R12." + _k])
