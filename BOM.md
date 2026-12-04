@@ -1136,14 +1136,14 @@ panels (fret lines + dust cover + hand rest + UI mount) — see
 
 Every player input — **6 knee levers + 5 pedals** — is a **contactless magnetic
 angle sensor** rather than a switch or a pot: a diametrically-magnetised magnet
-rides the control's axle and an MA730 reads its angle across an air gap. There
+rides the control's axle and a TLE5012B reads its angle across an air gap. There
 is no wiper to wear out and no mechanical calibration. The boards are our own
 (they panelise with the tee PCBs — see Connectors); these are the two parts that
 populate them.
 
 | Part | Qty | ~Price | Source | Notes |
 |------|-----|--------|--------|-------|
-| **Angle sensor IC** | 11 | **$4.08 ea** [v 2026-11-03] (`prices.json` lever_sensor:U4) | JLC C161798 (a JLCPCB listing: LCSC itself does not sell it) | **MPS MA730GQ-Z since 2026-11-03** (user, via the lead): 14-bit, SPI, QFN-16 3 x 3, sensing point at the package centre. JLC's parts API, qty 110: $4.0806 at the 100 break, 888 in stock (extended part). **ORDER-TIME CHECK: the JLC listing still covers 11+ per instrument. If it is gone, the fallback is AS5600-ASOM (C79815), and that is a BOARD CHANGE** (SOIC-8, I2C). **No consignment** (user). DigiKey 1589-1517-1-ND, $3.34 at 100, 4,958 in stock, for reference only. It replaced the **MT6701QT-STD** (C2913974), which went to 0 at LCSC under both codes with no DigiKey listing; the survey and the ruling are in `docs/bronner-work-items.md`. Field: 40 mT minimum (MA730 rev 1.1 p.4), read back on the bench from the part's MGL flag |
+| **Angle sensor IC** | 11 | **$2.02 ea** [v 2026-12-03] (`prices.json` lever_sensor:U4) | JLC C123083 | **Infineon TLE5012B E1000 since 2026-12-03**: 15-bit GMR, 3-wire SSC (SPI with one data line), SO-8 (DSO-8), the sensing element at the package centre. JLC's parts API, qty 110: $2.019, 16,653 in stock. It replaced the **MPS MA730GQ-Z** (C161798), which stood at 0 at JLCPCB and at Mouser with a restock date weeks out: a part that has to be waited for is not well stocked (user, 2026-12-03). Second choice was the AS5047P (5,164 at JLC, about $3.5), whose axial-field window the 6 x 3 magnet only just reaches at this gap. Field: 30..70 mT in the die's plane (TLE5012B rev 2.0); calculated 51 mT (N35) to 58 mT (N42) on the axis at 3.12 mm from a dia 6 x 3 diametric disc, NOT measured. Mouser showed 0 with 7,495 on order the same day, so JLCPCB is the one deep source. The MT6701QT-STD before the MA730 went the same way; the survey is in `docs/bronner-work-items.md` |
 | **Diametric magnet** | 11 | **$0.40 / $0.332 @10** [v] | [DigiKey](https://www.digikey.com/en/products/detail/radial-magnets-inc/8995/5126077) | Radial Magnets **8995** — NdFeB **N35, Ø6 × 2.5 mm, DIAMETRICALLY magnetised**, NiCuNi, 80 °C, 3873 G surface; ~9k in stock. ⚠ **Diametric, NOT axial** — axial discs are far more common and simply do not work here (DigiKey lists the direction in the specs, so it is checkable at order time). It is also the datasheet's own **recommended magnet** (§5: "Ø6mm x 2.5mm"), so this pair is the configuration the IC was characterised in. (That was the MT6701's datasheet. The MA730 that replaced it on 2026-11-03 recommends a Ø5 × 3 N35 at the same 1.5 gap and wants at least 40 mT; this magnet stays, and the first board reads its MGL flag to confirm the field.) Drops into the axle's end pocket; `kl_magnet_cap` screws over it — no adhesive |
 
 *(qty 11 = **11 controls**, no spare — corrected 2026-09-18 (user): the
@@ -1223,7 +1223,7 @@ obstruction on it. At the edge the plug runs off the board entirely.
 
 | Ref | Part | LCSC | Package | Body mm | Stock | $ @10 |
 |-----|------|------|---------|---------|-------|-------|
-| U1 | **MA730GQ-Z** angle sensor (since 2026-11-03; was MT6701QT-STD C2913974) | C161798 (JLC listing) | QFN-16 | 3.00 × 3.00 × 1.00 max | 888 (JLC) | 4.0806 @100 |
+| U1 | **TLE5012B E1000** angle sensor (since 2026-12-03; was MA730GQ-Z C161798) | C123083 | SO-8 | 4.90 × 6.00 × 1.75 max | 16,653 (JLC) | 2.019 @100 |
 | U2 | **CH32V203G6U6** MCU, classic CAN 2.0B | C5142280 | QFN-28 | 4.00 × 4.00 × 0.90 | 1,057 | **0.5733** |
 | U3 | **SN65HVD230DR** CAN transceiver, **3.3 V** | C12084 | SOIC-8 | 6.00 × 4.90 × 1.75 | 32,557 | **0.6185** |
 | U4 | **LMR16006XDDCR** buck, 4–60 V in | C87080 | SOT-23-6 | 2.90 × 1.60 × 1.10 | 18,666 | **0.5312** |
@@ -1506,7 +1506,7 @@ twisting + the bridge-side AFE buffer, not conductor size):
 > ✅ **The lever board's PH connector is fine, and here is the arithmetic that
 > retires the question.** Bus B feeds **eleven** sensor boards, not steppers (this
 > read "eight" until 2026-09-18 — 6 knee levers + 5 pedals, see the sensor-IC row).
-> Each is a CH32V203 (~30 mA), an MA730 (11.7 mA typ, 13.8 max; was an MT6701 at ~18 mA), a recessive SN65HVD230 (~10 mA)
+> Each is a CH32V203 (~30 mA), a TLE5012B (14 mA typ, 16 max; was an MA730 at 11.7 typ), a recessive SN65HVD230 (~10 mA)
 > and an LDO — about **59 mA at 3V3**, so eleven boards are **0.65 A at 3V3**.
 >
 > ⚠ **That is also the bus current, because bus B is 5 V and the regulator is an

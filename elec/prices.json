@@ -930,9 +930,9 @@
       "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
     },
     "lever_sensor:U4": {
-      "usd": 4.0775,
+      "usd": 2.019,
       "verified": "v",
-      "what": "MA730GQ-Z C161798 -- JLCPCB parts API at qty 110"
+      "what": "TLE5012BE1000 C123083 -- JLCPCB parts API at qty 110"
     },
     "optical:U13": {
       "usd": 2.332,

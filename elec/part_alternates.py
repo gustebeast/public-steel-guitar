@@ -110,6 +110,8 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-10); alternate: LMV331W5-7 Diodes C107643 -- the same LMV331 SOT-23-5 open-collector comparator, 2.7-5.5 V',
     'LTE-C9901':
         'Production (Octopart, 2026-11-10); alternate: none -- no 0603 IR emitter with this footprint and a matched wavelength and angle at LCSC',
+    'TLE5012BE1000':
+        'Active (infineon.com ordering code TLE5012BE1000XUMA1, 2026-12-03; 16,663 at JLC, 0 at Mouser with 7,495 on order that day); alternate: none on this land and protocol -- TLE5012BE3005XUMA1 C2655217 is the same die and pinout with the Hall-switch interface preset, read over the same SSC (92 at JLC)',
     'MA730GQ-Z':
         "Active (monolithicpower.com and DigiKey, 2026-11-10; 0 at JLC that day, 100 at the MPS store); alternate: MA732GQ-Z MPS C3824836 (2741 at JLC) -- the same 16-pin pinout, SPI/SSI/ABZ/PWM and 14-bit core; its filter window register FW (0x0E) defaults to 11.5 bit / 370 Hz, so firmware writes FW=187 for the MA730's 13.8 bit / 23 Hz. (MA702 is the same pinout at 12 bit; MA780 and MA600 are not pin-compatible)",
     'MCP4261-103E/ST':
