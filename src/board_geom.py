@@ -120,7 +120,7 @@ _HEIGHT: dict = {
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
     # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
     "D_SOD-323": 1.00,
-    # connector board J2 / J3 since 2026-12-04: DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
+    # connector board J2 / J3 for one day (2026-12-04, now the 2.54 mm part): DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
     # plug 11.20 -- the mated pair's height
     "DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated": 11.2,
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)
