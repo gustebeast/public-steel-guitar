@@ -125,10 +125,30 @@ def contact_x(deg: float) -> float:
     return px - math.sqrt(d * d - (pz - LANE_Z) ** 2)
 
 
-def block_x(lane: str, deg: float) -> float:
+# THREE LEVERS, ONE HOUSING (user, 2026-12-03: show the vertical knee lever and the pedals too). Only the LEVER
+# part differs -- which way its arm leaves the hub -- and where the rods and the stop are set:
+#   knee   the arm hangs -Z, the knee pushes it -X; folds +X under the body.
+#   vert   the knee pushes UP: the arm drops to an elbow under the housing and runs -X, 30 deg low at rest
+#          (v1: 20 deg of throw, 80 long). NOTHING HOLDS IT UP AT REST YET: the springs only push one way, and the
+#          knee lever leans on gravity for that. It needs a rest stop.
+#   pedal  the foot pushes DOWN: the arm leaves the bay's open front along +X, level at rest (v1: 20 deg, 89.6).
+#          Its top carries a groove along X for the 2.5 key to reach the set screw.
+THROWS = {"knee": THROW, "vert": 20.0, "pedal": 20.0}
+ARM_LENS = {"knee": ARM_LEN, "vert": 80.0, "pedal": 89.6}
+VERT_ELBOW_Z, VERT_DROOP = -24.0, 20.0       # the elbow under the axle; the arm's angle under level at rest (= throw:
+                                             # level, under the housing, at full throw)
+PEDAL_Z = (-8.2, 2.5)                        # the pedal arm's section in z
+
+
+def start_of(lane: str, kind: str = "knee") -> float:
+    return 0.0 if lane == "main" else THROWS[kind] / 2
+
+
+def block_x(lane: str, deg: float, kind: str = "knee") -> float:
     """The lane's roller centre at `deg`: on its rod's stop, or pushed back by the pin."""
-    rest = contact_x(START[lane])
-    return rest if deg <= START[lane] else min(rest, contact_x(deg))
+    st = start_of(lane, kind)
+    rest = contact_x(st)
+    return rest if deg <= st else min(rest, contact_x(deg))
 
 
 # ── the printed parts ─────────────────────────────────────────────────────────────────────────
@@ -255,8 +275,8 @@ EYE_WALL = 1.5 * B                           # 1.2 round the pin
 EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
 
 
-def lever() -> cq.Workplane:
-    """Arm down, as at rest."""
+def lever(kind: str = "knee") -> cq.Workplane:
+    """At rest. `kind`: knee (arm down), vert (arm out -X under the housing), pedal (arm out +X)."""
     # THE -Y FACE IS THE BED (LEVER_UP; user, 2026-12-03): the whole lever ends on ONE plane there, the plane of
     # the -Y foot's tip (-BRG_YM), so it lies flat. It stood on that foot alone, its side 0.2 over the bed.
     # Round the tip a 45 deg CONE (RELIEF) rises off the plane out to RELIEF_R, past the bearing's outer race and
@@ -269,7 +289,17 @@ def lever() -> cq.Workplane:
     w = w.union(box_at(FACE_X - PLATE[0], W, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, y=yc, z=ARM_FULL_Z / 2))
     # beside the axle, up to the hub's top, inside the circle FACE_X about the axle (what the fold sweeps)
     w = w.union(box_at(FACE_X, W, HUB_D / 2 + 0.01, x=FACE_X / 2, y=yc, z=HUB_D / 4).intersect(cyl_y(2 * FACE_X, W, -BRG_YM)))
-    w = w.union(box_at(ARM_T / 2 + FACE_X, W, ARM_LEN + ARM_FULL_Z, x=(FACE_X - ARM_T / 2) / 2, y=yc, z=(ARM_FULL_Z - ARM_LEN) / 2))
+    xa, ta = (FACE_X - ARM_T / 2) / 2, ARM_T / 2 + FACE_X                 # the full section: its centre, its thickness
+    if kind == "knee":
+        w = w.union(box_at(ta, W, ARM_LEN + ARM_FULL_Z, x=xa, y=yc, z=(ARM_FULL_Z - ARM_LEN) / 2))
+    elif kind == "vert":
+        w = w.union(box_at(ta, W, ARM_FULL_Z - VERT_ELBOW_Z, x=xa, y=yc, z=(ARM_FULL_Z + VERT_ELBOW_Z) / 2))
+        w = w.union(cyl_y(ta, W, -BRG_YM, x=xa, z=VERT_ELBOW_Z))          # the elbow, round
+        arm = box_at(ta, W, ARM_LENS[kind], x=xa, y=yc, z=VERT_ELBOW_Z - ARM_LENS[kind] / 2)
+        w = w.union(arm.rotate((xa, 0, VERT_ELBOW_Z), (xa, 1, VERT_ELBOW_Z), 90.0 - VERT_DROOP))
+    else:
+        w = w.intersect(box_at(40, 2 * W, 40, z=20 + PEDAL_Z[0] - 0.01))   # no arm below the pin's eyes
+        w = w.union(box_at(ARM_LENS[kind], W, PEDAL_Z[1] - PEDAL_Z[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(PEDAL_Z) / 2))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
@@ -295,6 +325,12 @@ def lever() -> cq.Workplane:
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
+    if kind == "pedal":                                                    # the 2.5 key's groove to the set screw
+        gw, x0, x1 = 3.4, FACE_X - 0.5, ARM_LENS[kind] + 1
+        w = w.cut(box_at(x1 - x0, gw, PEDAL_Z[1] + gw / 2 + 1, x=(x0 + x1) / 2, z=(PEDAL_Z[1] + 1 - gw / 2) / 2))
+        zt = PEDAL_Z[1] + 1                                                # its +Y wall is a ceiling as printed: 45 deg
+        w = w.cut(cq.Workplane("YZ").polyline([(gw / 2 - 0.01, -gw / 2), (gw / 2 - 0.01, zt), (gw / 2 + zt + gw / 2, zt)]).close()
+                  .extrude(x1 - x0).translate((x0, 0, 0)))
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
     return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
 
@@ -335,9 +371,9 @@ def _screw(length, tip_x, y, z):
     return placed(m4_button_screw(length), lambda s: _rot_z_onto(s, (-1, 0, 0)).translate((tip_x - length - HEAD_H, y, z)))
 
 
-def assembly(deg: float = 0.0) -> list:
+def assembly(deg: float = 0.0, kind: str = "knee") -> list:
     out = [("lv_housing", housing()), ("lv_cap", cap()),
-           ("lv_lever", _rot(lever(), deg)),
+           ("lv_lever", _rot(lever(kind), deg)),
            ("lv_axle", cyl_y(AXLE_D, AXLE_L, MAG_Y0 - AXLE_L)),
            ("lv_pin", _rot(cyl_y(PIN_D, PIN_L, -PIN_L / 2, z=-R_PIN), deg))]
     yw = -BRG_YM - BRG[2] - WAVE[2]
@@ -349,14 +385,14 @@ def assembly(deg: float = 0.0) -> list:
         y0 = BRG_Y0 if s > 0 else -BRG_YM - BRG[2]
         out.append((f"lv_brg_{'p' if s > 0 else 'm'}", ball_bearing_y(*BRG, y0)))
     for lane in ("main", "half"):
-        s, xr = SIDE[lane], block_x(lane, deg)
+        s, xr = SIDE[lane], block_x(lane, deg, kind)
         y = s * LANE_Y
         mv = lambda w, xr=xr, y=y: w.translate((xr, y, LANE_Z))
         out.append((f"lv_block_{lane}", mv(block(lane))))
         out.append((f"lv_roller_{lane}", ball_bearing_y(*ROLL, y - ROLL[2] / 2, x=xr, z=LANE_Z)))
         out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], BLOCK, y - BLOCK / 2, x=xr, z=LANE_Z)))
         x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
-        x_back = contact_x(START[lane]) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
+        x_back = contact_x(start_of(lane, kind)) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
         spring = cyl_x(SPRING[0], x_seat - x_back, x_back, y=y, z=LANE_Z).cut(
             cyl_x(SPRING[1], x_seat - x_back + 2, x_back - 1, y=y, z=LANE_Z))
         out.append((f"lv_spring_{lane}", spring))
@@ -365,10 +401,10 @@ def assembly(deg: float = 0.0) -> list:
         out.append((f"lv_tension_insert_{lane}", fitted_insert(M4, (X_LANE0, y, LANE_Z), (-1, 0, 0))))
         # the rod: its head on the recess floor when the block is on its stop, riding back with it
         lug_x = xr - BLOCK_BACK - RAIL_L + LUG_L
-        head_x = X_END + ROD_RECESS + (xr - contact_x(START[lane]))
+        head_x = X_END + ROD_RECESS + (xr - contact_x(start_of(lane, kind)))
         out.append((f"lv_rod_{lane}", _screw(ROD_L, head_x + ROD_L, s * ROD_Y, LANE_Z)))
         out.append((f"lv_rod_insert_{lane}", fitted_insert(M4, (lug_x, s * ROD_Y, LANE_Z), (-1, 0, 0))))
-    out.append(("lv_stop", _screw(STOP_L, contact_stop_tip(STOP_AT), 0.0, LANE_Z)))
+    out.append(("lv_stop", _screw(STOP_L, contact_stop_tip(THROWS[kind]), 0.0, LANE_Z)))
     out.append(("lv_clamp", placed(headed_screw(M3, CLAMP_L, *CLAMP_HEAD, socket_af=2.5),
                                    lambda w: _rot_z_onto(w, (-1, 0, 0)).translate((X_END - CLAMP_HEAD[1], 0.0, CLAMP_Z)))))
     out.append(("lv_clamp_insert", fitted_insert(M3, (X_LANE0 + CLAMP_WALL, 0.0, CLAMP_Z), (1, 0, 0))))
@@ -455,11 +491,11 @@ def report() -> str:
             f"spring force for 0.5 / 1.0 kg at the knee: {spring_force(0.5):.0f} / {spring_force(1.0):.0f} N")
 
 
-def self_check() -> int:
-    """Nothing overlaps at rest, at the half stop's start, at full throw, or folded."""
-    bad = 0
-    for deg in (FOLD, -20.0, 0.0, 7.5, START["half"], 22.5, THROW):
-        parts = [(n, w) for n, w in assembly(deg) if "insert" not in n]
+def self_check(kind: str = "knee") -> int:
+    """Nothing overlaps at rest, at the half stop's start, at full throw, or (the knee lever) folded."""
+    bad, t = 0, THROWS[kind]
+    for deg in ((FOLD, -20.0) if kind == "knee" else ()) + (0.0, t / 4, t / 2, 3 * t / 4, t):
+        parts = [(n, w) for n, w in assembly(deg, kind) if "insert" not in n]
         for i, (na, a) in enumerate(parts):
             for nb, b in parts[i + 1:]:
                 if {na.split("_")[1], nb.split("_")[1]} <= {"tension", "washer", "spring"}:
