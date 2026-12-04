@@ -45,16 +45,22 @@ ARM_LEN = 100.0                              # the axle to the arm's tip (v1's r
 AXLE_D, AXLE_L = 4.0, 40.0                   # ISO 2338 dowel
 PIN_D, PIN_L = 4.0, 28.0
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
+PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND TOWARD THE SPRINGS, deg (user,
+                                             # 2026-12-04: "heavy x 30 with the dowel forward"). Its arm on the
+                                             # springs then falls faster over the throw and takes back the springs'
+                                             # rise. 4, NOT THE 10 FIRST QUOTED: that sum left out the roller (the pin
+                                             # also climbs off the lane's line, which shortens the arm by itself). By
+                                             # the model's own contact_x: 0 ends at 1.93 kg, 4 at 1.81, 10 at 1.61
 BRG = (11.0, 4.0, 4.0)                       # 694ZZ: od, bore, width (the axle's)
 ROLL = (9.0, 4.0, 4.0)                       # 684ZZ: the rollers
 SPRING = (10.0, 5.0, 30.0)                   # die spring: od, id, free length
 # BOTH SPRINGS = HEAVY CLASS, Misumi SWH10-30 (user, 2026-12-04: the lever that feels right holds an even 800 g
-# to the half stop and 1800 g after it; each spring is to be adjustable over about 500 -> 1000 g at the knee).
-# 40.8 N/mm, 235 N for a million cycles, 294 N for 300,000. Knee force = spring force * R_PIN cos(angle) / arm:
-# the pin's arc shortens the arm 13 % by 30 deg, which takes back part of the springs' rise. Drawn at that feel:
-# main preloaded 2.69 mm (110 N: 0.56 kg at rest, 0.80 at the half stop), half-stop spring preloaded 4.98 mm
-# (203 N: a 1.00 kg step, to 1.80); full press 2.05 kg, 212 N and 252 N in the springs. x40 would end at 1.94
-# and x50 at 1.87 (233 N), for 10 and 20 mm more housing. NOT YET CHECKED AT THESE LOADS: the tension inserts' wall
+# to the half stop and 1800 g after it; 300,000 cycles is life enough). 40.8 N/mm, 294 N for 300,000 cycles (235 N
+# for a million). Knee force = spring force * (block travel per radian of lever, from contact_x) / arm. Drawn at
+# that feel: main preloaded 2.85 mm (116 N: 0.59 kg at rest, 0.80 at the half stop), half-stop spring preloaded
+# 5.16 mm (211 N: a 1.00 kg step, to 1.80); 1.87 at three quarters, 1.81 kg at full press, 214 N and 256 N in the
+# springs. Each spring's own range at the knee, screw backed off to the 300,000-cycle limit: main 0.25 .. 1.18 kg,
+# the half stop's step 0 .. 1.18 kg
 SPRING_RATE = {"main": 40.8, "half": 40.8}   # N/mm
 WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
 
@@ -113,7 +119,7 @@ SEAT_D = 1.5
 RAIL_L, LUG_L = 28.5, 6.0
 START = {"main": 0.0, "half": 15.0}          # where each lane's force starts, deg (shown)
 SIDE = {"main": 1.0, "half": -1.0}           # its side in Y
-PRELOAD = {"main": 2.69, "half": 4.98}         # each spring's squeeze at rest, mm (shown)
+PRELOAD = {"main": 2.85, "half": 5.16}         # each spring's squeeze at rest, mm (shown)
 STOP_AT = THROW
 
 
@@ -122,7 +128,7 @@ def _rot(w, deg):
 
 
 def pin_xz(deg: float) -> tuple:
-    a = math.radians(deg)
+    a = math.radians(deg + PIN_LEAD)
     return -R_PIN * math.sin(a), -R_PIN * math.cos(a)
 
 
@@ -324,6 +330,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
     # LEAD-IN (sliding the lever up, it pushes the -Y bearing back against its washer). Outside it the face runs
     # BRG_PROUD (0.2) off the bay's wall. The +Y foot still stands proud: it is the top of the print.
     W, yc = HUB_HW + BRG_YM, (HUB_HW - BRG_YM) / 2
+    px0, pz0 = pin_xz(0.0)                                               # the pin in the lever, at rest
     w = cyl_y(HUB_D, W, -BRG_YM)
     w = w.union(cyl_y(FOOT_D, BRG_Y0 + BRG_YM, -BRG_YM))                 # the feet, onto the inner races
     w = w.union(box_at(FACE_X - PLATE[0], W, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, y=yc, z=ARM_FULL_Z / 2))
@@ -356,11 +363,11 @@ def lever(kind: str = "knee") -> cq.Workplane:
         for y0, y1 in EYES:
             if k < 0 and y1 == HUB_HW:
                 y1 = BRG_YM                                              # .. out to the bed face
-            w = w.union(cyl_y(PIN_D + 2 * EYE_WALL, y1 - y0, y0 if k > 0 else -y1, x=0.0, z=-R_PIN))
+            w = w.union(cyl_y(PIN_D + 2 * EYE_WALL, y1 - y0, y0 if k > 0 else -y1, x=px0, z=pz0))
     r1, y1 = LEAD_TIP_D / 2, -BRG_YM                                     # the relief (and lead-in) cone
     w = w.cut(cq.Workplane("XY").polyline([(r1, y1 - 0.01), (RELIEF_R, y1 - 0.01), (RELIEF_R, y1 + RELIEF_R - r1), (r1, y1)])
               .close().revolve(360, (0, 0, 0), (0, 1, 0)))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=0.0, z=-R_PIN))
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=px0, z=pz0))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
     # .. and the set screw's hole: it lies across the build (LEVER_UP), so cadkit's teardrop
     w = w.cut(teardrop_hole(SET_CLR, FACE_X + 1.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), LEVER_UP))
@@ -372,7 +379,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
               .extrude(nw / 2 + FACE_X).translate((0, 0, -nw / 2)))
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=px0, z=pz0))   # .. and the pin's, under the boss
     if kind == "pedal":                                                    # the 2.5 key's groove to the set screw
         gw, x0, x1 = 3.4, FACE_X - 0.5, ARM_LENS[kind] + 1
         w = w.cut(box_at(x1 - x0, gw, PEDAL_Z[1] + gw / 2 + 1, x=(x0 + x1) / 2, z=(PEDAL_Z[1] + 1 - gw / 2) / 2))
@@ -380,7 +387,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
         w = w.cut(cq.Workplane("YZ").polyline([(gw / 2 - 0.01, -gw / 2), (gw / 2 - 0.01, zt), (gw / 2 + zt + gw / 2, zt)]).close()
                   .extrude(x1 - x0).translate((x0, 0, 0)))
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
-    return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
+    return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6 + px0, z=pz0))
 
 
 def block(lane: str) -> cq.Workplane:
@@ -423,7 +430,7 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
     out = [("lv_housing", housing()), ("lv_cap", cap()),
            ("lv_lever", _rot(lever(kind), deg)),
            ("lv_axle", cyl_y(AXLE_D, AXLE_L, MAG_Y0 - AXLE_L)),
-           ("lv_pin", _rot(cyl_y(PIN_D, PIN_L, -PIN_L / 2, z=-R_PIN), deg))]
+           ("lv_pin", _rot(cyl_y(PIN_D, PIN_L, -PIN_L / 2, x=pin_xz(0.0)[0], z=pin_xz(0.0)[1]), deg))]
     yw = -BRG_YM - BRG[2] - WAVE[2]
     out.append(("lv_set_screw", _rot(cyl_x(SET_D - 0.6, SET_L, AXLE_D / 2), deg)))
     out.append(("lv_set_nut", _rot(box_at(SET_NUT[1], SET_NUT[0], SET_NUT[0], x=SET_NUT_X + 0.1 + SET_NUT[1] / 2)
