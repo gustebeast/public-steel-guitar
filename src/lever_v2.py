@@ -34,7 +34,7 @@ import cadquery as cq
 
 from . import dimensions as D
 from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
-from cadkit.fasteners import HEAT_SET, M4, NUT, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
+from cadkit.fasteners import M3, M4, NUT, NUT_END_SLIP, headed_screw, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
@@ -136,8 +136,10 @@ def block_x(lane: str, deg: float) -> float:
 #   * LOCATED by a rectangular TONGUE on the housing's end face, in the band over the lanes, that the cap's pocket
 #     slots onto ("similar to how the endplates attach to the chassis"). It holds Y and Z only. It is broken in
 #     the middle, where the clamp screw passes.
-#   * HELD along X by ONE CLAMP SCREW in the middle web: an M4 button (the 2.5 key) through the cap into a
-#     heat-set insert, its head on the cap's -X face. The other screws cannot hold it: at rest each spring's push
+#   * HELD along X by ONE CLAMP SCREW in the middle web: an M3 socket head (the 2.5 key) through the cap into an
+#     M3 insert used as a NUT (user, 2026-12-03): it DROPS IN from a slot in the housing's top onto the screw's
+#     axis, and the screw pulls it -X onto the slot's wall (CLAMP_WALL thick: that wall carries the clamp). The
+#     body closes the slot over it once the lever is on, so it stays put with the cap off. The other screws cannot hold it: at rest each spring's push
 #     on its tension screw (-X) and its rod's pull (+X) cancel in the cap, but with the knee pushing the block
 #     leaves its rod and the spring pushes the cap -X, up to spring_force(1.0) a lane, and the end stop's head
 #     floats (it is set by turning). The clamp takes both lanes at full throw, ~400 N.
@@ -145,7 +147,11 @@ def block_x(lane: str, deg: float) -> float:
 #     counterbore there; with the tension screws backed off each spring has 0.5 of room, nothing to push against.
 TONGUE_HW, TONGUE_Z, TONGUE_L = 17.5, (2.4, 4.8), 2.0   # |y| reach, z span (3 beads), run along -X
 TONGUE_GAP = 4.4                             # |y|: the tongue's halves stop here, either side of the clamp
-CLAMP_Z, CLAMP_L = 1.9, 25.0                 # the clamp screw's height (over the end stop's way, under the top)
+CLAMP_Z, CLAMP_L = 2.8, 30.0                 # the clamp screw's height (its slot's floor over the end stop's head
+                                             # room), its length: through the cap, the wall and the nut
+CLAMP_HEAD = (5.5, 3.0)                      # ISO 4762 M3: head od, height
+CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's slot (the insert's annulus pushes
+                                             # ~400 N through it: ~8 MPa of shear round the hole)
 
 
 def _whole() -> cq.Workplane:
@@ -197,8 +203,11 @@ def housing() -> cq.Workplane:
         y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
         h = h.union(box_at(TONGUE_L + 0.01, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0], x=X_LANE0 - TONGUE_L / 2 + 0.005,
                            y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
-    h = h.cut(fitted_insert_cutter(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0), HEAT_SET))
-    return h.cut(clearance_cutter(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0), CLAMP_L - (X_LANE0 - X_END) + 1.5))   # its tip, on past
+    x_nut = X_LANE0 + CLAMP_WALL
+    h = h.cut(clearance_cutter(M3, (X_LANE0 - TONGUE_L - 1, 0.0, CLAMP_Z), (1, 0, 0), X_END + CLAMP_L - X_LANE0 + TONGUE_L + 2.5))
+    nut = fitted_insert_cutter(M3, (x_nut, 0.0, CLAMP_Z), (1, 0, 0), NUT, roof=False)
+    d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
+    return h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
 
 
 def cap() -> cq.Workplane:
@@ -211,7 +220,7 @@ def cap() -> cq.Workplane:
         c = c.cut(box_at(TONGUE_L + CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
                          x=X_LANE0 - (TONGUE_L + CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
-    return c.cut(clearance_cutter(M4, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
+    return c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
 
 
 # THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
@@ -331,8 +340,9 @@ def assembly(deg: float = 0.0) -> list:
         out.append((f"lv_rod_{lane}", _screw(ROD_L, head_x + ROD_L, s * ROD_Y, LANE_Z)))
         out.append((f"lv_rod_insert_{lane}", fitted_insert(M4, (lug_x, s * ROD_Y, LANE_Z), (-1, 0, 0))))
     out.append(("lv_stop", _screw(STOP_L, contact_stop_tip(STOP_AT), 0.0, LANE_Z)))
-    out.append(("lv_clamp", _screw(CLAMP_L, X_END + CLAMP_L, 0.0, CLAMP_Z)))
-    out.append(("lv_clamp_insert", fitted_insert(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0))))
+    out.append(("lv_clamp", placed(headed_screw(M3, CLAMP_L, *CLAMP_HEAD, socket_af=2.5),
+                                   lambda w: _rot_z_onto(w, (-1, 0, 0)).translate((X_END - CLAMP_HEAD[1], 0.0, CLAMP_Z)))))
+    out.append(("lv_clamp_insert", fitted_insert(M3, (X_LANE0 + CLAMP_WALL, 0.0, CLAMP_Z), (1, 0, 0))))
     out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
     return out + sensor_refs()
 
