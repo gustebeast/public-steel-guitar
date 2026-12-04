@@ -151,6 +151,8 @@ _HEIGHT: dict = {
     "CP_Elec_10x10": 10.5,
     "QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm": 0.90,
     "R_1210_3225Metric": 0.65,
+    # the fret board's buck, LMR33630BDDAR (2026-12-03): DDA0008 "1.7 mm max height" (SNVSAN3F outline)
+    "Texas_DDA0008_HSOP-8-1EP_3.9x4.9mm_P1.27mm": 1.7,
 }
 _TAIL: dict = {
     # READ, not estimated (2026-10-04): HX's PZ1.27-2xNP WZ drawing gives the solder leg

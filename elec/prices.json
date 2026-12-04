@@ -935,9 +935,9 @@
       "what": "MA730GQ-Z C161798 -- JLCPCB parts API at qty 110"
     },
     "optical:U13": {
-      "usd": 2.1731,
+      "usd": 2.332,
       "verified": "v",
-      "what": "LMR33630BRNXR C2071384 -- JLCPCB parts API at qty 30"
+      "what": "LMR33630BRNXR C2071384 -- JLCPCB parts API at qty 20"
     },
     "ui_board:SW1": {
       "usd": 4.5542,
@@ -1280,7 +1280,7 @@
       "what": "DSHP01TSGER C3293141 -- JLCPCB parts API at qty 100"
     },
     "optical:C160": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
@@ -1487,252 +1487,252 @@
     "lever_sensor:C11": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C3": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/16V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/16V C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C4": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C7": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C8": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C9": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C100": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C101": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C102": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C103": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C104": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C105": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C106": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C107": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C108": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C109": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C110": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C115": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C116": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C117": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C118": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C119": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C121": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C125": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C128": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C129": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C135": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C136": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C137": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C138": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C139": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C141": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C142": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C143": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C144": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C145": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C161": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C163": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C165": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd1": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd10": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd2": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd3": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd4": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd5": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd6": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd7": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd8": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:Cd9": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "ui_board:C1": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C162": {
       "usd": 0.0928,
@@ -2590,57 +2590,57 @@
       "what": "TS3USB221ARSER C128396 -- JLCPCB parts API at qty 150"
     },
     "brain_board:C17": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C2": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C216": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C217": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C244": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C322": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C80": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/35V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C84": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/35V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C86": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/35V C13585 -- JLCPCB parts API at qty 270"
     },
     "brain_board:C90": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/35V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C4": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
@@ -2667,427 +2667,427 @@
     "lever_sensor:C12": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C13": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C14": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C15": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "lever_sensor:C16": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/16V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/16V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C116": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C117": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C118": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C120": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C121": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C122": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C123": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C124": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C125": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C126": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C127": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C128": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C129": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C13": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C130": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C131": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C132": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C133": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C137": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C139": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C14": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C140": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C165": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C166": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C167": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C168": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C169": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C170": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C18": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C19": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C202": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C22": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C220": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C226": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C227": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C228": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C230": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C233": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C234": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C237": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C238": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C241": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C245": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C247": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C250": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C259": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C26": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C28": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C296": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C299": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C3": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C30": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C300": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C315": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C323": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C4": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C43": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C44": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C46": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C47": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C48": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C50": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C52": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C54": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C55": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C56": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C57": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C59": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C60": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C61": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C62": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C65": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C67": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C8": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C85": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C91": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C96": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C97": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C180": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical:C183": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:U220": {
       "usd": 1.57,
@@ -4817,47 +4817,47 @@
     "brain_board:C235": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C260": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C261": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C262": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C333": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C68": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C94": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C95": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:C98": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/25V C307331 -- JLCPCB parts API at qty 3670"
     },
     "brain_board:U46": {
       "usd": 0.3185,
@@ -4995,52 +4995,52 @@
       "what": "SQD50P06-15L C3281500 -- JLCPCB parts API at qty 20"
     },
     "connector_board:C111": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C121": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C131": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C141": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C151": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C161": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C171": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C181": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C191": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "connector_board:C201": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
@@ -5072,207 +5072,207 @@
     "connector_board:C110": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C113": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C115": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C120": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C123": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C125": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C130": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C133": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C135": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C140": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C143": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C145": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C150": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C153": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C155": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C160": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C163": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C165": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C170": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C173": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C175": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C180": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C183": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C185": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C190": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C193": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C195": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C200": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C203": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C205": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C22": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C23": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C24": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C25": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C26": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C28": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C29": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C30": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C31": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C32": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:C9": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "connector_board:Q3": {
       "usd": 0.0559,
@@ -5915,9 +5915,9 @@
       "what": "VEMD8081 C3001848 -- JLCPCB parts API at qty 200"
     },
     "fret_led:U10": {
-      "usd": 2.1731,
+      "usd": 0.8244,
       "verified": "v",
-      "what": "LMR33630BRNXR C2071384 -- JLCPCB parts API at qty 30"
+      "what": "LMR33630BDDAR C544370 -- JLCPCB parts API at qty 10"
     },
     "fret_led:D1": {
       "usd": 0.0405,
@@ -6522,160 +6522,155 @@
     "optical_board:C115": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:C13": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:C14": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:C15": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:C2": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd1": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd10": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd2": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd3": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd4": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd5": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd6": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd7": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd8": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "optical_board:Cd9": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C11": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C12": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C13": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C14": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C15": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C16": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C17": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C18": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C19": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C32": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C33": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
-    },
-    "fret_led:C35": {
-      "usd": 0.0069,
-      "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C38": {
       "usd": 0.0069,
       "verified": "v",
-      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3680"
+      "what": "100nF/50V C307331 -- JLCPCB parts API at qty 3670"
     },
     "fret_led:C30": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "fret_led:C31": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "fret_led:C36": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },
     "fret_led:C37": {
-      "usd": 0.0835,
+      "usd": 0.0663,
       "verified": "v",
       "what": "10uF/50V C13585 -- JLCPCB parts API at qty 270"
     },

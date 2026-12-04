@@ -102,6 +102,7 @@ LCSC = {
     "WPN4020H4R7MT": "C98363",       # 4.7 uH, 4x4x2.0 closed-circuit, Isat 4.0 A (optical L1)
     "FXL0630-4R7-M": "C167220",      # 4.7 uH, 6.45x6.6x2.8 molded, 6 A / 9 A (brain_board L1, merged)
     "SWPA5040S4R7MT": "C48496",      # 4.7 uH, 5x5x4.0 shielded, Isat 3.50 A min (the LED bucks)
+    "LMR33630BDDAR": "C544370",      # the same 1.4 MHz buck in the padded HSOIC-8 (fret_led U10, elec/buck_cell_dda.py)
     "LMR33630BRNXR": "C2071384",     # the 1.4 MHz RNX part (the LED bucks, elec/buck_cell.py; optical U13)
     # -- motor_ctrl's parts that were values and not parts until the 2026-10-04 review --
     "PNR3015-150M": "C19634062",     # APV 15 uH 3015, Isat 1.4 A guaranteed; 906 (LMR16006 L1).

@@ -82,7 +82,7 @@ J1_ORDER = ", ".join("%d %s" % (i + 1, {"V24": "24 V"}.get(n, n))
                      for i, n in enumerate(LED_WAYS))
 J1_NETS = ", ".join("%d %s" % (i + 1, _J1_NET[n]) for i, n in enumerate(LED_WAYS))
 import placecheck  # noqa: E402
-import buck_cell as BC  # noqa: E402
+import buck_cell_dda as BC  # noqa: E402 -- the LMR33630 in its padded package (2026-12-03)
 from placecheck import check_placement  # noqa: E402
 
 P = Pin.types.PASSIVE
@@ -509,7 +509,7 @@ def _unconnected(panel, n_drv, n_zone):
                                   "drivers): left open, GS data 0" % (n_zone, n_drv))
         assert tuple(idle) == (21, 22, 23, 24), idle
     if panel == HARNESS:
-        d["U10.8"] = "LMR33630 PG: an open drain, left open as its sheet allows"
+        d["U10.4"] = "LMR33630 PG: an open drain, left open as its sheet allows"
         d["J1.MP"] = "the socket's two mounting lands: solder only"
     else:
         d["U%d.[56]" % n_drv] = "SCKO / SDTO of the last driver in the chain"
@@ -524,7 +524,7 @@ def _unconnected_all(trios):
         d["U%d" % k] = {"pins": " ".join(str(p) for p in idle),
                         "why": "constant-current sinks no fret uses (25 rows on %d drivers, a "
                                "pair at each end): left open, GS data 0" % n_drv}
-    d["U10.8"] = "LMR33630 PG: an open drain, left open as its sheet allows"
+    d["U10.4"] = "LMR33630 PG: an open drain, left open as its sheet allows"
     d["J1.MP"] = "the socket's two mounting lands: solder only"
     d["U%d.[56]" % n_drv] = "SCKO / SDTO of the last driver in the chain"
     return d
@@ -573,21 +573,23 @@ DRV_PAD_VIAS = ((-1.10, 0.0), (+1.10, 0.0), (0.0, -1.10), (0.0, +1.10))
 R_SERIES = "1k 1%"
 
 # ── the buck's cell in the bay: buck_cell's frame, +x towards the inductor ────────────
-CELL_Y = -5.00                       # U10: +Y of J1, which stands at the -Y edge
+CELL_Y = -4.10                       # U10: +Y of J1, which stands at the -Y edge (0.90 further
+                                     # for the padded package's longer cell, 2026-12-03)
+FUSE_DY = 24.80                      # F1 from the bay's datum: it did not move with the cell
                                      # and the output HF capacitor 2.2 from the -Y edge
-CELL_REFS = {"CIN_A": "C32", "CIN_B": "C35", "CBOOT": "C33", "CVCC": "C34",
+CELL_REFS = {"CIN_A": "C32", "CBOOT": "C33", "CVCC": "C34",
              "RFBB": "R11", "RFBT": "R10", "RFBP": "R12"}
 BULK_REFS = {"CIN_1": "C30", "CIN_2": "C31", "L1": "L1",
              "COUT_1": "C36", "COUT_2": "C37", "COUT_HF": "C38"}
 CELL_BULK = dict({ref: BC.BULK[role] for role, ref in BULK_REFS.items()}, **{
-    "TP1": (-9.75, +5.00, 0.0),      # +24V, past the input bulk's ground slab, stubbed off the feed
+    "TP1": (BC.TP_IN_X, +5.00, 0.0),      # +24V, past the input bulk's ground slab, stubbed off the feed
     "TP3": (+2.50, +5.00, 0.0),      # GND
     "TP2": (+12.50, +5.00, 0.0),     # the rail, beside the output bulk
 })
 cell_org = []                        # (origin, turn) of the cell as _supply placed it
 # every part of the bay: what moves, and on the v2 board turns over, as one block
 BAY_REFS = ("J1", "F1", "U10", "L1", "R10", "R11", "R12", "R21", "R22", "TP1", "TP2", "TP3",
-            "C30", "C31", "C32", "C33", "C34", "C35", "C36", "C37", "C38")
+            "C30", "C31", "C32", "C33", "C34", "C36", "C37", "C38")
 BACK_ROT = lambda rot: (180.0 - rot) % 360.0       # noqa: E731 -- a turned-over part's angle
 _SWAP = {"F.Cu": "B.Cu", "B.Cu": "F.Cu", "In1.Cu": "In2.Cu", "In2.Cu": "In1.Cu"}
 
@@ -702,22 +704,20 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
     # Measured against THIS board's floor: the eight drivers' own ICC is tens of mA
     # even with every LED dark, which puts the skip rate in the hundreds of kHz. It
     # only reaches the audio band at loads this board cannot present while powered.
-    # Pinout, SNVSAN3F Table 6-1 (VQFN column): 1 PGND, 2 VIN, 3 NC, 4 BOOT, 5 VCC,
-    # 6 AGND, 7 FB, 8 PG, 9 EN, 10 VIN, 11 PGND, 12 SW. TI: "connect the SW pin to NC
-    # on the PCB". PG unused. EN to VIN, which the datasheet allows.
+    # ⚠ AND SINCE 2026-12-03 THE PADDED PACKAGE, LMR33630BDDAR (elec/buck_cell_dda.py has
+    # why: the RNX has no thermal pad and sat at an estimated 113 C at full white).
+    # Pinout, SNVSAN3F Table 6-1 (DDA column): 1 PGND, 2 VIN, 3 EN, 4 PG, 5 FB, 6 VCC,
+    # 7 BOOT, 8 SW, pad AGND. PG unused. EN to VIN, which the datasheet allows.
     u = Part(name="LMR33630", ref_prefix="U", ref="U10", tag="U10", dest="NETLIST",
              tool="skidl", value=BC.U_VALUE,
              description="24 V -> %.2f V synchronous buck, %.1f MHz, 3 A (LCSC %s)"
                          % (V_RAIL, BC.U_FSW / 1e6, BC.U_LCSC),
-             footprint=BUCK_FP, pins=[Pin(num=n, func=P) for n in range(1, 13)])
+             footprint=BUCK_FP, pins=[Pin(num=n, func=P) for n in range(1, BC.U_PINS + 1)])
     sw, boot, vcc, fb = Net("SW"), Net("BOOT"), Net("BUCK_VCC"), Net("FB")
-    gnd += u[1], u[11], u[6]
-    v24 += u[2], u[10], u[9]
-    sw += u[3], u[12]
-    boot += u[4]
-    vcc += u[5]
-    fb += u[7]
-    Net("BUCK_PG_NC").connect(u[8])
+    for _net, _role in ((gnd, "GND"), (v24, "VIN"), (sw, "SW"), (boot, "BOOT"), (vcc, "VCC"),
+                        (fb, "FB"), (Net("BUCK_PG_NC"), "PG")):
+        for _n in BC.U_NETS[_role]:
+            _net += u[_n]
 
     # ⚠ THE VALUE IS THE PART NUMBER, for the reason optical.py gives at its own L1:
     # "4.7uH" does not specify an inductor, and saturation is what decides whether this
@@ -741,8 +741,6 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
             # "100nF" 0402 is its 16 V part (C1525). 100nF/50V is CL05B104KB54PNC, C307331,
             # also a basic part -- so every 100 nF on the board is that one line.
             ("C32", "100nF/50V", C_FP, v24, "buck input HF bypass -- VIN/PGND, pins 2 and 1"),
-            ("C35", "100nF/50V", C_FP, v24, "buck input HF bypass -- VIN/PGND, pins 10 "
-                                            "and 11, the pair on the other side"),
             ("C34", "1uF/25V", C_FP, vcc, "buck VCC bypass (TI: 1 uF, 16 V or more)"),
             ("C36", "10uF/50V", C12_FP, vrail, "rail output bulk"),
             ("C37", "10uF/50V", C12_FP, vrail, "rail output bulk"),
@@ -826,7 +824,7 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
         place[ref] = BC.at(org, turn, *BC.CORE[role])
     for ref, (dx, dy, rot) in CELL_BULK.items():
         place[ref] = BC.at(org, turn, dx, dy, rot)
-    place["F1"] = (col, CELL_Y + 29.80, 180.0)
+    place["F1"] = (col, FUSE_DY, 180.0)
     # the two series resistors, just past J1's courtyard on their own lands' lines (the
     # lands' centres are 3.25 +X of the pad centroid, the courtyard ends at 6.05, and
     # each stands on the line of the way it is in series with)
@@ -837,7 +835,7 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
         [("J1", J_FP), ("U10", BUCK_FP), ("L1", IND_FP),
          ("F1", "Fuse:Fuse_1206_3216Metric"), ("R10", R_FP), ("R11", R_FP), ("R12", R_FP)]
         + [(r, C12_FP) for r in ("C30", "C31", "C36", "C37")]
-        + [(r, C_FP) for r in ("C32", "C33", "C34", "C35", "C38")]
+        + [(r, C_FP) for r in ("C32", "C33", "C34", "C38")]
         + [(r, TP_FP) for r in ("TP1", "TP2", "TP3")]))
     if dy_bay:
         org = (org[0], org[1] + dy_bay)
@@ -1228,7 +1226,7 @@ def _manual_all(n_drv, n_zone, facts):
               "board it faced In1). The rail leaves L1 on 1.0 mm of laid copper to both output "
               "capacitors. Each driver's ground is its pad's five vias",
         "M4": "LMR33630 (SNVSAN3F 9.2.2.6 to 9.2.2.8). Input: 2 x 10 uF / 50 V 1206 on 24 V and "
-              "100 nF / 50 V at each of the RNX package's two VIN/PGND pairs. Bootstrap 100 nF / "
+              "100 nF / 50 V across the DDA package's one VIN/PGND pair. Bootstrap 100 nF / "
               "50 V. VCC 1 uF / 25 V. Output: TI's table for 12 V at 1.4 MHz is 4.7 uH and 4 x "
               "10 uF; this rail has 2 x 10 uF at the inductor and nine 4.7 uF at the drivers, "
               "62.3 uF by the markings, all 50 V parts at 29 %% of their rating. TI's equation 6 "
@@ -1265,16 +1263,17 @@ def _manual_all(n_drv, n_zone, facts):
                "panels at home and at every 10 mm of the slide-in, and nothing under the bay. "
                "ORDER NOTE: the leading (+X) bottom edge between the notches wants a 0.5 x 45 "
                "degree chamfer for the slide-in -- a fab edge-bevel remark, or a file by hand",
-        "M13": "the buck's cell is the keyhead board's, laid by elec/buck_cell.py and turned "
-               "over as one block (mirrored copper, the stack reversed), so its distances are "
-               "the laid ones measured there: C32 and C35 %s mm from VIN and from PGND at their "
-               "own pair, on the part's layer, on laid copper with no via in either loop; the "
-               "switch node a laid 0.5 mm track, %s mm from the pin to the inductor's land, no "
-               "via, no pour; R11 %s mm and R10 %s mm from FB on the far side of the package "
-               "from it; bootstrap %s mm from BOOT; VCC's capacitor %s mm from its pin. On this "
-               "board DRC reads 0 violations with that copper in place, which a wrong turn of "
-               "any cell part would not" % (facts["cin"], facts["sw"], facts["r11"],
-                                            facts["r10"], facts["boot"], facts["vcc"]),
+        "M13": "the buck's cell is elec/buck_cell_dda.py (LMR33630BDDAR, HSOIC-8 with pad, since "
+               "2026-12-03), laid by hand against TI's DDA layout and turned over as one block "
+               "(mirrored copper, the stack reversed). Laid distances, land edge to pad edge: "
+               "C32 %s mm from VIN and from PGND, on the part's layer, on laid copper with no "
+               "via in the loop; the switch node a laid 0.5 mm track, %s mm from pin 8 to the "
+               "inductor's land, over the bootstrap capacitor's own pad, no via, no pour; R10 "
+               "and R11 %s mm from FB on a 0.2 mm strip under the package, on the side away "
+               "from the switch node; bootstrap %s mm from BOOT; VCC's capacitor %s mm from its "
+               "pin. The thermal pad is joined to PGND's land on the front and has six vias "
+               "under its masked ends. DRC reads 0 violations with that copper in place"
+               % (facts["cin"], facts["sw"], facts["fb"], facts["boot"], facts["vcc"]),
         "M14": "L1 SWPA5040S4R7MT, 4.7 uH +-20 %%. Ripple 14.52 x (1 - 14.52/24) / (4.7 uH x "
                "1.4 MHz) = 0.87 A, so the peak at this board's %.2f A is %.2f A. Saturation "
                "(Sunlord: 30 %% inductance drop, 20 C) 3.50 A guaranteed, 3.90 typical; heating "
@@ -1294,16 +1293,20 @@ def _manual_all(n_drv, n_zone, facts):
         "M25": "TLC5971 (RGE): the pad is on GND, solid, with five vias (the centre and four on "
                "the axes between the paste panes) and paste in four panes. At full white a "
                "driver burns 0.68 W typical and 0.86 W worst; at TI's 38 C/W that is 26 to 33 C "
-               "over ambient. U10 has no pad: its heat leaves through the pins into the laid "
-               "slabs, a second ground band on both faces, and nine more vias. Loss, off TI's "
-               "24 V curve for this package at 1.4 MHz (figure 9-15) at 1.5 A: about 1.2 W, all "
-               "of it charged to the IC. Thermal resistance is an ESTIMATE, 57 C/W (TI's figure "
-               "9-4 gives 50 to 63 on four layers): 45 C ambient + 1.2 x 57 = 113 C against "
-               "125 C operating, 165 C shutdown, with EVERY fret at full white -- 100 channels "
-               "now, 8 more than the pair of boards this replaces, and the part hangs under the "
-               "board in still air. Margin 12 C on an estimate: the firmware's lights cap is "
-               "what keeps it off that corner, and a thermocouple on U10 at full white is a "
-               "bench item before the order",
+               "over ambient. U10 is the LMR33630 in its DDA package since 2026-12-03 (the RNX it "
+               "replaces has no pad and was estimated at 113 C here): pad on GND, joined to "
+               "PGND's land on the front, six vias under the pad's masked ends (none in the "
+               "paste) to the ground plane and to a 3 mm plate on the other face, which runs "
+               "into a 2 mm ground band on both faces with eleven more vias. Loss at 1.7 A out "
+               "of 24 V at 1.4 MHz: about 1.3 W (TI's RNX curve, figure 9-15, 1.2 W, plus 0.1 W "
+               "for the DDA's higher switch resistance, 95 / 66 against 75 / 50 mohm), all of "
+               "it charged to the IC. Thermal resistance is an ESTIMATE: about 30 C/W on TI's "
+               "four-layer copper curve for this package (figure 9-3), 42.9 on the JEDEC board. "
+               "45 C ambient + 1.3 x 30 = 84 C, 101 C at the JEDEC figure, against 125 C "
+               "operating and 165 C shutdown, with EVERY fret at full white and the part "
+               "under the board in still air. The lights cap (docs/fret-led.md section 11: half "
+               "of full white) stays the normal limit, about 65 C. NOT MEASURED: a "
+               "thermocouple on U10 at full white is a bench item before the order",
         "M26": "one link, a daisy chain. Read off TI's pin table (RGE): 1 SDTI, 2 SCKI, 5 SCKO, "
                "6 SDTO. SDT_IN and SCK_IN (from the cable through R22 / R21) reach U1 pins 1 "
                "and 2; each driver's 6 and 5 go to the next one's 1 and 2; U%d's are the end of "
@@ -1364,7 +1367,7 @@ def _manual_all(n_drv, n_zone, facts):
         "M40": "0R (the feed links: any 0402 jumper), 3k3, 7k68 (an E96 value), 100k, 200k, 1k, "
                "100 nF, 1 uF, 4.7 uF and 10 uF are stock values, and every capacitor's voltage "
                "is in its value. Do-not-substitute parts say so where they are defined: L1 and "
-               "U10 (elec/buck_cell.py: saturation, and heat), F1 (a part number: speed and "
+               "U10 (elec/buck_cell_dda.py: saturation, and heat), F1 (a part number: speed and "
                "63 V), the 4.7 uF, which must be the 50 V part on this rail, and the LED, whose "
                "3.0 to 3.4 V sets the rail",
     })
@@ -1384,8 +1387,10 @@ MEASURED = {
                 "round them on both outer layers. Paste only on soldered lands; stack-up and "
                 "the via choice are in ORDER.txt")},
     # the v2 board, routed 2026-12-03 (fv4): the longest driver-to-driver hop is SCK_2
-    "all": {"hop_mm": "84", "hop_ns": "0.5", "cin": "0.60", "sw": "4.4",
-            "r11": "1.17", "r10": "2.35", "boot": "1.07", "vcc": "0.42"},
+    # the buck's figures are the laid cell's own (elec/buck_cell_dda.py), land edge to pad edge
+    "all": {"hop_mm": "84", "hop_ns": "0.5", "cin": "0.72", "sw": "2.3",
+            "fb": "0.74", "boot": "0.72", "vcc": "0.72",
+            "r11": "0.74", "r10": "0.74"},      # the base text's keys; _manual_all replaces it
     "mid": {"hop_mm": "54", "hop_ns": "0.3", "m37": (
                 "elec/fab.py fret_led_mid, 2026-10-06, run after finish.py's refill and DRC; "
                 "gerbers and drill written together. Opened outside KiCad: every layer "
@@ -1770,11 +1775,11 @@ def build(panel):
         paths = [
             {"net": "+24V_IN", "from": "J1.%d" % BC.xh_way(LED_WAYS, "V24"), "to": "F1.1",
              "amps": round(i_24, 3)},
-            {"net": "+24V", "from": "F1.2", "to": "U10.2", "amps": round(i_24, 3)},
+            {"net": "+24V", "from": "F1.2", "to": "U10.%d" % BC.U_VIN_PINS[0], "amps": round(i_24, 3)},
             # the switch node, as HEATING current: the load with the inductor's triangle on it
             # (0.87 A pk-pk at 14.52 V out of 24 V, 1.4 MHz, 4.7 uH -- the note at L1), whose
             # RMS is sqrt(I^2 + ripple^2 / 12). The peak (I + 0.44) is the inductor's question.
-            {"net": "SW", "from": "U10.12", "to": ["L1.1"],
+            {"net": "SW", "from": "U10.%d" % BC.U_SW_PIN, "to": ["L1.1"],
              "amps": round((i_all ** 2 + 0.87 ** 2 / 12.0) ** 0.5, 2)},
             # the rail: out of the inductor, onto the plane, across the seam pogos. Held
             # to the WHOLE rail rather than the mid board's share, because the stretch
@@ -1791,7 +1796,7 @@ def build(panel):
             "JST_XH_S4B-XH-SM4-TB: tails -Y, mouth +Y, pad 1 at -X, the same post. Board: 1 the "
             "24 V way, 2 GND, 3 / 4 data (harness.XH_PINOUT / LED_DROP) (read 2026-11-18)"
         ),
-            BC.U_VALUE: "TI LMR33630 datasheet SNVSAN3F, Table 6-1, VQFN (RNX) column",
+            BC.U_VALUE: "TI LMR33630 datasheet SNVSAN3F, Table 6-1, HSOIC (DDA) column",
         }
         # ⚠ NO SECOND BARREL IN THE INDUCTOR'S LAND, which this board once declared. The
         # 5 x 5 part's land is 1.4 x 4.2 and the stitcher puts its own via IN it; a second
@@ -1808,26 +1813,27 @@ def build(panel):
         # left this net for last and its repair closed it with 24 mm of 0.20 track,
         # which is 0.93 A on copper sized for 0.7. Along the cell's own input slab's
         # line, so it arrives end-on.
-        _fx = -29.80                               # the fuse, in the cell's frame (_supply)
+        _fx = -(FUSE_DY - CELL_Y)                  # the fuse, in the cell's frame (_supply)
         _cell_t += [("+24V", "F.Cu", 0.50, [
             BC.at(*cell_org, dx=_fx, dy=-1.40)[:2],
             BC.at(*cell_org, dx=_fx + 1.30, dy=-1.40)[:2],
             BC.at(*cell_org, dx=_fx + 2.85, dy=0.15)[:2],
+            BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
             BC.at(*cell_org, dx=BC.BULK["CIN_2"][0], dy=0.15)[:2]]),
-            ("+24V", "F.Cu", 0.50, [BC.at(*cell_org, dx=-9.75, dy=0.15)[:2],
-                                    BC.at(*cell_org, dx=-9.75, dy=5.00)[:2]])]
+            ("+24V", "F.Cu", 0.50, [BC.at(*cell_org, dx=BC.TP_IN_X, dy=0.15)[:2],
+                                    BC.at(*cell_org, dx=BC.TP_IN_X, dy=5.00)[:2]])]
         _t, _v = _bay(_cell_t, BC.vias(*cell_org) + BC.heat_vias(*cell_org))
         notes["tracks"] = list(notes.get("tracks", [])) + _t
         notes["vias"] = notes["vias"] + _v
         notes["stitch_exceptions"] = BC.STITCH_EXCEPTIONS
         notes["supply_pins"] = dict({"U%d" % (k + 1): {"13": "VCC"} for k in range(n_drv)},
-                                    U10={"2": "VIN", "10": "VIN"})
+                                    U10={str(n): "VIN" for n in BC.U_VIN_PINS})
         waive = {
             **{"A34:%s/U10" % c: "the buck's own cell (elec/buck_cell.py): TI's layout example puts the "
                                  "input, bootstrap and VCC capacitors and the feedback divider against "
                                  "the package (SNVSAN3F 10.2), nearer than the fab's 1.00 mm "
-                                 "recommendation; 0402s beside a 2 x 3 mm VQFN, placed by machine"
-               for c in ("C32", "C33", "C34", "C35", "R11")},
+                                 "recommendation; 0402s beside the regulator, placed by machine"
+               for c in ("C32", "C33", "C34", "R10", "R11", "R12")},
             "A2:J1": "the harness plug, ahead of the fuse; the input capacitors C30-C32 "
                      "are on the fused side so a shorted one blows F1",
         }
@@ -1946,7 +1952,9 @@ BOARD_NOTES = {
     # 10 C): 0.93 A of 24 V wants 0.27 and was routed at 0.19-0.25; the 14 V rail's whole
     # 1.38 A left L1 on ONE 0.25 track and wants 0.47. The plane carries the rail the
     # length of the board -- these are the stubs that reach it.
-    "net_widths": {"+24V_IN": 0.40, "+24V": 0.40, "+14V5": 0.50},
+    # +24V_IN 0.80: it crosses the bay under the cell on an inner layer, which is half-ounce
+    # copper, and 1.01 A wants 0.30 mm of outer-layer equivalent there (power gate, 2026-12-03)
+    "net_widths": {"+24V_IN": 0.80, "+24V": 0.40, "+14V5": 0.50},
     "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
