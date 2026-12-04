@@ -487,7 +487,7 @@ RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stand
 BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
 CAP_CLIP = 6.0                               # the cap's clips: this much of the board's -X end, top and bottom
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
-TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
+TAIL_GROOVE = (1.1, Z_TOP - B, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
                                              # the board's top edge. z 1.1 keeps a bead over the rail's cavity
 HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 3.12: magnet face to the sensing point
@@ -513,19 +513,35 @@ def magnet_ring() -> cq.Workplane:
     return cq.Workplane("XY").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
 
 
+def sensor_board():
+    """bronner's ROUTED board (elec/geom/lever_sensor.geom.json) in the lever's frame, its plugs in. cadkit's board
+    frame is centred on the outline, +Y up, parts rising +Z, SEEN FROM THE PART FACE. Here the part face looks +Y
+    and the top edge +Z, and seen from +Y the lever's +X is to the LEFT, so board (x, y, z) -> (-x, z, y): a quarter
+    turn about X and a half turn about Z, NOT a relabelling of axes (which is a mirror image: the first routed
+    board was one, 2026-12-03). The sensor U4 is put on the axle and the outline is held to BOARD_X / BOARD_Z."""
+    from . import board_geom as BG
+    import json, os
+    g = json.load(open(os.path.join(BG.GEOM_DIR, "lever_sensor.geom.json"), encoding="utf-8"))
+    u4 = next(f for f in g["footprints"] if f["ref"] == "U4")
+    w = (BG.BOARDS.solid("lever_sensor", mated=True).rotate((0, 0, 0), (1, 0, 0), 90.0)
+         .rotate((0, 0, 0), (0, 0, 1), 180.0).translate((u4["x"], BOARD_Y, -u4["y"])))
+    x0, x1 = u4["x"] - g["outline_mm"][0] / 2, u4["x"] + g["outline_mm"][0] / 2
+    z0, z1 = -u4["y"] - g["outline_mm"][1] / 2, -u4["y"] + g["outline_mm"][1] / 2
+    assert max(abs(x0 - BOARD_X[0]), abs(x1 - BOARD_X[1]), abs(z0 - BOARD_Z[0]), abs(z1 - BOARD_Z[1])) < 0.011, (
+        "the routed lever board does not lie on its envelope with U4 on the axle: x %.2f..%.2f z %.2f..%.2f, "
+        "envelope x %.2f..%.2f z %.2f..%.2f" % (x0, x1, z0, z1, *BOARD_X, *BOARD_Z))
+    assert abs(g["thickness_mm"] - PCB_T) < 1e-6
+    # cadkit draws every through-hole tail as one 3.4 slab; these terminals' stand 2.5 under the board at most
+    tail = BG.BOARDS.TAIL["DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"]
+    w = w.cut(box_at(200.0, 10.0, 200.0, y=BOARD_Y - tail - 5.0))
+    bb = w.val().BoundingBox()
+    assert bb.ymin > BOARD_Y - TAIL_GROOVE[2] and bb.ymax < BOARD_Y + PCB_T + PLUG[1] + 0.05, "parts off the board's outer face: y %.2f..%.2f" % (bb.ymin, bb.ymax)
+    return w
+
+
 def sensor_refs() -> list:
-    """Magnet, board and the two pluggable terminals with their plugs in, as boxes."""
-    yb = BOARD_Y + PCB_T
-    out = [("lv_magnet", cyl_y(MAGNET[0], MAGNET[1], MAG_Y0)), ("lv_ring", magnet_ring()),
-           ("lv_board", box_at(BOARD_X[1] - BOARD_X[0], PCB_T, BOARD_Z[1] - BOARD_Z[0], x=sum(BOARD_X) / 2,
-                               y=BOARD_Y + PCB_T / 2, z=sum(BOARD_Z) / 2)),
-           ("lv_chip", box_at(CHIP_XZ[0], CHIP_H, CHIP_XZ[1], y=yb + CHIP_H / 2))]
-    for k in range(2):
-        x = HDR_X0 - k * (HDR[0] + HDR_GAP) - HDR[0] / 2
-        out.append((f"lv_header_{k}", box_at(HDR[0], HDR[2], HDR[1], x=x, y=yb + HDR[2] / 2, z=BOARD_Z[1] - HDR[1] / 2)))
-        out.append((f"lv_plug_{k}", box_at(HDR[0], PLUG[1], PLUG[0], x=x, y=yb + PLUG[1] / 2 + 0.01,
-                                           z=BOARD_Z[1] - HDR[1] - PLUG[0] / 2)))
-    return out
+    """Magnet, its ring and the routed board with its plugs in."""
+    return [("lv_magnet", cyl_y(MAGNET[0], MAGNET[1], MAG_Y0)), ("lv_ring", magnet_ring()), ("lv_board", sensor_board())]
 
 
 def width_budget() -> str:
