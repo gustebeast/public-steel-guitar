@@ -475,6 +475,14 @@ def _fret_x(n):
     return D.NUT_BLOCK_X + (D.BRIDGE_X - D.NUT_BLOCK_X) * (1 - 2 ** (-n / 12.0))
 
 
+# THE FRET PANELS END ON THE LAST LIT FRET (user, 2026-12-03): the deck is cut along fret 24's +X
+# edge exactly, so the fret field ends there and the pickup region starts there. Fret 24 is then the
+# +X twin of fret 0: its window is the band at the panel's edge and its LEDs stand just inside it
+# (src.deck_v2). The UI station hangs off this edge (ui_panel.knob_x).
+LAST_FRET = 24
+FRET_END_X = _fret_x(LAST_FRET) + INLAY_W / 2     # -152.55: the fret panels' +X face
+
+
 def _mark_x(n):
     return (_fret_x(n) + _fret_x(n - 1)) / 2        # the centre of the space behind fret n
 

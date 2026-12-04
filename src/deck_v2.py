@@ -108,7 +108,7 @@ SEAM_MARK_CLR = DL.MARK_D / 2 + 1.5             # ...and off any marker's centre
 PANEL_MAX = 235.0                               # the bed (memory bambu-usable-bed)
 LEAD_IN = 0.6                                   # the rails' and lips' lead-in at each -X end
 
-N_LIT = 24                                      # frets with LEDs (fret_led: 24 zones)
+N_LIT = DL.LAST_FRET                            # frets with LEDs (fret_led: 24 zones)
 
 
 def _db():
@@ -157,19 +157,24 @@ def _ui_shift() -> float:
     return _db().ui_parts()[1]
 
 
-def ui_cutter() -> cq.Workplane:
+# kept cannot see ui_panel through the import inside these, so they are keyed on the value the UI's
+# X is made from (memory: kept hidden module reads)
+UI_KEY = DL.FRET_END_X
+
+
+def ui_cutter(_key=None) -> cq.Workplane:
     from . import ui_panel as U
     return U.deck_cutter().translate((0.0, _ui_shift(), 0.0))
 
 
-def ui_mount() -> cq.Workplane:
+def ui_mount(_key=None) -> cq.Workplane:
     from . import ui_panel as U
     return U.deck_mount().translate((0.0, _ui_shift(), 0.0))
 
 
 def ui_x() -> tuple:
     """The UI station's x span (its cutter and cradle), 2 round."""
-    bbs = [w.val().BoundingBox() for w in (kept(ui_cutter), kept(ui_mount))]
+    bbs = [w.val().BoundingBox() for w in (kept(ui_cutter, UI_KEY), kept(ui_mount, UI_KEY))]
     return min(b.xmin for b in bbs) - 2.0, max(b.xmax for b in bbs) + 2.0
 
 
@@ -206,19 +211,37 @@ def zero_led_x() -> float:
     return block_face() + FL.LED_CRTYD / 2 + 0.2
 
 
+# FRET 24 IS FRET 0'S TWIN (user, 2026-12-03): the panels end on its +X edge (DL.fret_end_x), so
+# its window is the band at that edge and its LED row stands a courtyard's half and 0.2 inside the
+# board's +X end, which is BOARD_END_PLAY short of the panel's face. No stop wall past the board any
+# more: it would stand under the window. The board is held by its screws.
+BOARD_END_PLAY = 0.5
+
+
+def end_led_x() -> float:
+    return board_x()[1] - FL.LED_CRTYD / 2 - 0.2
+
+
 def lit_led_xs() -> list:
-    """The x of every lit row of LEDs: fret 0's, then frets 1 .. N_LIT."""
-    return [zero_led_x()] + [fx for n, fx in frets() if n <= N_LIT]
+    """The x of every lit row of LEDs: fret 0's, frets 1 .. N_LIT - 1, then fret N_LIT's. A row
+    is stepped -X off its fret line only where the next one's would leave no cell wall (fret 23's,
+    1.1, after fret 24's was pulled 2.55 inside the panel's end)."""
+    xs = [zero_led_x()] + [fx for n, fx in frets() if n < N_LIT] + [min(fret_x(N_LIT), end_led_x())]
+    room = FL.LED_CRTYD + FL.WALL                   # a courtyard and a two-bead wall
+    for i in range(len(xs) - 2, 0, -1):
+        xs[i] = min(xs[i], xs[i + 1] - room)
+    return xs
 
 
 def board_x() -> tuple:
-    """(x0, x1) of the LED board(s): from the nut block's face to past fret 24's LEDs."""
-    return block_face(), fret_x(N_LIT) + FL.LED_CRTYD / 2 + 1.0
+    """(x0, x1) of the LED board(s): from the nut block's face to BOARD_END_PLAY short of the
+    panels' +X face."""
+    return block_face(), DL.FRET_END_X - BOARD_END_PLAY
 
 
 def stop_x() -> tuple:
-    x0 = board_x()[1] + 0.5                     # the board's X play
-    return x0, x0 + D.MIN_WALL_2P
+    """Degenerate since 2026-12-03 (no stop wall): both at the panels' +X face."""
+    return DL.FRET_END_X, DL.FRET_END_X
 
 
 def _seam_ok(x: float) -> bool:
@@ -242,7 +265,8 @@ def seams() -> list:
     _, xe = deck_x()
     xa = deck_x()[0]                            # the panels end at the keyhead strip's +X face
     u0, u1 = ui_x()
-    s3 = _snap(u1 + 4.0, lo=u1)
+    s3 = DL.FRET_END_X + GAP / 2              # panel 3 ends ON fret 24's +X edge (2026-12-03)
+    assert u1 <= s3 - GAP / 2, f"the UI station reaches {u1:.2f}, past the panels' end {s3:.2f}"
     s1 = _snap(xa + (s3 - xa) / 3)
     s2 = _snap(xa + 2 * (s3 - xa) / 3, hi=u0)
     out = [xa, s1, s2, s3, xe]
@@ -361,10 +385,10 @@ def _panel_solid(k: int) -> cq.Workplane:
     # the UI station: v1's deck depth under its footprint, then its own cutter and cradle
     if keep_out:
         w = w.union(_box(max(x0, u0), min(x1, u1), wl["b0"] + SKIRT_CLR, -RAIL_OUT, 0.0, PZ + 0.01))
-        w = w.union(kept(ui_mount)).cut(kept(ui_cutter))
+        w = w.union(kept(ui_mount, UI_KEY)).cut(kept(ui_cutter, UI_KEY))
         # the pocket's -Y face reaches 0.1 into the skirt above its floor: take the skirt's face
         # back to it all the way down, so no 0.1 ledge is left under it
-        cb = kept(ui_cutter).val().BoundingBox()
+        cb = kept(ui_cutter, UI_KEY).val().BoundingBox()
         if cb.ymin < wl["b0"] + SKIRT_CLR + SKIRT_T:
             w = w.cut(_box(cb.xmin, cb.xmax, cb.ymin, wl["b0"] + SKIRT_CLR + SKIRT_T + 0.01, RIB_Z - 1, cb.zmin + 0.01))
     # the nut block's notch (panel 0): the block stands through it to the board's -X stop

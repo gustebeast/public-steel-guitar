@@ -3029,3 +3029,9 @@ change to the board's layout or its -X edge redraws it.
 - **The -X jack mirrors the +X one**, off the opening's +Y edge at 21.68 -X of the pickup centre. The piece is now only the opening plus a 1.6 end wall each side: 55.30 wide.
 - **The -Y jack is 5.6 +X of centre (was 11.2), and the -Y retention grub is 5.6 -X of centre (was centred).** With both +Y jacks pulled in, a jack at 11.2 let a pickup slid fully -X tip the plate: its weight fell 0.41 outside the three jacks. Now it is at least 2.26 inside at any slide, and the grub meets the pickup at least 7.7 in from its edge.
 - **The region is now the piece plus 5 small panels, each 10.90 wide, giving 6 positions.** The pickup's +X edge can sit anywhere from 26.6 to 93.3 mm from the string's termination.
+
+### Fret panels end on fret 24 (2026-12-03)
+- **The deck's fret panels now end exactly on fret 24's +X edge** (x -152.55), 10.3 further -X than before. Fret 24 is the twin of fret 0. Its window is the band at the panel's edge, its LED row stands 0.2 inside the LED board's +X end, and the board ends 0.5 short of the panel's face. There is no stop wall past the board any more, because it would stand under the window; the board is held by its screws. Fret 24's LED row is 2.55 -X of its fret line. Fret 23's row is stepped 1.11 -X so that a 1.6 cell wall still fits between them.
+- **The UI station moved 7.2 -X with the edge:** the knob body is 1.6 + 1.0 short of the panels' end.
+- **The pickup region is now the piece plus 6 small panels, each 10.78 wide, giving 7 positions.** The pickup's +X edge can sit anywhere from 26.6 to 103.6 mm from the string's termination.
+- **Waiting on:** the routed fret_led_mid board still ends at -149.7, with fret 24's LEDs on the fret line. It must end at -153.05 or further -X, with fret 24's row at -156.30 and fret 23's at -164.00. Until it is rerouted it overlaps the pickup piece in the -X-most slot by 232 mm3.
