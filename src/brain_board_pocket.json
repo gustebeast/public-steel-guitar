@@ -1,5 +1,5 @@
 {
- "board": "brain_board, ONE board, 167.73 x 100 x 1.6, FINAL position: the +X endplate comes OFF for a board swap and the board drops in at its final x (no slide; user 2026-11-19)",
+ "board": "brain_board, ONE board, 167.73 x 100 x 1.6, FINAL position. INSTALL (user 2026-11-30): the +X endplate comes OFF, the board slides -X along the floor groove to the stop of src/direct_bench._ob_channel, the endplate goes back on over its +X end; no screw",
  "source": "trial t1p (t1d placement (unrouted) + flush panel: J1/J2 1.5 past the edge, J5 0.85 toward it; jack counterbore/boss for the printed nut socket; user 2026-11-23)",
  "edge_x": 0.43,
  "minus_x_edge": -167.3,
@@ -7,14 +7,6 @@
   -108.24,
   -8.24
  ],
- "ui_clamp_notch": {
-  "x": [
-   -167.3,
-   -166.0
-  ],
-  "top_z": -16.4,
-  "note": "over this x the board's top edge is at top_z, not z[1] (ui_panel.clamp -Y bar ends -166.55)"
- },
  "geom_frame_origin_instrument_x": -83.435,
  "geom_frame_note": "geom.json is centred on the outline's bounding box (cadkit kicad_geom FRAME), which is board x 8.450: instrument x of geom x = -(geom x) + this",
  "laminate_y": [
@@ -464,5 +456,6 @@
   "hits": [],
   "within_1mm": [],
   "note": "the boss is cut by the laminate slot; checked against every other part's courtyard box and height, back-side bodies and THT tails"
- }
+ },
+ "corner_note": "the board's -X top corner is square since 2026-11-29 (the UI clamp's near bar stops 0.5 short of the board's end instead)"
 }

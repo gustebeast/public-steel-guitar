@@ -892,11 +892,10 @@ if __name__ == "__main__":
     out = "out/nut_flex_study"
     os.makedirs(out, exist_ok=True)
     draw(os.path.join(out, "nut_flex_study.png"))
-    asm = cq.Assembly()
-    for nm, wp in assembly():
-        asm.add(wp, name=nm)
-    asm.save(os.path.join(out, "nut_flex_study.step"))
-    for nm, wp in (("green", green()), ("shoe", shoe(0.0))):
-        cq.exporters.export(wp, os.path.join(out, f"nut_flex_{nm}.step"))
-    print(f"  wrote {out}/nut_flex_study.png, nut_flex_study.step, nut_flex_green.step, nut_flex_shoe.step"
-          f"  ({bad} FAIL)")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        for nm, wp in (("nut_flex_green", green()), ("nut_flex_shoe", shoe(0.0))):
+            print("queued", _pq.export_part(nm, wp, _PO(None, "as drawn"), "steel", note="nut flex study"))
+    print(f"  wrote {out}/nut_flex_study.png  ({bad} FAIL)")

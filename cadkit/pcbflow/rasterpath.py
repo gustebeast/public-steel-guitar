@@ -5,7 +5,8 @@
 pads on the net, the width the current needs, inner layers scaled to outer-equivalent) and
 prints PASS / WARN / FAIL per path from widepath.judge -- the model is described there. Exit 1
 on any FAIL. --open-ok (finish's pre-close gate only) reports a path with no copper at all as
-OPEN, not FAIL (widepath.judge open_is_fail); the pre-order gate never passes it.
+OPEN, not FAIL (widepath.judge open_is_fail); the pre-order gate never passes it. --json PATH
+also writes every verdict as JSON (power_gate.py; quality A1 grades widths from it).
 
 Widest (maximin) copper path between two points on ORDERED gerbers, no nets needed.
 Each copper layer is rasterised exactly as fabbed (traces, flashes, pour regions); layers
@@ -38,8 +39,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import widepath  # noqa: E402  (the shared core: close_last's CLOSE_POUR_GUARD=2 judges with it too)
 
 GD, NAME, RES = sys.argv[1], sys.argv[2], float(sys.argv[3])
-FILES = {"F": "F_Cu.gtl", "I1": "In1_Cu.g1", "I2": "In2_Cu.g2", "I3": "In3_Cu.g3", "I4": "In4_Cu.g4", "B": "B_Cu.gbl"}
-PLATING = widepath.PLATING
+FILES = {"F": "F_Cu.gtl", "I1": "In1_Cu.g1", "I2": "In2_Cu.g2", "I3": "In3_Cu.g3", "I4": "In4_Cu.g4",
+         "I5": "In5_Cu.g5", "I6": "In6_Cu.g6", "B": "B_Cu.gbl"}
+from copper import via_barrel_mm  # noqa: E402  (the one via barrel: copper.py)
 
 
 def macro_poly(name, params, macros):
@@ -191,11 +193,33 @@ for k, ops in layers.items():
     masks[k] = np.array(im, dtype=bool)
     print("  %s rasterised: %.1f %% copper" % (k, 100.0 * masks[k].mean()), flush=True)
 
-hole_px = [(px(hx, hy)[0], px(hx, hy)[1], math.pi * hd * PLATING) for hx, hy, hd in holes]
+hole_px = [(px(hx, hy)[0], px(hx, hy)[1], via_barrel_mm(hd)) for hx, hy, hd in holes]
 
 
 def layerset(s):
     return re.findall(r"I1|I2|F|B", s)
+
+
+def _mm(c, r):
+    """A pixel (col, row) as board mm (KiCad y down): gerber y is -board y."""
+    return (x0 + c * RES, -(y1 - r * RES))
+
+
+def _where(loc):
+    """widepath.locate's findings on the verdict line, in board mm: the bottleneck's place."""
+    if not loc:
+        return ""
+    out = []
+    for f in loc:
+        if f["kind"] == "vias":
+            pts = ",".join("(%.2f,%.2f)" % _mm(*p) for p in f["at"][:6])
+            lost = ",".join("(%.2f,%.2f) w%.2f" % (_mm(*p) + (w_,)) for p, w_ in f["lost"][:6])
+            out.append("vias %s-%s %.2f mm of barrel < %.2f at %s%s" % (
+                f["layers"][0], f["layers"][1], f["barrels"], f["t"], pts,
+                "; not counted (copper under t): " + lost if lost else ""))
+        else:
+            out.append("copper %s w %.2f at (%.2f,%.2f)" % ((f["layer"], f["w"]) + _mm(*f["at"])))
+    return "  WHERE: " + " | ".join(out)
 
 
 if sys.argv[4] == "--specs":
@@ -208,7 +232,9 @@ if sys.argv[4] == "--specs":
     # KiCad y runs down the board, gerber y up: a board point (x, y) is gerber (x, -y)
     gpx = lambda q: px(q[0], -q[1])
     open_is_fail = "--open-ok" not in sys.argv[6:]
+    json_out = sys.argv[sys.argv.index("--json") + 1] if "--json" in sys.argv[6:] else None
     n = {"PASS": 0, "WARN": 0, "FAIL": 0, "OPEN": 0}
+    rows = []
     for sp in data["specs"]:
         A = widepath.end_masks(shape, {k: [[gpx(q) for q in p] for p in ps] for k, ps in sp["a"].items()})
         B = widepath.end_masks(shape, {k: [[gpx(q) for q in p] for p in ps] for k, ps in sp["b"].items()})
@@ -220,9 +246,18 @@ if sys.argv[4] == "--specs":
             tag = "  declared neck (>= %.2f, <= %.2f mm): %s" % (dn["min_w"], dn["max_len"], dn["key"])
         elif r.get("declared_broken"):
             tag = "  DECLARED NECK BROKEN (wants >= %.2f wide, <= %.2f long): %s" % (dn["min_w"], dn["max_len"], dn["key"])
-        print("%s %-44s %5.2f A  %.2f mm (wants %.2f)  neck %s%s" % (
+        print("%s %-44s %5.2f A  %.2f mm (wants %.2f)  neck %s%s%s" % (
             r["verdict"], sp["name"], sp["amps"], r["width"], sp["need"],
-            "%.2f mm" % r["neck"] if r["neck"] != float("inf") else "-", tag), flush=True)
+            "%.2f mm" % r["neck"] if r["neck"] != float("inf") else "-", tag, _where(r.get("where"))), flush=True)
+        rows.append(dict(name=sp["name"], net=sp["net"], frm=sp.get("frm"), to=sp.get("to"),
+                         amps=sp["amps"], need=sp["need"], verdict=r["verdict"],
+                         width=round(r["width"], 3),
+                         neck=None if r["neck"] == float("inf") else round(r["neck"], 3),
+                         declared=r.get("declared"), declared_broken=r.get("declared_broken"),
+                         where=_where(r.get("where")).replace("  WHERE: ", "")))
+    if json_out:
+        json.dump(dict(neck_ratio=widepath.NECK_RATIO, res=RES, paths=rows),
+                  open(json_out, "w", encoding="utf-8"), indent=1)
     print("rasterpath: %d FAIL, %s%d WARN, %d PASS of %d power paths"
           % (n["FAIL"], "" if open_is_fail else "%d OPEN, " % n["OPEN"], n["WARN"], n["PASS"],
              len(data["specs"])))

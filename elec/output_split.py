@@ -174,8 +174,8 @@ IDLE_WHY = {
           "(the PHY is clocked on XI by Y2)",
     "U5": "LMR33630 PG: open drain, not read",
     "U6": "AP2112K pin 4 is the maker's NC",
-    "U13": "AP33772S FLIP, GPIO / VSEL (FA02 only), LED, DP / DN (moisture sensing, unused) and NC",
-    "U14": "AP33772S FLIP, GPIO / VSEL (FA02 only), LED, DP / DN (moisture sensing, unused) and NC",
+    "U13": "AP33772S -FA01: FLP, LED, DP / DN (moisture sensing, unused) and NC (2, 7, 10, 11, 14, 21)",
+    "U14": "AP33772S -FA01: FLP, LED, DP / DN (moisture sensing, unused) and NC (2, 7, 10, 11, 14, 21)",
 }
 PINOUT_VALUES = ("TYPE-C-31-M-12 S6B-XH-SM4-TB S6B-PH-SM4-TB INA226AIDGSR TS3USB221RSER LMR33630BRNXR "
                  "NMJ6HCD2 G6K-2F-Y-DC5 AO3400A STM32H743IIT6 AD8402ARZ10 TLV9061IDBVR TS5A3159DCKR "

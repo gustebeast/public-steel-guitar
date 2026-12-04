@@ -1144,9 +1144,30 @@ the UI ribbon and the shielded pickup cable are not twisted.
 - **Order out:** strings, nut block and keyhead endplate, keyhead panel (slide it about
   249 mm out, then unplug the fret lead at the Pi cap; see below), mid panel with the UI station on it (unplug the ribbon), then the bands and the
   pickup piece (unplug the pickup lead). In is the reverse.
-- **Tight spots on the way** (as drawn, plate at the bottom of its travel): the jack
-  screws' tips pass 0.3-0.4 mm over the foot-light lead, and the deck's -Y edge passes
-  0.3 mm from the optical board's USB cable. Dress both flat.
+- **Tight spots on the way** (as drawn, plate at the bottom of its travel): the deck's -Y
+  edge passes 0.3 mm from the optical board's USB cable. Dress it flat. The jack screws'
+  tips used to pass 0.3-0.4 mm over the foot-light lead; the M3 x 16 jacks stop 3.2 mm
+  higher (derived from the screw length, not re-swept).
+- **The three height jacks are M3 x 16 socket head cap screws (2026-12-01), 2.5 mm key.**
+  - Heat-set an M3 insert into the top of each of the plate's three bosses (pocket 4.75).
+  - Drop each screw into its pocket in the top of the pickup piece and thread it into the
+    plate from above. The head turns in the pocket and never tightens against anything.
+  - With the deepest pickup (22 mm) the plate sits at the bottom of its travel and each
+    screw engages 2.9 mm of its insert. That is enough for a pickup's weight.
+- **The plate cannot be lowered off its screws: it lands on two rails (2026-12-01).**
+  - WHAT: each end wall of the pickup piece has a 45 degree rail along its bottom edge, and
+    the plate's two X edges are chamfered underneath to sit on them. The rails catch the
+    plate 0.07 mm under its lowest setting.
+  - **The plate goes in like a drawer, from +Y,** on the bench, before the pickup and the
+    jack screws: lay its two long edges on the rails beyond the walls' +Y ends and slide it
+    -Y until its -Y arm meets the skirt. It no longer comes up from below.
+  - **A jack screw backed out too far** rises out of the deck top and lets go. The plate
+    stays on the rails with its insert under the hole: press the plate up lightly from the
+    pickup opening and thread the screw back in from above. Nothing has to come apart.
+  - WHY: before the rails, a screw backed out past its insert dropped that corner of the
+    plate, and reaching it meant taking the +X endplate off.
+  - WHY M3: the M4 button head's 8 mm pocket left a 0.35 mm wall beside the pickup opening.
+    The M3's 5.9 mm pocket leaves 1.6 mm (the two +Y jacks also moved 0.2 mm outward).
 
 ## The fret-light lead is plugged in before the keyhead panel slides home
 
@@ -1248,6 +1269,9 @@ belt-clamp travel. So:
   the board's centre.
 - Tighten the M2.5 screws from above (0.4 N m). Keep the lead's jacket over the board, not
   hanging off the +Y edge: that side is the clamp's travel.
+- **Boards from 2026-12-01 carry the smaller 2.54 mm plug at J8** (the motor plugs' family, 2 ways):
+  M1.6 slotted screws at 0.1 N m, strip 5-6 mm, 26-20 AWG. A pickup lead thinner than 26 AWG is
+  folded back on itself before it goes under the screw. Unplug it to rewire on the bench.
 
 
 ## R1 boards in hand, on the bench (2026-10-30)
@@ -2823,6 +2847,19 @@ removed (git history has it); the wood bench keeps its v2 nut block.
 - **Unverified:** the spring's grip loses 21 % of its turn to the channels (4 turns left,
   ~0.5 MPa). A hang test (~110 N for a day) on one printed collar is worth doing before a set.
 
+## Optical ribbon: plug it under the board, then lay the board on the plinth (2026-11-23)
+
+The optical board's end of the brain ribbon (brain J4, 20 ways) is a 2 x 10 1.27 mm header on
+the board's UNDERSIDE, at its -Y end (src/deck_v2_region.py J4, declared ahead of the board's
+redesign). It points -Z into a slot through the optical panel's plinth; the strip's top face is
+under the strings and has no room for a header and socket.
+  1. Feed the ribbon up through the slot from the body cavity (red stripe = way 1 = the -Y end).
+  2. Press the IDC socket onto J4 with the board held above the plinth, ribbon leaving +X
+     (toward the endplate).
+  3. Lay the board on the plinth, the socket dropping into the slot; ease the ribbon down as it
+     goes. Never press a seated board down onto a socket that has not gone into the slot.
+- The redesigned board carries this one part on B: two-sided assembly at JLCPCB.
+
 ## Wood bench, dual rod: string 6 with the shared guide rods (2026-11-24)
 
 String 6's bench rebuilt for the drivetrain as the instrument has it now. String 6's collar grips
@@ -3138,3 +3175,257 @@ Supersedes "the sled prints with its arm open" above where they differ. Applies 
 - The guide rods' seats in the base's posts are drawn 8.30 (cadkit `shaft_hole`, from the `coupons/shaft_fit` coupon: the second tightest of 8.25 / 8.30 / 8.35 / 8.40 fitted best). The rods push in by hand with no play. They were 8.45.
 - Plates: `dp_press_1.step` is the base ALONE; `dp_clamp_1.step` is the sled and the rear clamp. (All three miss one plate by about 1 mm, so the base is not shared.) The TPU band and tyres print on their own.
 - The screw holes through the sled's three roller pins are 5.0 (were 5.2): the pin's wall is then two whole beads (1.6). The rear clamp still floats +-0.5 on its screws before they are tightened.
+### Brain board: ribbon stripes to way 1, and the pickup plug (2026-11-30)
+
+The brain board's three ribbon headers are plain 1.27 mm pin headers. None has a shroud or a
+key, so an IDC plug fits either way round. The cable's stripe is the only guide.
+
+- **Stripe to way 1, at both ends, on all three ribbons.** Each header has a "1" printed beside
+  way 1 on the component side. The full pinout is printed on the back of the board.
+  - **J4 -> optical board J4**, 20-way. Way order: `OPT_RIBBON` in `elec/harness.py`.
+  - **J205 -> UI board**, 16-way. Way order: `UI_RIBBON`.
+  - **J240 -> connector board J1**, 30-way. Way order: `CONN_RIBBON`.
+- **J4 must not be turned.** A turned plug puts the ribbon's 5 V on the optical board's ground
+  and I2C clock wires. The brain board survives that; the optical board's converters do not.
+  Check the stripe at both ends of J4 before the first power-up.
+- **J240 survives a turned plug** (every rail lands on its own rail), but nothing works until
+  it is put right.
+- Plug all three with the power off, and plug the optical board before the first power-up.
+- **Pickup (J8)** is a 2-way pluggable screw terminal: unplug it, wire the pickup on the bench,
+  plug it back.
+  - Pin 1 is AGND, the coil's return. Pin 2 is PICKUP_HOT.
+  - The words are printed under the pins on the back, and a "1" marks pin 1 on the front.
+  - The screws are M2 slotted (2.0 mm blade), the same as the motor terminals.
+
+## Brain board: slides in from the +X end, no screws (2026-11-30)
+
+The brain board has no mounting screw. It is held by the body and by the +X endplate.
+
+- **Before the board:** the four anchor screws on the -Y wall go in first. They stay reachable
+  afterwards (the board's holder is scalloped round their heads), but it is easier with the
+  board out.
+- **To fit:** take the +X endplate off. Stand the board on its bottom edge in the groove in the
+  body floor, beside the -Y wall, parts facing +Y (toward the motors), jack and USB-C end
+  toward you. Push it along the groove (-X) until it stops. The last 2 mm of the far end goes
+  into a slot between the wall and a post; the stop is the fin behind that slot.
+- Plug the ribbons and the pickup lead, then slide the endplate back on over the board's
+  near end and screw the endplate down. The endplate's pocket holds that end in every
+  direction and keeps the board against the stop.
+- **Check:** with the endplate on, the board must not move along X by more than about half a
+  millimetre and must not rattle sideways at the far end. The far end may lift about 1 mm
+  before the deck panel's rib stops it; that is by design.
+- **To remove:** J5's panel nut off first (it clamps the endplate's boss to the jack: see the fit steps above), then the four M3 endplate screws and the endplate, unplug, and pull the board straight out +X. No screw holds the board itself.
+- The first board to go in should be pushed home by hand before anything is plugged: if it
+  binds in the last 2 mm, the slot printed tight -- say so before forcing it.
+
+## Connector board R1: two hooks and one screw (2026-12-01)
+
+- The board lies flat on the body floor at the nut end, parts up, motor plugs facing -Y. It
+  sits on five posts: the screw boss near its +X edge and four plain posts under its middle.
+- Fit the M4 insert into the boss first (heat-set, from above).
+- Tilt the board, -X edge down, and push that edge under the two hooks on the floor. Then
+  lower the +X end onto the boss and fit one M4 x 6 button screw with an M4 washer through the board's hole
+  (the generator's `mount_screw`; an M4 x 10 bottoms in the insert).
+- **Check:** the -X edge must not lift more than about 0.3 mm under the hooks, and the board
+  must not rock on the posts. If the edge will not go under a hook, say so before trimming.
+- Plug the motor leads after the board is screwed down. The front row's headers stand 1.9 mm
+  past the board's -Y edge; that is as designed.
+- **To remove:** unplug, take the screw out, lift the +X end and draw the board out +X.
+- Not yet printed: the hooks' 0.3 mm gap and the post heights are unproven on a real board.
+
+### Motor plugs: which wire goes where (2026-12-01)
+
+- Each motor plug is named on the board beside it: `STR1` .. `STR10` = string 1 .. string 10. The
+  key in the board's corner gives the order for all ten, counted from the end marked `1`:
+  **1 A+, 2 A-, 3 B+, 4 B-**.
+- A+, A-, B+, B- are the motor maker's own names for its four leads. For the official motor
+  (Leadshine 42CM06) the maker's sheet gives **A+ black, A- green, B+ red, B- blue**. NOT YET
+  CHECKED ON A MOTOR IN HAND: meter one before wiring ten -- black to green must read about
+  1 ohm, black to red open.
+- Wire all ten the same way and every string turns the same way for the same command. One coil's
+  two wires swapped (or the two coils swapped) only reverses that motor; nothing is damaged, and
+  the string's direction setting in firmware puts it right. A coil split across the pairs (one
+  wire on 2, one on 3) does not run: the motor buzzes.
+
+## Optical board R2: the ribbon header moved to the +Y end, and it is not keyed (2026-12-02)
+
+Replaces the header position in "Optical ribbon: plug it under the board" above; the three steps
+there still hold.
+
+- J4 is on the board's underside at its **+Y end** now (centre x -26.46, y +54.0 in the instrument),
+  way 1 toward -Y. The red stripe is way 1.
+- **The header has no shroud and no key: the socket goes on either way round.** Turned round it
+  puts the brain's 5 V on this board's ground, and the optical board is not built to survive that.
+  Check the stripe against the `1` mark on BOTH boards before pressing the socket on, and fit the
+  ribbon with the instrument unpowered. The brain only switches the optical board's 5 V on when its
+  firmware asks, so a first power-up with a turned ribbon shows as OPT_FAULT_N, not smoke -- but
+  do not rely on it.
+
+### Endplate: the axle seats are 8.30 (2026-12-01)
+
+- The endplate's bores for the 8 mm bridge and bend axles are drawn 8.30 (they were 8.40, which was a touch loose on the wood bench). A printed coupon with holes at 8.25 / 8.30 / 8.35 / 8.40 picked 8.30 for an 8 mm ground rod.
+- Expect the axle to push in by hand with no rattle. If it will not go in by hand, say so: do not ream the plastic.
+- Nothing else moved: the endplate's top and the string lanes are where they were.
+
+## Body: three sections, printed along X (2026-12-02)
+
+- The body prints in **three equal sections**, `body_0`, `body_1`, `body_2`, from -X to +X. Each one prints **-X face down on the bed**, building toward +X, so every seam is a bed face against a top face.
+- Section lengths: 210.4 mm each, a whole number of 0.4 layers. The body's -X face sits 0.15 short of the nut endplate's joint so that the total lands on the layer grid; the endplate screws pull it closed. With its keys, a section stands up to 216.4 on the bed. The footprint is 116 x 178, so two fit side by side on one X2D plate (232 across X), and the third goes on another plate.
+- **Assembly:** each seam has two square keys, one in each wall under the bar channel. Push the keys on one section's +X face into the sockets of the next section. The steel wall bars run through all three sections, and the endplate screws pull the stack tight.
+- **Anchor screws, depth guides:** under each screw head there is a bump that ramps 45 deg up off the wall from just past the tray's end fold. Drive each screw until its head stops on the bump. The head only catches the bump with its +X edge (1.2 mm), so stop when it touches, and don't crank it down. The fold bears on the bare shank -X of the bump, as before. The reference rib still places the tray and stops it falling back -X before the drivetrain is in.
+- **Antenna tab:** it is now square-topped with a cheek on each side. The cheeks lean down to the floor on the tab's -X side, 8 mm off the antenna axis. Tighten the nut with an 8 mm nut driver along the axis before the dipole goes on. An open-end wrench will not fit between the cheeks.
+- **Walls: 10.25 mm** (the channel for the thickest Metals Depot bar, 6.35 + 0.30, plus 0.2 clearance a side, and two beads of skin each side), down from 10.4. If a 1.6 skin does not print true over a section's height, go to three beads (11.85).
+- **Deck joint:** the groove down each wall top is now nozzle-made (the body prints along X), so it is cadkit's minimum for that pair: 5.4 wide and 9.1 deep at 0.30 clearance, with 2.4 lips. The panels' tongues are narrower to match. The clearance is extrapolated from a 12 mm coupon: print a deck-joint coupon first.
+- **Bars lower:** the bars now sit two beads under that groove, about 2 mm lower than before. Their holes moved with them (see Wall bars).
+
+### Wall bars: hot-rolled bar bought cut to length, drilled with jigs (2026-11-24, confirmed 2026-12-02)
+- **Buy:** Metals Depot F214312, 1/4" x 3-1/2" hot-rolled A-36, **cut to 25-1/4"** (641.35,
+  `direct_bench.bar_order_l`; their cut is +-1/16"). Two a instrument. Replaces the JLCCNC
+  laser-cut 6 mm bars (JLCCNC publishes no thickness tolerance for its sheet).
+- **Mill tolerances are designed in:** each channel fits the thickest bar (+0.30) and the widest
+  (+1/16"). The bar sits on its channel's floor; any extra width rises into the channel.
+- **The two datums:** mark each bar's **+X END** and **BOTTOM EDGE** before drilling, and fit
+  it that way round. Every hole is measured from those two.
+- **Length tolerance goes to the nut end:** the anchor screws hold the bar along X, and their
+  holes are measured from the +X end. So the +X end always stops 1.0 short of the +X endplate's
+  back wall. The nut end stops 2.5 to 5.6 short of the nut endplate's, depending on the cut, and
+  sits 3.4 to 6.6 into its pocket. Don't file the bars to length.
+- **Anchor holes:** use the drill plate `tools/wall_bar_drill_plate.step` (PETG-GF, printed face
+  down).
+  1. Lay the bar flat on the drill press table.
+  2. Push the plate onto the bar's face, its stop on the +X end and its lip under the bottom edge,
+     and clamp it.
+  3. Drill the four holes 3.3 through, oil, slow.
+  4. Tap them M4.
+- **End holes:** use the end cap `tools/wall_bar_drill_cap.step` (printed standing on its back).
+  1. Slide it over a bar end, the grooved wall held to the bar's face.
+  2. Drill the two holes 2.5 to the depth in `direct_bench._wall_bar` (11.5 at the nut end).
+  3. Tap them M3.
+  4. Repeat at the other end.
+  - The nut end's screws are M3 x 20, which reach 6.4 into the shortest bar and 9.5 into the
+    longest.
+- **Finish:** wire-wheel off the mill scale and spray cold-galvanizing paint before fitting.
+- **Tools:** a 3.3 and a 2.5 cobalt bit, M4 and M3 hand taps, cutting oil.
+- **Hole heights** (2026-12-02, the bars now sit lower, under the deck groove): the anchor holes
+  are 3.5, 26.5, 49.49 and 72.49 off the bottom edge, 157.5 from the +X end; the end holes 5.5
+  and 80.9 off the bottom edge. The drill press's anchor-hole risers were cut for the old
+  heights (3.5, 25.81, 48.13, 70.44): use the drill plate, or reprint the risers.
+
+### Nut datum and floor: stock 304 flat, cut to length (2026-11-24, ordered; confirmed 2026-12-02)
+- **Buy:** Metals Depot F512112, 1/2" x 1-1/2" 304 stainless flat, **cut to 3-1/2"**, two per
+  instrument (one datum, one floor). The model uses the bar exactly as bought: 12.7 x 38.1.
+  Was a JLCCNC-machined 12 x 32 datum and a 14 x ~37 floor.
+- **Datum:** the +X face stays on the fret-0 bar clearance, so the extra 6 mm sticks out -X,
+  over the strings. Grind the underside and the +X lower edge's R1.5 as before.
+- **Floor:** the -X face sits on the printed wall, as before.
+- **Holes only, no sawing:** drill the tie-screw clearance holes and counterbores in 304 with a
+  cobalt bit, cutting fluid and a slow speed. Don't file either bar to length.
+- **Checks** (`src/test/nut_flex_study.py`), all OK:
+  - The datum's bar force to level at fret 1 is 0.98 N (was 1.39).
+  - Stresses: datum 110 MPa, floor 115 MPa.
+  - The weakest clamp after 4 passes is 526 N (slip is 447).
+  - Tie threads go 9.7 and 11.1 into the standoff.
+- **Antenna moved 0.4 mm +Y** (base at y -73.6, was -74.0): the thicker, lower Metals Depot bar came within 14.8 mm of the dipole (the gate needs 15). It now sits about 15.2 from both the -Y wall bar and motor 8.
+- **All three sections print the same way again** (2026-12-02): `body_0`, `body_1` and `body_2` each print **-X face down**, building toward +X. (The middle section was briefly flipped; that is undone and the antenna is back at its old spot, x -238.0, still 15.2 mm from the nearest metal.)
+- **Seam keys at both seams:** two square pegs on each section's +X face go into sockets in the next section's -X face. Seat the pegs fully before tightening the endplates; they keep the sections lined up if the endplates come off.
+- **Antenna tab:** its -X face is a bridge between the two cheeks, so the hole there is not round for the first two layers. The first layer has a slot right across between the cheeks, and the second a square 6.5 mm on a side; the D-hole starts behind them. This is expected: the nut bears on the edges of the slot and the square, and the D still keys the thread. Tighten the nut with an 8 mm nut driver along the axis before the dipole goes on. **Unverified:** print `src/test/test_antenna_dhole.step` (`py -3.12 -m src.test.antenna_dhole --export`, -X face down) to check the bridge holds and the thread passes.
+- **Connector board posts and boss:** each is now round with a 45 degree ramp down to the floor on its -X side. Built along X, the old teardrop-in-plan posts started as a 4.9 mm edge with nothing under it. The ramps are under the board, below the boss top, and do not change where the board sits.
+- **print_check:** a narrow ceiling (one bead or under) now counts as a ledge only if a wall runs down from it along at least half its length, or it is a bridge held at two separate places. Otherwise it is reported as UNANCHORED. The old checker called the posts' tips ledges.
+
+### Optical R2: the board's -X strip and the endplate shelf (2026-12-02)
+- **The optical panel now reaches -X under the board's -X strip** (x -42 to -32, over the pickup piece). A thin plate the board's whole length runs out from the panel 0.3 mm above the pickup piece's top. It passes 0.4 mm under every part on the board's underside there.
+- **Five posts rise from that plate to the board's underside** where its -X edge is bare: y -46.7, -28.5, 11.75, 28.7 (4 mm wide) and 63.35 (1.9 mm wide). Each has a 1.3 mm flat pad under the board's edge and a 45 degree ramp on its +X side. Pick strikes on the -X edge now land on these posts instead of on a free edge 113 mm long.
+- **The pickup piece still slides through all three slot positions** with nothing touching the plate (0.0 mm3 swept, checked in 1 mm steps). Nothing on the piece stands above the deck top under the strip. The +X jack's key hole is outside the board's -X edge and stays open.
+- **Unverified: install order.** The plate overhangs the pickup piece's +X end when the piece is in slot 0. Sliding the piece along X under it is clear. If the piece is ever lowered straight down into slot 0, put it in before the optical panel.
+- **The endplate shelf is real now:** the 1.6 mm shelf over the board's +X strip is part of the bridge endplate (`direct_bench._endplate`, shape from `optical_comb.shelf()`). It runs from the joint face to the comb's rim, its top level with the endplate's top. Over the +Y regulators it is 1.0 thick (one bead) and clears the parts by 0.30. The separate `optical_shelf` stand-in is gone.
+- **print_check:** slivers narrower than 0.1 mm are no longer reported as UNANCHORED.
+
+### Optical R2: the narrow board's pocket, posts and endplate seat (2026-12-02)
+Replaces the -X plate, its five posts and the endplate shelf above: the board is narrower now (bronner),
+x -33.76 to -17.50 (`deck_v2_region.OPT_R2_X`: 1.6 mm -X over the pickup piece, 3.25 mm +X over the
+bridge endplate). Everything below is read off `elec/geom/optical_board.geom.json` and `OPT_R2_X`, so a
+change to the board's layout or its -X edge redraws it.
+- **The pocket under the board's underside parts** is open to the optical panel's -X edge, as before. When the parts reach within 1.5 mm of the panel's +X edge, the pocket runs through that edge too, and the board's +X end rests on the endplate instead of the plinth.
+- **The endplate seat:** from the endplate's joint face to 0.3 mm past the board's +X edge, across the board's length, the endplate is cut down to the board's underside (it gives up its comb bridges there). Any underside part that reaches past the joint face gets the pocket carried on into the endplate. The build stops if the board rests on less than 1.5 mm of seat.
+- **Posts at the panel's -X edge** go wherever the board's underside leaves a gap at least 1.6 mm wide in Y for a post and its ramp (a part over the ramp only counts where it stands lower than the ramp there; on the finished narrow board that is ten posts, one between each pair of strings) (up to 4 mm wide, clear of the J4 slot): a 1.3 mm flat pad under the board, 1.6 mm in from its -X edge, with a 45 degree ramp on its +X side. There may be none if the parts leave no gap.
+- **No more endplate shelf:** the comb's lid covers the board's +X strip (bronner).
+- **Install order:** with the -X plate gone, the pickup piece can go in or out with the optical panel in place.
+
+### Pickup tray sits +X in its piece, 1.6 end walls (2026-12-03)
+- **The pickup now sits 9.02 toward +X inside the pickup piece.** Its end walls are 1.6 thick (no light flange; the body is not lit). The tray fills the opening with 0.75 of air each side in X. The +X jack is 21.68 off the pickup centre on the +Y side, and its key hole is 2.9 clear of the optical board's -X edge.
+- **Sliding the tray in from +Y:** keep it about one bead (0.8) lower than its resting height while it passes under the +Y tenon, because the -Y retention boss is 0.22 too tall to pass level. Lift it to resting height before its X edges reach the rails, then push home. The rails stop it lowering below its lowest setting, as before.
+- **The pickup piece is trimmed to the pickup** (62.80 wide, was 73.34): the 1.6 end wall +X of the opening, and -X of it the -X jack's head pocket and a 1.6 wall. The boss relief under that jack opens out the -X face. The rest of the region is 4 small filler panels, each 11.76 wide. Move fillers from -X of the piece to +X of it to move the pickup -X in 11.81 steps. At each step the pickup's own ±6 slide on its plate covers the gap, so its +X edge can sit anywhere 26.6 to 85.8 mm from the string's termination.
+
+### Pickup: both +Y jacks off the opening's +Y edge, piece 55.30 (2026-12-03)
+- **The -X jack mirrors the +X one**, off the opening's +Y edge at 21.68 -X of the pickup centre. The piece is now only the opening plus a 1.6 end wall each side: 55.30 wide.
+- **The -Y jack is 5.6 +X of centre (was 11.2), and the -Y retention grub is 5.6 -X of centre (was centred).** With both +Y jacks pulled in, a jack at 11.2 let a pickup slid fully -X tip the plate: its weight fell 0.41 outside the three jacks. Now it is at least 2.26 inside at any slide, and the grub meets the pickup at least 7.7 in from its edge.
+- **The region is now the piece plus 5 small panels, each 10.90 wide, giving 6 positions.** The pickup's +X edge can sit anywhere from 26.6 to 93.3 mm from the string's termination.
+
+### Fret panels end on fret 24 (2026-12-03)
+- **The deck's fret panels now end exactly on fret 24's +X edge** (x -152.55), 10.3 further -X than before. Fret 24 is the twin of fret 0. Its window is the band at the panel's edge, its LED row stands 0.2 inside the LED board's +X end, and the board ends 0.5 short of the panel's face. There is no stop wall past the board any more, because it would stand under the window; the board is held by its screws. Fret 24's LED row is 2.55 -X of its fret line. Fret 23's row is stepped 1.11 -X so that a 1.6 cell wall still fits between them.
+- **The UI station moved 7.2 -X with the edge:** the knob body is 1.6 + 1.0 short of the panels' end.
+- **The pickup region is now the piece plus 6 small panels, each 10.78 wide, giving 7 positions.** The pickup's +X edge can sit anywhere from 26.6 to 103.6 mm from the string's termination.
+- **Done 2026-12-03 (rows only):** the routed fret_led_mid board now ends at -153.05 with fret 24's row at -156.30 and fret 23's at -164.00. It is still the 70.4 wide board with an ear; see the section below before fitting it.
+- **The LED board's +X stop (corrected 2026-12-03; the cradle is screwless, it was never held by screws):** two corner tabs hang off the rails' inner faces at the panels' +X end. They sit in 2.0 x 2.0 notches in the board's +X corners, outboard of the LEDs, and their tops ramp 45 degrees up to the rail just over the board. Slide the board in from -X until its corners meet the tabs (0.5 of play).
+
+### Fret light mid board: rerouted to the deck's rows, and it does not fit the new rails yet (2026-12-03)
+- **The mid board now ends at x -153.05** (207.45 long, was 210.80), with fret 24's LED row at -156.30 and fret 23's at -164.00, as the deck draws them. Its generator reads those from `src/deck_v2`, so the two move together.
+- **Do not fit this board to the new deck as it is.** The board is 70.4 wide with an ear off its +Y edge at the +X end (x -162.65 to -153.05, out to y +48.8) carrying the far M4 at (-157.85, +44.0). The new deck's rails have their inner faces at y +-40.3, so the ear and that screw would stand in the +Y rail. The deck draws an 80.0 wide stand-in instead of the real board.
+- **Fret 0 has no LEDs on any board.** The deck lights a row at x -608.9; the keyhead board ends at -607.5.
+- **Next:** both boards are respun to the screwless cradle: 80.0 wide (y +-40.0), no ear and no M4s, a 2.0 x 2.0 notch in each +X corner for the stop tabs, the first board starting at the nut block face (x -612.15) with fret 0's row, and the supply parts off the top face at that end. The quality items newer than these boards are closed in the same pass.
+
+### Optical board R2: pins, lid tab and one screw (2026-12-03, with bronner, quality A35)
+- **The board locates on two printed pins on the optical plinth.** The +Y pin goes through the round 3.00 hole at (-25.63, +67.25) and sets X and Y. The -Y pin goes through the 3.00 x 4.0 slot at (-25.63, -51.75) and sets rotation. The pins are 2.80, so there is 0.10 a side nominal. They are printed, so check that the board drops over them without forcing; shave a pin if it is tight. The plinth now runs out under both of the board's grown ends (y -54.5 / +70.0).
+- **The comb lid clamps the board.** Hook its +Y tab under the plinth's lip at the +Y end. Swing the -Y end down onto the board, then fit one M3 x 10 socket through the lid's -Y ear into the heat-set insert in the plinth's boss (axis -25.63, -58.75). Nothing screws through the board.
+- To remove it: undo the one screw, lift the -Y end, and slide the lid -Y off the lip.
+
+## Lever sensor boards from 2026-12-03 on: screw plugs, no switch to set
+
+This replaces the PH leads and the TERM switch in the lever sections above (KL-6, PB-0 and the
+2026-11-03 notes) for the respun board (67.0 x 16.9, parts on one face).
+
+- **Mounting.** The board lies bare-back on the lever housing's +Y face, terminals up, and
+  slides in from the housing's -X end under the clips until it meets the +X stop. The end cap
+  goes on after it and its tab closes the board in. No screw through the board.
+- **Wiring.** Each board has two 4-way plug-in screw terminals: **IN** (J1, the -X one) from the
+  connector board or the board before it, **OUT** (J2) to the next board. The four ways are
+  printed in front of each header: 5V, GND, H, L. A hop is four wires, way n to way n. Wire the
+  plug in your hand (M1.6 slotted screws, 26-20 AWG), then push it into its header; the leads
+  leave the plugs downward.
+- **IN and OUT are not interchangeable**: each board switches the 5 V of the next one.
+- **Do not put a lever plug in a motor header or a motor plug in a lever header.** They are the
+  same 4-way plug. The connector board names its ports in silk; check the name before the plug
+  goes in. (Open for review: a different way count would make this impossible.)
+- **No terminator switch.** The last board of each arm is terminated by firmware: the Pi learns
+  the chain order as the boards power up one after another and tells the last one. Nothing to
+  set on the bench, and nothing to forget.
+
+## Fret LED board v2 (2026-12-03): one board, slid in, no screws
+
+This replaces the two-board fret light (keyhead + mid, a seam of spring pins, two M4s each) in
+the sections above. One board, 459.1 x 80, lights frets 0 to 24.
+
+- **Before the nut endplate goes on**, slide the board into the deck from the nut end, LEDs up,
+  notched corners first, on the two rails' lips until the notches meet the deck's two corner
+  tabs at the bridge end. Nothing on top stands over 1.6 mm, so it passes under the comb walls.
+- **The supply is on the underside**, between fret 0 and fret 1: the harness socket J1 (mouth
+  toward -Y), the fuse, the regulator and its inductor, and three bare test pads (+24V, +14V5,
+  GND). Nothing there reaches past the lips.
+- **Plug J1 from below**, with the board in the deck: the 4-way lead from the connector board's
+  FRET LED plug (J4) rises to it. Push the housing in toward +Y until it latches.
+- **Fit the nut endplate.** Its face closes the end the board slid in from; that is what holds
+  the board along its length. There is no screw to fit and none to forget.
+- To take it out: nut endplate off, unplug J1, slide the board out toward the nut.
+
+### Fret LED board: the routed one in the deck (2026-12-03)
+- **The deck now draws bronner's routed fret_led board** (459.1 x 80, one piece) in place of the slab. It clears all three panels where it sits, and nothing touches it anywhere along its slide in from -X (checked every 10 mm). Its supply bay hangs under the -X end, x -605..-591, down to z -12.95. Nothing is under it there.
+- **Install:** with the keyhead (nut endplate) off, slide the board in from -X, +X end first, LEDs up, along the lips, until its corner notches meet the stop tabs. Plug the connector board's FRET LED lead into J1 from -Y before the keyhead goes back on. The keyhead's face then closes the -X end.
+- **Its leading (+X) bottom edge wants a 0.5 x 45 degree chamfer** to ride over a lip step between panels: a fab edge-bevel note, or file it by hand.
+
+## Grip threads and leadscrew model built by the shared helix helper (2026-12-03)
+
+Nothing changes at assembly. The collars' and plugs' spring grooves, and the drawn leadscrew, are now built by `cadkit.threads.helical_body` instead of a groove cut from the wall one turn at a time.
+
+- The groove is the true round arc now (it was 32 flats). Each part's volume moved by under 0.6 mm3, so already-printed collars and plugs are the same parts.
+- The thread fits (groove diameters and clearances) are unchanged.
+- All ten collars and ten plugs build in about 70 s where they took about 20 minutes.

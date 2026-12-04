@@ -5,6 +5,11 @@
 violation. A count is not a check -- see cadkit.pcbflow.netcheck.classify_violations.
 """
 
+# Every board here must state its pour clearance: cadkit's layout refuses one that leaves it
+# to KiCad's 0.5 mm default (layout.zone_clearance_check). brain_board lost output_panel's 0.2
+# in the merge and ran every pour at 0.5 with no word said (2026-11-24).
+REQUIRE_ZONE_CLEARANCE = True
+
 
 def optical_declared(vtype, refs):
     """The optical board's sensing cell: an IR emitter between its own two detectors.
@@ -45,6 +50,18 @@ def optical_declared(vtype, refs):
     # Named as a pair rather than waved through by footprint type on purpose: a genuine
     # courtyard overlap involving a test pad should still fail.
     if set(refs) == {"TP8", "R30"}:
+        return True
+    # optical R2, narrow board (2026-12-03): each string half's gate resistor Rg stands on top between its own
+    # drain transistor Qd and the next half's, and the two courtyards meet at one corner -- the flow reports
+    # the contact as an overlap of 0.000 mm2 (20 of them, one per half). The lands are 0.9 mm apart. Only
+    # this pair, only within one half.
+    g = [_re.fullmatch(r"(Rg|Qd)(\d+[AB])", r) for r in refs]
+    if all(g) and {x.group(1) for x in g} == {"Rg", "Qd"} and g[0].group(2) == g[1].group(2):
+        return True
+    # ...and one string's two gate resistors, Rg<n>A / Rg<n>B, whose courtyards came to touch when each half's
+    # group was nudged for the assembly spacing to the emitter switch between strings (2026-12-03, quality A34
+    # passes: the parts themselves keep the assembler's room). Only the two halves of one string.
+    if all(g) and {x.group(1) for x in g} == {"Rg"} and g[0].group(2)[:-1] == g[1].group(2)[:-1]:
         return True
     m = [_re.fullmatch(r"(D|PD)(\d+)([AB]?)", r) for r in refs]
     if not all(m):

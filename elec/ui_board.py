@@ -433,6 +433,26 @@ for _i in range(7):
     PLACEMENTS["R%d" % (_i + 1)] = (round(_R_X0 + _i * _R_DX, 3), _R_Y, 90.0)
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "into": "the underside of the deck panel at the UI station (src/ui_panel.py)",
+        "locate": {
+            "x": {"by": "two 4.0 deck spigots through the board's 4.6 holes", "play": 0.3},
+            "y": {"by": "the same two spigots (they also fix its rotation)", "play": 0.3},
+            "z": {"by": "three deck posts and the screw boss on the top face; the clamp plate "
+                        "(ui_clamp) under it"},
+        },
+        "retain": [
+            {"by": "part", "what": "the clamp plate under the board, its -X tongue in a printed keeper"},
+            {"by": "screw", "what": "the clamp plate's one M4 x 10, through the board into a "
+                                    "heat-set insert in the deck boss",
+             "xy": list(UI.SCREW_XY),
+             "why": "the board hangs under the deck: the knob and the screen press it down from "
+                    "above, so the plate that carries it needs one fastener, and it passes "
+                    "through the board to reach the boss"},
+        ],
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # keepout_d: what lands on the board round each hole, from the CAD (src/ui_panel.py) -- the
     # M4's deck-side boss, and each spigot's O(SPIGOT_D + 2) post. pcbflow's place_flow turns it
@@ -739,6 +759,7 @@ BOARD_NOTES = {
     "mounting_hole_xy": UI.SCREW_XY,
     "single_sided": True,      # every part on the deck-facing face
     "qty_per_instrument": 1,
+    "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
 

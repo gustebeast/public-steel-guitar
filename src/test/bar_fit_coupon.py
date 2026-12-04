@@ -76,11 +76,8 @@ def coupon():
 
 
 if __name__ == "__main__":
-    main = pathlib.Path(__file__).resolve().parents[2]
-    if main.name.startswith("public-steel-guitar-"):          # a worktree: the main checkout's coupons/
-        main = main.parent / "public-steel-guitar"
-    out = main / "coupons" / "bar_fit.step"
-    out.parent.mkdir(exist_ok=True)
-    export_print(coupon(), PO(None, "models as printed: every block on its bed face"), str(out))
+    from cadkit import print_queue as pq              # STEPs only into step_files/ (user, 2026-12-03)
+    out = pq.export_part("test_bar_fit", coupon(), PO(None, "models as printed: every block on its bed face"),
+                         "petg-gf", note="wall bar fit coupon")
     bb = coupon().val().BoundingBox()
     print(out, "%.1f x %.1f x %.1f" % (bb.xlen, bb.ylen, bb.zlen), "steps", STEPS)

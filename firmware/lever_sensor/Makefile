@@ -18,7 +18,7 @@ B     := build
 VSRC := $(EXAM)/SRC/Core/core_riscv.c \
         $(wildcard $(EXAM)/SRC/Peripheral/src/*.c)
 VOBJ := $(patsubst %.c,$(B)/v/%.o,$(notdir $(VSRC))) $(B)/v/system_ch32v20x.o
-OBJ  := $(B)/main.o $(B)/hw.o $(B)/lever.o $(B)/ma730.o $(B)/startup.o $(VOBJ)
+OBJ  := $(B)/main.o $(B)/hw.o $(B)/lever.o $(B)/tle5012b.o $(B)/startup.o $(VOBJ)
 BOBJ := $(B)/boot.o $(B)/hw.o $(B)/lever.o $(B)/ldr.o $(B)/startup_m.o $(VOBJ)
 
 CFLAGS := -march=rv32imac_zicsr_zifencei -mabi=ilp32 -msmall-data-limit=8 -Os -g \
@@ -34,7 +34,7 @@ vpath %.c . $(sort $(dir $(VSRC)))
 $(B)/v/%.c: %.c | $(B)/v
 	sed -e 's/interrupt("WCH-Interrupt-fast")/interrupt/' $< > $@
 
-# WCH's system file, from the GPIO example, at 48 MHz off the crystal: the MA730's SPI divider and
+# WCH's system file, from the GPIO example, at 48 MHz off the crystal: the sensor's SPI divider and
 # the CAN timing are both worked from it. Checked, so a changed upstream file stops the build.
 $(B)/v/system_ch32v20x.c: $(EXAM)/GPIO/GPIO_Toggle/User/system_ch32v20x.c | $(B)/v
 	sed -e 's|^#define SYSCLK_FREQ_96MHz_HSE|//#define SYSCLK_FREQ_96MHz_HSE|' \
@@ -52,7 +52,7 @@ $(B)/v/%.h: $(USER)/%.h | $(B)/v
 $(B)/v/%.o: $(B)/v/%.c $(HDRS)
 	$(CROSS)gcc $(CFLAGS) -include stddef.h -w -c $< -o $@
 
-$(B)/%.o: %.c lever.h ldr.h hw.h ma730.h $(HDRS) | $(B)/v
+$(B)/%.o: %.c lever.h ldr.h hw.h tle5012b.h $(HDRS) | $(B)/v
 	$(CROSS)gcc $(CFLAGS) -c $< -o $@
 
 $(B)/startup.o: $(EXAM)/SRC/Startup/startup_ch32v20x_D6.S | $(B)/v

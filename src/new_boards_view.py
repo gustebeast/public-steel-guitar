@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+import math
 import os
 import sys
 
@@ -58,6 +59,9 @@ VIEW_HEIGHT = {
     # brain_board parts with no height in the project table (the view raised KeyError
     # at HEAD, 2026-11-14; geom = the mL2 trial): from the drawings where read
     "L_CommonModeChoke_Coilank_ACM2012": 1.3,     # TDK ACM2012: 2.0 x 1.2 x 1.3
+    # read 2026-11-30 (the view raised KeyError on the kept v6 geom): each from its TI outline
+    "SSOP-8_2.95x2.8mm_P0.65mm": 1.3,        # U214 SN74LVC1G139DCT: DCT0008A, "SSOP - 1.3 mm max height"
+    "TSOT-23-6": 1.1,                        # TLV6700DDC: DDC0006A, "SOT-23 - 1.1 max height"
     "Converter_DCDC_Murata_MEE1SxxxxSC_THT": 10.0,   # U30 B0509S-1WR3: 11.50 x 6.0 x 10.0 (Mornsun)
     "L_CommonModeChoke_Wuerth_WE-SL5-HC": 5.0,    # ESTIMATED: Wurth's PDF refused the fetch -- read it
     "Fuse_2920_7451Metric": 2.0,             # F204 2920L200/60GR: ESTIMATED (conservative) -- read Littelfuse's drawing
@@ -81,11 +85,11 @@ BOARDS = BG._with_revs(Boards(BG.GEOM_DIR, height={**BG.HEIGHT, **VIEW_HEIGHT}, 
                                  if BG._FONT else {})))
 
 BRAIN_Y, BRAIN_DX, BRAIN_Z = -66.0, -360.0, -71.0
-# connector_board: FLAT ON THE FLOOR, component side up (+Z), its own frame's centre at
-# instrument (-572.175, -9.55) PROPOSED 11-15 (three rows, user), underside z -107.2 (notes "frame", branner
-# 11-13). Drawn MATED: J11-J20's plugs (side_plug_run) and the PH / XH housings, what the
-# nut block, the endplates and the cable path have to clear.
-CB_X, CB_Y, CB_Z = -572.175, -9.55, -102.2
+# connector_board R1 (routed, a7c42580): FLAT on the body's posts, component side up (+Z), its own
+# frame's centre (the 100 x 100 outline's) at instrument (-572.65, -14.0), underside z -102.2.
+# Drawn MATED: J11-J20's plugs (side_plug_run) and the LED plugs, what the nut block, the
+# endplates and the cable path have to clear. _cb_check() holds it to the body's seat.
+CB_X, CB_Y, CB_Z = -572.65, -14.0, -102.2
 OB_BACK_Y, OB_Z = -87.5, -58.24                    # brain_board's back face, centre z (branner)
 # ITS X IS READ, NOT TYPED (lead, 2026-11-19): geom.json is centred on the outline's bounding box
 # (cadkit kicad_geom), so every outline change moves its origin -- the 167.73 board's sits 8.45
@@ -114,15 +118,34 @@ def _build(board):
     solid (laminate + every part, BOARDS.solid) and its silkscreen (BOARDS.ink). The web
     export finds the board by its lettering and swaps the boxes for KiCad's coloured models
     (cadkit.web.boards), so the two must be posed alike and the parts must not be split off."""
-    return (BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED),
-            BOARDS.ink(board))
+    solid = BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED)
+    if board == "optical_board":
+        # the ten emitters shine UP THROUGH the board: their 2.3 mm plated holes are open (the user,
+        # 2026-12-02: "there still aren't holes for the emitters"). BOARDS.solid drills nothing.
+        import json as _json
+        import os as _os
+        import cadquery as _cq
+        g = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                          "elec", "geom", "optical_board.geom.json")))
+        n = 0
+        for f in g["footprints"]:
+            if "Hole" not in f["fpid"]:
+                continue
+            hole = next(l["hole"] for l in f["lands"] if l.get("hole"))
+            pts = [tuple(float(v) for v in q.split(",")) for q in hole.split()]
+            solid = solid.cut(_cq.Workplane("XY").polyline(pts).close().extrude(g["thickness_mm"] + 0.02)
+                              .translate((0, 0, -0.01)))
+            n += 1
+        assert n == 10, "expected ten emitter holes, cut %d" % n
+    return (solid, BOARDS.ink(board))
 
 
 # parts the project draws as THE PART, not a box (as output_panel's J8 is: src/screw_terminal.py,
 # the slotted MX128 -- one flat blade for it and the motors' terminals)
 # brain_board's J8 is a 3.5 mm terminal now (screw_terminal draws the 5.00-pitch MX128 and
 # asserts it): drawn as its box until screw_terminal learns the part (2026-11-14)
-SKIP = {}
+# optical_board's J4 (the ribbon header underneath) is drawn by src.deck_v2_region with its socket
+SKIP = {"optical_board": ("J4",)}
 # boards drawn with their plugs in (BOARDS.solid(mated=True)): NONE. This is a view, not a fit
 # study, and a mated solid carries each side-entry plug's RUN as a bare box (SIDE_PLUG_RUN)
 # that no model replaces -- J11-J20 showed as big boxes in front of the screw terminals
@@ -156,6 +179,47 @@ CM5_STEP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "elec", "models", "CM5R5-3dsteps.step")
 
 
+def _cm5_seat():
+    """The pin-1-side CM5 hole AS THE BOARD HAS IT (cm5_mech.check_fit on the brain board's
+    geom.json): the view draws the module on the board's own holes, never on cm5_mech.HOLE0.
+
+    ⚠ WHY (user, 2026-11-25: "enforce that the render places the CM5 accurately"): the routed
+    board's CM5 group (J201/J202 and the four holes) sat 8.4 mm -X of HOLE0, the view drew the
+    module at HOLE0, and J201 showed bare beside the module. A board the module cannot fit
+    (holes not one CM5IO rectangle, or a DF40 pad > 0.1 mm off its seat on them) STOPS the
+    view rather than drawing a module where it would not go."""
+    import json as _json
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec"))
+    import cm5_mech as CM5
+    g = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec", "geom",
+                     "brain_board.geom.json")
+    h0, bad = CM5.check_fit(_json.load(open(g)))
+    if bad:
+        raise SystemExit("new_boards_view: the CM5 does not fit the brain board -- %s" % "; ".join(bad))
+    return h0
+
+
+def _plugs_on_receptacles(plugs, tol=0.15):
+    """The STEP's two DF40 plugs (already moved into the board frame) must sit centred on J201 /
+    J202's receptacles: a wrong turn or offset in _cm5_step stops the view."""
+    have = []
+    for s in plugs:
+        b = s.BoundingBox()
+        have.append(((b.xmin + b.xmax) / 2.0, (b.ymin + b.ymax) / 2.0))
+    for ref in ("J201", "J202"):
+        fx0, fx1, fy0, fy1 = BG.footprint("brain_board", ref)["fab"]
+        cx, cy = (fx0 + fx1) / 2.0, (fy0 + fy1) / 2.0
+        near = [p for p in have if abs(p[0] - cx) < 5.0 and abs(p[1] - cy) < 15.0]
+        if len(near) != 1:
+            raise SystemExit("new_boards_view: no CM5 STEP plug over %s at (%.2f, %.2f); plugs at %s"
+                             % (ref, cx, cy, [(round(x, 2), round(y, 2)) for x, y in have]))
+        px = sum(p[0] for p in near) / len(near)
+        py = sum(p[1] for p in near) / len(near)
+        if math.hypot(px - cx, py - cy) > tol:
+            raise SystemExit("new_boards_view: the CM5 STEP's plug over %s is %.2f mm off it (%.2f, %.2f vs %.2f, %.2f)"
+                             % (ref, math.hypot(px - cx, py - cy), px, py, cx, cy))
+
+
 def _cm5_step(t):
     """(pcb, top parts, plugs) of Raspberry Pi's CM5 STEP in the brain board's frame, or None.
 
@@ -170,13 +234,20 @@ def _cm5_step(t):
         return None
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "elec"))
     import cm5_mech as CM5
-    x0, y0, x1, y1 = CM5.outline()
+    x0, y0, x1, y1 = CM5.outline(_cm5_seat())
     z0 = t + CM5.STANDOFF_H
     sols = cq.importers.importStep(CM5_STEP).solids().vals()
     pcb = max(sols, key=lambda s: s.Volume())
     move = lambda s: s.rotate((0, 0, 0), (0, 0, 1), 90).translate((x1, y0, z0 - 0.03))
-    plugs = [move(s) for s in sols if s is not pcb and s.BoundingBox().zmax < 0.05]
-    tops = [move(s) for s in sols if s is not pcb and s.BoundingBox().zmax >= 0.05]
+    # the two DF40 plugs: the solids hanging to the stack's full depth (z -1.11) and 21.5 long; the
+    # module's ~400 other underside parts (passives, z > -0.85) ride with the top parts
+    is_plug = lambda s: (s is not pcb and s.BoundingBox().zmin < -1.0
+                         and max(s.BoundingBox().xlen, s.BoundingBox().ylen) > 15.0)
+    plugs = [move(s) for s in sols if is_plug(s)]
+    if len(plugs) != 2:
+        raise SystemExit("new_boards_view: the CM5 STEP has %d DF40 plug(s), not 2" % len(plugs))
+    _plugs_on_receptacles(plugs)
+    tops = [move(s) for s in sols if s is not pcb and not is_plug(s)]
     W = lambda ss: cq.Workplane("XY").newObject([cq.Compound.makeCompound(ss)])
     return cq.Workplane("XY").newObject([move(pcb)]), W(tops), W(plugs)
 
@@ -193,11 +264,12 @@ def _cm5(t):
     import os as _os
     _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "elec"))
     import cm5_mech as CM5
-    x0, y0, x1, y1 = CM5.outline()
+    h0 = _cm5_seat()
+    x0, y0, x1, y1 = CM5.outline(h0)
     z0 = t + CM5.STANDOFF_H
     mod = (cq.Workplane("XY").box(x1 - x0, y1 - y0, CM5.MODULE_PCB_T, centered=False)
            .edges("|Z").fillet(3.0).translate((x0, y0, z0)))
-    for hx, hy in CM5.holes():
+    for hx, hy in CM5.holes(h0):
         mod = mod.cut(cq.Workplane("XY").circle(CM5.HOLE_D / 2).extrude(5.0).translate((hx, hy, z0 - 1.0)))
     sx, sy, ss, sh = x1 - 16.975, y0 + 31.9875, 15.0, 2.2
     soc = cq.Workplane("XY").box(ss, ss, sh).translate((sx, sy, z0 + CM5.MODULE_PCB_T + sh / 2))
@@ -224,7 +296,30 @@ def _cm5(t):
     return mod, soc, plug, leads
 
 
+def _cb_check() -> None:
+    """The connector board as drawn sits on the seat the body draws for it (src.direct_bench CB_*):
+    its outline, its M4 hole over the boss, its underside on the boss's top."""
+    from . import direct_bench as DB
+    g = BG.load("connector_board")
+    w, h = g["outline_mm"]
+    box = ((CB_X - w / 2, CB_X + w / 2), (CB_Y - h / 2, CB_Y + h / 2))
+    assert all(abs(a - b) < 0.02 for p, q in zip(box, DB.CB_BOX) for a, b in zip(p, q)), (
+        "connector board drawn at %s, the body seats %s" % (box, DB.CB_BOX))
+    holes = [((min(x for x, _ in hh) + max(x for x, _ in hh)) / 2 + CB_X,
+              (min(y for _, y in hh) + max(y for _, y in hh)) / 2 + CB_Y) for hh in g["holes"]]
+    assert any(abs(x - DB.CB_BOSS[0]) < 0.02 and abs(y - DB.CB_BOSS[1]) < 0.02 for x, y in holes), (
+        "no connector board hole over the body's boss %s: %s" % (DB.CB_BOSS[:2], holes))
+    assert abs(CB_Z - DB.CB_BOSS[2]) < 1e-6 and abs(g["thickness_mm"] - DB.CB_T) < 1e-6
+
+
+def _opt_at() -> tuple:
+    from . import deck_v2_region as DV
+    (x0, x1), (y0, y1) = DV.OPT_R2_X, DV.OPT_R2_Y
+    return ((x0 + x1) / 2.0, (y0 + y1) / 2.0, DV.PLINTH_TOP)
+
+
 def boards() -> list:
+    _cb_check()
     out = []
     place = (
         # the 320 x 70 brain is NOT drawn: the brain board is the brain now (2026-11-13), and
@@ -232,6 +327,9 @@ def boards() -> list:
         # board -X = instrument +X, parts toward +Y: (x, y, z) -> (-x, z, y)
         ("brain_board", _facing_plus_y_mirrored, (OB_X, OB_BACK_Y, OB_Z)),
         ("connector_board", _flat_up, (CB_X, CB_Y, CB_Z)),
+        # optical_board R2 (bronner, in progress): its frame is the outline's centre with board
+        # +X / +Y = instrument +X / +Y, underside on the plinth (elec/optical_board.py)
+        ("optical_board", _flat_up, _opt_at()),
     )
     from cadkit.web.finishes import made_of
     for b, pose, at in place:
@@ -253,18 +351,27 @@ def boards() -> list:
             out.append(("brain_board_cm5_soc", made_of(pose(soc, *at), "polished")))
             out.append(("brain_board_cm5_plug", made_of(pose(plug, *at), "nylon")))
             out.append(("brain_board_df40_leads", made_of(pose(leads, *at), "gold")))
+        if b == "optical_board":
+            # the comb and the filter strip between the board and the strings (src/optical_comb.py,
+            # a draft the user asked to see, 2026-12-02)
+            from . import optical_comb as OC
+            oc = OC.parts()
+            out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
+            out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)
         if rs:
             out.append(("%s_idc" % b, made_of(pose(rs["socket"], *at), "nylon")))
             out.append(("%s_idc_ribbon" % b, made_of(pose(rs["ribbon"], *at), "pvc")))
-        if b == "connector_board":
-            # J11-J20: the MX15EDGK screw plugs in their headers (src/pluggable_terminal.py)
-            from . import pluggable_terminal as PT
+        # the screw plugs in their pluggable headers (src/pluggable_terminal.py): the connector
+        # board's J4 / J5 / J11-J20 and, since 2026-12-01, the brain board's J8 (user: "I like that
+        # you drew the male part too, the brain board was missing that")
+        from . import pluggable_terminal as PT
+        if PT.refs(b):
             tb = PT.parts(b)
-            out.append(("connector_board_tb_plug", made_of(pose(tb["housing"], *at), "nylon")))
-            out.append(("connector_board_tb_screws", made_of(pose(tb["metal"], *at), "steel")))
+            out.append(("%s_tb_plug" % b, made_of(pose(tb["housing"], *at), "nylon")))
+            out.append(("%s_tb_screws" % b, made_of(pose(tb["metal"], *at), "steel")))
         if "J8" in SKIP.get(b, ()):
             from . import screw_terminal as ST
             for k, v in ST.parts(b, "J8").items():
@@ -276,7 +383,8 @@ def assembly() -> list:
     from . import direct_bench as DB
     # ob_board is branner's stand-in for the brain board (the gates' courtyards): the
     # routed board drawn here replaces it
-    return [p for p in DB.assembly() if p[0] != "ob_board"] + boards()
+    # ...and optical_board is the lead's stand-in for the optical board, replaced the same way
+    return [p for p in DB.assembly() if p[0] not in ("ob_board", "optical_board")] + boards()
 
 
 # ── WHERE A BOARD'S HEADER IS, IN THE INSTRUMENT (lead, 2026-11-23) ───────────────────────────────
@@ -287,15 +395,21 @@ def assembly() -> list:
 #   ui_board                       src.ui_panel.ui_pcb() lays the routed board unflipped at
 #                                  board_centre() / board_z0(), and src.direct_bench moves the whole
 #                                  UI station +Y by ui_parts()[1]
-#   fret_led_key, fret_led_mid     src.fret_light's own placing of the routed board (_placed: its
-#                                  x span and the ear offset), at the DIRECT deck's board height
-#                                  (src.deck_v2.BOARD_BOT): the deck draws that board as a stand-in
-#                                  slab over the same frets (deck_v2.board_x() ends at the mid
-#                                  board's +X end, -149.7), so the routed board is where the slab is
+#   optical                        DECLARED, not routed: src.deck_v2_region's J4 (j4_pose), the
+#                                  interface the redesigned board keeps (2 x 10 under the strip)
+#   fret_led                       src.fret_light's own placing of the routed board (_placed), at
+#                                  the deck's board height (src.deck_v2.BOARD_BOT)
 def header_pose(board: str, ref: str) -> tuple:
     """(x, y, z) in instrument mm of the middle of footprint `ref`'s F.Fab body on `board`, 1 mm
     tall off the board's component face (what a lead's end is measured from)."""
     import cadquery as cq
+    if board == "optical":
+        # no routed board yet (being redesigned): its J4 is DECLARED by the panel it sits on
+        from . import deck_v2_region as R
+        if ref != "J4":
+            raise KeyError("header_pose: the optical board declares J4 only, not %s" % ref)
+        R.check_j4_mirror()
+        return R.j4_pose()
     from . import board_geom as BG
     f = BG.footprint(board, ref)
     x0, x1, y0, y1 = f["fab"]
@@ -312,9 +426,7 @@ def header_pose(board: str, ref: str) -> tuple:
         from . import ui_panel as U, direct_bench as DB
         cx, cy = U.board_centre()
         return (cx + (x0 + x1) / 2, cy + DB.ui_parts()[1] + (y0 + y1) / 2, U.board_z0() + zf)
-    if board.startswith("fret_led_"):
+    if board == "fret_led":
         from . import fret_light as FL, deck_v2 as DK
-        panel = {v: k for k, v in FL.BOARD_NAME.items()}[board]
-        return (FL.board_cx(panel) + (x0 + x1) / 2, FL.ear_h() / 2 + (y0 + y1) / 2,
-                DK.BOARD_BOT + zf)
+        return (FL.board_cx("all") + (x0 + x1) / 2, (y0 + y1) / 2, DK.BOARD_BOT + zf)
     raise KeyError("header_pose: %s is not placed in the instrument" % board)

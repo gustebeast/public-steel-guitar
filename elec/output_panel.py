@@ -1982,6 +1982,13 @@ _EAR_Y1 = -BOARD_L / 2 + EAR_H
 EAR_HOLE_XY = (_EAR_X0 + EAR_W / 2, -BOARD_L / 2 + EAR_H / 2)
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: the v1 output panel. Not in the v2 instrument -- the brain board "
+                    "replaced it. It was held by one M4 through its ear"),
+    },
     "outline_mm": (BOARD_W_GROWN, BOARD_L),
     "outline_poly": [(_EAR_X0, -BOARD_L / 2), (BOARD_W_GROWN / 2, -BOARD_L / 2),
                      (BOARD_W_GROWN / 2, BOARD_L / 2), (-BOARD_W_GROWN / 2, BOARD_L / 2),
@@ -2685,6 +2692,7 @@ BOARD_NOTES = {
     # NEVER YET PAID"; that was measured on optical, whose failures were a congested strip.
     # Here every failure has been a SINGLE long net, which is the case the retry is for.
     "finish_rounds": 2,
+    "zone_clearance": 0.5,      # inherited KiCad default, unreviewed (R1; R2 sets 0.2 below)
 }
 
 # ── RE-CENTRE THE FRAME ON THE GROWN LAMINATE (one pass, nothing re-placed) ───────────

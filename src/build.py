@@ -1,7 +1,9 @@
 """Public Steel Guitar -- the main build: the direct-drive instrument.
 
   py -3.12 -m src.build              # build all printed parts + the viewer's model + the gates
-  py -3.12 -m src.build --part NAME  # build one printed part (fast iteration)
+  py -3.12 -m src.build --part NAME  # build one printed part and queue it in step_files/ to print
+  py -3.12 -m src.build --part A B C --plate trial   # several parts on ONE plate STEP
+  py -3.12 -m src.build --done petg-gf-collar-3.step # printed and confirmed: remove it
   py -3.12 -m src.build --list       # list part names
 
 The instrument is src.direct_bench's (user, 2026-11-13). Its printed parts come from there
@@ -30,6 +32,7 @@ import cadquery as cq
 
 # Shared CAD utilities, vendored at <project>/cadkit (git subtree).
 from cadkit.step_export import export_print, export_print_parts
+from cadkit import print_queue as pq
 from cadkit.orientation import (PrintOrientation as PO,
                                 require_declared, unconfirmed)
 try:                                    # optional on-every-build face-count regression gate
@@ -82,7 +85,7 @@ PARTS = {
     "wall_bar_drill_plate": (
     lambda: heal(_m("wall_bar_drill_jig").print_pose("plate")),
     "tools/wall_bar_drill_plate.step",
-    "TOOL — the wall bars' ANCHOR-HOLE jig (hot-rolled bars bought cut to length, user 2026-11-24): a plate on the bar's face, its stop on the +X END and its lip under the BOTTOM edge (the two datums the clamp plan measures from), four Ø3.3 bores 10 long for the M4 tap drill at the anchor's screws. Mark each bar's +X end and bottom first. PETG-GF, printed face down (the bores along the build)"),
+    "TOOL — the wall bars' ANCHOR-HOLE jig (hot-rolled bars bought cut to length, user 2026-11-24, confirmed 2026-12-02): a plate on the bar's face, its stop on the +X END and its lip under the BOTTOM edge (the two datums the clamp plan measures from), four Ø3.3 bores 10 long for the M4 tap drill at the anchor's screws. Mark each bar's +X end and bottom first. PETG-GF, printed face down (the bores along the build)"),
     "wall_bar_drill_cap": (
     lambda: heal(_m("wall_bar_drill_jig").print_pose("cap")),
     "tools/wall_bar_drill_cap.step",
@@ -132,7 +135,7 @@ PARTS = {
     "tools/spring_gauge.step",
     "TOOL — sets each string's screw tip at assembly now that the soft 9664K27 spring never closes near the travel: a 200 deg C round the spring, from the plug's stop flange to the collar's (spring_gauge.gauge_len, the nut at direct_bench.T_TIP), slipped on sideways; the spring pulls the collar onto it while the screw is threaded to the keyplate and backed off. One serves every string. PETG-GF, printed on its side, mouth up: 45 deg flats to a flat floor under the round (spring_gauge.GAUGE_UP)"),
     "key_seat_plate": (lambda: _m("direct_bench").key_seat_plate(), "steel/key_seat_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): keyhole v4's POCKET sheet, ONE per string under the 3 mm keyhole plate, on the yoke -- the outline with a lobe round each stack screw's Ø3.4 hole, the 3.2 slit, the Ø5.4 entry, and a 4.25 x 3.2 rectangle round the axis that only a hole-up ball fits. Not printed"),
-    "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "HOT-ROLLED A-36 FLAT BAR, 1/4 x 3-1/2 in, x2, bought CUT TO LENGTH (Metals Depot F214312, direct_bench.bar_order_l, +-1/16): the chassis wall bar as we drill it -- the anchor's M4 tap-drill holes (Ø3.3) set off the +X END and the BOTTOM edge with a drill jig, tapped M4; the two M3 holes in EACH END drilled and tapped. Wire-wheel the mill scale, then zinc spray. Not printed"),
+    "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "HOT-ROLLED A-36 FLAT BAR, 1/4 x 3-1/2 in, x2, bought CUT TO LENGTH (Metals Depot F214312, direct_bench.bar_order_l, +-1/16): the chassis wall bar as we drill it -- the anchor's M4 tap-drill holes (Ø3.3) set off the +X END and the BOTTOM edge with a drill jig (wall_bar_drill_plate), tapped M4; the two M3 holes in EACH END drilled and tapped (wall_bar_drill_cap). Wire-wheel the mill scale, then zinc spray. Not printed"),
     "keyhole_plate": (lambda: _m("direct_bench").key_sheet(0), "steel/keyhole_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): the direct-drive yoke's roof, over the 3 mm key_seat_plate (3 + 3 = 6; keyhole v4: the ball sits hole up in its pocket). The ball pulls on this one. The string's ball end bears on it; a lobe round each of the stack's two Ø3.4 CLEAR holes (no tapping, at +-Y over the nut flange's own holes): the M3 x 35s go in from +X, heads on this plate, through the yoke and the flange into inserts used as nuts on the collar's lip. Not printed"),
 }
 # ONE PRINT, TWO FILAMENTS, ONE FILE (user, 2026-11-03). A part named here is a body of
@@ -293,21 +296,23 @@ def _string_no(n: str) -> int:
 PRINT_LIST = OUT / "PRINT_LIST.md"
 
 
+_PRINT_ROWS: dict = {}
+
+
 def _print_list_update(paths_gone, rows):
-    """PRINT_LIST.md: one row per direct-drive STEP (path, quantity, strings), rewritten in place."""
-    keep = {}
-    if PRINT_LIST.exists():
-        for ln in PRINT_LIST.read_text(encoding="utf-8").splitlines():
-            if ln.startswith("| `") and (OUT / ln.split("`")[1]).exists():   # a part no longer
-                keep[ln.split("`")[1]] = ln                                       # built drops out
-    for p in paths_gone:
-        keep.pop(p, None)
+    """Collect PRINT_LIST.md's rows (logical path, quantity, strings) as the families build.
+    The paths are the parts' names, not files: STEPs are written only when queued."""
     for p, n, what in rows:
-        keep[p] = f"| `{p}` | {n} | {what} |"
+        _PRINT_ROWS[p] = f"| `{p}` | {n} | {what} |"
+
+
+def _print_list_write():
+    """PRINT_LIST.md after a FULL build: every direct-drive print, how many, which strings."""
     PRINT_LIST.write_text(
-        "# Direct drive: what to print\n\nGenerated by `src.build` (one STEP per distinct shape; "
-        "the quantity is how many to print).\n\n| file | qty | strings |\n|---|---|---|\n"
-        + "\n".join(keep[k] for k in sorted(keep, key=_natural)) + "\n", encoding="utf-8")
+        "# Direct drive: what to print\n\nGenerated by `src.build` (one print per distinct shape; "
+        "the quantity is how many to print; queue one with `src.build --part NAME`, it lands in "
+        "step_files/).\n\n| part | qty | strings |\n|---|---|---|\n"
+        + "\n".join(_PRINT_ROWS[k] for k in sorted(_PRINT_ROWS, key=_natural)) + "\n", encoding="utf-8")
 
 
 def _natural(k: str):
@@ -350,28 +355,107 @@ def _content_token(o) -> str:
     return "|".join(_shape_token(x) if isinstance(x, cq.Shape) else repr(x) for x in shapes)
 
 
-def _write_print(dest: pathlib.Path, bodies, orientation) -> bool:
-    """export_print / export_print_parts of [(name, obj)] to `dest`, unless it is already that.
-    True if it was written."""
+def _queued_for(names) -> str:
+    """The step_files/ entry THIS worktree queued for a print of any of `names` (a family's
+    members share one shape), or None. Only single-part entries: plates are _refresh_plates'."""
+    for f, e in _MINE.items():
+        if e.get("kind", "part") == "part" and set(e.get("parts", ())) & set(names):
+            return f
+    return None
+
+
+_MINE: dict = {}        # this worktree's step_files/ entries, read once per build (main)
+
+
+def _write_print(dest: pathlib.Path, bodies, orientation, names=None) -> bool:
+    """export_print / export_print_parts of [(name, obj)] -- ONLY if the user has it queued
+    in step_files/ from this worktree (user, 2026-12-03: the folder holds what is to be
+    printed now, nothing else), and only if it changed. `dest` is the part's logical path
+    (material/name.step), kept for the print list. True if it was written."""
     import hashlib
+    fname = _queued_for(names or [n for n, _ in bodies])
+    if fname is None:
+        return False
     if not _STEP_KEYS and _STEP_KEYS_FILE.exists():
         try:
             _STEP_KEYS.update(json.loads(_STEP_KEYS_FILE.read_text(encoding="utf-8")))
         except ValueError:
             pass
-    rel = dest.resolve().relative_to(OUT.resolve()).as_posix()
+    path = pq.step_dir(OUT) / fname
+    rel = "step_files/" + fname
     key = hashlib.sha1(json.dumps([_STEP_KEY_V, [(n, _content_token(o)) for n, o in bodies],
                                    repr(orientation.rot)]).encode()).hexdigest()
     _PRODUCED.add(rel)
-    if dest.exists() and _STEP_KEYS.get(rel) == key:
+    if path.exists() and _STEP_KEYS.get(rel) == key:
         return False
     if len(bodies) == 1:
-        export_print(bodies[0][1], orientation, str(dest))
+        export_print(bodies[0][1], orientation, str(path), fname[:-5])
     else:
-        export_print_parts(bodies, orientation, str(dest))
+        export_print_parts(bodies, orientation, str(path), fname[:-5])
     _STEP_KEYS[rel] = key
     _STEP_KEYS_FILE.write_text(json.dumps(_STEP_KEYS, indent=0, sort_keys=True), encoding="utf-8")
     return True
+
+
+_NOTE_MAT = re.compile(r"\b(PETG-GF|PCTG|PETG|TPU|PLA)\b")
+
+
+def queue_material(name: str) -> str:
+    """The material prefix of a part's queued STEP: its material folder, else (shop tools)
+    the first filament its note names."""
+    _b, path, note = PARTS[name]
+    m = FILAMENT_OF.get(name) or _material_of(path)
+    if m:
+        return m
+    hit = _NOTE_MAT.search(note or "")
+    if hit:
+        return hit.group(1).lower()
+    if path.startswith("steel/"):
+        return "steel"
+    raise SystemExit(f"{name}: no material to name its STEP by -- give its PARTS note a filament")
+
+
+def queue_parts(names, plate=None, note="", by=None):
+    """Build `names` and queue them in step_files/: one name, its own file; several, ONE
+    plate (`plate` names it, default the first part's name + '-plate')."""
+    global _MINE
+    names = [PRINTS_WITH.get(n, n) for n in names]
+    for n in names:
+        if n not in PARTS:
+            raise SystemExit(f"unknown part: {n!r}. Use --list.")
+    if len(names) == 1:
+        n = names[0]
+        fname = pq.file_name(queue_material(n), n)
+        pq.register(fname, [n] + [c for c, into in PRINTS_WITH.items() if into == n],
+                    note, by, "part", OUT)
+        _MINE = pq.mine(OUT)
+        _STEP_KEYS.pop("step_files/" + fname, None)          # a request always writes
+        if _STEP_KEYS_FILE.exists():
+            _STEP_KEYS.update({k: v for k, v in json.loads(_STEP_KEYS_FILE.read_text(encoding="utf-8")).items()
+                               if k != "step_files/" + fname})
+        _export(n)
+        print(f"queued {pq.step_dir(OUT) / fname}")
+        return
+    items = [(n, PARTS[n][0](), PRINT_ORIENTATION[n], queue_material(n)) for n in names]
+    path = pq.export_plate(plate or f"{names[0]}-plate", items, note=note, by=by, project=OUT)
+    print(f"queued {path}  ({', '.join(names)})")
+
+
+def _refresh_plates():
+    """Rewrite this worktree's queued PLATES from the current parts (a full build)."""
+    for f, e in _MINE.items():
+        if e.get("kind") != "plate":
+            continue
+        ns = e.get("parts", [])
+        if not all(n in PARTS for n in ns):
+            print(f"  step_files/{f}: not a build plate ({', '.join(n for n in ns if n not in PARTS)}), left as is")
+            continue
+        items = [(n, PARTS[n][0](), PRINT_ORIENTATION[n], queue_material(n)) for n in ns]
+        mat = next(m for m in sorted({pq.MIXED, *MATERIALS, "petg", "pla", "steel"}, key=len, reverse=True)
+                   if f.startswith(m + "-"))
+        pq.export_plate(f[len(mat) + 1:-5], items, note=e.get("note", ""), by=e.get("by"),
+                        project=OUT, material=mat)
+        print(f"Rewrote step_files/{f}")
 
 
 def _export_family(leader):
@@ -394,7 +478,6 @@ def _export_family(leader):
     if len(groups) == 1 or (sizes[0] > 1 and sizes[0] > sizes[1]):
         main = max(groups, key=lambda g: len(g[1]))
     d = OUT / mat
-    d.mkdir(parents=True, exist_ok=True)
     written, rows = [], []
     for g in groups:
         ms = g[1]
@@ -402,7 +485,7 @@ def _export_family(leader):
         fn = stem if g is main else stem + "_" + "_".join(f"s{k}" for k in nos)
         rep_ = ms[0]
         t = time.perf_counter()
-        wrote = _write_print(d / f"{fn}.step", [(rep_, built[rep_][0])], PRINT_ORIENTATION[rep_])
+        wrote = _write_print(d / f"{fn}.step", [(rep_, built[rep_][0])], PRINT_ORIENTATION[rep_], names=ms)
         export_s = time.perf_counter() - t
         _stage_add("printed parts: STEP export", export_s)
         names = sorted({n.rsplit("_", 1)[0] for n in ms})
@@ -415,7 +498,7 @@ def _export_family(leader):
             record_part(n, build_s, export_s if n == rep_ else 0.0,
                         wp.val() if hasattr(wp, "val") else wp, material=mat)
             _stage_add("printed parts: build", build_s)
-        print(f"{'Wrote' if wrote else 'Unchanged'} {mat}/{fn}.step  x{len(ms)}  ({by})")
+        print(f"{'Queued' if wrote else 'Built'} {mat}/{fn}.step  x{len(ms)}  ({by})")
     olds = {f"{stem}.step"} | {p.name for p in d.glob(f"{stem}_s*.step")} \
         | {f"{n.rsplit('_', 1)[0]}.step" for n in members}
     gone = [f"{mat}/{f}" for f in sorted(olds) if f not in written and (d / f).exists()]
@@ -435,7 +518,6 @@ def _export(name):
         return _export_family(name)
     builder, path, note = PARTS[name]
     dest = OUT / path
-    dest.parent.mkdir(parents=True, exist_ok=True)   # material folder (petg-gf/pctg/tpu)
     bodies = [name] + [n for n, into in PRINTS_WITH.items() if into == name]
     built = {}
     for n in bodies:
@@ -452,7 +534,7 @@ def _export(name):
                     material=FILAMENT_OF.get(n) or _material_of(path))   # ~free profiling + volume hook
         _stage_add("printed parts: build", build_s)
     _stage_add("printed parts: STEP export", export_s)
-    print(f"{'Wrote' if wrote else 'Unchanged'} {path}" + (f"  ({' + '.join(bodies)})" if len(bodies) > 1 else "")
+    print(f"{'Queued' if wrote else 'Built'} {path}" + (f"  ({' + '.join(bodies)})" if len(bodies) > 1 else "")
           + (f"  ({note})" if note else ""))
 
 
@@ -538,9 +620,14 @@ _COLORS = {
     # round 3 and needed by bronner's tab (a board must be a solder-mask colour)
     "brain_board_pcb": _BG.mask("brain_board"),
     "connector_board_pcb": _BG.mask("connector_board"),
+    "optical_board_pcb": _BG.mask("optical_board"),
     "brain_board_cm5": _BG.mask_rgb("green"),        # the CM5's own board, as Raspberry Pi make it
     "brain_board_pcb_silk": (0.95, 0.95, 0.93),      # silk ink, as ui_pcb_silk
     "connector_board_pcb_silk": (0.95, 0.95, 0.93),
+    "optical_board_pcb_silk": (0.95, 0.95, 0.93),
+    "fret_board_silk": (0.95, 0.95, 0.93),             # the routed fret_led board's ink (deck_v2)
+    # optical board R2's comb (black PCTG) and its IR-pass filter strip (src/optical_comb.py)
+    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04),
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
     "brain_board_cm5_plug": (0.90, 0.88, 0.82),      # DF40 plug body
@@ -551,6 +638,8 @@ _COLORS = {
     "connector_board_idc_ribbon": (0.62, 0.62, 0.64),
     "connector_board_tb_plug": (0.20, 0.55, 0.30),   # MX15EDGK plug housings
     "connector_board_tb_screws": (0.62, 0.64, 0.67),
+    "brain_board_tb_plug": (0.20, 0.55, 0.30),       # J8's DB2EK plug housing
+    "brain_board_tb_screws": (0.62, 0.64, 0.67),
     "brain_board_term": (0.20, 0.55, 0.30),
     "brain_board_term_metal": (0.62, 0.64, 0.67),
     "connector_board_term": (0.20, 0.55, 0.30),
@@ -847,10 +936,12 @@ def _direct_parts():
             else:
                 STRING_FAMILIES[ld][2].append(key)
                 with_[key] = ld
-    out["body"] = (partial(kept, DB._body), "petg-gf/body.step",
-                      "PETG-GF -- the direct instrument's BODY: walls and floor to the endplate "
-                      "joint, the bars' channels, the anchor's bosses and the brain board's "
-                      "grooves. src.direct_bench._body")
+    # THE BODY PRINTS ALONG X IN SECTIONS (user, 2026-12-02): one STEP each, -X to +X
+    for k, (x0, x1) in enumerate(DB.body_spans()):
+        out[f"body_{k}"] = (partial(kept, DB.body_section, k), f"petg-gf/body_{k}.step",
+                            f"PETG-GF -- the direct instrument's BODY, section {k + 1} of "
+                            f"{len(DB.body_spans())} (x {x0:.1f} .. {x1:.1f}): walls and floor, the bars' "
+                            "channels, keyed to the next. src.direct_bench.body_section")
     out["endplate"] = (DB.endplate_full, "petg-gf/endplate.step",
                           "PETG-GF -- the +X ENDPLATE (rod plate, axles, lanes, the bars' ends). "
                           "PRINTED +X -> -X. src.direct_bench._endplate")
@@ -878,6 +969,12 @@ PRINT_ORIENTATION["endplate"] = PO.from_build_dir(
     (-1, 0, 0), "direct_bench: the endplate PRINTS +X -> -X (user, 2026-11-13: a clean exterior, "
                 "round holes along X); the axle bores peak -X, the lanes reach EP_DROOP into the "
                 "rod plate for the bridge's sag")
+for _n in [n for n in PARTS if n.startswith("body_") and n[5:].isdigit()]:
+    _up = DB_.SECTION_UP[int(_n[5:])]
+    PRINT_ORIENTATION[_n] = PO.from_build_dir(
+        _up, "direct_bench.SECTION_UP: this body section PRINTS %s, its %s face on the bed (user, "
+             "2026-12-02: every section the same way, keyed at each seam)"
+             % (("-X -> +X", "-X") if _up[0] > 0 else ("+X -> -X", "+X")))
 for _n in [n for n in PARTS if n.startswith("collar_") and n[7:].isdigit()]:
     PRINT_ORIENTATION[_n] = PO.from_build_dir(
         DB_.COLLAR_UP, "direct_bench.COLLAR_UP: the collar PRINTS +X -> -X, its +X face on the bed (user, "
@@ -961,7 +1058,14 @@ def main() -> None:
               flush=True)
 
     p = argparse.ArgumentParser(prog="src.build")
-    p.add_argument("--part", help="Build only this printed part (skips assembly).")
+    p.add_argument("--part", nargs="+", metavar="NAME",
+                   help="Build these printed parts and QUEUE them in step_files/ for printing "
+                        "(skips assembly): one part, its own file; several, ONE plate.")
+    p.add_argument("--plate", help="Name of the plate file for several --part names.")
+    p.add_argument("--note", default="", help="Why it is queued (shown by print_queue list).")
+    p.add_argument("--by", help="Who asked for it (agent name; default $CADKIT_AGENT or the branch).")
+    p.add_argument("--done", nargs="+", metavar="FILE",
+                   help="The user printed and confirmed these step_files/ files: delete them.")
     p.add_argument("--list", action="store_true", help="List part names and exit.")
     p.add_argument("--no-gate", action="store_true",
                    help="Skip the overlap gate (normally ~13 s on the built model).")
@@ -983,21 +1087,28 @@ def main() -> None:
             print(name)
         return
     gate, gate_full = not args.no_gate, not args.gate_fast
+    if args.done:
+        for f in args.done:
+            print(("removed " if pq.done(f, OUT) else "not queued: ") + f)
+        return
     if args.part:
-        if args.part == "assembly":
+        if args.part == ["assembly"]:
             sys.exit(_export_assembly(gate=gate, gate_full=gate_full))
-        if args.part not in PARTS:     # a family's STEP name (collar, clamp_collar, ...): its leader
-            args.part = next((ld for ld, (stem, _, _) in STRING_FAMILIES.items() if stem == args.part),
-                             args.part)
-        if args.part not in PARTS:
-            print(f"unknown part: {args.part!r}. Use --list.", file=sys.stderr)
-            sys.exit(2)
-        _export(PRINTS_WITH.get(args.part, args.part))
+        queue_parts(args.part, plate=args.plate, note=args.note, by=args.by)
         return
 
+    # STEP FILES (user, 2026-12-03): step_files/ holds only what is queued to print. Every
+    # part is still BUILT (volumes, gates, viewer); a print STEP is written only for this
+    # worktree's own queue entries, and everything unqueued in the folder is deleted.
+    global _MINE
+    _MINE = pq.mine(OUT)
     for name in PARTS:
         _export(name)
-    _sweep_stale_steps()
+    _refresh_plates()
+    _print_list_write()
+    for f in pq.sweep(OUT):
+        print(f"  step_files: removed unqueued {f}")
+    _sweep_stale_steps()      # the old material folders' STEPs (nothing is written there now)
     # ⚠ VOLUMES FIRST. report_build_regressions() ends by CLEARING the record list, so
     # writing the volumes after it wrote an empty file (found by the file being 100
     # bytes, lead 2026-09-30). Order matters here and nothing else would have said so.

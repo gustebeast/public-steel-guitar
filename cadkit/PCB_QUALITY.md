@@ -107,27 +107,35 @@ the default width, and a post-route repair can join two halves of a rail with a 
 one board's analog rail was "0 unconnected" through 62 mm of 0.127 mm track, 0.6 Ω to its
 converters. Another's trunk carried half the fleet's current through 0.25 mm.
 
-**How it is checked.** The net's copper becomes a graph (track segments by width, vias as
-their barrel's equivalent width, pours as unlimited) and the widest-bottleneck path from
-`from` to each `to` is found. The report names the narrowest point and the pad it is
-nearest. The drop is the least-resistance path's track resistance (pours counted as zero).
-Parallel vias and parallel tracks are not summed — add them up yourself and waive with
-the arithmetic if that is the design.
+**How it is checked.** The **width** is the power gate's (`pcbflow/power_gate.py`, the
+same judge finish runs on the finished board): the board's copper is rasterised as fabbed on
+every layer, layers join through the plated holes (each barrel as its equivalent width,
+parallel vias summed), inner copper is scaled to outer-equivalent, and the widest-bottleneck
+path between the two parts' pads on the net is measured (`widepath.judge`). Copper under the
+need is PASS-able only as a neck: no longer than 2 × its own width, or inside a **declared
+neck** (intent copper `neck`: a floor width and a ceiling length, with the reason) — a neck
+past its declaration fails as DECLARED NECK BROKEN. A1 reuses the gate's verdict for the
+board file as saved (matched by its hash) and runs the gate itself when there is none.
+One judge, because two disagreed (brain_board fold10: an axis cut through one layer's pour
+read 0.08 mm where the current ran in an inner band the gate measured at 0.95).
+**Connectivity and drop** are A1's own: the net's copper becomes a graph (tracks by width,
+vias, pours as zero-ohm links); a `to` pad no copper reaches is a hard fail, and the drop is
+the least-resistance path's track resistance (pours counted as zero).
 A path may say `"split": true` when its `amps` is what the listed pads draw **together**
 (the supply pins of one IC): the drop is then solved on the whole copper network with the
 current shared equally between those pads, so a trunk is charged with what is downstream
-of it and no more. The narrowest-point check still uses the full figure.
+of it and no more. The width check still uses the full figure.
 
 **Fix.** Size the net in `net_widths`, or lay the path as declared copper (`tracks`), or
 pour it. Then check **M3** (the return path).
 
 **How strict.** **Hard:** a rail with no declared path (declare it, or list the net in `not_power` if
 it carries no current); a path whose ends are not pads on the net; a path with no copper.
-**Soft:** the width and the drop. *Break it when:* (a) the narrow point is a neck no
-longer than about 2 mm between wide copper — IPC-2221 is a long-trace figure and a short
-neck sheds its heat into the copper either side: waive with the neck's length; (b) the
-current is shared by parallel tracks or vias the script does not sum: waive with the
-arithmetic; (c) the current is a brief peak, not continuous: declare the continuous
+**Soft:** the width and the drop. *Break it when:* (a) the narrow point is a longer neck
+a package forces (a pin pitch, a land) — do not waive it: declare it as intent copper `neck`
+with its floor width, its ceiling length and the datasheet reason, so the gate and A1 both
+hold it to the declaration; (b) the current is shared by parallel tracks the gate does not
+see as one (it sums vias, not separate routes): waive with the arithmetic; (c) the current is a brief peak, not continuous: declare the continuous
 figure and say what the peak is; (d) the load tolerates the drop: set `max_drop_mv` on
 that path with the load's minimum voltage. *Do not break it* for a rail feeding a
 regulator's input near its dropout, an analog reference, or anything whose current you
@@ -1041,6 +1049,69 @@ a pair corridor released ten held parts in the column round TP2, SWCLK's pad, an
 stayed reachable was checked by eye.) Soft: a pad that is only ever probed before the
 neighbour is fitted may be waived, with that reason.
 
+### A34 — Neighbouring parts keep the assembler's spacing
+
+**Rule.** Every two SMD parts on one face, measured extent to extent (pads and body, as polygons
+-- JLC's own drawing measures from the outermost edge of each part):
+- **HARD, no exception:** at least the sum of their IPC-7351B **Level B** (medium density)
+  courtyard excesses -- 0.15 mm for a chip under 0603, 0.25 mm for anything else (KiCad KLC
+  F5.3, which the library's courtyards follow). JLC's assembly terms: "the placement and gap of
+  the components must comply with 'medium density' or 'low density' standards listed in
+  IPC-7351B"; high density is not assembled.
+- **SOFT:** JLC's **recommended** minimum for the package pair (jlcpcb.com/help/article/
+  minimum-spacing-for-smd-components, 2026-09-09): 0402-0402 0.15, 0402/0603-QFN 1.0, chip-QFP
+  0.5, chip-SOP 0.4, chip-SOT 0.2, QFN-QFN / QFP / SOP / SOT 1.0, QFN-BGA 1.5. A no-lead SON / DFN
+  power package counts as QFN.
+
+**Why.** The recommendation is room for AOI and hand rework; the medium-density floor is what JLC
+assembles at all. A datasheet that places a cap at the pin (an HF loop, a bootstrap cap) outranks
+the recommendation: waive the pair (`waive["A34:C230/U205"]`) citing the IC's layout section, and
+JLC's DFM review is the check -- a part it flags moves (lead 2026-11-25, brain_board: 14 decaps /
+FETs in their datasheet places at 0.56-0.84 from a QFN). The floor is never waived.
+
+### A35 — The board is held solidly in its intended place
+
+**Rule.** `notes["mounting"]` says how the board is held, and the least hardware does it:
+
+    "mounting": {
+        "into": "the comb seat on the pickup plinth",
+        "locate": {"x": {"by": "the seat's end walls", "play": 0.10},
+                   "y": {"by": "the seat's side walls", "play": 0.10},
+                   "z": {"by": "four seat pads under the board, the lid over it"}},
+        "retain": [{"by": "part", "what": "the comb lid, held by its own two screws"}],
+        "critical_mm": 0.15,
+    }
+
+- **`locate`**: for each of x, y and z, the feature that stops the board both ways along that
+  axis, and its `play` where the fit is a clearance.
+- **`retain`**: what stops the board leaving the way it went in. In order of preference:
+  1. `plastic` -- printed features alone (a slide-in cradle, lips, a snap, a trapped pocket);
+  2. `part` -- a neighbouring part that is held by its own screws and traps the board once the
+     assembly is closed (an endplate, a lid, a panel);
+  3. `screw` -- one screw through the board (`xy` on a declared `cutouts` / `mounting_holes`
+     entry, or the `ref` of the footprint it passes through), with `why` plastic or a
+     neighbouring part cannot do the job here.
+- **More than one screw** needs `screws_why`.
+- **`critical_mm`**: where the board's position is itself a function (an optical or magnetic
+  sensor, a connector that must meet a panel opening), the tolerance it has to hold in x and y.
+  Each axis is then held to it by the plastic's declared `play`, or by two screws.
+
+- **A board no current assembly carries** declares `"mounting": {"retired": "<what replaced it,
+  or why nothing carries it>"}` and nothing else: a mount is not invented for it.
+
+HARD: no declaration; an axis with no locator; nothing retaining it; a retainer that is not one
+of the three kinds or does not say what it is; a screw with no hole. SOFT: a screw with no
+`why`; a second screw with no `screws_why`; a critical position the declared play does not hold.
+
+**Why.** (owner's rule, 2026-12-03.) A board that is free to move works its connectors and its
+solder joints, and a sensor board that moves has moved the measurement. Plastic is preferred
+because it adds no parts and no assembly step; a neighbouring part's own screws are next because
+they are already there; a screw of the board's own is the last resort and one is the aim. Where
+well-defined plastic retention cannot hold a critical position, two screws are the honest answer
+(the optical pickup board, whose photodiodes must stay under their strings). The rule checks the
+DECLARATION against the board; that the plastic features exist and the board goes in is M11's
+fit check, in the CAD.
+
 ## Manual checks
 
 Sign each in `quality["manual"]` with what you checked against. If a rule does not apply
@@ -1134,7 +1205,10 @@ access the bring-up will need.
   *The pass answers* (`order_check.py` on order day, then `quality.py`): every code is the
   part it names (tokens of the part number in the catalogue's model) and in stock for the
   builds ordered; every rotation was measured by `fab_frames`; ORDER.txt carries the
-  order-form settings. A wrong code or short stock is a FAIL. *Left for a person:* the
+  order-form settings. A wrong code or short stock is a FAIL -- except a code named in
+  `quality.sourced` ({code: how it is bought}: bought ahead through the fab into the buyer's own
+  stock, which the shelf count cannot show), which becomes a line for a person: that many are
+  in the buyer's stock before the order is placed. *Left for a person:* the
   parts in ROTATION-CHECK.txt's "not corrected" list, looked at in the fab's preview --
   with that list empty the rule signs itself.
 - **M13 — Switching regulators are laid out as the datasheet draws them.** The input
@@ -1435,6 +1509,7 @@ Never renumber a rule: boards sign and waive by id.
 | 2026-10-06 | a control board, in a dry run of the fab's order page | generic passives were sent with no part number, "chosen at order time"; the fab's matcher read KiCad's `C_0402_1005Metric` as 01005 and picked parts its cheaper assembly service does not place, so they came up unselected at quantity 0 and the order would have built the board without them | M30 extended; `fab_package` refuses an uncoded row, keys passives on (value, footprint) and writes the plain package name |
 | 2026-10-06 | five boards walked through the fab's order page | the placement file carried our footprints' origins and angles and the fab places its own: a 1x20 header previewed 24 mm off its holes (our origin is pin 1, theirs the middle), and a right-angle two-row header previewed with its pins pointing into the board (the two libraries number its rows opposite ways, which no pad fit can see). The form also kept the previous board's paid options | M30 extended; `pcbflow/fab_frames.py` (new) writes the placement file in the fab's frames and the package lists what it could not measure |
 | 2026-10-06 | ten more boards walked through the fab's order page to the quote | (1) every part on an all-back-side board previewed a half turn out: the fab turns a back-side part over left to right, KiCad top to bottom. (2) two BOM rows naming one part number left one row at quantity 0. (3) a row whose designators mix prefixes arrives unticked. (4) the assembly TIER is decided by things that are not in the BOM: back-side assembly, a black solder mask and one "Standard only" part each force the dearer tier | `fab_frames.apply` turns back-side parts half round; the package writes one BOM row per part number and lists the rows that have to be ticked; M30 names the tier |
+| 2026-11-30 | a six-layer controller board walked through the fab's order page | the board was costed at the cheaper assembly tier (all parts on the front, green mask) and the page refused it: that tier takes at most 80 extended part TYPES and the board has 111. The dearer tier adds a setup fee, a stencil and a loading fee per part type | M30 counts the extended types against `ECONOMIC_MAX_EXTENDED` and names the tier from that too (`pcbflow/test_quality_tier.py`) |
 | 2026-10-06 | a 24 V inlet and twenty photodiodes, both found in the fab's previewer | (1) the inlet's nets were assigned from the SUPPLY's pin table onto the JACK's pad numbers; the two makers number the four contacts differently and the board shorted the supply. (2) the photodiode's footprint numbered anode 1, the maker and the fab number the cathode lands 1 and 4, and the placement frame had been matched by number: all twenty a half turn out | M1 names the translation and asks for the position -> pad -> net table; M2 says a number fit is not orientation evidence |
 | 2026-10-06 | the 18 V watering-backpack board, its own M5 sign-off read back against its parts list | M5 had been signed in prose, and prose signs the parts the writer thought of: five parts were judged against the TVS's 38.9 V clamp and the two on the same rail rated UNDER it — a 30 V PTC and a 32 V blade-fuse holder — were not mentioned. The board was fine; the check was not made | **A16** (new, measured): every net declares its worst case, every pin its rating, and the pass names the tightest margin on the board |
 | 2026-10-06 | a fret-light board: two pairs of frets wired to the same four driver outputs | a loop in the generator read an index left over from the loop above. 24 nets where 32 were meant and eight outputs idle; routed, DRC-clean, quality-clean, because every check compared the board with its own netlist | A13: the board declares its unconnected pins and its nets per group, and the pass fails on any difference |
@@ -1443,3 +1518,5 @@ Never renumber a rule: boards sign and waive by id.
 | 2026-10-07 | ten boards of one instrument, on the bench order the night before it went out | every pinout was printed and every one was on the BACK, where the labeller had found room; five XH headers on one board took the same 4-way plug, and nothing on the side the plugs come from said which was which or which end was way 1. The mechanism to print the labels existed; no rule said a board without them was unfinished | **A17** (new, measured): designator, a name for every way, and a way-1 mark on the connector's own side; a back-only pinout is declared with its reason |
 | 2026-10-12 | four boards of one instrument with a microcontroller each, at first order | none could take its first firmware from a computer and a cable: eleven sensor boards had no USB at all and needed a printed pogo jig and a probe, two needed a probe or a strap bridged by hand to reach the ROM loader, and one wired only the high-speed port its ROM loader does not serve. Two probes, seventeen soldered tails and a jig were bought to install firmware once | M43 |
 | 2026-11-17 | a merged board: a compute module meant to load the board's microcontroller over UART, with BOOT0 and reset driven | the compute module's 5 V was switched on by that microcontroller's firmware, so a factory-blank board had no path in except the SWD pads -- found at review, before order | M43 (power and enables are part of the path; no firmware on any part, the compute module's included, may close the path -- the same board's data mux select and power enable were firmware-driven) |
+| 2026-12-03 | an eight-layer sensor board with parts on both faces, in the fab's placement preview | back-side parts sent at 90 or 270 previewed a half turn out (ten LEDs with the fab's "+" on the cathode land, a QFN with its dot across from pad 1) while back-side parts at 180 were right: the fab counts a back-side angle the other way round, and the rule in use had only ever been seen where the two agree | `fab_frames.placed_angle` (frame - KiCad + 180 on the back) and `pcbflow/test_fab_back_angle.py`; M30: on a board with back-side parts read one at 90 / 270 AND one at 0 / 180 in the preview |
+| 2026-12-03 | the owner, reviewing how each board of an instrument is held | boards had grown screws, ears and spring contacts one at a time, and nothing asked whether a board was held at all or by the least hardware | A35 (new): the board declares its locators in x, y and z and what retains it -- plastic, then a neighbouring part with its own screws, then one screw; a second only with a reason, or where a critical position needs it |

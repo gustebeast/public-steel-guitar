@@ -32,6 +32,7 @@ import pcbnew
 
 import stable_fill  # noqa: E402  (PCBFLOW_STABLE_FILL)
 import frozen_wall  # noqa: E402  (the one frozen-band wall for post-route copper)
+import outline_room  # noqa: E402  (the board edge, for post-route copper)
 import wx
 # ⚠ NO MODAL DIALOGS IN A BUILD STEP. KiCad's Python is a wxWidgets application, and a
 # failed internal assertion pops a GUI alert -- "Do you want to stop the program?" -- and
@@ -296,53 +297,6 @@ _DBG = {}
 _REMOVED = []
 
 
-def _offset_poly(pts, ds, math):
-    """`pts` offset by the signed per-vertex distances `ds`, corners mitred.
-
-    This is the whole trick. Offsetting a polyline preserves parallelism through the
-    bends, so two rails taken as +d and -d of one line keep their gap and cannot cross,
-    however the line turns -- the pair property becomes a consequence of the
-    construction instead of something checked for afterwards.
-
-    ⚠ THE OFFSET VARIES PER VERTEX, which is not decoration. At a package the two rails
-    have to start ON their own pads, and those are as far apart as the part's pitch
-    makes them -- 1.9 mm across a SOT-563, 0.5 mm across a USB-C. Run out at the pair's
-    own pitch instead and the rails leave the pads diagonally, straight into the lane
-    of the pad BETWEEN them; on this board that missed the ESD array's ground pin by
-    0.012 mm and failed every hop. Starting at the pad separation and tapering to the
-    pair pitch over the escape is what a person draws, and it is the same polyline
-    trick with one number per vertex rather than one for the line.
-    """
-    if not isinstance(ds, (list, tuple)):
-        ds = [ds] * len(pts)
-    segs = []
-    for i, (p, q) in enumerate(zip(pts, pts[1:])):
-        ux, uy = q[0] - p[0], q[1] - p[1]
-        L = math.hypot(ux, uy)
-        if L == 0:
-            continue
-        ux, uy = ux / L, uy / L
-        nx, ny = -uy, ux
-        segs.append(((p[0] + ds[i] * nx, p[1] + ds[i] * ny),
-                     (q[0] + ds[i + 1] * nx, q[1] + ds[i + 1] * ny)))
-    if not segs:
-        return list(pts)
-    out = [segs[0][0]]
-    for s1, s2 in zip(segs, segs[1:]):
-        (x1, y1), (x2, y2) = s1
-        (x3, y3), (x4, y4) = s2
-        den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
-        if abs(den) < 1e-9:
-            out.append(s1[1])
-            continue
-        e = x1 * y2 - y1 * x2
-        f = x3 * y4 - y3 * x4
-        out.append(((e * (x3 - x4) - (x1 - x2) * f) / den,
-                    (e * (y3 - y4) - (y1 - y2) * f) / den))
-    out.append(segs[-1][1])
-    return out
-
-
 def _centrelines(p0, p1, detour_mm=6.0, step_mm=0.5):
     """Candidate centrelines from p0 to p1, simplest first.
 
@@ -373,744 +327,6 @@ def _centrelines(p0, p1, detour_mm=6.0, step_mm=0.5):
                 out.append([p0, (c, p0[1]), (c, p1[1]), p1])
             else:
                 out.append([p0, (p0[0], c), (p1[0], c), p1])
-    return out
-
-
-def _pad_neck(m, pad, toward, width, clr):
-    """The point a pair's centreline must reach, straight out of `pad`'s row, before it
-    may start to turn or taper: along the pad's LONG axis, toward `toward`, far enough
-    to clear the pad row's end plus a track's half-width and the clearance."""
-    bb = pad.GetBoundingBox()
-    w, h = bb.GetWidth(), bb.GetHeight()
-    reach = max(w, h) / 2.0 + pcbnew.FromMM(width / 2.0 + clr)
-    if h >= w:                                  # pads long in Y: leave along Y
-        sgn = 1 if toward[1] >= m[1] else -1
-        return (m[0], m[1] + sgn * reach)
-    sgn = 1 if toward[0] >= m[0] else -1
-    return (m[0] + sgn * reach, m[1])
-
-
-def _flip_merge(fp, na, nb, inner, width, clr, margin, via_margin,
-                clear, seg_clear, on_board, g_all, g_thru, math,
-                pitch_mm=1.25, neck_mm=0.45, fan_mm=1.90, link_mm=3.00):
-    """Join a USB-C receptacle's DUPLICATED D+ and D- pads, which is not optional.
-
-    A USB-C socket carries D+ on two pads and D- on two pads, and joining them is the
-    entire mechanism by which the cable works either way up. Join them and the port
-    enumerates in both orientations; leave them and it enumerates in one -- a defect no
-    bench test finds unless somebody thinks to flip the plug over.
-
-    The pair generator terminates on ONE pad of each net, because a differential pair
-    has two rails and not four. The other two were simply left, and came back from every
-    routing run as "USB_DP unconnected" -- read for several runs as the router being
-    short of room, when no amount of routing could ever have fixed it.
-
-    THE ROUTER CANNOT FIX IT, AND THAT IS WHY IT IS DONE HERE. On the HRO
-    TYPE-C-31-M-12 the four pads run, at 0.5 mm pitch:
-
-            B7(D-)   A6(D+)   A7(D-)   B6(D+)
-
-    The two nets INTERLEAVE, so each has to cross the other; a crossing needs a layer
-    change; a layer change needs a via; and a 0.6 mm via beside a 0.2 mm track at
-    0.127 mm clearance needs 0.537 mm of pitch. There is 0.500. Every arrangement that
-    keeps the vias on the pad axis fails by those 37 micrometres -- which is why this
-    FANS FIRST: straight out of the pad row, apart to 1.25 mm, and only then across.
-
-    THE ROOM EXISTS, ON THE SIDE NOBODY LOOKS AT. The escape side of the pad row is the
-    board's busiest corner -- it is where the pair leaves for the PHY. The other side is
-    under the socket's own plastic: 5.0 x 3.3 mm of empty board, bounded by the two NPTH
-    locating holes and the shell tabs, and going nowhere. Both sides are tried and the
-    one that clears is kept, but it is that one.
-
-    NECK BEFORE FANNING, for the reason recorded against _pad_neck: a diagonal leaving a
-    0.5 mm pad row clips its neighbours. Each trace runs straight out past the row and
-    its clearance, and only then turns.
-
-    Nothing is emitted unless every segment and both vias clear. A partial merge is never
-    laid -- half a flip fix is a board that works one way up with copper claiming
-    otherwise, which is worse than the honest failure.
-    """
-    rows = {}
-    for q in fp.Pads():
-        if q.GetNetname() in (na, nb):
-            rows.setdefault(q.GetNetname(), []).append(q)
-    if not all(len(rows.get(n, ())) == 2 for n in (na, nb)):
-        return [], None                    # nothing duplicated: an ordinary part
-
-    quads = rows[na] + rows[nb]
-    xs = [q.GetPosition().x for q in quads]
-    ys = [q.GetPosition().y for q in quads]
-    # The geometry is worked in the ROW's frame -- u along the pad row, v across it -- so a
-    # socket turned 90/270 (row along Y) is the same problem as one at 0/180. P maps a
-    # (u, v) point back to board coordinates. (A placement-chosen turn of J3 on
-    # output_panel left HUB_UP_DM open when only rows along X were handled.)
-    along_x = max(ys) - min(ys) <= max(xs) - min(xs)
-    U = (lambda q: q.GetPosition().x) if along_x else (lambda q: q.GetPosition().y)
-    V = (lambda q: q.GetPosition().y) if along_x else (lambda q: q.GetPosition().x)
-    P = (lambda u, v: (int(u), int(v))) if along_x else (lambda u, v: (int(v), int(u)))
-    if max(abs(V(q) - V(quads[0])) for q in quads) > pcbnew.FromMM(0.5):
-        return [], ("%s: the duplicated %s / %s pads are not in one straight row"
-                    % (fp.GetReference(), na, nb))
-    row_v = sum(V(q) for q in quads) / 4.0
-
-    def across(q):
-        bb = q.GetBoundingBox()
-        return (bb.GetBottom() - bb.GetTop()) if along_x else (bb.GetRight() - bb.GetLeft())
-    half = max(abs(across(q)) for q in quads) / 2.0
-    nets = {na, nb}
-    order = sorted(quads, key=U)
-    centre = sum(U(q) for q in order) / 4.0
-    step = pcbnew.FromMM(pitch_mm)
-    fx = {id(q): int(centre + (k - 1.5) * step) for k, q in enumerate(order)}
-
-    def span(n):
-        a, b = rows[n]
-        return abs(fx[id(a)] - fx[id(b)])
-
-    for sign in (+1, -1):                  # +1 first: under the connector body
-        neck = row_v + sign * (half + pcbnew.FromMM(neck_mm))
-        fan = row_v + sign * (half + pcbnew.FromMM(fan_mm))
-        link = row_v + sign * (half + pcbnew.FromMM(link_mm))
-        # which net dives is decided by which inner link is shorter, and if that one
-        # will not clear the other is tried -- nothing in the geometry says it must be D+
-        for dive in sorted((na, nb), key=span):
-            flat = nb if dive == na else na
-            pend, ok = [], True
-            for q in quads:
-                pu, pv = U(q), V(q)
-                for p0, p1 in ((P(pu, pv), P(pu, neck)),
-                               (P(pu, neck), P(fx[id(q)], fan))):
-                    if not seg_clear(p0, p1, nets, margin, g_all):
-                        ok = False
-                        break
-                    pend.append(("TRK", q, p0, p1, q.GetLayer()))
-                if not ok:
-                    break
-            if not ok:
-                continue
-
-            va, vb = rows[dive]
-            pa, pb = P(fx[id(va)], fan), P(fx[id(vb)], fan)
-            for v in (pa, pb):
-                if not (clear(v[0], v[1], nets, via_margin, g_all)
-                        and on_board(v[0], v[1], 0.3 + clr)):
-                    ok = False
-            if not ok or not seg_clear(pa, pb, nets, margin, g_thru):
-                continue
-            pend.append(("VIA", va, pa, pa, None))
-            pend.append(("VIA", vb, pb, pb, None))
-            pend.append(("TRK", va, pa, pb, _LAYERS[inner]))
-
-            # the flat net drops to the link depth, crosses, and comes back up -- going
-            # AROUND the two vias rather than between them, which is the whole reason
-            # the link depth is deeper than the fan depth
-            fa, fb = rows[flat]
-            qa, qb = P(fx[id(fa)], fan), P(fx[id(fb)], fan)
-            la, lb = P(fx[id(fa)], link), P(fx[id(fb)], link)
-            for p0, p1 in ((qa, la), (la, lb), (lb, qb)):
-                if not seg_clear(p0, p1, nets, margin, g_all):
-                    ok = False
-                    break
-                pend.append(("TRK", fa, p0, p1, fa.GetLayer()))
-            if ok:
-                return pend, None
-    return [], ("%s: no clear way to join the duplicated %s / %s pads on either side of "
-                "the pad row -- the port would work in ONE cable orientation only"
-                % (fp.GetReference(), na, nb))
-
-
-def _diff_pairs(board, specs, outline=None, inner=None, clr=0.14, declared=(),
-                declared_vias=()):
-    """Route declared differential pairs AS PAIRS, before the autorouter sees them.
-
-    ⚠ FREEROUTING HAS NO CONCEPT OF A DIFFERENTIAL PAIR. It routes DP and DM as two
-    independent nets that happen to share endpoints, and on the optical board that
-    produced 39.6 mm of DP against 32.0 mm of DM over a 22 mm path -- two traces
-    taking visibly different routes. The timing skew that implies is survivable (46 ps
-    against a 2,080 ps bit); what is NOT survivable is that two traces on different
-    paths are not COUPLED, so the 90 ohm differential impedance the stack-up was
-    designed around stops describing the interconnect at all. No budget number fixes
-    that, because the defect is geometric rather than numeric: the pair has to be
-    routed as a pair or it is not a pair.
-
-    So it is routed here, deterministically, and excluded from the router's DSN.
-
-    ⚠ EVERYTHING IS BUILT BY OFFSETTING ONE CENTRELINE, and that is the design of this
-    routine rather than an implementation detail. It was arrived at the long way round:
-    the first version searched a via position for each pad and then joined via to via,
-    and every bug it had was one bug in different clothes. Two independently placed
-    endpoints share no notion of which rail is on which side, so the rails crossed at a
-    package; then crossed in the middle of a run; then -- the one that finally made the
-    right shape obvious -- both turned their corner at the same coordinate and ran
-    along on top of each other for three millimetres, because an elbow drawn through
-    two endpoints is the SAME elbow for both of them.
-
-    A centreline cannot do any of that, and which rail carries D+ reduces to a single
-    choice of sign for the whole run, made once by trying both and keeping the shorter
-    stubs.
-
-    THE PATH PER HOP: pad-pair midpoint -> escape point -> optional elbow -> escape
-    point -> pad-pair midpoint. The escape points stand the vias off far enough to
-    clear their neighbours; the run between them drops to `inner` when the component
-    layer is blocked, which it nearly always is, because both ends of a hop terminate
-    inside a fine-pitch pad field. Short stubs on the component layer join each pad to
-    its own rail end.
-
-    If a hop cannot be laid clear, NOTHING is emitted for that pair and it is reported.
-    A half-routed pair is worse than an unrouted one: the router would finish it, and
-    the finished half would look deliberate.
-    """
-    import math
-    pads = [(pad, fp) for fp in board.GetFootprints() for pad in fp.Pads()]
-    boxes = [(q.GetBoundingBox(), q.GetNetname(),
-              "%s.%s" % (f.GetReference(), q.GetNumber())) for q, f in pads]
-    boxes += [(t.GetBoundingBox(), t.GetNetname(), "track") for t in board.GetTracks()]
-    # ⚠ AN INNER-LAYER RUN HAS A DIFFERENT OBSTACLE SET, and using the surface one was
-    # why the re-planned board still reported the hop blocked. An SMD pad lives on F.Cu
-    # and is no obstacle at all to a trace on In2.Cu; what pierces every layer is
-    # THROUGH-HOLE copper -- vias, and the occasional THT pad. Checking a 7 mm inner run
-    # against 566 surface pads finds a collision every time, and the message reads as
-    # "the board is too dense" when the board is nothing of the kind.
-    thru = [(t.GetBoundingBox(), t.GetNetname(), "via") for t in board.GetTracks()
-            if t.GetClass() == "PCB_VIA"]
-    thru += [(q.GetBoundingBox(), q.GetNetname(),
-              "%s.%s" % (f.GetReference(), q.GetNumber())) for q, f in pads
-             if q.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)]
-    # ⚠ AND THE DECLARED COPPER, WHICH IS NOT ON THE BOARD YET -- the same gap the
-    # stitcher closes (see _stitch_plane_pads). The pair goes down first, so it could run
-    # an inner rail straight through a declared via: optical R2's D+ crossed a +3V3D via at
-    # the PHY and the routed board would have shorted them. A declared via pierces every
-    # layer; a declared track is an obstacle to the surface checks, and to the inner run
-    # too when it is on that layer. Diagonals are cut into short pieces so their boxes stay
-    # close to the copper.
-    def _dbox(c0, c1, r):
-        return pcbnew.BOX2I(pcbnew.VECTOR2I(int(min(c0[0], c1[0]) - r),
-                                            int(min(c0[1], c1[1]) - r)),
-                            pcbnew.VECTOR2I(int(abs(c1[0] - c0[0]) + 2 * r),
-                                            int(abs(c1[1] - c0[1]) + 2 * r)))
-    for _dn, _dl, _dw, _dpts in declared:
-        _q = [_to_board(px_, py_) for px_, py_ in _dpts]
-        _r = pcbnew.FromMM(_dw) / 2.0
-        for a_, b_ in zip(_q, _q[1:]):
-            _k = max(1, int(math.hypot(b_.x - a_.x, b_.y - a_.y) // pcbnew.FromMM(0.5)))
-            for i_ in range(_k):
-                c0 = (a_.x + (b_.x - a_.x) * i_ / _k, a_.y + (b_.y - a_.y) * i_ / _k)
-                c1 = (a_.x + (b_.x - a_.x) * (i_ + 1) / _k,
-                      a_.y + (b_.y - a_.y) * (i_ + 1) / _k)
-                item = (_dbox(c0, c1, _r), _dn, "declared")
-                boxes.append(item)
-                if inner is not None and _dl == inner:
-                    thru.append(item)
-    for _dv in declared_vias:
-        _c = _to_board(_dv[1], _dv[2])
-        item = (_dbox((_c.x, _c.y), (_c.x, _c.y),
-                      pcbnew.FromMM(_dv[4] if len(_dv) > 4 else 0.6) / 2.0),
-                _dv[0], "declared via")
-        boxes.append(item)
-        thru.append(item)
-    by_ref = {}
-    for pad, fp in pads:
-        by_ref.setdefault(fp.GetReference(), []).append(pad)
-
-    # ⚠ THE OBSTACLES ARE BUCKETED INTO A GRID, and that is not premature optimisation.
-    # A clearance test that walks all 600 pads costs nothing once and everything when
-    # the search has to try thousands of candidate paths -- and it does have to, because
-    # getting a pair around a connector's shell tabs means considering routes with two
-    # corners, not just the three one-corner shapes a cheap test can afford. The honest
-    # version of "the board is too dense to route this" is usually "the search gave up
-    # early", and a fast test is what lets it not.
-    CELL = pcbnew.FromMM(2.0)
-
-    def _grid(items):
-        g = {}
-        for bb, onet, _lbl in items:
-            for cx in range(bb.GetLeft() // CELL, bb.GetRight() // CELL + 1):
-                for cy in range(bb.GetTop() // CELL, bb.GetBottom() // CELL + 1):
-                    g.setdefault((cx, cy), []).append((bb, onet, _lbl))
-        return g
-
-    def clear(x, y, nets, margin, grid):
-        x, y = int(x), int(y)
-        seen = set()
-        for cx in range((x - margin) // CELL, (x + margin) // CELL + 1):
-            for cy in range((y - margin) // CELL, (y + margin) // CELL + 1):
-                for item in grid.get((cx, cy), ()):
-                    if id(item) in seen:
-                        continue
-                    seen.add(id(item))
-                    bb, onet, lbl = item
-                    if onet in nets:
-                        continue
-                    dx = max(bb.GetLeft() - x, 0, x - bb.GetRight())
-                    dy = max(bb.GetTop() - y, 0, y - bb.GetBottom())
-                    if math.hypot(dx, dy) < margin:
-                        return False
-        return True
-
-    def seg_clear(p0, p1, nets, margin, grid):
-        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        if L == 0:
-            return True
-        n = max(4, int(pcbnew.ToMM(L) / 0.15) + 1)
-        return all(clear(p0[0] + (p1[0] - p0[0]) * t / n,
-                         p0[1] + (p1[1] - p0[1]) * t / n, nets, margin, grid)
-                   for t in range(n + 1))
-
-    def on_board(x, y, reach_mm):
-        """Is copper of half-width `reach_mm` at (x, y) actually ON the board?
-
-        ⚠ THE ESCAPE SEARCH USED TO ASSUME ANY DIRECTION AWAY FROM THE PACKAGE WAS
-        BOARD, and at an EDGE CONNECTOR that is false in the one direction it most
-        wants to go: the socket sits against the edge because the plug has to reach the
-        outside world, so there is half a millimetre of board past its pad row and
-        nothing else. The reach has to include the copper's own half-width -- a via
-        CENTRE 0.5 mm from the edge has copper 0.2 mm from it, which the fab cares
-        about and a bare point-in-polygon test waves through.
-        """
-        if outline is None:
-            return True
-        return _inside(outline, int(x), int(y), pcbnew.FromMM(reach_mm + 0.5))
-
-    def rails_for(centre, ds, vi, a0, b0, a1, b1, na, nb, margin, width,
-                  surf_layer, run_layer, via_margin, grid):
-        """Offset `centre` into two rails and return the copper to emit, or None.
-
-        `centre` runs pad-midpoint -> neck -> escape -> ... -> escape -> neck ->
-        pad-midpoint, and `ds` carries one half-pitch per vertex, so the ESCAPE IS PART
-        OF THE LINE rather than a stub bolted on afterwards. That is what rotates the
-        pair correctly: coming off a connector the two rails are separated ALONG the pad
-        row, and heading away down the board they have to be separated ACROSS the run.
-        Offsetting a polyline does that turn for free at the corner.
-
-        ⚠ THE NECK IS WHY `ds` VARIES. The pair runs at a via pitch wide enough for
-        0.6 mm vias -- 0.74 mm centre to centre -- and a USB-C's pads are on 0.5 mm
-        pitch. Arriving at that row still fanned out leaves each rail 0.23 mm from the
-        NEIGHBOURING pad, and that was the last thing standing between this board and a
-        routed pair. The line therefore necks back to the part's own pad separation
-        before it reaches the part and opens out again once clear: a taper, which is
-        what a person draws and what a polyline offset expresses in one number per
-        vertex.
-
-        ⚠ THE SIGN IS CHOSEN ONCE FOR THE WHOLE RUN. Both options are built and the
-        one with the shorter ends wins -- the same thing as "D+ leaves on the side its
-        pad is already on". Because both rails are offsets of one line, that single
-        decision holds for every segment and every corner of the hop.
-        """
-        opts = []
-        for sa in (+1, -1):
-            r = {na: _offset_poly(centre, [sa * d for d in ds], math),
-                 nb: _offset_poly(centre, [-sa * d for d in ds], math)}
-            pd = {na: (a0, a1), nb: (b0, b1)}
-            cost = sum(math.hypot(pd[n][i].GetPosition().x - r[n][j][0],
-                                  pd[n][i].GetPosition().y - r[n][j][1])
-                       for n in (na, nb) for i, j in ((0, 0), (1, -1)))
-            opts.append((cost, r, pd))
-        # ⚠ REJECT A CENTRELINE THAT DOUBLES BACK ON ITSELF. Mitring a corner means
-        # intersecting the two offset lines, and when the two segments are nearly
-        # anti-parallel that intersection runs away to infinity -- the rails fly apart
-        # in opposite directions and what lands on the board is not a pair but two long
-        # traces to nowhere. It reached DRC looking like a pair whose halves were 10 mm
-        # apart. A corner is only a corner if it turns.
-        limit = 3.0 * max(ds)
-        opts = [o for o in opts
-                if all(math.hypot(v[0] - c[0], v[1] - c[1]) < limit
-                       for rr in (o[1][na], o[1][nb])
-                       for v, c in zip(rr, centre))]
-        if not opts:
-            return None
-        opts.sort(key=lambda o: o[0])
-        nets = {na, nb}
-        for _, r, pd in opts:
-            out, ok = [], True
-            for n in (na, nb):
-                p_start, p_end = pd[n]
-                own = {n}
-                # the rail ENDS on its own pad; the neck brings it within microns and
-                # this closes the gap exactly.
-                rail = list(r[n])
-                rail[0] = (p_start.GetPosition().x, p_start.GetPosition().y)
-                rail[-1] = (p_end.GetPosition().x, p_end.GetPosition().y)
-                if vi is None:
-                    # ⚠ OWN NET ONLY, THE SAME RULE AS THE VIA PATH BELOW -- and this branch
-                    # was the one that still excluded BOTH. With the pair's partner net
-                    # excluded, D+ could not see D-'s PADS: on the optical board's socket
-                    # hop it ran diagonally onto A6 straight past B7 (a D- pad), and DRC
-                    # reported it. The partner's RAIL is not in the grid yet (nothing is
-                    # laid until the whole pair clears), so excluding only the own net
-                    # costs the coupled run nothing and makes the partner's pads real.
-                    for q0, q1 in zip(rail, rail[1:]):
-                        if q0 != q1 and not seg_clear(q0, q1, own, margin, grid):
-                            ok = False
-                            break
-                    if not ok:
-                        break
-                    for q0, q1 in zip(rail, rail[1:]):
-                        if q0 != q1:
-                            out.append(("TRK", p_start, q0, q1, surf_layer))
-                    continue
-                i0, i1 = vi
-                # ⚠ THE SURFACE ENDS ARE CHECKED AGAINST THE PARTNER'S PADS, not
-                # against "the pair". Excluding both nets is right for the coupled RUN --
-                # the rails sit a fixed gap apart on purpose and would otherwise reject
-                # each other -- and wrong at a fan-out: D+'s escape ran straight over
-                # D-'s pad at the connector, and DRC called it the short it was.
-                surf = (list(zip(rail[:i0], rail[1:i0 + 1]))
-                        + list(zip(rail[i1:-1], rail[i1 + 1:])))
-                run = list(zip(rail[i0:i1], rail[i0 + 1:i1 + 1]))
-                for q0, q1 in surf:
-                    if q0 != q1 and not seg_clear(q0, q1, own, margin, g_all):
-                        ok = False
-                        _DBG['escape'] = _DBG.get('escape', 0) + 1
-                        break
-                if not ok:
-                    break
-                for v in (rail[i0], rail[i1]):
-                    if not clear(v[0], v[1], own, via_margin, g_all):
-                        ok = False
-                        _DBG['via'] = _DBG.get('via', 0) + 1
-                    elif not on_board(v[0], v[1], 0.3):
-                        ok = False
-                        _DBG['edge'] = _DBG.get('edge', 0) + 1
-                    if not ok:
-                        break
-                if not ok:
-                    break
-                for q0, q1 in run:
-                    if q0 != q1 and not seg_clear(q0, q1, nets, margin, grid):
-                        ok = False
-                        _DBG['run'] = _DBG.get('run', 0) + 1
-                        break
-                if not ok:
-                    break
-                for q0, q1 in surf:
-                    if q0 != q1:
-                        out.append(("TRK", p_start, q0, q1, surf_layer))
-                for q0, q1 in run:
-                    if q0 != q1:
-                        out.append(("TRK", p_start, q0, q1, run_layer))
-                out.append(("VIA", p_start, rail[i0], None, None))
-                out.append(("VIA", p_end, rail[i1], None, None))
-            # ⚠ A VIA AGAINST ITS PARTNER'S COPPER. Each rail is checked against the board,
-            # and the board does not hold the partner yet -- so where an escape leaves at
-            # an angle the two vias stagger, and one sat 0.1244 mm off the other net's
-            # stub where the fab rule is 0.127 (optical R2, U7). A through via pierces
-            # every layer, so it is checked against every segment of the other net.
-            if ok:
-                need = pcbnew.FromMM(0.3) + margin
-                for kv, pv, cv, _n1, _n2 in out:
-                    if kv != "VIA" or not ok:
-                        continue
-                    for kt, pt, q0, q1, _l in out:
-                        if kt == "TRK" and pt.GetNetname() != pv.GetNetname()                                 and _pt_seg(cv, q0, q1, math) < need:
-                            ok = False
-                            _DBG['partner'] = _DBG.get('partner', 0) + 1
-                            break
-            if ok:
-                return out
-        return None
-
-    g_all, g_thru = _grid(boxes), _grid(thru)
-
-    done = []
-    for spec in specs:
-        na, nb = spec["nets"]
-        chain = spec["chain"]
-        gap = spec.get("gap", 0.2)
-        width = spec.get("width", 0.2)
-        off = pcbnew.FromMM((gap + width) / 2.0)
-        # ⚠ THE VIA PITCH IS WIDER THAN THE TRACK PITCH. 0.2 mm traces on a 0.2 mm gap
-        # sit 0.4 apart centre to centre, which 0.6 mm vias cannot use -- at the track
-        # pitch they overlap outright. The inner run is therefore laid at the WIDER
-        # pitch throughout, which keeps the geometry a pair (both rails identical,
-        # mirror imaged, constant gap) at the cost of weaker coupling than the surface
-        # stubs. A constant impedance you have not calculated beats a varying one you
-        # have -- and it is not calculated: the actual differential impedance needs the
-        # stack-up's dielectric heights, which JLCPCB fixes and nothing here reads.
-        voff = max(off, pcbnew.FromMM((0.6 + clr) / 2.0))
-        margin = pcbnew.FromMM(width / 2.0 + clr)
-        via_margin = pcbnew.FromMM(0.3 + clr)
-
-        # ── the pads to visit: an IN pair and an OUT pair for every part ──
-        # ⚠ A PART IN THE MIDDLE OF THE CHAIN NEEDS DIFFERENT PADS ON ITS TWO SIDES, and
-        # getting that wrong is what kept the last hop unroutable through three rewrites
-        # of the escape search. The ESD array is a SERIES part: the PHY feeds one face
-        # and the connector is fed from the other, and the USBLC6 exposes each net on
-        # both (D+ on pins 1 and 6, D- on 3 and 4) precisely so that it can be dropped
-        # into the run that way. Using one pad pair for both hops means the outgoing hop
-        # has to escape backwards across the package it just arrived at -- which is not
-        # a hard routing problem, it is an impossible one, and it reported as "no clear
-        # path" rather than as the placement mistake it was.
-        #
-        # So each part gets an IN pair, chosen nearest where the run came from, and an
-        # OUT pair, chosen nearest where it is going, and they are only the same pads
-        # when the part has nothing else to offer.
-        fps = []
-        for ref in chain:
-            fpo = next((f for f in board.GetFootprints()
-                        if f.GetReference() == ref), None)
-            cand = {n: [q for q in by_ref.get(ref, []) if q.GetNetname() == n]
-                    for n in (na, nb)}
-            # ⚠ AN OPTIONAL PIN-DOWN, spec["pads"] = {ref: (pad numbers, ...)}: best_pair
-            # picks the NEAREST pair, and "crossing is always longer" holds only when the
-            # run arrives square to the pad row. A run that turns a corner onto a USB-C's
-            # interleaved row (B7 A6 A7 B6) can find the crossed pair nearer -- on the
-            # optical R2 board B6 beat A6 by a millimetre and the hop reported no clear
-            # path. Naming the pads is the designer's call; the search stays as it was.
-            if ref in spec.get("pads", {}):
-                keep = set(spec["pads"][ref])
-                cand = {n: [q for q in v if q.GetNumber() in keep] for n, v in cand.items()}
-            if fpo is None or not cand[na] or not cand[nb]:
-                fps = None
-                break
-            fps.append((fpo, cand))
-        if fps is None:
-            done.append((na, "could not find both nets on every part of the chain"))
-            continue
-
-        def best_pair(cand, targets, avoid=()):
-            """The (D+, D-) pad pair closest to `targets`, preferring pads not in
-            `avoid` -- minimising the TOTAL of the two distances, which picks the
-            uncrossed combination for free: crossing is always longer than not."""
-            best = None
-            for qa in cand[na]:
-                for qb in cand[nb]:
-                    if qa.GetPosition() == qb.GetPosition():
-                        continue
-                    cost = sum((q.GetPosition() - t).EuclideanNorm()
-                               for q, t in zip((qa, qb), targets))
-                    cost += sum(pcbnew.FromMM(25.0) for q in (qa, qb) if q in avoid)
-                    if best is None or cost < best[0]:
-                        best = (cost, qa, qb)
-            return best[1], best[2]
-
-        stops = []
-        for k, (fpo, cand) in enumerate(fps):
-            if k == 0:
-                nxt = fps[1][0].GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()
-                a, b_ = best_pair(cand, (nxt, nxt))
-                stops.append({"fp": fpo, "in": (a, b_), "out": (a, b_)})
-                continue
-            pa0, pb0 = (q.GetPosition() for q in stops[-1]["out"])
-            a, b_ = best_pair(cand, (pa0, pb0))
-            if k == len(fps) - 1:
-                stops.append({"fp": fpo, "in": (a, b_), "out": (a, b_)})
-                continue
-            nxt = fps[k + 1][0].GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()
-            oa, ob = best_pair(cand, (nxt, nxt), avoid=(a, b_))
-            stops.append({"fp": fpo, "in": (a, b_), "out": (oa, ob)})
-
-        pending, laid, why = [], 0, None
-        for s0, s1 in zip(stops, stops[1:]):
-            (a0, b0), fp0 = s0["out"], s0["fp"]
-            (a1, b1), fp1 = s1["in"], s1["fp"]
-            m0 = ((a0.GetPosition().x + b0.GetPosition().x) / 2.0,
-                  (a0.GetPosition().y + b0.GetPosition().y) / 2.0)
-            m1 = ((a1.GetPosition().x + b1.GetPosition().x) / 2.0,
-                  (a1.GetPosition().y + b1.GetPosition().y) / 2.0)
-
-            hs0 = math.hypot(a0.GetPosition().x - b0.GetPosition().x,
-                             a0.GetPosition().y - b0.GetPosition().y) / 2.0
-            hs1 = math.hypot(a1.GetPosition().x - b1.GetPosition().x,
-                             a1.GetPosition().y - b1.GetPosition().y) / 2.0
-            hop = None
-            # 1. the surface try: no vias at all, if the component layer is open
-            # ⚠ NECK OUT OF EACH PAD ROW BEFORE TAPERING. The rails used to taper from one
-            # part's pad pitch to the other's along the WHOLE hop, so on a short hop onto
-            # a fine-pitch connector they came in diagonally -- and a diagonal entering a
-            # 0.5 mm pad row crosses its neighbours. Each end now runs straight out along
-            # its pads' long axis, at its own pad separation, until it is past the pad row
-            # and its clearance; the taper happens only between those two neck points.
-            n0 = _pad_neck(m0, a0, m1, width, clr)
-            n1 = _pad_neck(m1, a1, m0, width, clr)
-            for sh in _centrelines(n0, n1):
-                centre = [m0] + sh + [m1]
-                ds = ([max(off, hs0)] * 2 + [off] * (len(sh) - 2)
-                      + [max(off, hs1)] * 2)
-                hop = rails_for(centre, ds, None, a0, b0, a1, b1, na, nb, margin, width,
-                                a0.GetLayer(), None, via_margin, g_all)
-                if hop:
-                    break
-
-            # 2. otherwise take the WHOLE PAIR down to an inner layer together.
-            # ⚠ BOTH NETS GO DOWN AT ONCE. On this board the PHY sits behind two rows of
-            # parts, so there is no component-layer path to the connector, and weaving
-            # between the rows is precisely the wandering that made the router's own
-            # attempt unusable. Taking the pair down keeps it coupled the whole way,
-            # runs it on copper that has no pads on it at all, and costs exactly the two
-            # vias per net the budget already allows.
-            if hop is None and inner is not None:
-                for e0 in _escape_plan(fp0, m0, a0, b0, hs0, voff, margin, via_margin,
-                                       na, nb, clear, seg_clear, on_board, g_all, math):
-                    for e1 in _escape_plan(fp1, m1, a1, b1, hs1, voff, margin,
-                                           via_margin, na, nb, clear, seg_clear,
-                                           on_board, g_all, math):
-                        for sh in _centrelines(e0["e"], e1["e"]):
-                            centre = [m0, e0["n"]] + sh + [e1["n"], m1]
-                            ds = ([hs0 or voff] * 2 + [voff] * len(sh)
-                                  + [hs1 or voff] * 2)
-                            hop = rails_for(centre, ds, (2, len(centre) - 3),
-                                            a0, b0, a1, b1, na, nb, margin, width,
-                                            a0.GetLayer(), _LAYERS[inner],
-                                            via_margin, g_thru)
-                            if hop:
-                                break
-                        if hop:
-                            break
-                    if hop:
-                        break
-            if hop is None:
-                why = "no clear path %s->%s %s" % (fp0.GetReference(), fp1.GetReference(), sorted((k, v) for k, v in _DBG.items() if v))
-                break
-            pending += hop
-        if why:
-            # ⚠ THE PAIR'S RUN FAILING IS NOT A REASON TO SKIP ITS PAD MERGES (optical
-            # USB_HS, 2026-11-08). The pass-through links below and the USB-C flip merge
-            # depend on nothing but the parts' own pads, and they are the copper a router
-            # cannot draw well -- the interleaved crossing at the socket. Skipping them
-            # with the run left the router to improvise the crossing, which it spread 6 mm
-            # along B.Cu and the pair failed verify. So the run's hops are dropped (the
-            # router routes the pair) and the rest is laid as usual.
-            done.append((na, why))
-            pending = []
-
-        # ⚠ A PASS-THROUGH PART IS ONE NODE INSIDE AND TWO PADS OUTSIDE, and the board
-        # file only knows about the pads. The USBLC6 puts D+ on pins 1 AND 6 and D- on 3
-        # AND 4, joined on the die -- which is the whole reason the chain can enter one
-        # face and leave the other. KiCad's connectivity does not model that: it sees two
-        # pads of one net with no copper between them and calls the net unfinished, and
-        # the router then tries to "fix" it, laying stubs that end up as orphan islands.
-        # That is exactly how USB_DP and USB_DM came back unconnected on a board whose
-        # pair was laid correctly end to end.
-        #
-        # So the generator links them itself: it CHOSE the in and out pads, so it is the
-        # thing that knows they are the same node. The link is short, straight and runs
-        # under the part's own body between its own pads, and it is checked like any
-        # other segment -- if it does not clear, it is not laid and the net is reported
-        # rather than silently shorted to a neighbour.
-        for st in stops:
-            for n, qi, qo in ((na, st["in"][0], st["out"][0]),
-                              (nb, st["in"][1], st["out"][1])):
-                if qi is qo or qi.GetPosition() == qo.GetPosition():
-                    continue
-                p0 = (qi.GetPosition().x, qi.GetPosition().y)
-                p1 = (qo.GetPosition().x, qo.GetPosition().y)
-                if not seg_clear(p0, p1, {n}, margin, g_all):
-                    done.append((n, "pads %s/%s of %s are one node inside the part and "
-                                 "no clear link between them exists"
-                                 % (qi.GetNumber(), qo.GetNumber(),
-                                    st["fp"].GetReference())))
-                    continue
-                pending.append(("TRK", qi, p0, p1, qi.GetLayer()))
-
-        # AND THE DUPLICATED PADS AT THE ENDS OF THE CHAIN. A pass-through part is one
-        # node with two pads because the die joins them; a USB-C socket is one node with
-        # two pads because the connector is reversible, and there it is the BOARD that
-        # has to do the joining. Same shape, opposite obligation -- and the loop above
-        # cannot see it, because at the first and last stop `in` and `out` are the same
-        # pad, so its `qi is qo` guard skips them.
-        if inner is not None:
-            for st in (stops[0], stops[-1]):
-                extra, why_fm = _flip_merge(
-                    st["fp"], na, nb, inner, width, clr, margin, via_margin,
-                    clear, seg_clear, on_board, g_all, g_thru, math)
-                if why_fm:
-                    done.append((na, why_fm))
-                pending += extra
-
-        for kind, pad, q0, q1, layer in pending:
-            if kind == "VIA":
-                v = pcbnew.PCB_VIA(board)
-                v.SetPosition(pcbnew.VECTOR2I(int(q0[0]), int(q0[1])))
-                v.SetWidth(pcbnew.FromMM(0.6))
-                v.SetDrill(pcbnew.FromMM(0.3))
-                v.SetNet(pad.GetNet())
-                v.SetViaType(pcbnew.VIATYPE_THROUGH)
-                board.Add(v)
-                continue
-            t = pcbnew.PCB_TRACK(board)
-            t.SetStart(pcbnew.VECTOR2I(int(q0[0]), int(q0[1])))
-            t.SetEnd(pcbnew.VECTOR2I(int(q1[0]), int(q1[1])))
-            t.SetWidth(pcbnew.FromMM(width))
-            t.SetLayer(layer)
-            t.SetNet(pad.GetNet())
-            board.Add(t)
-            laid += 1
-        if why:
-            done.append((na, "the run is left to the router; laid %d segment(s) of "
-                             "pass-through links and pad merges" % laid))
-        else:
-            done.append((na, "laid %d segment(s) as a coupled pair over %d hop(s)"
-                         % (laid, len(stops) - 1)))
-    return done
-
-
-def _pt_seg(p, a, b, math):
-    """Distance from point p to segment a-b (any units, all three alike)."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L2 = dx * dx + dy * dy
-    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
-    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
-
-
-def _escape_plan(fpo, m, pa, pb, hs, voff, margin, via_margin, na, nb,
-                 clear, seg_clear, on_board, grid, math, limit=16):
-    """Workable ways for a pair to leave one package, best first.
-
-    Each entry is a NECK point -- a short run straight out of the pads at the part's own
-    pitch -- and an ESCAPE point where the pair has opened out to the via pitch and can
-    drop to an inner layer.
-
-    ⚠ THIS EXISTS TO PRUNE, and the pruning is what makes the search honest. The path
-    search downstream has to consider two-corner routes to get around a connector's
-    shell tabs, and the product of (directions x distances x shapes) is tens of
-    thousands of candidates. Checking the escape here -- once per direction and
-    distance, before any shape is considered -- removes the combinations that could
-    never work whatever the run does, and the ones that survive are few. Everything is
-    re-checked exactly downstream; this is a filter, not an authority.
-
-    ⚠ AND THE DIRECTIONS FAN OUT, rather than being just "away from the part". The
-    PHY's D+/D- pins face its own 24 MHz crystal, 2 mm away: straight out is into the
-    crystal, and the pair has to leave at an angle. Outward is tried first and inward
-    last -- inward, under the body, is the only direction open at a connector that sits
-    on the board edge, which is where a USB-C always sits.
-    """
-    c = fpo.GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()
-    base = math.atan2(m[1] - c.y, m[0] - c.x)
-    neck = pcbnew.FromMM(0.6)
-    nets = {na, nb}
-    pads = ((pa.GetPosition().x, pa.GetPosition().y),
-            (pb.GetPosition().x, pb.GetPosition().y))
-    out = []
-    for turn in (0.0, math.pi):
-        for dth in (0.0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2):
-            ang = base + turn + dth
-            ux, uy = math.cos(ang), math.sin(ang)
-            nx, ny = -uy, ux
-            n = (m[0] + ux * neck, m[1] + uy * neck)
-            # either pairing of pad to side will do -- which rail is D+ is decided
-            # downstream, and pinning it here rejected every escape at the ESD array,
-            # where the arbitrary choice happened to send each rail diagonally across
-            # the package to the other one's pad.
-            if not any(all(seg_clear(pad, (n[0] + sgn * hs * nx, n[1] + sgn * hs * ny),
-                                     nets, margin, grid)
-                           for pad, sgn in zip(pads, sides))
-                       for sides in ((+1, -1), (-1, +1))):
-                continue
-            for k in range(11):
-                r = pcbnew.FromMM(1.0 + 0.25 * k)
-                e = (m[0] + ux * r, m[1] + uy * r)
-                vs = [(e[0] + sgn * voff * nx, e[1] + sgn * voff * ny)
-                      for sgn in (+1, -1)]
-                if not all(clear(v[0], v[1], nets, via_margin, grid)
-                           and on_board(v[0], v[1], 0.3) for v in vs):
-                    continue
-                if not all(seg_clear((n[0] + sgn * hs * nx, n[1] + sgn * hs * ny), v,
-                                     nets, margin, grid)
-                           for v, sgn in zip(vs, (+1, -1))):
-                    continue
-                out.append({"n": n, "e": e})
-                if len(out) >= limit:
-                    return out
     return out
 
 
@@ -1177,9 +393,12 @@ def add_missing_vias(board, eps_mm=0.05, via_d=0.6, via_drill=0.3, clr=0.14):
                          t.GetWidth() / 2.0, t.GetNetname()))
 
     wall = frozen_wall.FrozenWall(board)     # a via is walled by a band on any layer
+    room = outline_room.OutlineRoom(board)
 
     def clear(x, y, net):
         if wall and not wall.via_ok(x, y, net, pcbnew.FromMM(via_d / 2.0)):
+            return False
+        if not room.via_ok(x, y, pcbnew.FromMM(via_d / 2.0)):
             return False
         for bb, onet in pads:
             if onet == net:
@@ -1325,8 +544,9 @@ def drop_redundant_pad_vias(board, notes):
     The through-hole case above is safe by construction: the barrel was already there.
     A surface land has no barrel, so a via in it MAY be the only thing carrying the net
     to another layer, and no geometric test says which. So ask the board the question
-    directly -- take the via off its net, rebuild connectivity, and count. If the count
-    of unconnected items did not rise, the via carried nothing its neighbours do not.
+    directly -- take the via off the board (off its net is not enough: see below), rebuild
+    connectivity, and count. If the count of unconnected items did not rise, the via carried
+    nothing its neighbours do not.
 
     The usual origin is a layer change the router put under the pad and then duplicated
     0.7 mm away with a second via and a stub back to the land: both are legal copper,
@@ -1336,7 +556,8 @@ def drop_redundant_pad_vias(board, notes):
     or power pad and quality counts its barrels separately), and a via declared in the
     board file is somebody's decision, not a leaving. A via that IS needed is left in
     place for quality to report -- too strict here would trade a soldering fault for an
-    open net.
+    open net. A via on a power net (power_paths or net_widths) is never a candidate: it
+    carries current, which the count cannot see.
 
     Nothing is removed until every test is done, and the removal re-finds each via by
     UUID on a fresh walk (see tidy_router_vias for why).
@@ -1344,10 +565,20 @@ def drop_redundant_pad_vias(board, notes):
     import math
     declared_xy = {(round(rv[1], 3), round(rv[2], 3))
                    for rv in list(notes.get("repair_vias", [])) + list(notes.get("vias", []))}
+    # ⚠ A POWER VIA IS NEVER REDUNDANT (brain_board pv_s1 / pv_s2, 2026-11-24): the count asks
+    # only "is the net still joined?", and a power net is joined many ways over -- so the test
+    # passed C224.1's +5V_CM5 via, F201.1's VIN_BRAIN via and R75.2's PB_VCC via, each carrying
+    # current its neighbours then had to (the power gate already fails +5V_CM5 at 0.38 mm
+    # against 1.33). A net the board gives a current (quality power_paths) or a width
+    # (net_widths) -- the same set the stranded-piece repair sizes vias for -- keeps them all.
+    power = set((notes.get("net_widths") or {}).keys()) | {
+        pp["net"] for pp in ((notes.get("quality") or {}).get("power_paths") or ())}
     lands = []
     for fp in board.GetFootprints():
         for pad in fp.Pads():
             if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or not pad.GetNetCode():
+                continue
+            if pad.GetNetname() in power:
                 continue
             if not (pad.IsOnLayer(pcbnew.F_Paste) or pad.IsOnLayer(pcbnew.B_Paste)):
                 continue
@@ -1394,14 +625,34 @@ def drop_redundant_pad_vias(board, notes):
     board.BuildConnectivity()
     base = board.GetConnectivity().GetUnconnectedCount(False)
     doomed = {}
+    # ⚠ A VIA OFF ITS NET STILL CONDUCTS (brain_board vip_s1 / vip_s2, 2026-11-24): KiCad's
+    # connectivity joins copper by geometry, so a via set to net 0 still joined C39.1's land to
+    # the AUDIO_SEL track on In2 that started under it -- the count did not move (1178 either
+    # way) and the via read redundant though it was the pad's ONLY layer change. With via in pad
+    # that is the router's normal layer change, and both seeds lost 72 vias here; their nets
+    # (AUDIO_SEL, BST_VCC, BST_VIN, HUB_XO, OUT_BUF_IN, U21_OVLO, QOD_D, +24V_LED, ...) were
+    # exactly the "routed, then open" nets on the finished board. Each candidate is now moved
+    # OFF THE BOARD for its test as well as taken off its net; a needed one goes back.
+    # ...AND THE BASELINE MOVES WITH EACH REMOVAL: a removal that lowered the count (a refill
+    # dropping a dead island) left slack a later, needed via could spend. Each test compares
+    # against the count the board had just before it.
+    away = pcbnew.VECTOR2I(pcbnew.FromMM(-1000.0), pcbnew.FromMM(-1000.0))
     for t, nc, why in cand:
+        at = t.GetPosition()
         t.SetNetCode(0)
+        t.SetPosition(away)
         fill()
         board.BuildConnectivity()
-        if board.GetConnectivity().GetUnconnectedCount(False) > base:
-            t.SetNetCode(nc)                   # it was carrying the net: keep it
+        cur = board.GetConnectivity().GetUnconnectedCount(False)
+        if cur > base:
+            t.SetPosition(at)                  # it was carrying the net: keep it
+            t.SetNetCode(nc)
         else:
-            doomed[t.m_Uuid.AsString()] = why  # stays off the net for the tests that follow
+            doomed[t.m_Uuid.AsString()] = why  # stays off the board for the tests that follow
+            if cur < base:
+                print("    pad via %s: off the board the count FELL %d -> %d (the next test starts there)"
+                      % (why, base, cur))
+            base = cur                         # the next test starts from this board
     del cand, lands
     # One full walk to find them, then the removals: the rule from tidy_router_vias'
     # own docstring -- do not hold the thing you are about to delete, and do not re-walk
@@ -2073,6 +1324,9 @@ def _path_clear(board, a, z, net, layer, w, step_mm=0.1):
     # clearance -- the router's rule (router.model frozen_d).
     # (frozen_wall.FrozenWall: the one wall every post-route writer asks)
     frz = frozen_wall.FrozenWall(board)
+    # ...nor come nearer the board edge than its copper-to-edge rule (outline_room, fold11)
+    if not outline_room.for_board(board).seg_ok((a.x, a.y), (z.x, z.y), w / 2.0):
+        return False
     for i in range(n + 1):
         p = pcbnew.VECTOR2I(int(a.x + (z.x - a.x) * i / n),
                             int(a.y + (z.y - a.y) * i / n))
@@ -2356,9 +1610,12 @@ def _via_on_piece(board, net, uuids, zs, via_d=0.6, drill=0.3, step_mm=0.05):
               for m in board.GetFootprints() for pd in m.Pads() if pd.GetDrillSizeX() > 0 and _near(pd)]
     own = [(z, l) for z in zs for l in z.GetLayerSet().CuStack()]
     wall = frozen_wall.FrozenWall(board)    # a fill test is not a band wall (frozen_wall)
+    room = outline_room.OutlineRoom(board)
 
     def _fits(pt, tl):
         if wall and not wall.via_ok(pt.x, pt.y, net, r):
+            return False
+        if not room.via_ok(pt.x, pt.y, r):
             return False
         for hp, hd in holes:
             if (hp - pt).EuclideanNorm() < pcbnew.FromMM(drill / 2.0) + hd / 2.0 + h2h:
@@ -2447,28 +1704,54 @@ def _vias_on_piece(board, net, uuids, zs, n, via_d=0.6, drill=0.3, step_mm=0.05)
                 if d <= reach:
                     cands.append((d, x, y, t.GetLayer()))
     cands.sort()
+    # ⚠ BUCKET THE OBSTACLES (brain_board fold12, 2026-11-27): a 102-track V5_PRE piece spanned
+    # half the board, and every 0.05 mm candidate was tested against every other-net shape in
+    # that box -- repair_planes ran 2159 s twice (fold11: 37 s) and found no site. Each obstacle
+    # is filed under the 1 mm cells its reach covers; a candidate asks only its own cell's.
+    # Same answers: the reach is each test's own interaction distance.
+    G = pcbnew.FromMM(1.0)
+
+    def _grid(items, bbox_of, reach_of):
+        g = {}
+        for it in items:
+            bb, rr = bbox_of(it), reach_of(it)
+            for gx in range(int((bb[0] - rr) // G), int((bb[2] + rr) // G) + 1):
+                for gy in range(int((bb[1] - rr) // G), int((bb[3] + rr) // G) + 1):
+                    g.setdefault((gx, gy), []).append(it)
+        return lambda q: g.get((int(q.x // G), int(q.y // G)), ())
+
+    def _sbb(t):
+        b_ = t[2].BBox()
+        return (b_.GetLeft(), b_.GetTop(), b_.GetRight(), b_.GetBottom())
+    others_at = _grid(others, _sbb, lambda t: r + clr + 2)
+    lands_at = _grid(lands, _sbb, lambda t: dr / 2.0 + pcbnew.FromMM(0.05) + 2)
+    holes_at = _grid(holes, lambda h: (h[0].x, h[0].y, h[0].x, h[0].y),
+                     lambda h: dr / 2.0 + h[1] / 2.0 + h2h + 2)
     got = []
     seen = set()
     # other nets' FILL is no obstacle, but their frozen band OUTLINES are (frozen_wall)
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
     for d, x, y, tl in cands:
         if (x, y) in seen:
             continue
         seen.add((x, y))
         if wall and not wall.via_ok(x, y, net, r):
             continue
+        if not room.via_ok(x, y, r):
+            continue
         pt = pcbnew.VECTOR2I(x, y)
-        if any((hp - pt).EuclideanNorm() < dr / 2.0 + hd / 2.0 + h2h for hp, hd in holes):
+        if any((hp - pt).EuclideanNorm() < dr / 2.0 + hd / 2.0 + h2h for hp, hd in holes_at(pt)):
             continue
         if any((g - pt).EuclideanNorm() < dr + h2h for g in got):
             continue
         circ = pcbnew.SHAPE_CIRCLE(pt, r)
-        if any(sh.Collide(circ, clr) for _o, _L, sh in others):
+        if any(sh.Collide(circ, clr) for _o, _L, sh in others_at(pt)):
             continue
         # quality's test is the HOLE in the land (pad.HitTest(pos, drill/2)); a ring that only
         # touches a land is allowed there, so the hole is kept 0.05 mm clear of every land
         hole = pcbnew.SHAPE_CIRCLE(pt, int(dr / 2))
-        if any(sh.Collide(hole, pcbnew.FromMM(0.05)) for _o, _L, sh in lands):
+        if any(sh.Collide(hole, pcbnew.FromMM(0.05)) for _o, _L, sh in lands_at(pt)):
             continue
         landed = False
         for z, L in own:
@@ -2618,6 +1901,7 @@ def _move_plane_joins(board, vias, ends, poured, clr_mm=0.2, hole_mm=0.25):
     out = []
     F = pcbnew.FromMM
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
     for v in vias:
         nc, net = v.GetNetCode(), v.GetNetname()
         planes = [L for L in poured.get(nc, ()) if v.TopLayer() <= L <= v.BottomLayer()]
@@ -2656,6 +1940,8 @@ def _move_plane_joins(board, vias, ends, poured, clr_mm=0.2, hole_mm=0.25):
             # the via on any layer, the stub on its own: off other nets' frozen bands
             if wall and (not wall.via_ok(q.x, q.y, nc, r)
                          or not wall.seg_ok((p0.x, p0.y), (q.x, q.y), nc, w_stub / 2.0, L_stub)):
+                return False
+            if not (room.via_ok(q.x, q.y, r) and room.seg_ok((p0.x, p0.y), (q.x, q.y), w_stub / 2.0)):
                 return False
             for (hp, hd) in holes:
                 if math.hypot(q.x - hp.x, q.y - hp.y) < (drill + hd) / 2.0 + F(hole_mm):
@@ -3143,9 +2429,12 @@ def rescue_stray_stitches(board, notes, via_d=0.6, clr=0.2):
     # this saw nothing -- and the refill knocked 2.2 % out of the band. The via is walled on
     # every layer, its feed track on the track's own (frozen_wall).
     wall = frozen_wall.FrozenWall(board)
+    room = outline_room.OutlineRoom(board)
 
     def clear(x, y, net, margin, via=False, layer=None):
         if wall and wall.hits(x, y, net, margin - pcbnew.FromMM(clr), None if via else layer):
+            return False
+        if not room.via_ok(x, y, margin - pcbnew.FromMM(clr)):     # the copper's own radius
             return False
         for bb, onet, smd in pads:
             if onet == net:
@@ -4537,7 +3826,8 @@ def _inside_many(outline, X, Y, margin):
 
 
 def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.45, filled=False,
-                   zone_clr=None, outline=None, small_spill=False, escapes=(), bands=()):
+                   zone_clr=None, outline=None, small_spill=False, escapes=(), bands=(),
+                   declared_vias=(), declared_tracks=()):
     """A via ARRAY in each big land that feeds a current-carrying pour on another layer.
 
     ⚠ ONE VIA IS A CHOKE POINT (output_power, 2026-11-13). auto_pour moved the 5-10 A nets
@@ -4581,6 +3871,27 @@ def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.4
         if tr.GetClass() == "PCB_VIA":
             holes.append((tr.GetPosition().x, tr.GetPosition().y, tr.GetDrillValue() / 2.0))
         foreign.append(tr)
+    # ⚠ DECLARED COPPER IS LAID AFTER THIS PASS, SO IT MUST BE SEEN HERE (brain_board ec2, lead
+    # 2026-11-25): eco_d's three declared vias in R112.2 went down 0.2 mm from the four this pass had
+    # put in the same land -- overlapping 0.3 mm holes. The notes' vias are holes and the notes'
+    # tracks are foreign copper to every site below (and to _spill_vias, which shares both lists);
+    # the tracks are built off-board, never added. declared_hole_faults stays as the backstop.
+    nets_ = {n.GetNetname(): n for n in board.GetNetInfo().NetsByName().values()}
+    decl_ = []                     # (net, IU point): a declared via in a land counts toward its array
+    for v_ in declared_vias:
+        q_ = _to_board(v_[1], v_[2])
+        decl_.append((v_[0], q_))
+        holes.append((q_.x, q_.y, pcbnew.FromMM(float(v_[3]) if len(v_) > 3 else 0.3) / 2.0))
+    for net_, layer_, width_, pts_ in declared_tracks:
+        for a_, b_ in zip(pts_, pts_[1:]):
+            t_ = pcbnew.PCB_TRACK(board)
+            t_.SetStart(_to_board(*a_))
+            t_.SetEnd(_to_board(*b_))
+            t_.SetWidth(pcbnew.FromMM(width_))
+            t_.SetLayer(_LAYERS[layer_])
+            if net_ in nets_:
+                t_.SetNet(nets_[net_])
+            foreign.append(t_)
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     thick = pcbnew.ToMM(board.GetDesignSettings().GetBoardThickness()) or 1.6
     one = math.pi * (via_drill / 2.0) ** 2 * thick         # mm3 one barrel holds
@@ -4667,7 +3978,7 @@ def _pour_pad_vias(board, specs, via_d=0.6, via_drill=0.3, clr=0.2, hole_gap=0.4
             y0 = bb.GetCenter().y - (ny - 1) * pitch / 2.0
             sites = sorted(((x0 + i * pitch, y0 + j * pitch) for i in range(nx) for j in range(ny)),
                            key=lambda q: math.hypot(q[0] - c.x, q[1] - c.y))
-            made = 0
+            made = sum(1 for n_, q_ in decl_ if n_ == s["net"] and pad.HitTest(q_, 0))
             for x, y in sites:
                 if made >= min(want, cap):
                     break
@@ -5064,6 +4375,17 @@ def _exposed_pad(pad, fp):
            if q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
     return bool(smd) and pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and \
         pad.GetSize().x * pad.GetSize().y >= max(smd) - 1
+
+
+def _pad_cu(pad):
+    """The copper layer an SMD pad is on. NOT pad.GetLayer(): KiCad answers F.Cu for a pad of a
+    FLIPPED footprint (the item's nominal layer), while its layer set is B.Cu -- so every stitch
+    stub of a back-side pad was laid on the FRONT, joined to its via and to nothing else, and the
+    pad reached ground only through the back pour (optical_board R2, 2026-12-02: 72 such stubs,
+    and two dragged to the board's edge by the finish)."""
+    if pad.IsOnLayer(pcbnew.B_Cu) and not pad.IsOnLayer(pcbnew.F_Cu):
+        return pcbnew.B_Cu
+    return pad.GetLayer()
 
 
 def _stitch_plane_pads(board, nets_wanted, outline, via_d=0.6, via_drill=0.3,
@@ -5498,7 +4820,7 @@ def _stitch_plane_pads(board, nets_wanted, outline, via_d=0.6, via_drill=0.3,
                 _why[0] = "if not _hole_off_lands(x_, y_):"; return False
             if strict[0] and not _hole_off_holes(x_, y_, pad_):
                 _why[0] = "if strict[0] and not _hole_off_holes(x_, y_, pad_):"; return False
-            if not all(_clear_of(px, py, pad_.GetNetname(), trk_lim, pad_.GetLayer())
+            if not all(_clear_of(px, py, pad_.GetNetname(), trk_lim, _pad_cu(pad_))
                        for px, py in samples[1:]):
                 _why[0] = "if not all(_clear_of(px, py, pad_.GetNetname(), trk_lim, pad"; return False
             if _lanes and _lane_on[0]:
@@ -5529,7 +4851,7 @@ def _stitch_plane_pads(board, nets_wanted, outline, via_d=0.6, via_drill=0.3,
                 t_.SetStart(pcbnew.VECTOR2I(int(q0_[0]), int(q0_[1])))
                 t_.SetEnd(pcbnew.VECTOR2I(int(q1_[0]), int(q1_[1])))
                 t_.SetWidth(pcbnew.FromMM(_sw))
-                t_.SetLayer(pad_.GetLayer())
+                t_.SetLayer(_pad_cu(pad_))
                 t_.SetNet(net_)
                 board.Add(t_)
             done_vias.append((x_, y_))
@@ -5896,7 +5218,8 @@ def _rules(board, notes):
 
 
 _LAYERS = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu,
-           "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "In3.Cu": pcbnew.In3_Cu, "In4.Cu": pcbnew.In4_Cu}
+           "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "In3.Cu": pcbnew.In3_Cu, "In4.Cu": pcbnew.In4_Cu,
+           "In5.Cu": pcbnew.In5_Cu, "In6.Cu": pcbnew.In6_Cu}        # eight layers: 2026-12-02
 
 
 def _add_track(board, net, layer, width, pts):
@@ -5909,6 +5232,83 @@ def _add_track(board, net, layer, width, pts):
         t.SetLayer(_LAYERS[layer])
         t.SetNet(net)
         board.Add(t)
+
+
+def _hole_d_seg(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def declared_hole_faults(board, vias):
+    """[str] for each declared via whose drill breaks the board's own fab rules (the
+    .kicad_pro design settings DRC uses): hole_to_hole (m_HoleToHoleMin) against EVERY other
+    drill -- the flow's vias (pour, stitch, escape), the other declared vias, PTH/NPTH holes --
+    and hole_clearance (m_HoleClearance) against other nets' pad copper on any copper layer.
+
+    ⚠ WHY (brain_board ec2, lead 2026-11-25): eco_d declared three vias in R112.2's land 0.2 mm
+    from the four pour vias layout had already put there (pour vias run BEFORE declared copper
+    and never see it). 0.3 mm drills, centres 0.2 apart: overlapping holes, on a routed board.
+    No flag, no off-switch: a declared hole that the fab rejects stops the run."""
+    if not vias:
+        return []
+    ds = board.GetDesignSettings()
+    h2h = ds.m_HoleToHoleMin or pcbnew.FromMM(0.25)
+    hclr = ds.m_HoleClearance or pcbnew.FromMM(0.25)
+    mine = {v.m_Uuid.AsString() for v in vias}
+    holes = []            # (who, ax, ay, bx, by, radius) in IU
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()
+            holes.append((t.m_Uuid.AsString(), "via %s (%.2f, %.2f)" % (t.GetNetname(), p.x / 1e6, p.y / 1e6),
+                          p.x, p.y, p.x, p.y, t.GetDrillValue() / 2.0))
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            if pd.GetAttribute() not in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+                continue
+            h = pd.GetEffectiveHoleShape()
+            s = h.GetSeg()
+            holes.append(("pad", "hole %s.%s" % (fp.GetReference(), pd.GetNumber()),
+                          s.A.x, s.A.y, s.B.x, s.B.y, h.GetWidth() / 2.0))
+    cu = list(board.GetEnabledLayers().CuStack())
+    out, seen = [], set()
+    for v in vias:
+        c, r, uid = v.GetPosition(), v.GetDrillValue() / 2.0, v.m_Uuid.AsString()
+        here = "declared via %s (%.2f, %.2f) drill %.2f" % (v.GetNetname(), c.x / 1e6, c.y / 1e6, 2 * r / 1e6)
+        for hid, who, ax, ay, bx, by, hr in holes:
+            if hid == uid:
+                continue
+            gap = _hole_d_seg(c.x, c.y, ax, ay, bx, by) - r - hr
+            if gap < h2h - 1000:              # 1 um: the fab's number, not a hair under it
+                key = tuple(sorted((uid, hid))) if hid in mine else (uid, hid)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append("%s: hole_to_hole %.3f mm to %s (min %.3f)"
+                           % (here, gap / 1e6, who, h2h / 1e6))
+        circ = pcbnew.SHAPE_CIRCLE(c, int(r))
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetname() == v.GetNetname() and pd.GetNetname():
+                    continue
+                for L in cu:
+                    if pd.IsOnLayer(L) and pd.GetEffectiveShape(L).Collide(circ, int(hclr) - 1000):
+                        out.append("%s: hole_clearance under %.3f mm to %s.%s (%s) on %s"
+                                   % (here, hclr / 1e6, fp.GetReference(), pd.GetNumber(),
+                                      pd.GetNetname() or "no net", board.GetLayerName(L)))
+                        break
+    return out
+
+
+def _declared_hole_check(board, vias):
+    faults = declared_hole_faults(board, vias)
+    if faults:
+        raise SystemExit("layout: %d declared via hole fault(s) against the fab rules -- move the "
+                         "declared via (intent `copper` / notes vias), the fab will not drill this:\n  %s"
+                         % (len(faults), "\n  ".join(faults)))
+    if vias:
+        print("      declared via holes: %d checked, hole_to_hole and hole_clearance clear" % len(vias))
 
 
 def _declared_copper_clear(board, items, clr=0.127):
@@ -6123,7 +5523,8 @@ def _add_zone(board, net, layer, inset, w, h, poly=None, priority=0, clearance=N
     # (output_panel, 2026-11-07). Nobody chose it: against a 0.127 mm track rule it cuts a
     # 1.6 mm hole round every 0.6 mm via, and seven vias by the MCU merged into a 5.2 mm
     # slot in the In1 plane that A15 failed signals for straddling. notes["zone_clearance"]
-    # (mm) sets it for every pour on the board; left out, the old 0.5 stays.
+    # (mm) sets it for every pour on the board; left out, the old 0.5 stays and
+    # zone_clearance_check says so loudly (or refuses, where the project opts in).
     if clearance is not None:
         zone.SetLocalClearance(pcbnew.FromMM(float(clearance)))
     if poly:
@@ -6206,19 +5607,50 @@ def _slug_rings(board, slug_max, via_d=0.6):
 CRTYD_MIN_MM2 = 1e-4                  # an intersection smaller than this is a rounding sliver
 
 
-def _declared_fn(stem):
-    """The project's `declared(board, vtype, refs)` (pcb_declared.py beside the generator),
-    bound to this board; else nothing is declared. finish.py reads the same file."""
+def _project_module(stem):
+    """The project's pcb_declared.py (beside the generator) as a module, or None."""
     pd = project_dir(stem)
     path = os.path.join(pd, "pcb_declared.py") if pd else ""
     if not path or not os.path.isfile(path):
-        return lambda t, r: False
+        return None
     import importlib.util
     spec = importlib.util.spec_from_file_location("pcb_declared", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+def _declared_fn(stem):
+    """The project's `declared(board, vtype, refs)` (pcb_declared.py beside the generator),
+    bound to this board; else nothing is declared. finish.py reads the same file."""
+    mod = _project_module(stem)
+    if mod is None:
+        return lambda t, r: False
     name = os.path.basename(stem)
     return lambda t, r: bool(mod.declared(name, t, r))
+
+
+def zone_clearance_check(stem, notes):
+    """A board's pour clearance must be a choice, not KiCad's 0.5 mm default (lead, 2026-11-24).
+
+    ⚠ LOST IN A MERGE, AND NOTHING SAID SO (brain_board, 2026-11-24). output_panel set 0.2 with
+    its reasons (0.127 mm track rule; IPC-2221 GND vs 24 V); the merged brain_board never set it,
+    so every pour ran at 0.5. At 0.5 an other-net via cuts a 0.8 mm-radius antipad, and the
+    router's GND vias 0.77-0.82 mm from signal vias sat in voids: stranded GND on every run.
+
+    Unset: a loud warning naming the board. A project whose pcb_declared.py sets
+    REQUIRE_ZONE_CLEARANCE = True gets a refusal instead. Canonical cadkit is shared by several
+    projects, so the hard fail is opt-in and the default only warns. Returns the message, or None."""
+    if notes.get("zone_clearance") is not None:
+        return None
+    name = os.path.basename(stem)
+    msg = ("layout: %s: zone_clearance unset, KiCad 0.5 used, nobody chose it -- set "
+           "notes[\"zone_clearance\"] (mm) with the reason" % name)
+    mod = _project_module(stem)
+    if mod is not None and getattr(mod, "REQUIRE_ZONE_CLEARANCE", False):
+        raise SystemExit(msg + " (this project sets REQUIRE_ZONE_CLEARANCE in pcb_declared.py)")
+    print("!" * 78 + "\n!! " + msg + "\n" + "!" * 78, flush=True)
+    return msg
 
 
 def courtyard_overlaps(board):
@@ -6269,6 +5701,7 @@ def build(stem):
     """stem = the path prefix shared by <stem>.net and <stem>.board.json."""
     comps, nets = read_netlist(stem + ".net")
     notes = json.load(open(stem + ".board.json", encoding="utf-8"))
+    zone_clearance_check(stem, notes)
     placements = notes["placements"]
     # A NUDGE, for robustness runs on any board: PCBFLOW_NUDGE names a json {ref: [dx, dy]}
     # in this file's frame (mm; y up, as the placements). A full reroute is deterministic, so
@@ -6473,24 +5906,6 @@ def build(stem):
             for pad in pads:
                 pad.SetNet(net)
 
-    # ⚠ ORDER MATTERS, AND IT IS PAIRS FIRST. Both routines lay copper and each
-    # treats the other's as an obstacle, so whichever runs first gets the free board.
-    # I had it the other way round on the argument that ground is 75 pads against the
-    # pair's four -- and with 75 stitching vias already down, the pair could not find
-    # room for a PAIRED escape anywhere and gave up entirely.
-    #
-    # The trade is not close once stated. A ground pad that misses its via still
-    # reaches the plane through the pour and whatever the router lays; it is a
-    # degraded connection, not an absent one. A differential pair that cannot escape
-    # as a pair is not a differential pair at all, and nothing downstream recovers it.
-    # So the pair goes first and the handful of ground pads it displaces are declared.
-    for name, msg in _diff_pairs(board, notes.get("diff_pairs", ()),
-                                 outline=_outline_pts(notes),
-                                 inner=notes.get("diff_pair_inner"),
-                                 declared=notes.get("tracks", ()),
-                                 declared_vias=notes.get("vias", ())):
-        print("  diff pair %s: %s" % (name, msg))
-
     _slug = _slug_rings(board, notes.get("slug_max"))
     for _v in notes.get("vias", ()):
         for _x0, _y0, _x1, _y1 in _slug:
@@ -6523,7 +5938,8 @@ def build(stem):
                 (((notes.get("quality") or {}).get("fab")) or {}).get("via_in_pad")),
                 zone_clr=notes.get("zone_clearance"), outline=_outline_pts(notes),
                 small_spill=bool(notes.get("pour_spill_small")), escapes=notes.get("band_escapes") or (),
-                bands=[z for z in notes.get("zones", ()) if isinstance(z, dict) and z.get("frozen")]):
+                bands=[z for z in notes.get("zones", ()) if isinstance(z, dict) and z.get("frozen")],
+                declared_vias=notes.get("vias", ()), declared_tracks=notes.get("tracks", ())):
             print("  pour vias: " + _l)
 
 
@@ -6569,8 +5985,9 @@ def build(stem):
         _add_via(board, nets_by_name[_net], _vx, _vy, _drill, _dia)
     if notes.get("vias"):
         print("      placed %d explicit via(s)" % len(notes["vias"]))
-    _declared_copper_clear(board, [t for t in board.GetTracks()
-                                   if t.m_Uuid.AsString() not in _before])
+    _new = [t for t in board.GetTracks() if t.m_Uuid.AsString() not in _before]
+    _declared_hole_check(board, [t for t in _new if t.GetClass() == "PCB_VIA"])
+    _declared_copper_clear(board, _new)
 
     if notes.get("local_nets"):
         # NOT `skipped` -- that name already holds the single-pad net count this
@@ -6788,6 +6205,16 @@ def build(stem):
         board.BuildConnectivity()
         stable_fill.fill(board, board.Zones())
         _check_stitches_landed(board, notes)
+        # every declared pour leg's pins in one copper body, before the router (pour_gate.py;
+        # brain_board fold15/16: V5_PRE cut by +24V's In3 band and a frozen +5V_RAW track, pre-route,
+        # bridged by luck in one fold and lost in the next)
+        import pour_gate
+        _cuts = pour_gate.check(board, pour_gate.legs(notes))
+        if _cuts:
+            raise SystemExit("layout: %d pour leg(s) cut before routing:\n      %s\n"
+                             "    Move or bridge the copper that cuts it (declared copper), or give the "
+                             "leg a layer of its own -- the router's bridges are luck, not a joint."
+                             % (len(_cuts), "\n      ".join(_cuts)))
 
     n_junk = drop_degenerate(board)
     if n_junk:
@@ -6814,6 +6241,10 @@ def build(stem):
             print("  could not preserve the previous board: %s" % _e)
     board.Save(out)
     _canonical_uuids(out)
+    # what this board was built FROM, by hash: quality and the power gate say STALE BOARD when
+    # those inputs move on (build_stamp.py; lead 2026-11-25, the A34 audit on 7-week-old boards)
+    import build_stamp
+    build_stamp.stamp(stem)
     print("%s: %d parts, %d nets%s, %.1f x %.1f mm"
           % (os.path.basename(out), len(comps), len(nets) - skipped,
              (" (+%d single-pad, not placed)" % skipped) if skipped else "",

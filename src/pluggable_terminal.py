@@ -18,6 +18,13 @@ ESTIMATED (no plug drawing read for these -- check one pair):
   * screw wells O3.2, 3.0 deep, centred 4.5 behind the wire face; the M2 slotted head
     O3.0 x 1.0 in each well's bottom, slot 0.5 wide x 0.5 deep
 
+SINCE 2026-11-30 THE TEN MOTOR PLUGS ARE THE 2.54 mm FAMILY (owner: the smallest that takes the
+wire and the current): DORABO DB2ERC-2.54-04P header (C2927505) + DB2EK-2.54-04P plug (C2927485),
+M1.6 slotted screws. From DORABO's drawings: the plug 13.15 long, 5.85 of it inside the header;
+the header's open face 8.9 from the pin row, so the wire face is 16.2 from the pins; the plug
+10.50 tall. Its wire holes, wells and screw heads are estimated as the MX15's are. The two LED
+leads (J4, J5) keep the MX15. FAMILY below carries both.
+
 THE WIRE FACE is the side of the pin row the header's body runs to (its F.Fab), read per
 part, so it follows the placement (every J11-J20 faces -Y, the user's two rows).
 """
@@ -36,6 +43,12 @@ LIFT = 1.0                              # estimated: underside off the board out
 HOLE, HOLE_Z, HOLE_DEPTH = 2.4, 4.0, 6.0               # estimated
 WELL_D, WELL_DEPTH, WELL_BACK = 3.2, 3.0, 4.5           # estimated
 HEAD_D, HEAD_H, SLOT_W, SLOT_D = 3.0, 1.0, 0.5, 0.5     # estimated, M2 slotted
+# footprint prefix -> (plug length, wire face from the pin row, mated height, wire hole, hole z,
+#                      well diameter, well back from the wire face, head diameter, slot width)
+FAMILY = {
+    PREFIX: (PLUG_L, FACE_FROM_PINS, MATED_H, HOLE, HOLE_Z, WELL_D, WELL_BACK, HEAD_D, SLOT_W),
+    "DORABO_DB2ERC-2.54-": (13.15, 16.2, 10.50, 1.6, 3.5, 2.3, 3.6, 2.1, 0.4),   # holes / wells / heads estimated
+}
 
 
 def _box(w, l, h, x, y, z):
@@ -43,14 +56,16 @@ def _box(w, l, h, x, y, z):
 
 
 def refs(board):
-    """The board's MX15EDGRC headers."""
-    return [f["ref"] for f in BG.load(board)["footprints"] if f["fpid"].startswith(PREFIX)]
+    """The board's pluggable headers, either family."""
+    return [f["ref"] for f in BG.load(board)["footprints"] if f["fpid"].startswith(tuple(FAMILY))]
 
 
 def _one(board, ref):
     """The plug in `ref`'s header, any quarter turn: the pads give the row's axis, the F.Fab
     (the header body) which side of the row the plug comes out on."""
     f = BG.footprint(board, ref)
+    PLUG_L, FACE_FROM_PINS, MATED_H, HOLE, HOLE_Z, WELL_D, WELL_BACK, HEAD_D, SLOT_W = next(
+        v for k, v in FAMILY.items() if f["fpid"].startswith(k))
     rot = float(f.get("rot") or 0.0) % 90.0
     assert min(rot, 90.0 - rot) < 1e-6, "%s %s is turned %s: quarter turns only" % (board, ref, f.get("rot"))
     t = BG.load(board)["thickness_mm"]

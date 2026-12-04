@@ -133,19 +133,13 @@ def _relay_bleed(board, pcbnew):
     spec = importlib.util.spec_from_file_location("kicad_silk", path)
     ks = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ks)
-    groups, old = ks.old_bleed(board)
-    if not groups:
+    widths = [g.GetName().split(" ")[1] for g in board.Groups()
+              if g.GetName().split(" ")[0] == ks.BLEED_GROUP and len(g.GetName().split(" ")) > 1]
+    if not widths:
         return
-    ks.add_bleed(board, float(groups[0].GetName().split(" ")[1]))
-    # removed AFTER the new ones are laid, as silk.py does (see kicad_silk.old_bleed)
-    for g in groups:
-        for it in list(g.GetItems()):
-            g.RemoveItem(it)
-        board.Remove(g)
-        _REMOVED.append(g)
-    for it in old:
-        board.Remove(it)
-        _REMOVED.append(it)
+    old = ks.old_bleed(board)
+    ks.add_bleed(board, float(widths[0]))
+    ks.drop_bleed(board, old)       # AFTER the new ones are laid, as silk.py does
 
 
 def _silkfit(stem):
@@ -527,61 +521,27 @@ def _sync_values(stem):
         os.remove(tmp)
 
 
-def _scipy_py():
-    """A python with numpy + scipy for widepath (KiCad's has none)."""
-    if os.environ.get("CADKIT_SCIPY_PY"):
-        return [os.environ["CADKIT_SCIPY_PY"]]
-    if shutil.which("py"):
-        return [shutil.which("py"), "-3.12"]
-    return [shutil.which("python3") or "python"]
-
-
-def _power_gate(stem):
-    """The widepath gate on the ROUTED board, before any finishing work (PCBFLOW_POWER_GATE=1).
+def _power_gate(stem, report=".power_gate.txt"):
+    """The widepath gate on the ROUTED board (PCBFLOW_POWER_GATE=1): once before close_last
+    (report <stem>.power_gate.pre.txt) and once on the finished board (<stem>.power_gate.txt,
+    the verdict).
 
     ⚠ A BOARD WHOSE POWER COPPER CANNOT CARRY ITS CURRENT IS NOT WORTH FINISHING (brain_board
     ws1, 2026-11-20): it went through close_last, the ECOs and every gate before rasterpath
     found 29 of 48 power paths under their IPC width -- 10 A on a 0.38 mm inner track. The
     routed board is copied, its zones refilled, its gerbers exported, and rasterpath --specs
     judges every quality.power_paths entry with widepath (the same core close_last's
-    CLOSE_POUR_GUARD=2 uses). Any FAIL stops the run here; the report is <stem>.power_gate.txt.
-    Returns (n_fail, n_warn)."""
-    pg = stem + ".pg"
-    shutil.copy(stem + ".kicad_pcb", pg + ".kicad_pcb")
-    subprocess.run([PY, "-c",
-                    "import sys, pcbnew; sys.path.insert(0, %r); import stable_fill\n"
-                    "b = pcbnew.LoadBoard(%r); stable_fill.fill(b, b.Zones()); pcbnew.SaveBoard(%r, b)\n"
-                    "import os; os._exit(0)" % (HERE, pg + ".kicad_pcb", pg + ".kicad_pcb")],
-                   capture_output=True, text=True)
-    gd = pg + "_gerb"
-    os.makedirs(gd, exist_ok=True)
-    subprocess.run([KICAD_CLI, "pcb", "export", "gerbers", "-o", gd + os.sep, pg + ".kicad_pcb"],
-                   capture_output=True, text=True)
-    subprocess.run([KICAD_CLI, "pcb", "export", "drill", "-o", gd + os.sep, pg + ".kicad_pcb"],
-                   capture_output=True, text=True)
-    specs = stem + ".power_specs.json"
-    subprocess.run([PY, os.path.join(HERE, "power_specs.py"), stem, specs],
-                   capture_output=True, text=True)
-    r = subprocess.run(_scipy_py() + [os.path.join(HERE, "rasterpath.py"), gd,
-                                      os.path.basename(pg), "0.025", "--specs", specs,
-                                      "--open-ok"],
-                       capture_output=True, text=True)
-    lines = [ln for ln in r.stdout.splitlines() if ln[:4] in ("FAIL", "WARN", "PASS", "OPEN")
-             or ln.startswith("rasterpath:")]
-    open(stem + ".power_gate.txt", "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    nf = sum(ln.startswith("FAIL") for ln in lines)
-    nw = sum(ln.startswith("WARN") for ln in lines)
-    no = sum(ln.startswith("OPEN") for ln in lines)
-    if not any(ln.startswith("rasterpath:") for ln in lines):
-        print("  ⚠ power gate DID NOT RUN: %s" % (r.stderr.strip().splitlines() or ["?"])[-1])
-        return None
-    for ln in lines:
-        if ln.startswith("FAIL"):
-            print("    " + ln)
-    print("  power gate: %d FAIL, %d OPEN (close_last's), %d WARN of %d power paths (%s)"
-          % (nf, no, nw, sum(ln[:4] in ("FAIL", "WARN", "PASS", "OPEN") for ln in lines),
-             os.path.basename(stem) + ".power_gate.txt"))
-    return nf, nw
+    CLOSE_POUR_GUARD=2 uses; power_gate.py). Returns (n_fail, n_warn), None if it did not run.
+
+    ⚠ THE PRE-CLOSE GATE REPORTS, IT DOES NOT STOP (lead, 2026-11-26): brain_board fold9 routed
+    for 2 h and stopped here on two router-thin paths (V5_PRE 0.28, +5V_CM5 0.45), so close_last
+    never ran and the fold gave no read of the work it was testing. The pre-close gate says what
+    the router left; the gate on the finished board is the verdict, and a FAIL there fails the run
+    after every report is written."""
+    import build_stamp
+    build_stamp.check(stem)
+    import power_gate      # the one judge of width: quality A1 grades from its verdicts too
+    return power_gate.run(stem, report)
 
 
 def finish(stem, rounds=1, keep_route=False):
@@ -648,12 +608,10 @@ def finish(stem, rounds=1, keep_route=False):
     print("  %s: %d unconnected, %d violation(s)"
           % ("kept route" if keep_route else "pass 1", best_n, best_v))
     if os.environ.get("PCBFLOW_POWER_GATE") == "1":
-        _pg = _power_gate(stem)
+        _pg = _power_gate(stem, ".power_gate.pre.txt")
         if _pg is None or _pg[0]:
-            raise SystemExit("finish: the routed board fails the power gate (%s) -- not finishing "
-                             "it; see %s.power_gate.txt"
-                             % ("did not run" if _pg is None else "%d FAIL" % _pg[0],
-                                os.path.basename(stem)))
+            print("  power gate before close_last: %s -- finishing anyway; the gate on the finished "
+                  "board is the verdict" % ("did not run" if _pg is None else "%d FAIL" % _pg[0]))
     # ⚠ THE DRC FILE TRAVELS WITH THE BOARD, because otherwise it does not. This routine
     # keeps the BEST board but _drc overwrites .finish.drc.json on every pass, so after a
     # two-round run the board on disk was pass 1 and the DRC file beside it described
@@ -783,7 +741,12 @@ def finish(stem, rounds=1, keep_route=False):
             _left = CLOSE_TOTAL_S - _close_spent(_close_cpu0)
             os.environ["CLOSE_LAST_BUDGET_S"] = "%.0f" % max(30.0, min(CLOSE_ATTEMPT_S, _left, _user_budget))
             try:
-                _run("close_last.py", stem)
+                # close_last's own children (widepath, the pour guard) are its CPU too: it says
+                # how much, and the total budget counts it (close_last CHILD_CPU, 2026-11-27)
+                _cl = _run("close_last.py", stem)
+                _cc = re.findall(r"CHILD_CPU ([0-9.]+) s", _cl)
+                if _cc:
+                    STEP_CPU["close_last.py"] = STEP_CPU.get("close_last.py", 0.0) + float(_cc[-1])
                 if not _attempt:
                     _drc(stem)
                     _close_order(stem)
@@ -954,6 +917,8 @@ def finish(stem, rounds=1, keep_route=False):
     # board whose THRU pair was split across layers with one via too many was committed AND
     # submitted on the strength of that line. The count rides on the summary now, so a
     # script (or a person) reading only the summary cannot miss it.
+    # the power gate on the FINISHED board: the verdict (see _power_gate)
+    power_final = _power_gate(stem) if os.environ.get("PCBFLOW_POWER_GATE") == "1" else False
     verify_fails = 0
     try:
         proc = subprocess.run([PY, os.path.join(HERE, "verify.py"), stem],
@@ -1078,6 +1043,10 @@ def finish(stem, rounds=1, keep_route=False):
              "" if os.path.isfile(_gen) else
              " | NO PROJECT: %s does not exist, so the silk and quality figures are the "
              "defaults; set PCBFLOW_PROJECT" % _gen))
+    if power_final is None or (power_final and power_final[0]):
+        raise SystemExit("finish: the finished board fails the power gate (%s); see %s.power_gate.txt"
+                         % ("did not run" if power_final is None else "%d FAIL" % power_final[0],
+                            os.path.basename(stem)))
     return best_n, best_v
 
 

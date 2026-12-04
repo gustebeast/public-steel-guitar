@@ -181,6 +181,9 @@ def report():
 
 if __name__ == "__main__":
     report()
-    os.makedirs("out/keyhole_v3", exist_ok=True)
-    cq.exporters.export(plate(), "out/keyhole_v3/keyplate_v3_cnc.step")
-    print("wrote out/keyhole_v3/keyplate_v3_cnc.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        print("queued", _pq.export_part("keyplate_v3_cnc", plate(), _PO(None, "as drawn"), "steel",
+                                        note="keyhole v3 study"))

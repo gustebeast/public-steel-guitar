@@ -219,6 +219,14 @@ def _power_copper():
 
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: the v1 motor bay's tee. Not in the v2 instrument -- the motors "
+                    "plug into the connector board. It was held by one M4 through its ear into a v1 "
+                    "cradle that no longer exists"),
+    },
     # THE LAYOUT REGION, not the outline: every part lives in the original 40 x 16
     # and place_check measures against this. The board EDGE is outline_poly below.
     "outline_mm": (BOARD_W, BOARD_L),
@@ -401,6 +409,7 @@ BOARD_NOTES = {
                    "termination, 1 %) and its description says so. Nothing needs a heatsink",
         },
     },
+    "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
 

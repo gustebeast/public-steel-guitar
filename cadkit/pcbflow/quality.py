@@ -136,6 +136,13 @@ HINT = {
            "net before it does (a 2-pin part has nowhere else to send it)",
     "A33": "move the neighbour off the test pad, or the pad out into open board: a probe tip "
            "wants PROBE_CLEAR_MM clear of every other part on the pad's face",
+    "A34": "move the part apart: to the medium-density spacing always (JLC will not assemble "
+           "high density); to JLC's recommended figure unless a datasheet places it at the pin, "
+           "then waive that pair citing the IC's layout section",
+    "A35": "declare notes['mounting']: what stops the board each way in x, y and z, and what keeps "
+           "it there -- printed plastic first, a neighbouring part that has its own screws next, "
+           "one screw through the board last; a second screw only with a reason (a position the "
+           "plastic cannot hold to its tolerance)",
     "A22": "put a ground way between them: order the connector power, ground, data (and "
            "its mirror on a wider housing), the same on every lead of the family",
 }
@@ -166,6 +173,9 @@ HARD = {
     "A21": ("",),
     "A24": ("",),
     "A25": ("",),
+    "A34": ("medium density",),
+    "A35": ("declares no mounting", "is not located", "nothing keeps it", "no hole at",
+            "does not say what", "is not one of"),
     "A16": ("steady-state worst case", "can make NO CLAIM",
             "no worst-case voltage is declared", "NO voltage rating is declared",
             "states no `max`", "with no `src`", "gives no `why`"),
@@ -249,19 +259,8 @@ def _prefix(ref):
 
 
 # ── A1: supply paths carry their current, with no choke point ────────────────────────
-def required_width_mm(amps, layer, q):
-    """IPC-2221 width for `amps` at the declared temperature rise.
-
-    I = k * dT^0.44 * A^0.725, A in square mils; k = 0.048 on an outer layer, 0.024 inner.
-    Copper weight: quality.copper_oz outer (default 1), quality.inner_oz inner (default 0.5,
-    the usual 4-layer stack).
-    """
-    outer = layer in ("F.Cu", "B.Cu")
-    k = 0.048 if outer else 0.024
-    dt = float(q.get("temp_rise_c", 10.0))
-    oz = float(q.get("copper_oz", 1.0)) if outer else float(q.get("inner_oz", 0.5))
-    area_mil2 = (amps / (k * dt ** 0.44)) ** (1.0 / 0.725)
-    return area_mil2 / (oz * 1.378) * 0.0254
+# the width model lives in copper.py (no pcbnew): one copy for quality, the planner and the gate
+from copper import INNER_FOIL_MM, OUTER_FOIL_MM, foil_mm, required_width_mm, via_barrel_mm  # noqa: E402,F401
 
 
 def _layout():
@@ -298,7 +297,7 @@ class _Net:
                 vias_at[p] = t
                 # a via's barrel as an equivalent track width: its circumference, derated
                 # for plating (~25 um) against 35 um foil. Parallel vias are NOT summed.
-                w = math.pi * MM(t.GetDrillValue()) * 25.0 / 35.0
+                w = via_barrel_mm(MM(t.GetDrillValue()))
                 for a, c in zip(layers, layers[1:]):
                     self._edge((a,) + p, (c,) + p, w, "via", "all", p, self.VIA_OHM)
             else:
@@ -431,7 +430,7 @@ class _Net:
                                 if vias_at[p].IsOnLayer(b.GetLayerID(la))
                                 and vias_at[p].IsOnLayer(b.GetLayerID(lb)))
                 if len(common) >= 2:
-                    w = sum(math.pi * MM(vias_at[p].GetDrillValue()) * 25.0 / 35.0 for p in common)
+                    w = sum(via_barrel_mm(MM(vias_at[p].GetDrillValue())) for p in common)
                     self._edge(na, nb, w, "via", "all", common[0], self.VIA_OHM / len(common))
         # ⚠ ...AND SO DO PARALLEL VIAS BETWEEN TWO TRACKS (power_vias.py, 2026-11-15). A wide
         # net's layer change laid as a via array -- each via standing in the SAME track copper
@@ -479,7 +478,7 @@ class _Net:
             if len(grp) < 2:
                 continue
             grp.sort()
-            w = sum(math.pi * MM(vias_at[p].GetDrillValue()) * 25.0 / 35.0 for p in grp)
+            w = sum(via_barrel_mm(MM(vias_at[p].GetDrillValue())) for p in grp)
             p0 = grp[0]
             for a, c in zip(layers, layers[1:]):
                 if (a,) + p0 in self.g and (c,) + p0 in self.g:
@@ -493,10 +492,8 @@ class _Net:
 
     def _ohm(self, a, c, w, layer):
         """Resistance of a track from node a to node c: copper at 20 C, the layer's foil."""
-        outer = layer in ("F.Cu", "B.Cu")
-        oz = float(self.q.get("copper_oz", 1.0)) if outer else float(self.q.get("inner_oz", 0.5))
         length = math.hypot(a[1] - c[1], a[2] - c[2])
-        return 1.72e-5 * length / (max(w, 1e-3) * oz * 0.035)      # ohm; mm throughout
+        return 1.72e-5 * length / (max(w, 1e-3) * foil_mm(layer, self.q))   # ohm; mm throughout
 
     def resistance(self, src, dst):
         """Ohms along the LEAST-RESISTANCE copper path from pad `src` to pad `dst` (pours
@@ -558,13 +555,10 @@ class _Net:
         v = np.linalg.solve(A, rhs)
         return {d: float(-v[ix[k]]) for d, k in zip(dsts, keys)}
 
-    def widest(self, src, dst, lift=()):
+    def widest(self, src, dst):
         """The path from pad `src` to pad `dst` whose NARROWEST edge is widest:
-        (bottleneck width, kind, layer, (x, y), runs through a pour?) or None.
-
-        `lift`: track segments (pcbnew objects) whose edges do not count as the bottleneck
-        -- the pin entries _pin_entry found -- so what is measured is the copper BEYOND
-        them."""
+        (bottleneck width, kind, layer, (x, y)) or None. A1 uses it for connectivity only;
+        the width verdict is the power gate's (power_gate.py)."""
         s, d = self.pad_keys.get(src), self.pad_keys.get(dst)
         if s is None or d is None:
             return None
@@ -578,11 +572,6 @@ class _Net:
             if u == d:
                 break
             for v, w, kind, layer, at in self.g[u]:
-                if lift and kind == "track" and any(
-                        t_.GetLayerName() == layer and t_.HitTest(pcbnew.VECTOR2I(
-                            pcbnew.FromMM(at[0]), pcbnew.FromMM(at[1])), pcbnew.FromMM(0.01))
-                        for t_ in lift):
-                    w = 1e2
                 cand = min(-negw, w)
                 if cand > best.get(v, (-1.0, None))[0]:
                     info = (w, kind, layer, at) if w <= -negw else best[u][1]
@@ -603,149 +592,15 @@ def _rail_volts(net):
     return 5.0 if net.upper().startswith("VBUS") else None
 
 
-def _ends(b, a, z):
-    """The board positions of two "REF.PAD" names, or None if either is not found."""
-    out = []
-    for nm in (a, z):
-        ref, num = nm.split(".", 1)
-        fp = b.FindFootprintByReference(ref)
-        q = next((q for q in fp.Pads() if q.GetNumber() == num), None) if fp is not None else None
-        if q is None:
-            return None
-        out.append((q.GetPosition().x, q.GetPosition().y))
-    return tuple(out)
-
-
-def _pour_narrowest(b, net, layer, between=None):
-    """(mm, x, y) of the narrowest axis-aligned cut through this net's fill on `layer`.
-
-    between = ((x0, y0), (x1, y1)) in board units, the path's two ends: only the cuts
-    BETWEEN them count, across the axis they are separated along, stepped 0.5 mm off each
-    land. ⚠ WITHOUT IT A POUR'S OWN END WAS ITS CHOKE POINT (output_panel +24V, 2026-11-11):
-    the scan ran over the fill's whole extent, and a cut across a rounded tip -- past the
-    pad the current enters by -- read 0.20 mm and failed a 3.8 mm pour carrying 2.9 A.
-
-    Sums the covered span along each scanline rather than taking the outer extent, so a
-    pour in two lobes with a gap between them reports the copper it HAS and not the
-    distance across the hole. Returns None when the net has no filled polygon there.
-    """
-    import pcbnew
-    lid = b.GetLayerID(layer) if isinstance(layer, str) else layer
-    if lid is None or lid < 0:
-        return None
-    polys = []
-    for z in b.Zones():
-        if z.GetIsRuleArea() or (z.GetNetname() or "") != net or not z.IsOnLayer(lid):
-            continue
-        try:
-            polys.append(z.GetFilledPolysList(lid))
-        except Exception:                      # noqa: BLE001 -- shape API varies
-            continue
-    segs = []
-    for poly in polys:
-        for o in range(poly.OutlineCount()):
-            ol = poly.Outline(o)
-            n = ol.PointCount()
-            for i in range(n):
-                p, q = ol.CPoint(i), ol.CPoint((i + 1) % n)
-                segs.append((p.x, p.y, q.x, q.y))
-    if not segs:
-        return None
-    xs = [v for s4 in segs for v in (s4[0], s4[2])]
-    ys = [v for s4 in segs for v in (s4[1], s4[3])]
-    best = None
-    STEPS = 400
-    for axis in (0, 1):
-        lo, hi = (min(ys), max(ys)) if axis == 0 else (min(xs), max(xs))
-        if between is not None:
-            a_, b_ = between
-            k_ = 1 if axis == 0 else 0
-            u0, u1 = sorted((a_[k_], b_[k_]))
-            off = pcbnew.FromMM(0.5)
-            if u1 - u0 < 2 * off + pcbnew.FromMM(0.5):
-                continue                       # the ends are not separated along this axis
-            lo, hi = max(lo, u0 + off), min(hi, u1 - off)
-        if hi <= lo:
-            continue
-        for k in range(1, STEPS):
-            t = lo + (hi - lo) * k / float(STEPS)
-            hits = []
-            for (ax, ay, bx, by) in segs:
-                u, v = (ay, by) if axis == 0 else (ax, bx)
-                if (u - t) * (v - t) >= 0:
-                    continue                   # no crossing (ties skipped: a vertex)
-                f = (t - u) / float(v - u)
-                hits.append((ax + (bx - ax) * f) if axis == 0 else (ay + (by - ay) * f))
-            if len(hits) < 2:
-                continue
-            hits.sort()
-            span = sum(hits[i + 1] - hits[i] for i in range(0, len(hits) - 1, 2))
-            if span <= 0:
-                continue
-            if best is None or span < best[0]:
-                mid = (hits[0] + hits[1]) / 2.0
-                best = (span, mid if axis == 0 else t, t if axis == 0 else mid)
-    if best is None:
-        return None
-    return MM(best[0]), MM(best[1]), MM(best[2])
-
-
-PIN_ENTRY_MM = 1.0
-
-
-def _pin_entry(ctx, net, layer, at, w, need, ends):
-    """The neck at `at` as a PIN ENTRY, or None: (length mm, "REF.PAD", pad mm across,
-    [segments]).
-
-    ⚠ A TRACK CANNOT BE WIDER THAN THE PIN IT LANDS ON (output_power VSTBY, 2026-11-13):
-    the LMR33630's VIN pins sit on a 0.4 mm pitch and buck_cell lays each in copper as wide
-    as that allows, 0.40 mm, while 1.5 A asks 0.53 -- so A1 graded the pin itself a choke
-    point. Over a millimetre or less the temperature rise is set by the pad and the bulk
-    copper either side, not by the neck: the neck has nowhere to be hotter than the pad it
-    ends on. So a neck is graded against the pad, and only when ALL of these hold (lead
-    ruling, bounded so it cannot hide a real neck):
-      * its run of under-width copper is at most PIN_ENTRY_MM long;
-      * that run ends ON a pad of the path's own ends (`ends`);
-      * it is no narrower than the pad across the entry -- the pad, not the copper, is
-        then the narrowest point;
-      * and the copper beyond it meets the full required width (the caller re-grades
-        the path with the run lifted)."""
-    b = ctx.board
-    lid = b.GetLayerID(layer)
-    tol = pcbnew.FromMM(0.005)
-    thin = [t for t in b.GetTracks() if t.GetNetname() == net and t.GetClass() != "PCB_VIA"
-            and t.GetLayer() == lid and MM(t.GetWidth()) + 0.005 < need]
-    pt = pcbnew.VECTOR2I(pcbnew.FromMM(at[0]), pcbnew.FromMM(at[1]))
-    run = [t for t in thin if t.HitTest(pt, pcbnew.FromMM(0.02))]
-    if not run:
-        return None
-    grow = True
-    while grow:                                   # the connected under-width run
-        grow = False
-        for t in thin:
-            if t in run:
-                continue
-            if any(o.HitTest(t.GetStart(), tol) or o.HitTest(t.GetEnd(), tol)
-                   or t.HitTest(o.GetStart(), tol) or t.HitTest(o.GetEnd(), tol) for o in run):
-                run.append(t)
-                grow = True
-    length = sum(MM(t.GetLength()) for t in run)
-    if length > PIN_ENTRY_MM + 1e-6:
-        return None
-    narrow = min(MM(t.GetWidth()) for t in run)
-    for ref, num, pad in ctx.by_net.get(net, ()):
-        key = "%s.%s" % (ref, num)
-        if key not in ends or not pad.IsOnLayer(lid):
-            continue
-        for t in run:
-            for e, o in ((t.GetStart(), t.GetEnd()), (t.GetEnd(), t.GetStart())):
-                if not pad.HitTest(e, pcbnew.FromMM(0.01)):   # ON the land, its edge included
-                    continue
-                bb = pad.GetBoundingBox()
-                dx, dy = abs(o.x - e.x), abs(o.y - e.y)
-                across = MM(bb.GetHeight()) if dx >= dy else MM(bb.GetWidth())
-                if narrow + 0.005 >= across:
-                    return length, key, across, run
+def _gate_row(gate, net, frm, dst):
+    """The power gate's verdict for the A1 row net frm>dst, else None. power_specs makes one
+    path per net and PART pair (every pad of each part on the net is that end), so the row is
+    matched by net and the two parts."""
+    fr, dr = frm.split(".")[0], dst.split(".")[0]
+    for row in (gate or {}).get("paths", ()):
+        if (row["net"] == net and fr in {x.split(".")[0] for x in row.get("frm") or ()}
+                and dr in {x.split(".")[0] for x in row.get("to") or ()}):
+            return row
     return None
 
 
@@ -753,6 +608,8 @@ def _pin_entry(ctx, net, layer, at, w, need, ends):
 def power_paths(ctx):
     out = []
     paths = ctx.q.get("power_paths", []) or []
+    import power_gate
+    gate = power_gate.verdicts(ctx.stem) if paths else None
     declared = {p["net"] for p in paths}
     for net in sorted(ctx.power - declared):
         loads = len(ctx.by_net.get(net, ()))
@@ -779,92 +636,57 @@ def power_paths(ctx):
                     break
             else:
                 r = g.widest(p["from"], dst)
-                if r is None:
+                # ⚠ CONNECTIVITY IS THE GATE'S TOO, WHERE THE GATE FOUND COPPER (bronner 2026-11-29,
+                # brain_board kept v2). _Net is a graph of track ends, via centres and pad
+                # centres; it reported the HARD "no copper joins" on 13 paths of a board with
+                # 0 unconnected in KiCad's DRC and a gate PASS on every one of them (+3V3D
+                # U21.2 > U1.49: gate 0.52 mm). The gate rasterises the copper as fabbed and
+                # joins layers through the plated holes; copper of two nets never touches, so a
+                # join in that raster IS the net. A path the gate measured wider than zero is
+                # joined; what A1 loses there is its own DC drop, and the row says so.
+                gr0 = _gate_row(gate, net, p["from"], dst)
+                graph_miss = (r is None and gr0 is not None and gr0["verdict"] in ("PASS", "WARN", "FAIL")
+                              and float(gr0.get("width") or 0.0) > 0.0)
+                if r is None and not graph_miss:
                     out.append((subject, False, "no copper joins %s to %s on %s"
                                 % (p["from"], dst, net)))
                     continue
-                w, kind, layer, at = r
-                if kind in ("pour", "pad") or w >= _Net.POUR:
-                    # ⚠ A POUR USED TO END THE CHECK HERE, AND THAT EMPTIED THIS RULE
-                    # ON EXACTLY THE PATHS IT EXISTS FOR. A pour edge is built with
-                    # width POUR (1e3 mm) and zero ohms, so "widest" returns it and the
-                    # IPC width test below was skipped. On the board that found this, 12
-                    # of A1's 20 rows said "through a pour the whole way" -- INCLUDING
-                    # ALL ELEVEN 7.5 A ROWS. The rule is titled "supply paths carry
-                    # their current, with no choke point" and it had measured no
-                    # cross-section on any path the board exists to carry. A pour can be
-                    # one island, fill perfectly, satisfy every connectivity check, and
-                    # still neck to half a millimetre between two lobes.
-                    #
-                    # ⚠ WHAT IS MEASURED IS AN UPPER BOUND, AND THE ASYMMETRY IS THE
-                    # POINT. Scanning axis-aligned cuts finds the narrowest HORIZONTAL or
-                    # VERTICAL section; a neck lying on a diagonal is narrower than any
-                    # of them. So passing this is a NECESSARY condition and not a
-                    # sufficient one, while failing it is proof. That is still infinitely
-                    # more than the previous answer, and the text says which it is rather
-                    # than letting a reader take it for a minimum.
-                    need = required_width_mm(amps, layer, ctx.q)
-                    cut = _pour_narrowest(ctx.board, net, layer, _ends(ctx.board, p["from"], dst))
-                    if cut is None:
-                        out.append((subject, None,
-                                    "%.2f A through a pour, and no filled polygon for %s "
-                                    "on %s could be read: NO claim is made about its "
-                                    "cross-section" % (amps, net, layer)))
-                        continue
-                    cw, cx, cy = cut
-                    ok = cw + 1e-6 >= need
-                    out.append((subject, ok,
-                                "%.2f A through a pour; its narrowest axis-aligned cut is "
-                                "%.2f mm at (%.2f, %.2f) and IPC-2221 asks %.2f mm%s. A "
-                                "diagonal neck can be tighter than any axis-aligned one, "
-                                "so this bounds the pour from ABOVE: failing is proof, "
-                                "passing is a necessary condition"
-                                % (amps, cw, cx, cy, need,
-                                   "" if ok else " -- UNDER by %.2f mm" % (need - cw))))
-                    continue
-                need = (required_width_mm(amps, layer, ctx.q) if kind == "track"
-                        else required_width_mm(amps, "F.Cu", ctx.q))
-                # ⚠ HALF A HUNDREDTH OF SLACK: track widths are drawn to 0.01 mm, and
-                # router.model.power_width rounds its figure to the nearest one, so a track
-                # sized for 1.0612 mm is laid at 1.06 and failed here for 1 um (output_power
-                # VBUS, 2026-11-13). Within half that step is the width that was asked for.
-                ok = w + 0.005 >= need
-                # ...unless the neck is a PIN ENTRY (_pin_entry): graded against its pad,
-                # and the path re-graded beyond it -- at most one entry at each end
-                entries, lifted = [], []
-                while not ok and kind == "track" and len(entries) < 2:
-                    # a split path's ends are its whole pin group (one IC's pins, one load)
-                    pe = _pin_entry(ctx, net, layer, at, w, need,
-                                    {p["from"], dst} | (set(dsts) if p.get("split") else set()))
-                    if pe is None:
-                        break
-                    entries.append(pe)
-                    lifted += pe[3]
-                    r2 = g.widest(p["from"], dst, lift=lifted)
-                    if r2 is None:
-                        break
-                    w2, kind2, layer2, at2 = r2
-                    if kind2 in ("pour", "pad") or w2 >= 1e2:
-                        ok = True                 # pours are graded on their own rows
-                        break
-                    need2 = (required_width_mm(amps, layer2, ctx.q) if kind2 == "track"
-                             else required_width_mm(amps, "F.Cu", ctx.q))
-                    w, kind, layer, at, need = w2, kind2, layer2, at2, need2
-                    ok = w + 0.005 >= need
-                if entries and not ok:
-                    # the copper beyond did not meet the width: report the path as it was
-                    w, kind, layer, at = r
-                    need = (required_width_mm(amps, layer, ctx.q) if kind == "track"
-                            else required_width_mm(amps, "F.Cu", ctx.q))
-                    entries = []
-                pin_note = "".join(
-                    "; a %.2f mm pin entry %.2f mm long onto %s (pad %.2f mm across) is "
-                    "graded against the pad" % (min(MM(t.GetWidth()) for t in e_[3]), e_[0],
-                                                e_[1], e_[2]) for e_ in entries)
+                # ⚠ THE WIDTH IS THE POWER GATE'S, NOT A1's OWN (lead, 2026-11-26; power_gate.py
+                # says why). A1 measured one layer's pour by axis-aligned cuts and graded pin
+                # entries by its own rule; the gate rasterises the fabbed copper on every layer,
+                # joins the layers through the plated holes and reads declared necks. Two judges
+                # of one quantity disagreed (brain_board fold10 +24V: A1 0.08 mm, gate 0.95 PASS),
+                # so there is one.
+                gr = _gate_row(gate, net, p["from"], dst)
+                if gate is None:
+                    width_ok, width_txt = None, ("its width is NOT judged: the power gate did not "
+                                                 "run on this board (power_gate.py)")
+                elif gr is None:
+                    width_ok, width_txt = False, ("the power gate has no verdict for this path "
+                                                  "(power_specs did not build it)")
+                elif gr["verdict"] in ("PASS", "WARN"):
+                    width_ok = True
+                    width_txt = "power gate %s: narrowest %.2f mm outer-equivalent (wants %.2f)" % (
+                        gr["verdict"], gr["width"], gr["need"])
+                    if gr["verdict"] == "WARN":
+                        width_txt += (", a %.2f mm neck %s" % (
+                            gr["neck"] or 0.0,
+                            "within its declaration (%s)" % gr["declared"] if gr.get("declared")
+                            else "no longer than %.1f x its width" % float(gate.get("neck_ratio", 2.0))))
+                else:
+                    width_ok = False
+                    width_txt = "power gate %s: narrowest %.2f mm outer-equivalent, %.2f mm needed%s%s -- CHOKE POINT" % (
+                        gr["verdict"], gr["width"], gr["need"],
+                        "; a %.2f mm neck" % gr["neck"] if gr.get("neck") else "",
+                        "; DECLARED NECK BROKEN (%s)" % gr["declared_broken"] if gr.get("declared_broken") else "")
+                    if gr.get("where"):
+                        width_txt += "; " + gr["where"]
                 # ...and the DROP: a path can be wide enough not to heat and still be long
                 # and thin enough to starve the load
-                ohm = g.resistance(p["from"], dst) or 0.0
-                drop_mv = (shared[dst] if shared else ohm * amps) * 1000.0
+                ohm = 0.0 if graph_miss else (g.resistance(p["from"], dst) or 0.0)
+                drop_mv = 0.0 if graph_miss else (shared[dst] if shared else ohm * amps) * 1000.0
+                if graph_miss:
+                    width_txt += "; joined by the gate's raster, not by A1's graph -- DC drop NOT computed"
                 limit_mv = p.get("max_drop_mv", ctx.q.get("max_drop_mv"))
                 if limit_mv is None:
                     volts = _rail_volts(net)
@@ -878,15 +700,9 @@ def power_paths(ctx):
                                 % (net, p["from"], dst, amps,
                                    " shared by %d pads" % len(dsts) if shared else "",
                                    ohm * 1000.0, drop_mv, limit_mv)))
-                out.append((subject, ok,
-                            "%s %s -> %s, %.2f A: narrowest point is a %.2f mm %s on %s "
-                            "%s; %.2f mm needed for %.0f C rise%s"
-                            % (net, p["from"], dst, amps, w,
-                               "via barrel (equivalent)" if kind == "via" else kind,
-                               layer, _where(ctx, at), need,
-                               float(ctx.q.get("temp_rise_c", 10.0)),
-                               (" (%.0f mOhm, %.0f mV)" % (ohm * 1000.0, drop_mv)
-                                + pin_note) if ok else " -- CHOKE POINT")))
+                out.append((subject, width_ok,
+                            "%s %s -> %s, %.2f A: %s (track %.0f mOhm, %.0f mV)"
+                            % (net, p["from"], dst, amps, width_txt, ohm * 1000.0, drop_mv)))
     return out
 
 
@@ -1105,7 +921,15 @@ def _pin_roles(ctx):
 # ── shared: a resistor's ohms from its value text ────────────────────────────────────
 def _ohms(value):
     """"4.7k" / "4k7" / "5K1" / "600R" / "120" / "1M" -> ohms, or None."""
-    v = (value or "").strip().replace("Ω", "").replace("ohm", "").replace(" ", "")
+    raw = (value or "").strip().replace("Ω", "").replace("ohm", "")
+    v = raw.replace(" ", "")
+    # ⚠ THE VALUE TOKEN ONLY (bronner 2026-11-29): "2k67 1%" lost its space, failed the
+    # anchored 4k7 form on the "1%", and read as 2k -- so 2k67 and 2k74 were "the same value
+    # written two ways" (A11, brain_board R305 / R43). The first token is the value unless
+    # it is a bare number with its unit after a space ("4.7 k").
+    tok = re.split(r"[\s/]", raw, 1)[0] if raw else ""
+    if tok and not (re.fullmatch(r"\d+(?:\.\d+)?", tok) and re.match(r"[RrkKM]", v[len(tok):] or "")):
+        v = tok
     m = re.match(r"^(\d+)([RrkKmM])(\d+)$", v)                 # 4k7, 5K1, 0R5
     if m:
         num, unit = float("%s.%s" % (m.group(1), m.group(3))), m.group(2)
@@ -2225,6 +2049,11 @@ def via_in_land(ctx):
     if not found:
         return [("via in land", True, "no via sits in a pasted land, %d land(s) checked"
                  % len(lands))]
+    # filled and capped vias ordered (quality.fab via_in_pad; fab_package refuses to package
+    # the board without a POFV order option): a capped barrel holds no paste
+    if (ctx.q.get("fab") or {}).get("via_in_pad"):
+        return [("via in land", True, "%d via(s) sit in a pasted land, all filled and capped "
+                 "(quality.fab via_in_pad): none can drink a joint" % len(found))]
     found.sort(reverse=True)
     r, name, barrel, paste = found[0]
     bad = [f for f in found if f[0] >= 0.5]
@@ -3507,6 +3336,129 @@ def test_pad_access(ctx):
     return out
 
 
+# A34: assembly spacing between neighbouring parts, extent to extent (pads and body, as JLC's
+# own drawing measures it: jlcpcb.com/help/article/minimum-spacing-for-smd-components).
+#  HARD: JLC's assembly terms ("placement and gap of the components must comply with medium
+#   density or low density standards listed in IPC-7351B", jlcpcb.com/help/article/
+#   terms-and-conditions-of-jlcpcb-assembly-service): two parts' extents at least the sum of
+#   their IPC-7351B Level B (medium) courtyard excesses apart -- 0.15 for a chip under 0603,
+#   0.25 for anything else (KiCad KLC F5.3, the library's courtyards).
+#  SOFT: JLC's RECOMMENDED minimums (the table on the first page, updated 2026-09-09) for the
+#   package pairs it lists; a datasheet "cap at the pin" layout may be waived, with its cite.
+ASM_EXCESS = {"chip_small": 0.15}
+ASM_EXCESS_DEFAULT = 0.25
+ASM_TOL = 0.02     # geometry, not slack: arcs to polygons and Fab line widths read two parts seated
+                   # courtyard to courtyard ~0.01 under the excess sum (optical PD / U: 0.49 of 0.50)
+_ASM_CLASS = [("chip_small", r"_(01005|0201|0402)_"), ("chip0603", r"_0603_"), ("chip0805", r"_0805_"),
+              ("chip1206", r"_1206_"), ("BGA", r"BGA"), ("QFN", r"QFN|DFN|[^O]SON|X2SON|LGA"),
+              ("QFP", r"QFP"), ("SOP", r"SOIC|SSOP|TSSOP|MSOP|SOP"), ("SOT", r"SOT|SC-70|SC70")]
+# JLC recommended minimum (mm) by package pair; chip_small is the table's 0402 row (0201 has its own
+# values in the table but no 0201 on our boards). Pairs not listed: no recommendation.
+_ASM_REC = {}
+for _a, _row in {"chip_small": {"chip_small": 0.15, "chip0603": 0.18, "chip0805": 0.18, "chip1206": 0.25,
+                                "QFN": 1.0, "QFP": 0.5, "SOP": 0.4, "SOT": 0.2, "BGA": 1.0},
+                 "chip0603": {"chip0603": 0.18, "chip0805": 0.18, "chip1206": 0.25, "QFN": 1.0, "QFP": 0.5,
+                              "SOP": 0.4, "SOT": 0.2, "BGA": 1.0},
+                 "QFN": {"QFN": 1.0, "QFP": 1.0, "SOP": 1.0, "SOT": 1.0, "BGA": 1.5}}.items():
+    for _b, _v in _row.items():
+        _ASM_REC[(_a, _b)] = _ASM_REC[(_b, _a)] = _v
+
+
+def _asm_class(fp):
+    fpid = fp.GetFPIDAsString().split(":")[-1].upper()
+    for name, rx in _ASM_CLASS:
+        if re.search(rx.upper(), fpid):
+            return name
+    return None
+
+
+def _asm_extent(fp):
+    """(bbox, segs) of the part's pads and body (Fab outline), as polygons: bbox (x0, y0, x1, y1)
+    mm and segs an (N, 4) array of their outline edges. None for a part with no courtyard (a net
+    tie, drawn ON another part's pad). Polygons, not boxes: a 10 x 10 can's box covers the corner
+    a 0603 sits in (brain_board C314 / R308 read 0.00 by boxes)."""
+    import numpy as np
+    crt = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd)
+    if crt.OutlineCount() == 0:
+        return None
+    cb = crt.BBox()
+    ps = pcbnew.SHAPE_POLY_SET()
+    cu = pcbnew.B_Cu if fp.IsFlipped() else pcbnew.F_Cu
+    fab = pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab
+    for q in fp.Pads():
+        q.TransformShapeToPolygon(ps, cu, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
+    for g in fp.GraphicalItems():
+        # the body, not the Fab layer's markers: a pin-1 arrow drawn past the courtyard (optical U14's
+        # WQFN read 5.4 mm wide) is not part of the part
+        if g.GetLayer() == fab and g.GetClass() == "PCB_SHAPE" and cb.Contains(g.GetBoundingBox()):
+            g.TransformShapeToPolygon(ps, fab, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
+    segs = []
+    for i in range(ps.OutlineCount()):
+        o = ps.Outline(i)
+        pts = [(MM(o.CPoint(k).x), MM(o.CPoint(k).y)) for k in range(o.PointCount())]
+        segs += [(x0, y0, x1, y1) for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1])]
+    if not segs:
+        return None
+    a = np.asarray(segs, float)
+    xs, ys = a[:, [0, 2]], a[:, [1, 3]]
+    return (float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())), a, ps
+
+
+def _asm_gap(ea, eb):
+    """Least distance (mm) between two parts' outlines; 0 where they touch or overlap."""
+    import numpy as np
+    if _box_gap(ea[0], eb[0]) > 2.0:
+        return _box_gap(ea[0], eb[0])
+    x = ea[2].CloneDropTriangulation() if hasattr(ea[2], "CloneDropTriangulation") else pcbnew.SHAPE_POLY_SET(ea[2])
+    x.BooleanIntersection(eb[2])
+    if x.OutlineCount() and x.Area() > 0:
+        return 0.0
+
+    def pt_seg(p, s):            # every point of p (M, 2) to every segment of s (N, 4): least distance
+        a, b = s[None, :, :2], s[None, :, 2:]
+        d = b - a
+        t = np.clip(((p[:, None, :] - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0.0, 1.0)
+        q = a + t[..., None] * d
+        return float(np.sqrt(((p[:, None, :] - q) ** 2).sum(-1)).min())
+    A, B = ea[1], eb[1]
+    return min(pt_seg(A[:, :2], B), pt_seg(B[:, :2], A))
+
+
+@rule("A34")
+def assembly_spacing(ctx):
+    """Neighbouring SMD parts on one face keep the assembler's room, extent to extent: HARD at
+    IPC-7351B medium density (JLC's assembly terms), SOFT at JLC's recommended table (lead
+    2026-11-25: brain_board's datasheet-close decaps sit under JLC's 1.0 mm 0402-QFN figure by
+    ruling, each waived with its layout cite; the medium-density floor has no exception)."""
+    parts = []
+    for r, f in ctx.fps.items():
+        if any(q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for q in f.Pads()) or not f.Pads():
+            continue
+        e = _asm_extent(f)
+        if e is not None:
+            parts.append((r, e, f.IsFlipped(), _asm_class(f)))
+    out = []
+    for i, (a, ea, fa, ca) in enumerate(parts):
+        for b, eb, fb, cb in parts[i + 1:]:
+            if fa != fb:
+                continue
+            d = _asm_gap(ea, eb)
+            hard = ASM_EXCESS.get(ca, ASM_EXCESS_DEFAULT) + ASM_EXCESS.get(cb, ASM_EXCESS_DEFAULT)
+            rec = _ASM_REC.get((ca, cb))
+            if d >= max(hard - ASM_TOL, rec or 0.0) - 1e-6 or d > 2.0:
+                continue
+            subj = "/".join(sorted((a, b), key=_nat))
+            if d < hard - ASM_TOL - 1e-6:
+                out.append((subj, False, "%s %.2f mm apart (%s / %s), under IPC-7351B medium density %.2f "
+                                         "(JLC's assembly terms; no exception)" % (subj, d, ca or "part", cb or "part", hard)))
+            else:
+                out.append((subj, False, "%s %.2f mm apart (%s / %s), under JLC's recommended %.2f "
+                                         "(AOI / rework room)" % (subj, d, ca, cb, rec)))
+    if not out:
+        out.append(("parts", True, "%d SMD parts: every neighbour at or over its spacing" % len(parts)))
+    return out
+
+
 @rule("A31")
 def supply_pin_coverage(ctx):
     """Every IC (U) with a pin on a power net has a notes supply_pins entry naming its datasheet
@@ -3529,6 +3481,133 @@ def supply_pin_coverage(ctx):
         else:
             out.append((ref, False, "%s has pins on power nets (%s) but no supply_pins entry: A2 "
                                     "cannot tell its supplies from its straps" % (ref, ", ".join(sorted(ics[ref])[:6]))))
+    return out
+
+
+MOUNT_BY = ("plastic", "part", "screw")
+MOUNT_HOLE_TOL = 0.30        # a declared screw's xy against the board's hole, mm
+MOUNT_HOLE_MIN = 2.0         # the least hole a screw passes through, mm
+
+
+def _mount_holes(ctx):
+    """[(x, y, d)] of the holes a screw could pass: notes cutouts and mounting_holes (the
+    board's own frame, as placements are)."""
+    out = []
+    for c in ctx.notes.get("cutouts") or ():
+        if isinstance(c, dict) and c.get("xy") and float(c.get("d", 0.0)) >= MOUNT_HOLE_MIN:
+            out.append((float(c["xy"][0]), float(c["xy"][1]), float(c["d"])))
+    for h in ctx.notes.get("mounting_holes") or ():
+        try:
+            x, y = float(h[0]), float(h[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        d = float(h[2]) if len(h) > 2 else MOUNT_HOLE_MIN
+        if d >= MOUNT_HOLE_MIN:
+            out.append((x, y, d))
+    return out
+
+
+@rule("A35")
+def mounting_declared(ctx):
+    """The board says how it is held in its place, and the least hardware does it (owner
+    2026-12-03): notes mounting = {"into", "locate": {"x","y","z": {"by", "play"}}, "retain":
+    [{"by": plastic|part|screw, "what", "xy"|"ref", "why"}], "critical_mm", "screws_why"}.
+    Plastic first, then a neighbouring part held by its own screws, then ONE screw through the
+    board; more than one only with a reason. Where the position is critical (critical_mm), each
+    of x and y is held to it by the plastic's declared play, or by two screws."""
+    m = ctx.notes.get("mounting")
+    if not isinstance(m, dict) or not m:
+        return [("mounting", False, "the board declares no mounting: nothing says what holds it "
+                                    "in its place, or that anything does")]
+    if "retired" in m:
+        # a board no current assembly carries: it says so, with the reason, instead of a mount
+        why = str(m.get("retired") or "").strip()
+        if why:
+            return [("mounting", True, "retired -- %s" % why)]
+        return [("mounting", False, "the board declares no mounting: `retired` is empty -- say "
+                                    "what replaced the board or why nothing carries it")]
+    out = []
+    loc = m.get("locate") or {}
+    play = {}
+    for ax in ("x", "y", "z"):
+        e = loc.get(ax)
+        if isinstance(e, str):
+            e = {"by": e}
+        if not isinstance(e, dict) or not str(e.get("by", "")).strip():
+            out.append(("locate " + ax, False, "the board is not located in %s: name the feature "
+                                               "that stops it each way along that axis" % ax))
+            continue
+        play[ax] = e.get("play")
+        out.append(("locate " + ax, True, "%s: %s%s" % (
+            ax, e["by"], "" if e.get("play") is None else " (%.2f mm play)" % float(e["play"]))))
+    ret = [r for r in (m.get("retain") or ()) if isinstance(r, dict)]
+    if not ret:
+        out.append(("retain", False, "nothing keeps it there: declare what stops the board "
+                                     "leaving the way it went in"))
+    holes = _mount_holes(ctx)
+    screws = []
+    for i, r in enumerate(ret):
+        by, what = str(r.get("by", "")), str(r.get("what", "")).strip()
+        subj = "retain %d" % (i + 1)
+        if by not in MOUNT_BY:
+            out.append((subj, False, "retain %d: '%s' is not one of %s" % (i + 1, by, " / ".join(MOUNT_BY))))
+            continue
+        if not what:
+            out.append((subj, False, "retain %d (%s) does not say what holds the board" % (i + 1, by)))
+            continue
+        if by != "screw":
+            out.append((subj, True, "%s: %s" % (by, what)))
+            continue
+        screws.append(r)
+        ok_hole = False
+        if r.get("ref"):
+            f = ctx.fps.get(str(r["ref"]))
+            ok_hole = bool(f) and any(
+                pcbnew.ToMM(q.GetDrillSize().x) >= MOUNT_HOLE_MIN for q in f.Pads())
+            where = str(r["ref"])
+        elif r.get("xy"):
+            x, y = float(r["xy"][0]), float(r["xy"][1])
+            ok_hole = any(math.hypot(x - hx, y - hy) <= MOUNT_HOLE_TOL for hx, hy, _d in holes)
+            where = "(%.2f, %.2f)" % (x, y)
+        else:
+            where = "an undeclared place"
+        if not ok_hole:
+            out.append((subj, False, "retain %d: a screw (%s) with no hole at %s -- give its xy "
+                                     "on a declared cutout / mounting hole, or the ref of the "
+                                     "footprint it passes through" % (i + 1, what, where)))
+        elif not str(r.get("why", "")).strip():
+            out.append((subj, False, "retain %d: a screw (%s) at %s with no `why` -- say what "
+                                     "plastic or a neighbouring part cannot do here" % (i + 1, what, where)))
+        else:
+            out.append((subj, True, "screw at %s: %s -- %s" % (where, what, r["why"])))
+    if len(screws) > 1:
+        why = str(m.get("screws_why", "")).strip()
+        if why:
+            out.append(("screws", True, "%d screws: %s" % (len(screws), why)))
+        else:
+            out.append(("screws", False, "%d screws through the board and no `screws_why`: one is "
+                                         "the most a board should need; say what the second is "
+                                         "for" % len(screws)))
+    crit = m.get("critical_mm")
+    if crit is not None:
+        crit = float(crit)
+        for ax in ("x", "y"):
+            if ax not in play:
+                continue
+            p = play[ax]
+            if len(screws) >= 2:
+                out.append(("critical " + ax, True, "%s held by %d screws (position critical to "
+                                                    "%.2f mm)" % (ax, len(screws), crit)))
+            elif p is None:
+                out.append(("critical " + ax, False, "the position is critical to %.2f mm and the "
+                                                     "%s locator states no `play`" % (crit, ax)))
+            elif float(p) > crit + 1e-9:
+                out.append(("critical " + ax, False, "the position is critical to %.2f mm and the "
+                                                     "plastic leaves %.2f in %s: tighten the fit, "
+                                                     "or hold it with two screws" % (crit, float(p), ax)))
+            else:
+                out.append(("critical " + ax, True, "%s: %.2f mm play inside the %.2f the position "
+                                                    "needs" % (ax, float(p), crit)))
     return out
 
 
@@ -3573,6 +3652,13 @@ def connector_labels(ctx):
     # at a way names the way, and at way 1 it says which end way 1 is.
     own_ways = {r: {int(k): str(v) for k, v in w.items()}
                 for r, w in (ctx.notes.get("silk_ways") or {}).items()}
+    # `silk_bare` (kicad_silk): {ref: {"name": "STR3", "key": "MOTOR PLUG"}} -- a connector named by
+    # lettering the owner placed (`silk_fixed`) and whose ways are keyed ONCE for a row of
+    # identical plugs (connector_board, owner 2026-12-01). The name must be in ink on its own
+    # side within LABEL_REACH of its body; the key a block on that side, headed as declared,
+    # that numbers every way. The way-1 mark is still asked of each plug.
+    bare = ctx.notes.get("silk_bare") or {}
+    bare = bare if isinstance(bare, dict) else {}
     conns, nets = {}, {}
     for ref, fp in ctx.fps.items():
         if not (re.match(r"^J\d+$", ref) or ref in extra):
@@ -3647,7 +3733,11 @@ def connector_labels(ctx):
         ident = re.compile(r"^(\S) %s$" % re.escape(ref))
         legend = [m.group(1) for s, _c, _b in mine["texts"] + other["texts"]
                   for m in [ident.match(s)] if m]
-        if any(token.search(s) for s, _c, _b in mine["texts"]):
+        _bn = (bare.get(ref) or {}).get("name")
+        if _bn and any(s == _bn and _box_gap(_b, _body) <= LABEL_REACH for s, _c, _b in mine["texts"]):
+            out.append((ref, True, "%s is named %r on its own side (%s), beside it (silk_bare)"
+                        % (ref, _bn, face)))
+        elif any(token.search(s) for s, _c, _b in mine["texts"]):
             out.append((ref, True, "%s is named on its own side (%s)" % (ref, face)))
         elif any(s == i for i in legend for s, _c, _b in mine["texts"]):
             out.append((ref, True, "%s is named on its own side (%s) by its legend identifier"
@@ -3710,6 +3800,14 @@ def connector_labels(ctx):
                 marks.append(("dot", "", c))
         unnamed = sorted(set(ways) - set(worded))
         own_block, far_block = block(mine["texts"]), block(other["texts"])
+        _bk = (bare.get(ref) or {}).get("key")
+        if _bk and not own_block:
+            for s, c, _b in mine["texts"]:
+                lines = s.split(chr(10))
+                if len(lines) > 1 and lines[0].strip() == _bk:
+                    nums = {int(n) for ln in lines[1:] for n in re.findall(r"^(\d+) ", ln)}
+                    if set(ways) <= nums:
+                        own_block = (s, c)
         if not far_block:
             # ...or, on the other face of a through-hole row, a NUMBERED word at each
             # tail ("2 24V" in line with tail 2): the pinout in the one form that is
@@ -3979,6 +4077,11 @@ def _ev_m12(ctx):
     if d is None:
         return [], None, why
     finds = []
+    # quality.sourced = {code: how it is bought}: a part the fab's shelf does not hold, bought
+    # ahead through the fab (global sourcing, pre-order) into the buyer's own stock. The shelf
+    # count says nothing about it, so a short shelf is not a finding -- it is a line a person
+    # confirms. A code NOT named there is still a finding when the shelf is short.
+    sourced, ahead = dict(ctx.q.get("sourced") or {}), []
     for r in d["rows"]:
         if not r.get("code"):
             continue                    # an uncoded row is fab_package's refusal, not this one's
@@ -3989,6 +4092,9 @@ def _ev_m12(ctx):
             finds.append("%s is ordered as %s, which the catalogue lists as %s"
                          % (",".join(r["refs"][:3]), r["code"], r.get("model")))
         if (r.get("stock") or 0) < r["need"]:
+            if r["code"] in sourced:    # bought ahead into the buyer's own stock at the fab
+                ahead.append("%d x %s (%s): %s" % (r["need"], r["code"], r["value"], sourced[r["code"]]))
+                continue
             finds.append("%s (%s): %s in stock, %d needed for %d build(s)"
                          % (r["code"], r["value"], r.get("stock"), r["need"], d["builds"]))
     man, same = _manifest(ctx)
@@ -3998,10 +4104,16 @@ def _ev_m12(ctx):
     elif man.get("rotation_unchecked"):
         residual = ("in the fab's placement preview: %s (ROTATION-CHECK.txt 'not corrected')"
                     % ", ".join(man["rotation_unchecked"]))
+    if ahead:                           # the shelf cannot show it, so a person confirms it
+        residual = "; ".join(x for x in (residual, "in the buyer's own parts stock at the fab before "
+                                         "the order is placed: " + "; ".join(ahead)) if x)
     auto = ("%d rows read on %s: every code is the part named, in stock for %d build(s); "
             "every placement's rotation measured against the fab's footprint; order-form "
             "settings in ORDER.txt" % (len(d["rows"]), d["checked"], d["builds"]))
     return finds, auto, residual
+
+
+ECONOMIC_MAX_EXTENDED = 80        # the fab's cheaper assembly tier: extended part TYPES per board
 
 
 def _ev_m30(ctx):
@@ -4012,15 +4124,21 @@ def _ev_m30(ctx):
     ext = [r["code"] for r in d["rows"] if r.get("library") == "expand"]
     _oo = ctx.notes.get("order_options") or {}
     mask = str(_oo.get("soldermask") or _oo.get("mask") or "green").split()[0].lower()
-    tier = "standard" if back or "green" not in mask else "economic"
+    # THE CHEAPER TIER HAS A CEILING ON EXTENDED PART TYPES. Seen on the fab's order page
+    # 2026-11-30 with a 111-type board: "Economic PCBA allows max 80 extended part types",
+    # and the form would go no further until the tier was changed.
+    many = len(set(ext)) > ECONOMIC_MAX_EXTENDED
+    tier = "standard" if back or "green" not in mask or many else "economic"
+    reason = ("parts on the back: " + ", ".join(back[:6]) if back else
+              "mask " + mask if "green" not in mask else
+              "%d extended part types, over the cheaper tier's %d" % (len(set(ext)), ECONOMIC_MAX_EXTENDED)
+              if many else "all parts on top, %s mask" % mask)
     finds = []
     want = ctx.q.get("assembly_tier")
     if want and want != tier:
-        finds.append("costed at the %s tier; this board needs %s (%s)" % (
-            want, tier, "parts on the back: " + ", ".join(back[:6]) if back else "mask " + mask))
+        finds.append("costed at the %s tier; this board needs %s (%s)" % (want, tier, reason))
     auto = ("every row coded (fab_package refuses otherwise); %s tier (%s); %d extended part "
-            "line(s) at the fab's extra fee" % (tier, "parts on the back" if back else
-                                                 "all parts on top, %s mask" % mask, len(ext)))
+            "line(s) at the fab's extra fee" % (tier, reason, len(ext)))
     return finds, auto, ("on the order page: every row shows a selected part and none quantity 0, "
                          "no option carried over from the previous board, and the %s tier quoted"
                          % tier)
@@ -4032,7 +4150,7 @@ def _ev_m42(ctx):
         return [], None, why
     finds = []
     for r in d["rows"]:
-        if r.get("code") and r.get("buyable") is False:
+        if r.get("code") and r.get("buyable") is False and r["code"] not in (ctx.q.get("sourced") or {}):
             finds.append("%s %s: the fab no longer sells it (%s)"
                          % (r["code"], r["value"], r.get("no_buy") or "not buyable"))
     alts = ctx.q.get("alternates") or {}
@@ -4078,6 +4196,8 @@ def run(stem, verbose=True, brief=False):
     results, fails, waived = [], 0, 0
     say = print if verbose else (lambda *a, **k: None)
     say("%s: quality pass (cadkit/PCB_QUALITY.md)" % ctx.name)
+    import build_stamp
+    built = build_stamp.check(stem, say=print)       # loud even when not verbose
     for rid in sorted(RULES, key=lambda r: int(r[1:])):
         try:
             rows = RULES[rid](ctx)
@@ -4177,10 +4297,11 @@ def run(stem, verbose=True, brief=False):
         say("        -> what each OPEN item asks for is in cadkit/PCB_QUALITY.md (or run "
             "quality.py without --brief); sign each in quality.manual with the evidence")
     with open(stem + ".quality.json", "w", encoding="utf-8") as fh:
-        json.dump({"board": ctx.name, "fail": fails, "open": opens, "waived": waived,
+        json.dump({"board": ctx.name, "fail": fails, "open": opens, "waived": waived, "built": built,
                    "results": results}, fh, indent=1)
-    say("%s: quality %d FAIL, %d OPEN manual item(s)%s"
-        % (ctx.name, fails, opens, (", %d waived" % waived) if waived else ""))
+    say("%s: quality %d FAIL, %d OPEN manual item(s)%s%s"
+        % (ctx.name, fails, opens, (", %d waived" % waived) if waived else "",
+           "" if built == "current" else "  [%s BOARD]" % built.upper()))
     return fails, opens
 
 

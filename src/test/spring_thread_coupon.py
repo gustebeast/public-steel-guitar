@@ -4,7 +4,7 @@ threaded on the INSIDE (onto a post) and on the OUTSIDE (into a sleeve), printed
 
 One piece per variant (user 11-29: less waste, faster), each on its own 2 mm round flange, the
 instrument's own thread (direct_bench: R_COIL, GRIP_PITCH = the wire, GRIP_TURNS, 45 deg lead-ins,
-one-turn groove cuts), in ONE STEP, coupons/spring_thread.step, as separate named pieces:
+one-turn groove cuts), queued as ONE PLATE in step_files/ (cadkit.print_queue), as separate named pieces:
 
   post_NNN    a POST, groove = wire + 0.NN   (POST_CLRS: the plug/collar post)
   sleeve_NNN  a SLEEVE, groove = wire + 0.NN (SLEEVE_CLRS: the outer wall)
@@ -18,14 +18,23 @@ pulled hard by hand; comes back off; any crest shaved.
 """
 from __future__ import annotations
 
-import pathlib
 import sys
 
 import cadquery as cq
 
 from .. import direct_bench as DB
+from cadkit.threads import helical_body, no_clean
 
-OUT = pathlib.Path(__file__).resolve().parents[2] / "coupons"
+
+
+def _queue(plate: str, items, mat: str) -> None:
+    """Queue the pieces as ONE plate in step_files/ (cadkit.print_queue; the one folder for print STEPs), each
+    its own named object. They are drawn in their print pose already: flange / mouth on the bed, the axis up."""
+    from cadkit import print_queue as pq
+    from cadkit.orientation import PrintOrientation as PO
+    up = PO.from_build_dir((0.0, 0.0, 1.0), "src.test.spring_thread_coupon: drawn on the bed, the axis up")
+    print("queued", pq.export_plate(plate, [(nm, w, up, mat) for nm, w in items], note="spring thread coupon",
+                                    by="branner"))
 
 POST_CLRS = (0.1, 0.2, 0.3, 0.4)               # PCTG collar +0.2, PETG-GF plug +0.3 (11-17)
 SLEEVE_CLRS = (0.25, 0.35, 0.45)
@@ -49,9 +58,7 @@ def post(clr: float, out: float = 0.0) -> cq.Workplane:
 def sleeve(clr: float) -> cq.Workplane:
     """direct_bench._sleeve_local with its groove clearance swapped in."""
     g = (DB.SPRING_WIRE + clr, 0.0)
-    bore_r = DB.R_COIL + DB.groove_cusp(g) + g[1] + DB.CREST_FLAT
-    body = DB._ring(bore_r, SLEEVE_OD / 2, Z_FACE, Z_TOP)
-    body = DB._groove(body, 0.0, g, 1.0)
+    body = helical_body(DB._grip_section(g, 1.0, SLEEVE_OD / 2), DB.GRIP_PITCH, Z_FACE, Z_TOP, 0.0)
     r_c = DB.R_COIL + DB.groove_cusp(g) + g[1]
     r_f = DB.R_COIL + DB.SPRING_WIRE / 2 + DB.LEAD_PAST
     return body.cut(DB._lead_in(Z_TOP, -1.0, r_f, r_c))
@@ -61,6 +68,11 @@ POST_FLANGE_D = DB.SPRING_OD + 2 * 1.6          # the spring bottoms on it: 2 be
 
 
 def piece(inside: bool, clr: float, grow: float = 0.0) -> cq.Workplane:
+    with no_clean():                  # threads are in it: no face-unify after them (cadkit.threads)
+        return _piece(inside, clr, grow)
+
+
+def _piece(inside: bool, clr: float, grow: float = 0.0) -> cq.Workplane:
     """One variant on its own round flange, a Ø6 hole through."""
     d = POST_FLANGE_D if inside else SLEEVE_OD
     out = cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2, DB.STOP_T, cq.Vector(0, 0, Z_FACE - DB.STOP_T)))
@@ -79,20 +91,14 @@ def export():
     """ONE STEP, the pieces SEPARATE (user 11-29: "the single step was convenient", but one piece per
     variant: less waste, faster): an assembly, each piece named by its clearance, posts then sleeves
     in a row, 5 apart."""
-    asm = cq.Assembly(name="spring_thread")
-    x = 0.0
+    items = []
     for inside, clrs in ((True, POST_CLRS), (False, SLEEVE_CLRS)):
         for clr in clrs:
             w = piece(inside, clr)
-            r = w.val().BoundingBox().xlen / 2
-            x += r
             nm = name(inside, clr).replace("spring_thread_", "")
-            asm.add(w, name=nm, loc=cq.Location(cq.Vector(x, 0, 0)))
+            items.append((nm, w))
             print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
-            x += r + 5.0
-    out = OUT / "spring_thread.step"
-    asm.save(str(out))
-    print(out, f"{x - 5:.0f} long")
+    _queue("spring_thread", items, "petg-gf")
 
 
 # ROUND 2 (user 11-29, PETG-GF, 0.8, 0.4 layers): post +0.10 "fit decently", +0.2..0.4 "way too loose";
@@ -103,19 +109,13 @@ POST2_OUT = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30)     # radius; the post's Ø gro
 
 
 def export_posts2():
-    asm = cq.Assembly(name="spring_thread_posts2")
-    x = 0.0
+    items = []
     for o in POST2_OUT:
         w = piece(True, POST2_CLR, o)
-        r = w.val().BoundingBox().xlen / 2
-        x += r
         nm = f"post_010_up{round(o * 100):02d}"       # up05 = the post +0.05 on its radius (+0.1 on Ø)
-        asm.add(w, name=nm, loc=cq.Location(cq.Vector(x, 0, 0)))
+        items.append((nm, w))
         print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
-        x += r + 5.0
-    out = OUT / "spring_thread_posts2.step"
-    asm.save(str(out))
-    print(out, f"{x - 5:.0f} long")
+    _queue("spring_thread_posts2", items, "petg-gf")
 
 
 # ROUND 3 (user 11-29): post_010_up30 "good, don't want to go any larger" + sleeve_035 "felt good",
@@ -127,6 +127,11 @@ def export_posts2():
 #                 wall (direct_bench._stack_channels and _collar's bumps, as the instrument cuts them)
 # Printed as the collar: COLLAR_UP, its +X face (the nut flange's side) on the bed.
 def combo(cutouts: bool) -> cq.Workplane:
+    with no_clean():                  # threads are in it: no face-unify after them (cadkit.threads)
+        return _combo(cutouts)
+
+
+def _combo(cutouts: bool) -> cq.Workplane:
     i, t = 0, 0.0
     y, z = DB.y_of(i), DB.za(i)
     pb, (f0, f1), _ = DB.x_collar(t)
@@ -151,18 +156,13 @@ def combo(cutouts: bool) -> cq.Workplane:
 
 
 def export_combo():
-    asm = cq.Assembly(name="spring_thread_combo")
-    x = 0.0
+    items = []
     for nm, cut in (("combo_solid", False), ("combo_collar", True)):
         w = combo(cut)
         bb = w.val().BoundingBox()
-        x += -bb.xmin
-        asm.add(w, name=nm, loc=cq.Location(cq.Vector(x, 0, 0)))
+        items.append((nm, w))
         print(nm, f"{w.val().Volume() / 1000:.2f} cm3", f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}")
-        x += bb.xmax + 6.0
-    out = OUT / "spring_thread_combo.step"
-    asm.save(str(out))
-    print(out)
+    _queue("spring_thread_combo", items, "pctg")
 
 
 # PCTG LADDERS (user 11-29: "test inner and outer thread for PCTG first based on our PETG-GF"), 0.05
@@ -172,21 +172,11 @@ PCTG_SLEEVE_CLRS = (0.25, 0.30, 0.35, 0.40, 0.45)
 
 
 def export_pctg():
-    asm = cq.Assembly(name="spring_thread_pctg")
-    rows = ([(f"post_010_up{round(o * 100):02d}", piece(True, 0.1, o)) for o in PCTG_POST_OUT],
-            [(f"sleeve_{round(c * 100):03d}", piece(False, c)) for c in PCTG_SLEEVE_CLRS])
-    for row, yr in zip(rows, (0.0, 30.0)):          # two rows: the bed takes ~235 (bambu-usable-bed)
-        x = 0.0
-        for nm, w in row:
-            r = w.val().BoundingBox().xlen / 2
-            x += r
-            asm.add(w, name=nm, loc=cq.Location(cq.Vector(x, yr, 0)))
-            print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
-            x += r + 5.0
-        print("row", f"{x - 5:.0f} long")
-    out = OUT / "spring_thread_pctg.step"
-    asm.save(str(out))
-    print(out)
+    items = ([(f"post_010_up{round(o * 100):02d}", piece(True, 0.1, o)) for o in PCTG_POST_OUT]
+             + [(f"sleeve_{round(c * 100):03d}", piece(False, c)) for c in PCTG_SLEEVE_CLRS])
+    for nm, w in items:
+        print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
+    _queue("spring_thread_pctg", items, "pctg")
 
 
 if __name__ == "__main__":

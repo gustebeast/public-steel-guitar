@@ -96,6 +96,10 @@ import sys
 
 import numpy as np
 
+from nettie import is_net_tie  # noqa: E402  (NT<n>: one answer for every reader)
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIRS = {"+X": (1.0, 0.0), "-X": (-1.0, 0.0), "+Y": (0.0, 1.0), "-Y": (0.0, -1.0)}
 
@@ -278,13 +282,18 @@ def pad_copper(P, items, refs=None, clr=PAD_CU_CLEAR, exp=0.0, near=0.5):
     for ref, part in P.parts.items():
         if ref not in P.pl or (refs is not None and ref not in refs):
             continue
+        # ⚠ A NET TIE'S PADS ARE ONE CONDUCTOR (brain_board fold4, 2026-11-25): NT206 joins +5V_RAW
+        # to ISN5, and the declared +5V_RAW track ran 0.088 from its ISN5 pad -- the q6c board it was
+        # lifted from is DRC clean there, because KiCad waives clearance between a tie's own nets.
+        # Copper on any net the tie joins is not foreign to any of its pads.
+        tied = {x.get("net") for x in part["pads"]} if is_net_tie(ref) else ()
         for q in part["pads"]:
             if not q.get("num") or not q.get("size"):
                 continue
             pl_ = pad_layers(part, q)
             poly = None
             for (net, lay, kind, g, own), (lo, hi) in zip(items, boxes):
-                if net == q.get("net") or ref in own or not (pl_ == ALL_CU or lay == ALL_CU or lay == pl_):
+                if net == q.get("net") or net in tied or ref in own or not (pl_ == ALL_CU or lay == ALL_CU or lay == pl_):
                     continue
                 c = P.pad(ref, q["num"])
                 rr = max(q["size"][:2]) * 0.75
@@ -758,8 +767,14 @@ def check(rule, P, notes, H=None):
         t = rule.get("ref")
         pt = np.asarray(rule["xy"], float) if "xy" in rule else P.target(t).mean(axis=0)
         rad = rule["tool_d"] / 2.0
+        # ...of the access's OWN face: a tool coming down on the top is not stopped by an SMD part
+        # under the board (optical_board 2026-12-01: probe pads over the trench's switches). A
+        # through-hole part stands on both faces.
+        _face = "B" if rule.get("side", "top") in ("bottom", "back", "B") else "F"
         for o in parts:
             if o == t:
+                continue
+            if parts[o].get("side", "F") != _face and not any(q.get("tht") for q in parts[o].get("pads", ())):
                 continue
             s = _poly_dist(P.crtyd(o), _circle(pt, rad))
             if s < 3.0:
@@ -1216,6 +1231,11 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
     sp = {u: {str(n) for n in v} for u, v in sp_raw.items()}
     sp_name = {u: {str(n): str(nm).upper() for n, nm in v.items()} for u, v in sp_raw.items() if isinstance(v, dict)}
     is_sup = lambda u, num: u not in sp or str(num) in sp[u]
+    # ⚠ A DECLARED SUPPLY PIN MAKES ITS NET A SUPPLY, WHATEVER ITS NAME (brain_board p11,
+    # 2026-11-26): VSTBY, U5's input, matched no SUPPLY pattern, so its four caps got no rule
+    # at all, and snapshot holds kept them 15-19 mm off U5.2 with nothing said until quality A2.
+    declared_sup = {q["net"] for u, pins in sp.items() if u in parts
+                    for q in parts[u]["pads"] if q["net"] and str(q["num"]) in pins}
     rules = []
     pinpair = []                 # caps across two pins of one IC: kept out of the supply passes
     ics = [r for r in parts if re.match(r"^(U|FB|L)\d", r)]
@@ -1256,12 +1276,13 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
                 n_ = min(sorted(nets), key=lambda x: npads[x])
                 pinpair.append({"kind": "decap", "cap": c, "pin": "%s.%s" % (u, on[u][n_]), "max_mm": max_mm,
                               "hard": False, "weight": 1.0, "src": "auto_decaps (netlist)",
+                              "assigned": "across two pins of %s" % u,
                               "why": "%s across %s and %s, both pins of %s: at them" % ((c,) + tuple(sorted(nets)) + (u,))})
             continue
         if not (nets & set(ground)) or len(nets) != 2:
             continue
         sup = (nets - set(ground)).pop()
-        if not SUPPLY.search(sup):
+        if not (SUPPLY.search(sup) or sup in declared_sup):
             continue
         cands = []
         for u in ics:
@@ -1290,8 +1311,17 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
                     except (KeyError, ValueError):
                         d = 0.0
                     named_c.append((d, "%s.%s" % (x, q["num"])))
+        how = None
         if named_c and not any(t[1].split(".")[0] in named_parts for t in cands):
             cands = named_c
+            how = "named %s" % ",".join(sorted({t[1].split(".")[0] for t in named_c}))
+        # ...and a named part that IS a candidate decides it, whatever its prefix (brain_board C65
+        # "U5 buck output HF bypass, at L1": L1 is a source on V5_PRE, but only U-names counted
+        # below, so the nearest pin -- U211.1, 26.8 mm off -- took it)
+        named_in = [t for t in cands if t[1].split(".")[0] in named_parts]
+        if how is None and named_in:
+            cands = named_in
+            how = "named %s" % ",".join(sorted({t[1].split(".")[0] for t in named_in}))
         if not cands:
             continue
         # ⚠ THE SCHEMATIC SAYS WHOSE IT IS (motor_ctrl trial, 2026-11-11): "U8 switch
@@ -1309,6 +1339,7 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
             said = said if len(said) == 1 else []
         if said:
             cands = [t for t in cands if t[1].split(".")[0] == said[0]]
+            how = how or "said %s" % said[0]
         if sp_name:
             # the description names the pin: "DAC CPVDD" -> the declared CPVDD pin (of the IC
             # it names, if it names one), whatever is nearest today
@@ -1316,6 +1347,7 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
             named = [t for t in cands if sp_name.get(t[1].split(".")[0], {}).get(t[1].split(".", 1)[1]) in words]
             if named:
                 cands = named
+                how = how or "pin named"
         if not placed:
             # ⚠ A FRESH BOARD HAS NO DISTANCES (motor_ctrl trial, 2026-11-11): every pin read
             # 0 mm and the "nearest" was the first in sort order -- all eleven +3V3 caps to
@@ -1339,14 +1371,22 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
                                                    pload[t[1]], _pin_key(t[1])))
         else:
             d, pin = min(cands)
+        # ⚠ SAY WHEN THE PART WAS A GUESS (lead 2026-11-26, brain_board C65 / C119): a cap whose
+        # description names no part on its rail goes to the nearest supply pin (placed) or is dealt
+        # out (unplaced). C65 "buck output HF bypass" went to U211.1 on V5_PRE and sat 26.8 mm off
+        # it under a snapshot before anyone saw. `assigned` says how each cap's part was chosen;
+        # "fallback ..." is printed by place_flow on the first run, with the part it picked.
+        how = how or ("fallback: nearest of %d %s pin(s)" % (len(cands), sup) if placed
+                      else "fallback: dealt out among %d %s pin(s), unplaced" % (len(cands), sup))
         f = _farads((values or {}).get(c))
         if f is not None and f >= bulk_f:
             rules.append({"kind": "near", "ref": c, "target": pin.split(".")[0], "max_mm": bulk_mm, "hard": False,
-                          "why": "%s, bulk on %s: beside the IC it feeds" % (c, sup), "src": "auto_decaps (netlist)"})
+                          "why": "%s, bulk on %s: beside the IC it feeds" % (c, sup), "src": "auto_decaps (netlist)",
+                          "assigned": how})
         else:
             rules.append({"kind": "decap", "cap": c, "pin": pin, "max_mm": max_mm, "hard": False, "weight": 1.0,
                           "why": "%s across %s and ground: at its supply pin" % (c, sup), "src": "auto_decaps (netlist)",
-                          "_f": f if f is not None else 0.0, "_rail": sup})
+                          "_f": f if f is not None else 0.0, "_rail": sup, "assigned": how})
     # ⚠ EVERY IC ON A RAIL GETS ONE (optical fold, 2026-11-11). Nearest-pin assignment let
     # U6's eight +3V3D pins take every +3V3D cap, and the LDO U8 whose OUTPUT is +3V3D got
     # none: quality A2 failed U8.2 (nearest cap 5.4 mm). And on a fresh board, with no
@@ -1422,6 +1462,7 @@ def auto_decaps(parts, notes, values=None, max_mm=3.0, bulk_mm=8.0, bulk_f=1.5e-
                 num = wp if wp is not None else next(q["num"] for q in parts[u]["pads"] if q["net"] == net and q["num"])
                 give["pin"] = "%s.%s" % (u, num)
                 give["why"] = "%s across %s and ground: %s's own (it had none; given by %s)" % (give["cap"], net, u, d)
+                give["assigned"] = "given to %s by %s (every IC on a rail gets one)" % (u, d)
                 by.setdefault(u, []).append(give)
                 have.add((u, net))
     # ⚠ ONE TIGHT CAP PER SUPPLY PIN; EXTRA CAPS GO LOOSE (lead ruling, motor_ctrl from
@@ -1723,23 +1764,40 @@ def pair_twists(parts, pl, groups):
                          key=lambda ab: float(np.hypot(*(mid[ab[0]] - mid[ab[1]]))))
             hops.append((ra, rb))
             inn.append(rb)
+        def lands(r, other):
+            """Every pin pair the pair can leave r from towards `other`: the closest-spaced
+            pairs (within 25 %) of the land nearest the other end (within 1 mm).
+            ⚠ A LAND CAN OFFER BOTH PIN ORDERS (brain_board fold13, 2026-11-27): a USB-C
+            receptacle carries D+ / D- as A6 / A7 and again as B6 / B7, mirrored, so A6-A7,
+            A6-B7 and B6-A7 are all 0.5 mm pairs of opposite order. Judging one of them read
+            J2 (USBB_J FL4 -> J2) twisted and the identical J1 straight, by which pair a
+            0.1 mm rounding put first. The router can leave on either; judge them all."""
+            def far(ab):
+                return float(np.hypot(*((P.pad(r, ab[0]["num"]) + P.pad(r, ab[1]["num"])) / 2.0 - mid[other])))
+
+            def gap(ab):
+                return float(np.hypot(*(P.pad(r, ab[0]["num"]) - P.pad(r, ab[1]["num"]))))
+            f0 = min(far(ab) for ab in on[r])
+            near = [ab for ab in on[r] if far(ab) <= f0 + 1.0]
+            g0 = min(gap(ab) for ab in near)
+            return [ab for ab in near if gap(ab) <= 1.25 * g0 + 1e-6]
+
         for ra, rb in hops:
-            if True:
-                def pick(r, other):          # the pin pair nearest the other end, then the closest-spaced
-                    return min(on[r], key=lambda ab: (
-                        round(float(np.hypot(*((P.pad(r, ab[0]["num"]) + P.pad(r, ab[1]["num"])) / 2.0 - mid[other]))), 1),
-                        float(np.hypot(*(P.pad(r, ab[0]["num"]) - P.pad(r, ab[1]["num"]))))))
-                (qa, qa2), (qb, qb2) = pick(ra, rb), pick(rb, ra)
-                na, wa = end(ra, qa, qa2)
-                nb, wb = end(rb, qb, qb2)
-                if na is None or nb is None:
-                    out.append((g.get("name") or pn, ra, rb, "unknown: " + (wa or wb)))
-                    continue
-                da = P.pad(ra, qa["num"]) - P.pad(ra, qa2["num"])
-                db = P.pad(rb, qb["num"]) - P.pad(rb, qb2["num"])
-                sa = np.sign(na[0] * da[1] - na[1] * da[0])
-                sb = np.sign(-nb[0] * db[1] + nb[1] * db[0])
-                out.append((g.get("name") or pn, ra, rb, "twisted" if sa != sb else "straight"))
+            verdicts, why = set(), ""
+            for qa, qa2 in lands(ra, rb):
+                for qb, qb2 in lands(rb, ra):
+                    na, wa = end(ra, qa, qa2)
+                    nb, wb = end(rb, qb, qb2)
+                    if na is None or nb is None:
+                        why = why or wa or wb
+                        continue
+                    da = P.pad(ra, qa["num"]) - P.pad(ra, qa2["num"])
+                    db = P.pad(rb, qb["num"]) - P.pad(rb, qb2["num"])
+                    sa = np.sign(na[0] * da[1] - na[1] * da[0])
+                    sb = np.sign(-nb[0] * db[1] + nb[1] * db[0])
+                    verdicts.add("twisted" if sa != sb else "straight")
+            out.append((g.get("name") or pn, ra, rb,
+                        "straight" if "straight" in verdicts else "twisted" if verdicts else "unknown: " + why))
     return out
 
 
@@ -1940,7 +1998,8 @@ def pour_poly(rule, P, notes, amps=None):
         return None
     w = rule.get("width_mm")
     if w is None:
-        w = max(2.0, 1.5 * width_for(amps, design_dt(notes))) if amps else 2.0
+        w = max(2.0, 1.5 * width_for(amps, design_dt(notes), q=(notes or {}).get("quality"),
+                                     layer=rule["layer"])) if amps else 2.0
     r = float(w) / 2.0
     pts = np.array([(float(p[0]) + r * math.cos(a), float(p[1]) + r * math.sin(a))
                     for p in pins for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)])
@@ -2101,7 +2160,8 @@ def pour_around(rule, P, notes=None, amps=None):
         return None
     w = rule.get("width_mm")
     if w is None:
-        w = max(2.0, 1.5 * width_for(amps, design_dt(notes))) if amps else 2.0
+        w = max(2.0, 1.5 * width_for(amps, design_dt(notes), q=(notes or {}).get("quality"),
+                                     layer=rule["layer"])) if amps else 2.0
     w = float(w)
     g = AROUND_GRID
     pa = np.array(pins)
@@ -2115,7 +2175,11 @@ def pour_around(rule, P, notes=None, amps=None):
     inner = rule["layer"].startswith("In")
     # the width the band must hold where the current flows: the net's IPC width at the design
     # rise (what the power gate wants), never under AROUND_NECK
-    need = max(AROUND_NECK, width_for(amps, design_dt(notes))) if amps else AROUND_NECK
+    # ⚠ ON ITS OWN LAYER (brain_board fold10 pre-check, 2026-11-26): an In3 +24V band at 3 A drew
+    # "neck 0.95 of 0.95 wanted" -- the outer width -- where the gate, scaling inner copper by its
+    # foil, wants 2.15 drawn: the band would have passed here and FAILed at the gate
+    need = (max(AROUND_NECK, width_for(amps, design_dt(notes), q=(notes or {}).get("quality"),
+                                       layer=rule["layer"])) if amps else AROUND_NECK)
     # ⚠ THE WALLS KEEP THE BOARD'S ZONE CLEARANCE, NOT 0.25 (brain_board esc_pre5, 2026-11-21): the
     # centreline ran need/2 + 0.25 off other nets' pads, the fill then kept its 0.5 off them, and
     # +5V_SW's band came out 0.34 mm (wants 0.51) near F202 -- the fill ate what the walls left
@@ -2275,6 +2339,27 @@ def pour_around(rule, P, notes=None, amps=None):
             flab.append("band")
             dfor = np.minimum(dfor, dq)
             pads_ |= dq <= AROUND_CLEAR + 1e-9
+    # ⚠ A KEEP-OUT RULE AREA IS A WALL (brain_board fold10 pre-check, 2026-11-26): +5V_OPT's and
+    # VIN_BUS's B.Cu bands cut the corner of the audio corner's 1 mm moat (notes rule_areas, no
+    # fills on any layer) at (-13, 5); the fill split there into two pieces and the gate read both
+    # OPEN on frozen copper. A rule area that keeps fills off this layer fences the band like a pad.
+    ras_ = [ra_["poly"] for ra_ in (notes or {}).get("rule_areas", ()) or ()
+            if not ra_.get("fills", False)
+            and (ra_.get("layers", "all") == "all" or rule.get("layer", "F.Cu") in ra_.get("layers", ()))]
+    if ras_:
+        from matplotlib.path import Path as _Path
+        gx_, gy_ = np.meshgrid(X, Y)
+        pts_ = np.column_stack([gx_.ravel(), gy_.ravel()])
+        for pg in ras_:
+            m_ = _Path(pg).contains_points(pts_).reshape(ny, nx)
+            if not m_.any():
+                continue
+            dq = distance_transform_edt(~m_) * g
+            closer = dq < dfor
+            fid[closer] = len(flab)
+            flab.append("rule area")
+            dfor = np.minimum(dfor, dq)
+            pads_ |= dq <= AROUND_CLEAR + 1e-9
     # ⚠ THE BAND WAS 0.6 mm WHERE IT MATTERED (brain_board rPS_g1, 2026-11-21): the walls left the
     # centreline any gap AROUND_NECK wide, so VIN_BRAIN's frozen band ran 1.15 mm (wants 2.61) past
     # C326 and wandered 84 mm (306 mm2 of frozen copper, 55 router opens). The centreline now keeps
@@ -2284,7 +2369,16 @@ def pour_around(rule, P, notes=None, amps=None):
     idx = np.arange(nx * ny).reshape(ny, nx)
     pc = [int(idx[min(max(int(round((py - y0) / g)), 0), ny - 1),
                   min(max(int(round((px - x0) / g)), 0), nx - 1)]) for px, py in pins]
-    for neck in sorted({need, max(AROUND_NECK, 0.75 * need), max(AROUND_NECK, 0.5 * need), AROUND_NECK},
+    # ⚠ THE BARE NEED IS A RUNG (brain_board sa_away, 2026-11-26): `need` is the DRAWN width
+    # (copper.drawn_width_mm, the need + one raster step), and the ladder went straight from it to
+    # 3/4 of it -- +5V_RAW's corridor holds 1.37 (the gate's reading), short of the drawn 1.40, so
+    # the band fell to 1.05 where the need (1.33) fitted: asking for the margin cost the width.
+    # The bare need comes before the fractions (close_last's guard ladder stops there too).
+    if _HERE not in sys.path:
+        sys.path.insert(0, _HERE)
+    from copper import required_width_mm
+    bare = max(AROUND_NECK, min(need, required_width_mm(amps, "F.Cu", {"temp_rise_c": design_dt(notes)})))         if amps else need
+    for neck in sorted({need, bare, max(AROUND_NECK, 0.75 * need), max(AROUND_NECK, 0.5 * need), AROUND_NECK},
                        reverse=True):
         wall = dfor <= clr_ + neck / 2.0 + 1e-9
         free = ~wall | own
@@ -2384,21 +2478,29 @@ def pour_around(rule, P, notes=None, amps=None):
     return [[round(float(x), 3), round(float(y), 3)] for x, y in pts]
 
 
-def pin_escapes(rule, P, notes=None, band=None):
+def pin_escapes(rule, P, notes=None):
     """Declared escape stubs for a band's fine-pitch end pins: [{key, net, layer, width, pts, pitch}].
 
     ⚠ A POUR CANNOT TOUCH A 0.5 mm PITCH PIN (brain_board tr_pre1..4, 2026-11-21): +5V_BB at
     U205.11 and VIN_CM5 at U205.7 read OPEN on frozen copper. The fill keeps the zone clearance
     (0.5) off the neighbour pins, 0.25 away, so it stops ~0.43 short of the pin and only a router
     stub reached it -- 0.29 mm across a 6.4 mm neck. A pin whose same-part neighbour is closer than
-    twice the zone clearance gets a stub: pin-wide, straight out along the pin's axis (away from the
-    part's centre) until it is past the neighbours' clearance, capped at 2 x pitch -- the band takes
+    twice the zone clearance gets a stub: pin-wide, straight out along the pin's axis (from the
+    end nearest the band's next pin; none if that end crosses a foreign pad) until it is past the
+    neighbours' clearance, capped at 2 x pitch -- the band takes
     over there at full width. The gate counts the stub as part of the pad (the datasheet pin rating
     covers it, lead 2026-11-21); beyond it the full width applies. A local zone clearance under 0.5
     at 0.5 pitch was rejected: fab DRC and slivers between the pins."""
     zc = float((notes or {}).get("zone_clearance") or 0.5)
     out = []
+    # ⚠ A PIN THAT HAS ITS OWN DECLARED EXIT TAKES NO STUB (brain_board fold8, 2026-11-26): U221.6's
+    # stub went out of the pin's WEST end, into U221.5's declared +5V_RAW foot, while +5V_CM5's own
+    # stepped foot leaves its east end -- layout refused the placement. A rule names such pins in
+    # `no_escape`; the declared copper on them is the joint, and the band takes over from it.
+    skip_ = set(rule.get("no_escape") or ())
     for key in rule.get("along", ()):
+        if key in skip_:
+            continue
         ref, num = key.split(".", 1)
         p = P.parts.get(ref)
         if p is None or ref not in P.pl:
@@ -2416,11 +2518,20 @@ def pin_escapes(rule, P, notes=None, band=None):
         half_len, half_w = max(hx, hy), min(hx, hy)
         if half_len < 1.5 * half_w:
             continue                             # a land, not a pin: no axis to escape along
-        # toward the band's other end pins: a 3.4 mm power pin runs through its package, so "away
-        # from the part's centre" picked the wrong end for U205.7/.11 (esc_pre2)
-        oth = [P.pad(*k_.split(".", 1)) for k_ in rule.get("along", ()) if k_.split(".", 1)[0] != ref]
-        if oth:
-            tx, ty = sum(o_[0] for o_ in oth) / len(oth), sum(o_[1] for o_ in oth) / len(oth)
+        # ⚠ THE STUB LEAVES FROM THE END NEAREST THE BAND'S NEXT PIN, OR NOT AT ALL (brain_board
+        # fold8, 2026-11-26): U221.6's target-facing (east) end was fenced by U221.10's corner pad,
+        # so the stub fell back to the WEST end and ran into U221.5's +5V_RAW foot -- a stub out of
+        # the far end leads away from the band's other pins on every board. The end is the one
+        # whose tip is nearer the band's next pin (the following `along` pin of another part, else
+        # the one before); "away from the part's centre" picked the wrong end of a 3.4 mm power pin
+        # that runs through its package (U205.7/.11, esc_pre2). If that end would cross a foreign
+        # pad, the pin gets no stub: the band (or the router) meets the pin itself.
+        al_ = list(rule.get("along", ()))
+        i_ = al_.index(key)
+        nxt = ([k_ for k_ in al_[i_ + 1:] if k_.split(".", 1)[0] != ref]
+               + [k_ for k_ in reversed(al_[:i_]) if k_.split(".", 1)[0] != ref])
+        if nxt:
+            tx, ty = P.pad(*nxt[0].split(".", 1))
         else:
             tx, ty = 2 * cx - P.at(ref)[0], 2 * cy - P.at(ref)[1]
         if (tx - cx) * ux + (ty - cy) * uy < 0:
@@ -2463,22 +2574,8 @@ def pin_escapes(rule, P, notes=None, band=None):
                                   max(ly - o["size"][1] / 2.0, 0.0)) < half_w + 0.2:
                         return False
             return True
-        ends_ = [(sx, sy) for sx, sy in ((ux, uy), (-ux, -uy)) if _clear(sx, sy)]
-        if not ends_:
+        if not _clear(ux, uy):
             continue
-        if band:
-            # the end the drawn band actually reaches: VIN_CM5's band came round to U205.7's far
-            # end, the stub pointed at F201.2, and the two never met (esc_pre10)
-            from matplotlib.path import Path as _Pth
-            bp = _Pth(band)
-
-            def _miss(sx, sy):
-                tx_, ty_ = cx + sx * (half_len + beyond), cy + sy * (half_len + beyond)
-                if bp.contains_point((tx_, ty_)):
-                    return 0.0
-                return min(math.hypot(tx_ - bx_, ty_ - by_) for bx_, by_ in band)
-            ends_.sort(key=lambda e2: _miss(*e2))
-        ux, uy = ends_[0]
         x1, y1 = cx + ux * (half_len + beyond), cy + uy * (half_len + beyond)
         out.append(dict(key=key, net=rule["net"], layer=pin_layer, width=round(2 * half_w, 3),
                         pts=[[round(cx, 3), round(cy, 3)], [round(x1, 3), round(y1, 3)]],
@@ -2523,13 +2620,14 @@ def design_dt(notes):
     return float(((notes or {}).get("quality") or {}).get("temp_rise_c") or 10.0)
 
 
-def width_for(amps, dT=10.0, oz=1.0, inner=False, min_mm=0.2):
-    """IPC-2221 track width (mm) for a current: I = k dT^0.44 A^0.725, A in mil^2, k 0.048
-    outer / 0.024 inner, 1 oz = 1.378 mil. Rounded up to 0.05 mm, never under min_mm."""
-    k = 0.024 if inner else 0.048
-    area = (amps / (k * dT ** 0.44)) ** (1.0 / 0.725)          # mil^2
-    w = area / (1.378 * oz) * 0.0254                            # mm
-    return round(max(min_mm, math.ceil(w / 0.05 - 1e-9) * 0.05), 2)
+def width_for(amps, dT=10.0, min_mm=0.2, q=None, layer="F.Cu"):
+    """Track width (mm) to DRAW on `layer` (outer by default) for a current at a dT C rise:
+    copper.drawn_width_mm -- the need quality and the power gate judge with (q = the board's
+    quality notes, for its foil), plus one raster step, rounded up to 0.05 mm, never under min_mm."""
+    if _HERE not in sys.path:
+        sys.path.insert(0, _HERE)
+    from copper import drawn_width_mm
+    return drawn_width_mm(amps, layer, dict(q or {}, temp_rise_c=dT), min_mm)
 
 
 def auto_pour(rules, parts, notes=None):
@@ -2603,11 +2701,10 @@ def auto_pour(rules, parts, notes=None):
     return out, lines
 
 
-def widths(rules, inner=False, **kw):
+def widths(rules):
     """{net: width mm} from the intent's `current` rules -- what a generator writes into
-    notes["net_widths"]. The OUTER curve by default: IPC-2221's inner k (half the outer)
-    is the chart IPC-2152 found far too conservative -- an inner track in a board with
-    planes runs about as cool as an outer one -- and at 3 A it asks 3.6 mm against 1.4.
+    notes["net_widths"]: the outer-copper width (width_for; inner copper is judged by its
+    thinner foil in copper.required_width_mm, IPC-2152, not by 2221's halved inner k).
 
     ⚠ WHY (output_panel, 2026-11-11): +3V3 as a signal tree took 27 vias and 189 mm; as a
     pour on In2 (the only inner signal layer) 51 vias, one per pin, and it pushed 450 mm of
@@ -2616,7 +2713,7 @@ def widths(rules, inner=False, **kw):
     out = {}
     for r in rules:
         if r["kind"] == "current":
-            out[r["net"]] = width_for(float(r["amps"]), r.get("dT", 10.0), inner=inner, **kw)
+            out[r["net"]] = width_for(float(r["amps"]), r.get("dT", 10.0))
     return out
 
 
@@ -2765,3 +2862,232 @@ def feasibility(rules, parts, notes):
                          "it can hold only along their border; bind it with its IC"
                          % (i, sub, rs or "board", r["kind"], r["max_mm"], tgt, ra or "board"))
     return bad, split
+
+
+# ----------------------------------------------------------------------------- kelvin ties
+# ⚠ A KELVIN TIE IS SEATED ON ITS SHUNT'S LAND, NOT BY THE NET GRAPH (brain_board fold12-14,
+# 2026-11-27): NT11 / NT12 / NT21 / NT22 (PA/PB sense ties) have no courtyard, the net graph
+# put each one at the quadratic optimum of its nets -- NT11 in the middle of the FL1.4 -> R70.1
+# path, its PA_ISENP_K pad carving the PA_VBUS pour to 0.60 mm -- and quality A30 read all four
+# NOT ON a shunt land for three folds. A tie with one pad on a shunt's net is now a member of a
+# hard group on that shunt (kelvin_seats): its pad centred on the land's edge, the tie pointing
+# away from the shunt square to the current axis, both ties of one shunt on the same side. A
+# rule that already places the tie is kept and checked instead (refused off the land).
+SHUNT_VALUE = re.compile(r"^\s*\d+(\.\d+)?\s*m(R|Ohm|Ω)", re.I)
+
+
+def kelvin_ties(parts, values):
+    """({tie: (shunt, land pad num, tie pad num on the land)}, [(tie, why)]) -- every two-pad net
+    tie whose pad shares a net with a pad of a two-pad milliohm resistor; a tie that touches more
+    than one shunt land is ambiguous and listed, not guessed."""
+    shunt_pads = {}
+    for r, p in parts.items():
+        if re.match(r"R\d", r) and SHUNT_VALUE.match(values.get(r, "") or "") and len(p["pads"]) == 2:
+            for q in p["pads"]:
+                if q.get("net"):
+                    shunt_pads.setdefault(q["net"], []).append((r, q["num"]))
+    out, amb = {}, []
+    for t, p in sorted(parts.items()):
+        if not is_net_tie(t) or len(p["pads"]) != 2:
+            continue
+        hits = [(s, n, q["num"]) for q in p["pads"] for s, n in shunt_pads.get(q.get("net"), ())]
+        if len(hits) == 1:
+            out[t] = hits[0]
+        elif len(hits) > 1:
+            amb.append((t, "touches %s" % ", ".join("%s.%s" % (s, n) for s, n, _ in hits)))
+    return out, amb
+
+
+def _pad(part, num):
+    return next(q for q in part["pads"] if q["num"] == num)
+
+
+def kelvin_seat(parts, tie, shunt, land, tpad):
+    """[dx, dy, rot] of the tie in the shunt's frame: the tie's land pad centred on the land's
+    edge square to the shunt's axis (its pad 1 -> pad 2 turned +90 degrees), its other pad
+    pointing outward."""
+    S, T = parts[shunt], parts[tie]
+    L = _pad(S, land)
+    other = next(q for q in S["pads"] if q["num"] != land)
+    p1, p2 = sorted((L, other), key=lambda q: _pin_key("R." + q["num"]))
+    ax = np.subtract(p2["xy"], p1["xy"], dtype=float)
+    ax /= max(float(np.hypot(*ax)), 1e-9)
+    n = np.array([-ax[1], ax[0]])
+    c = _rot([[L["size"][0] / 2.0, L["size"][1] / 2.0], [L["size"][0] / 2.0, -L["size"][1] / 2.0]],
+             L.get("rot", 0.0))
+    h = float(np.abs(c @ n).max())
+    a = _pad(T, tpad)
+    b = next(q for q in T["pads"] if q["num"] != tpad)
+    d = np.subtract(b["xy"], a["xy"], dtype=float)
+    dr = round(math.degrees(math.atan2(n[1], n[0]) - math.atan2(d[1], d[0])), 6) % 360.0
+    off = np.asarray(L["xy"], float) + h * n - _rot([a["xy"]], dr)[0]
+    return [round(float(off[0]), 4), round(float(off[1]), 4), dr]
+
+
+def _group_of(rules, ref):
+    """(rule, as_anchor) for the group that holds ref, or (None, None)."""
+    for r in rules:
+        if r.get("kind") == "group":
+            if r["anchor"] == ref:
+                return r, True
+            if ref in r["members"]:
+                return r, False
+    return None, None
+
+
+def _on_land(parts, shunt, spose, land, tie, tpose, tpad):
+    """True when the tie's land pad centre lies on the shunt land (inside it or on its edge)."""
+    L = _pad(parts[shunt], land)
+    w, h = L["size"][0] / 2.0, L["size"][1] / 2.0
+    box = _rot([[-w, -h], [w, -h], [w, h], [-w, h]], L.get("rot", 0.0)) + np.asarray(L["xy"], float)
+    box = np.asarray(spose[:2], float) + _rot(box, spose[2])
+    pt = (np.asarray(tpose[:2], float) + _rot([_pad(parts[tie], tpad)["xy"]], tpose[2])[0])[None]
+    if _inside(box, pt)[0]:
+        return True
+    return min(float(_seg_dist(pt, box[i], box[(i + 1) % 4])[0]) for i in range(4)) < 2e-3
+
+
+def kelvin_seats(rules, parts, values):
+    """(rules, lines, refused): every kelvin tie no rule places joins a hard group on its shunt
+    (the shunt's own group when it has one, as anchor or member). A tie a rule already places is
+    checked instead: off its land -- or held while its shunt is placed apart, so its land cannot
+    be known before placement -- it is refused."""
+    ties, amb = kelvin_ties(parts, values)
+    rules = [dict(r, members=dict(r["members"])) if r.get("kind") == "group" else r for r in rules]
+    fixed = {r["ref"]: (r["xy"][0], r["xy"][1], float(r.get("rot", 0.0)))
+             for r in rules if r.get("kind") == "fixed"}
+    placed = {r["ref"] for r in rules if r.get("kind") in ("fixed", "pin", "panel")}
+    lines, bad = [], ["%s %s -- name its shunt with a group rule" % a for a in amb]
+    for t, (s, land, tpad) in sorted(ties.items()):
+        if parts[t].get("side", "F") != parts[s].get("side", "F"):
+            bad.append("%s is on %s, its shunt %s on %s" % (t, parts[t].get("side", "F"), s,
+                                                          parts[s].get("side", "F")))
+            continue
+        g, g_anchor = _group_of(rules, t)
+        if t in placed or g is not None:
+            if g is not None and (g["anchor"] == s or s in g["members"]):
+                spose = (0.0, 0.0, 0.0) if g["anchor"] == s else tuple(g["members"][s])
+                tpose = (0.0, 0.0, 0.0) if g_anchor else tuple(g["members"][t])
+            elif t in fixed and s in fixed:
+                spose, tpose = fixed[s], fixed[t]
+            else:
+                bad.append("%s: held by a rule while its shunt %s is placed apart -- its land cannot be "
+                           "checked; drop the tie's rule (it is seated on %s.%s automatically)" % (t, s, s, land))
+                continue
+            if _on_land(parts, s, spose, land, t, tpose, tpad):
+                lines.append("%s on %s.%s (by its own rule)" % (t, s, land))
+            else:
+                bad.append("%s: pad %s is NOT ON %s.%s -- the sense would read the pour, not the shunt; drop "
+                           "the tie's rule (it is seated automatically) or put the pad on the land"
+                           % (t, tpad, s, land))
+            continue
+        off = kelvin_seat(parts, t, s, land, tpad)
+        sg, s_anchor = _group_of(rules, s)
+        if sg is None:
+            sg = dict(kind="group", anchor=s, members={}, hard=True, src="kelvin_seats (netlist)",
+                      why="kelvin ties on %s's lands (place_intent.kelvin_seats)" % s)
+            rules.append(sg)
+            s_anchor = True
+        if s_anchor:
+            sg["members"][t] = off
+        else:
+            mx, my, mr = sg["members"][s]
+            o = _rot([off[:2]], mr)[0]
+            sg["members"][t] = [round(mx + float(o[0]), 4), round(my + float(o[1]), 4), (mr + off[2]) % 360.0]
+        lines.append("%s seated on %s.%s at [%.3f, %.3f, %.0f] in %s's frame" % (t, s, land, off[0], off[1], off[2], s))
+    return rules, lines, bad
+
+
+# ----------------------------------------------------------------------------- fixed-hold overlaps
+# ⚠ TWO HOLDS ARE CHECKED AGAINST EACH OTHER HERE, OR BY NOBODY (brain_board fold15_s2,
+# 2026-11-27): p22's NT21 / NT22 physical holds sat under D20's mP0 snapshot; place_init seats
+# a fixed part where it is told, and the clash first showed as a 0.0015 mm DRC clearance on a
+# routed board 5 hours later. Every pair of parts the intent pins (fixed, and the members of a
+# group on a fixed anchor) is checked before placement: by courtyard, a part with none (a net
+# tie) by its fab box, else by its pads. A kelvin tie against its own shunt, and two parts of
+# one group, are drawn together and not checked.
+def _shapes(part):
+    if part.get("crtyd"):
+        return [part["crtyd"]]
+    f = part.get("fab")
+    if f:
+        return [[[f[0], f[2]], [f[1], f[2]], [f[1], f[3]], [f[0], f[3]]]]
+    out = []
+    for q in part["pads"]:
+        w, h = q["size"][0] / 2.0, q["size"][1] / 2.0
+        out.append((_rot([[-w, -h], [w, -h], [w, h], [-w, h]], q.get("rot", 0.0))
+                    + np.asarray(q["xy"], float)).tolist())
+    return out
+
+
+def held_poses(rules):
+    """{ref: (x, y, rot)} of every part the intent pins: fixed, and the members of a group on a
+    fixed anchor."""
+    pose = {r["ref"]: (r["xy"][0], r["xy"][1], float(r.get("rot", 0.0))) for r in rules if r.get("kind") == "fixed"}
+    for r in rules:
+        if r.get("kind") == "group" and r["anchor"] in pose:
+            ax, ay, ar = pose[r["anchor"]]
+            for m, (dx, dy, dr) in r["members"].items():
+                o = _rot([[dx, dy]], ar)[0]
+                pose.setdefault(m, (ax + float(o[0]), ay + float(o[1]), (ar + dr) % 360.0))
+    return pose
+
+
+def hold_overlaps(rules, parts, values=None, tol=0.01):
+    """['A x B: ...'] for every two held parts on one side whose shapes overlap by more than tol mm."""
+    pose = {r: p for r, p in held_poses(rules).items() if r in parts}
+    same = set()
+    for r in rules:
+        if r.get("kind") == "group":
+            g = [r["anchor"]] + list(r["members"])
+            same |= {(a, b) for a in g for b in g}
+    for t, (s, _l, _p) in kelvin_ties(parts, values or {})[0].items():
+        same |= {(t, s), (s, t)}
+    W = {r: [np.asarray([x, y]) + _rot(p, a) for p in _shapes(parts[r])] for r, (x, y, a) in pose.items()}
+    W = {r: v for r, v in W.items() if v}
+    refs = sorted(W)
+    box = {r: (min(p[:, 0].min() for p in W[r]), max(p[:, 0].max() for p in W[r]),
+               min(p[:, 1].min() for p in W[r]), max(p[:, 1].max() for p in W[r])) for r in refs}
+    out = []
+    for i, a in enumerate(refs):
+        for b in refs[i + 1:]:
+            if (a, b) in same or parts[a].get("side", "F") != parts[b].get("side", "F"):
+                continue
+            A, B = box[a], box[b]
+            if A[0] >= B[1] or B[0] >= A[1] or A[2] >= B[3] or B[2] >= A[3]:
+                continue
+            dep = max(-_poly_dist(pa, pb) for pa in W[a] for pb in W[b])
+            if dep > tol:
+                c = np.mean(np.concatenate(W[a] + W[b]), axis=0)
+                out.append("%s x %s: held shapes overlap %.2f mm near (%.2f, %.2f)" % (a, b, dep, c[0], c[1]))
+    return out
+
+
+def unheld_copper(rules):
+    """Declared copper on a part that is not held: [line]. A `copper` rule's tracks are board
+    coordinates; the pads it names ("on") must be held (a `fixed` / `pin` / `panel` rule that is
+    not a snapshot, or a member of a group whose anchor is so held), or a placement change turns
+    the part off its copper and layout refuses the board an hour into the run.
+
+    ⚠ ONE HOLD TURNED ITS NEIGHBOUR (brain_board fold17, 2026-11-28): p25 held U38 at rot 180;
+    place_init turned the free U36 beside it 0 -> 90, and layout stopped both seeds on "copper
+    for V5_PRE names U36.5, but no track end lands on that pad" -- the eco U36.5 / U36.6 off-pad
+    vias were drawn for U36 at 0. The better fix, later: pad-relative ECO copper that moves with
+    its part, so no hold is needed."""
+    held = {}
+    for r in rules:
+        if r.get("kind") in ("fixed", "pin", "panel") and r.get("ref"):
+            held[r["ref"]] = not is_snapshot(r) if r.get("kind") == "fixed" else True
+    anchor = {m: r["anchor"] for r in rules if r.get("kind") == "group" for m in r.get("members", {})}
+    out = []
+    for r in rules:
+        if r.get("kind") != "copper":
+            continue
+        for lnd in r.get("on", ()):
+            ref = lnd.split(".", 1)[0]
+            if held.get(ref) or held.get(anchor.get(ref)):
+                continue
+            out.append("%s: copper %r is drawn on %s, and %s is not held -- hold %s (fixed, a hold "
+                       "class and a why), or its copper goes when the placement moves it"
+                       % (r.get("net"), r.get("key") or "", lnd, ref, ref))
+    return out

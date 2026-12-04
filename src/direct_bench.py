@@ -62,6 +62,8 @@ from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
 from cadkit.fasteners import M3 as CK_M3, clearance_cutter
+from cadkit.holes import SHAFT_FIT_TEARDROP
+from cadkit.threads import helical_body, no_clean
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
 
 
@@ -495,7 +497,17 @@ M4_HEAD = (7.6, 2.2)                                # ISO 7380 button head (the 
 ANCHOR_SCREW_N, ANCHOR_SCREW_L = 4, 10.0
 ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T + 0.3       # the fold's gap, thickness, and its slide
 ANCHOR_SCREW_DX = ANCHOR_FL + 2.0                   # the shank's axis off the web's +X face
-CB_BOSS = (-572.175, -28.5, -102.2)                 # the connector board's M4 boss: x, y, top (lead)
+# THE CONNECTOR BOARD R1's SEAT (lead / bronner, 2026-12-01; the routed board a7c42580): 100 x 100,
+# flat on the floor's posts, parts up. Its one M4 near the +X edge, its -X edge under two hooks.
+# src.new_boards_view checks the drawn board against every number here.
+CB_BOSS = (-532.65, -34.0, -102.2)                  # the M4 boss: x, y, top (the board's underside)
+CB_BOX = ((-622.65, -522.65), (-64.0, 36.0))        # the board's outline: x, y
+CB_T = 1.6
+CB_HOOK_Y = ((-49.0, -41.0), (28.0, 36.0))          # bronner's two bare patches on the -X edge (2.5 deep)
+CB_HOOK_GAP, CB_HOOK_OVER = 0.3, 2.3                # the post's face off the edge; the ramp's reach over it
+CB_HOOK_X0 = -627.3                                 # the posts' backs: the leg adapters' ribs' +X edge
+CB_REST_D = 8 * D.BEAD                              # 6.4: bronner's spots are 6 with no tail inside 8
+CB_REST = ((-597.25, -47.4), (-564.05, -47.4), (-597.25, -13.4), (-564.05, -13.4))
 ANCHOR_RIB = (3 * D.BEAD, 10.0, 0.2)                # the reference rib: across x, out from the wall
                                                     # (past the bend's radius), its gap to the web
 # THE COLLAR (user, 2026-11-12): SOLID from the nut flange back to its stop flange, as round as
@@ -1448,6 +1460,14 @@ assert BENCH_COLLAR_L + M3_HEAD[1] <= COLLAR_L + STOP_T, "the bench head reaches
 
 
 def _collar(i: int, t: float, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _collar_thread(i, t, bench)
+
+
+def _collar_thread(i: int, t: float, bench: bool = False) -> cq.Workplane:
     """Printed COLLAR_UP. Every solid first, then every hole (user, 2026-11-17: a part unioned after
     a hole fills it back in)."""
     y, z = y_of(i), za(i)
@@ -1607,47 +1627,24 @@ def _helix(z0: float, pitch: float, h: float, d: float, r: float = R_COIL) -> cq
             .sweep(cq.Workplane("XY").add(hx), isFrenet=True).translate((0, 0, z0)))
 
 
-def _groove_turn(z0: float, groove, side: float) -> cq.Workplane:
-    """One turn of the groove's cutter from z0: its circle (Ø, centre off R_COIL) clipped at
-    CREST_FLAT/2 short of the blank's surface on `side` (-1: the post, material inside;
-    +1: the sleeve, material outside) -- under a pitch wide there, so turns never overlap."""
+def _grip_section(groove, side: float, r_far: float) -> list:
+    """ONE PITCH of a grip wall's meridian section for cadkit.threads.helical_body: plain wall from `r_far` to
+    the surface the cusps stand on, and the coils' round groove let into that surface. `groove` (Ø, centre off
+    R_COIL): SLEEVE_GROOVE or POST_GROOVE_C / _P. `side` -1: the post (material inside, r_far its bore);
+    +1: the sleeve (material outside, r_far its outside).
+    THE WALL IS BUILT WITH ITS GROOVE, NEVER CUT (2026-12-03, cadkit 758bf16). The groove was a helical cutter
+    taken out of the wall one turn at a time: 60-120 s a part, and before that a single sweep that OCCT's cut
+    could miss altogether (plug_5 and sleeve_p_5 went out with no groove, user 2026-11-16). helical_body sweeps
+    this section and raises unless the solid holds what the section says. The groove is the true arc (it was
+    32 chords) and runs out through both end faces, as it did (user, 2026-11-17: a spring stuck at a face the
+    groove stopped short of)."""
     rc, gr = R_COIL + groove[1], groove[0] / 2
-    r_blank = R_COIL + side * (groove_cusp(groove) + side * groove[1] + CREST_FLAT)
-    c0 = (r_blank - side * CREST_FLAT / 2 - rc) / gr            # the clip line, as cos(theta)
-    th0 = math.acos(c0)
-    if side < 0:                                                # inner arc: theta0 .. 2pi - theta0
-        ths = [th0 + (2 * math.pi - 2 * th0) * k / 32 for k in range(33)]
-    else:                                                       # outer arc: -theta0 .. theta0
-        ths = [-th0 + 2 * th0 * k / 32 for k in range(33)]
-    pts = [(rc + gr * math.cos(t), gr * math.sin(t)) for t in ths]
-    assert 2 * abs(pts[0][1]) < GRIP_PITCH, "the clipped groove is a pitch wide"
-    hx = cq.Wire.makeHelix(pitch=GRIP_PITCH, height=GRIP_PITCH, radius=R_COIL)
-    return (cq.Workplane("XZ").polyline(pts).close()
-            .sweep(cq.Workplane("XY").add(hx), isFrenet=True).translate((0, 0, z0)))
-
-
-def _groove(body: cq.Workplane, z0: float, groove, side: float = 0.0) -> cq.Workplane:
-    """`body` with the grip coils' groove cut: the helix of _helix from z0, SEAT_L long; `groove`
-    (Ø, centre off R_COIL): SLEEVE_GROOVE_C / _P or POST_GROOVE_C / _P.
-    ⚠ ONE TURN AT A TIME, AND CHECKED. As one SEAT_L sweep, OCCT's cut found no overlap with the
-    sleeve or the post and handed the part back whole -- plug_5 and sleeve_p_5 went out with no
-    groove at all, nothing said (user, 2026-11-16). It failed or not by where the part's far end
-    fell (sleeve top at 9.0 cut; 9.05, 9.1 -- where it is -- 7.8, 6.5 did not), with or without a
-    fuzzy tolerance. Abutting one-turn sweeps, cut in turn (cadkit/threads.py's rule for long
-    helices), cut at every height tried and take the same volume (1332.9 vs 1333.0 where both
-    work). A groove that removes nothing stops the build instead of shipping a plain part."""
-    n = round(SEAT_L / GRIP_PITCH)
-    assert abs(n * GRIP_PITCH - SEAT_L) < 1e-6, "the grip groove is whole turns"
-    out = body
-    # ONE TURN PAST EACH END (user, 2026-11-17, bench: a spring threaded through stuck at the face
-    # the groove stopped 1.16 short of -- the collar sleeve's bed end, the plug sleeve's top): the
-    # groove runs out through both faces
-    for k in range(-1, n + 1):
-        out = out.cut(_groove_turn(z0 + k * GRIP_PITCH, groove, side), clean=False, tol=1e-3)
-    before, after = body.val().Volume(), out.val().Volume()
-    assert after < before - 1.0, "the grip groove cut nothing (%.2f -> %.2f mm3)" % (before, after)
-    assert len(out.solids().vals()) == 1 and out.val().isValid(), "the grip groove broke the part"
-    return out
+    r_wall = R_COIL + side * (groove_cusp(groove) + side * groove[1] + CREST_FLAT)
+    w = math.sqrt(gr ** 2 - (r_wall - rc) ** 2)                 # the groove's half-width at the wall
+    assert 2 * w < GRIP_PITCH, "the groove is a pitch wide at the wall"
+    h = GRIP_PITCH / 2
+    return [(r_far, -h), (r_wall, -h), (r_wall, -w), ("arc", (rc + side * gr, 0.0), (r_wall, w)),
+            (r_wall, h), (r_far, h)]
 
 
 def _in_spring(wp: cq.Workplane, i: int, x0: float) -> cq.Workplane:
@@ -1699,9 +1696,10 @@ def _post(i: int, x0: float, z0: float, bore: float, groove=POST_GROOVE_C) -> cq
     # the other (where the pitch changes, the next turn would ride over its last crest)
     lo = -SPRING_WIRE / 2 if z0 <= 0 else GRIP_PITCH / 2
     hi = SPRING_WIRE / 2 if z0 > 0 else -GRIP_PITCH / 2
-    post = cq.Workplane("XY").add(cq.Solid.makeCylinder(R_COIL - post_in(groove), SEAT_L - lo + hi,
-                                                        cq.Vector(0, 0, z0 + lo)))
-    post = _groove(post, z0, groove, -1.0)
+    assert abs(round(SEAT_L / GRIP_PITCH) * GRIP_PITCH - SEAT_L) < 1e-6, "the grip groove is whole turns"
+    # (built 0.5 inside its bore and bored after: a section ending ON the bore leaves a face on the very
+    # cylinder the part's screw hole is cut with later, and those cuts then hang or come out invalid)
+    post = helical_body(_grip_section(groove, -1.0, bore / 2 - 0.5), GRIP_PITCH, z0 + lo, z0 + SEAT_L + hi, z0)
     # the lead-in at the free end (the end the spring starts on): a 45 deg chamfer off the cusps
     free = z0 + SEAT_L + hi if z0 <= 0 else z0 + lo
     sg = -1.0 if z0 <= 0 else 1.0                    # into the post from the free end
@@ -1709,15 +1707,8 @@ def _post(i: int, x0: float, z0: float, bore: float, groove=POST_GROOVE_C) -> cq
     r_f = R_COIL - SPRING_WIRE / 2 - LEAD_PAST
     post = post.cut(_lead_in(free, sg, r_f, r_c, outside=True))
     post = post.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(bore / 2, SEAT_L - lo + hi + 2,
-                                                                 cq.Vector(0, 0, z0 + lo - 1))))
+                                                                 cq.Vector(0, 0, z0 + lo - 1))), clean=False)
     return _in_spring(post, i, x0)
-
-
-def _ring(r0: float, r1: float, z0: float, z1: float) -> cq.Workplane:
-    """An annulus r0..r1 about local z, z0..z1 (either order), in the spring's frame."""
-    lo, hi = min(z0, z1), max(z0, z1)
-    o = cq.Solid.makeCylinder(r1, hi - lo, cq.Vector(0, 0, lo))
-    return cq.Workplane("XY").add(o.cut(cq.Solid.makeCylinder(r0, hi - lo, cq.Vector(0, 0, lo))))
 
 
 def _sleeve_local(zf: float, z_far: float, z0: float, groove=SLEEVE_GROOVE_C) -> cq.Workplane:
@@ -1727,8 +1718,7 @@ def _sleeve_local(zf: float, z_far: float, z0: float, groove=SLEEVE_GROOVE_C) ->
     part?"): the spring screws into the slot between it and the post. No lock: the spring's two
     ends are one helix in two fixed threads, so turning it walks it deeper into one end until it
     bottoms there (user: "the spring ends up hitting the end of the threads at one side")."""
-    body = _ring(R_COIL + sleeve_clr(groove), SLEEVE_OD / 2, zf, z_far)
-    body = _groove(body, z0, groove, 1.0)
+    body = helical_body(_grip_section(groove, 1.0, SLEEVE_OD / 2), GRIP_PITCH, zf, z_far, z0)
     r_c = R_COIL + groove_cusp(groove) + groove[1]
     r_f = R_COIL + SPRING_WIRE / 2 + LEAD_PAST
     body = body.cut(_lead_in(z_far, 1.0 if zf > z_far else -1.0, r_f, r_c))   # the slot's mouth
@@ -1871,6 +1861,14 @@ def _cone_x(r0: float, r1: float, x0: float, x1: float, y: float, z: float) -> c
 
 
 def _anchor_plug(i: int, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _anchor_plug_thread(i, bench)
+
+
+def _anchor_plug_thread(i: int, bench: bool = False) -> cq.Workplane:
     """The plug, clear of the ANCHOR's M4 heads by 0.5 (string 1's stop flange reached one, 0.8
     deep, with the 2.31 grip). Kept apart from _anchor_plug_raw because the anchor screws sit on the
     body's walls, and the body is sized from the drive -- body_box measures the RAW plugs (a cut
@@ -1930,6 +1928,14 @@ def _ear_sides(i: int, x0: float, x1: float):
 
 
 def _anchor_plug_raw(i: int, bench: bool = False) -> cq.Workplane:
+    # A THREAD IS IN IT: every boolean after that goes without CadQuery's face-unify, which hangs on helical
+    # faces (cadkit.threads.no_clean). A plain wrapper, NOT @no_clean(): behind the decorator cadkit.kept no
+    # longer saw what the builder calls, and handed the build a stale shape kept under the same name
+    with no_clean():
+        return _anchor_plug_raw_thread(i, bench)
+
+
+def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
     """Printed -X -> +X (PLUG_UP). Every step out in radius going +X is a 45 deg cone (user,
     2026-11-14): under the stop flange, and from each insert's pocket down to its screw's hole; and
     the screws' holes run right out through the teeth, which would otherwise hang over them. Every
@@ -2793,7 +2799,21 @@ def string_parts(i: int, t: float, raw: bool = False, bench: bool = False) -> li
 # the joystick and the power button either side as close as they go -- but moved +Y until the
 # display module's +Y edge TOUCHES THE FRET BORDER (as far toward the centre as it can go), so
 # the body grows -Y for it as little as possible. The whole station moves together, by ui_parts()[1].
-def _ui_moved():
+def _ui_src() -> str:
+    """A VALUE KEY for the station's cached parts: kept cannot see ui_panel through the import
+    inside _ui_moved, so a change there (the clamp's near bar cut back for the brain board,
+    2026-11-29) left the old clamp in the store and the overlap gate red on a part that no
+    longer existed (2026-11-30). The key is the text of what the station is drawn from."""
+    import hashlib
+    root = _Path(__file__).resolve().parent
+    h = hashlib.sha1()
+    for f in (root / "ui_panel.py", root / "deck_layout.py", root / "board_geom.py",
+              root.parent / "elec" / "geom" / "ui_board.geom.json"):
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def _ui_moved(_src: str = ""):
     from . import ui_panel as U
     parts = U.parts()
     ymax = dict(parts)["ui_display"].val().BoundingBox().ymax
@@ -2803,7 +2823,7 @@ def _ui_moved():
 
 @_lru_cache(maxsize=None)
 def ui_parts() -> tuple:
-    parts, dy = kept(_ui_moved)
+    parts, dy = kept(_ui_moved, _ui_src())
     return tuple((nm, w) for nm, w in parts), dy
 
 
@@ -2821,7 +2841,7 @@ BODY_CLR = 2.0                                      # inside the walls and ends
 FLOOR_CLR = 0.5                                     # the floor under the lowest motor (user, 2026-11-12:
                                                     # the motors hang on their plates; the floor never
                                                     # touches them, but no more gap than print tolerance)
-BODY_WALL = D.WALL_THICKNESS                        # 10.4, every wall
+BODY_END_WALL = D.WALL_THICKNESS                    # 10.4: only the body box's X ends (the endplates are the real ends)
 BODY_FLOOR = 6 * D.BEAD                             # 4.8
 
 
@@ -2872,9 +2892,9 @@ def body_box() -> dict:
     drive = [w for nm, w in _drive(T_OPEN, raw=True) if not nm.startswith("string")]
     lo, hi, ui_bottom = kept(_extents, drive, [w for _, w in ui_parts()[0]], pick)
     top = DECK_UNDER + 9.6                          # the deck's top: the walls' top
-    inner = ((NUT_BLOCK_X0 + BODY_WALL, hi[0] + BODY_CLR), (lo[1] - BODY_CLR, hi[1] + BODY_CLR),
+    inner = ((NUT_BLOCK_X0 + BODY_END_WALL, hi[0] + BODY_CLR), (lo[1] - BODY_CLR, hi[1] + BODY_CLR),
              (lo[2] - FLOOR_CLR, top))
-    outer = ((NUT_BLOCK_X0, inner[0][1] + BODY_WALL),
+    outer = ((NUT_BLOCK_X0, inner[0][1] + BODY_END_WALL),
              (inner[1][0] - BODY_WALL, inner[1][1] + BODY_WALL), (inner[2][0] - BODY_FLOOR, top))
     return dict(inner=inner, outer=outer, ui_bottom_at_anchor=ui_bottom)
 
@@ -2883,7 +2903,7 @@ def body_box() -> dict:
 # standing in Z. The usable height runs from the lowest motor's bottom to the strings' top less
 # 20 (103.6): the bar sits at its top, under a two-bead skin and its clearance. Steel, not
 # aluminium: the bars set the length the strings are stretched over, and steel expands with
-# them (aluminium would drift ~3-4 cents/degC). 1/4 thick keeps the standard 10.4 wall.
+# them (aluminium would drift ~3-4 cents/degC).
 # THE CLAMP (user, 2026-11-12): each endplate screws to the bars' ends, four M3s along X into
 # holes drilled and tapped in the bar ends (+Z+Y, -Z+Y, +Z-Y, -Z-Y; a printed drill jig puts them
 # dead centre), M3 x 16 through a Ø9 washer (DIN 9021 M3: ~9 MPa on the plastic at 0.5 kN, a
@@ -2894,22 +2914,30 @@ def body_box() -> dict:
 # and washer.
 # HOT-ROLLED BAR, CUT TO LENGTH (user, 2026-11-24, frugal: "Let's go with the cheaper option and
 # redo the instrument walls to fit the extra .35mm. Also should redo our clamp plan to handle the
-# 1.6mm accuracy"): Metals Depot F214312, 1/4 x 3-1/2 A-36, sawn to length by them at +-1/16 in;
-# we drill the anchor's holes and the end holes. The mill's tolerances are carried, not hoped away
+# 1.6mm accuracy"; confirmed 2026-12-02 over JLCCNC's 6 mm sheet, whose thickness tolerance they do
+# not publish): Metals Depot F214312, 1/4 x 3-1/2 A-36, sawn to length by them at +-1/16 in; we
+# drill the anchor's holes and the end holes. The mill's tolerances are carried, not hoped away
 # (ASTM A6 bar-size flats, the conservative side -- measure the delivered bars):
 #   thickness +-0.30 (BAR_T_OVER: the channel takes the thickest),
 #   width +1/16 / -1/32 (BAR_H_OVER: the bar SITS ON ITS CHANNEL'S FLOOR, the overrun rises into
-#     a taller channel; the bar is drawn BAR_H_OVER lower than the JLCCNC sheet so the channel's
-#     roof, under its skin, stays where it was),
+#     a taller channel; the bar is drawn BAR_H_OVER lower so the channel's roof stays put),
 #   cut length +-1/16 (BAR_L_TOL: see kh_x -- the nut end takes it all).
 BAR_T, BAR_H = 25.4 / 4, 25.4 * 3.5                  # 6.35 across Y, 88.9 in Z, nominal
 BAR_T_OVER, BAR_H_OVER, BAR_L_TOL = 0.30, 25.4 / 16, 25.4 / 16
 BAR_CLR, BAR_SKIN = 0.2, 2 * D.BEAD
+# THE SIDE WALLS are the bar's channel and a SKIN each side of it, in whole beads (user, 2026-12-02:
+# the 2.0 skins were the old 10.4 wall less the channel, not a choice; start at two beads, 1.6, for
+# the width, and go to three, 2.4, if a 1.6 skin does not print true over the section's height)
+WALL_SKIN = 2 * D.BEAD
+BODY_WALL = BAR_T + BAR_T_OVER + 2 * BAR_CLR + 2 * WALL_SKIN   # 10.25 (was 10.4): round the thickest bar
 STRING_TOP = D.STRING_Z + 1.9 / 2                    # the heaviest string's top
-BAR_Z = (STRING_TOP - 20.0 - BAR_SKIN - BAR_CLR - BAR_H_OVER - BAR_H,
-         STRING_TOP - 20.0 - BAR_SKIN - BAR_CLR - BAR_H_OVER)
-assert (D.WALL_THICKNESS - BAR_T - BAR_T_OVER - 2 * BAR_CLR) / 2 >= 2 * D.BEAD - 1e-6, \
-    "the thickest bar leaves the wall under two beads a side"
+# THE BARS' HEIGHT (2026-12-02): the channel's roof BAR_SKIN under the DECK GROOVE (was: 20 under the
+# strings' top). Printed along X the groove is nozzle-made and deeper (deck_layout.deck_groove), so
+# the bars come down under it; the floor has room. DECK_SEAT is deck_v2.PZ, the walls' tops.
+from . import deck_layout as _DL
+DECK_SEAT = D.DECK_TOP_Z - 3 * D.BEAD
+BAR_ROOF = DECK_SEAT - _DL.deck_groove()[1] - BAR_SKIN        # the channel's roof
+BAR_Z = (BAR_ROOF - BAR_CLR - BAR_H_OVER - BAR_H, BAR_ROOF - BAR_CLR - BAR_H_OVER)
 EP_POCKET, EP_GAP, EP_WALL = 5.0, 1.0, 8.0
 # ISO 7089 / DIN 125-A M3 washer (user, 2026-11-12: the Ø9 DIN 9021 left a razor edge; the head
 # is 2.45 from the wall's outer face, so a washer may reach 0.85 past it and keep 1.6 of wall)
@@ -2953,7 +2981,7 @@ def kh_x() -> dict:
 
     THE CUT LENGTH'S +-1/16 (2026-11-24): the bar is held along X by the anchor's screws, and their
     holes are drilled from its +X END (the jig butts that end), so the +X gap is always EP_GAP and
-    the nut end carries the whole tolerance. The bar is ordered at BAR_ORDER_L (whole 1/16 in, the
+    the nut end carries the whole tolerance. The bar is ordered at bar_order_l (whole 1/16 in, the
     longest that, cut 1/16 long, still stops EP_GAP short of this back wall); bar_x0 is the
     nominal end, bar_x0_long / _short the extremes. The pocket is EP_POCKET past the nominal end, so
     the shortest bar still sits EP_POCKET - BAR_L_TOL in it (locating only: the wall channel holds
@@ -3013,9 +3041,9 @@ def _wall_bars() -> list:
 
 
 def wall_bar_blank(k: int = 0) -> cq.Workplane:
-    """The wall bar as we drill it (user 2026-11-24: Metals Depot 1/4 x 3-1/2 hot-rolled A-36, cut
-    to bar_order_l): the anchor's M4 tap-drill holes through the face, set off the +X END and the
-    BOTTOM edge by a drill jig. The end holes are drilled too."""
+    """The wall bar as we drill it (user 2026-11-24, confirmed 2026-12-02: Metals Depot 1/4 x 3-1/2
+    hot-rolled A-36, cut to bar_order_l): the anchor's M4 tap-drill holes through the face, set off
+    the +X END and the BOTTOM edge by a drill jig. The end holes are drilled too."""
     x0, x1, yc = kh_x()["bar_x0"], ep_x()["bar_end"], bar_y()[k]
     b = _bar_box(yc, x0, x1)
     for zp in _anchor_screw_z():                     # the anchor's screws: tapped M4 through
@@ -3066,20 +3094,33 @@ def _bar_washers() -> list:
 #   TAB    a tombstone standing up off the floor, its -X face at BOSS_X, PANEL_T thick, carrying
 #          the kit's D-hole (Ø6.5, one flat 6.0 across -- the bulkhead's thread is keyed by it, so
 #          the nut tightens with no spanner on the hex) on the dipole's axis; round over the axis,
-#          ANT_TAB_R = the nut's corners + two beads. Two ribs on its +X side, at its edges (clear
-#          of the bulkhead's hex and its cable), to the floor. Hex + toothed washer +X, nut -X.
+#          ANT_TAB_R = the nut's corners + two beads. Hex + toothed washer +X, nut -X.
 #   CLIP   one saddle ANT_CLIP_FROM_TIP from the tip, so a stomp cannot wag the dipole: a Ø8 bore
 #          (ANT_CLIP_CLR over the body) open on top to ANT_SNAP_W, a 45 deg lead-in over that.
-# PRINTED with the body, -Z -> +Z: the D-hole is SIDEWAYS, its FLAT ON TOP (+Z) -- the flat is the
-# hole's ceiling, a 3.5 mm bridge, so it needs no teardrop; drawn at the brief's sizes (a sideways
-# hole prints near its drawn size: memory teardrop-hole-oversize) -- UNVERIFIED, a coupon decides.
+# PRINTED with the body, ALONG X (-X -> +X), in the middle of a section (user, 2026-12-02: every
+# section the same way): the tab's -X face is a ceiling there, so it is SQUARE (to its top,
+# ANT_TAB_R over the axis) and BRIDGES between two CHEEKS, one each side ANT_CHEEK[0] off the axis,
+# that lean 45 deg back down to the floor on its -X side. The cheeks stand clear of the nut: a nut
+# driver (S8, ~13 across) goes on it along the axis before the dipole does. The D-hole lies along
+# the build (its profile in the layers), so it needs no bridge of its own.
 ANT_TAB_R = 9.24 / 2 + 2 * D.BEAD                 # the nut's corners (S8) + two beads round them
-ANT_RIB = (2 * D.BEAD, 6.0)                       # the tab's ribs: thick (y), out along +X at the floor
+ANT_CHEEK = (8.0, 2 * D.BEAD)                     # the cheeks: inner face off the axis (y), thick
 ANT_CLIP_FROM_TIP = 26.5                          # the saddle's centre from the dipole's tip (lead: x ~ -320)
 ANT_CLIP_L = 8.0                                  # its length along the dipole
 ANT_CLIP_CLR = 0.2                                # its bore over the dipole's Ø8
 ANT_SNAP_W = 7.2                                  # its mouth: the Ø8 jacket squeezes through
 ANT_LEAD = 0.8                                    # the mouth's 45 deg lead-in
+
+
+def _x_post(cx: float, cy: float, d: float, z0: float, z1: float) -> cq.Workplane:
+    """A round post Ø d at (cx, cy) up from z0 to z1, PRINTABLE BUILT -X -> +X: its -X half is a
+    45 deg ramp, d wide, from its top's -X edge down to z0 (it reaches z1 - z0 past the post there)."""
+    h = z1 - z0
+    post = cq.Workplane("XY", origin=(cx, cy, z0 - 0.01)).circle(d / 2).extrude(h + 0.01)
+    ramp = (cq.Workplane("XZ", origin=(0, cy + d / 2, 0))
+            .polyline([(cx - d / 2 - h, z0 - 0.01), (cx, z0 - 0.01), (cx, z1), (cx - d / 2, z1)])
+            .close().extrude(d))
+    return post.union(ramp)
 
 
 def _antenna_mount() -> tuple:
@@ -3090,36 +3131,54 @@ def _antenna_mount() -> tuple:
     assert A.AXIS == (-1.0, 0.0, 0.0), "the mount is drawn for a dipole lying along -X"
     c0 = body_box()["inner"][2][0]                  # the floor's top
     x0, x1 = A.BOSS_X, A.BOSS_X + A.PANEL_T
+    assert body_up_at(x0)[0] > 0, "the tab's -X face bridges between the cheeks only built -X -> +X"
     r = ANT_TAB_R
-    tab = box_at(x1 - x0, 2 * r, bz - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + bz) / 2 - 0.005)
-    tab = tab.union(cyl_x(2 * r, x1 - x0, x0, y=by, z=bz))
-    rl, rt = ANT_RIB[1], ANT_RIB[0]
-    for sg in (-1, 1):                              # ribs: a right triangle (XZ) at each edge
-        yc = by + sg * (r - rt / 2)
-        rib = (cq.Workplane("XZ", origin=(0, yc + rt / 2, 0))
-               .polyline([(x1 - 0.01, c0 - 0.01), (x1 + rl, c0 - 0.01), (x1 - 0.01, bz)]).close()
-               .extrude(rt))
-        tab = tab.union(rib)
+    zt = bz + r                                     # the tab's (square) top
+    cg, ct = ANT_CHEEK
+    tab = box_at(x1 - x0, 2 * cg, zt - c0 + 0.01, x=(x0 + x1) / 2, y=by, z=(c0 + zt) / 2 - 0.005)
+    for sg in (-1, 1):                              # the cheeks: the -X face bridges between them
+        yo = by + sg * (cg + ct / 2)
+        tab = tab.union(cq.Workplane("XZ", origin=(0, yo + ct / 2 + 0.01, 0))
+                        .polyline([(x0 - (zt - c0), c0 - 0.01), (x1, c0 - 0.01), (x1, zt), (x0, zt)])
+                        .close().extrude(ct + 0.02))
     # the saddle clip
     tip = bx - A.DIPOLE_L
     cx = tip + ANT_CLIP_FROM_TIP
     rb = A.DIPOLE_R + ANT_CLIP_CLR
     zt = bz + math.sqrt(rb * rb - (ANT_SNAP_W / 2) ** 2)     # the mouth: the bore's chord = ANT_SNAP_W
     hw = rb + D.MIN_WALL_2P
-    clip = box_at(ANT_CLIP_L, 2 * hw, zt + ANT_LEAD - c0 + 0.01, x=cx, y=by,
-                  z=(c0 + zt + ANT_LEAD) / 2 - 0.005)
+    # the saddle's end toward its section's BED (body_up_at) leans back 45 deg off the floor, so it
+    # starts on the floor and grows up, the bore through it all
+    zc_top = zt + ANT_LEAD
+    xa_, xb_ = cx - ANT_CLIP_L / 2, cx + ANT_CLIP_L / 2
+    h_ = zc_top - c0
+    if body_up_at(cx)[0] > 0:
+        prof, xm, xn = [(xa_ - h_, c0 - 0.01), (xb_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)], xa_ - h_ - 1, xb_ + 1
+    else:
+        prof, xm, xn = [(xa_, c0 - 0.01), (xb_ + h_, c0 - 0.01), (xb_, zc_top), (xa_, zc_top)], xa_ - 1, xb_ + h_ + 1
+    clip = (cq.Workplane("XZ", origin=(0, by + hw, 0)).polyline(prof).close().extrude(2 * hw))
     # the hole: Ø D_HOLE_D with its flat on +Z, D_HOLE_FLAT across from the far side
     hd = A.D_HOLE_D
     flat = A.D_HOLE_FLAT - hd / 2                   # the flat's distance from the axis
-    hole = cyl_x(hd, x1 - x0 + 2, x0 - 1, y=by, z=bz).cut(
+    # A round hole cannot be bridged (user, 2026-12-02): the tab's -X face is a bridge between the
+    # cheeks, so its first BODY_LAYER leaves a SLOT hd tall right across between them (the strands run
+    # along Y, cheek to cheek, above and below it), the second bridges along Z over that slot and
+    # leaves an hd SQUARE, and the D-hole starts behind those two (the nut bears on the slot's edges
+    # and the square's; the D keys the thread in the rest of PANEL_T).
+    L = BODY_LAYER
+    assert x1 - x0 - 2 * L >= 1.5, "the tab is too thin for two bridge layers and a keyed D"
+    hole = cyl_x(hd, x1 - x0 - 2 * L + 1, x0 + 2 * L, y=by, z=bz).cut(
         box_at(x1 - x0 + 4, hd + 1, hd, x=(x0 + x1) / 2, y=by, z=bz + flat + hd / 2))
-    bore = cyl_x(2 * rb, ANT_CLIP_L + 2, cx - ANT_CLIP_L / 2 - 1, y=by, z=bz)
-    mouth = (cq.Workplane("YZ", origin=(cx - ANT_CLIP_L / 2 - 1, 0, 0))
+    hole = hole.union(box_at(L + 1, 2 * cg, hd, x=x0 + L - (L + 1) / 2, y=by, z=bz))      # the slot
+    hole = hole.union(box_at(L + 0.01, hd, hd, x=x0 + 1.5 * L, y=by, z=bz))               # the square
+    lm = xn - xm                                    # the bore and mouth run through the lean too
+    bore = cyl_x(2 * rb, lm, xm, y=by, z=bz)
+    mouth = (cq.Workplane("YZ", origin=(xm, 0, 0))
              .polyline([(by - ANT_SNAP_W / 2, zt), (by + ANT_SNAP_W / 2, zt),
                         (by + ANT_SNAP_W / 2 + ANT_LEAD + 0.01, zt + ANT_LEAD + 0.01),
                         (by - ANT_SNAP_W / 2 - ANT_LEAD - 0.01, zt + ANT_LEAD + 0.01)]).close()
-             .extrude(ANT_CLIP_L + 2))
-    mouth = mouth.union(box_at(ANT_CLIP_L + 2, ANT_SNAP_W, zt - bz + 0.01, x=cx, y=by,
+             .extrude(lm))
+    mouth = mouth.union(box_at(lm, ANT_SNAP_W, zt - bz + 0.01, x=xm + lm / 2, y=by,
                                z=(bz + zt) / 2))       # the bore's top half up to the mouth
     return [tab, clip], [hole, bore, mouth]
 
@@ -3144,16 +3203,141 @@ def _antenna_parts() -> list:
     return [("antenna_dipole", dip), ("antenna_bulkhead", bulk)]
 
 
+# THE BODY PRINTS ALONG X, IN SECTIONS (user, 2026-12-02: v1's sections printed -Z -> +Z and the
+# printer cannot hold a true right angle up a tall part, so their seams showed; "change the chassis
+# to print along the x axis. This way the seam between sections can be a top/bottom layer"). EVERY
+# section builds -X -> +X (SECTION_UP, all BODY_UP; user, 2026-12-02: "get all the chassis sections
+# printed the same direction", so every seam is a top face on a bed face and carries its keys). The bed is the X2D's (255 x 255 x 260): the body's
+# section (177 x 116) fits two to a plate, each at most SECTION_MAX tall. THREE sections (user,
+# 2026-12-02: "get it down to three"):
+#
+# WHERE THE SEAMS ARE: EQUAL THIRDS (user, 2026-12-02), each a whole number of BODY_LAYER from the
+# +X end (the body's -X face is on that grid too: body_x0). Nothing inside pins a seam:
+#   - the anchor screws' depth guides RAMP 45 deg up off the wall from just past the END FOLDS
+#     (user: "start the ramp right at the anchor edge"), and the brain board's U leans on the same
+#     line, so they print in the middle of a section;
+#   - the antenna's tab bridges between two cheeks (ANT_CHEEK).
+# THE SEAMS' KEYS: SEAM_KEY square tenons, one in each wall under its bar's channel, on a section's
+# TOP face into a socket in the next one's bed face (peaked, so its end prints). They line the
+# sections up (user, 2026-12-02: an end user who takes the endplates off may not think to re-check
+# the alignment); the bars, in their channels the whole length, and the endplates' screws hold them.
+BODY_UP = (1.0, 0.0, 0.0)
+SECTION_UP = (BODY_UP,) * 3                          # each section's build direction: all -X -> +X
+SECTION_MAX = 250.0                                 # tallest section on the X2D (260 build height)
+FOLD_CLR = 0.3                                      # the depth guides' ramp past the fold's edge, at the fold
+BODY_LAYER = 0.4                                    # every section a whole number of layers (user, 2026-12-02)
+SEAM_KEY, SEAM_KEY_L, SEAM_KEY_CLR = 6 * D.BEAD, 6.0, 0.1   # 4.8 square, 6 long; its socket 0.1 a side
+SEAM_KEY_LEAD = D.BEAD                              # the tenon's tip chamfer
+
+
+def body_x0() -> float:
+    """The body's -X face: the nut endplate's joint (kh_x x_kj), moved +X onto the BODY_LAYER grid
+    from the +X joint (user, 2026-12-02: "make the body .004 shorter"), so every section is a whole
+    number of layers. The joint opens by that much (0.004), far under a bead."""
+    xj, n = ep_x()["x_j"], BODY_LAYER
+    return xj - math.floor((xj - kh_x()["x_kj"]) / n + 1e-9) * n
+
+
+def body_seams() -> tuple:
+    """The x of each seam between sections, -X to +X."""
+    x0, xj, n = body_x0(), ep_x()["x_j"], BODY_LAYER
+    L = round((xj - x0) / 3 / n) * n
+    return (xj - 2 * L, xj - L)
+
+
+def anchor_ramp_x0() -> float:
+    """The x where the anchor screws' depth guides (and the brain board's U) leave the wall: their
+    -X faces run 45 deg from here, d off the wall at x0 + d, FOLD_CLR past the fold's edge where
+    the fold starts (ANCHOR_CLR off the wall)."""
+    return ANCHOR[1] + ANCHOR_FL + FOLD_CLR - ANCHOR_CLR
+
+
+def body_spans() -> list:
+    """[(x0, x1)] of each section, -X to +X."""
+    xs = [body_x0(), *body_seams(), ep_x()["x_j"]]
+    spans = list(zip(xs[:-1], xs[1:]))
+    assert all(b - a + SEAM_KEY_L <= SECTION_MAX + 10.0 for a, b in spans), spans
+    return spans
+
+
+def _seam_key_sites() -> list:
+    """(y, z) of the keys at every seam: each wall's middle, under its bar's channel."""
+    z0 = body_box()["outer"][2][0]
+    zk = (z0 + BAR_Z[0] - BAR_CLR) / 2
+    return [(y, zk) for y in bar_y()]
+
+
+def body_up_at(x: float) -> tuple:
+    """The build direction of the section that holds x."""
+    for (a, b), up in zip(body_spans(), SECTION_UP):
+        if a <= x <= b:
+            return up
+    raise ValueError(f"x {x:.2f} is off the body")
+
+
+def _seam_tenon(x: float, y: float, z: float, d: float = 1.0) -> cq.Workplane:
+    """A key standing on a face at x, out along d (+1: +X)."""
+    k = SEAM_KEY
+    t = box_at(SEAM_KEY_L + 0.01, k, k, x=x + d * (SEAM_KEY_L - 0.01) / 2, y=y, z=z)
+    return t.edges(">X" if d > 0 else "<X").chamfer(SEAM_KEY_LEAD)
+
+
+def _seam_socket(x: float, y: float, z: float, s: float = 1.0) -> cq.Workplane:
+    """Into a face at x, along s (+1: +X): the tenon's room and a 45 deg pyramid past it (in a bed
+    face its end is then a roof that prints; in a top face a pit, harmless)."""
+    k = SEAM_KEY + 2 * SEAM_KEY_CLR
+    d = SEAM_KEY_L + SEAM_KEY_CLR
+    box = box_at(d + 1.0, k, k, x=x + s * (d - 1.0) / 2, y=y, z=z)
+    tip = (cq.Workplane("YZ", origin=(x + s * d, y, z)).rect(k, k)
+           .workplane(offset=s * k / 2).rect(0.01, 0.01).loft())
+    return box.union(tip)
+
+
+def seam_keys(j: int):
+    """Seam j (between sections j and j + 1): which side carries the keys' tenons -- 'lo' (section j,
+    its +X face a top face), 'hi' (section j + 1, its -X face a top face) or None (bed on bed)."""
+    if SECTION_UP[j][0] > 0:
+        return "lo"
+    if SECTION_UP[j + 1][0] < 0:
+        return "hi"
+    return None
+
+
+def body_section(k: int) -> cq.Workplane:
+    """Section k of the body as it prints (still in the world frame): its slab of _body, the seams'
+    keys (seam_keys) -- a tenon where its face is a top face, the socket in the other."""
+    spans = body_spans()
+    x0, x1 = spans[k]
+    (_, _), (y0, y1), (z0, z1) = body_box()["outer"]
+    from cadkit.kept import kept as _kept
+    w = _kept(_body).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
+                                      y=(y0 + y1) / 2, z=(z0 + z1) / 2))
+    for y, z in _seam_key_sites():
+        if k + 1 < len(spans):                       # its +X seam
+            side = seam_keys(k)
+            if side == "lo":
+                w = w.union(_seam_tenon(x1, y, z, 1.0))
+            elif side == "hi":
+                w = w.cut(_seam_socket(x1, y, z, -1.0))
+        if k > 0:                                    # its -X seam
+            side = seam_keys(k - 1)
+            if side == "lo":
+                w = w.cut(_seam_socket(x0, y, z, 1.0))
+            elif side == "hi":
+                w = w.union(_seam_tenon(x0, y, z, -1.0))
+    return w
+
+
 def _body() -> cq.Workplane:
-    """The walls and floor up to the endplate, all ending at x_j: one print, so one flat face the
-    endplate bears on. The floor carries the strings' pull across the middle (2026-11-12:
+    """The walls and floor up to the endplate, all ending at x_j: one solid here, PRINTED IN
+    SECTIONS along X (body_section), each building -X -> +X. The floor carries the strings' pull across the middle (2026-11-12:
     no floor gap; the walls alone left the endplate a 168 mm beam at ~16 MPa through a lane).
     Each wall carries its bar's channel, open at +X."""
     from cadkit.holes import teardrop_hole
     (x0, _), (y0, y1), (z0, z1) = body_box()["outer"]
     (a0, _), (b0, b1), (c0, _) = body_box()["inner"]
     xj = ep_x()["x_j"]
-    x0 = kh_x()["x_kj"]                              # the -X end is the nut endplate's
+    x0 = body_x0()                                   # the -X end: the nut endplate's joint, on the layer grid
     w = box_at(xj - x0, y1 - y0, z1 - z0, x=(x0 + xj) / 2, y=(y0 + y1) / 2, z=(z0 + z1) / 2)
     w = w.cut(box_at(xj + 1 - a0, b1 - b0, z1 - c0 + 2.0, x=(a0 + xj + 1) / 2, y=(b0 + b1) / 2,
                      z=(c0 + z1 + 2.0) / 2))
@@ -3162,43 +3346,69 @@ def _body() -> cq.Workplane:
         for zp in _anchor_screw_z():                 # the anchor screws through the INNER skin
             lo, hi = min(yc, yin), max(yc, yin)      # only (the outer skin stays whole)
             w = w.cut(teardrop_hole(4.4, hi - lo + 0.5, axis_point=(ANCHOR[1] + ANCHOR_SCREW_DX,
-                                    lo - (0.5 if lo == yin else 0), zp), axis_dir=(0, 1, 0)))
-        # the anchor's REFERENCE RIB (user, 2026-11-12): at the web's -X face, floor to its top
+                                    lo - (0.5 if lo == yin else 0), zp), axis_dir=(0, 1, 0),
+                                    print_up=BODY_UP))
+        # the anchor's REFERENCE RIB (user, 2026-11-12): at the web's -X face, floor to its top. Its
+        # +X face is the reference; built -X -> +X its -X side leans 45 deg back to the wall, so it
+        # grows off the wall's face (a square rib's -X face was a 10-deep ceiling)
         rw, ro, rg = ANCHOR_RIB
         sg = 1 if yin == b0 else -1
         za0, za1 = c0, _anchor_z()[1]
-        w = w.union(box_at(rw, ro, za1 - za0, x=ANCHOR[0] - rg - rw / 2, y=yin + sg * ro / 2,
-                           z=(za0 + za1) / 2))
+        xr1 = ANCHOR[0] - rg
+        xr0 = xr1 - rw
+        yw_ = yin - sg * 0.01
+        rib = (cq.Workplane("XY", origin=(0, 0, za0))
+               .polyline([(xr0 - ro, yw_), (xr1, yw_), (xr1, yin + sg * ro), (xr0, yin + sg * ro)]).close()
+               .extrude(za1 - za0))
+        w = w.union(rib)
         for i in range(N_RODS):                      # the guide rods' way past it, and their
             ry, rz = rod_yz(i)                       # caps on the housings (string 1's meets it)
-            w = w.cut(cyl_x(2 * (GUIDE_SEAT / 2 + GUIDE_WALL) + 2.0, rw + 2, ANCHOR[0] - rg - rw - 1,
+            w = w.cut(cyl_x(2 * (GUIDE_SEAT / 2 + GUIDE_WALL) + 2.0, rw + ro + 2, xr0 - ro - 1,
                             y=ry, z=rz))
-        # THE SPACERS ARE THE BODY'S (user, 2026-11-12): a printed BOSS under each anchor screw's
-        # head, ANCHOR_SPACER_L off the skin, the head tightened down onto it. Printed -Z -> +Z:
-        # a 45 deg RAMP under it, and nothing over the screw -- a block below the shank, its top
-        # at the axis, and a column on its +X side up to the head's top; the -X side stands 1
-        # clear of the end fold's edge, the WINDOW the fold bears on the bare shank through
+        # THE SCREWS' DEPTH GUIDES ARE THE BODY'S (user, 2026-11-12; 2026-12-02: they only show how
+        # far to drive each screw, the fold bears on the bare shank, and the rib places and holds
+        # the tray): a bump under each head, ANCHOR_SPACER_L off the skin. BUILT -X -> +X in the
+        # middle of a section, its -X face RAMPS 45 deg up off the wall from just past the END
+        # FOLD (anchor_ramp_x0) and reaches full height 1.2 into the head's +X rim (of the 1.6 the
+        # hole leaves): a hard stop you see and feel, not a seat. The hole peaked +X
+        x0r = anchor_ramp_x0()
         for zs in _anchor_screw_z():
             xa = ANCHOR[1] + ANCHOR_SCREW_DX
-            xl, xh = xa - 1.0, xa + M4_HEAD[0] / 2 + D.BEAD
+            xh = xa + M4_HEAD[0] / 2 + D.BEAD
             hz, L = M4_HEAD[0] / 2 + D.BEAD, ANCHOR_SPACER_L
-            # (u: off the skin, inward; z) -- block, ramp under it, column beside the shank
-            prof = [(0.0, zs - hz - L), (L, zs - hz), (L, zs), (0.0, zs)]
-            pts = [(yin + sg * u, z_) for u, z_ in prof]
-            blk = cq.Workplane("YZ", origin=(xl, 0, 0)).polyline(pts).close().extrude(xh - xl)
-            col = box_at(xh - (xa + 2.2), L, 2 * hz, x=(xh + xa + 2.2) / 2, y=yin + sg * L / 2,
-                         z=zs + hz / 2 - 0.01)
-            w = w.union(blk).union(col)
+            assert xa + M4_HEAD[0] / 2 - (x0r + L) >= 1.0, "the head no longer overlaps the guide"
+            yw_ = yin - sg * 0.01
+            w = w.union(cq.Workplane("XY", origin=(0, 0, zs - hz))
+                        .polyline([(x0r, yw_), (xh, yw_), (xh, yin + sg * L), (x0r + L, yin + sg * L)])
+                        .close().extrude(2 * hz))
             lo_y = min(yin, yin + sg * L)
-            w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0)))
+            w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0),
+                                    print_up=BODY_UP))
+    w = w.union(_ob_channel())                   # the brain board's far end: stop and Y channel
     w = w.cut(_ob_groove())                      # the brain board's bottom edge
-    # THE CONNECTOR BOARD'S BOSS (lead / bronner, 2026-11-15): one M4 heat-set boss up off the
-    # floor, its top the board's underside (lifted CB_BOSS_TOP - floor = 5.0 for the MX15 THT
-    # tails: confirm the tails on a sample before printing), the insert's pocket in its top
+    # THE CONNECTOR BOARD'S SEAT (lead / bronner, 2026-12-01): one M4 heat-set boss up off the
+    # floor, its top the board's underside (4.9 off the floor; the headers' tails hang 2.2 at
+    # most), the insert's pocket in its top; four plain posts under the board's middle; and two
+    # HOOKS over its -X edge. The board goes in tilted, that edge first under the hooks, and comes
+    # down onto the boss. A hook is a post with a 45 deg ramp leaning out over the edge: the edge
+    # can lift CB_HOOK_GAP before the ramp has it. BUILT -X -> +X (2026-12-02): a post standing up
+    # off the floor starts, along X, as a 4.9 tall edge with nothing under it but the floor at its
+    # foot (user, 2026-12-02: a teardrop in plan does not help -- its point is that edge), so the
+    # boss and every post are ROUND with a 45 deg RAMP down to the floor on their -X side
+    # (_x_post); each hook's back leans the same way; the boss's insert pocket peaks +X
     from cadkit.fasteners import M4, cut_pocket
     bx, by, bt = CB_BOSS
-    w = w.union(cyl_z(M4.boss_od, bt - c0 + 0.01, c0 - 0.01, x=bx, y=by))
-    w = cut_pocket(M4, w, (bx, by, bt), (0, 0, -1), overshoot=0.5, print_up=(0, 0, 1))
+    w = w.union(_x_post(bx, by, M4.boss_od, c0, bt))
+    for rx, ry in CB_REST:
+        w = w.union(_x_post(rx, ry, CB_REST_D, c0, bt))
+    xf = CB_BOX[0][0] - CB_HOOK_GAP                 # the posts' faces
+    zb = bt + CB_T                                  # the board's top
+    zh = zb + CB_HOOK_OVER + D.BEAD                 # the hook's top
+    prof = [(CB_HOOK_X0 - (zh - c0), c0 - 0.01), (xf, c0 - 0.01), (xf, zb), (xf + CB_HOOK_OVER, zb + CB_HOOK_OVER),
+            (xf + CB_HOOK_OVER, zh), (CB_HOOK_X0, zh)]
+    for ya, yb in CB_HOOK_Y:
+        w = w.union(cq.Workplane("XZ", origin=(0, yb, 0)).polyline(prof).close().extrude(yb - ya))
+    w = cut_pocket(M4, w, (bx, by, bt), (0, 0, -1), overshoot=0.5, print_up=BODY_UP)
     adds, cuts = _antenna_mount()                   # the Wi-Fi antenna's tab and saddle (src.antenna)
     for a in adds:
         w = w.union(a)
@@ -3217,8 +3427,7 @@ def _body() -> cq.Workplane:
 # JOINT (x_j, where the walls and floor end) to the end, the full height (the bed under it to the
 # bridge axle's top), PRINTED +X -> -X (EP_UP). Just enough of it to:
 #   - hold each GUIDE ROD (its seat from the plate's back, ~24 deep: ROD_TIP);
-#   - be the ROD PLATE (x_j .. ROD_PLATE[1]), with the balls' windows; it stays under the pickup
-#     (PLATE_TOP) where the pickup reaches it;
+#   - be the ROD PLATE (x_j .. ROD_PLATE[1]), with the balls' windows;
 #   - hold the 4 AXLES (the three bend rows and the bridge): each slides in from the -Y face to a
 #     STOP AXLE_STOP_T short of the +Y face, where a PUSH hole lets a 2.5 key push it back out;
 #   - put a FINGER in all 9 gaps between the strings (each lane LANE_HW each side of a string,
@@ -3226,12 +3435,11 @@ def _body() -> cq.Workplane:
 #   - take the BAR ENDS: a POCKET (locating), the GAP, the BACK WALL the M3s pull on, and a
 #     tunnel from the +X end down to the screw heads.
 # THE AXLE BORES: v1's (bridge_endplate.AXLE_BORE, a teardrop at Ø8 + 0.4, a good fit in PETG-GF;
-# user, 2026-11-18: the + 0.2 they had here printed tight)
-EP_AXLE_BORE = D.BRIDGE_AXLE_D + 0.4
-EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_BORE / 2 + 3 * D.BEAD   # 14.5: over the bridge axle
-PLATE_TOP = -20.5                                    # under the pickup ...
-PLATE_LOW_X = -20.0                                  # ... where it reaches (x -21)
-PICK_Y = (-52.9, 51.1)                               # the pickup's y, and 1 each side
+# user, 2026-11-18: the + 0.2 they had here printed tight). 2026-12-01: + 0.4 was "a touch loose" on the
+# wood bench; the fit coupon (8.25 / 8.30 / 8.35 / 8.40) picked 8.30, now cadkit's SHAFT_FIT_TEARDROP
+EP_AXLE_BORE = D.BRIDGE_AXLE_D + SHAFT_FIT_TEARDROP
+EP_AXLE_ROOM = D.BRIDGE_AXLE_D + 0.4                 # PINNED at the old bore: the heights and lanes sized off the bore stay put
+EP_TOP = D.BRIDGE_BEARING_Z + EP_AXLE_ROOM / 2 + 3 * D.BEAD   # 14.5: over the bridge axle (pinned: only the bore itself got smaller)
 LANE_HW = D.BRG688_W / 2 + COMB_CLR                  # 2.6: a string's lane, its bearings in it
 LANE_WALL = 2 * D.BEAD                               # a lane's floor over the next row's axle bore
 EP_BRG_CLR = 1.0                                     # a lane's roof / floor off a bearing's rim
@@ -3283,6 +3491,10 @@ def _axle(k: int) -> cq.Workplane:
 
 
 # ── THE BRAIN BOARD (bronner's single board, 2026-11-13) ───────────────────────────────────
+# INSTALL (user, 2026-11-30): THE BOARD SLIDES IN -X WITH THE +X ENDPLATE OFF and no screw holds
+# it: _ob_channel is its far end, the floor groove its bottom edge, the endplate its near end.
+# What follows is the 2026-11-19 text the pocket was cut to; where it says the board "drops -Z
+# at its final x", read "slides -X along the groove to the stop" -- the pocket is the same.
 # INSTALL (user, 2026-11-19, replacing the 11-13 drop-and-slide): the board is 167.7 long now
 # (to x -167.3, 0.8 off the anchor screws' bosses, 1.6 off their heads), too long to slide, so the
 # +X ENDPLATE COMES OFF for a board swap: the board drops -Z beside the -Y wall at its FINAL x,
@@ -3373,6 +3585,67 @@ def _ob_groove() -> cq.Workplane:
                   z=bz0 - c + 1.5)
 
 
+OB_GRIP = 2.4                                       # the far channel's hold on the board's -X end
+OB_CH_TOP = -17.0                                   # its top: 1.1 under the UI clamp's near bar (-15.9)
+OB_CH_FIN = 2 * D.BEAD                              # the stop fin behind the board's end
+OB_CH_POST = 3 * D.BEAD                             # the post in front of the board
+OB_CH_LEAD = D.BEAD                                 # the 45 deg lead-in on both jaws (the post keeps two beads at its tip)
+
+
+def _ob_channel() -> cq.Workplane:
+    """THE BRAIN BOARD SLIDES IN AND NOTHING SCREWS IT DOWN (user, 2026-11-30: "it slides into place
+    with the endplate off, is held in place in all directions except the way it slid in ... the
+    endplate screwing on should hold it"). With the +X endplate off the board goes in -X along the
+    floor groove, component face +Y, until its -X end is in this U off the -Y wall:
+
+      * a FIN across the board's plane, OB_CLR past its end: the -X STOP;
+      * the wall side of the U behind the board and a POST in front, OB_CLR off each face over the
+        last OB_GRIP of the board: -Y and +Y at the far end, floor to OB_CH_TOP. Nothing on the
+        board stands within 4 mm of that end (elec/geom, kept v6), so the post meets bare laminate;
+      * the floor groove under the whole bottom edge: -Z, and Y along the length;
+      * the endplate, slid back on over the board's +X end: its slot is +-Y and +-Z there, its
+        cover's inner face +X. Up (+Z) at the far end is the deck panel's rib, 1.2 over the edge.
+
+    The U is one prism off the floor, its -X side on the anchor screws' guides' 45 deg line back to
+    the wall (the body builds -X -> +X). It stands +X of the anchor screws' bosses and fuses with them; where the fin would touch a
+    screw's HEAD it is scalloped 0.3 round the head, so the screws go in and out with the U there:
+    four spots 3.7 long where the fin is ONE bead (0.9), meant -- the board's end is 1.6 from the heads,
+    and the stop needs its 0.4 (print_check names them SINGLE)."""
+    from cadkit.holes import teardrop_hole
+    (_a0, _), (b0, _b1), (c0, _) = body_box()["inner"]
+    (ly0, ly1), c = OB["laminate_y"], OB_CLR
+    xs = OB["minus_x_edge"] - c                     # the stop's face
+    xf, xg = xs - OB_CH_FIN, OB["minus_x_edge"] + OB_GRIP
+    yb, yf = ly0 - c, ly1 + c                       # the slot's two faces
+    yp, e = yf + OB_CH_POST, OB_CH_LEAD
+    assert yb - b0 >= D.MIN_WALL_2P, f"the U's wall side is {yb - b0:.2f} thick"
+    u = (cq.Workplane("XY", origin=(0, 0, c0 - 0.01))
+         .polyline([(xf, b0 - 0.01), (xg, b0 - 0.01), (xg, yb - e), (xg - e, yb), (xs, yb), (xs, yf),
+                    (xg - e, yf), (xg, yf + e), (xg, yp), (xf, yp)]).close()
+         .extrude(OB_CH_TOP - c0 + 0.01))
+    # BUILT -X -> +X (2026-12-02), mid-section: the fin's -X face would be a ceiling off the wall.
+    # The whole U's -X side is the anchor screws' guides' 45 deg line instead (anchor_ramp_x0: it
+    # cannot start further -X, the anchor's end fold is there): filled out to it near the wall,
+    # cut back to it out at the post (the post still grips the board's end over ~2.6)
+    x0r = anchor_ramp_x0()
+    zr0, hr = c0 - 0.01, OB_CH_TOP - c0 + 0.01
+    lean = (cq.Workplane("XY", origin=(0, 0, zr0))
+            .polyline([(x0r, b0 - 0.01), (xf + 0.01, b0 - 0.01), (xf + 0.01, b0 + xf + 0.01 - x0r)]).close()
+            .extrude(hr))
+    back = (cq.Workplane("XY", origin=(0, 0, zr0 - 1))
+            .polyline([(x0r - 30, b0 - 0.01), (x0r, b0 - 0.01), (x0r + yp + 1 - b0, yp + 1), (x0r - 30, yp + 1)])
+            .close().extrude(hr + 2))
+    u = u.union(lean).cut(back)
+    xa = ANCHOR[1] + ANCHOR_SCREW_DX
+    for zs in _anchor_screw_z():                    # round each anchor screw's head (peaked +X)
+        y0 = b0 + ANCHOR_SPACER_L - 0.01
+        u = u.cut(teardrop_hole(M4_HEAD[0] + 0.6, yp + 1.0 - y0, axis_point=(xa, y0, zs),
+                                axis_dir=(0, 1, 0), print_up=BODY_UP))
+        u = u.cut(teardrop_hole(4.4, ANCHOR_SPACER_L + 1.0, axis_point=(xa, b0 - 0.5, zs),   # and its
+                                axis_dir=(0, 1, 0), print_up=BODY_UP))                       # shank (the lean)
+    return u
+
+
 def _ob_board() -> cq.Workplane:
     """What the gates know of bronner's board BEYOND his own drawing of it (new_boards_view, in
     the gate model since 2026-11-19): each endplate-reaching part's COURTYARD, and its
@@ -3435,10 +3708,9 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
     e = ep_x()
     xj, xe = e["x_j"], e["x_end"]
     w = box_at(xe - xj, y1 - y0, EP_TOP - z0, x=(xj + xe) / 2, y=(y0 + y1) / 2, z=(z0 + EP_TOP) / 2)
-    if PLATE_LOW_X > xj:                                         # low under the pickup
-        w = w.cut(box_at(PLATE_LOW_X - xj + 1, PICK_Y[1] - PICK_Y[0], EP_TOP - PLATE_TOP + 1,
-                         x=(xj - 1 + PLATE_LOW_X) / 2, y=sum(PICK_Y) / 2,
-                         z=(PLATE_TOP + EP_TOP + 1) / 2))
+    # (NO RELIEF UNDER THE PICKUP any more: user, 2026-12-02. It was a step down to z -20.5 across the
+    # pickup's width where the pickup reached x -20; the pickup ends at x -34 now and the joint face is
+    # at -20.2, so all that was left of it was a 0.2 mm skim off this face.)
     heads = []        # the M3 heads' holes, cut AFTER the rods' bosses (a boss filled one back in)
     head_ends = []    # ...each one's float, end to end (the seats' walls are judged on them)
     for i in strings:                                           # the lanes, and the windows
@@ -3451,7 +3723,7 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
         lo = za_i + WIN_Z[0]
         under = [zc for _, zc in axle_zs() if zc < za_i]
         if under:
-            lo = max(lo, max(under) + EP_AXLE_BORE / 2 + LANE_WALL)
+            lo = max(lo, max(under) + EP_AXLE_ROOM / 2 + LANE_WALL)   # pinned: the lanes do not move with the fit
         # THE LANE IS FILLED OVER ITS BEND BEARING (user, 2026-11-12: no string goes in there):
         # open from the window's floor up to EP_BRG_CLR over the bend bearing (a flat roof: it
         # is a side wall as printed, +X -> -X); solid from there up to a pocket with a flat floor
@@ -3579,6 +3851,9 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
                          y=(ys0 + ys1) / 2, z=(_DK.TZ + EP_TOP + 1) / 2))
     if only is None:
         w = w.cut(_ob_pocket())                                  # the brain board
+        # optical R2's SEAT: the board reaches over the endplate (deck_v2_region.r2_seat_cut)
+        from . import deck_v2_region as _VR
+        w = w.cut(_VR.r2_seat_cut(xj))
     from . import body_adapter_v2 as _BA                         # the +X adapters' sockets
     w = w.cut(_BA.end_cut(1))
     return w
@@ -3592,7 +3867,12 @@ def ep_raised_y() -> tuple:
     ys = sorted(y_of(i) for i in range(N))
     finger = min(b - a for a, b in zip(ys, ys[1:])) - 2 * LANE_HW
     a, b = axle_span()
-    return min(ys[0] - LANE_HW - finger, a), max(ys[-1] + LANE_HW + finger, b + AXLE_STOP_T)
+    # ...AND AS FAR AS THE OPTICAL BOARD REACHES (user, 2026-12-02: "extend the prism we draw initially
+    # for the string rollers to go all the way to the PCB extent"): R2's board runs 11.5 past the
+    # band at +Y (its ribbon end), and the raised block beside it ended short, leaving a notch.
+    from . import deck_v2_region as _VR
+    return (min(ys[0] - LANE_HW - finger, a, _VR.OPT_R2_Y[0]),
+            max(ys[-1] + LANE_HW + finger, b + AXLE_STOP_T, _VR.OPT_R2_Y[1]))
 
 
 @_lru_cache(maxsize=None)
@@ -3624,7 +3904,9 @@ def assembly(t: float = T_OPEN, all_ghosts: bool = False) -> list:
     out += _DK.parts()
     out = [(nm, _made(nm, w)) for nm, w in out] + list(ui_parts()[0])
     out.append(("ob_board", _made("ob_board", kept(_ob_board))))   # bronner's, a stand-in
-    out.append(("body", _made("body", kept(_body))))   # opaque PETG-GF, as the lead's chassis
+    # the body AS IT PRINTS (user, 2026-12-02: "I still see the [body] as one selectable part"): its
+    # three sections (body_section), each its own part, keyed at the seams
+    out += [(f"body_{k}", _made(f"body_{k}", kept(body_section, k))) for k in range(len(body_spans()))]
     out += [(nm, _made(nm, w)) for nm, w in _antenna_parts()]   # the Wi-Fi kit, inside (src.antenna)
     from . import body_adapter_v2 as _BA              # the legs' adapters, one a corner
     out += [(nm, _made(nm, w)) for nm, w in _BA.parts()]
@@ -3728,6 +4010,7 @@ MATERIAL = {
     # the +X end (src/deck_v2_region.py): the optical panel, the pickup's piece and fillers, its mount
     "deck_optical": "pctg-black", "deck_pickup": "pctg-black", "deck_filler": "pctg-black",
     "optical_board": "board", "optical_r1": "board", "pickup": "aluminium", "pickup_plate": "petg-gf",
+    "optical_j4": "nylon", "optical_idc": "nylon", "optical_idc_ribbon": "pvc",   # the declared ribbon end (deck_v2_region J4)
     "pickup_jack_screw": "steel", "pickup_jack_insert": "brass",
     "pickup_ret_screw": "steel", "pickup_ret_insert": "brass",
 }
@@ -3792,6 +4075,7 @@ COLORS = {
     "deck": (0.16, 0.16, 0.18), "deck_white": (0.95, 0.95, 0.92), "fret_board": _mask_rgb("green"),
     "optical_board": _mask_rgb("green"),        # the stand-in: no mask ordered yet, the fab default
     "optical_r1": _mask_rgb("black"),           # the R1 board in hand (src.wood_bench): ordered black
+    "optical_j4": (0.10, 0.10, 0.12), "optical_idc": (0.10, 0.10, 0.12), "optical_idc_ribbon": (0.62, 0.62, 0.64),
     # the +X end (src/deck_v2_region.py): panels as the deck, the pickup's hardware as v1's
     "deck_optical": (0.16, 0.16, 0.18), "deck_pickup": (0.16, 0.16, 0.18), "deck_filler": (0.16, 0.16, 0.18),
     "pickup": (0.10, 0.10, 0.12), "pickup_plate": (0.85, 0.65, 0.30),

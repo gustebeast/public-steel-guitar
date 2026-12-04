@@ -532,3 +532,143 @@ part. **Meter +3V3 to GND on both assembled boards before either meets 24 V.**
 
 In the fab's placement preview, J5's pins must point off the board edge: its placement
 frame was entered by hand.
+
+## Brain board (`brain_board`): no rail test pads, by decision (2026-11-30)
+
+**The decision (manual review M9).** The brain board has no dedicated test pad on any rail.
+Seven 1.5 mm bare pads exist for recovery only (SWD, reset, boot). Every rail is metered at its
+largest front-side pad, from the table below. Relied on instead of rail pads:
+
+- The normal programming path needs no probe: the CM5 flashes the H743 over USART1 (ROM
+  loader) or over SWD, and a PC flashes the CM5 over the service port (M43).
+- Once the MCU runs, U16 (INA226) reports VIN and the MCU reads +24V and the CM5's 5 V on its
+  ADC (SENSE_24V, SENSE_5V).
+- Every rail has a capacitor, fuse or inductor pad big enough for a meter probe.
+
+Coordinates are KiCad millimetres on the kept board (2026-11-30). **Re-read them if the
+placement changes.**
+
+### Recovery pads (front side, bare copper)
+
+| pad | signal | position |
+|---|---|---|
+| TP1 | SWDIO | (125.98, 111.10) |
+| TP2 | SWCLK | (131.84, 91.90) |
+| TP3 | NRST | (113.08, 75.30) |
+| TP4 | GND | (127.38, 82.50) |
+| TP5 | +3V3D | (129.08, 84.70) |
+| TP6 | BOOT0 (hold high at reset for the ROM loader) | (131.48, 83.20) |
+| TP207 | nRPIBOOT (hold to GND at power-up for rpiboot) | (140.60, 92.30) |
+
+- **The silk prints the references only** ("TP1" ... "TP207"). The signal names have no free
+  silk site. Use this table, not the silk.
+- **Some references sit far from their pad:** "TP2" is 5.9 mm from TP2, "TP207" 5.0 mm, "TP3"
+  4.8 mm. Find the pad by its position, not by the nearest text.
+- The nearest other pad is 0.73 to 1.91 mm away. The pads span 19 x 36 mm: use flying leads,
+  not one probe head.
+
+### Where to meter each rail
+
+| rail | probe at | position |
+|---|---|---|
+| VIN_BUS | D24 pad 2 (1.8 x 2.5 mm) | (78.7, 117.1) |
+| VIN_BRAIN | C201 pad 1 | (133.7, 145.7) |
+| VIN_SW | C292 pad 1, or C293 pad 1 | (146.2, 136.0), (159.9, 133.2) |
+| VSTBY | D16 pad 1 | (71.2, 127.0) |
+| V5_PRE | L1 pad 2, or R98 pad 1 | (110.9, 139.2), (126.7, 51.5) |
+| +24V | C313 pad 1 | (151.0, 142.0) |
+| +24V_LED | F203 pad 2 | (108.2, 125.4) |
+| +24V_RIB | F204 pad 2 | (121.3, 124.5) |
+| +5V_BB | C222 pad 1 | (84.1, 129.9) |
+| +5V_RAW | R313 pad 2 | (89.0, 133.7) |
+| +5V_CM5 | C224 pad 1 | (144.0, 90.0) |
+| +5V_OPT | C119 pad 1 | (78.8, 107.9) |
+| +3V3D | TP5 | (129.08, 84.70) |
+| SVC_VBUS | R41 pad 1 | (106.5, 63.0) |
+| PA_VBUS / PB_VBUS | C80 pad 1 / C86 pad 1 | (48.6, 103.1) / (47.8, 115.6) |
+| V5_ISO | C160 pad 1 | (88.0, 85.2) |
+| ISO9 | C162 pad 1 | (69.0, 88.6) |
+| +5V_A | C21 pad 1 | (83.2, 55.5) |
+| +3V3_A | C9 pad 1 | (56.6, 84.3) |
+| CM5_3V3 | C247 pad 1 (0402) | (112.0, 128.3) |
+| +3V3_UI | C246 pad 1 (0402) | (115.2, 128.3) |
+| +3V3_HUB | C52 pad 1 (0402) | (144.5, 75.5) |
+| +5V_BUSB_PED / _LEV | C239 pad 1 / C240 pad 1 (0402) | (94.9, 116.1) / (124.2, 119.4) |
+
+- **Ground for a clip:** the service port's shell, J7. Its four plated pins are at
+  (112.68 / 121.32, 63.65 / 67.83).
+- **Audio ground (AGND) is a separate net:** probe it at R60 pad 2, (75.9, 86.0). Read the
+  audio rails (ISO9, +5V_A, +3V3_A) against AGND, not GND.
+- **MCU_TX / MCU_RX** are probed at R231 / R230.
+
+### First-board measurements the reviews asked for
+
+These are also in the generator's `open_items`.
+
+- **Q4 / Q5 gate drive:** PA_GATE - PA_VOUT (and port B) at a 3 A load. 4.2 V or more passes.
+- **U30 (the audio's isolated supply):** its output current, running and with the converters'
+  clocks halted. It was accepted at 88-89 mA of 111 mA on summed datasheet maxima.
+- **Q202 during a PD voltage step:** scope VIN_SW during the first 20 V request with BRAIN_EN
+  low. Also the port current at switch-on with the connector board attached.
+- **The 5 V buck (U5):** ripple and load step on V5_PRE. Its output capacitors were signed on a
+  class figure for DC bias.
+- **+5V_A (U31):** look for oscillation with a scope. Its output ESR is near the floor of the
+  LP2985's stable range.
+- **The hub's crystal (Y2):** the hub enumerates at high speed, and XO reads 12 MHz at normal
+  amplitude.
+- **VMID** settles about 1.5 s after power-on.
+
+### PD sinks (HUSB238) first-board checks
+
+U13 / U14 are Hynetek HUSB238_002DD since 2026-11-30 (owner: a part JLCPCB keeps on its shelf;
+the AP33772S it replaces was a pre-order). Each port's switch is now a P-channel FET (Q4 / Q5,
+DMP4015SPS-13) that the chip's open-drain GATE pin turns on. The chip negotiates by itself:
+VSET open asks for the highest fixed voltage up to 20 V, ISET 22k6 for 3 A, and in this variant
+the switch closes at attach. Firmware only reads what was agreed; it can also ask for another
+voltage. There is no interrupt pin and no per-port current or temperature reading: the MCU
+polls each chip (every 10 ms in the firmware notes) and U16 measures the two ports' sum.
+
+The register map in the generator's `FIRMWARE_NOTES` is taken from the Adafruit_HUSB238
+driver, not from a Hynetek document, so check 1 comes first.
+
+1. **Register map.** With a charger of known label on J1, read 0x00..0x09 from U13 (address
+   0x08 on its own bus). PD_STATUS0 / PD_STATUS1 must show the attach and the agreed voltage
+   and current; SRC_PDO_5V..20V (0x02..0x07) must match the charger's label. Repeat on J2.
+2. **No firmware.** Hold the MCU in reset and plug a 20 V PD charger: P*_VBUS goes to 20 V and
+   P*_VOUT follows. Repeat with a 9 V-only charger (expect 9 V) and a plain 5 V source (5 V).
+3. **Empty socket on the bus.** With J1 empty and J2 powered, PDA_SDA / PDA_SCL sit at 3.3 V
+   and a read of U13 simply gets no answer. Then the other way round. The datasheet gives no
+   leakage figure for the unpowered chip; each chip has a bus to itself, so a held line can
+   only cost that empty port's readout.
+4. **Gate drive.** Measure P*_VBUS - P*_GATE: 4 V or more on a 5 V charger, 10 to 13 V on a
+   20 V one at 3 A (the 12 V zener D20 / D22 is the clamp). With the charger pulled, the gate
+   returns to the source within a millisecond.
+5. **Request by firmware.** Write SRC_PDO (0x08) for 9 V, then GO_COMMAND (0x09) = 0x01: VBUS
+   steps to 9 V and PD_STATUS0 agrees. Then back to 20 V. Watch Q202 during each step.
+6. **Overvoltage and undervoltage as shipped.** The chip opens the switch above about 120 %
+   of the agreed voltage and 2 V under it (datasheet p.6). Not to be forced on the bench above
+   21 V; note only that normal steps between contracts do not trip it.
+7. **Pulled charger.** Pull the only charger at full motor load: U16's ALERT (PD12) fires
+   before the poll notices, and the firmware's shed order runs (motors and sensors first,
+   then the service port's device, the UI, the LEDs).
+8. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
+   independent and the surviving contract is not reset.
+9. **Hard reset** (GO_COMMAND = 0x10): VBUS drops and returns. The MCU survives on the other
+   port or restarts cleanly.
+
+## Brain board connectors: five hand checks on the first board, before power (2026-11-30)
+
+Every connector's pin 1 was read against its maker's drawing before the order (brain manual
+item M32). What a drawing cannot show is checked by hand on the first board, power off:
+
+1. **CM5 seat.** Lay the module over J201 / J202, antenna end toward the board's long edge
+   nearest the CM5 holes at y 106: the four holes line up with the spacers and both connectors
+   sit square before any pressure. Do not press if either looks offset.
+2. **Each ribbon as delivered.** The red wire is at the first-position mark on both sockets;
+   ring position 1 to 1 and 2 to 2 end to end (a reversed lead shipped in error shows here).
+   Then red wire to the silk "1" on both boards. The headers have no key: the silk "1" and
+   the red wire are the only guard.
+3. **Jack.** With a TRS plug in J5, ring tip, ring and sleeve from the plug to the pads named
+   in `brain_board.py` (tip deepest from the panel).
+4. **J8.** Plug the screw-terminal plug in and confirm which screw is over the silk "1" (AGND).
+5. **USB-C J1 / J2.** The shell tabs and pegs sit fully in their holes; no lifted corner.

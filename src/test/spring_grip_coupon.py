@@ -19,14 +19,13 @@ pull out, any crest shaved off.
 """
 from __future__ import annotations
 
-import pathlib
 import sys
 
 import cadquery as cq
 
 from .. import direct_bench as DB
+from cadkit.threads import no_clean
 
-OUT = pathlib.Path(__file__).resolve().parents[2] / "coupons"
 
 
 def _local(w: cq.Workplane, x0: float) -> cq.Workplane:
@@ -35,6 +34,11 @@ def _local(w: cq.Workplane, x0: float) -> cq.Workplane:
 
 
 def end(groove) -> cq.Workplane:
+    with no_clean():                  # threads are in it: no face-unify after them (cadkit.threads)
+        return _end(groove)
+
+
+def _end(groove) -> cq.Workplane:
     """Stop flange + post (groove) + the outer wall, spring frame, flange face at z = -wire/2."""
     x0 = 0.0
     post = _local(DB._post(0, x0, 0.0, DB.SCREW_CLR, groove), x0)
@@ -50,14 +54,16 @@ def end(groove) -> cq.Workplane:
 
 
 def export():
-    OUT.mkdir(parents=True, exist_ok=True)
+    """Queue both coupons in step_files/ (cadkit.print_queue; the one folder for print STEPs)."""
+    from cadkit import print_queue as pq
+    from cadkit.orientation import PrintOrientation as PO
+    up = PO.from_build_dir((0.0, 0.0, 1.0), "src.test.spring_grip_coupon: the stop flange on the bed, the axis up")
     for nm, g, mat in (("spring_grip_plug", DB.POST_GROOVE_P, "petg-gf"),
                        ("spring_grip_collar", DB.POST_GROOVE_C, "pctg")):
-        d = OUT
         w = end(g)
         assert w.val().isValid() and len(w.solids().vals()) == 1, nm
-        cq.exporters.export(w, str(d / f"{nm}.step"))
-        print(d / f"{nm}.step", mat, f"{w.val().Volume() / 1000:.2f} cm3")
+        print("queued", pq.export_part(nm, w, up, mat, note="spring grip coupon", by="branner"),
+              f"{w.val().Volume() / 1000:.2f} cm3")
 
 
 if __name__ == "__main__":

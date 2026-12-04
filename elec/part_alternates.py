@@ -39,7 +39,7 @@ ALTERNATES = {
     '52271-2079':
         'Active (DigiKey, 2026-11-10); alternate: none -- no non-Molex 20-way 1.0 mm bottom-contact FFC socket with this land at LCSC',
     'AD8402ARZ10':
-        "LAST TIME BUY (analog.com product page; Octopart EOL, 2026-11-10); alternate: none -- no other maker's dual 10k 256-step pot is pin-compatible in SOIC-14 (MCP42010's pinout differs, AD5262 is TSSOP-16). A design decision before the next order, not a waiver",
+        "LAST TIME BUY (analog.com product page; Octopart EOL, 2026-11-10); alternate: none -- no other maker's dual 10k 256-step pot is pin-compatible in SOIC-14 (MCP42010's pinout differs, AD5262 is TSSOP-16). DECISION (2026-11-30): keep it for R1, buy the build quantity plus spares now (2394 at JLC that day), and replace it at the next revision",
     'AO3400A':
         'Production (Octopart, 2026-11-10); alternate: AO3400A UMW C347475 -- same-MPN second source, SOT-23 30 V NMOS, same pinout',
     'AO3401A':
@@ -110,8 +110,8 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-10); alternate: LMV331W5-7 Diodes C107643 -- the same LMV331 SOT-23-5 open-collector comparator, 2.7-5.5 V',
     'LTE-C9901':
         'Production (Octopart, 2026-11-10); alternate: none -- no 0603 IR emitter with this footprint and a matched wavelength and angle at LCSC',
-    'MA730GQ-Z':
-        "Active (monolithicpower.com and DigiKey, 2026-11-10; 0 at JLC that day, 100 at the MPS store); alternate: MA732GQ-Z MPS C3824836 (2741 at JLC) -- the same 16-pin pinout, SPI/SSI/ABZ/PWM and 14-bit core; its filter window register FW (0x0E) defaults to 11.5 bit / 370 Hz, so firmware writes FW=187 for the MA730's 13.8 bit / 23 Hz. (MA702 is the same pinout at 12 bit; MA780 and MA600 are not pin-compatible)",
+    'TLE5012BE1000':
+        'Active (infineon.com ordering code TLE5012BE1000XUMA1, 2026-12-03; 16,663 at JLC, 0 at Mouser with 7,495 on order that day); alternate: none on this land and protocol -- TLE5012BE3005XUMA1 C2655217 is the same die and pinout with the Hall-switch interface preset, read over the same SSC (92 at JLC)',
     'MCP4261-103E/ST':
         'Active (DigiKey; Microchip projects EOL 2036-07, 2026-11-10); alternate: MCP4251-103E/ST Microchip C637078 -- the same TSSOP-14 pinout, 10k dual 257-step; pin 11 WP becomes NC and the wipers are volatile, so firmware restores them at power-up (only 5 at JLC that day)',
     'MMBT3904':
@@ -208,6 +208,112 @@ ALTERNATES = {
         "no maker lifecycle published (XINGLIGHT; JLC buyable, 52409, 2026-11-10); alternate: HL-5050RGBW-S1 HONGLITRONIC C917441 -- 5050 8-pin RGBW with separate anodes and cathodes; its die-to-pin map to be checked against XINGLIGHT's before it counts",
     'YZF0002-38080-02':
         'no maker lifecycle published (Xinyangze; JLC buyable, 486 = 30 instruments at 16, 2026-11-10); alternate: none -- no other side-mount SMD pogo with this barrel and land, and above 12 V, at LCSC',
+    # brain_board's parts (manual review M42, 2026-11-30)
+    'A127M05-0B30P51-H10A40':
+        "no maker lifecycle read (JXTCONN; JLC buyable, 875, 2026-11-30); alternate: HC-PZ127-7.2L-2x15PS Hong Cheng C42163015 (473) -- a 2x15 1.27 mm vertical SMD pin header; its land and pin length still to be checked against JXTCONN's drawing",
+    'DMP4015SPS-13':
+        'no maker lifecycle read (Diodes; JLC buyable, 2,503, 2026-11-30); alternate: DMP4015SPSQ-13 Diodes C384564 (259) -- the same die and PowerDI5060-8 land in the automotive grade, same ratings (-40 V, +-25 V gate, 15 mOhm at -4.5 V)',
+    'HUSB238_002DD':
+        'no maker lifecycle read (Hynetek; JLC buyable, 10,703, 2026-11-30); alternate: none on this land -- the HUSB238A (C24833806, QFN-16) is a different land and its factory setting asks for 28 V, which this board is not built for; a second source means a new port block (WCH CH224 family)',
+    'APS1513M100F':
+        "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
+    'B0509S-1WR3':
+        "no maker lifecycle read (YLPTEC; JLC buyable, 1401, 2026-11-30); alternate: B0509S-1WR3 EVISUN C7500906 (1199) -- the same MPN, the Mornsun-pattern 1 W 5 V to 9 V isolated SIP-4; its pin drawing, isolation and no-load output still to be checked against YLPTEC's",
+    'BSS138-7-F':
+        'no maker lifecycle read (Diodes; JLC buyable, 397670, 2026-11-30); alternate: BSS138LT1G onsemi C82045 (182093) -- the same SOT-23 G/S/D 50 V logic-level NMOS; its threshold band to be checked against the 0.5-1.5 V the 1.8 V pass gates were signed on',
+    'CH334P':
+        "no maker lifecycle published (WCH; JLC buyable, 22108, 2026-11-30); alternate: none -- WCH's own QFN-16 3x3 hub pinout; the other CH334 variants are other packages; buy spares",
+    'DF40C-100DS-0.4V(51)':
+        "no maker lifecycle read (Hirose; JLC buyable, 3429, 2026-11-30); alternate: none -- it is the mate of the CM5's own two DF40 headers, a Hirose-only interface (DF40C-100DS-0.4V(58) C3642394, 670, is the same Hirose part under another packing code, not a second source); buy spares",
+    'ISO7710FDR':
+        'Active (ti.com, 2026-11-30); alternate: ISO7710FQDRQ1 TI C544533 (40) -- the AEC-Q100 grade of the same part, the same F (default low) option in SOIC-8',
+    'ISO7740DBQR':
+        'Active (ti.com, 2026-11-30); alternate: ISO7740QDBQRQ1 TI C5216475 -- the AEC-Q100 grade of the same part in QSOP-16 (only 5 at JLC that day); its default-output option to be confirmed as the one fitted',
+    'ISO7741DBQR':
+        'Active (ti.com, 2026-11-30); alternate: ISO7741QDBQRQ1 TI C5216482 (35) -- the AEC-Q100 grade of the same part in QSOP-16; its default-output option to be confirmed as the one fitted',
+    'KT-0603G':
+        'no maker lifecycle read (Hubei KENTO; JLC buyable, 118516, 2026-11-30); alternate: 19-217/GHC-YR1S2/6T Everlight C2986059 (569583) -- 0603 green indicator (XINGLIGHT XL-1608UGC-04 C965804 is a second). The makers number anode and cathode differently: re-check the assembly rotation before a swap (fab.PART_NOTES C12624)',
+    'KT-0603R':
+        'no maker lifecycle read (Hubei KENTO; JLC buyable, 8244640, 2026-11-30); alternate: 19-217/R6C-P1Q2/6T Everlight C2986061 (20826) -- 0603 red indicator (XINGLIGHT XL-1608SURC-06 C965799 and NationStar NCD0603R1 C84263 are others). The makers number anode and cathode differently: re-check the assembly rotation before a swap (fab.PART_NOTES C2286)',
+    'LM5122MHX/NOPB':
+        'Active (ti.com, 2026-11-30); alternate: LM5122QMHX/NOPB TI C527477 (412) -- the AEC-Q100 grade of the same controller in the same HTSSOP-20',
+    'LM74700QDBVRQ1':
+        'Active (ti.com, 2026-11-30); alternate: none -- TI is the only source of this SOT-23-6 ideal-diode controller (LM74700QDBVTQ1 C2653623, 122, is the same part on the small reel, not a second source)',
+    'LMR33640DDDAR':
+        'Active (ti.com, 2026-11-30); alternate: none -- the D (1 MHz) option is the only one the inductor and compensation were sized for: LMR33640ADDAR C2836966 runs at 400 kHz, LMR33630BDDAR C544370 is 3 A at 1.4 MHz, and there is no second source at JLC; buy spares',
+    'LP2985-50DBVR':
+        'Active (ti.com, 2026-11-30); alternate: LP2985A-50DBVR TI C109382 (17559) -- the tighter-tolerance A grade of the same 5 V 150 mA LDO, the same SOT-23-5 (Active, ti.com, that day)',
+    'MA50V330M10X12':
+        "no maker lifecycle read (jieerrui; JLC buyable, 13746, 2026-11-30); alternate: none -- no other maker's SMD polymer 330 uF 50 V in a D10 x 12.5 can at JLC (jieerrui's PA50V330M10x15 C46550457 is radial THT, another land); buy spares",
+    'MX15EDGRC-3.5-02P':
+        'no maker lifecycle read (MAX; JLC buyable, 17127, 2026-11-30); alternate: KF2EDGR-3.5-2P Cixi Kefa C441171 (15727) -- the generic 15EDGRC-style 3.5 mm 2-way right-angle pluggable header (Kangnex WJ15EDGRC-3.5-02P C61791, 1134, is another); its land and its fit to the MX15EDGK plug still to be checked',
+    'NCEP4090GU':
+        'no maker lifecycle read (Wuxi NCE Power; JLC buyable, 3191, 2026-11-30); alternate: none -- no other maker lists this part at JLC, and another 40 V NMOS on the DFN5x6 land is a design change (the part is marked DO NOT SUBSTITUTE in the generator); buy spares',
+    'PESD2USB5UX':
+        "no maker lifecycle read (Nexperia; JLC buyable, 16809, 2026-11-30); alternate: PESD2USB5UXT-Q Nexperia C20235773 (13556) -- Nexperia's automotive listing of the same deep-snapback 2-line 5 V part; its package to be confirmed as the same SOT-23 before it counts. No second maker was found",
+    'PTCFW-H22A-005':
+        "no maker lifecycle read (YUWENFA; JLC buyable, 3528, 2026-11-30); alternate: none -- no other maker's 16P USB-C receptacle rated 5 A on this land was found (YUWENFA's PTCFW-H22A-003 C54829819 reads the same in the catalogue, but its drawing was not read); buy spares",
+    'PZ1.27-2x10P TP':
+        "no maker lifecycle published (hanxia; JLC buyable, 1074, 2026-11-30); alternate: A127M05-0B20P51-H10A40 JXTCONN C41427100 (386) -- the 2x10 of the JXTCONN family already fitted at the 30-way ribbon header: 1.27 mm vertical SMD, 1 A; its land to be checked against hanxia's drawing. (The keyed, shrouded BH127VS-20P-H49 C42462829 is another land: a layout change)",
+    'PZ1.27-2x8P ZZ':
+        "no maker lifecycle published (hanxia; JLC buyable, only 210, 2026-11-30); alternate: PZ1.27-2x8PZZ-L7.2 SHOU HAN C55213912 (1000) -- the same 2x8 1.27 mm straight THT header; its pin length and hole size to be checked against hanxia's drawing",
+    'SN74LVC06APWR':
+        'Active (ti.com, 2026-11-30); alternate: 74LVC06APW,118 Nexperia C131311 -- the same hex open-drain inverter on the standard TSSOP-14 pinout (only 2 at JLC that day; SN74LVC06APWR-TP TECH PUBLIC C55807806, 2500, is the stocked same-MPN second source)',
+    'SN74LVC1G139DCTR':
+        "Active (ti.com, 2026-11-30); alternate: none -- no other maker's 1G139 in SM8 at JLC (SN74LVC1G139DCTT C2869544 is the same TI part on the small reel, 0 in stock); buy spares",
+    '74LVC1G17GV,125':
+        'no maker lifecycle read (Nexperia; product data sheet Rev. 16, 12 July 2024; JLC 2,302, LCSC 2,300, 2026-11-30); alternate: SN74LVC1G17DBVT TI C2862344 (16) / DBVR C7836 -- the same Schmitt buffer, same five pins, SOT-23-5 on the same land, the part fitted until 2026-11-30 (VT+ 1.48-1.92 V at 3.0 V against 1.26-1.71 V here: both hold FLASH_SNS). Deep stock if both run out: UMW C7394021 or Tech Public C19829662, clone datasheets, still to be checked',
+    'SN74LVC1G17DBVT':
+        'Active (ti.com, 2026-11-30); alternate: 74LVC1G17GV,125 Nexperia C6076 (2262) -- the same Schmitt buffer on the standard 5-pin pinout, SC-74A on the SOT-23-5 land. THIN: C2862344 read 16 that day; SN74LVC1G17DBVR C7836 is the same TI part on the large reel (9)',
+    'SN74LVC2G06DBVR':
+        "Active (ti.com, 2026-11-30); alternate: 74LVC2G06GV,125 Nexperia C548558 (116) -- the same dual open-drain inverter, SC-74 on the SOT-23-6 land; its pin order still to be checked against TI's",
+    'TLV6700DDCR':
+        'Active (ti.com, 2026-11-30); alternate: TLV6700QDDCRQ1 TI C2870089 -- the AEC-Q100 grade of the same window comparator, the same SOT-23-THIN 6 (0 at JLC that day)',
+    'TPS22918DBVR':
+        'Active (ti.com family page, 2026-11-30); alternate: TPS22918TDBVRQ1 TI C2653760 (1914) -- the AEC-Q100 grade of the same 2 A load switch, the same SOT-23-6',
+    'TPS259470ARPWR':
+        'Active (ti.com, 2026-11-30); alternate: none -- the A (auto-retry) option is the one the design was signed on: TPS259470LRPWR C3662793 latches off instead (0 in stock), and there is no second source; buy spares',
+    'TPS552892QWRYQRQ1':
+        'Active (ti.com, 2026-11-30); alternate: TPS552892RYQR TI C19272254 (2957) -- the commercial grade of the same 36 V buck-boost in the 21-pin 3x5 VQFN-HR; the wettable-flank land still to be checked against the plain one',
+    'TUSB321RWBR':
+        'Active (ti.com, 2026-11-30); alternate: TUSB321AIRWBR TI C2674046 (2888) -- the same family in the same X2QFN-12; what the AI option changes still to be compared before it counts',
+    # connector board R1 (2026-12-01). Stock is JLC's on that day; no maker's lifecycle page was read for any of them
+    'B4B-PH-SM4-TB':
+        'no maker lifecycle read (JST; JLC buyable, 1768, 2026-12-01); alternate: B4B-PH-SM4-TBT(LF)(SN) JST C265116 (929) -- the same header on the other reel code; its land is this one',
+    'BAT54A':
+        'no maker lifecycle read (Hottech; JLC buyable, 155885, 2026-12-01); alternate: LBAT54ALT1G LRC C12743 (233867) -- a common-anode Schottky pair in SOT-23, 30 V; confirm pins 1 / 2 cathodes, 3 anode on its sheet before the swap',
+    'BAV70':
+        'no maker lifecycle read (CJ; JLC basic part, 489782, 2026-12-01); alternate: BAV70,215 Nexperia C2501 (1161149) -- the part this is a second source of: common-cathode pair, SOT-23',
+    'DB2ERC-2.54-2P-GN':
+        'no maker lifecycle read (DORABO; JLC buyable, 9472, with its plug DB2EK-2.54-2P-GN-S C2927483 at 9121, 2026-12-01); alternate: the Cixi Kefa KF2EDGR-2.54 2-way with its KF2EDGK plug -- the generic 2.54 mm pluggable pair, as named for the connector board\'s 4-way; its LCSC code, land and fit to the DORABO plug still to be checked',
+    'DB2ERC-2.54-4P-GN':
+        'no maker lifecycle read (DORABO; JLC buyable, 29718, with its plug DB2EK-2.54-4P-GN-S C2927485 at 20603, 2026-12-01); alternate: KF2EDGR-2.54-4P Cixi Kefa C577596 (3973) with its plug KF2EDGK-2.54-4P C577528 (414) -- the generic 2.54 mm pluggable pair; its land and its fit to the DORABO plug still to be checked',
+    'MA50V220M10x10':
+        'no maker lifecycle read (jieerrui; JLC buyable, 30019, 2026-12-01); alternate: RYHV50V220UF10*10 C48970602 (702) -- an SMD polymer 220 uF 50 V in a D10 x 10.5 can; its ripple rating and land still to be checked against C5 / C6',
+    'MX15EDGRC-3.5-04P':
+        'no maker lifecycle read (MAX; JLC buyable, 5403, 2026-12-01); alternate: KF2EDGR-3.5-4P Cixi Kefa C441173 (8789) -- the generic 3.5 mm 4-way right-angle pluggable header; its land and its fit to the MX15EDGK plug still to be checked',
+    'TL431BIDBZR':
+        'no maker lifecycle read (TI; JLC buyable, 89408, 2026-12-01); alternate: TL431BQDBZR TI C190245 (13965) -- the same 0.5 % B grade in the same DBZ package and pin order (cathode 1, ref 2, anode 3), rated to 125 C. NOT a TL432 and not another maker\'s SOT-23 431 without reading its pin order: the clamp depends on it',
+    'TMC2209-LA-T':
+        'no maker lifecycle read (Trinamic / Analog Devices; JLC buyable, 22355, 2026-12-01); alternate: none -- TMC2208-LA-T (C115944, 18374) shares the QFN28 package but has no StallGuard / DIAG output and 570 mohm bridges against 170, and its pins were not compared one by one: a design change, not a swap; buy spares',
+    # optical board R2, 2026-12-03 (web read by a sub-agent; maker sites for Diodes, Microchip and Nexperia
+    # refused the reader, so those statuses are the distributor's). "unverified" means exactly that.
+    'AP7361C-Y5-13':
+        'Active (DigiKey, 2026-12-03; Diodes page not readable); alternate: AP7361EA-Y5-13 Diodes -- its datasheet shows SOT89-5 with 1 EN, 2 GND, 3 ADJ, 4 IN, 5 OUT, 0.8 V reference, 1 A, 2.2-6 V in. Same maker, so a fallback for a variant going away, not a second source',
+    'DMG1012T-7':
+        'Active (DigiKey, 2026-12-03); alternate: DMN2004TK-7 Diodes, SOT-523, 20 V -- gate threshold 0.5-1.0 V, the range the drain divider is set for; weaker (0.54 A, 0.70 ohm at 2.5 V), which a 1.6 mA drain does not notice. ITS PIN NUMBERS WERE NOT READ: compare gate / source / drain against DMG1012T before using it',
+    'DMN2300UFB4-7B':
+        'Active (DigiKey, 2026-12-03); alternate: PMZ130UNEYL Nexperia, SOT883 (DFN1006-3), 20 V, about 0.22 ohm at 2.5 V, listed by DigiKey as a substitute -- PINOUT UNVERIFIED for it (neither datasheet could be opened) and it is 0.48 mm tall against about 0.4: read both drawings before using it',
+    'MCP4725A0T-E/CH':
+        'Active (DigiKey US, 2026-12-03; one regional DigiKey page showed Not For New Designs, unconfirmed); alternate: none -- the maker-recommended MCP4726A0T-E/CH is the same SOT-23-6 but has VREF where this has A0 and a different command set (from memory, not a datasheet read), so it is a board and firmware change',
+    'TCA9543APWR':
+        'ACTIVE (TI product page, 2026-12-03); alternate: PCA9543APW NXP, TSSOP14 -- NXP datasheet pins 1-14: A0, A1, RESET, INT0, SD0, SC0, VSS, INT1, SD1, SC1, INT, SCL, SDA, VDD, the same order. NXP lifecycle not read',
+    'VEMD8081':
+        'no maker lifecycle published (Vishay); Active (DigiKey, 2026-12-03); alternate: none that is optically equal -- VEMD8080, its predecessor in the same 4.8 x 2.5 mm package, gives about 15 % less current (distributor note); its lands were not compared. The optics were ray-traced for the 8081',
+    'VSMB2000X01':
+        'no maker lifecycle published (Vishay); Active (DigiKey UK, 2026-12-03); alternate: none -- VSMB2020X01 is the gullwing twin (shines the other way, not a drop-in); the nearest reverse-gullwing 940 nm part, VSMY2940RG, is the same 2.3 x 2.3 x 2.8 body but +-10 deg and 145 mW/sr against +-12 deg and 40, so the drive and the gain calibration change; its lands were not compared',
+    'XL9535QF24':
+        'no maker lifecycle published (XINLUDA; LCSC shows none, 2026-12-03); alternate: TCA9535RTWR TI, WQFN-24 4 x 4, Active -- P00-P07 on pins 1-8, GND 9, P10-P17 on 10-17, A0 18, SCL 19, SDA 20, VCC 21, INT 22, A1 23, A2 24, pad 2.45 mm against 2.6 here. That is pin for pin the XL9535 order this board is built on (XINLUDA rev 2.4 Table 2, QFN column: quality.pinouts on optical_board)',
 }
 
 WAIVE = {

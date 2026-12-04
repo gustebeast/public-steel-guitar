@@ -104,6 +104,11 @@ PI_5V_LINK = ("V5", "GND", NC, NC, "GND", "V5")
 LED_DROP = ("V24", "GND", "SCK", "SDT")
 # a two-way power lead (output_panel J9 -> the optical board's J2)
 POWER_PAIR = ("V24", "GND")
+
+# THE CONNECTOR BOARD'S MOTOR TERMINALS SINCE THE DRIVERS MOVED ONTO IT (connector board R1,
+# 2026-11-30): a 4-way plug carries one motor's two coils, a pair per coil, and no rail. Which
+# end of a coil is "1" only sets the direction of rotation, which the driver's firmware owns.
+MOTOR_PHASES = ("A1", "A2", "B1", "B2")
 # The brain board's feed (direct-drive instrument, 2026-11-13): TWO leads, brain_board -> brain.
 # BRAIN_POWER  J10 + J12, TWO 6-way XH leads in parallel, 22 AWG: the chargers' OR-ed 5-20 V.
 #   Sized from the worst case, not the budget. PD caps CURRENT -- 3 A below 20 V, 5 A only at
@@ -138,10 +143,10 @@ BRAIN_SIGNAL = ("GND", "BRAIN_EN", "LOW_PWR", "PWR_BTN", "BRAIN_PG", "GND")
 #   GND x6      the same 2.64 A back, 0.44 A a way; and one beside each power way.
 #   +3V3D x1    the signal half's logic rail OUT to the power half's pull-ups, U17 and U16:
 #               ~5 mA.
-#   12 signals  the two PD controllers' I2C + INT (each its own bus, fixed 0x52), the INA226's
+#   12 signals  the two PD sinks' I2C (HUSB238, no interrupt; each its own bus, fixed 0x08), the INA226's
 #               I2C2 + ALERT, DATA_SEL (U17), and the two brain-lead presence loops.
 OUTPUT_LINK = ("V5", "V5", "V5", "V5", "V5", "GND", "GND", "GND", "V3D", "GND", "GND",
-               "PDA_SCL", "PDA_SDA", "PDA_INT", "PDB_SCL", "PDB_SDA", "PDB_INT",
+               "PDA_SCL", "PDA_SDA", "PDB_SCL", "PDB_SDA",
                "I2C2_SCL", "I2C2_SDA", "INA_ALERT_N", "DATA_SEL", "PWR_LEAD1_N", "PWR_LEAD2_N",
                "GND")
 
@@ -240,3 +245,23 @@ def ribbon_ways(name):
 assert len(CONN_RIBBON) == 30
 check_ways(CONN_RIBBON, ("V24", "V24L", "V5_PED", "V5_LEV"), where="CONN_RIBBON (cable)")
 check_ways_2row(CONN_RIBBON, ("V24", "V24L", "V5_PED", "V5_LEV"), where="CONN_RIBBON (header)")
+
+
+# THE OPTICAL RIBBON, way by way -- ONE list for both ends (manual review M1, 2026-11-30). Brain
+# board J4 <-> the optical board's J4: the same 2 x 10 1.27 mm header joined by a straight 20-way
+# IDC ribbon, so way n = header pin n = ribbon wire n at both ends. Until today the order was
+# typed twice -- elec/brain_board.py's J4 pin table and src/deck_v2_region.py's OPT_J4_PINOUT --
+# and the check that compared them parsed brain_board.py as TEXT; a comment and two renamed nets
+# (commit c455ba658) broke the parse and the check asserted on a correct board. Both files now
+# read this tuple. The names are the signals at the optical board's end; the brain maps V5 to
+# +5V_OPT (U15's switched, limited 5 V) and puts R332 / R333 33R in SAI_SCK / SAI_FS at the MCU
+# (its ways 4 / 6 are the nets SAI_SCK_J / SAI_FS_J).
+# The order was chosen in brain_board.py (2026-11-13) and is only MOVED here: 5 V on two wires,
+# seven grounds so every 12.288 MHz line has a ground beside it on the cable and the bit clock has
+# one on each side. NOT rotation-safe and the header is not keyed: brain_board.py's J4 note says
+# what a turned plug does and what is relied on instead.
+OPT_RIBBON = ("V5", "V5", "GND", "SAI_SCK", "GND", "SAI_FS", "GND", "SAI_SD1", "SAI_SD2", "GND",
+              "SAI_SD3", "SAI_SD4", "GND", "SAI_SD5", "GND", "OPT_EMIT", "GND",
+              "I2C2_SDA", "I2C2_SCL", "GND")
+assert len(OPT_RIBBON) == 20
+check_ways(OPT_RIBBON, ("V5",), where="OPT_RIBBON (cable)")

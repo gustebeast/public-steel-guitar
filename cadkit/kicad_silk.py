@@ -103,6 +103,16 @@ and a DRC report give). They are laid LAST, so they move nothing else, at the fr
 nearest the point and no further than WORD_REACH from it; one with no site there is
 reported like any other label and never squeezed in.
 
+`silk_fixed` in the same notes: `[[text, x, y, "front" | "back", size_mm, angle], ...]`, lettering
+the board's owner has given a PLACE, a size and a direction (connector_board, owner 2026-12-01:
+"STR1" in the gap beside each motor plug, one key for all ten plugs in a corner). x, y are the
+centre, in the board file's millimetres. Laid FIRST, where it was asked for and nowhere else, so
+everything searched for afterwards works round it; one whose box does not clear the pads, the
+holes, the edge and the footprints' own ink is REPORTED and not laid, like any other label.
+
+`silk_bare`: `[ref, ...]` -- connectors that get NO word per way and NO pinout block, only the
+way-1 mark: a row of identical plugs whose order a `silk_fixed` key says once.
+
 IDEMPOTENT: it deletes the board-level silkscreen text it finds first and lays the set
 again. The board's NAME is the stem's basename, upper-cased, underscores as spaces.
 """
@@ -252,12 +262,59 @@ def _bleed_texts(board):
     return out
 
 
+def _is_rim(d):
+    """Is this board drawing an ink-bleed rim? A filled, zero-width silk polygon that is a
+    ring a few hundredths of a millimetre wide: its area is tiny beside its perimeter. A
+    logo or any other filled silk polygon is not (its area is of the order of its box)."""
+    if (d.GetClass() != "PCB_SHAPE" or d.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS)
+            or d.GetShape() != pcbnew.SHAPE_T_POLY or d.GetWidth() != 0 or not d.IsSolidFill()):
+        return False
+    ps = d.GetPolyShape()
+    edge = sum(ps.Outline(i).Length() for i in range(ps.OutlineCount()))
+    return edge > 0 and ps.Area() <= edge * MM(0.05)
+
+
 def old_bleed(board):
-    """The last run's bleed: (its groups, their polygons). Removed with the last run's
-    texts, AFTER the new ones are laid -- removing a drawing mid-run hands it back across
+    """The uuids of every bleed polygon on the board before this run lays its own: the
+    members of the last run's groups AND any rim left outside a group.
+
+    ⚠ BY UUID, AND THE ORPHANS TOO (brain_board kept v6, 2026-11-30). The last run's
+    polygons used to be held as the group's item proxies and removed through them at the
+    end of the run; some came out of their group and stayed on the board. KiCad then
+    wrote a file with each such rim twice -- once loose, once in the new group -- and
+    dropped the grouped copy at the next plain load-and-save, so every run left a few
+    hundred more loose rims, each still standing where its text used to be. They were
+    invisible until a part moved under one: eleven failed A18 on D12's new pad."""
+    ids = {it.m_Uuid.AsString() for g in board.Groups()
+           if g.GetName().split(" ")[0] == BLEED_GROUP for it in g.GetItems()}
+    ids |= {d.m_Uuid.AsString() for d in board.GetDrawings()
+            if d.GetParentGroup() is None and _is_rim(d)}
+    return ids
+
+
+_DROPPED = []       # a removed item's proxy must outlive the board's next read (SWIG ownership)
+
+
+def drop_bleed(board, ids):
+    """Remove the bleed polygons named by old_bleed() and every bleed group left empty.
+    Called AFTER the new bleed is laid: removing a drawing mid-run hands it back across
     the SWIG boundary and the next read of the board raises on a SwigPyObject."""
-    groups = [g for g in board.Groups() if g.GetName().split(" ")[0] == BLEED_GROUP]
-    return groups, [it for g in groups for it in g.GetItems()]
+    for g in list(board.Groups()):
+        if g.GetName().split(" ")[0] != BLEED_GROUP:
+            continue
+        for it in list(g.GetItems()):
+            if it.m_Uuid.AsString() in ids:
+                g.RemoveItem(it)
+        if not list(g.GetItems()):
+            board.Remove(g)
+            _DROPPED.append(g)
+    n = 0
+    for d in list(board.GetDrawings()):
+        if d.m_Uuid.AsString() in ids:
+            board.Remove(d)
+            _DROPPED.append(d)
+            n += 1
+    return n
 
 
 def add_bleed(board, grow=INK_BLEED):
@@ -624,7 +681,7 @@ class Side:
         return 0
 
     def _nearest(self, s, size, ang, near, reach, step, optics, rivals=None, inner=0.0,
-                 ok=None, okang=None):
+                 ok=None, okang=None, centre=False):
         """The free site nearest `near` for `s` at `ang`, within `reach` mm (and outside
         `inner`): (d2, x, y, box) or None. With `rivals` (points), only a site nearer to
         `near` than to any of them counts -- a label out there is read as belonging to
@@ -643,7 +700,7 @@ class Side:
         for i in range(-n, n + 1):
             for j in range(-n, n + 1):
                 d2 = i * i + j * j
-                if d2 > n * n or d2 <= lo:
+                if d2 > n * n or (d2 <= lo and not (centre and d2 == 0)):
                     continue
                 cand.append((d2, len(cand), near.x + MM(i * step), near.y + MM(j * step)))
         if not cand:
@@ -673,7 +730,8 @@ class Side:
             return out
         keep &= ~_hits(G, list(self.dark))
         keep &= ~_hits(R, list(self.rects))
-        keep &= ~_hits(R, [o for k_, o in self.yards.items() if k_ != self.own_yard])
+        if self.own_yard != "*":       # "*": lettering the owner placed (place_at) may stand in any such yard
+            keep &= ~_hits(R, [o for k_, o in self.yards.items() if k_ != self.own_yard])
         for q in _np.flatnonzero(keep).tolist():
             d2, _k, x, y = cand[q]
             r = [b[0] + x, b[1] + y, b[2] + x, b[3] + y]
@@ -717,6 +775,24 @@ class Side:
         self.board.Add(t)
         # ...and a WORD SPACE kept clear along its line: two labels end to end at 0.15
         # are one phrase ("NRST" ran straight into the board's name)
+        r = _grow(best[3], MM(0.15))
+        k = 0 if round(ang) % 180 == 0 else 1
+        r[k] -= MM(LINE_GAP)
+        r[k + 2] += MM(LINE_GAP)
+        self.rects.append(r)
+        self.last = (t, r)
+        return True
+
+    def place_at(self, s, size, at, ang):
+        """Lay `s` centred on `at`, at `ang`, or not at all (`silk_fixed`)."""
+        _own, self.own_yard = self.own_yard, "*"
+        best = self._nearest(s, size, ang, at, 0.3, 0.25, None, centre=True)
+        self.own_yard = _own
+        if best is None:
+            return False
+        t = self.text(s, size, ang)
+        t.SetPosition(pcbnew.VECTOR2I(int(best[1]), int(best[2])))
+        self.board.Add(t)
         r = _grow(best[3], MM(0.15))
         k = 0 if round(ang) % 180 == 0 else 1
         r[k] -= MM(LINE_GAP)
@@ -1023,6 +1099,8 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
         face = _notes.get("silk_font") if face is None else face
         reach = _notes.get("silk_pinout_reach") if reach is None else reach
         sited = _notes.get("silk_words") if sited is None else sited
+        fixed_text = _notes.get("silk_fixed") or ()
+        bare = set(_notes.get("silk_bare") or ())
         own_ways = {r: {int(k): str(v) for k, v in w.items()}
                     for r, w in (_notes.get("silk_ways") or {}).items()}
         # `silk_ink_bleed`: 0 keeps a board's silk exactly as ORDERED (an R1 board,
@@ -1036,6 +1114,7 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
     else:
         body_marks = {}
         own_ways = {}
+        fixed_text, bare = (), set()
     for _r, _why in body_marks.items():
         if not str(_why).strip():
             raise SystemExit("silk_mark_in_body names %s with no reason" % _r)
@@ -1055,7 +1134,7 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
             if d.GetClass() == "PCB_SHAPE" and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)
             and d.GetShape() == pcbnew.SHAPE_T_CIRCLE and d.GetWidth() == 0
             and abs(d.GetRadius() - MM(MARK_D) // 2) <= 1]
-    bleed_groups, bleed_old = old_bleed(board)  # re-laid from the new labels at the end
+    bleed_old = old_bleed(board)            # re-laid from the new labels at the end
     dark = tuple(dark)
     _set_face(face, board)
     if reach:
@@ -1068,6 +1147,16 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
     fps = sorted(board.GetFootprints(), key=lambda f: f.GetReference())
     done, missed = [], []
     spelt = {}                              # label -> its full text, for step 7
+
+    # 0. lettering with a place of its own (`silk_fixed`): exactly there, before anything searched
+    for text, fx_, fy_, face_, size_, ang_ in fixed_text:
+        if face_ not in ("front", "back"):
+            raise SystemExit("silk_fixed: %r is on %r -- 'front' or 'back'" % (text, face_))
+        s = sides[face_ == "back"]
+        if s.place_at(text, float(size_), pcbnew.VECTOR2I(MM(fx_), MM(fy_)), float(ang_)):
+            done.append("'%s' fixed (%s)" % (text.split(chr(10))[0], face_))
+        else:
+            missed.append("%s (fixed)" % text.split(chr(10))[0])
 
     # 1. test pads FIRST: they have the least freedom, a pad's label is no use far away
     for fp in fps:
@@ -1149,7 +1238,7 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
                 ways.setdefault(int(q.GetNumber()), q)
         s = sides[fp.IsFlipped()]
         worded = False
-        if pads and len(pads) <= LEGEND_MAX_PINS:
+        if pads and len(pads) <= LEGEND_MAX_PINS and ref not in bare:
             first = min(pads)
             full = {k: (labels or {}).get(_net(q), _net(q)) for k, q in pads.items()}
             brief = {k: _short(_net(q), way_words) for k, q in pads.items()}
@@ -1306,8 +1395,8 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
             continue
         s = sides[fp.IsFlipped()]
         shown = fp.Reference().IsVisible() and fp.Reference().GetLayer() == s.layer
-        if ref in united:
-            shown = True
+        if ref in united or ref in bare:
+            shown = True           # bare: its `silk_fixed` name is what a person reads; the designator is on F.Fab
         if not shown and not s.place_legible(ref, SIZE_J, fp.GetPosition(), 12.0,
                                              turn="beside its own connector (%s)" % ref):
             missed.append(ref)
@@ -1317,8 +1406,8 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
                 pins[int(pad.GetNumber())] = _net(pad)
         if not pins or (len(pins) > LEGEND_MAX_PINS and ref not in pinout):
             continue
-        if ref in own_ways:
-            continue           # its ways are lettered and the board's key says what they carry
+        if ref in own_ways or ref in bare:
+            continue           # its ways are lettered (or keyed once: silk_bare) and the board's key says what they carry
         # `silk_labels` may give a NET a shorter word too ({"+24V_LED": "24V"}): a legend
         # is as wide as its longest net name, and on a small board that width is what
         # decides whether it goes down at a legible size or at all.
@@ -1497,12 +1586,7 @@ def silk(stem, rev=None, dark=(), labels=None, short=None, refs=None, way_words=
 
     for d in old:                           # after every read; the save is next
         board.Remove(d)
-    for g in bleed_groups:                  # ...and the last run's bleed, with them
-        for it in list(g.GetItems()):
-            g.RemoveItem(it)
-        board.Remove(g)
-    for it in bleed_old:
-        board.Remove(it)
+    drop_bleed(board, bleed_old)            # ...and the last run's bleed, with them
     if FACE:
         bad = unverified_glyphs(board, FACE["glyphs"])
         if bad:

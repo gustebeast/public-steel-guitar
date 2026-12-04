@@ -505,7 +505,14 @@ STRING_BOT_MIN = D.STRING_Z
 # _assert_field_clear re-checks this against every placed part, so a part that creeps back
 # under the strings fails loudly rather than silently reopening the gap.
 FIELD_TALLEST  = PD_PKG[2]                                    # 1.10, the PD15s
-PCB_TOP        = STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST
+# R2 (2026-12-02, user: "redraw it at the new height"): THE STRING IS 4.0 mm ABOVE THE BOARD TOP.
+# A 3-D ray trace of the under-board emitter (elec/optical_board.py, "THE STRING IS 4.0 mm ABOVE")
+# found the old 2.2 mm stand-off in a dead zone for a 0.76 mm string and a plateau from 3.0 to
+# 5.0. The line this replaces packed the board as close as the tallest part allowed
+# (STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST = 13.80); that is now only the ceiling.
+R2_STRING_GAP  = 4.0
+PCB_TOP        = STRING_BOT_MIN - R2_STRING_GAP
+assert PCB_TOP <= STRING_BOT_MIN - PART_STRING_CLR - FIELD_TALLEST, "the board is closer than its tallest part allows"
 SENSE_FACE_Z   = PCB_TOP + LED_PKG[2]                         # emitter faces UP
 # ⚠ 1.22, NOT THE 2.00 THIS COMMENT USED TO CLAIM. The number went stale when PCB_TOP was
 # re-datumed onto the axle: it is STRING_BOT_MIN - SENSE_FACE_Z = 16.00 - 14.78, and it has
@@ -1137,7 +1144,7 @@ def _block(out, y, items, x0, x1, reserve=None, reserve_y=None):
 # the hole is centred in the gap above U1, so a shared-row cluster there still fouls it by
 # 2.20 at O4.4. And the pull is not the hole's doing either; it is U2's cluster below that
 # sets it. Both survive the diameter change untouched.
-JACK_ACCESS_XY = DL.JACK_POS[0]                 # THE JACK'S OWN POSITION, read from
+JACK_ACCESS_XY = DL.OPT_JACK_XY                 # THE JACK'S POSITION AS THE R1 BOARD WAS CUT, read from
                                                 # top_plate -- not a copy of it, so the
                                                 # hole cannot drift off the screw
 # SIZED FOR THE DRIVER, NOT THE SCREW (user). It was O8.0 -- big enough to pass the M4

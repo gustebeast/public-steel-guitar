@@ -22,7 +22,8 @@ from . import dimensions as D
 from . import pickup_mount as PM
 from .helpers import box_at, cyl, heal
 from cadkit import fitted_joint as FIT
-from cadkit.fasteners import M4, M4_BUTTON_HEAD_H, cut_insert_bore
+from . import m3_hardware as M3H
+from cadkit.fasteners import HEAT_SET, M4, M4_BUTTON_HEAD_H, cut_fitted_insert, cut_insert_bore
 
 # ── the rails and the deck joint (from src/chassis.py) ─────────────────────────────────────
 T        = D.RAIL_T                    # rail thickness across Y (20.0: the steel bar's channel
@@ -46,7 +47,7 @@ TP_GZ0, TP_GZ1 = 0.0, D.DECK_TOP_Z     # deck plate z-plane: bottom rests on the
 # it also ties the rails in Y. The tongue runs along X -> plates still slide out -X.
 # top_plate.py builds the matching tongue; the rail top is lowered to z0 in the deck
 # X-span so the plate sits flush on top.
-TP_TG_DEPTH    = 9 * D.BEAD             # 7.2: the reserved groove ZONE below the deck: the
+# (TP_TG_DEPTH, the old reserved groove zone, is gone 2026-12-02: deck_groove() gives the depth)
 
 # ── THE DECK JOINT IS THE FIT-TESTED MOUTH-UP PAIR (user, 2026-10-16) ──────────────────
 # The deck panels print TOP-FACE-DOWN (their leadscrew head pockets open at the bed), so the
@@ -55,23 +56,40 @@ TP_TG_DEPTH    = 9 * D.BEAD             # 7.2: the reserved groove ZONE below th
 # B: neck 3.2, head 6.4, straight sides 2.4, a flat groove floor, end relief in the groove
 # only). Plate 8 B1, 0.25: "ideal, low friction and wobble". The panel's underside rests on
 # the rail top, so the seat is 0. Built by cadkit.fitted_joint.halves (step 4, 2026-11-03).
-TP_TG_W    = 8 * D.BEAD                # 6.4 across the head
-TP_TG_CLR  = 0.25                      # plate 8 B1
-DECK_FIT   = {"neck": 4 * D.BEAD, "head": TP_TG_W, "side": 3 * D.BEAD}
-_DECK_HOST_W = 10 * D.BEAD             # 8.0 the tongue's root slab, inside the rail's 10.4
+# 2026-12-02: THE BODY PRINTS ALONG X (direct_bench.BODY_UP), so the groove's profile lies in its
+# layers: NOZZLE-MADE. The pair is now "up"/"N" (the panel's tongue still head-up), at cadkit's
+# MINIMUM size for it (user: "give cadkit a smaller bounding box and have it design a joint that fits
+# the new smaller space") and fitted_joint.suggest's clearance -- EXTRAPOLATED from a 12 mm coupon:
+# print a deck-joint coupon before trusting it. A nozzle-made groove needs bigger corner radii than
+# the old layer-made one: it is NARROWER (5.4 vs 7.0) but DEEPER (9.1 vs 6.7); the wall bars sit
+# under it (direct_bench.BAR_Z reads deck_groove()).
+TP_TG_PAIR = ("up", "N")
+TP_TG_CLR  = 0.30                      # fitted_joint.suggest("up", "N"): 0.30 (bracket 0.30-0.40)
+DECK_FIT   = None                      # cadkit's minimum
+_DECK_HOST_W = 10 * D.BEAD             # 8.0 the tongue's root slab in the panel
+
+
+def deck_groove() -> tuple:
+    """(width, depth) of the deck groove (the socket's profile at TP_TG_CLR), depth down from the
+    panel's underside -- pure arithmetic, safe at import (direct_bench.BAR_Z uses it)."""
+    S = FIT.shape(*TP_TG_PAIR, TP_TG_CLR, DECK_FIT)
+    P = FIT.profile(S, o=TP_TG_CLR)
+    ys, zs = [p[0] for p in P], [p[1] for p in P]
+    return max(ys) - min(ys), max(zs)
 
 
 @functools.lru_cache(maxsize=None)
 def _deck_halves(length, drop=0.0):
     """(tongue, groove) of the deck joint, `length` along X, in the joint frame (X the slide,
     Y across, Z down from the panel's underside once _deck_tg turns it over)."""
-    ten, cav, _S = FIT.halves("up", "down", TP_TG_CLR, length, 0.0, _DECK_HOST_W, size=DECK_FIT,
+    ten, cav, _S = FIT.halves(*TP_TG_PAIR, TP_TG_CLR, length, 0.0, _DECK_HOST_W, size=DECK_FIT,
                               drop=drop)
+    w, dz = deck_groove()
     bb = cav.val().BoundingBox()
-    assert bb.zmax <= TP_TG_DEPTH + 1e-6, (
-        "the deck groove reaches %.2f, past the reserved zone TP_TG_DEPTH %.2f" % (bb.zmax, TP_TG_DEPTH))
-    assert (T - 2 * bb.ymax) / 2 >= D.MIN_WALL_2P - 1e-6, (
-        "deck groove leaves %.2f of rail wall per side, under the tier" % ((T - 2 * bb.ymax) / 2))
+    assert bb.zmax <= dz + 1e-6, "the deck groove reaches %.2f, past deck_groove's %.2f" % (bb.zmax, dz)
+    from . import direct_bench as DB
+    assert (DB.BODY_WALL - w) / 2 >= D.MIN_WALL_2P - 1e-6, (
+        "deck groove leaves %.2f of wall per side, under the tier" % ((DB.BODY_WALL - w) / 2))
     return ten, cav
 
 
@@ -239,23 +257,42 @@ BOSS_H         = 5 * D.BEAD       # 4.0 (was 6.4)                              #
                                                  # so the plate BOTTOM stays flat -> prints -Z->+Z, user)
 JACK_BOSS_RELIEF = 2 * D.BEAD                      # 1.6 blind pocket in the deck underside over each boss
 JACK_MOUTH_Z   = ZPL_TOP + BOSS_H                  # plate NUT mouth = the boss TOP (screw threads down into it)
-# The leadscrew is a real M4 BUTTON-HEAD cap screw (headed, hex-socket drive) captured in the
-# deck: a counterbore seats the head, the shoulder bears on its floor, the shank threads down
-# through the plate nut. Turning the head from +Z walks the plate up/down.
-JACK_HEAD_D    = 7.6                               # M4 button-head cap screw head Ø (ISO 7380)
-JACK_HEAD_H    = 2.2                               # button-head height
-JACK_HEAD_Z    = TZ - (JACK_HEAD_H + 0.3)          # head SHOULDER (pocket floor) in the solid deck (=3.5)
-HEAD_POCKET_D  = JACK_HEAD_D + 0.4                 # Ø8 head counterbore, opens at the bed (deck top TZ)
-JACK_SCREW_L   = 20.0                              # NEW BOM part: M4×20 button-head leadscrew. 20 mm shank
-SKIRT_DEEP_BOT = JACK_HEAD_Z - JACK_SCREW_L        # the jack screws' tips: the deepest thing the
-                                                   # pickup region reserves anyway (-16.10)
+# The leadscrew is a real cap screw (headed, hex-socket drive) captured in the deck: a counterbore
+# seats the head, the shoulder bears on its floor, the shank threads down through the plate nut.
+# Turning the head from +Z walks the plate up/down.
+# IT IS AN M3 SOCKET HEAD CAP SCREW (user, 2026-12-01), not the M4 button head it was: at the v2
+# piece's width the M4's O8 head pocket stood 0.35 from the cavity's X wall at each +Y jack, a
+# wall no bead can lay. The M3's O5.9 pocket left 1.4 there; the jacks then moved 0.2 out for 1.6
+# (JACK_INSET_X). Same 2.5 mm key. The load is a pickup's weight.
+JACK           = M3H.M3                            # the jacks' thread and insert (cadkit's M3)
+JACK_HEAD_D    = 7.6                               # ISO 7380 M4 button head: NOT the jacks' any more,
+JACK_HEAD_H    = 2.2                               # kept for the optical board's M4 mount heads
+PJ_HEAD_D      = M3H.HEAD_D                        # 5.5 ISO 4762 M3 socket head
+PJ_HEAD_H      = M3H.HEAD_H                        # 3.0
+HEAD_SINK      = 0.3                               # a head's top under the deck top
+JACK_HEAD_Z    = TZ - (PJ_HEAD_H + HEAD_SINK)      # head SHOULDER (pocket floor) in the solid deck (=3.1)
+HEAD_POCKET_D  = PJ_HEAD_D + 0.4                   # Ø5.9 head counterbore, opens at the bed (deck top TZ)
+JACK_SCREW_L   = 16.0                              # M3 x 16 (m3_shcs_16, a length the instrument buys)
+JACK_TIP_Z     = JACK_HEAD_Z - JACK_SCREW_L        # -12.90
+# THE ENVELOPE IS HELD WHERE THE M4 x 20 JACKS' TIPS WERE (-16.10): the fret light's floor and the
+# motor stack are sized against it. The M3 x 16 tips stop
+# 3.2 inside it. An M3 x 20 would reach 0.8 past it and move everything underneath.
+SKIRT_DEEP_BOT = (TZ - (JACK_HEAD_H + HEAD_SINK)) - 20.0   # -16.10, the deepest thing in the pickup region
+assert JACK_TIP_Z >= SKIRT_DEEP_BOT, "the jack screws' tips reach below the piece's envelope"
+# With the plate at its LOWEST (as drawn, the deepest pickup) the tip is short of the insert's
+# bottom: the thread engaged there has to be a real bite. Every mm the plate rises adds a mm.
+# The plate cannot go lower and drop off the screw: it lands on the piece's rails (TRAY_CH).
+JACK_BITE_MIN  = JACK_MOUTH_Z - JACK_TIP_Z
+assert JACK_BITE_MIN >= JACK.min_bite, (
+    "the jack screw engages %.2f of its insert with the plate at its lowest (need %.2f)"
+    % (JACK_BITE_MIN, JACK.min_bite))
 # THE PICKUP PIECE'S ENVELOPE: the lowest it reaches anywhere in its travel. The screws are fixed
 # in Z (heads captured in the deck), the plate is drawn at its lowest, and the skirt stops at the
 # tips -- so it is the tips. Everything that sits under the piece (the motor bank's CAN tees as
 # it slides out, the fret light) clears THIS, not a number of its own.
 PIECE_Z_MIN = SKIRT_DEEP_BOT
-# TOP-ACCESS at the PLATE's clear zones (pickup-agnostic): TWO +Y plate corners + ONE
-# deep -Y. Equalise the two +Y = X LEVEL; the -Y jack = across-string tilt. The -Y jack is
+# TOP-ACCESS at the PLATE's clear zones (pickup-agnostic): TWO on the +Y side + ONE deep -Y.
+# Set the two +Y ones together = X LEVEL; the -Y jack = across-string tilt. The -Y jack is
 # nudged slightly off-CENTRE (JACK_MX_OFF) to free the CENTRE for the retention setscrew --
 # a plane is set by any 3 non-collinear points, so an off-centre tilt jack still levels fully.
 PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
@@ -265,13 +302,18 @@ PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
 # stay outboard of a pickup slid X_SLIDE its way (boss inner edge 25.8 against 25.3). So it
 # moves one bead in, and the arm ends at the boss's own radius instead of half a nub width
 # past the screw -- 0.83 of air to the wall, which a part that travels needs.
-JACK_INSET_X  = 38 * D.BEAD                       # 30.4: +Y jacks near the plate X-ends (toward the corners)
+# WHERE THE R1 OPTICAL BOARD'S DRIVER HOLE WAS CUT: the +X +Y jack as it stood then. The board is
+# made, so its hole does not follow the jack's 0.2 (and in v2 the piece slides under it anyway).
+OPT_JACK_XY   = (PICKUP_X_NOM + 38 * D.BEAD, 57 * D.BEAD)
 JACK_YP       = 57 * D.BEAD                        # 45.6: +Y corner jacks outboard of string 1, on the nubs
 JACK_YM       = PK_MAX_YM - 13 * D.BEAD             # -Y jack deep in the -Y zone (~-62.3), below the room edge, on its nub
-JACK_MX_OFF   = 12 * D.BEAD                        # 9.6 -Y jack X-nudge off centre: its boss clears the retention screw's HEAD by 1.2
-JACK_POS      = [(PICKUP_X_NOM + JACK_INSET_X, JACK_YP),
-                 (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
-                 (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
+JACK_MX_OFF   = 7 * D.BEAD                         # 5.6: the -Y jack +X of centre, the retention grub as far -X
+RET_DX        = -7 * D.BEAD                        # (2026-12-03: both +Y jacks are off the cavity's +Y edge now, at
+                                                   # +-JACK_PX_OFF, so the -Y jack has to stand near the middle or a
+                                                   # pickup slid -X tips the plate: at +11.2 its weight fell 0.41 OUTSIDE
+                                                   # the three jacks; at +5.6 it is 2.2 inside. The grub went -X by the
+                                                   # same: the two stay 11.2 apart as before, the clearances unchanged)
+# JACK_POS is set below CAVITY_Y: the +X jack stands off the cavity's +Y edge (JACK_PY).
 
 # ── plate SHAPE (user): GREEN pickup-area prism + 3 RED nubs out to the screws ────
 # The plate is JUST the usable pickup area (a green prism) plus nubs that reach the 3 jack
@@ -293,7 +335,8 @@ RET_WALL_H = 8.0                                   # +Y wall height above the pl
 # three things a grub never has to care about:
 #   * the head is O7.6 and turns just over the plate, so the axis stands 6 beads up: the head's
 #     underside clears the plate top by 1.0 (at 4 beads it was 0.6 INTO it);
-#   * the -Y jack's O9.2 boss has to stand outside the head's swing: JACK_MX_OFF 9.6;
+#   * the -Y jack's boss has to stand outside the head's swing: JACK_MX_OFF (9.6 with the
+#     M4 jack's O9.2 boss; 11.2 with the M3's, set by its head pocket);
 #   * it is driven from -Y, through the piece's skirt.
 # IT IS AN M4 x 20, a length the instrument already buys (user, 2026-10-07: fewer lengths on
 # the BOM, the full sweep kept). The reach does not depend on the length: seated, the tip
@@ -309,8 +352,8 @@ RET_BOSS_L = RET_SCREW_L - GRUB_SWEEP              # 14.5 -Y screw boss length (
                                                    # face at PK_MAX_YM (the LONGEST supported pickup's -Y face).
                                                    # Shorter pickups butt the +Y wall, so their -Y face sits +Y of
                                                    # here and the grub protrudes across open cavity to reach it.
-RET_SCREW_X = PICKUP_X_NOM                          # CENTRED (the -Y jack was nudged off centre to free it):
-                                                   # a centred setscrew stays on the pickup across the FULL
+RET_SCREW_X = PICKUP_X_NOM + RET_DX                 # (was CENTRED until 2026-12-03, see RET_DX; 5.6 off still
+                                                   # meets the pickup 7.7 in at the full slide) A centred setscrew stayed on the pickup across the FULL
                                                    # +/-X_SLIDE, unlike the old +14 offset (rode off the +X
                                                    # edge in the last ~0.7 mm of -X slide). The setscrew boss
                                                    # + jack nub are one part (the plate) so they overlap
@@ -344,14 +387,32 @@ NUB_W     = 14 * D.NOZZLE_D                        # 11.2 (was 11.0) nub/arm wid
 RET_RELIEF_W  = NUB_W + 2 * D.BEAD                 # the boss (NUB_W) + a bead of air each side
 CAVITY_X  = PLATE_X + 1.5                          # pickup cavity in the deck (green + clearance)
 CAVITY_Y  = PLATE_Y + 1.5
-# LIGHT FLANGE (user, 2026-09-17): the plate's BOTTOM reaches this far PAST the deck opening on
-# every side, so it laps the deck's underside instead of stopping 0.75 short of the opening --
-# the gap round its edge was a clear line of sight from the lit body out through the cavity.
-# 2.0 is what the room allows: probed through the plate's whole travel band, the ring outside
-# the cavity is clear of everything at +2.0 and hits the chassis at +3.0. It costs no lift
-# either -- the flange tops out 2.5 below the deck's underside at the jacks' highest (the boss
-# top reaches the head shoulder first, 8.53 up), so it never has to enter the opening.
-LIGHT_FLANGE = 2.0
+# NO LIGHT FLANGE ANY MORE (user, 2026-12-03). The plate used to reach 2.0 past the deck opening
+# all round (2026-09-17) to lap the deck's underside: v1 lit the whole body, and the gap round the
+# plate's edge was a line of sight out through the opening. Nothing lights the body now (the floor
+# LEDs are in a closed channel pointing down, the fret LEDs shine up through the deck), so the
+# plate sits INSIDE the opening, TRAY_AIR clear of it each side, and the opening's +X side needs
+# only the end wall (END_WALL_T).
+TRAY_AIR   = (CAVITY_X - PLATE_X) / 2                  # 0.75: the plate to the opening, each side
+END_WALL_T = D.MIN_WALL_2P                             # 1.6: the piece's end walls, flush with the opening
+# THE +X JACK IS OFF THE CAVITY'S +Y EDGE, AS FAR +X AS THE OPTICAL BOARD LETS A KEY IN (user,
+# 2026-12-02): at the +X +Y corner (dx +JACK_INSET_X) it stood under R2's optical board, which
+# reaches -X over the piece's +X strip. The head may sit partly under the board; the SOCKET may not:
+# a 90 degree 2.5 key's short leg goes straight down into it past the board's -X edge.
+# deck_v2_region.check_jack_key holds JACK_PX_OFF to that with the piece at its +X-most position.
+# JACK_PY: the insert boss's relief in the deck's underside stands two beads off the cavity.
+KEY_HEX_R  = 2.5 / math.sqrt(3.0)                  # 1.44: a 2.5 hex key's corner off its axis
+KEY_CLR    = 0.5                                   # ... and air from that corner to the board's edge
+# 2026-12-03: the opening's +X side is only the END_WALL_T wall now, so the +X jack is held inside
+# the piece: its boss relief keeps MIN_WALL_2P to the piece's +X face (the relief is the widest of
+# head pocket, relief and arm). The optical board reaches only END_WALL_T over the piece (user).
+# THE -X JACK MIRRORS IT (user, 2026-12-03): off the +Y edge too, so the piece's -X side is just the
+# end wall and the piece as narrow as the opening allows (the fretboard and UI stay toward +X).
+JACK_PX_OFF = CAVITY_X / 2 + END_WALL_T - D.MIN_WALL_2P - (JACK.boss_od + D.BEAD) / 2   # 21.68
+JACK_PY    = PLATE_CTR_Y + CAVITY_Y / 2 + D.MIN_WALL_2P + (JACK.boss_od + D.BEAD) / 2   # 58.43
+JACK_POS   = [(PICKUP_X_NOM + JACK_PX_OFF, JACK_PY),
+              (PICKUP_X_NOM - JACK_PX_OFF, JACK_PY),
+              (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
 MARKER_FRETS = {3, 5, 7, 9, 12, 15, 17, 19, 21, 24}
 
 # ── fret lines + fretboard border as a MATERIAL split, not an engraving ──────
@@ -414,6 +475,14 @@ def _fret_x(n):
     return D.NUT_BLOCK_X + (D.BRIDGE_X - D.NUT_BLOCK_X) * (1 - 2 ** (-n / 12.0))
 
 
+# THE FRET PANELS END ON THE LAST LIT FRET (user, 2026-12-03): the deck is cut along fret 24's +X
+# edge exactly, so the fret field ends there and the pickup region starts there. Fret 24 is then the
+# +X twin of fret 0: its window is the band at the panel's edge and its LEDs stand just inside it
+# (src.deck_v2). The UI station hangs off this edge (ui_panel.knob_x).
+LAST_FRET = 24
+FRET_END_X = _fret_x(LAST_FRET) + INLAY_W / 2     # -152.55: the fret panels' +X face
+
+
 def _mark_x(n):
     return (_fret_x(n) + _fret_x(n - 1)) / 2        # the centre of the space behind fret n
 
@@ -451,6 +520,25 @@ def _marker(n):
 PIECE_UP = (0.0, 0.0, -1.0)     # the DECK pieces print deck-DOWN: the top face (TZ) is on the
 
 
+# THE TRAY CANNOT BE LOWERED OFF ITS SCREWS (user, 2026-12-01: backed out too far, a jack screw lets
+# go of the tray, and getting it back meant the +X endplate off). The piece's two end walls carry a
+# 45 degree RAIL along their bottom edge, pointing inward, and the tray's X edges a matching chamfer
+# underneath: at the bottom of its travel the tray lands on the rails, TRAY_REST under the lowest
+# setting and inside the envelope (SKIRT_DEEP_BOT). A screw backed out past that comes up out of
+# the deck with the tray still in place under it, and threads back in from above.
+# The tray can no longer come up from below past the rails: it SLIDES IN FROM +Y, along them
+# (deck_v2_region.tray_slide_clear sweeps it).
+TRAY_CH   = 1.2                                    # the chamfer, of the tray's 2.0: a bead's land left
+TRAY_REST = ZPL_BOT - SKIRT_DEEP_BOT               # 0.07: the rails catch the tray this far under the lowest setting
+RAIL_Y1   = JACK_YP - NUB_W / 2 - 1.0              # the rails (and the end walls) stop short of the -X jack's arm
+
+
+def _prism_y(pts, y0: float, y1: float) -> cq.Workplane:
+    """The (x, z) polygon `pts` run from y0 to y1."""
+    w = cq.Wire.makePolygon([cq.Vector(x, y0, z) for x, z in pts], close=True)
+    return cq.Workplane("XY").add(cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), cq.Vector(0, y1 - y0, 0)))
+
+
 def _pickup_zplate():
     """The height plate: a GREEN pickup-area prism (the pickup rests on it; X-slide room)
     plus 3 NUBS reaching the leadscrew NUTS (user's green+red shape). PRINTS -Z->+Z with a
@@ -458,18 +546,17 @@ def _pickup_zplate():
     from the boss top; the screw tail passes through a Ø4.4 hole in the flat plate). RETENTION
     (user): a +Y WALL the pickup butts + a -Y horizontal grub that pushes it +Y against the
     wall, locking the pickup to the PLATE only (so the plate still travels)."""
-    # the prism is the DECK OPENING plus LIGHT_FLANGE round -Y/-X/+X (+Y stops at the wall), not the pickup's own footprint:
-    # the pickup only needs PLATE_X x PLATE_Y to rest and slide on, but the plate is also the
-    # lid over a lit body, and light does not care where the pickup ends (user)
-    fy0 = PLATE_CTR_Y - CAVITY_Y / 2 - LIGHT_FLANGE    # -Y: the flange laps the deck
-    plate = box_at(CAVITY_X + 2 * LIGHT_FLANGE, PLATE_Y1 - fy0, ZPL_T,   # +Y: no flange
+    # the prism is the pickup's rest-and-slide area, PLATE_X x PLATE_Y, inside the deck opening
+    # (TRAY_AIR round it; no light flange since 2026-12-03)
+    fy0 = PLATE_Y0
+    plate = box_at(PLATE_X, PLATE_Y1 - fy0, ZPL_T,
                    x=PICKUP_X_NOM, y=(fy0 + PLATE_Y1) / 2, z=(ZPL_BOT + ZPL_TOP) / 2)
     for jx, jy in JACK_POS:
         dx, dy = jx - PICKUP_X_NOM, jy - PLATE_CTR_Y
         if abs(dx) - PLATE_X / 2 >= abs(dy) - PLATE_Y / 2:      # jack juts past the green in X -> X-arm
             sg = 1.0 if dx > 0 else -1.0
             xe = PICKUP_X_NOM + sg * PLATE_X / 2
-            xa, xb = xe - sg * NUB_W / 2, jx + sg * M4.boss_od / 2    # root in the plate .. boss edge
+            xa, xb = xe - sg * NUB_W / 2, jx + sg * JACK.boss_od / 2  # root in the plate .. boss edge
             plate = plate.union(box_at(abs(xb - xa), NUB_W, ZPL_T,
                                        x=(xa + xb) / 2, y=jy, z=(ZPL_BOT + ZPL_TOP) / 2))
         else:                                                  # -> Y-arm
@@ -478,10 +565,11 @@ def _pickup_zplate():
                                        x=jx, y=(jy + ye) / 2, z=(ZPL_BOT + ZPL_TOP) / 2))
         # LEADSCREW NUT boss ON TOP (flat plate bottom): Ø8 boss up from the plate, Ø6×5
         # insert pocket down from the boss top, Ø4.4 screw-tail clearance on through the plate.
-        plate = plate.union(cyl(M4.boss_od, BOSS_H, z=ZPL_TOP).translate((jx, jy, 0.0)))
-        plate = plate.cut(cyl(M4.insert_pilot_d, M4.insert_depth + 0.6,
-                              z=JACK_MOUTH_Z - M4.insert_depth).translate((jx, jy, 0.0)))
-        plate = plate.cut(cyl(M4.shaft_clr_d, (JACK_MOUTH_Z - M4.insert_depth) - (ZPL_BOT - 2),
+        # (the M3 jacks, 2026-12-01: cadkit's fitted pocket, heat-set, 4.3 deep -- 0.3 into the plate)
+        plate = plate.union(cyl(JACK.boss_od, BOSS_H, z=ZPL_TOP).translate((jx, jy, 0.0)))
+        plate = cut_fitted_insert(JACK, plate, (jx, jy, JACK_MOUTH_Z), (0.0, 0.0, -1.0), HEAT_SET,
+                                  overshoot=0.6, print_up=(0.0, 0.0, 1.0), roof=False)
+        plate = plate.cut(cyl(JACK.shaft_clr_d, (JACK_MOUTH_Z - JACK.insert_depth) - (ZPL_BOT - 2),
                               z=ZPL_BOT - 2).translate((jx, jy, 0.0)))
     # +Y RETENTION WALL (rises from the plate top; the pickup +Y face butts its -Y face)
     plate = plate.union(box_at(PM.PK_W, RET_WALL_YP, RET_WALL_H,
@@ -499,6 +587,14 @@ def _pickup_zplate():
     plate = cut_insert_bore(M4, plate, (RET_SCREW_X, ret_face_y, RET_SCREW_Z), (0, 1, 0),
                             clr_len=RET_BOSS_L - M4.insert_depth + 1.0,
                             reason="set screw: -Y pickup-retention grub, must not self-tap")
+    # THE TRAY'S TWO X EDGES ARE CHAMFERED UNDERNEATH (TRAY_CH): they land on the piece's rails
+    # (see TRAY_CH). Only where the rails run: short of the +Y jacks' arms.
+    hx = PLATE_X / 2
+    for sg in (1.0, -1.0):
+        xe = PICKUP_X_NOM + sg * hx
+        pts = [(xe + sg * 1.0, ZPL_BOT - 1.0), (xe - sg * (TRAY_CH + 1.0), ZPL_BOT - 1.0),
+               (xe + sg * 1.0, ZPL_BOT + TRAY_CH + 1.0)]
+        plate = plate.cut(_prism_y(pts, fy0 - 1.0, RAIL_Y1 + 1.0))
     # the lead slot, LAST: every union above would refill it (see LEAD_SLOT_W)
     plate = plate.cut(box_at(LEAD_SLOT_L, LEAD_SLOT_W, ZPL_T + 2.0,
                              x=PICKUP_X_NOM, y=LEAD_SLOT_Y, z=(ZPL_BOT + ZPL_TOP) / 2))

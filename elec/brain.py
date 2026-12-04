@@ -138,8 +138,19 @@ def _diode(tag, value, desc, k, a, fp="Diode_SMD:D_SOD-523"):
     return _two(tag, "D", value, desc, fp, k, a)
 
 
+# PCB_QUALITY M40 (manual review, 2026-11-30): a part chosen for a critical parameter says so
+# where it is defined, with the parameter and "DO NOT SUBSTITUTE". brain_board._renumber moves
+# every brain-local ref named in a description, so these lines name refs only where the
+# brain-local one is meant.
+NFET_DNS = ("DO NOT SUBSTITUTE: NCEP4090GU -- 40 V, RDS(on) specified at a 4.5 V gate and ohmic at "
+            "3.5 V (the port switches' gate-drive margin, M19)")
+CAP_2220_DNS = "DO NOT SUBSTITUTE: X7R, 50 V (the rail runs 21-25.7 V)"
+
+
 def _nfet(tag, desc, d, g, s, value="NCEP4090GU"):
     """NCEP4090GU DFN5x6: 1-3 S, 4 G, 5 the drain tab (see the open items)."""
+    if value == "NCEP4090GU":
+        desc = desc + ". " + NFET_DNS
     q = _part(tag, "Q_NMOS", value, desc, FET_FP,
               [Pin(num=n, func=P) for n in range(1, 6)])
     s += q[1], q[2], q[3]
@@ -148,9 +159,10 @@ def _nfet(tag, desc, d, g, s, value="NCEP4090GU"):
     return q
 
 
-def _small(tag, desc, d, g, s):
-    """2N7002 SOT-23: 1 G, 2 S, 3 D (CJ datasheet p.1, LCSC C8545)."""
-    q = _part(tag, "Q_NMOS", "2N7002", desc + " (LCSC C8545)", SOT23,
+def _small(tag, desc, d, g, s, value="2N7002", lcsc="C8545"):
+    """SOT-23 NMOS, 1 G, 2 S, 3 D: 2N7002 (CJ datasheet p.1, LCSC C8545) or BSS138-7-F
+    (Diodes DS30144 p.1 top view, LCSC C40912)."""
+    q = _part(tag, "Q_NMOS", value, desc + " (LCSC %s)" % lcsc, SOT23,
               [Pin(num=1, func=P), Pin(num=2, func=P), Pin(num=3, func=P)])
     g += q[1]
     s += q[2]
@@ -197,7 +209,9 @@ def _tps2553(tag, desc, vin, en, out, fault, ilim_r, ilim_val, gnd):
 def _ts3usb221a(tag, what):
     """TI TS3USB221A, SCDS277C table 4-1 (RSE): 1 1D+ 2 1D- 3 2D+ 4 2D- 5 GND 6 OE 7 D- 8 D+
     9 S 10 VCC; OE low enables, S low D = 1D (motor_ctrl's helper, the same part)."""
-    return _part(tag, "TS3USB221A", "TS3USB221ARSER", what + ", LCSC C128396",
+    return _part(tag, "TS3USB221A", "TS3USB221ARSER", what + ", LCSC C128396. DO NOT SUBSTITUTE: the "
+                 "TS3USB221A as ordered, not the plain TS3USB221 the panel and service switches "
+                 "carry on the same land: two different parts",
                  "Package_DFN_QFN:Texas_UQFN-10_1.5x2mm_P0.5mm",
                  [Pin(num=1, name="1D+", func=P), Pin(num=2, name="1D-", func=P),
                   Pin(num=3, name="2D+", func=P), Pin(num=4, name="2D-", func=P),
@@ -253,6 +267,92 @@ CH32_IO = {
     "LOW_PWR_IN": 29,                           # PB10: minimal mode, as J11 carries it
     "MCU_IRQ": 43,                              # PA8: -> CM5 GPIO4
 }
+
+
+# ── +24V NEVER OVER 28 V AT A TMC2209 (user, 2026-11-24) ─────────────────────────────────────
+# The SERVO42Ds are gone (user + brenner, 2026-11-24: raw NEMA17s, ten TMC2209s and a CH32V203
+# on the connector board, $33 an instrument). The TMC2209's VS (TMC2209-LA-T datasheet, LCSC
+# C2150710, PDF p.72 "Absolute Maximum Ratings"): 5.5-29 V operating, -0.5..32 V with an
+# inductive load, 33 V for supply ringing. 28 V is the design ceiling: a volt under operating. Two ways over it, one guard each, in an order
+# that never lets one guard trip another (lead, 2026-11-24: written as a check, with tolerances):
+#   regulation   LM5122 FB 1.2 V +-1 % (SNVS954H EC table), R103-R105 1 %, + the load-release
+#                overshoot dI / (2 pi fc Cout) = 4.5 / (2 pi 1.5 k 715 u) = 0.67 V (fc: the loop note)
+#   U15 OVP      TLV6700 INB- (SNVSAV2B, Pin Functions: OUTB LOW when INB- > VITP), VIT+ 396-404 mV
+#                over temperature (LCSC C2868382, PDF p.5, 7.5 EC table), R39 / R45 0.1 %: pulls the LM5122's UVLO low,
+#                switching stops; the rail then falls to VIN (<= 20 V PD) through Q9's body
+#   the clamp    the CONNECTOR BOARD's active shunt at the drivers' VM bulk (TL431-class 0.5 % ref,
+#                0.1 % divider): the drivers push the motors' braking energy back into VM (TI
+#                SSZTCH8: a DRV8840's 24 V rail pumped to 32 V), and a boost cannot take it back.
+#                Its window is set HERE so the brain's OVP never sits above it.
+#   D3 SMCJ26A   VBR >= 28.9 V: never conducts below the clamp. It is the FAULT backstop (a clamp
+#                failed open, a surge past its rating) and sits ABOVE the TMC2209's 28 V by
+#                construction -- no TVS at a 24 V stand-off clamps under 28 V.
+V24_STACK = {
+    "fb_ref": (1.188, 1.212), "fb_top": 49.9 + 0.825, "fb_bot": 2.67, "fb_tol": 0.01,
+    "overshoot": 4.5 / (2 * 3.14159 * 1.5e3 * 715e-6),
+    "ovp_ref": (0.396, 0.404), "ovp_top": 649.0, "ovp_bot": 10.0, "ovp_tol": 0.001,
+    "clamp_ref": (2.4826, 2.5074), "clamp_top": 100.0, "clamp_bot": 9.98, "clamp_tol": 0.001,
+    "clamp_loop": 0.05,          # the shunt's own error at full current (TL431 gain, FET gm)
+    # the TL431's reference pin draws up to 4 uA (TI SLVS543 Iref max) through the divider's top
+    # resistor. Built as 10k over 2 x 499R (connector_board.py R31-R33: this ratio at a tenth of
+    # the impedance), that lifts the threshold 0.04 V; at 100k it would have been 0.4 V
+    "clamp_iref_v": 4e-6 * 10e3,
+    # ...and its reference falls up to 2.7 mV per volt on the cathode (SLVS543 dVref/dVKA, 10 V -
+    # Vref row). The connector board's cascode (Q5) holds the cathode at 6.3 V or less: 3.8 V
+    # over the Vref it is specified at, times the divider's 11.02
+    "clamp_vka_v": 2.7e-3 * (6.3 - 2.5) * (1 + 100.0 / 9.98),
+    "tmc_max": 28.0, "d3_vbr_min": 28.9,
+}
+
+
+def v24_stack(k=V24_STACK, say=False):
+    """Every bound of the 24 V guard stack, worst case. Raises unless
+    regulation + overshoot < OVP min, OVP max < clamp min, clamp max < 28 V < D3's VBR min."""
+    def div(ref, top, bot, tol, hi):
+        return ref * (1 + top * (1 + tol if hi else 1 - tol) / (bot * (1 - tol if hi else 1 + tol)))
+    reg_max = div(k["fb_ref"][1], k["fb_top"], k["fb_bot"], k["fb_tol"], True) + k["overshoot"]
+    ovp = (div(k["ovp_ref"][0], k["ovp_top"], k["ovp_bot"], k["ovp_tol"], False),
+           div(k["ovp_ref"][1], k["ovp_top"], k["ovp_bot"], k["ovp_tol"], True))
+    clamp = (div(k["clamp_ref"][0], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], False)
+             - k.get("clamp_vka_v", 0.0),
+             div(k["clamp_ref"][1], k["clamp_top"], k["clamp_bot"], k["clamp_tol"], True) + k["clamp_loop"]
+             + k.get("clamp_iref_v", 0.0))
+    rows = [("regulation + overshoot (max)", reg_max), ("U15 OVP trip", ovp),
+            ("connector-board clamp", clamp), ("TMC2209 VS ceiling", k["tmc_max"]),
+            ("D3 SMCJ26A VBR (min)", k["d3_vbr_min"])]
+    if say:
+        for n, v in rows:
+            print("  %-30s %s V" % (n, ("%.2f .. %.2f" % v) if isinstance(v, tuple) else "%.2f" % v))
+    assert reg_max < ovp[0], "the OVP can trip on regulation: %.2f >= %.2f" % (reg_max, ovp[0])
+    assert ovp[1] < clamp[0], "the clamp can conduct under the OVP: %.2f >= %.2f" % (ovp[1], clamp[0])
+    assert clamp[1] < k["tmc_max"], "the clamp lets VS reach %.2f V" % clamp[1]
+    assert k["tmc_max"] < k["d3_vbr_min"], "D3 conducts inside the TMC2209's range"
+    return dict(reg_max=reg_max, ovp=ovp, clamp=clamp)
+
+
+# The clamp's load (lead, 2026-11-24: the worst braking energy, ten motors at once from top speed).
+# Rotor: the 17HM19-2004S, 82 g cm^2 (StepperOnline's figure as the Voron wiki's stepper table and
+# klipper_tmc_autotune's motor_database carry it; the official PDF sits behind a bot check) + the
+# Tr8x2 screw, ~3 g cm^2 (steel, d 8, 100 mm): 85. Top speed: what the bench's whole tone needs
+# (lead, 2026-11-24): 0.52 turn (a whole tone, string 1's model, bench 11-02) in 39 ms is, on a
+# triangular profile, a 2 x 0.52 / 0.039 s peak = 26.7 rev/s = 1600 rpm. (Above what this motor
+# reaches at 24 V: Ke ~ 0.46 N m / (2 sqrt2 A) = 0.163 V s, so its back-EMF meets the rail near
+# 1400 rpm -- the speed bounds the regen from above.) A string's tension gives back 0.15 J on a
+# whole-tone drop (0.010" plain, 120 N, 0.6 m: 1/2 T stretch x (1 - 0.8^2)). Nothing credited to
+# the windings' own I^2 R: worst case. 2.6 J into the clamp.
+REGEN = {"motors": 10, "J": 85e-7, "rpm": 1600.0, "string_J": 0.15, "cbulk": 715e-6, "v0": 24.0}
+
+
+def regen_energy(k=REGEN, v_clamp=27.6):
+    import math
+    w = k["rpm"] * 2 * math.pi / 60
+    rotor = k["motors"] * 0.5 * k["J"] * w * w
+    strings = k["motors"] * k["string_J"]
+    caps = 0.5 * k["cbulk"] * (v_clamp ** 2 - k["v0"] ** 2)
+    return dict(rotor=rotor, strings=strings, caps=caps, clamp=rotor + strings - caps)
+
+
+v24_stack()
 
 
 def brain(merged=None):
@@ -313,9 +413,10 @@ def brain(merged=None):
     if not merged:
         _jst("J11", "S6B-PH-SM4-TB", "logic to / from the brain board (harness.BRAIN_SIGNAL)",
              PH6_SIDE, harness.BRAIN_SIGNAL, dict(link, GND=gnd), power=())
-    _cap("C1", "22uF/50V", "VIN bulk at the inlet, AHEAD of the switch", vin, gnd, C2220)
+    _cap("C1", "22uF/50V", "VIN bulk at the inlet, AHEAD of the switch. " + CAP_2220_DNS, vin, gnd, C2220)
     _cap("C2", "100nF/50V", "VIN HF bypass at J10", vin, gnd)
-    _diode("D1", "SMF24A", "VIN clamp, 200 W (LCSC C169430)", vin, gnd, "Diode_SMD:D_SOD-123F")
+    _diode("D1", "SMF24A", "VIN clamp, 200 W (LCSC C169430). DO NOT SUBSTITUTE: the 24 V stand-off "
+           "and its clamp, chosen for VIN_BRAIN", vin, gnd, "Diode_SMD:D_SOD-123F")
 
     # ── Q2: THE POWER SWITCH, on the 5-20 V input (the old output panel's, re-biased) ──────
     # output_panel's Q2 switched a fixed 24 V with a 330k / 150k gate divider: -7.5 V of drive.
@@ -323,9 +424,13 @@ def brain(merged=None):
     # to the drivers -> -4.1 V at 5 V in (SQD50P06 is specified at -4.5 V; ~3 A on a phone
     # charger is 0.2 W), and D12, a 12 V zener gate to source, holds 20 V in to -12 V against
     # the part's +-20. C49 (gate-drain) is the soft start: the brain board's VIN inrush.
+    # -4.1 V at 5 V is FULLY ON (brain manual review M19, 2026-11-29): Vishay 69098 p.3 Fig. "Output
+    # Characteristics" draws VGS 10 V thru 4 V as one ohmic bundle past 60 A, and the transfer curve
+    # passes 50 A at 3.5 V. With Vth 0.5 V over typical that still leaves 3 A deep in the ohmic region.
     # The pull-down is Q3 AND Q10 in series: the button (or PWR_HOLD) AND BRAIN_EN.
     q2 = _part("Q2", "Q_PMOS", "SQD50P06-15L", "VIN power switch, P-channel 60 V 15.5 mOhm "
-               "(LCSC C3281500); the tab is the switched VIN, electrically live",
+               "(LCSC C3281500); the tab is the switched VIN, electrically live. DO NOT SUBSTITUTE: "
+               "-60 V, ohmic at a -4.1 V gate (the 5 V-input case, M19), and the live tab",
                "Package_TO_SOT_SMD:TO-252-2",
                [Pin(num=1, name="G", func=P), Pin(num=2, name="D", func=P),
                 Pin(num=3, name="S", func=P)])
@@ -338,7 +443,15 @@ def brain(merged=None):
     _diode("D12", "BZT52C12T-7", "Q2 gate clamp, 12 V: 20 V in stays inside +-20 V "
            "(LCSC C507911)", vin, gate)
     _cap("C48", "1uF/25V", "Q2 gate-source: holds it off through a live plug-in", vin, gate)
-    _cap("C49", "22nF/50V", "Q2 gate-drain: the soft-start slope", gate, vin_sw)
+    # ⚠ 470 nF, NOT 22 nF (brain manual review M16, 2026-11-29). Q2 closes into VIN_SW's 44 uF AND the
+    # boost's 770 uF output (C305-C309, C313/C314), which charges with it through the high-side
+    # FET's body diode: ~814 uF. On the Miller plateau R50 carries (VIN - ~3 V) / 22k = 0.74 mA at
+    # 20 V, so 22 nF slewed 33 V/ms -- ~27 A for 0.6 ms into a 3.25 A PD contract. 470 nF: ~1.6
+    # V/ms, ~1.3 A for ~13 ms at 20 V (~1.8 A with X7R at 20 V bias); SQD50P06-15L SOA (Vishay
+    # 69098 p.4) allows ~5 A at 20 V on its 10 ms / DC line. 0.16 A at 5 V in. The connector
+    # board's VM bulk adds to the 814 uF: ~2 mF more before the contract's 3.25 A is reached.
+    _cap("C49", "470nF/50V", "Q2 gate-drain: the soft-start slope, ~1.3 A into ~814 uF at 20 V",
+         gate, vin_sw, "Capacitor_SMD:C_0603_1608Metric")
     sw_gate, sw_sense, sw_mid = Net("SW_GATE"), Net("SW_SENSE"), Net("SW_PU_MID")
     _small("Q3", "power-switch driver: the button (or PWR_HOLD)", pull, sw_gate, mid)
     _small("Q10", "power-switch driver: BRAIN_EN from the brain board", mid,
@@ -398,7 +511,8 @@ def brain(merged=None):
     b = {k: Net("BST_" + k) for k in ("VIN", "UVLO", "SS", "RT", "FB", "COMP", "SLOPE", "RES",
                                       "LO", "VCC", "SW", "HO", "BST", "CSPF", "CSNF", "LMID",
                                       "COMPMID", "FBMID")}
-    u20 = _fix("U20", "LM5122PWPR", "synchronous boost controller, HTSSOP-20 (LCSC C77241)",
+    u20 = _fix("U20", "LM5122MHX/NOPB", "synchronous boost controller, HTSSOP-20 (LCSC C77241). DO NOT "
+               "SUBSTITUTE: the exact orderable, the 20-pin PWP; the LM5122Z is a 24-pin part",
                "Package_SO:Texas_PWP0020A", range(1, 22))
     Net("U20_SYNCOUT_NC").connect(u20[1])
     gnd += u20[2], u20[9], u20[15], u20[21]   # OPT (master), AGND, PGND, the pad
@@ -425,7 +539,8 @@ def brain(merged=None):
     # had none of (global sourcing / consigned, 2026-11-13): the search then was held to 17 x 17;
     # this one is SMALLER (16.5 x 15.5 x 7.0), so it lands inside the old outline, pads on X.
     _two("L4", "L", "APS1513M100F", "boost inductor, Coilank APS1513M100F = Bourns SRP1513CA-100M "
-         "(LCSC C49261410): 10 uH, Isat 30 A, Irms 19 A, shielded",
+         "(LCSC C49261410): 10 uH, Isat 30 A, Irms 19 A, shielded. DO NOT SUBSTITUTE: Isat 30 A, "
+         "above the boost's cycle-by-cycle current limit",
          "Steel:L_Bourns_SRP1513CA_15.5x16.5mm", b["LMID"], b["SW"])
     _res("R109", "4mR 1W", "boost current sense, VIN side of L4 (TI's 4 mR)", vin_sw,
          b["LMID"], "Resistor_SMD:R_2512_6332Metric")
@@ -451,17 +566,46 @@ def brain(merged=None):
     _nfet("Q9", "boost high-side (synchronous) switch, SW to +24V", v24, b["HO"], b["SW"])
     _diode("D17", "1N4148WT", "boost bootstrap VCC -> BST, 75 V (LCSC C917006)", b["BST"],
            b["VCC"])
-    _cap("C99", "100nF/50V", "boost bootstrap, BST to SW", b["BST"], b["SW"])
-    _cap("C98", "4.7uF/25V", "LM5122 VCC (7.6 V) bypass", b["VCC"], gnd, C0805)
+    # PAD 2 (SW) IS SOLID IN THE SWITCH-NODE POUR, BY DECISION (manual review M29, 2026-11-30): no
+    # thermal relief in the bootstrap loop. Pad 1 has one 0.2 mm track; the uneven heat-sinking
+    # of an 0402 is accepted for the loop's inductance.
+    _cap("C99", "100nF/50V", "boost bootstrap, BST to SW; pad 2 (SW) solid in the switch-node pour "
+         "by decision, M29 2026-11-30: the bootstrap loop", b["BST"], b["SW"])
+    # 10 uF, not 4.7 (brain manual review M4/M7, 2026-11-29): "when operating with a VIN voltage
+    # less than 6 V, the value of VCC capacitor must be 4.7 uF or greater" (SNVS954H p.16) and this
+    # boost starts at 4.49 V on a 5 V contract; a 4.7 uF 25 V X5R 0805 at 7.6 V keeps less than that.
+    # 10 uF keeps >= 4.7 at bias, is 100x C99 (CBST >= 10x) and inside the 1-47 uF range.
+    _cap("C98", "10uF/25V", "LM5122 VCC (7.6 V) bypass, >= 4.7 uF at bias", b["VCC"], gnd, C0805)
     _res("R108", "3R", "LM5122 VIN filter (TI's 3R / 0.47 uF)", vin_sw, b["VIN"],
          "Resistor_SMD:R_0603_1608Metric")
-    _cap("C97", "470nF/50V", "LM5122 VIN filter", b["VIN"], gnd, C0603)
+    _cap("C97", "2.2uF/50V", "LM5122 VIN filter: 2.2-4.7 uF asked when VIN can be under 8 V "
+         "(SNVS954H p.38); was 470 nF until the manual review, 2026-11-30", b["VIN"], gnd, C0603)
     _res("R100", "36k5 1%", "LM5122 RT: 250 kHz (TI's)", b["RT"], gnd)
     _res("R101", "49k9 1%", "UVLO top -- also the 0.5 V hysteresis (10 uA)", vin_sw, b["UVLO"])
     _res("R102", "18k2 1%", "UVLO bottom: on at 4.49 V", b["UVLO"], gnd)
     _res("R103", "49k9 1%", "FB top, first half (TI's 49k9 + 825R)", v24, b["FBMID"])
     _res("R104", "825R 1%", "FB top, second half", b["FBMID"], b["FB"])
-    _res("R105", "2k67 1%", "FB bottom: 1.2 x (1 + 50.725/2.67) = 24.0 V", b["FB"], gnd)
+    _res("R105", "2k67 1%", "FB bottom: 1.2 x (1 + 50.725/2.67) = 24.0 V. DO NOT SUBSTITUTE: 2k67 "
+         "1 % sets the boost's 24.0 V", b["FB"], gnd)
+    # U15: THE OVP (v24_stack). The LM5122 has none of its own (SNVS954H 8.1.5 and TI SSZT626 add
+    # one on UVLO). TLV6700 DDC: 1 OUTA, 2 GND, 3 INA+, 4 INB-, 5 VDD, 6 OUTB (SNVSAV2B Pin
+    # Functions). INB- watches +24V; OUTB pulls UVLO under the shutdown level, R101 is its
+    # pull-up. INA+ sits at VDD (its OUTA stays off, unused). VDD from the always-on 5 V, so the
+    # guard is up before the boost starts. Releases at 5.5 mV hysteresis (~0.36 V): a hiccup.
+    ovp_s, ovp_a = Net("OVP_SENSE"), Net("OVP_OUTA_NC")
+    u15 = _fix("U15", "TLV6700DDCR", "+24V OVP: OUTB pulls the LM5122's UVLO low above 26.4 V "
+               "(TI SNVSAV2B; LCSC C2868382)", "Package_TO_SOT_SMD:TSOT-23-6", range(1, 7))
+    ovp_a += u15[1]
+    gnd += u15[2]
+    v5a += u15[3], u15[5]
+    ovp_s += u15[4]
+    b["UVLO"] += u15[6]
+    _res("R39", "649k 0.1%", "OVP divider top: 0.400 x (1 + 649/10) = 26.36 V (v24_stack). DO NOT "
+         "SUBSTITUTE: 0.1 % -- the OVP threshold's tolerance", v24, ovp_s,
+         "Resistor_SMD:R_0603_1608Metric")
+    _res("R45", "10k 0.1%", "OVP divider bottom. DO NOT SUBSTITUTE: 0.1 % -- the OVP threshold's "
+         "tolerance", ovp_s, gnd, "Resistor_SMD:R_0603_1608Metric")
+    _cap("C60", "100nF", "U15 VDD bypass", v5a, gnd)
     # CHECKED AT 5 V IN (lead, 2026-11-17: U20's UVLO is 4.49 V, so a 5 V-only source can run
     # the boost). D = 0.79; at a 5 V / 3 A source's 13.5 W out, Rload 43 R. Above the power
     # pole the loop is (1-D) R106 / (2 pi A Rs Cout Rtop), A = 10 (SNVS954H p.11), Cout ~715 uF
@@ -484,21 +628,25 @@ def brain(merged=None):
     # 20 V). OUT: the pulsed current, Iout D / (fsw dV) = 4.5 x 0.625 / (250 k x 0.24 V) = 47 uF
     # for 1 % ripple from the ceramics ALONE (the polymers carry the RMS): five (55 uF).
     for k in range(2):
-        _cap("C%d" % (92 + k), "22uF/50V", "boost input bulk, after Q2", vin_sw, gnd, C2220)
+        _cap("C%d" % (92 + k), "22uF/50V", "boost input bulk, after Q2. " + CAP_2220_DNS, vin_sw, gnd, C2220)
     _cap("C96", "100nF/50V", "VIN_SW HF bypass at the boost", vin_sw, gnd)
     for k in range(5):
         _cap("C%d" % (105 + k), "22uF/50V", "boost output ceramic, ahead of the polymers "
-             "(TI: ceramics first)", v24, gnd, C2220)
+             "(TI: ceramics first). " + CAP_2220_DNS, v24, gnd, C2220)
     for tag in ("C113", "C114"):
         # 50 V (2026-11-14): the SMCJ26A rail reaches 37.6 V; two carry 7 A of ripple against
         # the ~5.8 A RMS at 9 V in (Iout sqrt(D / (1 - D)))
-        _cap(tag, "330uF/50V", "boost output bulk, polymer, jieerrui MA50V330M10X12: 3.5 A ripple, "
-             "20 mOhm; 10 mm base on the 10x10.5 land, 12.5 mm TALL (LCSC C53120968)", v24, gnd,
+        _cap(tag, "MA50V330M10X12", "boost output bulk, 330 uF 50 V polymer, jieerrui: 3.5 A ripple, "
+             "20 mOhm; 10 mm base on the 10x10.5 land, 12.5 mm TALL (LCSC C53120968). DO NOT "
+             "SUBSTITUTE: solid polymer, 20 mohm, 3.5 A ripple, 12.5 mm tall -- not a wet "
+             "electrolytic", v24, gnd,
              "Capacitor_SMD:CP_Elec_10x10.5")
     _cap("C115", "100nF/50V", "+24V HF bypass", v24, gnd)
     # SMCJ26A (lead, 2026-11-14): the 24A's 24 V stand-off sat under the 26.4 V steady figure;
     # the 26A reaches 37.6 V at the 20 A surge bound (the 28A: 41.1 V, over the LMR33630s' 38 V)
-    _diode("D3", "SMCJ26A", "+24V clamp, 1.5 kW -- ten stepper drivers' kick lands here",
+    _diode("D3", "SMCJ26A", "+24V clamp, 1.5 kW -- ten stepper drivers' kick lands here. DO NOT "
+           "SUBSTITUTE: the SMC package's 1.5 kW and the 26 V stand-off -- the 24A's stand-off is "
+           "under the rail, and this clamp stays under the 50 V parts on +24V",
            v24, gnd, "Diode_SMD:D_SMC")
 
     # ── U7: +5V_AUX -- the buck cell (brain_board's U5), always on with the 24 V ───────────
@@ -556,11 +704,14 @@ def brain(merged=None):
     vcc5, fb5, en5, comp5, comp5_z, fsw5 = (Net("VCC5"), Net("FB5"), Net("EN5"), Net("COMP5"),
                                            Net("COMP5_Z"), Net("FSW5"))
     vin_f = Net("VIN_CM5")
-    _two("F1", "Fuse", "JFC1206-1400FS", "4 A 63 V: a shorted U5 must not take VIN_BRAIN down "
-         "(25 W at a 9 V contract is 3.1 A in)", "Fuse:Fuse_1206_3216Metric", vin, vin_f)
+    _two("F1", "Fuse", "JFC1206-1400FS", "4 A 63 V: carries 25 W at a 9 V contract (3.1 A in) and protects the copper "
+         "against a soft fault; it opens only at 2.5 x In (10 A, JDT C136349 p.2), which two 3.25 A "
+         "contracts cannot supply, so a hard U5 short is caught by the chargers' OCP, not by F1. DO NOT "
+         "SUBSTITUTE: 4 A, 63 V, as audited (power_paths)", "Fuse:Fuse_1206_3216Metric", vin, vin_f)
     u5 = _part("U5", "TPS552892-Q1", "TPS552892QWRYQRQ1",
                "36 V 8 A fully integrated buck-boost, VIN_BRAIN 4-20 V -> 5.19 V for the CM5; "
-               "resistor-set, no I2C (LCSC C22375748; TI SLVSGT7)",
+               "resistor-set, no I2C (LCSC C22375748; TI SLVSGT7). DO NOT SUBSTITUTE: the exact "
+               "orderable TPS552892QWRYQRQ1 (VQFN-HR-21, resistor-set)",
                "Steel:Texas_RYQ0021B_VQFN-HR-21_3x5mm_P0.5mm",
                [Pin(num=n, func=P) for n in range(1, 22)])
     en5 += u5[1]                               # EN/UVLO: 1.15 V logic high, 1.23 V UVLO
@@ -599,12 +750,16 @@ def brain(merged=None):
     boot2 += u5[19]
     boot1 += u5[20]
     _two("L2", "L", "FXL0630-4R7-M", "4.7 uH, Isat 9 A, 33 mOhm, 7 x 6.6 (LCSC C167220): worst "
-         "peak 6.25 A (20 V in, 5 A out, L -20 %, 400 kHz)", "Inductor_SMD:L_Changjiang_FXL0630",
+         "peak 6.25 A (20 V in, 5 A out, L -20 %, 400 kHz). DO NOT SUBSTITUTE: Isat 7.5 / 9.0 A and "
+         "the 30 V working voltage (cjiang p.14)", "Inductor_SMD:L_Changjiang_FXL0630",
          sw1, sw2)
     for tag in ("C16", "C17"):
         _cap(tag, "10uF/50V", "buck-boost input bulk", vin_f, gnd, C1206)
     _cap("C18", "220nF/50V", "buck-boost input HF bypass, at VIN / PGND", vin_f, gnd, C0603)
-    _cap("C19", "4u7/10V", "VCC: more than 4.7 uF required (pin table)", vcc5, gnd, C0603)
+    # 10 uF 25 V 0805, not 4u7 10 V 0603 (brain manual review M4/M7, 2026-11-29): the pin table asks
+    # "greater than 4.7 uF" (ZHCSRE2A p.4 pin 18) and a 4.7 uF 10 V 0603 X5R at VCC 5.2 V keeps
+    # well under its nominal
+    _cap("C19", "10uF/25V", "VCC: more than 4.7 uF required (pin table), at bias", vcc5, gnd, C0805)
     _cap("C20", "100nF", "BOOT1 to SW1 (pin table: 0.1 uF)", boot1, sw1)
     _cap("C123", "100nF", "BOOT2 to SW2 (pin table: 0.1 uF)", boot2, sw2)
     for tag in ("C21", "C22", "C31", "C32"):
@@ -619,7 +774,8 @@ def brain(merged=None):
         # CM5's USB peripherals share it: anything downstream of its USB drawing real power
         # comes out of this 3.85 A.
         _res("R113", "13mR 1%", "ISP-ISN output current sense: 50 mV limit / 13 mR = 3.85 A (SLVSGT7 "
-             "8.2.2.6), under F2's 4 A; the CM5 and its USB peripherals share it", v5_bb, v5_raw,
+             "8.2.2.6), under F2's 4 A; the CM5 and its USB peripherals share it. DO NOT SUBSTITUTE: "
+             "13 mohm 1 % 1 W sets U5's 3.85 A output limit", v5_bb, v5_raw,
              "Resistor_SMD:R_1206_3216Metric")
     else:
         _res("R113", "10mR 1%", "ISP-ISN output current sense: 50 mV limit / 10 mR = 5.0 A (SLVSGT7 "
@@ -648,10 +804,12 @@ def brain(merged=None):
     nrpiboot_n = Net("CM5_nRPIBOOT")                 # the module's pin 93, wired below
     if flash is not None:
         # FLASH (brain_board's U39, push-pull 3.3 V) holds EN on through D21. R117 bounds the
-        # current so Q16 can overrule it: (3.3 - 0.3) / 1k = 3 mA, and EN still sits at
-        # 3.0 x 23.2 / 24.2 = 2.9 V over the 1.23 V UVLO with R13 below it.
+        # current so Q16 can overrule it: (3.3 - 0.3) / 4k7 = 0.64 mA, and EN still sits at
+        # 3.0 x 23.2 / 27.9 = 2.5 V over the 1.23 V UVLO with R13 below it.
         fl_d = Net("FLASH_EN_D")
-        _res("R117", "1k", "FLASH -> D21: bounded so Q16's pulse wins", flash, fl_d)
+        _res("R117", "4k7", "FLASH -> D21: bounded so Q16's pulse wins -- 4k7, not 1k: Q16 then sinks "
+             "0.44 mA and holds EN5 down 91 ms at its worst threshold (50 ms with 1k, against the "
+             "~51 ms the module's rail needs to fall; manual review M19, 2026-11-30)", flash, fl_d)
         _diode("D21", "BAT54WS", "FLASH -> EN: flash mode turns the CM5's supply on whatever "
                "U1 drives (LCSC C124205)", en5, fl_d, "Diode_SMD:D_SOD-323")
         # ⚠ A REAL POWER CYCLE ON EVERY FLASH ENTRY. nRPIBOOT is sampled only at the CM5's
@@ -687,7 +845,8 @@ def brain(merged=None):
         # variant had 0 in stock on 2026-11-22). Heat leaves through the IN / OUT bars (RPW has no
         # exposed pad): 0.67 W at 45 mOhm x 3.85^2, RthJA 41.7 C/W with vias (s6.4) = +28 C.
         u21 = _part("U21", "TPS25947", "TPS259470ARPWR", "+5V_CM5 eFuse: adjustable OVLO, active "
-                    "current limit, auto-retry (TI SLVSFC9C; LCSC C3662799)",
+                    "current limit, auto-retry (TI SLVSFC9C; LCSC C3662799). DO NOT SUBSTITUTE: the "
+                    "TPS259470A as ordered (adjustable OVLO, auto-retry; OUT rated 26 V)",
                     "Steel:Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm",
                     [Pin(num=n, func=P) for n in range(1, 11)])
         # EN/UVLO: active high, VUVLO(R) 1.183/1.20/1.223 V, abs max 6.5 V, rec. <= 5 V (s6.1,
@@ -747,7 +906,11 @@ def brain(merged=None):
         _small("Q19", "AUXOFF high (U21 on) holds Q18 off", qod_g, aux, gnd)
         _res("R122", "220R", "+5V_CM5 discharge: 23 mA at 5 V, 22 ms with ~100 uF", v5c, qod_d,
              "Resistor_SMD:R_0805_2012Metric")
-        _small("Q18", "+5V_CM5 output discharge while U21 is off", qod_d, qod_g, gnd)
+        _small("Q18", "+5V_CM5 output discharge while U21 is off", qod_d, qod_g, gnd,
+               value="BSS138-7-F", lcsc="C40912")
+        # ^ BSS138, not 2N7002 (manual review, 2026-11-30): R122 asks 23 mA of a 3.3 V gate; a
+        #   worst-threshold 2N7002 (2.5 V) passes ~6 mA and the rail is not empty inside Q16's
+        #   pulse. BSS138 Vth max 1.5 V. Q16 stays a 2N7002: 0.64 mA, and its Vth sets the pulse.
         # IN bypass: TI's application circuit puts a capacitor at IN (s8.2); +5V_RAW had none (A2)
         _cap("C129", "1uF", "U21 IN bypass, after the sense resistor", v5_raw, gnd)
     else:
@@ -827,19 +990,29 @@ def brain(merged=None):
             Net("CM5_NC_%d" % n).connect(cpin(n))
     for tag in ("C26", "C27", "C28"):
         _cap(tag, "100nF", "+5V_CM5 HF at the module", v5c, gnd)
-    _cap("C29", "1uF", "CM5_3V3 bypass", cm5_3v3, gnd)
+    _cap("C29", "1uF", "CM5_3V3 bypass" + (", at U12 IN" if merged else ""), cm5_3v3, gnd)
     _small("Q14", "the CH32 presses the CM5's PWR_Button (pulled up to 5 V on the module)",
            pwrbut, io["CM5_PWRBTN"], gnd)
     _res("R24", "100k", "CM5_PWRBTN down: no press through reset", io["CM5_PWRBTN"], gnd)
     _res("R25", "10k", "CM5_ON: CM5_3V3 into the CH32 -- the module is up", cm5_3v3,
          io["CM5_ON"])
     _res("R26", "100k", "CM5_ON down: reads off when the module is", io["CM5_ON"], gnd)
-    led_a = Net("ACT_LED_A")
-    _res("R27", "1k", "activity LED series, from +3V3", v33, led_a)
-    _diode("D18", "KT-0603G", "CM5 activity LED, green (LCSC C12624)", led_act, led_a,
-           "LED_SMD:LED_0603_1608Metric")
+    # NO ACTIVITY LED (owner 2026-11-30: no indicator hidden inside the instrument; debug on test
+    # pads or over USB). LED_nACT comes out on a pad instead, pulled up to CM5_3V3 -- not +3V3:
+    # "when CM5 is powered-down or off, there must be no external voltage applied to any pin"
+    # (CM5 datasheet 4.2.1 p.23; brain manual review M18, 2026-11-29).
+    _res("R27", "10k", "CM5 LED_nACT pull-up to CM5_3V3 (off with the module), for the ACT pad",
+         cm5_3v3, led_act)
+    tp8 = _part("TP8", "TestPoint", "ACT", "CM5 LED_nACT pad -- low = activity; the boot ROM's "
+                "blink codes read here with a scope or a logic probe; bare copper",
+                "TestPoint:TestPoint_Pad_D1.5mm", [Pin(num=1, func=P)])
+    led_act += tp8[1]
+    # (2026-11-30: the text named J13, the two-board brain's gadget port. On the merged brain
+    # board rpiboot runs over the service port, brain_board.py's own J7 -- written here without
+    # a bare ref of this file's, which brain_board._renumber would move.)
     tp7 = _part("TP7", "TestPoint", "nRPIBOOT", "nRPIBOOT pad -- hold to GND at power-up to "
-                "flash the eMMC over J13 (rpiboot); bare copper", "TestPoint:TestPoint_Pad_D1.5mm",
+                "flash the eMMC by rpiboot over the service port (the merged brain board's J7); "
+                "bare copper", "TestPoint:TestPoint_Pad_D1.5mm",
                 [Pin(num=1, func=P)])
     nrpiboot += tp7[1]
 
@@ -908,14 +1081,39 @@ def brain(merged=None):
     if "CM5_SWCLK" in cm5_io:
         lk += [("R115", "CM5_SWCLK", "SWCLK", "CM5 GPIO8 -> H743 SWCLK (PA14)"),
                ("R116", "CM5_SWDIO", "SWDIO", "CM5 GPIO9 <-> H743 SWDIO (PA13)")]
+    # ⚠ A SERIES 1k DOES NOT KEEP VOLTAGE OFF AN UNPOWERED CM5 (brain manual review M18, 2026-11-29).
+    # CM5 datasheet 4.2.1 p.23: "when CM5 is powered-down or off, there must be no external voltage
+    # applied to any pin". In minimal mode the CM5 is off for hours with the MCU up: NRST's R6 10k
+    # (+ the MCU's own pull-up) drove GPIO25 through R32 -- and through the pin's clamp NRST sat
+    # ~0.9 V, under VIL 0.99 V, holding the MCU in reset -- and PA13's reset pull-up drove GPIO9.
+    # Those two have a pull-up on the MCU side that firmware cannot remove, so each crosses a
+    # BSS138 pass gate, gate on CM5_3V3 (Vth 0.5-1.5 V, DS30144 p.2): with the CM5 off the gate is
+    # 0 V, the CM5 side is pulled to its own dead rail and the body diode faces the MCU side --
+    # nothing reaches the pin. With the CM5 up it is the usual bidirectional open-drain shifter.
+    # MCU_TX, MCU_RX's pull and the OTG_FS D+ pull-up are firmware's (FIRMWARE_NOTES, CM5_ON);
+    # BOOT0 and SWCLK are pulled DOWN on the MCU side, nothing to block.
+    gated = {"R32": ("Q30", "R130", "GPIO25 -> NRST"), "R116": ("Q31", "R131", "GPIO9 <-> SWDIO")}
     for ref, a, b_, what in lk:
+        if ref in gated:
+            qt, rt_, gw = gated[ref]
+            mid = Net(a + "_G")
+            _small(qt, ("CM5 %s pass gate, gate on CM5_3V3: no voltage on the pin with the CM5 off" % gw)
+                   + ". DO NOT SUBSTITUTE: BSS138 -- its Vth (1.5 V max) and capacitance let SWD pass "
+                   "at a 3.3 V gate; a 2N7002 (Vth to 2.5 V) or an AO3400A (630 pF) does not",
+                   mid, cm5_3v3, io[a], value="BSS138-7-F", lcsc="C40912")
+            _res(rt_, "10k", "CM5 side pull-up of the %s pass gate, to CM5_3V3" % gw, io[a], cm5_3v3)
+            _res(ref, "1k", what + " -- series, MCU side of the pass gate", mid, io[b_])
+            continue
         _res(ref, "1k", what + " -- series: no back-powering in minimal mode", io[a], io[b_])
 
     # ── the two CAN transceivers (motor_ctrl's U2 / U3) ──────────────────────────────────
     a_h, a_l, b_h, b_l = Net("CANA_H"), Net("CANA_L"), Net("CANB_H"), Net("CANB_L")
+    # bus A's transceiver side: the flash switch U13 stands between it and the ribbon (CANA_H/L)
+    at_h, at_l = Net("CANA_T_H"), Net("CANA_T_L")
     for tag, value, desc, tx, rx, ch, cl, pin5, rtag, rwhat in (
-            ("U2", "TCAN3413DR", "bus A -- the motors; +-58 V bus fault (TI SLLSFP9)",
-             "CAN1_TX", "CAN1_RX", a_h, a_l, v33, "R3", "bus A transceiver STB, low = normal"),
+            ("U2", "TCAN3413DR", "bus A -- the connector board's CH32V203 (the ten TMC2209s' "
+             "controller); +-58 V bus fault (TI SLLSFP9)",
+             "CAN1_TX", "CAN1_RX", at_h, at_l, v33, "R3", "bus A transceiver STB, low = normal"),
             ("U3", "SN65HVD230DR", "bus B -- the levers and pedals (TI SLOS346O)",
              "CAN2_TX", "CAN2_RX", b_h, b_l, None, "R4", "bus B slope control")):
         u = _fix(tag, value, desc, "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", range(1, 9))
@@ -933,8 +1131,9 @@ def brain(merged=None):
         rs += u[8]
         _res(rtag, "10k", rwhat, rs, gnd)
         _cap("C3%d" % (3 if tag == "U2" else 4), "100nF", "%s supply bypass" % tag, v33, gnd)
-    # bus A is a LINE on this board: the ten motor headers in a row, terminated at both ends
-    _res("R5", "120R", "bus A termination at the row's U2 end, 1%", a_h, a_l,
+    # bus A is a LINE: terminated at both ends. R5 sits on U2's side of U13, so the flash lane
+    # never sees 120 R across its pair (the arms' terminators are behind U9 / U10 the same way)
+    _res("R5", "120R", "bus A termination at U2, on the transceiver side of U13, 1%", at_h, at_l,
          "Resistor_SMD:R_0603_1608Metric")
     if not merged:
         _res("R6", "120R", "bus A termination at the row's far end, 1% -- place past J25 (motor 5, the -X end)", a_h,
@@ -962,22 +1161,61 @@ def brain(merged=None):
     v5_ped, v5_lev = Net("+5V_BUSB_PED"), Net("+5V_BUSB_LEV")
     for n in (v5_ped, v5_lev):
         n.drive = Pin.drives.POWER
-    for tag, (ah, al), sel, ctag, rtag, what in (
-            ("U9", (ped_h, ped_l), io["SEL_PED"], "C37", "R28", "pedal"),
-            ("U10", (lev_h, lev_l), io["SEL_LEV"], "C38", "R29", "lever")):
-        u = _ts3usb221a(tag, "%s arm: CAN (U3) or the CM5's flash lane (USB3-1)" % what)
-        b_h += u["1D+"]
-        b_l += u["1D-"]
-        fl_p += u["2D+"]
-        fl_n += u["2D-"]
-        ah += u["D+"]
-        al += u["D-"]
+    # ⚠ ONE FLASH TARGET AT A TIME, IN HARDWARE (lead, 2026-11-24). Three switches share the
+    # CM5's one flash lane: the pedal arm, the lever arm and now bus A (the connector board's
+    # CH32V203, flashed the lever way). U14, a 2-to-4 decoder, turns the two select lines into
+    # ONE active-low output (SCES602E function table: exactly one Y low for every A, B), so two
+    # targets can never be on the lane at once whatever firmware does. Each switch carries USB
+    # on 1D and CAN on 2D, so its S LOW = USB: Y0 (00) is "none" and stays unwired.
+    #   B A   00 none   01 pedal (U9)   10 lever (U10)   11 bus A (U13)
+    # ⚠ THE CM5'S GPIO4 / GPIO7 POWER-ON PULL IS NOT PUBLISHED. RP1 Peripherals (RP-008370-DS-1)
+    # 3.1.4, PADS_BANK0 GPIOn (pp. 34-35): PUE and PDE reset "varies", no per-pin table, no
+    # resistor value. The BCM habit (GPIO0-8 pull up, ~50 k) is the risk: a 100 k pull-down
+    # would lose to it and read ~2 V -- both arms on USB until Linux set the pins. So the
+    # pull-downs do not lean on the default: 4.7 k reads under the LVC VIL (0.8 V at 3.3 V)
+    # against any internal pull-up of 16 k or weaker -- floating, pulled down, or a
+    # BCM-like 50 k pull-up (0.28 V) all give 00 = no target. To bench: scope A / B at power-on.
+    u14 = _fix("U14", "SN74LVC1G139DCTR", "flash-lane decoder: one target at a time (TI SCES602E; "
+               "LCSC C2653260)", "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm", range(1, 9))
+    io["SEL_PED"] += u14[1]                    # A: address bit 0 (was the pedal arm's select)
+    io["SEL_LEV"] += u14[2]                    # B: address bit 1
+    s_mot, s_lev, s_ped = Net("FLSEL_MOT_N"), Net("FLSEL_LEV_N"), Net("FLSEL_PED_N")
+    s_mot += u14[3]                            # Y3: B high, A high
+    gnd += u14[4]
+    s_lev += u14[5]                            # Y2: B high, A low
+    s_ped += u14[6]                            # Y1: B low, A high
+    Net("FLSEL_NONE_NC").connect(u14[7])       # Y0: B low, A low -- every switch on CAN
+    v33 += u14[8]
+    _cap("C61", "100nF", "U14 decoupling", v33, gnd)
+    for rtag, net, what in (("R28", io["SEL_PED"], "A"), ("R29", io["SEL_LEV"], "B")):
+        _res(rtag, "4k7", "flash-lane address %s pull-down: beats the CM5's power-on pull-up, "
+             "reset = no target" % what, net, gnd)
+    for tag, (ah, al), (ch, cl), s_n, ctag, what in (
+            ("U9", (ped_h, ped_l), (b_h, b_l), s_ped, "C37", "pedal arm: CAN (U3)"),
+            ("U10", (lev_h, lev_l), (b_h, b_l), s_lev, "C38", "lever arm: CAN (U3)"),
+            ("U13", (a_h, a_l), (at_h, at_l), s_mot, "C62", "bus A: CAN (U2)")):
+        u = _ts3usb221a(tag, "%s or the CM5's flash lane (USB3-1); S low = USB, from U14" % what)
+        # ⚠ U10 (U210 on the brain board) RUNS ITS RAILS MIRRORED (bronner 2026-11-27, fold11):
+        # the three switches are one part with FLASH on 1D+ / 1D-, so every hop between two of
+        # them has the same pin order at both ends -- a coupled pair cannot make that hop on one
+        # layer (place_flow TWIST FLASH U209 -> U210 and U210 -> U213), and FLASH_DP carried no
+        # copper in both route seeds. The switch is symmetric (SCDS277C: D+ / 1D+ / 2D+ and the
+        # D- side are the same pass FETs), so U10 takes every pair on its "-" pins and the
+        # other on "+": FLASH_DP -> 1D- -> D- -> lever H, CAN B H -> 2D- -> D- -> lever H. Each
+        # signal still meets its own rail; U10's pin order flips and both hops run straight.
+        # INTENDED, NOT A WIRING SLIP: do not put U10 back on its "+" pins (the twists return).
+        # Merged only: R1 boards are locked.
+        pos, neg = ("-", "+") if (merged and tag == "U10") else ("+", "-")
+        fl_p += u["1D" + pos]
+        fl_n += u["1D" + neg]
+        ch += u["2D" + pos]
+        cl += u["2D" + neg]
+        ah += u["D" + pos]
+        al += u["D" + neg]
         gnd += u["GND"], u["OE"]
         v33 += u["VCC"]
-        sel += u["S"]
+        s_n += u["S"]
         _cap(ctag, "100nF", "%s switch decoupling" % tag, v33, gnd)
-        _res(rtag, "100k", "%s S pull-down: the %s arm is CAN until firmware says USB"
-             % (tag, what), sel, gnd)
     for tag, net in (() if merged else (("D4", ped_h), ("D5", ped_l), ("D10", lev_h), ("D11", lev_l))):
         _diode(tag, "ESD5B5.0ST1G", "bus B ESD clamp, arm pin to GND (LCSC C93623)", net, gnd)
     # AT THE SWITCHES (lead, 2026-11-14): the arms' own clamps (ESD5B5.0, on the connector board
@@ -985,9 +1223,11 @@ def brain(merged=None):
     # right at each switch's arm pins holds an IEC 8 kV hit to 4.32 V by 30 ns and 3.3 V at
     # 8 A TLP (Nexperia PESD2USB5UX Fig. 10, Table 7), 0.47 pF -- nothing to a full-speed USB
     # or CAN pair. 1 K1, 2 K2, 3 common anode
-    for tag, (h, l), what in (("D19", (ped_h, ped_l), "U9"), ("D20", (lev_h, lev_l), "U10")):
-        d = _fix(tag, "PESD2USB5UX", "bus B clamp at %s's arm pins: 2-line, 5 V stand-off, "
-                 "deep snapback, 0.47 pF (Nexperia, LCSC C3709087)" % what, SOT23, range(1, 4))
+    for tag, (h, l), what in (("D19", (ped_h, ped_l), "U9"), ("D20", (lev_h, lev_l), "U10"),
+                              ("D22", (a_h, a_l), "U13")):
+        d = _fix(tag, "PESD2USB5UX", "bus clamp at %s's ribbon-side pins: 2-line, 5 V stand-off, "
+                 "deep snapback, 0.47 pF (Nexperia, LCSC C3709087). DO NOT SUBSTITUTE: 0.47 pF, deep "
+                 "snap-back, pins 1 / 2 the lines and 3 the common anode" % what, SOT23, range(1, 4))
         h += d[1]
         l += d[2]
         gnd += d[3]
@@ -1001,7 +1241,9 @@ def brain(merged=None):
     _res("R38", "10k", "BUSB_FAULT_N pull-up", io["BUSB_FAULT_N"], v33)
     _arm_caps = [("C39", v5_ped, "1uF/16V", "U6 OUT", C0402),
                  ("C40", v5_lev, "1uF/16V", "U11 OUT", C0402),
-                 ("C41", v5a, "100nF", "U6 / U11 IN", C0402)]
+                 ("C41", v5a, "100nF", "U6 IN" if merged else "U6 / U11 IN", C0402)]
+    if merged:     # the brain board seats the two arms ~26 mm apart (fold11): each IN gets its own
+        _arm_caps += [("C35", v5a, "100nF", "U11 IN", C0402)]
     if not merged:                     # the arms' bulk sits at their headers: the connector board's
         _arm_caps += [("C42", v5_ped, "10uF/16V", "pedal arm bulk at J15", C0805),
                       ("C43", v5_lev, "10uF/16V", "lever arm bulk at J16", C0805)]
@@ -1021,17 +1263,21 @@ def brain(merged=None):
     # 3 A: at or under the lights' FOUR ribbon ways x 1 A (harness.CONN_RIBBON; 0.8 A each
     # derated = 3.2 A) and over their 1.70 A full-white draw (docs/lighting-bus.md)
     _two("F3", "Fuse", "JFC1206-1300FS", "24 V fuse for the lighting bus -- a short on a 600 mm "
-         "LED cable must not take the motors down", "Fuse:Fuse_1206_3216Metric", v24, v24_led)
+         "LED cable must not take the motors down. DO NOT SUBSTITUTE: 3 A, as audited "
+         "(power_paths)", "Fuse:Fuse_1206_3216Metric", v24, v24_led)
     _cap("C44", "10uF/50V", "lighting-bus bulk after the fuse", v24_led, gnd, C1206)
     _cap("C45", "100nF/50V", "lighting-bus HF bypass", v24_led, gnd)
     sck, sdt, sck_ft, sdt_ft = Net("SCK"), Net("SDT"), Net("SCK_FOOT"), Net("SDT_FOOT")
+    # ON THE MERGED BRAIN BOARD THESE ARE NOT AT THE CM5's PINS (manual review M20, 2026-11-30):
+    # 24-33 mm of track from the DF40 to each resistor, about 0.2 ns, ahead of the 585 mm ribbon.
+    # Accepted for edges of 1 ns and slower, which is what the RP1 pads give at low drive.
     for ref, a, b_, what in (("R40", io["SCK_PI"], sck, "fret SCLK series source termination"),
                              ("R41", io["SDI_PI"], sdt, "fret MOSI series source termination"),
                              ("R42", io["SCK_FOOT_PI"], sck_ft, "foot SCLK series termination"),
                              ("R43", io["SDT_FOOT_PI"], sdt_ft, "foot MOSI series termination")):
         _res(ref, "68R", what + " (pi_cap's 68R)", a, b_)
     if not merged:
-        _jst("J3", "S4B-XH-SM4-TB", "to fret_led_key J1 -- 24 V and SPI0 (harness.LED_DROP)",
+        _jst("J3", "S4B-XH-SM4-TB", "to fret_led J1 -- 24 V and SPI0 (harness.LED_DROP)",
              XH4_SIDE, harness.LED_DROP, {"V24": v24_led, "GND": gnd, "SCK": sck, "SDT": sdt})
         _jst("J4", "S4B-XH-SM4-TB", "foot light out -- 24 V and SPI5 (harness.LED_DROP); its board is re-authored for the direct body when wanted (foot_led_a left with v1, main 246f34fe)",
              XH4_SIDE, harness.LED_DROP, {"V24": v24_led, "GND": gnd, "SCK": sck_ft, "SDT": sdt_ft})
@@ -1046,7 +1292,8 @@ def brain(merged=None):
         # draw moving (~0.9 W each) and the 4 A trip is the four 30 AWG ways' ~1 A each. Their
         # sub-second step peaks are NOT measured (open item) -- a PPTC rides those out
         _two("F4", "Fuse", "2920L200/60GR", "the motors' 24 V onto the connector ribbon: "
-             "4 x 30 AWG at ~1 A each; PPTC 2 A hold / 4 A trip, 60 V", "Fuse:Fuse_2920_7451Metric",
+             "4 x 30 AWG at ~1 A each; PPTC 2 A hold / 4 A trip, 60 V. DO NOT SUBSTITUTE: the hold "
+             "and trip currents and the 60 V rating, as audited (power_paths)", "Fuse:Fuse_2920_7451Metric",
              v24, v24_rib)
         _cap("C122", "10uF/50V", "ribbon 24 V bulk, after F4", v24_rib, gnd, C1206)
         _jst("J40", "A127M05-0B30P51-H10A40", "the CONNECTOR BOARD ribbon, 30-way 1.27 mm 2x15 IDC "
@@ -1068,6 +1315,7 @@ def brain(merged=None):
     # ⚠ NOT "PZ1.27-2x8P" (2026-11-13): fab.py maps that value to C22438114, the family's
     # RIGHT-ANGLE header (ui_board / pi_cap) -- this footprint is the vertical one, so it
     # would have been ordered wrong. The straight part is the same family's ZZ.
+    UI_SERIES = {"SCLK": "R125", "SDIN": "R126"}
     j5 = _part("J5", "PinHeader_2x08", "PZ1.27-2x8P ZZ", "UI board ribbon, 16-way 1.27 mm 2x8 "
                "VERTICAL THT, off the board face under the UI station: the top edge is all JSTs "
                "(HX PZ1.27-2x8P ZZ, LCSC C22438123)",
@@ -1082,6 +1330,14 @@ def brain(merged=None):
             sw_up += j5[way]
         elif sig == "PWR_SW_DN":
             sw_dn += j5[way]
+        elif sig in UI_SERIES:
+            # ⚠ SOURCE TERMINATORS (manual review M20, 2026-11-30): the display's SPI clock and
+            # data leave the CM5 with no damping and run ~350 mm (26 mm of board, the 214 mm
+            # ribbon, the UI board, the 50 mm flat cable) -- 33R AT J201, the driver's end.
+            ser = Net(ui_map[sig] + "_R")
+            _res(UI_SERIES[sig], "33R", "%s source terminator, at the CM5 connector: ~350 mm of "
+                 "ribbon and flat cable to the display" % ui_map[sig], io[ui_map[sig]], ser)
+            ser += j5[way]
         else:
             io[ui_map[sig]] += j5[way]
     ui_flt = Net("UI_FAULT_NC")
@@ -1141,6 +1397,7 @@ BOARD_NOTES = {
         "the 21 mm under the UI station for the mated plugs",
         "CM5 variant: an eMMC part (no SD socket here); four M2.5 mounting holes for it",
     ],
+    "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
 
@@ -1261,6 +1518,8 @@ BOARD_NOTES["quality"] = {
         "J1[34].[AB]8": "USB-C sideband (SBU): USB 2.0 does not use it",
         "J1[02].4": "BRAIN_POWER way 4: the lead's one empty way (harness)",
         "U3.5": "SN65HVD230 Vref output: nothing here uses the reference (as motor_ctrl)",
+        "U14.7": "Y0, the decoder's 00 = no flash target: every switch on CAN, nothing to drive",
+        "U15.1": "OUTA, the TLV6700's undervoltage side: INA+ held at VDD, only the OVP (OUTB) is used",
         "U7.8": "LMR33630 PG: open drain, not read (as optical U13.8)",
         "U8.4": "AP2112K pin 4 is the maker's NC",
         "U12.4": "TPS2553 FAULT#: open drain, the UI rail's fault is not read",
