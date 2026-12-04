@@ -177,12 +177,17 @@ def optical_panel() -> cq.Workplane:
 POCKET_CLR = 0.4
 POCKET_LEDGE = 1.5              # the narrowest +X ledge on the plinth worth keeping
 POST_PAD = 1.30                 # a post's flat top, from the panel's -X edge in
-POST_W = (1.9, 4.0)             # a post's width in Y: the least worth printing, the most drawn
+POST_W = (1.6, 4.0)             # a post's width in Y: the least worth printing, the most drawn  (12-03: 1.9 -> 1.6, two beads: the finished board leaves 1.88 between strings)
 
 
-def _r2_boxes() -> list:
+_R2_CHIP_H = {"C_0402_1005Metric": 0.55, "R_0402_1005Metric": 0.40, "C_0603_1608Metric": 0.90, "R_1206_3216Metric": 0.65}
+
+
+def _r2_boxes(heights: bool = False) -> list:
     """R2's underside parts and lands as (x0, x1, y0, y1) boxes, instrument mm
-    (elec/geom/optical_board.geom.json, the board's frame its outline's centre)."""
+    (elec/geom/optical_board.geom.json, the board's frame its outline's centre). heights=True: each box with how
+    far it stands under the board, (x0, x1, y0, y1, h): board_geom's table, the chip sizes here, a land 0.15;
+    a part in neither stands the pocket's whole depth."""
     import json
     import os
     g = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -193,12 +198,13 @@ def _r2_boxes() -> list:
     boxes = []
     for f in g["footprints"]:
         if f["side"] == "B" and f.get("fab"):
-            boxes.append(f["fab"])
+            from .board_geom import _HEIGHT
+            boxes.append(tuple(f["fab"]) + (_HEIGHT.get(f["fpid"], _R2_CHIP_H.get(f["fpid"], PLINTH_TOP - TZ)),))
         for l in f.get("lands", ()):
             if l["side"] == "B":
                 pts = [tuple(float(v) for v in q.split(",")) for q in l["poly"].split()]
-                boxes.append((min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)))
-    return [(b[0] + cx, b[1] + cx, b[2] + cy, b[3] + cy) for b in boxes]
+                boxes.append((min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts), 0.15))
+    return [(b[0] + cx, b[1] + cx, b[2] + cy, b[3] + cy) + ((b[4],) if heights else ()) for b in boxes]
 
 
 def r2_pocket() -> tuple:
@@ -217,8 +223,15 @@ def r2_posts() -> list:
     xr = x0 + POST_PAD + (PLINTH_TOP - TZ)
     _, _, sy0, sy1 = j4_slot()
     lo, hi = OPT_R2_Y[0] + POST_EDGE_IN, OPT_R2_Y[1] - POST_EDGE_IN
-    block = sorted([(b[2] - POCKET_CLR, b[3] + POCKET_CLR) for b in _r2_boxes()
-                    if b[0] - POCKET_CLR < xr and b[1] + POCKET_CLR > x0] + [(sy0, sy1)])
+    # THE RAMP FALLS AWAY UNDER THE BOARD at 45 deg, so a part over it is in the way only where it stands lower
+    # than the ramp there: its -X edge nearer the pad than its own height (+ POCKET_CLR). (12-03: every part over
+    # the ramp's footprint counted, whatever its height, and the finished board got no post at all.)
+    xp = x0 + POST_PAD
+    # a bare LAND (0.15 of solder) is where the copper is, to the board's own accuracy: LAND_CLR off it, not the
+    # POCKET_CLR a placed part gets. (The amplifiers' pads leave 1.87 between strings at POCKET_CLR, 2.07 at this.)
+    clr = lambda b: LAND_CLR if b[4] <= 0.15 else POCKET_CLR
+    block = sorted([(b[2] - clr(b), b[3] + clr(b)) for b in _r2_boxes(heights=True)
+                    if b[0] - clr(b) < min(xr, xp + b[4] + clr(b)) and b[1] + clr(b) > x0] + [(sy0, sy1)])
     out, y = [], lo
     for b0, b1 in block + [(hi, hi)]:
         top = min(b0, hi)
@@ -229,6 +242,7 @@ def r2_posts() -> list:
     return out
 
 
+LAND_CLR = 0.20
 POST_EDGE_IN = 0.10             # a post stops this far inside the board's ends
 
 
