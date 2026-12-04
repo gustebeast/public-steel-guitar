@@ -129,14 +129,14 @@ def contact_x(deg: float) -> float:
 # part differs -- which way its arm leaves the hub -- and where the rods and the stop are set:
 #   knee   the arm hangs -Z, the knee pushes it -X; folds +X under the body.
 #   vert   the knee pushes UP: the arm drops to an elbow under the housing and runs -X, 30 deg low at rest
-#          (v1: 20 deg of throw, 80 long). NOTHING HOLDS IT UP AT REST YET: the springs only push one way, and the
-#          knee lever leans on gravity for that. It needs a rest stop.
+#          (v1: 20 deg of throw, 80 long). Its REST STOP is a post on the lever's +Y end, under the cheek.
 #   pedal  the foot pushes DOWN: the arm leaves the bay's open front along +X, level at rest (v1: 20 deg, 89.6).
 #          Its top carries a groove along X for the 2.5 key to reach the set screw.
 THROWS = {"knee": THROW, "vert": 20.0, "pedal": 20.0}
 ARM_LENS = {"knee": ARM_LEN, "vert": 80.0, "pedal": 89.6}
 VERT_ELBOW_Z, VERT_DROOP = -24.0, 20.0       # the elbow under the axle; the arm's angle under level at rest (= throw:
                                              # level, under the housing, at full throw)
+REST_GAP = 0.05                              # the vertical lever's rest post under the cheek, at rest
 PEDAL_Z = (-8.2, 2.5)                        # the pedal arm's section in z
 
 
@@ -329,6 +329,14 @@ def lever(kind: str = "knee") -> cq.Workplane:
         w = w.union(cyl_y(ta, W, -BRG_YM, x=xa, z=VERT_ELBOW_Z))          # the elbow, round
         arm = box_at(ta, W, ARM_LENS[kind], x=xa, y=yc, z=VERT_ELBOW_Z - ARM_LENS[kind] / 2)
         w = w.union(arm.rotate((xa, 0, VERT_ELBOW_Z), (xa, 1, VERT_ELBOW_Z), 90.0 - VERT_DROOP))
+        # ITS REST STOP: a post on the lever's +Y end (the top of its print: it stands straight up), under the +Y
+        # cheek's bottom face. The arm's weight turns the lever back (the springs only push one way): the post
+        # rises onto the cheek and holds it at rest. Pushing up, it swings down and away -- every point of its top
+        # is at least half the throw forward of the axle's plumb line, so none ends higher than it began
+        x0 = -(Z_BOT - REST_GAP) * math.tan(math.radians(THROWS[kind] / 2)) + 0.1
+        assert x0 < FACE_X - 2 * B, "no room for the rest stop's post"
+        w = w.union(box_at(FACE_X - x0, HOUS_HW - 1.0 - HUB_HW + 0.01, 4.0, x=(x0 + FACE_X) / 2,
+                           y=(HOUS_HW - 1.0 + HUB_HW) / 2 - 0.005, z=Z_BOT - REST_GAP - 2.0))
     else:
         w = w.intersect(box_at(40, 2 * W, 40, z=20 + PEDAL_Z[0] - 0.01))   # no arm below the pin's eyes
         w = w.union(box_at(ARM_LENS[kind], W, PEDAL_Z[1] - PEDAL_Z[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(PEDAL_Z) / 2))
