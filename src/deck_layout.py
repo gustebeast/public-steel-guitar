@@ -302,16 +302,17 @@ PICKUP_X_NOM  = OPEN_CTR                          # nominal pickup centre X
 # stay outboard of a pickup slid X_SLIDE its way (boss inner edge 25.8 against 25.3). So it
 # moves one bead in, and the arm ends at the boss's own radius instead of half a nub width
 # past the screw -- 0.83 of air to the wall, which a part that travels needs.
-JACK_INSET_X  = 38 * D.BEAD + 0.2                 # 30.6: +Y jacks near the plate X-ends (toward the corners).
-                                                  # 0.2 off the bead grid (user, 2026-12-01): it makes the wall
-                                                  # from the head pocket to the cavity two beads (asserted below)
 # WHERE THE R1 OPTICAL BOARD'S DRIVER HOLE WAS CUT: the +X +Y jack as it stood then. The board is
 # made, so its hole does not follow the jack's 0.2 (and in v2 the piece slides under it anyway).
 OPT_JACK_XY   = (PICKUP_X_NOM + 38 * D.BEAD, 57 * D.BEAD)
 JACK_YP       = 57 * D.BEAD                        # 45.6: +Y corner jacks outboard of string 1, on the nubs
 JACK_YM       = PK_MAX_YM - 13 * D.BEAD             # -Y jack deep in the -Y zone (~-62.3), below the room edge, on its nub
-JACK_MX_OFF   = 14 * D.BEAD                        # 11.2 -Y jack X-nudge off centre (was 9.6: with the M3 head's O5.9 pocket that
-                                                   # left 0.25 to the retention relief's side wall; 11.2 leaves 1.85)
+JACK_MX_OFF   = 7 * D.BEAD                         # 5.6: the -Y jack +X of centre, the retention grub as far -X
+RET_DX        = -7 * D.BEAD                        # (2026-12-03: both +Y jacks are off the cavity's +Y edge now, at
+                                                   # +-JACK_PX_OFF, so the -Y jack has to stand near the middle or a
+                                                   # pickup slid -X tips the plate: at +11.2 its weight fell 0.41 OUTSIDE
+                                                   # the three jacks; at +5.6 it is 2.2 inside. The grub went -X by the
+                                                   # same: the two stay 11.2 apart as before, the clearances unchanged)
 # JACK_POS is set below CAVITY_Y: the +X jack stands off the cavity's +Y edge (JACK_PY).
 
 # ── plate SHAPE (user): GREEN pickup-area prism + 3 RED nubs out to the screws ────
@@ -351,8 +352,8 @@ RET_BOSS_L = RET_SCREW_L - GRUB_SWEEP              # 14.5 -Y screw boss length (
                                                    # face at PK_MAX_YM (the LONGEST supported pickup's -Y face).
                                                    # Shorter pickups butt the +Y wall, so their -Y face sits +Y of
                                                    # here and the grub protrudes across open cavity to reach it.
-RET_SCREW_X = PICKUP_X_NOM                          # CENTRED (the -Y jack was nudged off centre to free it):
-                                                   # a centred setscrew stays on the pickup across the FULL
+RET_SCREW_X = PICKUP_X_NOM + RET_DX                 # (was CENTRED until 2026-12-03, see RET_DX; 5.6 off still
+                                                   # meets the pickup 7.7 in at the full slide) A centred setscrew stayed on the pickup across the FULL
                                                    # +/-X_SLIDE, unlike the old +14 offset (rode off the +X
                                                    # edge in the last ~0.7 mm of -X slide). The setscrew boss
                                                    # + jack nub are one part (the plate) so they overlap
@@ -394,9 +395,6 @@ CAVITY_Y  = PLATE_Y + 1.5
 # only the end wall (END_WALL_T).
 TRAY_AIR   = (CAVITY_X - PLATE_X) / 2                  # 0.75: the plate to the opening, each side
 END_WALL_T = D.MIN_WALL_2P                             # 1.6: the piece's end walls, flush with the opening
-JACK_POCKET_WALL = JACK_INSET_X - CAVITY_X / 2 - HEAD_POCKET_D / 2     # 1.60
-assert JACK_POCKET_WALL >= D.MIN_WALL_2P - 1e-9, (
-    "the -X jack's head pocket stands %.2f from the cavity's X wall: under two beads" % JACK_POCKET_WALL)
 # THE +X JACK IS OFF THE CAVITY'S +Y EDGE, AS FAR +X AS THE OPTICAL BOARD LETS A KEY IN (user,
 # 2026-12-02): at the +X +Y corner (dx +JACK_INSET_X) it stood under R2's optical board, which
 # reaches -X over the piece's +X strip. The head may sit partly under the board; the SOCKET may not:
@@ -408,10 +406,12 @@ KEY_CLR    = 0.5                                   # ... and air from that corne
 # 2026-12-03: the opening's +X side is only the END_WALL_T wall now, so the +X jack is held inside
 # the piece: its boss relief keeps MIN_WALL_2P to the piece's +X face (the relief is the widest of
 # head pocket, relief and arm). The optical board reaches only END_WALL_T over the piece (user).
+# THE -X JACK MIRRORS IT (user, 2026-12-03): off the +Y edge too, so the piece's -X side is just the
+# end wall and the piece as narrow as the opening allows (the fretboard and UI stay toward +X).
 JACK_PX_OFF = CAVITY_X / 2 + END_WALL_T - D.MIN_WALL_2P - (JACK.boss_od + D.BEAD) / 2   # 21.68
 JACK_PY    = PLATE_CTR_Y + CAVITY_Y / 2 + D.MIN_WALL_2P + (JACK.boss_od + D.BEAD) / 2   # 58.43
 JACK_POS   = [(PICKUP_X_NOM + JACK_PX_OFF, JACK_PY),
-              (PICKUP_X_NOM - JACK_INSET_X, JACK_YP),
+              (PICKUP_X_NOM - JACK_PX_OFF, JACK_PY),
               (PICKUP_X_NOM + JACK_MX_OFF, JACK_YM)]
 MARKER_FRETS = {3, 5, 7, 9, 12, 15, 17, 19, 21, 24}
 
@@ -473,6 +473,14 @@ MARK_SHAPE = {3: "circle", 5: "triangle", 7: "square", 9: "pentagon", 0: "quad"}
 
 def _fret_x(n):
     return D.NUT_BLOCK_X + (D.BRIDGE_X - D.NUT_BLOCK_X) * (1 - 2 ** (-n / 12.0))
+
+
+# THE FRET PANELS END ON THE LAST LIT FRET (user, 2026-12-03): the deck is cut along fret 24's +X
+# edge exactly, so the fret field ends there and the pickup region starts there. Fret 24 is then the
+# +X twin of fret 0: its window is the band at the panel's edge and its LEDs stand just inside it
+# (src.deck_v2). The UI station hangs off this edge (ui_panel.knob_x).
+LAST_FRET = 24
+FRET_END_X = _fret_x(LAST_FRET) + INLAY_W / 2     # -152.55: the fret panels' +X face
 
 
 def _mark_x(n):
