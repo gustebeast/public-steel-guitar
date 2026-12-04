@@ -952,7 +952,8 @@ MANUAL.update({
            "all fifteen connectors are worked from above with the board in the instrument (branner's envelope); "
            "the front row's screws face up past the board edge. The five test pads pass A33 (the tightest, TP1, "
            "0.87 mm from U1 against 0.75). No indicator on this board (owner: test pads or USB).",
-    "M30": "JLCPCB's order page walked 2026-12-01 with run cb15's package, up to the quote, nothing saved to the "
+    "M30": "Walked again 2026-12-04 after the arm ports changed to DB2ERC-3.81-4P (C2938681), up to the placement preview, nothing saved to the cart: 4 layers, 100 x 100, Economic, top side; the BOM matched 46 of 46 rows, every row ticked, no shortfall. J2 / J3 sit with four legs on four pads and their mouths past the +X edge, the silk 1 to 4 beside the ways. The quote was not re-read (two parts changed). Before that: "
+           "JLCPCB's order page walked 2026-12-01 with run cb15's package, up to the quote, nothing saved to the "
            "cart. Gerbers read as 4 layers, 100 x 100. Economic PCBA, top side, 10 boards: the BOM matched 45 of "
            "45 rows, every row ticked, none 'do not place', no shortfall; Economic accepted the board (its "
            "extended-type limit was not tripped). Placement preview against the board (pad 1 from pcbnew): U1, "

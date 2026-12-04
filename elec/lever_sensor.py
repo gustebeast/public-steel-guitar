@@ -942,8 +942,10 @@ BOARD_NOTES = {
         },
         # The manual review, 2026-10-04. Each entry is the evidence, not a tick. Left OPEN on
         # purpose: M11 (the CAD fit, after these placements reach the build), M35 (errata)
-        # and the order-time items M12, M29, M30, M37, M42.
+        # and the order-time items M12, M37, M42 (M29, M30 written 2026-12-04).
         "manual": {
+            "M29": "A12 on the kept board (quality 2026-12-04, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table (the tool's table of 2026-10-04; re-read on order day): narrowest track 0.152 mm (minimum 0.09), smallest via 0.25 mm hole with a 0.125 mm ring (77 vias under 0.30 mm: the fab's surcharged size, select it on the order), plated-hole ring 0.25 mm, silk text 1.2 mm and lines 0.15 mm. Tombstoning: every part is on the front and F.Cu carries no pour (the GND pours are on In1.Cu and B.Cu), so no small two-pad part has one pad in a plane (read from the board with pcbnew 2026-12-04).",
+            "M30": "JLCPCB's order page walked 2026-12-04 with the kept board's package, up to the placement preview, nothing saved to the cart. Gerbers read as 4 layers. Economic PCBA, top side: the BOM matched every row (23), every row ticked, none 'do not place', no shortfall; Economic accepted the board. Placement preview against the board: U1 to U6, Q1 to Q3 and Y1 show their pin-1 mark where pad 1 is. D2, D3, D4 and U5 are too small in the preview to read a mark from: they rest on elec/fab.py's ROTATION-CHECK. The quote page itself was not read this time: read the price and the via option on order day.",
             "M35": "read 2026-10-05. " + 'WCH publishes no errata sheet: its product page lists the datasheet and the reference manual (CH32FV2x_V3xRM) and nothing else, read 2026-10-05. ' + "(CH32V203: same "
                    "manual.) The other parts were not searched for errata sheets",
             "M1": "each hop is four wires between two DB2EK screw plugs, way n to way n: J1 the bus "
