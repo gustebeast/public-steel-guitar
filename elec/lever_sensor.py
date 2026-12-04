@@ -1083,7 +1083,7 @@ BOARD_NOTES = {
                    "four through-hole joints each, with the header bodies backed by the board "
                    "and the board by the housing face. Every part is on the outer face "
                    "(single_sided); the terminals' tails come through into the housing's groove "
-                   "(2.5 deep at least; tails 1.9 at most)",
+                   "(2.8 deep; tails 1.9 nominal, 2.36 at most: DORABO draws the pins 3.50 +-0.30 below the body, through a 1.6 -10 % board)",
             "M39": "MCU: unused GPIO are left open and set by firmware to pulled inputs; "
                    "PB8 is grounded with BOOT0. U4: IFA, IFB and IFC are outputs, "
                    "left open. U2 Vref: an output, open. U1 pin 4: NC",
