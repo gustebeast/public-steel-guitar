@@ -22,10 +22,10 @@ COL = {"lv_magnet": "#b03030", "lv_set": "#3c3c3c", "lv_key": "#f2b628", "lv_wav
 parts = []
 
 
-def add(kind, deg, tag, dx, dy, flip=False, skip=()):
-    """One lever at (dx, dy). flip: the unit upside down (turned half round its X axis), as the sled carries it."""
+def add(kind, deg, tag, dx, dy, turn=0.0, skip=()):
+    """One lever at (dx, dy). turn: the unit turned this far about Z first (how it lies in the instrument)."""
     def mv(w):
-        return (w.rotate((0, 0, 0), (1, 0, 0), 180.0) if flip else w).translate((dx, dy, 0))
+        return (w.rotate((0, 0, 0), (0, 0, 1), turn) if turn else w).translate((dx, dy, 0))
     for name, wp in L.assembly(deg, kind):
         if name in skip:
             continue
@@ -45,7 +45,7 @@ def add(kind, deg, tag, dx, dy, flip=False, skip=()):
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
         mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
-        shown = placed(wp, mv) if (dx or dy or flip) else wp
+        shown = placed(wp, mv) if (dx or dy or turn) else wp
         # one underscore: "__" would make it a component of a parent part, not a part of its own
         parts.append((f"{name}_{tag}", made_of(shown, mat), rgb))
 
@@ -55,52 +55,56 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (15.0, "half"), (30.0, "full"), (
 t = L.THROWS["vert"]
 for i, (deg, tag) in enumerate(((0.0, "rest"), (t / 2, "half"), (t, "full"))):
     add("vert", deg, "vert_" + tag, 200.0, i * 70.0)
-# THE VERTICAL LEVER AS A SLED (user, 2026-12-04: the scissor "is too tall ... guide rods and bushings, like a sled?").
-# A CONCEPT in stand-in boxes; only the spring unit is real. Two guide rods hang from a plate under the body; a
-# CARRIER with two bushings slides on them, the flat pad on its underside: the knee pushes it straight up. The
-# standard unit (the pedal's, UPSIDE DOWN, so pushing up is its pressing sense) lies beside the rods; its crank
-# hangs SLED_DROOP under level at rest and comes up level, inside the unit's own height. A roller on the crank's
-# end rides a shelf of the carrier and takes up the crank's arc, so the pad moves only in Z.
+# THE VERTICAL LEVER AS A SLED (user, 2026-12-04: the scissor "is too tall ... guide rods and bushings, like a sled?";
+# "my lever has 12mm travel"; "align it along the Y axis"). A CONCEPT in stand-in boxes; only the spring unit is
+# real, THE NORMAL WAY UP (upside down its board's plugs open into the body). Two guide rods hang from the body
+# behind the unit's end cap; a CARRIER -- a bushing tower on each rod, joined only by the pad, so the adjusting
+# screws stay in reach between them -- slides on them: the knee pushes the pad straight up. The unit's CRANK drops
+# from the hub, runs back under the housing and ends in a roller on the pad's top: the pad lifts it SLED_TRAVEL,
+# the roller takes up the crank's arc. DRAWN AS IT LIES IN THE INSTRUMENT: its length along Y, the end cap and its
+# adjusting screws toward the player (-Y).
 import math
-SLED_CRANK, SLED_DROOP = 80.0, L.THROWS["pedal"]         # the crank's length; its angle under level at rest
-SLED_TRAVEL = SLED_CRANK * math.sin(math.radians(SLED_DROOP))            # 27.4: the pad's rise
+SLED_T = L.THROWS["sled"]
+SLED_CRANK = L.ARM_LENS["sled"]
+SLED_CRANK_T, SLED_ROLL = 8.0, 8.0
+SLED_ELBOW = (0.7, L.Z_BOT - 0.5 - SLED_CRANK_T / 2)     # where the crank turns back under the housing
 SLED_ROD, SLED_BUSH = 6.0, 20.0                          # the rods; the carrier's bushing length on them
-SLED_ROD_X, SLED_ROD_Y = 96.0, 22.0
+SLED_ROD_X, SLED_ROD_Y = SLED_ELBOW[0] - SLED_CRANK - 14.0, 22.0
 SLED_PAD = (70.0, 60.0, 4.0)
-SLED_TOP = -L.Z_BOT                                      # the body's underside: the upside-down unit's top
-SLED_ROLL = 8.0
+SLED_TURN = 90.0                                         # unit -X (the end cap) -> instrument -Y
 
 
 def sled(deg, tag, dx, dy):
-    a = math.radians(SLED_DROOP - deg)
-    tx, tz = SLED_CRANK * math.cos(a), -SLED_CRANK * math.sin(a)         # the crank's end
-    rise = SLED_TRAVEL + tz                                              # the carrier's, from rest
-    out = [("sled_crank", box_at(SLED_CRANK, 2 * L.HUB_HW, 8.0, x=SLED_CRANK / 2).rotate((0, 0, 0), (0, 1, 0), math.degrees(a)), "#f28c28"),
+    a = math.radians(SLED_T - deg)
+    ex, ez = SLED_ELBOW
+    tx, tz = ex - SLED_CRANK * math.cos(a), ez - SLED_CRANK * math.sin(a)   # the crank's end
+    crank = box_at(SLED_CRANK, 2 * L.HUB_HW, SLED_CRANK_T, x=-SLED_CRANK / 2).rotate((0, 0, 0), (0, 1, 0), -math.degrees(a)).translate((ex, 0, ez))
+    drop = L._rot(box_at(L.ARM_T, 2 * L.HUB_HW, -ez + 0.01, x=ex, z=ez / 2), deg)
+    hub = cq.Workplane("XZ").circle(L.HUB_D / 2 + 2.0).extrude(2 * L.HUB_HW).translate((0, L.HUB_HW, 0))
+    out = [("sled_crank", crank.union(drop).union(hub), "#f28c28"),
            ("sled_roller", cq.Workplane("XZ").circle(SLED_ROLL / 2).extrude(10.0).translate((tx, 5.0, tz)), "#d0d0d4")]
-    ztop = SLED_TOP - 0.5 - SLED_TRAVEL + rise                           # the carrier's top
-    zb = ztop - SLED_BUSH
-    shelf_top = min(tz - SLED_ROLL / 2, ztop)
-    car = box_at(16.0, 2 * SLED_ROD_Y + 16.0, SLED_BUSH, x=SLED_ROD_X, z=(ztop + zb) / 2)
-    car = car.union(box_at(SLED_ROD_X - 8.0 - (tx - 12.0), 14.0, shelf_top - zb, x=(SLED_ROD_X - 8.0 + tx - 12.0) / 2, z=(shelf_top + zb) / 2))
-    car = car.union(box_at(*SLED_PAD, x=SLED_ROD_X - 12.0, z=zb - SLED_PAD[2] / 2))
-    out.append(("sled_carrier", car, "#f2b628"))
-    zr = SLED_TOP - SLED_TRAVEL - SLED_BUSH - 0.5
+    pad_top = tz - SLED_ROLL / 2
+    x1 = SLED_ROD_X - 8.0
+    car = box_at(*SLED_PAD[:2], SLED_PAD[2], x=x1 + SLED_PAD[0] / 2, z=pad_top - SLED_PAD[2] / 2)
     for sy in (-1, 1):
-        out.append((f"sled_rod{'ab'[sy > 0]}", cq.Workplane("XY").circle(SLED_ROD / 2).extrude(SLED_TOP - zr).translate((SLED_ROD_X, sy * SLED_ROD_Y, zr)), "#d0d0d4"))
-    out.append(("sled_plate", box_at(SLED_ROD_X + 12.0 - L.X_END, 2 * L.HOUS_HW, 3.0, x=(SLED_ROD_X + 12.0 + L.X_END) / 2, z=SLED_TOP + 1.5), "#555a60"))
+        car = car.union(box_at(16.0, 16.0, SLED_BUSH, x=SLED_ROD_X, y=sy * SLED_ROD_Y, z=pad_top - SLED_PAD[2] + SLED_BUSH / 2))
+    out.append(("sled_carrier", car, "#f2b628"))
+    zr = ez - SLED_CRANK * math.sin(math.radians(SLED_T)) - SLED_ROLL / 2 - SLED_PAD[2] - 0.5   # under the carrier at rest
+    for sy in (-1, 1):
+        out.append((f"sled_rod{'ab'[sy > 0]}", cq.Workplane("XY").circle(SLED_ROD / 2).extrude(L.Z_TOP - zr).translate((SLED_ROD_X, sy * SLED_ROD_Y, zr)), "#d0d0d4"))
+    out.append(("sled_body_standin", box_at(L.X_FRONT - x1, 2 * L.HOUS_HW + 20.0, 3.0, x=(L.X_FRONT + x1) / 2, z=L.Z_TOP + 1.5), "#555a60"))
     for name, wp, h in out:
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
-        parts.append((f"{name}_{tag}", made_of(wp.translate((dx, dy, 0)), "polished" if "rod" in name or "roller" in name else "petg-gf"), rgb))
-    return zb - SLED_PAD[2]
+        shown = wp.rotate((0, 0, 0), (0, 0, 1), SLED_TURN).translate((dx, dy, 0))
+        parts.append((f"{name}_{tag}", made_of(shown, "polished" if "rod" in name or "roller" in name else "petg-gf"), rgb))
+    return pad_top - SLED_PAD[2]
 
 
-t = L.THROWS["pedal"]
-for i, (deg, tag) in enumerate(((0.0, "rest"), (t / 2, "half"), (t, "full"))):
-    add("pedal", deg, "sled_" + tag, 400.0, i * 90.0, flip=True, skip=("lv_lever", "lv_set_screw", "lv_set_nut"))
-    low = sled(deg, "sled_" + tag, 400.0, i * 90.0)
-    if deg in (0.0, t):
-        print("sled (concept) %s: the pad's underside is %.1f under the body" % (tag, SLED_TOP - low))
-print("sled (concept): the pad rises %.1f, straight up" % SLED_TRAVEL)
+for i, (deg, tag) in enumerate(((0.0, "rest"), (SLED_T / 2, "half"), (SLED_T, "full"))):
+    add("sled", deg, "sled_" + tag, 400.0 + i * 100.0, 0.0, turn=SLED_TURN, skip=("lv_lever", "lv_set_screw", "lv_set_nut"))
+    low = sled(deg, "sled_" + tag, 400.0 + i * 100.0, 0.0)
+    print("sled (concept) %s: the pad's underside is %.1f under the body" % (tag, L.Z_TOP - low))
+print("sled (concept): the pad rises %.1f, straight up; the crank turns %.1f deg" % (L.SLED_TRAVEL, SLED_T))
 t = L.THROWS["pedal"]
 PX = -260.0
 for i, (deg, tag) in enumerate(((0.0, "rest"), (t, "full"))):

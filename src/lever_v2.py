@@ -156,6 +156,12 @@ def contact_x(deg: float) -> float:
 #          Its top carries a groove along X for the 2.5 key to reach the set screw.
 THROWS = {"knee": THROW, "vert": 20.0, "pedal": 20.0}
 ARM_LENS = {"knee": ARM_LEN, "vert": 80.0, "pedal": 89.6}
+# THE SLED (concept, user 2026-12-04: the vertical lever on guide rods; "my lever has 12mm travel"): the unit as it
+# is, turned by an 80 crank under it whose end the sled's pad lifts 12 -- 8.6 deg. Only assembly() knows this kind
+# (where the half stop starts, where the stop is set); its lever is a stand-in drawn by the view.
+SLED_TRAVEL = 12.0
+ARM_LENS["sled"] = 80.0
+THROWS["sled"] = math.degrees(math.asin(SLED_TRAVEL / ARM_LENS["sled"]))
 VERT_ELBOW_Z, VERT_DROOP = -24.0, 20.0       # the elbow under the axle; the arm's angle under level at rest (= throw:
                                              # level, under the housing, at full throw)
 REST_GAP = 0.05                              # the vertical lever's rest post under the cheek, at rest
