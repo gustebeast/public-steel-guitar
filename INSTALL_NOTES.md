@@ -3017,7 +3017,7 @@ bridge endplate). Everything below is read off `elec/geom/optical_board.geom.jso
 change to the board's layout or its -X edge redraws it.
 - **The pocket under the board's underside parts** is open to the optical panel's -X edge, as before. When the parts reach within 1.5 mm of the panel's +X edge, the pocket runs through that edge too, and the board's +X end rests on the endplate instead of the plinth.
 - **The endplate seat:** from the endplate's joint face to 0.3 mm past the board's +X edge, across the board's length, the endplate is cut down to the board's underside (it gives up its comb bridges there). Any underside part that reaches past the joint face gets the pocket carried on into the endplate. The build stops if the board rests on less than 1.5 mm of seat.
-- **Posts at the panel's -X edge** go wherever the board's underside leaves a gap at least 1.9 mm wide in Y for a post and its ramp (up to 4 mm wide, clear of the J4 slot): a 1.3 mm flat pad under the board, 1.6 mm in from its -X edge, with a 45 degree ramp on its +X side. There may be none if the parts leave no gap.
+- **Posts at the panel's -X edge** go wherever the board's underside leaves a gap at least 1.6 mm wide in Y for a post and its ramp (a part over the ramp only counts where it stands lower than the ramp there; on the finished narrow board that is ten posts, one between each pair of strings) (up to 4 mm wide, clear of the J4 slot): a 1.3 mm flat pad under the board, 1.6 mm in from its -X edge, with a 45 degree ramp on its +X side. There may be none if the parts leave no gap.
 - **No more endplate shelf:** the comb's lid covers the board's +X strip (bronner).
 - **Install order:** with the -X plate gone, the pickup piece can go in or out with the optical panel in place.
 
