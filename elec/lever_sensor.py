@@ -108,15 +108,28 @@ SPEC_Z0, SPEC_Z1 = -11.1, 5.8
 BOARD_W, BOARD_L = SPEC_X1 - SPEC_X0, SPEC_Z1 - SPEC_Z0
 # the axle axis in board-local mm -- half the board, less the chip's distance to the far
 # edge. Grow the board on +X alone and the CENTRE moves, so this moves too.
-CHIP_XY = (BOARD_W / 2 - SPEC_X1, BOARD_L / 2 - SPEC_Z1)
+#
+# ⚠ HANDEDNESS (branner, 2026-12-03 night; the first routed board was the MIRROR IMAGE). The
+# board lies on the housing's +Y face with its PART face outward. Seen from the part face with
+# +Z up, lever +X is to the LEFT (right = Z x Y = -X). Board-local x runs to the RIGHT, as
+# every board file and geom here does, so board x = CHIP_XY[0] - lever x: the sensor is 7.0
+# from the LEFT end, the terminals to its RIGHT, the end cap's end at the far right. Every
+# lever-frame x in this file goes through BX() and through nothing else.
+CHIP_XY = (SPEC_X1 - BOARD_W / 2, BOARD_L / 2 - SPEC_Z1)
+
+
+def BX(lever_x):
+    """Board-local x of a lever-frame x."""
+    return CHIP_XY[0] - lever_x
 
 # THE TERMINALS, chip frame. Mouths -Z (rot 0: the footprint's pins are its local y 0, its
 # open face 8.9 toward local +y, which is board-down). Pin row 1.25 below the top edge, so the
 # body's back (1.2 behind the pins) is 0.05 inside it and the tails are in branner's groove
-# (rows 0.7..4.4 below the top edge). Way 1 at each header's -X end.
+# (rows 0.7..4.4 below the top edge). Way 1 is at each header's board-LEFT end (the footprint's
+# own -x at rot 0), which is its lever +X end: the end nearer the sensor.
 TERM_ROW_Z = SPEC_Z1 - 1.25
 # 12.70 apart, five ways of pitch: the bodies are 12.02 long and their courtyards 12.52
-TERM_WAY1_X = {"J1": -38.70, "J2": -26.00}      # bodies x -40.9..-28.88 and -28.2..-16.18
+TERM_MID_X = {"J1": -34.89, "J2": -22.19}       # lever x; bodies x -40.9..-28.88 and -28.2..-16.18
 TERM_FP = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"
 # branner's clips, 0.8 onto the face at both long edges: the housing's at x +1..+7 and
 # x -47..-41.6, the end cap's at x -60..-54. Parts keep 1.0 off those edges there, 1.5 off the
@@ -536,7 +549,7 @@ _SENSOR_QTY = _sensor_qty()
 # the sensor is turned 270 so its supply pins (6, 7) face -Z, where the board has room for
 # the bypass; its zero angle is firmware's
 _FIXED_CHIP = {"U4": (0.0, 0.0, 270.0),
-               **{j: (x + 3.81, TERM_ROW_Z, 0.0) for j, x in TERM_WAY1_X.items()}}
+               **{j: (x, TERM_ROW_Z, 0.0) for j, x in TERM_MID_X.items()}}
 
 
 BOARD_NOTES = {
@@ -580,16 +593,17 @@ BOARD_NOTES = {
     # Board-local mm, origin at the board centre; the axle axis lands at CHIP_XY.
     "chip_on_axle_xy": CHIP_XY,
     "vias": [],
-    "fixed_chip": {_r: [_x + CHIP_XY[0], _y + CHIP_XY[1], _rot]
+    "fixed_chip": {_r: [BX(_x), _y + CHIP_XY[1], _rot]
                    for _r, (_x, _y, _rot) in _FIXED_CHIP.items()},
     # branner's keep-clear strips, board-local boxes [x0, y0, x1, y1]: the clips' reach along
     # both long edges, the two ends, and the run of the mated plugs in front of the headers
     "keep_clear": (
-        [[_a + CHIP_XY[0], _e0, _b + CHIP_XY[0], _e1]
+        [[BX(_b), _e0, BX(_a), _e1]
          for _a, _b in CLIP_X
          for _e0, _e1 in ((BOARD_L / 2 - CLIP_KEEP, BOARD_L / 2), (-BOARD_L / 2, -BOARD_L / 2 + CLIP_KEEP))]
-        + [[-BOARD_W / 2, -BOARD_L / 2, -BOARD_W / 2 + END_KEEP[0], BOARD_L / 2],
-           [BOARD_W / 2 - END_KEEP[1], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]]),
+        # END_KEEP is (lever -X end, lever +X end) = (board right, board left)
+        + [[-BOARD_W / 2, -BOARD_L / 2, -BOARD_W / 2 + END_KEEP[1], BOARD_L / 2],
+           [BOARD_W / 2 - END_KEEP[0], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]]),
     # FOUR LAYERS: an unbroken GND plane on In1 under a magnetic angle sensor, and the
     # layer set the 0.4 mm-pitch MCU's escape needs. (It was first argued against the 24 V
     # buck's switching loop; the buck is gone and the plane's other two jobs remain.)
@@ -732,10 +746,10 @@ BOARD_NOTES = {
     # the band the mated plug covers (read with the plug out, which is when it is wired), and
     # IN / OUT under them. Board-file mm (origin top left, y down; the board centre is 100, 100).
     "silk_fixed": (
-        [[_w, 100.0 + TERM_WAY1_X[_j] + 2.54 * _i + CHIP_XY[0], 100.0 - (TERM_ROW_Z - 10.9 + CHIP_XY[1]),
+        [[_w, 100.0 + BX(TERM_MID_X[_j]) - 3.81 + 2.54 * _i, 100.0 - (TERM_ROW_Z - 10.9 + CHIP_XY[1]),
           "front", 1.4, 90.0]
          for _j in ("J1", "J2") for _i, _w in enumerate(("5V", "GND", "H", "L"))]
-        + [[_n, 100.0 + TERM_WAY1_X[_j] + 3.81 + CHIP_XY[0], 100.0 - (TERM_ROW_Z - 14.3 + CHIP_XY[1]),
+        + [[_n, 100.0 + BX(TERM_MID_X[_j]), 100.0 - (TERM_ROW_Z - 14.3 + CHIP_XY[1]),
             "front", 1.2, 0.0] for _j, _n in (("J1", "IN"), ("J2", "OUT"))]),
     "silk_mark_in_body": {_j: "mated plug: the pin-1 dot in front of the header, under the plug's "
                               "overhang -- read whenever the plug is out" for _j in ("J1", "J2")},
@@ -1069,7 +1083,7 @@ BOARD_NOTES = {
                    "four through-hole joints each, with the header bodies backed by the board "
                    "and the board by the housing face. Every part is on the outer face "
                    "(single_sided); the terminals' tails come through into the housing's groove "
-                   "(2.5 deep at least; tails 1.9 at most)",
+                   "(2.8 deep; tails 1.9 nominal, 2.36 at most: DORABO draws the pins 3.50 +-0.30 below the body, through a 1.6 -10 % board)",
             "M39": "MCU: unused GPIO are left open and set by firmware to pulled inputs; "
                    "PB8 is grounded with BOOT0. U4: IFA, IFB and IFC are outputs, "
                    "left open. U2 Vref: an output, open. U1 pin 4: NC",

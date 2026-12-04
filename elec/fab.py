@@ -75,9 +75,6 @@ LCSC = {
     "CH32V203C8T6": "C3001172",     # lever board MCU since 2026-11-03: USBFS on PB6/PB7; 9,420 on 2026-11-03
     "CH32V307WCU6": "C5142795",     # motor controller MCU
     "TLE5012BE1000": "C123083",     # the lever board's angle sensor since 2026-12-03 (16,663 at JLCPCB that day)
-    "MA730GQ-Z": "C161798",         # the angle sensor since 2026-11-03: JLC listing only (LCSC
-                                    # itself does not sell it). No consignment (user): if the
-                                    # listing is gone at order time, AS5600-ASOM C79815 = a respin
     "AO3400A": "C20917",            # logic-level N-ch FET; the optical board's Q1 too
     # ── the optical board, every line checked against the manufacturer's datasheet on
     # 2026-09-17 (pinout verified pin by pin, not just the package) ──────────────────
