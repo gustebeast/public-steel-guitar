@@ -621,18 +621,9 @@ def _check_bom_md(names):
               % (val, LCSC[val]))
 
 
-# BACK-SIDE PARTS AT 90 / 270: A HALF TURN OUT, read on the fab's order page 2026-12-03 (optical R2).
-# pcbflow/fab_frames.apply turns a back-side part by (KiCad angle - frame + 180). On the fab's preview
-# that is right at 0 / 180 (the converters U14-U18: pin-1 dot on our pad 1) and a half turn wrong at
-# 90 / 270: the emitters' "+" (the fab footprint's anode, its pad 2) stood on our pad 1, the cathode,
-# and the expander's dot stood diagonally across from pad 1. The fab counts a back-side angle the other
-# way round, so the angle wants NEGATING, which is the same thing as this half turn at 90 / 270 and
-# nothing at 0 / 180. Both parts are on the optical board's back only. THE FIX BELONGS IN
-# cadkit/pcbflow/fab_frames.py (told to the lead 2026-12-03): when it lands there, DELETE these two.
-FAB_TURN = {
-    "C5137034": (180, "back side at 90: the fab's + (anode) previewed on our cathode pad 2026-12-03"),
-    "C5444301": (180, "back side at 270: the fab's pin-1 dot previewed opposite our pad 1 2026-12-03"),
-}
+# Hand turns for single parts, {LCSC: (degrees, why)}. Back-side angles are cadkit's (fab_frames.placed_angle,
+# fixed 2026-12-03): no entry is needed for those.
+FAB_TURN = {}
 
 _fab.configure(HERE, BOARDS, {**LCSC, **PASSIVES}, OPEN_VALUES, ORDER_EVERY_BOARD,
                after=_check_bom_md, part_notes=PART_NOTES, fab_turn=FAB_TURN)
