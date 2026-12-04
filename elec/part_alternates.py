@@ -249,8 +249,8 @@ ALTERNATES = {
         "no maker lifecycle read (jieerrui; JLC buyable, 13746, 2026-11-30); alternate: none -- no other maker's SMD polymer 330 uF 50 V in a D10 x 12.5 can at JLC (jieerrui's PA50V330M10x15 C46550457 is radial THT, another land); buy spares",
     'MX15EDGRC-3.5-02P':
         'no maker lifecycle read (MAX; JLC buyable, 17127, 2026-11-30); alternate: KF2EDGR-3.5-2P Cixi Kefa C441171 (15727) -- the generic 15EDGRC-style 3.5 mm 2-way right-angle pluggable header (Kangnex WJ15EDGRC-3.5-02P C61791, 1134, is another); its land and its fit to the MX15EDGK plug still to be checked',
-    'NCEP4090GU':
-        'no maker lifecycle read (Wuxi NCE Power; JLC buyable, 3191, 2026-11-30); alternate: none -- no other maker lists this part at JLC, and another 40 V NMOS on the DFN5x6 land is a design change (the part is marked DO NOT SUBSTITUTE in the generator); buy spares',
+    'WSD40120DN56G':
+        'no maker lifecycle read (Winsok; JLC buyable, 4389, 2026-12-04); alternate: NCEP4090GU Wuxi NCE Power C502976 -- the part this board carried until 2026-12-04 (0 in stock that day): 40 V, 2.2 / 3.3 mohm, 40 nC, the same DFN5x6 land and pin order (NCE V4.0 p.1), +-20 V gate',
     'PESD2USB5UX':
         "no maker lifecycle read (Nexperia; JLC buyable, 16809, 2026-11-30); alternate: PESD2USB5UXT-Q Nexperia C20235773 (13556) -- Nexperia's automotive listing of the same deep-snapback 2-line 5 V part; its package to be confirmed as the same SOT-23 before it counts. No second maker was found",
     'PTCFW-H22A-005':

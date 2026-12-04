@@ -435,8 +435,8 @@ MANUAL = {
         " (estimate between the sheet's 42.9 JEDEC p.6 and 26-28 at 20 cm2, fig. 9-3 p.25) = 90 C; 2.2 W = "
         "122 C at the 4 A rating, limit 125 (p.24) -- no margin there, so 2.6 A is this board's continuous "
         'figure. U205 TPS552892 about 1.0 W (22 / 14 / 11 mohm, p.7) x 27.5-43.4 C/W (p.6) = 73-88 C. U220 '
-        'LM5122 0.53 W (2 x 40 nC x 250 kHz + IBIAS 5 mA at 21 V, C502976 p.2, SNVS954H p.7) x 36 C/W = 64 C.'
-        ' Q208 about 0.5 W, Q209 about 0.25 W (2.75 mohm max, RthJC 1.47, C502976 p.2): about 75 C. Q202 6.5 '
+        'LM5122 0.58 W (2 x 45 nC x 250 kHz + IBIAS 5 mA at 21 V, C507088 p.2, SNVS954H p.7) x 36 C/W = 66 C.'
+        ' Q208 about 0.5 W, Q209 about 0.25 W (2.6 mohm max at a 4.5 V gate, RthJC 1.0, C507088 p.2): about 75 C. Q202 6.5 '
         'A^2 x 15.5 mohm x 1.5 = 0.98 W x about 75 C/W (50 on 1 in2, Vishay p.1) = 119 C of 175. U221 '
         'TPS259470A 4 A^2 x 45 mohm (C3662799 p.8) = 0.72 W x 41.7 (p.7) = 75 C. U15 TPS2553DBV 1.20 A^2 x '
         '135 mohm (C55266 p.4) = 0.19 W x 160 C/W = 76 C, inside the 1.2 A / 125 C row. U21 AP2114H: V5_PRE '
@@ -590,7 +590,7 @@ MANUAL = {
         'V, RDS(on) 20 mOhm at -4.5 V, 69098 p.1-2); -4.1 V at a 5 V input is under the lowest specified '
         "point and the switch is not closed there (FIRMWARE_NOTES '5 V ONLY', BRAIN_EN low); off by R251 "
         "100k, BRAIN_EN R252 100k down, Q203's gate R263 1M to its source, R250 22k in series. Q6 / Q7 / Q8 "
-        'NCEP4090GU on LM74700 GATE (charge pump, GATE - ANODE up to 15 V abs, C2941042 p.5). Q208 / Q209 on '
+        'WSD40120DN56G on LM74700 GATE (charge pump, GATE - ANODE up to 15 V abs, C2941042 p.5). Q208 / Q209 on '
         "LM5122 LO / HO from VCC 6.9-8.3 V (SNVS954H p.7), between the FET's 4.5 V and 10 V points. Q1 "
         'AO3400A at 3.3 V x 100k / 100.1k, specified at 2.5 V (C20917 p.2), R36 down. 2N7002 (CJ C8545 p.2: '
         'Vth 1 / 1.6 / 2.5 V, RDS(on) 7 Ohm max at 5 V): Q20 (SVC_ID, 5 V), Q203 (SW_GATE up to 10 V), Q212 '
@@ -757,8 +757,8 @@ MANUAL = {
         " one spelling throughout. 69 parts carry 'DO NOT SUBSTITUTE: <parameter>' in their descriptions, "
         'read in the kept v6 netlist: D11 / D15 SMBJ22A (29.1 V clamp), D201, D203 SMCJ26A, D25, D5 / D7, '
         'D219 / D220 / D222 PESD2USB5UX, J1 / J2 PTCFW-H22A-005 (48 V / 5 A), R313 13 mohm,'
-        ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4 / Q5 DMP4015SPS-13 (P-channel, on the land the N-channel NCEP4090GU beside it uses), Q6-Q8 / Q208 /'
-        ' Q209 NCEP4090GU, Q230 / Q231 BSS138-7-F, L1 / L202, L204, C313 / C314 MA50V330M10X12 (polymer), the'
+        ' R41 900k 0.1 %, R43, R305, R239 / R245 0.1 %, F201 / F203 / F204, Q202 SQD50P06-15L, Q4 / Q5 DMP4015SPS-13 (P-channel, on the land the N-channel WSD40120DN56G beside it uses), Q6-Q8 / Q208 /'
+        ' Q209 WSD40120DN56G, Q230 / Q231 BSS138-7-F, L1 / L202, L204, C313 / C314 MA50V330M10X12 (polymer), the'
         ' eight 22 uF 50 V X7R 2220, C1 / C41 100 V, C37 C0G, Y1, Y2 (12 pF load, not the look-alike 20 pF '
         'part), U13 / U14 (HUSB238_002DD: the suffix sets the gate timing and the fallback, and the HUSB238A is another part), U21 (H pin order), U34 (F variant), U17 / U38 / U46 against U209 / U210 / '
         'U213 (TS3USB221 and TS3USB221A on one land), U36 / U221 (A variant), U205, U220 (20-pin PWP), U10, '
@@ -780,7 +780,7 @@ MANUAL = {
         'quantity plus spares bought now (2394 at JLC), replaced at the next revision. HUSB238_002DD '
         '(C7471904, 10,703 at JLC 2026-11-30): no alternate on its land, by record (the HUSB238A asks for 28 V). No alternate, by '
         "record: CH334P, DF40C-100DS (the CM5's mate), LMR33640DDDAR, "
-        'LM74700-Q1, TPS259470A, NCEP4090GU, PTCFW-H22A-005, SN74LVC1G139DCTR, MA50V330M10X12. Several named '
+        'LM74700-Q1, TPS259470A, WSD40120DN56G, PTCFW-H22A-005, SN74LVC1G139DCTR, MA50V330M10X12. Several named '
         "alternates carry 'still to be checked' against the fitted part's drawing: they are leads, not "
         "approved swaps. FL3 / FL4 ACM2012-900-2P-T002 are ordered as CND-tek's C55213549 (23 k); TDK marks "
         "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. "
@@ -860,7 +860,7 @@ MANUAL = {
         "short is U13 / U14 (C24374260, 20 short): the pre-order part of M12; the page offers 'Do not "
         "place' and that was taken ONLY to reach the preview -- fab.py's part notes say never on a real "
         "order. PLACEMENT PREVIEW: the 15 parts the package could not measure were looked at one by one. "
-        "Q4-Q8, Q208, Q209 (C502976) previewed a quarter turn out as KiCad wrote them; a hand-entered "
+        "Q4-Q8, Q208, Q209 (then C502976, the NCEP4090GU) previewed a quarter turn out as KiCad wrote them; a hand-entered "
         "frame (fab_frames.json: the fab numbers eight leads and a pad, ours one drain land) was uploaded "
         "and Q4, Q5, Q6, Q7, Q208, Q209 then showed the pin-1 dot on our pad 1 and the four leads on the "
         "four small lands (Q8 is the same frame at Q208's angle). FL1 / FL2 dot on pad 1. J201 / J202 lie "

@@ -2545,14 +2545,14 @@
       "what": "10nF C0G C22400107 -- JLCPCB parts API at qty 810"
     },
     "brain_board:Q208": {
-      "usd": 0.4179,
+      "usd": 0.6818,
       "verified": "v",
-      "what": "NCEP4090GU C502976 -- JLCPCB parts API at qty 50"
+      "what": "WSD40120DN56G C507088 -- JLCPCB parts API at qty 50"
     },
     "brain_board:Q209": {
-      "usd": 0.4179,
+      "usd": 0.6818,
       "verified": "v",
-      "what": "NCEP4090GU C502976 -- JLCPCB parts API at qty 50"
+      "what": "WSD40120DN56G C507088 -- JLCPCB parts API at qty 50"
     },
     "brain_board:Q4": {
       "usd": 0.9063,
@@ -2565,19 +2565,19 @@
       "what": "DMP4015SPS-13 C155290 -- JLCPCB parts API at qty 20"
     },
     "brain_board:Q6": {
-      "usd": 0.4179,
+      "usd": 0.6818,
       "verified": "v",
-      "what": "NCEP4090GU C502976 -- JLCPCB parts API at qty 50"
+      "what": "WSD40120DN56G C507088 -- JLCPCB parts API at qty 50"
     },
     "brain_board:Q7": {
-      "usd": 0.4179,
+      "usd": 0.6818,
       "verified": "v",
-      "what": "NCEP4090GU C502976 -- JLCPCB parts API at qty 50"
+      "what": "WSD40120DN56G C507088 -- JLCPCB parts API at qty 50"
     },
     "brain_board:Q8": {
-      "usd": 0.4179,
+      "usd": 0.6818,
       "verified": "v",
-      "what": "NCEP4090GU C502976 -- JLCPCB parts API at qty 50"
+      "what": "WSD40120DN56G C507088 -- JLCPCB parts API at qty 50"
     },
     "brain_board:J5": {
       "usd": 2.8302,
