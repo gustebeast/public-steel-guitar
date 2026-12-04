@@ -39,7 +39,7 @@ for xa, ya, xb, yb in notes["keep_clear"]:
       poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])
 
 FX = notes["fixed_chip"]
-r("fixed", "the sensing point on the axle axis", "MA730 rev 1.1 p.10", ref="U4", xy=FX["U4"][:2],
+r("fixed", "the sensing point on the axle axis", "TLE5012B rev 2.0 figure 6-2", ref="U4", xy=FX["U4"][:2],
   rot=FX["U4"][2], hold="mechanical")
 for j in ("J1", "J2"):
     r("fixed", "terminal on the top edge, mouth -Y, its tails in the housing's groove", BR,
@@ -68,15 +68,16 @@ r("in_region", "the MCU, its crystal, the pair switch and the BOOT0 detector: ro
 U4X = FX["U4"][0]
 r("fixed", "the only turn and seat the MCU and its crystal have in this field; bus pins toward the "
   "terminals, SPI toward the sensor", "hand, from the courtyards (13.8 mm between J2 and U4)",
-  ref="U3", xy=[U4X - 2.125 - 5.145 - 0.45, Y1 - 5.145 - 0.15], rot=90.0, hold="physical")
+  ref="U3", xy=[U4X - 2.70 - 5.145 - 0.30, Y1 - 5.145 - 0.15], rot=90.0, hold="physical")   # the SO-8's courtyard is 2.70 a side turned 270; 0.30 between courtyards is 1.03 between lands
 # anchor frame: U3 at rot 0, pins 5 / 6 on the -X side at y +0.75 / +0.25. Y1 turned 270: pad 1
 # (OSC_IN) far-upper, pad 3 (OSC_OUT) near-lower; C5 above pad 1, C6 below pad 3
 r("group", "crystal and its loads at OSC_IN / OSC_OUT", "CH32V203 datasheet + hand (the connector "
   "board's cell with C5 moved over the crystal: 2 mm narrower)",
   anchor="U3", members={"Y1": [-6.9, 0.6, 270.0], "C5": [-7.75, 3.65, 90.0], "C6": [-6.05, -2.45, 270.0]})
-# the sensor's bypass over its VDD pin (13, at +0.75 / +1.45 in U4's frame), 1.0 off the lands
-r("group", "sensor bypass at VDD, 1.0 mm off the QFN's lands (A34)", "MA730 rev 1.1 p.8 + JLC spacing",
-  anchor="U4", members={"C11": [0.75, 3.15, 0.0]})
+# the sensor's bypass across its VDD and GND pins (6 and 7, at x +2.475, y -0.635 / +0.635 in
+# U4's frame), 1.0 off the lands
+r("group", "sensor bypass across VDD / GND, 1.0 mm off the lands (A34)", "TLE5012B rev 2.0 chapter 3 + JLC spacing",
+  anchor="U4", members={"C11": [4.80, 0.0, 90.0]})
 for ref, tgt, mm, why in (
         ("C7", "U3.7", 4.0, "NRST filter at the pin"),
         ("U5", "U3", 10.0, "pair switch by the MCU's USB pins"),
@@ -90,7 +91,7 @@ for ref, tgt, mm, why in (
         ("U6", "J1", 16.0, "BOOT0 detector at the pair, where it enters"), ("R13", "U6", 4.0, ""), ("R14", "U6", 4.0, ""),
         ("R15", "U6", 4.0, ""), ("R16", "U6", 4.0, ""), ("C14", "U6", 3.5, "comparator bypass"),
         ("R17", "U3.44", 6.0, "BOOT0 pull-up"),
-        ("C10", "U4", 6.0, "sensor rail bulk"),
+        ("C10", "U4", 6.0, "sensor rail bulk"), ("R19", "U4.4", 4.0, "MOSI onto DATA at the pin"),
         ("R8", "U1.1", 5.0, "hot-plug damper at the regulator"), ("C1", "U1.1", 3.0, "regulator input"),
         ("C2", "U1.5", 3.0, "regulator output"), ("U2", "J1", 14.0, "transceiver at the bus"), ("R9", "Q1", 4.0, ""), ("Q2", "Q1", 6.0, "gate level shift"),
         ("R10", "Q2", 4.0, ""), ("C3", "J1.1", 12.0, "bus bypass"), ("C16", "Q1", 6.0, "downstream bypass")):

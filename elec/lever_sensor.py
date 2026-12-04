@@ -1,4 +1,4 @@
-"""Lever / pedal sensor board — MA730 angle sensor + CAN node, x8.
+"""Lever / pedal sensor board — TLE5012B angle sensor + CAN node, x8.
 
     py -3.12 elec/lever_sensor.py       # -> elec/out/lever_sensor.{net,board.json}
 
@@ -26,17 +26,28 @@ the sensing point). One-sided assembly, which is the point (user: "save money by
 single sided and extending the axel"). Outline 67.0 x 16.9, x -60.0..+7.0, z -11.1..+5.8 about
 the axle. Corner clips and the end cap's tab hold it: no screw, no hole.
 
-THE CHIP'S POSITION IS NOT NEGOTIABLE. MA730 sensing point = package geometric
-centre (datasheet rev 1.1 p.10 fig. 3: 1.50 +-0.05 in from the edge of the 3.00
-package, 0.45 below its top), and it must sit on the axle axis. Everything else is
+THE CHIP'S POSITION IS NOT NEGOTIABLE. The TLE5012B's sensitive area is at the package's
+geometric centre (Infineon data sheet rev 2.0 figure 6-2: within +-0.2 in X and Y, the chip
+1.22 +-0.18 above the seating plane), and it must sit on the axle axis. Everything else is
 placed around it.
 
-THE SENSOR IS AN MA730GQ-Z SINCE 2026-11-03 (user, via the lead): the MT6701 went to
-0 stock at LCSC under both codes and MagnTek has no DigiKey listing. Same QFN-16 3x3
-outline, same 14 bits, but NOT pin-compatible and read over SPI, not I2C -- so the I2C
-pair, its pull-ups and the MODE strap are gone, and SPI1 + PB5 read it. SOURCING (user):
-JLC's listing (C161798), no consignment. Order-time check: the listing still covers 11+;
-if it is gone the fallback is AS5600-ASOM (C79815), which is a board change.
+THE SENSOR IS A TLE5012B E1000 SINCE 2026-12-03 (user: a part we must wait on a restock for is
+not "well stocked"). The MA730GQ-Z that was here since 2026-11-03 -- itself the replacement
+for an MT6701 that ran out -- stood at 0 at JLCPCB and at Mouser with its pin-compatible
+siblings, restock about 2027-01-21. Read that day: TLE5012B E1000 (LCSC C123083) 16,663 at
+JLCPCB at about $2.5 (the MA730 was $4.08); 0 at Mouser with 7,495 on order. Why this one of
+the stocked parts:
+  * a GMR sensor reads the DIRECTION of the in-plane field and wants 30 to 70 mT of it (to
+    85 C; 30 to 60 to 100 C). The dia 6 x 3 diametric magnet behind the 1.6 board, 0.3 off
+    its back, is 3.12 from the chip: 51 mT (N35) to 58 mT (N42), calculated (surface-charge
+    integral, 2026-12-03), the middle of the window, and 43 to 75 mT over +-0.4 of gap.
+    The AS5047P (the other stocked 14-bit part) reads the AXIAL field on a 1.1 mm circle
+    and wants 35 to 70 mT of that: 36 to 41 mT there, the bottom edge of its window.
+  * 15 bit, 1.0 degree maximum error over life and temperature with its auto-calibration,
+    an automotive part in an SO-8.
+NOT pin-compatible with the MA730 and not the same protocol: SSC, a three-wire SPI with one
+bidirectional DATA pin -- so MISO goes to DATA direct and MOSI through R19 (Infineon's own
+circuit, data sheet figure 3-6), and the firmware's sensor driver is new.
 
 EVERY PIN NUMBER BELOW IS OFF THE DATASHEET, not a library symbol -- see the
 per-part notes. Getting one wrong is the failure this file exists to prevent.
@@ -71,11 +82,11 @@ I, O, PWR, PIN = Pin.types.INPUT, Pin.types.OUTPUT, Pin.types.PWRIN, Pin.types.P
 # frame -- origin on the axle, +Z up, the springs toward -X -- the edges are SPEC_X0..SPEC_X1 and
 # SPEC_Z0..SPEC_Z1 below. This file works in board-local mm with the origin at the board
 # CENTRE, y up, so the chip sits at CHIP_XY.
-# FOOTPRINTS: the MCU's is KiCad's LQFP-48 (7 x 7, 0.5 pitch). THE SENSOR'S IS READ
-# OFF ITS DRAWING: MA730 rev 1.1 p.26 "recommended land pattern", pads 0.70 x 0.25 on 0.50
-# pitch with their centres 2.90 apart, exposed pad 1.70 (elec/footprints/Steel.pretty).
+# FOOTPRINTS: the MCU's is KiCad's LQFP-48 (7 x 7, 0.5 pitch). The sensor's is KiCad's
+# SOIC-8 (3.9 x 4.9, 1.27 pitch), the land Infineon draws for PG-DSO-8 (data sheet figure 6-3:
+# 1.27 pitch, 5.69 between the rows' centres, lands 0.65 x 1.31).
 MCU_FP = "Package_QFP:LQFP-48_7x7mm_P0.5mm"
-SENSOR_FP = "Steel:MPS_QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
+SENSOR_FP = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 # THE SPEC'S FOUR EDGES, in the spec's own frame (origin on the sensor, +X toward the
 # lever, +Z up). Everything else about the outline is derived from them, because it was
 # not: BOARD_W and CHIP_XY were both typed, and both encode the edges, so the +X edge
@@ -462,43 +473,44 @@ def lever_sensor():
     c_bulk = _c("C10", "4.7uF", "MCU bulk -- 0402 since the re-spin (6.3 V X5R)")
     v33 += c_bulk[1]; gnd += c_bulk[2]
 
-    # ── the sensor, MA730GQ-Z QFN-16 (JLC C161798, the listing; see the header) ──
-    # Pins off MPS MA730 datasheet rev 1.1 (8/8/2022) p.2 "package reference" and p.8 "pin
-    # functions", read 2026-11-03:
-    #   1 SSD  2 A  3 Z  4 MOSI  5 CS  6 B  7 MISO  8 GND
-    #   9 PWM  10 TEST  11 MGL  12 SCLK  13 VDD  14 NC  15 SSCK  16 MGH ; 17 the pad
-    # Only VDD (13) sits where the MT6701's did, so C11 stays at that corner.
-    # Read over SPI (p.11-14): mode 0 or 3, detected by the part; 25 MHz at most; one 16-bit
-    # frame with MOSI 0 returns the angle, MSB first, 14 bits used. A register read is the
-    # command 010 + a 5-bit address, and its value comes back in the next frame's high byte.
-    # THE FIELD DIAGNOSTIC THE MT6701 GAVE ONLY OVER SSI IS A REGISTER HERE: register 27 bit 7
-    # MGH (field over MGHT), bit 6 MGL (under MGLT), thresholds in register 6 (p.18, p.21).
-    # A missing, flipped or mis-gapped magnet is the likeliest MECHANICAL fault on a lever,
-    # and this reads it without opening the housing -- over the same four wires, so the
-    # MGL / MGH output pins (11, 16) are left open.
-    # Pin handling (p.8): TEST "connect to ground"; NC "leave unconnected"; CS has an internal
-    # pull-up, so the sensor stays deselected while the MCU is in reset and PB5 floats; MOSI,
-    # SCLK and SSCK have internal pull-downs. SSD, A, B, Z, PWM, MGL, MGH are outputs: open.
-    # The pad: "recommended ... connected to ground" (p.11).
-    # VDD is 3.0-3.6 V (p.4), 11.7 mA typical, so 3V3 straight off the LDO, 100 nF at the pin
-    # (p.11 asks 1 uF "close to the sensor": C10's 4.7 uF on the same rail is 3.6 mm from the
-    # package centre, C11 the 100 nF at the pin itself).
-    # Field (p.4): 40 mT minimum, 60 typical, no maximum given. MPS's reference magnet is
-    # dia 5 x 3 N35 at a 1.5 gap (p.10); ours is dia 6 x 2.5 at AIR_GAP 1.5 (knee_lever.py),
-    # the MT6701's reference. Bench check: MGL clear with MGLT raised to 001 (41 mT rising).
-    # Nothing is burned into the part: zero and direction stay in the MCU, as with the MT6701.
-    u4 = Part(name="MA730GQ-Z", ref_prefix="U", ref="U4", tag="U4", dest="NETLIST",
-              tool="skidl", value="MA730GQ-Z",
-              description="14-bit angle sensor, SPI; sensing point = package centre",
+    # ── the sensor, TLE5012B E1000, PG-DSO-8 (LCSC C123083; see the header) ──
+    # Pins off Infineon's TLE5012B data sheet rev 2.0 (2014-02) table 2-1 and figure 2-3, read
+    # 2026-12-03:  1 IFC  2 SCK  3 CSQ  4 DATA  5 IFA  6 VDD  7 GND  8 IFB
+    # Read over SSC (4.4.1): 16-bit words, data out on SCK's rising edge and read on its
+    # falling edge, 8 Mbit/s at most push-pull. A read is one command word from the master
+    # (register address 0x02 for the angle value), then, 130 ns after it, the sensor drives
+    # DATA with the value and a safety word carrying an 8-bit CRC and status bits. ONE DATA
+    # PIN, so the master must let go of it for the answer: MISO is on DATA direct and MOSI
+    # reaches it through R19, 2k2 (figure 3-6's "recommended, e.g. 2.2 kOhm"), which is what
+    # keeps the two push-pull drivers from fighting when both are on. 2k2 into the pin's and
+    # the track's ~15 pF is a 33 ns corner: a 1 Mbit/s clock is plenty for a lever and far
+    # inside it.
+    # THE FIELD DIAGNOSTIC IS IN THE STATUS REGISTER: S_MAGOL (GMR magnitude out of limit)
+    # says a missing or mis-gapped magnet, and every answer's safety word says the same in
+    # its status nibble -- over the same three wires, so nothing else is wired.
+    # Pin handling: IFA, IFB, IFC are the E1000's incremental-interface OUTPUTS (push-pull,
+    # 3.2 "IIF"): left open. CSQ and DATA have internal pull-ups that are "always enabled"
+    # (table 4-5 note 1), so the sensor stays deselected while the MCU is in reset and PA4
+    # floats; SCK has a pull-down.
+    # VDD is 3.0 to 5.5 V, 14 mA typical and 16 maximum (table 4-2): 3V3 straight off the LDO,
+    # 100 nF at the pin as every application circuit in chapter 3 draws it.
+    # Nothing is burned into the part: zero and direction stay in the MCU.
+    u4 = Part(name="TLE5012BE1000", ref_prefix="U", ref="U4", tag="U4", dest="NETLIST",
+              tool="skidl", value="TLE5012BE1000",
+              description="15-bit GMR angle sensor, SSC (3-wire SPI); sensing point = package centre",
               footprint=SENSOR_FP,
-              pins=[Pin(num=4, name="MOSI", func=I), Pin(num=5, name="CS", func=I),
-                    Pin(num=7, name="MISO", func=O), Pin(num=8, name="GND", func=PWR),
-                    Pin(num=10, name="TEST", func=I), Pin(num=12, name="SCLK", func=I),
-                    Pin(num=13, name="VDD", func=PWR), Pin(num=17, name="EP", func=PWR)])
-    v33 += u4["VDD"]; gnd += u4["GND"], u4["TEST"], u4["EP"]
-    sck += u4["SCLK"]; miso += u4["MISO"]; mosi += u4["MOSI"]
+              pins=[Pin(num=1, name="IFC", func=O), Pin(num=2, name="SCK", func=I),
+                    Pin(num=3, name="CSQ", func=I), Pin(num=4, name="DATA", func=P),
+                    Pin(num=5, name="IFA", func=O), Pin(num=6, name="VDD", func=PWR),
+                    Pin(num=7, name="GND", func=PWR), Pin(num=8, name="IFB", func=O)])
+    v33 += u4["VDD"]; gnd += u4["GND"]
+    sck += u4["SCK"]; miso += u4["DATA"]
+    r_dat = _r("R", "R19", "2k2", "MOSI onto the sensor's one DATA pin (Infineon figure 3-6)")
+    mosi += r_dat[1]; miso += r_dat[2]
     csn = Net("SENS_CSN")
-    csn += u4["CS"], u2["PA4"]
+    csn += u4["CSQ"], u2["PA4"]
+    for _n in ("IFA", "IFB", "IFC"):
+        Net("SENS_%s_NC" % _n).connect(u4[_n])
     c_sens = _c("C11", "100nF", "sensor decoupling")
     v33 += c_sens[1]; gnd += c_sens[2]
 
@@ -515,7 +527,9 @@ _SENSOR_QTY = _sensor_qty()
 # elec/lever_sensor_intent.py); every other part is seated by the automatic placer
 # (cadkit pcbflow place_flow) from that intent. The hand table that was here until 2026-12-03
 # was drawn for a board 21.9 tall and does not fit 16.9.
-_FIXED_CHIP = {"U4": (0.0, 0.0, 0.0),
+# the sensor is turned 270 so its supply pins (6, 7) face -Z, where the board has room for
+# the bypass; its zero angle is firmware's
+_FIXED_CHIP = {"U4": (0.0, 0.0, 270.0),
                **{j: (x + 3.81, TERM_ROW_Z, 0.0) for j, x in TERM_WAY1_X.items()}}
 
 
@@ -537,8 +551,9 @@ BOARD_NOTES = {
                                       "board's face at both long edges"},
             {"by": "part", "what": "the lever's end cap: its tab closes the -X end, held by the cap's own M3"},
         ],
-        # the sensor's position on the axle: MA730 rev 1.1 asks the magnet's axis within about
-        # 0.5 mm of the sensing point for its rated linearity with a 6 mm magnet
+        # the sensor's position on the axle: a GMR sensor reads the field's direction, which is
+        # uniform near the axis of a 6 mm diametric magnet; 0.5 mm off axis is held as before
+        # (Infineon's own chip placement in the package is +-0.2)
         "critical_mm": 0.5,
     },
     # ⚠ THE ONLY BOARD THERE IS MORE THAN ONE OF, AND IT USED TO DECLARE NO COUNT AT ALL.
@@ -606,15 +621,8 @@ BOARD_NOTES = {
     # board -- the pour reaches them, but a pour is what routing can orphan, which is
     # the whole reason the plane is there. Every GND pad gets its own via down.
     "stitch_nets": ("GND",),
-    # ⚠ STITCH EXCEPTIONS: THE SENSOR'S BELLY PAD HAS NO VIA (quality A14, 2026-10-06).
-    # The stitcher's 0.3 mm via in its centre is a barrel that drinks the paste (70 % of the
-    # MT6701's joint), on the pad that also sets how flat the chip sits over the magnet. The
-    # MA730's pad is 1.70 under four 0.69 windows, and the same reasoning holds: it carries
-    # no heat (40 mW) and no current of its own, so it is joined to pin 8, the part's ground
-    # pin 0.25 mm away, by copper on its own layer, and pin 8 keeps the via to the plane.
-    # TEST (pin 10, "connect to ground") is joined to the pad the same way, 0.25 mm across,
-    # rather than given a via of its own at the +X groove band.
-    "stitch_exceptions": ("U4.17", "U4.10"),
+    # (the sensor is an SO-8 since 2026-12-03: no belly pad, so no stitch exception of its own)
+    "stitch_exceptions": (),
     # ⚠ AND THE MCU'S PIN 1 (VSS, the corner pin) GOES STRAIGHT INTO ITS OWN BELLY LAND.
     # Left to the router it ran north along the package's west edge to a via, and with
     # SCL leaving pin 27 north-eastward that shut SDA -- pin 28, the corner pin between
@@ -625,14 +633,8 @@ BOARD_NOTES = {
     # 10 C rise. The two pins share a column with J1's other three between them, so the
     # track steps 1.9 toward the mouth, under J1's own body (nothing else may stand there:
     # the connector zone), runs down, and steps back. 0.725 clear of every pad's edge.
-    # The sensor's two links (stitch_exceptions), in the CHIP frame like the placements: the
-    # board frame is y-up, so KiCad's pin 8 at (+0.75, +1.45) is chip (+0.75, -1.45) and pin 10
-    # at (+1.45, +0.25) is chip (+1.45, -0.25). Each runs from inside its pad's heel (1.10 from
-    # centre) to inside the 1.70 pad's edge (0.85), 0.30 clear of the pins either side.
-    "tracks": [("GND", "F.Cu", 0.2, [(0.75 + CHIP_XY[0], -1.20 + CHIP_XY[1]),
-                                     (0.75 + CHIP_XY[0], -0.70 + CHIP_XY[1])]),
-               ("GND", "F.Cu", 0.15, [(1.20 + CHIP_XY[0], -0.25 + CHIP_XY[1]),
-                                      (0.70 + CHIP_XY[0], -0.25 + CHIP_XY[1])])],
+    # (the QFN sensor's two belly-pad links went with it, 2026-12-03)
+    "tracks": [],
     # ⚠ NO local_nets ON THIS BOARD, AND THE MEASUREMENT SAYS SO. Pre-laying every
     # short net here took it from 4 unconnected to 7. The generator is not better than
     # the router in general -- it wins on the optical board because twenty identical
@@ -719,7 +721,7 @@ BOARD_NOTES = {
     # A31: which pins are supplies (the rest on a power net are straps)
     "supply_pins": {"U1": {"1": "VIN"}, "U2": {"3": "VCC"},
                     "U3": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
-                    "U4": {"13": "VDD"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
+                    "U4": {"6": "VDD"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
     # THE WAYS ARE NAMED AT THE WAYS: one word in front of each contact, reading up the board, in
     # the band the mated plug covers (read with the plug out, which is when it is wired), and
     # IN / OUT under them. Board-file mm (origin top left, y down; the board centre is 100, 100).
@@ -738,6 +740,12 @@ BOARD_NOTES = {
         # A16, PCB_QUALITY.md 'Steady and transient': U5's pins declared here (so the generated
         # U5 entries step aside), the bus side with its transient judged on the part's ESD rating
         "pin_volts": {
+            # the sensor and its DATA resistor, by hand until elec/voltage_check.py is re-seeded
+            # for this board (it still seeds the lever's supply from motor_ctrl)
+            **{"U4.%d" % n: {"max": 6.5, "src": "Infineon TLE5012B data sheet rev 2.0 table 4-1: "
+                                                "VDD and any pin -0.5..6.5 V"} for n in range(1, 9)},
+            **{"R19.%d" % n: {"max": 50.0, "src": "UNI-ROYAL 0402WGF series: maximum working "
+                                                  "voltage 50 V"} for n in (1, 2)},
             **{"U5.%d" % n: {"max": 7.0, "peak": "none", "src": 'TI TS3USB221A SCDS277C (2024) s5.1: switch I/O and control inputs -0.5..7 V, VCC -0.5..4.6 V; s5.2: 12 kV HBM on the I/O', "why": "bus B's transient figure (7.8 V) is its clamps' breakdown during an ESD discharge, nanoseconds long, the event s5.2 rates this I/O for (12 kV HBM); 7 V is a DC figure. Nothing holds the pair above 5 V, under the 5.5 V operating rating"}
                for n in (3, 4, 7, 8)},
             **{"U5.%d" % n: {"max": 7.0, "src": 'TI TS3USB221A SCDS277C (2024) s5.1: switch I/O and control inputs -0.5..7 V, VCC -0.5..4.6 V; s5.2: 12 kV HBM on the I/O'} for n in (1, 2, 6, 9)},
@@ -759,14 +767,6 @@ BOARD_NOTES = {
                       "U5 -> MCU is under 15 mm, 0.1 ns end to end, so no skew it could have is "
                       "1 % of a bit. The pair's long run is the harness (fs_eye, docs)",
         },
-        # A8 asks for a via in every exposed pad; the sensor's has none, deliberately (the
-        # note at stitch_exceptions). A8's own exception: a part that needs no heat path,
-        # with the pad still on its net by copper on its own layer.
-        "waive": {
-            "A8:U4": "MA730, about 40 mW (11.7 mA at 3.3 V): its 1.70 mm exposed pad needs no "
-                     "heat path, and a via in it would take most of its paste (A14). The pad is "
-                     "on GND through 0.25 mm of F.Cu to pin 8, whose own via reaches the plane",
-        },
         "power_paths": [
             # the bus passes through: the first board of a chain carries the rest, up to
             # the 565 mA maximum of motor_ctrl's TPS2553 at 49.9 k
@@ -778,7 +778,7 @@ BOARD_NOTES = {
             {"net": "+5V", "from": "J1.1", "to": ["R8.1"], "amps": 0.08},
             {"net": "+5V_LDO", "from": "R8.2", "to": ["U1.1"], "amps": 0.08},
             {"net": "+3V3", "from": "U1.5", "to": ["U3.24", "U3.36", "U3.48", "U3.9", "Q3.2",
-                                                  "U4.13", "U5.10", "U6.5"],
+                                                  "U4.6", "U5.10", "U6.5"],
              "amps": 0.08},
             {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U2.3"], "amps": 0.06},
         ],
@@ -792,8 +792,8 @@ BOARD_NOTES = {
                 "why": "GPIO this board gives no function: left open, firmware leaves it an input with pull-down"
             },
             "U4": {
-                "pins": "1 2 3 6 9 11 14 15 16",
-                "why": "MA730 (rev 1.1 p.8): SSD, A, Z, B, PWM and the MGL / MGH flag outputs, the SSI clock input (internal pull-down) and NC; the angle and the field flags are read over SPI only"
+                "pins": "1 5 8",
+                "why": "TLE5012B E1000 (rev 2.0 table 2-1, 3.2): IFC, IFA and IFB are its incremental-interface outputs; the angle and the status are read over SSC only"
             }
         },
         "net_groups": [
@@ -820,12 +820,11 @@ BOARD_NOTES = {
                 "each": 1
             },
             {
-                "name": "one angle sensor: its four SPI pins",
+                "name": "one angle sensor: its three SSC pins",
                 "pins": [
-                    "U4.[457]",
-                    "U4.12"
+                    "U4.[234]"
                 ],
-                "nets": 4,
+                "nets": 3,
                 "each": 1
             }
         ],
@@ -871,12 +870,11 @@ BOARD_NOTES = {
                 "GATE, 2 SOURCE, 3 DRAIN; pads as KiCad's SOT-23 -- Q2: 1 G DS_EN, 2 S GND, "
                 "3 D DS_GATE (read 2026-11-18)"
             ),
-            "MA730GQ-Z": "MPS MA730 datasheet rev 1.1 (8/8/2022) p.2 package reference "
-                         "(top view) and p.8 pin functions: 1 SSD, 2 A, 3 Z, 4 MOSI, 5 CS, "
-                         "6 B, 7 MISO, 8 GND, 9 PWM, 10 TEST, 11 MGL, 12 SCLK, 13 VDD, 14 NC, "
-                         "15 SSCK, 16 MGH, 17 the pad. Land off p.26 (Steel.pretty). Board: "
-                         "4 SENS_MOSI, 5 SENS_CSN, 7 SENS_MISO, 12 SENS_SCK, 13 +3V3, 8 / 10 / "
-                         "the pad GND, the rest open. Read 2026-11-03",
+            "TLE5012BE1000": "Infineon TLE5012B data sheet rev 2.0 (2014-02) table 2-1 and figure 2-3 "
+                             "(top view): 1 IFC, 2 SCK, 3 CSQ, 4 DATA, 5 IFA, 6 VDD, 7 GND, 8 IFB. "
+                             "Land: figure 6-3, KiCad's SOIC-8 3.9 x 4.9. Board: 2 SENS_SCK, "
+                             "3 SENS_CSN, 4 SENS_MISO (and SENS_MOSI through R19), 6 +3V3, 7 GND, "
+                             "1 / 5 / 8 open. Read 2026-12-03",
             "TAXM8M4RFDCET2T": (
                 "Yajingxin TAXM8M4RFDCET2T sheet (LCSC C403948, 1 page, no revision printed; page"
                 " 1), 'Connection' drawing: crystal between 1 and 3, 2 and 4 marked GND; pads 1-4"
@@ -957,11 +955,11 @@ BOARD_NOTES = {
             "M6": "full-speed USB (12 Mbit/s) on the bus pair, in USB mode only: the harness "
                   "eye is simulated (docs/lever-usb-flash.md), on the board the pair is under "
                   "15 mm. CAN at 1 Mbit/s with slope control, SPI to the sensor at a few MHz "
-                  "over about 20 mm (the part takes 25), an 8 MHz crystal beside its pins",
+                  "over about 20 mm (1 Mbit/s; the part takes 8), an 8 MHz crystal beside its pins",
             "M7": "U1: EN tied to IN, fixed 3.3 V part. U2 (SLOS346): RS through 10 k to "
-                  "GND = slope control; Vref left open, as the sheet allows. U4 (MA730 "
-                  "rev 1.1 p.8, p.11): TEST and the pad to GND, NC open, 100 nF at VDD, "
-                  "SPI mode detected by the part. U3: 8 MHz crystal on OSC_IN / OSC_OUT (M24), "
+                  "GND = slope control; Vref left open, as the sheet allows. U4 (TLE5012B "
+                  "rev 2.0 chapter 3): 100 nF at VDD, MOSI onto DATA through 2k2 (R19), "
+                  "IFA / IFB / IFC open. U3: 8 MHz crystal on OSC_IN / OSC_OUT (M24), "
                   "100 nF on NRST, VDDA and each VDD pair with a capacitor, VBAT on +3V3, "
                   "BOOT1 to GND. U5 (SCDS277C): 100 nF at VCC, OE and S pulled to their "
                   "defaults. U6 (SLCS136V): open-drain output with its pull-up (R17), 100 nF at "
@@ -971,8 +969,8 @@ BOARD_NOTES = {
                   "held low by a USB host or floats (R14). BOOT1 / PB2: tied to GND. NRST: the "
                   "MCU's internal pull-up and C7. U1 EN: tied to IN. U2 RS: R3 to GND. U5 S: "
                   "R12 down (USB) until PB3; OE: R18 down (enabled) until PA15. Q1 off (R9 up, Q2 held off by R10), "
-                  "Q3 off (R11 up) until firmware. U4 CS: the sensor's own pull-up holds it "
-                  "high (deselected) until PA4 drives it",
+                  "Q3 off (R11 up) until firmware. U4 CSQ: the sensor's own pull-up, always enabled "
+                  "(table 4-5), holds it high (deselected) until PA4 drives it",
             "M9": "SWD on bare 1 mm pads on the outer face, each with its name "
                   "beside it at 1.0 mm: DIO, CLK, GND, and RST beside the crystal. No 3V3 "
                   "pad: the rail is probed on C10 or C2, and the board reports itself "
@@ -1018,11 +1016,9 @@ BOARD_NOTES = {
             "M24": "Y1 TAXM8M4RFDCET2T, CL 12 pF. C5 = C6 = 15 pF: 7.5 pF in series plus "
                    "about 4.5 pF of pin and track = 12 pF. The same crystal and capacitors "
                    "as motor_ctrl and output_panel",
-            "M25": "two exposed pads, both GND. The MCU's is on a via to the plane (A8) and "
-                   "dissipates about 35 mW. The sensor's (U4, about 40 mW) has NO via, on "
-                   "purpose: a 0.3 mm barrel would take most of that 1.70 mm pad's paste "
-                   "(A14), so it is joined to pin 8 on its own layer and pin 8's via "
-                   "carries its ground. Neither needs the pad for heat",
+            "M25": "one exposed pad, the MCU's, on GND with a via to the plane (A8); it "
+                   "dissipates about 35 mW. The sensor is an SO-8 with no pad, about 50 mW "
+                   "(14 mA at 3.3 V)",
             "M26": "CAN_TX: MCU pin 46 (PB9, CAN1_TX remap 1) to U2 pin 1, D, the driver "
                    "input. CAN_RX: U2 pin 4, R, the receiver output, to MCU pin 45 (PB8, "
                    "CAN1_RX remap 1). SPI1: MCU pin 15 (PA5, SCK) to the sensor's 12 (SCLK), "
@@ -1036,8 +1032,9 @@ BOARD_NOTES = {
             "M28": "CH32V203C8T6 is the LQFP48 column of table 3-1-1 (shared with QFN48X7), "
                    "not the LQFP32 or QFN32 ones beside it. TS3USB221ARSER is the RSE UQFN-10 "
                    "(table 4-1) and the A part (5.5 V tolerant I/O), not the TS3USB221. "
-                   "LMV331IDBVR is the DBV SOT-23-5 column. MA730GQ-Z is the QFN-16 on tape "
-                   "and reel (-Z), the only package it comes in. AP2112K-3.3TRG1 is the SOT-25 "
+                   "LMV331IDBVR is the DBV SOT-23-5 column. TLE5012B E1000 is the PG-DSO-8, the only "
+                   "package it comes in; E1000 is the derivate with the incremental "
+                   "interface, which this board leaves open and reads over SSC. AP2112K-3.3TRG1 is the SOT-25 "
                    "part and SN65HVD230DR the SOIC-8. Each read against the footprint the "
                    "board places (quality.pinouts)",
             "M31": "no polarised two-pad part to mark. Each IC's pin-1 mark is the KiCad "
@@ -1068,8 +1065,8 @@ BOARD_NOTES = {
                    "(single_sided); the terminals' tails come through into the housing's groove "
                    "(2.5 deep at least; tails 1.9 at most)",
             "M39": "MCU: unused GPIO are left open and set by firmware to pulled inputs; "
-                   "PB8 is grounded with BOOT0. U4: SSD, A, B, Z, PWM, MGL, MGH are outputs, "
-                   "left open; SSCK has its own pull-down; NC is open; TEST is grounded. U2 Vref: an output, open. U1 pin 4: NC",
+                   "PB8 is grounded with BOOT0. U4: IFA, IFB and IFC are outputs, "
+                   "left open. U2 Vref: an output, open. U1 pin 4: NC",
             "M40": "the generator carries the record beside each value: the crystal and "
                    "its capacitors (M24), R8 (M16), the BOOT0 detector's divider and why "
                    "it is 1M / 470k (U6), the pair switch's default (USB), the 0.50 / 0.25 "
