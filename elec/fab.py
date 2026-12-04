@@ -31,7 +31,8 @@ from cadkit.pcbflow import fab_package as _fab  # noqa: E402
 # the passive connector board. motor_ctrl, output_panel and pi_cap left the count here;
 # their generators and fab outputs stay as the locked R1 record (r1-boards-locked).
 BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
-          "optical", "ui_board", "fret_led_mid", "fret_led_key")
+          "optical", "optical_board", "ui_board", "fret_led_mid", "fret_led_key")
+# optical_board is the optical pickup's R2 (elec/optical_board.py, 2026-12-03); "optical" is R1, kept as the record.
 # foot_led_a / _b left with the v1 chassis they lit (main 246f34fe): a foot light for the
 # direct instrument is re-authored against its body when it is wanted; brain J4 keeps the
 # LED_DROP socket for it.
@@ -431,7 +432,7 @@ PASSIVES = {
     ("5k1", "R_0402_1005Metric"):            "C25905",   # UniOhm 0402WGF5101TCE, 1 %; basic
     ("68R", "R_0402_1005Metric"):            "C163455",   # Yageo RC0402FR-0768RL, 1 %; 396,451 in stock
     ("7k68 1%", "R_0402_1005Metric"):        "C25919",   # UniOhm 0402WGF7681TCE, 1 %; 106,451 in stock
-    ("9k09 1%", "R_0402_1005Metric"):        "C274897",   # Yageo RC0402FR-079K09L, 1 %; 47,319 in stock
+    ("9k09 1%", "R_0402_1005Metric"):        "C11549",    # UNI-ROYAL 0402WGF9091TCE, 1 %, 62.5 mW; extended, 38,549 in stock 2026-12-03 (Yageo C274897 read 2 that day)
     ("0R", "R_0603_1608Metric"):             "C21189",   # UniOhm 0603WAF0000T5E; basic
     ("120R", "R_0603_1608Metric"):           "C22787",   # UniOhm 0603WAF1200T5E, 1 %, 100 mW; basic
     # -- the brain board, 2026-11-13, read off JLCPCB's parts API ------------------------
@@ -620,8 +621,12 @@ def _check_bom_md(names):
               % (val, LCSC[val]))
 
 
+# Hand turns for single parts, {LCSC: (degrees, why)}. Back-side angles are cadkit's (fab_frames.placed_angle,
+# fixed 2026-12-03): no entry is needed for those.
+FAB_TURN = {}
+
 _fab.configure(HERE, BOARDS, {**LCSC, **PASSIVES}, OPEN_VALUES, ORDER_EVERY_BOARD,
-               after=_check_bom_md, part_notes=PART_NOTES)
+               after=_check_bom_md, part_notes=PART_NOTES, fab_turn=FAB_TURN)
 fab = _fab.fab
 main = _fab.main
 

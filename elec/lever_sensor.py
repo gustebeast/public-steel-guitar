@@ -591,6 +591,13 @@ _PLACE_CHIP = {
 
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "the lever housing it slid into (grooves on its two long edges) was removed "
+                    "with the v1 levers; the levers and this board are being redesigned (R1 queue)"),
+    },
     # ⚠ THE ONLY BOARD THERE IS MORE THAN ONE OF, AND IT USED TO DECLARE NO COUNT AT ALL.
     # Every other board states it -- optical 1, output_panel 1, motor_ctrl 1, can_tee one
     # per motor -- and this one, the multi-unit board, stated nothing. The count existed

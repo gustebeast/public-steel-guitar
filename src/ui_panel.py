@@ -541,9 +541,10 @@ def header_edge_y():
 @lru_cache(maxsize=None)
 def knob_x():
     """THE RULE for the knob's X: its body and INPUT_EDGE of board are EDGE_WALL short of
-    the band region's seam (nothing fixed may enter that region), and the cap stands 2.6 off
-    it. The display then comes as close as the knob's hole allows; see ui_x()."""
-    return DL.REGION_X1 - EDGE_WALL - INPUT_EDGE - ENC_SQ / 2.0
+    the fret panels' +X edge, fret 24's +X edge (DL.FRET_END_X, 2026-12-03; was v1's band region
+    seam), and the cap stands 2.6 off it. The display then comes as close as the knob's hole
+    allows; see ui_x()."""
+    return DL.FRET_END_X - EDGE_WALL - INPUT_EDGE - ENC_SQ / 2.0
 
 
 @lru_cache(maxsize=None)

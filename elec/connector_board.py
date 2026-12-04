@@ -985,6 +985,25 @@ def _silk_fixed():
 SILK_FIXED = _silk_fixed()
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "into": "the body floor at the nut end, flat, parts up (src/direct_bench.py CB_*)",
+        "locate": {
+            "x": {"by": "two hook posts' faces on the -X edge, and the M4 in its hole", "play": 0.3},
+            "y": {"by": "the M4 in its 4.5 hole; no plastic feature locates this axis", "play": 0.25},
+            "z": {"by": "the M4 boss's top and four rest posts under the board; the hooks' ramps "
+                        "over the -X edge and the screw's head over the +X end", "play": 0.3},
+        },
+        "retain": [
+            {"by": "plastic", "what": "two hooks over the -X edge"},
+            {"by": "screw", "what": "one M4 button head into a heat-set insert in the floor boss",
+             "xy": (40.0, -20.0),
+             "why": "the board lies flat on the open floor with nothing over it, and the motor "
+                    "leads pull up on its terminal blocks: the hooks hold one edge, the screw "
+                    "holds the other and sets y"},
+        ],
+    },
     # the mated MX15EDGRC + MX15EDGK pair (J4, J5), 11.10 tall (MAX drawings); the motor plugs,
     # DB2EK in DB2ERC, 10.50 (DORABO drawings); the polymers are 10.0
     "part_heights": dict({"J%d" % k: 10.5 for k in range(11, 21)}, J4=11.1, J5=11.1, C5=10.0, C6=10.0),

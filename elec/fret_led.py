@@ -251,6 +251,15 @@ LANE_C = 0.65                        # a lane group's centre, off the column's c
 LANE_JOG = (2.90, 3.55)              # where a group shifts over, measured from an LED
 RET_W = 0.20
 RET_LANE0, RET_LANE = 3.05, 0.40     # the returns' lanes beside the column
+# ⚠ A FLANK CLOSER THAN 8.50 TO ITS DRIVER'S COLUMN GETS NARROW LANES (frets 23 and 24,
+# 2026-12-03: the deck stepped fret 24's row inside the panel's end and the two rows
+# are 7.70 apart, a courtyard and a wall). Between the two LEDs' facing pad columns
+# there is 2.14 mm, and six returns come down it: the driver column's east pair and the
+# flank's four. At the widths above that wants 8.50 of pitch (3.85 + 4.25 + a lane);
+# at 0.15 of copper on a 0.30 lane -- the links' own figures, same current -- six fit
+# in 1.95: the east pair at 3.10 and 3.40 from its column, the flank's at 3.10 .. 4.00
+# from its own, and 7.70 is then exactly one lane between the two groups.
+NARROW = {"own_out": (3.10, 3.40), "lane0": 3.10, "lane": 0.30, "w": 0.15}
 FEED_W = 0.25
 LINK_DY = -3.65                      # the 0 ohm link, under the driver's two NC pins
 ROOT_DY = -2.85                      # its feed-side via, between the link and those pins
@@ -260,6 +269,20 @@ BULK_DY = -5.40
 OWN_IN = (1.75, 2.20)                # two link lanes a side on In1, between the heat
                                      # pad's vias and the flank feed's via
 OWN_OUT = (3.45, 3.85)               # ...and under the returns once past the driver
+WIDE = {"own_out": OWN_OUT, "lane0": RET_LANE0, "lane": RET_LANE, "w": RET_W}
+PITCH_WIDE = OWN_OUT[1] + RET_LANE0 + 3 * RET_LANE + RET_LANE          # 8.50
+PITCH_NARROW = (NARROW["own_out"][1] + NARROW["lane0"] + 3 * NARROW["lane"]
+                + NARROW["lane"])                                      # 7.70
+
+
+def lanes_for(pitch):
+    """The lane set for a flank `pitch` from its driver's column."""
+    if pitch >= PITCH_WIDE - 1e-6:
+        return WIDE
+    assert pitch >= PITCH_NARROW - 1e-6, (
+        "a flank %.2f from its driver's column: six returns do not fit under %.2f"
+        % (pitch, PITCH_NARROW))
+    return NARROW
 OWN_JOG_Y = 0.90                     # where they move over, from the driver's centre
 OWN_VIA_IN = 0.95                    # a link's via inside an LED, beside its pad column
 OWN_VIA_OUT = 3.25                   # ...or outside it
@@ -315,7 +338,7 @@ def _drv_pin(xd, pin):
     return xd + 1.962, DRV_Y - 1.25 + 0.5 * (pin - 7)
 
 
-def _own_tracks(fret, fn, xd, outs):
+def _own_tracks(fret, fn, xd, outs, east=None):
     """The driver's OWN column, from its third LED up: ([tracks], [vias]).
 
     ⚠ THE DRIVER STANDS BETWEEN THE THIRD LED AND THE FOURTH, and everything else that
@@ -335,6 +358,7 @@ def _own_tracks(fret, fn, xd, outs):
     y3, y4 = LED_ROW[2], LED_ROW[3]
     yj = DRV_Y + OWN_JOG_Y
     trk, via = [], []
+    east = east or WIDE                 # the east pair's lanes: narrow beside a close flank
 
     def add(net, layer, w, pts):
         pts = _r3([(xd + x, y) for x, y in pts])
@@ -345,7 +369,7 @@ def _own_tracks(fret, fn, xd, outs):
         link, ret = "Z%d_%s_2" % (fret, col), "Z%d_%s_RET" % (fret, col)
         px, py = _drv_pin(xd, outs[i])
         if i < 2:                                   # east: red outer, green inner
-            lane_in, lane_out = OWN_IN[1 - i], OWN_OUT[1 - i]
+            lane_in, lane_out = OWN_IN[1 - i], east["own_out"][1 - i]
             y0 = yj - 0.20 * (1 - i)
             add(link, "F.Cu", RET_W, [(LED_PAD_DX, y3 + row), (OWN_VIA_OUT, y3 + row)])
             via.append((link, round(xd + OWN_VIA_OUT, 3), round(y3 + row, 3)))
@@ -356,8 +380,8 @@ def _own_tracks(fret, fn, xd, outs):
             via.append((link, round(xd - OWN_VIA_IN, 3), round(y4 + row, 3)))
             add(link, "F.Cu", RET_W, [(-OWN_VIA_IN, y4 + row), (-LED_PAD_DX, y4 + row)])
             assert px > xd, (col, outs)
-            add(ret, "F.Cu", RET_W, [(LED_PAD_DX, y4 + row), (lane_out, y4 + row),
-                                      (lane_out, py), (px - xd, py)])
+            add(ret, "F.Cu", east["w"], [(LED_PAD_DX, y4 + row), (lane_out, y4 + row),
+                                         (lane_out, py), (px - xd, py)])
         else:                                       # west: white inner, blue outer
             j = i - 2                               # 0 blue, 1 white
             lane_in, lane_out = -OWN_IN[1 - j], -OWN_OUT[1 - j]
@@ -388,15 +412,16 @@ def _own_tracks(fret, fn, xd, outs):
     return trk, via
 
 
-def _ret_tracks(fret, xf, s, xd, outs):
+def _ret_tracks(fret, xf, s, xd, outs, ln=None):
     """A flank zone's four returns: last LED, down beside the column, into the pins."""
     yt = LED_ROW[-1]
     rows = [s * r for r in LED_ROWS]
     out = []
+    ln = ln or WIDE
     for i, col in enumerate(COLOURS):
-        lane = xf + s * (RET_LANE0 + RET_LANE * sorted(rows).index(rows[i]))
+        lane = xf + s * (ln["lane0"] + ln["lane"] * sorted(rows).index(rows[i]))
         px, py = _drv_pin(xd, outs[i])
-        out.append(("Z%d_%s_RET" % (fret, col), "F.Cu", RET_W, _r3(
+        out.append(("Z%d_%s_RET" % (fret, col), "F.Cu", ln["w"], _r3(
             [(xf + s * LED_PAD_DX, yt + rows[i]), (lane, yt + rows[i]), (lane, py),
              (px, py)])))
     # outer lane to upper pin, or two of them cross at the corner
@@ -459,6 +484,7 @@ def check_walls(name, place, fps, walls, bay_x1, cx):
 
 
 WALL_CLR = 0.3
+C04_HALF = 0.50                      # half an 0402's body along its length
 
 # ── THE DRIVER'S HEAT PAD: FIVE VIAS, NOT ONE (manual quality pass M25) ───────────────
 # The stitcher gives an exposed pad one via at its centre, which is a ground connection
@@ -1118,6 +1144,15 @@ def build(panel):
     n_drv = (len(zs) + 2) // 3
     xs = [x for _n, x in zs]
     bnd = FL._boundaries(xs, x_lo, x_hi)
+    # ⚠ THE COMB'S WALLS, FOR check_walls -- NOT `bnd`. `xs` runs keyhead end first and
+    # _boundaries expects the bridge end first, so bnd's two END entries are not walls at
+    # all (4.05 inside the first and last rows; found 2026-12-03 when the one beside fret
+    # 24 refused a capacitor the real wall clears). bnd still sets the bay's edge, which
+    # the keyhead board is routed to. The mid board has no wall past fret 24's row: the
+    # panel's own end wall stands beyond the board (src/deck_v2._comb).
+    comb = FL._boundaries(sorted(xs, reverse=True), x_lo, x_hi)
+    if panel == "mid":
+        comb = comb[1:]
     x0, x1 = FL.board_span(panel)
     cx = FL.board_cx(panel)
     length = x1 - x0
@@ -1214,9 +1249,20 @@ def build(panel):
         # reference resistor "close to the device", and VREG is a regulator output. The
         # bulk capacitor, which serves the LED strings through the planes and not a
         # pin, takes the far side alone.
+        # ...and the VCC bypass comes in off 2.30 where a wall stands closer than that
+        # allows: 0.10 at fret 23, whose row is 3.85 from the wall toward fret 24
+        w_e = min(b for b in comb if b > xd + cx) - FL.WALL / 2.0
+        dx_c = min(2.30, round(w_e - WALL_CLR - C04_HALF - (xd + cx) - 0.05, 2))
+        assert dx_c >= 2.15, (name, k + 1, dx_c)
+        # ...and further where the east pair's lanes are the narrow ones: the nearer
+        # return comes down at 3.10 and the capacitor's outer pad reaches 0.76 past
+        # its centre, so 2.12 leaves 0.145 between them (0.10 at 2.20: layout refused
+        # it) and 0.30 between its courtyard and the VREG capacitor's (0.23 at 2.05)
+        if di + 1 < len(trio) and lanes_for(trio[di + 1][1] - cx - xd) is NARROW:
+            dx_c = min(dx_c, 2.12)
         for ref, dx, dy, rot, fp in (("R%d" % (k + 1), -2.30, 3.75, 180.0, R_FP),
                                      ("C%d" % (k + 1), 0.00, 3.75, 180.0, C_FP),
-                                     ("C%d" % (10 + k + 1), 2.30, 3.75, 0.0, C_FP),
+                                     ("C%d" % (10 + k + 1), dx_c, 3.75, 0.0, C_FP),
                                      ("C%d" % (20 + k + 1), 0.00, BULK_DY, 0.0, C08_FP),
                                      ("R%d" % (40 + k + 1), 0.00, LINK_DY, 0.0, R_FP)):
             place[ref] = (xd + dx, DRV_Y + dy, rot)
@@ -1246,6 +1292,7 @@ def build(panel):
                 for p in ZONE_OUTS[max(-1, min(1, s - di))]]
         assert len(set(used)) == 4 * len(trio), (
             "%s U%d: its %d zones share driver outputs %s" % (name, k + 1, len(trio), used))
+        east_ln = (lanes_for(trio[di + 1][1] - cx - xd) if di + 1 < len(trio) else WIDE)
         for s, (fret, xf) in enumerate(trio):
             zi = 3 * k + s
             side = s - di
@@ -1310,7 +1357,7 @@ def build(panel):
                 assert not seam_x and sc == 1.0, fret
                 for n in (0, 1):
                     laid += _link_tracks(fret, xz, sc, LED_ROW[n], LED_ROW[n + 1], n)
-                _t, _v = _own_tracks(fret, fn, xd, outs)
+                _t, _v = _own_tracks(fret, fn, xd, outs, east=east_ln)
                 laid += _t
                 laid_vias += _v
                 laid.append((fn, "In1.Cu", FEED_W, _r3([root] + up[::-1])))
@@ -1318,8 +1365,12 @@ def build(panel):
                 assert sc == -side, (fret, side, rot)   # cathodes face the driver
                 for n in n_laid:
                     laid += _link_tracks(fret, xz, sc, LED_ROW[n], LED_ROW[n + 1], n)
-                laid += _ret_tracks(fret, xz, sc, xd, outs)
-                lane = xz + sc * (RET_LANE0 + 1.5 * RET_LANE)
+                ln = lanes_for(abs(xz - xd))
+                assert side > 0 or ln is WIDE, (
+                    "%s fret %d: a close flank on the driver's -X side; only the east "
+                    "pair has narrow lanes" % (name, fret))
+                laid += _ret_tracks(fret, xz, sc, xd, outs, ln)
+                lane = xz + sc * (ln["lane0"] + 1.5 * ln["lane"])
                 leg = (xd + side * LEG_DX, DRV_Y + LEG_DY)
                 yl = DRV_Y - 0.50                       # under the four returns
                 laid.append((fn, "In1.Cu", FEED_W, _r3(
@@ -1333,7 +1384,7 @@ def build(panel):
     exempt = ([(a, b) for i, a in enumerate(cell) for b in cell[i + 1:]]
               if panel == HARNESS else [])
     check_placement(name, place, fps, exempt=exempt)
-    check_walls(name, place, fps, bnd, min(bnd), cx)
+    check_walls(name, place, fps, comb, min(bnd), cx)
     ERC()
     net = os.path.join(OUT_DIR, "%s.net" % name)
     generate_netlist(file_=net)
@@ -1520,6 +1571,15 @@ def build(panel):
 
 # ── the board ────────────────────────────────────────────────────────────────────────
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "superseded: both boards are being respun as one 80 mm board for the v2 deck's "
+                    "screwless cradle (rails and lips, nut block and corner tabs). These two are "
+                    "70.4 wide with an ear and two M4 holes for v1 deck bosses, and must not be "
+                    "fitted"),
+    },
     "layers": 4,
     "thickness_mm": 1.6,
     # ⚠ THE RAIL IS THE BACK OF THE BOARD, GND IS In2, AND In1 CARRIES THE FEEDS.

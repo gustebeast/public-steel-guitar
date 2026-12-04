@@ -71,13 +71,13 @@ def sense_x() -> float:
 
 # ── the slot region ───────────────────────────────────────────────────────────────────────────
 # (2026-12-03, user: TRIM THE PIECE to the pickup.) The piece is only as wide as the pickup's
-# opening needs: the 1.6 end wall +X of the opening, and -X of it the -X jack's head pocket and a
-# 1.6 wall past that (the boss relief in the underside, wider than the head, opens out the -X face). The rest of the region is N_SMALL equal small panels. Each one moved from
+# opening needs: the 1.6 end wall each side (both +Y jacks stand off the opening's +Y edge since
+# 2026-12-03, so nothing else is -X of it). The rest of the region is N_SMALL equal small panels. Each one moved from
 # -X of the piece to +X of it moves the pickup one pitch -X, and a pitch is no more than the
 # pickup's own slide on its plate (2 X_SLIDE), so every X in reach is covered.
 def piece_w() -> float:
     px = DL.CAVITY_X / 2 + DL.END_WALL_T                                       # +X of the centre
-    mx = DL.JACK_INSET_X + DL.HEAD_POCKET_D / 2 + D.MIN_WALL_2P                # -X of it
+    mx = DL.CAVITY_X / 2 + DL.END_WALL_T                                       # -X of it
     return px + mx
 
 
@@ -489,9 +489,9 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     # the retention screw's relief over its boss, and its slot through the -Y skirt (v1's, after
     # every union: a later union would refill them)
     body = body.cut(box_at(DL.RET_RELIEF_W, DL.RET_RELIEF_Y1 - DL.RET_RELIEF_Y0,
-                           DL.RET_RELIEF_Z1 - BZ + 0.5, x=c,
+                           DL.RET_RELIEF_Z1 - BZ + 0.5, x=c + DL.RET_DX,
                            y=(DL.RET_RELIEF_Y0 + DL.RET_RELIEF_Y1) / 2, z=(BZ - 0.5 + DL.RET_RELIEF_Z1) / 2))
-    body = body.cut(box_at(DL.RET_SLOT_W, SKIRT_T + 2.0, BZ - DL.RET_SLOT_Z0, x=c,
+    body = body.cut(box_at(DL.RET_SLOT_W, SKIRT_T + 2.0, BZ - DL.RET_SLOT_Z0, x=c + DL.RET_DX,
                            y=-(DL.HY_CLAMP + SKIRT_T / 2), z=(BZ + DL.RET_SLOT_Z0) / 2))
     # the jacks: each head captured in the solid deck from the top, through cadkit's counterbore
     for dx, jy in JACKS:
@@ -518,10 +518,11 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
                                    x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
         # the same where a relief comes within two beads of the retention relief's side wall (the -Y
     # jack's does)
-        gap = abs(dx) - rd / 2 - DL.RET_RELIEF_W / 2
+        rel = dx - DL.RET_DX                                       # off the retention relief's centre
+        gap = abs(rel) - rd / 2 - DL.RET_RELIEF_W / 2
         if gap < D.MIN_WALL_2P and DL.RET_RELIEF_Y0 + rd / 2 < jy < DL.RET_RELIEF_Y1 - rd / 2:
-            sg = 1.0 if dx > 0 else -1.0
-            xw = c + sg * (DL.RET_RELIEF_W / 2 - 0.5)              # just inside the relief
+            sg = 1.0 if rel > 0 else -1.0
+            xw = c + DL.RET_DX + sg * (DL.RET_RELIEF_W / 2 - 0.5)  # just inside the relief
             body = body.cut(box_at(abs(c + dx - xw), rd, DL.JACK_BOSS_RELIEF + 0.5,
                                    x=(c + dx + xw) / 2, y=jy, z=BZ - 0.5 + (DL.JACK_BOSS_RELIEF + 0.5) / 2))
     return heal(body)
@@ -550,8 +551,8 @@ def _mount_hardware(pos: int = PIECE_POS) -> list:
     out += [("pickup_jack_screw", js), ("pickup_jack_insert", ji)]
     g = m4_button_screw(DL.RET_SCREW_L).rotate((0, 0, 0), (1, 0, 0), 90)       # head -Y, tip +Y
     gb = g.val().BoundingBox()
-    out.append(("pickup_ret_screw", g.translate((c, DL.PK_YM - gb.ymax, DL.RET_SCREW_Z))))
-    out.append(("pickup_ret_insert", seated_insert(M4, (c, DL.PK_MAX_YM - DL.RET_BOSS_L,
+    out.append(("pickup_ret_screw", g.translate((c + DL.RET_DX, DL.PK_YM - gb.ymax, DL.RET_SCREW_Z))))
+    out.append(("pickup_ret_insert", seated_insert(M4, (c + DL.RET_DX, DL.PK_MAX_YM - DL.RET_BOSS_L,
                                                         DL.RET_SCREW_Z), (0, 1, 0))))
     return out
 

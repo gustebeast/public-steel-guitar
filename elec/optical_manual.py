@@ -1,10 +1,9 @@
 """The optical board's manual review (cadkit PCB_QUALITY.md, the M rules): each entry is the
 evidence, not a tick. optical_board.py puts this into quality["manual"].
 
-Written 2026-12-02 against the generator as it stands. Left OPEN on purpose, and why:
-  M2   emitter / photodiode / small-FET rotation against the fab's placement preview (order day)
-  M3, M11, M21, M25, M31, M38   read off the ROUTED board and the CAD fit: signed when it is closed
-  M12, M29, M30, M37, M42       order-day items (order_check.py, fab_package)
+Written 2026-12-02 against the generator; the layout and order-day entries (ROUTED below) were
+added 2026-12-03 from run ob185 (0 unconnected, 0 violations, quality 0 FAIL) and a walk of the fab's
+order page with that run's package, up to the quote, nothing saved to the cart.
 Datasheet figures were read with tools/datasheet.py (LCSC code -> the fab's own PDF), page given."""
 
 MANUAL = {
@@ -154,3 +153,123 @@ MANUAL = {
     "M43": "no firmware on this board: it works as it arrives. The one stored setting, the DAC's power-up "
            "code in its EEPROM, is written over I2C by the brain, which is flashed over its own USB",
 }
+
+# ── ROUTED: read off run ob185 and the fab's order page, 2026-12-03 ──────────────────────────────
+MANUAL.update({
+    "M2": "the only polarised two-land parts are the ten emitters and the twenty photodiodes (no diode, "
+          "electrolytic or tantalum here). EMITTERS VSMB2000X01: our pad 1 is the cathode (LED_K, Vishay "
+          "81930 p.4), at board +Y of each body. The fab's own symbol for C5137034 names pin 1 'C' and pin 2 "
+          "'A', and its footprint draws '-' and the corner mark at pad 1, '+' at pad 2 (JLCEDA library, read "
+          "2026-12-03). ON THE FIRST UPLOAD THE PREVIEW SHOWED '+' ON OUR CATHODE PAD, all ten a half turn "
+          "out, and the expander U3 with its dot across from pad 1: a back-side part placed at 90 / 270 "
+          "comes out reversed (the fab counts a back-side angle the other way; elec/fab.py FAB_TURN, and the "
+          "fault is in pcbflow/fab_frames.apply). Corrected and uploaded again: '-' and the corner mark now "
+          "stand on our pad 1 on the emitters looked at (D6-D10; one frame serves all ten) and U3's dot is at "
+          "our pad 1. PHOTODIODES VEMD8081: the fab's pin-1 dot is at the -X -Y corner land, which is our "
+          "pad 1 (cathode, the summing node); our pad 5, the one anode land on MID, is the +X land of the +Y "
+          "row, diagonal to it (seen on PD1A-PD7B; one frame serves all twenty). The three-land FETs are in "
+          "M30. NOT read: either part's tape orientation -- the fab's engineer checks placement before the "
+          "run (Confirm Parts Placement: Yes)",
+    "M3": "In1 is one unbroken ground piece of 1532 mm2 under a board of 1845 mm2 (the rest is the ten "
+          "plated holes and the edge pull-back); no signal runs on it. Supply in on J4 ways 1 and 2, return "
+          "on its eight ground ways: each ground land is in the back ground pour for 43-100 % of its edge "
+          "(solid, no spokes) with a 0.2 mm track besides, and that pour drops into In1 through 128 ground "
+          "vias in all. THE 0.64 A EMITTER LOOP: rail from U4.5 on In2 / In3 (0.39 mm, power gate 0 FAIL) "
+          "through the ballasts and emitters to LED_ROW and Q1; Q1's source land has one 0.2 mm via in it "
+          "AND sits in the front ground pour for 51 % of its edge, so the return is not one barrel. U4's "
+          "ground tab has four vias in the land and three more within 1.5 mm. The converters' and "
+          "amplifiers' returns are M21's. A15: ok (six signals cross the In6 supply plane's edge on In5 and "
+          "are declared, return_slot_ok, each with its length). The emitter return and the converters' "
+          "ground share In1; what keeps the 48 kHz row current out of the reference is geometry -- Q1, U4 "
+          "and the ribbon are all at the +Y end, 10 mm and more beyond the nearest converter (U14 at y 29.7) "
+          "-- and the lock-in: the row current IS the carrier. Not measured on a board: bench item, the "
+          "carrier's level on a shorted input",
+    "M11": "elec/cad_geom_check.py optical_board, 2026-12-03: 335 of 335 routed parts where the CAD draws "
+           "them (J4 included, with src.deck_v2_region's socket), 11 of 11 silk labels, no cutout. Outline "
+           "16.26 x 113.5, no mounting hole: the board is trapped by the printed parts (branner's seat; "
+           "the comb src/optical_comb.py stands on it by 0.40 mm feet, which builds against this geom). "
+           "The ten 2.3 mm holes are plated emitter holes on ground, not fixings. Copper stands 0.43 mm in "
+           "from the -X edge and 0.30 from +X (asked 0.30); the nearest land to an edge is 0.46. J4 is on "
+           "the underside at the +Y end and is plugged before the board goes down into its seat (ribbon "
+           "first, INSTALL_NOTES). Every part is placed by the fab: 35 of 35 rows matched, none by hand. "
+           "OPEN WITH BRANNER, not with this board: the underside posts go in the ten 3.85 mm gaps between "
+           "each amplifier and the next Cd, in board x -8.13..-4.97 (branner 2026-12-03: theirs to place)",
+    "M21": "TLV320ADC3140 (SBAS993B: AVSS and VSS tied at the part, thermal pad to VSS and the ground "
+           "plane): on each of U14-U18 pins 4, 15, 16 and the 2.7 mm pad are all GND, the pad has two vias "
+           "into In1, and In1 is solid under 85-88 % of each body (the rest is via clearance, no slot). No "
+           "split anywhere: one ground. AREG, VREF and DREG each have their capacitor 1.1-1.3 mm from the "
+           "pin (Cs*3, Cs*5, Cs*6, pad centre to pad centre), the same on all five. The inputs come from the "
+           "amplifiers on the same face over In1. No inductor and no switching converter is on this board; "
+           "the one fast current is the emitter row at the +Y end (M3), and the bit clock crosses to the "
+           "converters on inner layers over In1",
+    "M25": "exposed pads: U14-U18 (WQFN-24, 2.7 mm, on GND as SBAS993B asks) two 0.2 mm vias each -- the "
+           "pad's corner sites are taken by the pin escapes, A8 ok; about 0.12 W a converter, 32.6 C/W "
+           "junction to air (SBAS993B thermal table), +4 C. U3 (QFN-24, 2.6 mm, GND) two vias, microwatts. "
+           "Paste on all six is the footprint's own windowpane (KiCad's Texas_RTW / QFN-24 split apertures). "
+           "Pour connections are solid, not spoked. U4 AP7361C (SOT-89-5): the tab is pin 2, GROUND "
+           "(C507885 pin table), on a 5.2 x 2.0 ground land with FOUR 0.2 mm vias in it (laid by hand "
+           "2026-12-03, tools/prelay/eco/redo.py; filled and capped, order_options) and three more beside "
+           "it. Worst dissipation is mid-rail, 3.2 V at 0.36 A: 0.65 W with the gate held on, 0.33 W in "
+           "normal 50 % gating. On the maker's 150 C/W for the bare minimum pad that is +98 C / +49 C; with "
+           "the tab on vias into a plane it is lower but NOT measured (M5's bench item stands: hold steady "
+           "mode at mid-rail, measure the tab). The part shuts down at its own thermal limit, so a stuck "
+           "gate costs light, not the board. A14: ok",
+    "M29": "A12 on run ob185 against the fab's table: narrowest track 0.150 mm, 541 vias (529 at 0.2 mm hole "
+           "/ 0.45 pad, 12 at 0.3 / 0.6), all through, filled and capped. THE FAB'S ORDER PAGE, 2026-12-03, "
+           "is the capability read for THIS service: it took the gerbers as 8 layers, 16.26 x 113.5 mm, "
+           "under 'Advanced PCB/PCBA', 1 oz outer / 0.5 oz inner, FR4 TG155, and offered the 0.2 mm via "
+           "(0.3 / 0.35 minimum land; ours is 0.45) with its 4-wire test, epoxy filled and capped at no "
+           "charge. Finish ENIG: HASL is not offered on this stack. TOMBSTONING: 128 of the 241 small "
+           "two-land parts have one land on ground, and the outer pours join lands solid, without spokes. "
+           "Accepted: the outer ground is 104 small islands (1481 mm2 over both faces), not a plane -- the "
+           "planes are inside, reached through vias -- so a land in the pour has a few square millimetres "
+           "more copper than its twin, not a heat sink; R1 was built the same way by the same fab without a "
+           "lifted part",
+    "M30": "the fab's order page walked 2026-12-03 with run ob185's package, to the quote; nothing saved "
+           "to the cart. Standard PCBA (the page greys Economic out), both sides, 10 boards, edge rails "
+           "added by the fab (panel 70.26 x 113.5). BOM: 35 of 35 rows matched to the code sent; eleven "
+           "arrived unticked at quantity 0, the eleven ORDER.txt names, and were ticked; none left at 0, "
+           "none 'do not place', no shortfall. Carried over from no earlier board, but THE PAGE'S OWN "
+           "DEFAULTS ARE WRONG FOR THIS BOARD and are now in order_options: green mask (want black), OSP "
+           "(want ENIG), via 0.3 mm (want 0.2), tented was not offered (filled and capped came selected). "
+           "PREVIEW, pad 1 from pcbnew against the fab's dot: U4, U5, U6, U8, U9, U11 dot on pad 1; Q1 dot "
+           "on the gate land, our pad 1; Q11, Q12 (AO3400A) dot on pad 1 with the lone drain land toward -X; "
+           "Qd1A, Qd1B (DMG1012T) dot on the gate, toward -X; U14-U18 dot on pad 1; U3 and the ten emitters "
+           "right after the back-side correction (M2). J4 and the ten TLV9062 have no model in the preview "
+           "(a placeholder square over the lands): J4 is a plain header, the same either way round; THE TEN "
+           "AMPLIFIERS' ROTATION WAS NOT SEEN -- they are back-side parts at 180, the angle the converters "
+           "came out right at, and the fab's engineer confirms placement before the run. QUOTE for 10: "
+           "boards $201.08 (engineering $99.00, black mask $33.10, 0.2 mm via $18.52 and its Kelvin test "
+           "$17.60, ENIG $18.61, board $13.20), assembly $533.16 (parts $390.86 of which the five "
+           "converters $173.05 and the photodiodes $105.22; setup $51.50, stencil $16.54, feeder loading "
+           "$54.25, placement $19.49), total $734.24 before shipping: $73.42 a board",
+    "M31": "on run ob185 designators are on the Fab layer and the silk carries: 'OPTICAL BOARD r2' (name "
+           "and revision) on the underside; a designator beside each IC a person might probe (U3, U6, U11, "
+           "U14-U18); 'J4' and a '1' at its way 1; 1.5 mm text, 0.3 mm stroke; A18 ok (every silk object "
+           "prints as drawn; the two overlap warnings left are U6's and C6's outlines under their own "
+           "bodies). Pin-1 and polarity marks are the footprints' own, outside the bodies. DECIDED NOT TO "
+           "LABEL: the five test pads -- the board is 16 mm wide and each pad sits 1.8 mm from a feedback "
+           "resistor, with no site for a word. Their order is fixed and written where a person looks for it "
+           "(M9 and INSTALL_NOTES): from the +Y end, V_LED, MID, GND, 3V3A, 3V3D. No LED, button or switch "
+           "is on this board; the one connector is the ribbon, keyed by its way-1 mark",
+    "M32": "J4 is KiCad's PinHeader_2x10_P1.27mm_Vertical_SMD for HX PZ1.27-2x10P TP (C41376042): the "
+           "pass measures 1.27 mm pitch and eight ground ways beside the eleven signals; 0.43 A a way "
+           "against 1 A. The maker numbers nothing on a plain header (quality.pinouts), so pad 1 is ours to "
+           "name and is the same way as the brain's J4 by construction (M1). IN PLACE OF A PAPER PRINT: the "
+           "fab's own footprint for this exact part was laid over ours pad by pad (elec/fab_frames.json, "
+           "read 2026-11-30): 20 of 20 lands, worst 0.05 mm apart. A 1:1 print was NOT made and no header "
+           "is on the bench; the brain board carries the same land pattern for the same family",
+    "M38": "no break-off tab on the board itself (the fab's rails are on the short ends and are milled "
+           "off), no V-score, no screw. No ceramic of 0805 or larger anywhere; the largest are 0603, and "
+           "the nearest land to an edge is 0.46 mm in (Cd*, 0402, lying along the edge). The board is held "
+           "along its length by the seat and the comb, not clamped at points. J4: plugged from below "
+           "before the board is seated, the ribbon leaving toward -X (branner's trench). Test pads: five "
+           "1.0 mm pads on the top face in a line at x -6.08, 18.7 mm apart, each 1.84 mm from the nearest "
+           "land (A33 ok, five of five); they are under the comb's lid, so probing is with the comb lifted "
+           "off, which needs no tool. No indicator on this board (owner: test pads or USB)",
+    "M42": "order_check.py 2026-12-03: 35 codes, all sold by the fab today and in stock for ten boards "
+           "(the 9k09 moved to C11549, 38,549 on the shelf; C274897 had two). Lifecycle and alternates for "
+           "the eight parts chosen by number are in elec/part_alternates.py, each with its source. Value "
+           "count looked at: the one odd neighbour is 9k09 beside 8k2 / 10k, which is the rail divider's "
+           "E96 value and stays",
+})

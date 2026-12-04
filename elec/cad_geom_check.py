@@ -80,6 +80,12 @@ def _cad(board):
         for v in PT.parts(board).values():
             sol = sol.union(v)
         return sol, ink
+    if board == "optical_board":
+        # optical R2 from the routed geom, by the function src/new_boards_view.py draws it with -- WITH its ribbon
+        # header J4, which the view leaves out of the board's solid only because src.deck_v2_region draws the
+        # header and its socket together (new_boards_view.SKIP)
+        from src import new_boards_view as NB
+        return NB.BOARDS.solid(board), NB.BOARDS.ink(board)
     if board == "brain_board":
         # the brain board as src/new_boards_view.py draws it from the routed geom (the CM5, its
         # plugs and the endplate-reaching courtyards are separate parts and not judged here)
@@ -92,7 +98,8 @@ def _cad(board):
 # 2026-11-17): both get redesigned for the direct body, and their CAD comes back with them.
 # foot_led_a / _b left with the v1 chassis they lit (round 3; the board was deferred).
 BOARDS = ("output_panel", "motor_ctrl", "optical", "can_tee",
-          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board", "brain_board")
+          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board", "brain_board",
+          "optical_board")
 
 
 def _ui_rule_check():
