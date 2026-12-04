@@ -3086,3 +3086,8 @@ the sections above. One board, 459.1 x 80, lights frets 0 to 24.
 - **Fit the nut endplate.** Its face closes the end the board slid in from; that is what holds
   the board along its length. There is no screw to fit and none to forget.
 - To take it out: nut endplate off, unplug J1, slide the board out toward the nut.
+
+### Fret LED board: the routed one in the deck (2026-12-03)
+- **The deck now draws bronner's routed fret_led board** (459.1 x 80, one piece) in place of the slab. It clears all three panels where it sits, and nothing touches it anywhere along its slide in from -X (checked every 10 mm). Its supply bay hangs under the -X end, x -605..-591, down to z -12.95. Nothing is under it there.
+- **Install:** with the keyhead (nut endplate) off, slide the board in from -X, +X end first, LEDs up, along the lips, until its corner notches meet the stop tabs. Plug the connector board's FRET LED lead into J1 from -Y before the keyhead goes back on. The keyhead's face then closes the -X end.
+- **Its leading (+X) bottom edge wants a 0.5 x 45 degree chamfer** to ride over a lip step between panels: a fab edge-bevel note, or file it by hand.

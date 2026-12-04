@@ -529,7 +529,14 @@ def parts() -> list:
     out = []
     for k in range(N_PANELS):
         out += [(f"deck_{k + 1}", kept(_panel, k)), (f"deck_white_{k + 1}", kept(_inlay, k))]
-    out += [("fret_board", kept(board)), ("fret_leds", kept(leds))]
+    # THE ROUTED BOARD (bronner, 2026-12-03: fret_led, one 459.1 x 80 board on this cradle), not the
+    # slab board() draws: its supply bay hangs under it, which the slab hid. Its lettering is its own
+    # part, posed with it, so the web view can find the board and swap in the real parts.
+    from cadkit.web.finishes import made_of
+    out += [("fret_board", made_of(FL.pcb("all"), "board"))]
+    ink = FL.silk("all")
+    if ink is not None:
+        out += [("fret_board_silk", made_of(ink, "ink"))]
     from . import deck_v2_region as RG              # the optical panel and the pickup's slots (user 11-14)
     return out + RG.parts()
 
