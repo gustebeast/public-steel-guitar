@@ -23,7 +23,7 @@ THE BOARD LIES BARE-BACK ON THE LEVER HOUSING'S +Y FACE (branner, agent/branner-
 src/lever_v2.py, 2026-12-03). Every part is on the OUTER face; the sensor reads the axle's
 6 x 3 diametric magnet THROUGH the 1.6 mm board (magnet face 0.3 off the bare back, 2.35 to
 the sensing point). One-sided assembly, which is the point (user: "save money by making it
-single sided and extending the axel"). Outline 60.0 x 16.9, x -53.0..+7.0, z -11.1..+5.8 about
+single sided and extending the axel"). Outline 67.0 x 16.9, x -60.0..+7.0, z -11.1..+5.8 about
 the axle. Corner clips and the end cap's tab hold it: no screw, no hole.
 
 THE CHIP'S POSITION IS NOT NEGOTIABLE. MA730 sensing point = package geometric
@@ -81,9 +81,12 @@ SENSOR_FP = "Steel:MPS_QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
 # not: BOARD_W and CHIP_XY were both typed, and both encode the edges, so the +X edge
 # moving on 2026-09-29 left this file describing a board that no longer existed while
 # every number in it stayed self-consistent (tools/check_board_match.py now says so).
-# 2026-12-03: branner's firm envelope (agent/branner-lever 371c78cd). Sensor centre 7.0 from
-# the +X end and 5.8 below the top edge.
-SPEC_X0, SPEC_X1 = -60.0, 7.0      # TRIAL: -53.0 is branner's; 7 more asked 2026-12-03 (no room)
+# 2026-12-03: branner's firm envelope (agent/branner-lever d2bde305). Sensor centre 7.0 from
+# the +X end and 5.8 below the top edge. -X WAS -53.0: at 60 long the placer found no room
+# (the MCU and its crystal fill the 13.8 mm between J2 and the sensor, and the -X field stood
+# at 64 % courtyard); 67 places and routes. The real limit is x -65.0 (the end cap), by asking.
+# The last 13 mm lie on the end cap's side face.
+SPEC_X0, SPEC_X1 = -60.0, 7.0
 SPEC_Z0, SPEC_Z1 = -11.1, 5.8
 BOARD_W, BOARD_L = SPEC_X1 - SPEC_X0, SPEC_Z1 - SPEC_Z0
 # the axle axis in board-local mm -- half the board, less the chip's distance to the far
@@ -98,9 +101,10 @@ TERM_ROW_Z = SPEC_Z1 - 1.25
 # 12.70 apart, five ways of pitch: the bodies are 12.02 long and their courtyards 12.52
 TERM_WAY1_X = {"J1": -38.70, "J2": -26.00}      # bodies x -40.9..-28.88 and -28.2..-16.18
 TERM_FP = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"
-# branner's clips: 0.8 onto the face at both long edges for x > +1 and x < -41.6; parts keep
-# 1.0 off those edges there, 1.5 off the -X end, 0.5 off the +X end
-CLIP_X = ((1.0, SPEC_X1), (SPEC_X0, -41.6))
+# branner's clips, 0.8 onto the face at both long edges: the housing's at x +1..+7 and
+# x -47..-41.6, the end cap's at x -60..-54. Parts keep 1.0 off those edges there, 1.5 off the
+# -X end, 0.5 off the +X end
+CLIP_X = ((1.0, SPEC_X1), (-47.0, -41.6), (SPEC_X0, -54.0))
 CLIP_KEEP, END_KEEP = 1.0, (1.5, 0.5)
 
 # ⚠ THE REF IS PINNED FROM THE TAG, AND IT HAS TO BE. Every call already passes a tag
@@ -526,10 +530,10 @@ BOARD_NOTES = {
                   "play": 0.2},
             "y": {"by": "the housing face under the bare back, the corner clips' 0.8 mm lips over "
                         "the top face", "play": 0.1},
-            "z": {"by": "the corner clips at both long edges (x +1..+7 and x -53..-41.6)", "play": 0.2},
+            "z": {"by": "the clips at both long edges (x +1..+7, x -47..-41.6 and the end cap's at x -60..-54)", "play": 0.2},
         },
         "retain": [
-            {"by": "plastic", "what": "four printed corner clips on the lever housing, 0.8 onto the "
+            {"by": "plastic", "what": "printed clips on the lever housing and its end cap, 0.8 onto the "
                                       "board's face at both long edges"},
             {"by": "part", "what": "the lever's end cap: its tab closes the -X end, held by the cap's own M3"},
         ],
@@ -712,6 +716,21 @@ BOARD_NOTES = {
     # only just reached. Recorded rather than chased, so it is not mistaken later for a
     # warning nobody looked at.
     "refs_on_fab": True,
+    # A31: which pins are supplies (the rest on a power net are straps)
+    "supply_pins": {"U1": {"1": "VIN"}, "U2": {"3": "VCC"},
+                    "U3": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
+                    "U4": {"13": "VDD"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
+    # THE WAYS ARE NAMED AT THE WAYS: one word in front of each contact, reading up the board, in
+    # the band the mated plug covers (read with the plug out, which is when it is wired), and
+    # IN / OUT under them. Board-file mm (origin top left, y down; the board centre is 100, 100).
+    "silk_fixed": (
+        [[_w, 100.0 + TERM_WAY1_X[_j] + 2.54 * _i + CHIP_XY[0], 100.0 - (TERM_ROW_Z - 10.9 + CHIP_XY[1]),
+          "front", 1.4, 90.0]
+         for _j in ("J1", "J2") for _i, _w in enumerate(("5V", "GND", "H", "L"))]
+        + [[_n, 100.0 + TERM_WAY1_X[_j] + 3.81 + CHIP_XY[0], 100.0 - (TERM_ROW_Z - 14.3 + CHIP_XY[1]),
+            "front", 1.2, 0.0] for _j, _n in (("J1", "IN"), ("J2", "OUT"))]),
+    "silk_mark_in_body": {_j: "mated plug: the pin-1 dot in front of the header, under the plug's "
+                              "overhang -- read whenever the plug is out" for _j in ("J1", "J2")},
     "no_mounting_holes": True,
     "single_sided": True,       # every part on the outer face; the bare back lies on the housing
     # ── the quality pass (cadkit/PCB_QUALITY.md) ─────────────────────────────
@@ -722,7 +741,12 @@ BOARD_NOTES = {
             **{"U5.%d" % n: {"max": 7.0, "peak": "none", "src": 'TI TS3USB221A SCDS277C (2024) s5.1: switch I/O and control inputs -0.5..7 V, VCC -0.5..4.6 V; s5.2: 12 kV HBM on the I/O', "why": "bus B's transient figure (7.8 V) is its clamps' breakdown during an ESD discharge, nanoseconds long, the event s5.2 rates this I/O for (12 kV HBM); 7 V is a DC figure. Nothing holds the pair above 5 V, under the 5.5 V operating rating"}
                for n in (3, 4, 7, 8)},
             **{"U5.%d" % n: {"max": 7.0, "src": 'TI TS3USB221A SCDS277C (2024) s5.1: switch I/O and control inputs -0.5..7 V, VCC -0.5..4.6 V; s5.2: 12 kV HBM on the I/O'} for n in (1, 2, 6, 9)},
+            **{_j: {"max": 150.0, "src": "rated V -- DB2ERC-2.54-4P-GN (C2927505): DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"}
+               for _j in ("J1", "J2")},
             "U5.10": {"max": 4.6, "src": 'TI TS3USB221A SCDS277C (2024) s5.1: switch I/O and control inputs -0.5..7 V, VCC -0.5..4.6 V; s5.2: 12 kV HBM on the I/O'},
+        },
+        "net_volts": {
+            "PAIR_OFF": {"peak": 3.45, "v": 3.349, "why": "U3.38 (io) can reach its supply +3V3"},
         },
         "return_slot_ok": {
             "CAN_TX": {"mm": 6.5,
@@ -840,7 +864,7 @@ BOARD_NOTES = {
                               "7 CAN_L, 8 CAN_H, 9 USB_SEL, 10 +3V3. Read 2026-11-03",
             "LMV331IDBVR": "TI SLCS136V table 4-1, DBV: 1 IN+, 2 GND, 3 IN-, 4 OUT, 5 VCC+. "
                            "Board: 1 BUS_VTH, 2 GND, 3 BUS_SENSE, 4 BOOT0, 5 +3V3. Read 2026-11-03",
-            "AO3401A": "AOS AO3401A, SOT-23: 1 G, 2 S, 3 D. Q1: S +5V, D +5V_OUT, G DS_GATE; "
+            "AO3401A": "AOS AO3401A datasheet Rev 3.1 (December 2023) p.1, SOT23 top-view drawing: 1 G, 2 S, 3 D. Q1: S +5V, D +5V_OUT, G DS_GATE; "
                        "Q3: S +3V3, D +3V3_CAN, G XCVR_EN_N",
             "2N7002": (
                 "CJ (JSCJ) 2N7002 datasheet J, Sep 2016 (LCSC C8545) p.1 SOT-23 pin legend: 1 "
@@ -1065,6 +1089,13 @@ if __name__ == "__main__":
     netcheck.no_orphan_pins(os.path.join(OUT_DIR, "lever_sensor.net"))
     import volts_decl                   # A16: generated, see volts_decl.py
     volts_decl.into(BOARD_NOTES, "lever_sensor")
+    # PA15 joined the pair switch's OE on 2026-12-03: rated as its neighbour PB3 is (the same
+    # table row) until elec/voltage_check.py is re-seeded for the connector board's lever arm
+    _pv = BOARD_NOTES["quality"]["pin_volts"]
+    _pv.setdefault("U3.38", _pv["U3.39"])
+    for _k in ("1", "2"):               # R18 is R12's twin: the same 100k 0402 on the same rail
+        if "R12." + _k in _pv:
+            _pv.setdefault("R18." + _k, _pv["R12." + _k])
     import part_alternates
     part_alternates.stamp(BOARD_NOTES)    # cadkit M42: alternates + waivers, one table
     with open(os.path.join(OUT_DIR, "lever_sensor.board.json"), "w") as f:
