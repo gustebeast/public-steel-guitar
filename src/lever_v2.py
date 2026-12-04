@@ -72,7 +72,8 @@ BRG_YM = BAY_HW - BRG_PROUD
 # (the washer is ~5-15 N), by hand. Then the dowel in from -Y, the set screw onto it. OUT: set screw slack, the
 # 2.5 key through the +Y skin pushes magnet and dowel out, the lever pulls down past the bearing the same way.
 LEAD_FREE = 0.5                              # the most the -Y bearing may stand out further with the lever away
-LEAD_L = 0.8                                 # the cone, along Y: from the hub's full 6.8 down to LEAD_TIP_D
+RELIEF_R = 6.4                               # the 45 deg cone round the -Y tip runs out to here: past the 694's
+                                             # outer race (5.5) and the lever's top (FACE_X 6.2)
 LEAD_TIP_D = 5.0                             # its flat tip, on the inner race only (the 694's is ~5.9 across)
 # NO WOBBLE WITH TWO BEARINGS (user 12-01: bearings wobble unless loaded; no second pair, cost). The hub is the
 # spacer: a foot at each end on the INNER races. The +Y outer race is hard on its shoulder; a WAVE WASHER
@@ -256,24 +257,32 @@ EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 
 
 def lever() -> cq.Workplane:
     """Arm down, as at rest."""
-    w = cyl_y(HUB_D, 2 * HUB_HW, -HUB_HW)
+    # THE -Y FACE IS THE BED (LEVER_UP; user, 2026-12-03): the whole lever ends on ONE plane there, the plane of
+    # the -Y foot's tip (-BRG_YM), so it lies flat. It stood on that foot alone, its side 0.2 over the bed.
+    # Round the tip a 45 deg CONE (RELIEF) rises off the plane out to RELIEF_R, past the bearing's outer race and
+    # the lever's top: only the tip meets the bearing, on its inner race, and nothing hangs. The cone is also the
+    # LEAD-IN (sliding the lever up, it pushes the -Y bearing back against its washer). Outside it the face runs
+    # BRG_PROUD (0.2) off the bay's wall. The +Y foot still stands proud: it is the top of the print.
+    W, yc = HUB_HW + BRG_YM, (HUB_HW - BRG_YM) / 2
+    w = cyl_y(HUB_D, W, -BRG_YM)
     w = w.union(cyl_y(FOOT_D, BRG_Y0 + BRG_YM, -BRG_YM))                 # the feet, onto the inner races
-    w = w.union(box_at(FACE_X - PLATE[0], 2 * HUB_HW, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, z=ARM_FULL_Z / 2))
+    w = w.union(box_at(FACE_X - PLATE[0], W, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, y=yc, z=ARM_FULL_Z / 2))
     # beside the axle, up to the hub's top, inside the circle FACE_X about the axle (what the fold sweeps)
-    w = w.union(box_at(FACE_X, 2 * HUB_HW, HUB_D / 2 + 0.01, x=FACE_X / 2, z=HUB_D / 4).intersect(cyl_y(2 * FACE_X, 2 * HUB_HW, -HUB_HW)))
-    w = w.union(box_at(ARM_T / 2 + FACE_X, 2 * HUB_HW, ARM_LEN + ARM_FULL_Z, x=(FACE_X - ARM_T / 2) / 2, z=(ARM_FULL_Z - ARM_LEN) / 2))
+    w = w.union(box_at(FACE_X, W, HUB_D / 2 + 0.01, x=FACE_X / 2, y=yc, z=HUB_D / 4).intersect(cyl_y(2 * FACE_X, W, -BRG_YM)))
+    w = w.union(box_at(ARM_T / 2 + FACE_X, W, ARM_LEN + ARM_FULL_Z, x=(FACE_X - ARM_T / 2) / 2, y=yc, z=(ARM_FULL_Z - ARM_LEN) / 2))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
     # the bay; the bay's walls then keep it from sliding out. Rollers and stop still meet the BARE pin between
     for k in (1, -1):
         for y0, y1 in EYES:
+            if k < 0 and y1 == HUB_HW:
+                y1 = BRG_YM                                              # .. out to the bed face
             w = w.union(cyl_y(PIN_D + 2 * EYE_WALL, y1 - y0, y0 if k > 0 else -y1, x=0.0, z=-R_PIN))
-    # the lead-in: the hub's -Y end coned, from its full diameter LEAD_L back down to the tip on the race
-    r0, r1, y1 = HUB_D / 2, LEAD_TIP_D / 2, -BRG_YM
-    w = w.cut(cq.Workplane("XY").polyline([(r0, y1 + LEAD_L), (r0 + 0.4, y1 + LEAD_L), (r0 + 0.4, y1 - 0.01),
-                                           (r1, y1 - 0.01), (r1, y1)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))
+    r1, y1 = LEAD_TIP_D / 2, -BRG_YM                                     # the relief (and lead-in) cone
+    w = w.cut(cq.Workplane("XY").polyline([(r1, y1 - 0.01), (RELIEF_R, y1 - 0.01), (RELIEF_R, y1 + RELIEF_R - r1), (r1, y1)])
+              .close().revolve(360, (0, 0, 0), (0, 1, 0)))
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=0.0, z=-R_PIN))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
     # .. and the set screw's hole: it lies across the build (LEVER_UP), so cadkit's teardrop
     w = w.cut(teardrop_hole(SET_CLR, FACE_X + 1.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), LEVER_UP))
@@ -285,7 +294,7 @@ def lever() -> cq.Workplane:
               .extrude(nw / 2 + FACE_X).translate((0, 0, -nw / 2)))
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
+    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
     return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
 
