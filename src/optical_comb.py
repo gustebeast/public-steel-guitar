@@ -135,28 +135,32 @@ def _mount_holes(g):
 
 
 # THE LID IS THE BOARD'S CLAMP (quality A35, owner 2026-12-03; agreed with brenner): the board sits on
-# two printed pins in the plinth and the lid holds it down. At +Y a flat TAB off the lid's end hooks
-# under a lip on the plinth (the side wall is 6.25 past the board there: no room for an insert); at -Y
-# an EAR takes one M3 socket screw into an insert in the plinth. Hook the tab, swing the -Y end down,
-# one screw. Both stand on the plane of the lid's foot (the board's top face), so the lid still prints
-# foot down. brenner draws the lip, the pins and the boss (its top 0.2 under the ear).
-TAB_W, TAB_T, TAB_REACH = 8.0, 1.6, 2.5          # the +Y tab: across X, thick, past the lid's end
-EAR_W, EAR_AXIS = 8.0, 4.25                      # the -Y ear: 8.0 wide, its M3 x 10 this far past the board's end
-                                                 # (4.25: the insert keeps 1.6 of plastic to the boss's step, brenner)
+# two printed pins in the plinth and the lid holds it down. THE SCREW IS AT +Y (owner, 2026-12-04: "move
+# that to the +y side so we can keep the -y side more clear for the picking hand"): at -Y a flat TAB off
+# the lid's end hooks under a lip on the plinth, at +Y an EAR takes one M3 socket screw into an insert in
+# the plinth. Hook the tab, swing the +Y end down, one screw. Both stand on the plane of the lid's foot
+# (the board's top face), so the lid still prints foot down. The deck draws the lip, the pins and the boss
+# (src/deck_v2_region.py r2_mount). The deck's +Y face is 8.25 past the board's end (bronner ended the
+# board 2.0 earlier for it): the insert keeps 1.6 of plastic on both sides, and the ear ends on that face.
+TAB_W, TAB_T, TAB_REACH = 8.0, 1.2, 2.5          # the -Y tab: across X, thick, past the lid's end. 1.2 thick (was
+                                                 # 1.6): the lip over it then tops out 3.0 over the board, under
+                                                 # the lid's own top -- nothing new stands up at the picking hand
+EAR_W, EAR_AXIS = 8.0, 4.25                      # the +Y ear: 8.0 wide, its M3 x 10 this far past the board's end
+                                                 # (4.25: the insert keeps 1.6 of plastic to the boss's step)
 EAR_HOLE_D, EAR_CBORE_D, EAR_CBORE = 3.4, 6.0, 1.5     # M3 clearance; the head's counterbore, 1.5 deep
 BLOCK_LEAD = 3.46                                # the cell block's run -Y of the last photodiode's cell
 PIN_ROOM = (2.80 / 2.0 + 0.30, 0.80 + 0.30)      # round a pin: brenner's 2.80, 0.8 over the board, 0.3 to spare
 
 
 def ear_axis() -> tuple:
-    """Board-frame (x, y) of the -Y ear's screw."""
-    return 0.0, -(dims()["hy"] + EAR_AXIS)
+    """Board-frame (x, y) of the +Y ear's screw."""
+    return 0.0, dims()["hy"] + EAR_AXIS
 
 
 def tab_box() -> tuple:
-    """Board-frame (x0, x1, y0, y1, z0, z1) of the +Y tab; z from the board's underside."""
+    """Board-frame (x0, x1, y0, y1, z0, z1) of the -Y tab; z from the board's underside."""
     d = dims()
-    return -TAB_W / 2.0, TAB_W / 2.0, d["hl"], d["hl"] + TAB_REACH, d["t"], d["t"] + TAB_T
+    return -TAB_W / 2.0, TAB_W / 2.0, d["lo"] - TAB_REACH, d["lo"], d["t"], d["t"] + TAB_T
 
 
 def _hits(box, r):
@@ -198,13 +202,13 @@ def parts() -> dict:
     lid = lid.cut(cq.Workplane("XY").box(2 * hw - 2 * RIM, hl - ly0 - 2 * RIM, H - ROOF_T + 0.01, centered=False)
                   .translate((-hw + RIM, ly0 + RIM, t - 0.01)))
     comb = comb.union(lid)
-    # the +Y tab and the -Y ear (see TAB_W): on the foot's plane, fused into the end walls
+    # the -Y tab and the +Y ear (see TAB_W): on the foot's plane, fused into the end walls
     tb = tab_box()
     comb = comb.union(cq.Workplane("XY").box(tb[1] - tb[0], tb[3] - tb[2] + 0.1, tb[5] - tb[4], centered=False)
-                      .translate((tb[0], tb[2] - 0.1, tb[4])))
+                      .translate((tb[0], tb[2], tb[4])))
     ex, ey = ear_axis()
-    ear = (cq.Workplane("XY").box(EAR_W, ly0 + 0.1 - (ey - EAR_W / 2.0), H, centered=False)
-           .translate((ex - EAR_W / 2.0, ey - EAR_W / 2.0, t)))
+    ear = (cq.Workplane("XY").box(EAR_W, ey + EAR_W / 2.0 - (hl - 0.1), H, centered=False)
+           .translate((ex - EAR_W / 2.0, hl - 0.1, t)))
     ear = ear.cut(cq.Workplane("XY").circle(EAR_HOLE_D / 2.0).extrude(H + 0.02).translate((ex, ey, t - 0.01)))
     ear = ear.cut(cq.Workplane("XY").circle(EAR_CBORE_D / 2.0).extrude(EAR_CBORE + 0.01)
                   .translate((ex, ey, t + H - EAR_CBORE)))
