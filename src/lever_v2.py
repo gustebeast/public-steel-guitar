@@ -271,7 +271,7 @@ def cap() -> cq.Workplane:
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
-    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], X_LANE0),))
+    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),))
     xt = BOARD_X[0] - LIP[2]
     tab = box_at(B, PCB_T + LIP[2] + B + 0.01, Z_TOP - Z_BOT, x=xt - B / 2, y=HOUS_HW + (PCB_T + LIP[2] + B) / 2 - 0.005,
                  z=(Z_TOP + Z_BOT) / 2)
@@ -482,6 +482,7 @@ MAG_BACK = 0.3
 MAG_Y0 = HOUS_HW + BOARD_GAP - MAG_BACK - MAGNET[1]       # 20.5: the magnet's inner face = the dowel's end
 RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stands this far out of the +Y bearing
 BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
+CAP_CLIP = 6.0                               # the cap's clips: this much of the board's -X end, top and bottom
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
 TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
                                              # the board's top edge. z 1.1 keeps a bead over the rail's cavity
@@ -489,7 +490,7 @@ HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carr
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_H - CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 2.35: magnet face to the sensing point
 HDR_X0, HDR_GAP = -16.18, 0.68                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
-BOARD_X = (-53.0, 7.0)                       # 60 long (bronner 12-03: about 59): 6 onto the cap's side, its +X end
+BOARD_X = (-60.0, 7.0)                       # 67 long (bronner 12-03: it would not place at 60): 13 onto the cap's side, its +X end
                                              # on the stop a bead short of the housing's front
 
 
