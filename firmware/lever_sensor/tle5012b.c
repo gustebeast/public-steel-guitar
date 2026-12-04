@@ -130,7 +130,11 @@ void tle5012b_init(void)
     uint16_t lock = LOCK_CFG;
     for (uint8_t i = 0; i < 4; i++) {
         if (!read_reg(lock, REG_MOD_2, &v, &safe)) continue;
-        if (!(safe & SAFE_ACCESS)) { lock = 0; continue; }   /* refused: Infineon's library reads with lock 0000 */
+        if (!(safe & SAFE_ACCESS)) {            /* refused: Infineon's library reads with lock 0000 */
+            lock = 0;
+            read_reg(0, REG_STAT, &v, &safe);   /* the error bit stays low until STAT is read (p.32) */
+            continue;
+        }
         if (!(v & MOD_2_AUTOCAL)) break;
         write_reg(LOCK_CFG, REG_MOD_2, v & (uint16_t)~MOD_2_AUTOCAL);
     }
