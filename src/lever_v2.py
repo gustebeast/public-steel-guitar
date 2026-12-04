@@ -234,15 +234,18 @@ def cap() -> cq.Workplane:
 # M5, 8 x 8 x 2.7, slid along Y into a slot in the boss. NEW PART (one per lever), with the screw. Both McMaster,
 # read 2026-12-01: screw 91390A605 $2.63 / 25, nut 97259A103 $9.77 / 100 -- $2.03 an instrument at ten levers.
 # 2026-12-03 (user): THE ARM GROWS +X to FACE_X, the most the flat fold allows (folded, that face is FACE_X over
-# the axle and the body is at Z_TOP), so the boss is gone: the screw is inside the arm. The M5 square nut (8 x 2.7)
-# left 0.3 of wall and had no way in. Now an M3 grub screw into an M3 SQUARE NUT (DIN 562, 5.5 x 1.8) that drops
-# into a slit from the lever's top; 1.0 of print between nut and dowel, 1.2 outside it. ITS KEY IS 1.5, NOT THE
-# 2.5: set once, with the lever off the instrument. (An M3 with a 2.5 key is a socket head; its head would stand
-# 3 proud of the face and stop the fold.) NOT YET RULED ON by the user.
+# the axle and the body is at Z_TOP), so the boss is gone: the screw is inside the arm. IT STAYS M5 (user: "the
+# 2.5mm is critical"): the M5 grub into its M5 SQUARE NUT (DIN 562, 8 x 2.7), which drops into a slit from the
+# lever's top. The slit OPENS INTO THE AXLE'S BORE -- no wall inside the nut (there was 0.3 to give, unprintable):
+# the screw pushes the nut outward, onto SET_WALL of print at the face; the dowel slides past the nut's face.
+# The nut stands over the lever's top beside the axle: folded, its corner comes SET_FOLD_CLR under the body.
 FACE_X = Z_TOP - 0.4                         # 6.2: the arm's +X face
-SET_D, SET_L, SET_CLR = 3.0, 4.0, 3.4        # the screw; its clearance hole through the print
-SET_NUT = (5.5, 1.8)                         # the square nut: across flats, thick
-SET_NUT_X = AXLE_D / 2 + 1.0                 # its inner face: 1.0 of print between it and the dowel
+SET_D, SET_L, SET_CLR = 5.0, 4.0, 5.4        # the screw; its clearance hole through the print
+SET_NUT = (8.0, 2.7)                         # the square nut: across flats, thick
+SET_NUT_X = AXLE_D / 2                       # its inner face: on the bore
+SET_WALL = FACE_X - SET_NUT_X - SET_NUT[1] - 0.2          # 1.3
+SET_FOLD_CLR = Z_TOP - math.hypot(SET_NUT_X + 0.1 + SET_NUT[1], SET_NUT[0] / 2)   # 0.35
+assert SET_WALL >= 1.5 * B and SET_FOLD_CLR >= 0.2, (SET_WALL, SET_FOLD_CLR)
 LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03): the lever is a prism along its axle;
                                              # the axle's bore and the pin's eyes stand upright, the knee's bending
                                              # runs along the layers. Only the set screw's hole lies sideways
@@ -274,6 +277,8 @@ def lever() -> cq.Workplane:
     w = w.cut(cyl_x(SET_CLR, FACE_X + 1.0, 0.0))                           # .. and the set screw's hole
     nw, nt = SET_NUT[0] + 0.4, SET_NUT[1] + 0.2                            # .. and its nut's slit, open at the top
     w = w.cut(box_at(nt, nw, nw / 2 + FACE_X, x=SET_NUT_X + nt / 2, z=(FACE_X - nw / 2) / 2))
+    # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
+    w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
     return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
