@@ -161,8 +161,9 @@ def _whole() -> cq.Workplane:
     for s in (1, -1):                                  # the joint's STAND-IN: two tees along X
         h = h.union(box_at(L, 4 * B, 1.2, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 0.6 - 0.01))
         h = h.union(box_at(L, 8 * B, 1.6, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 1.2 + 0.8 - 0.01))
-    # the set screw's boss swings up through the roof when the lever folds: a slot for it
-    h = h.cut(box_at(SET_BOSS[0] + 1.2, SET_BOSS[0] + 1.2, 4.0, z=Z_TOP + 0.5 - 2.0 + 0.5))
+    # THE ROOF IS OPEN IN FRONT OF THE AXLE, the bay's whole width: folded, the arm's +X face lies FACE_X over
+    # the axle, 0.4 under the body. The cheeks stay tied by the roof behind the axle and by the web
+    h = h.cut(box_at(X_FRONT + FACE_X + 0.6 + 1, 2 * BAY_HW, 4.0, x=(X_FRONT + 1 - FACE_X - 0.6) / 2, z=Z_TOP + 0.5 - 2.0 + 0.5))
     # the lever's bay: open below and at +X, a roof over the hub
     h = h.cut(box_at(X_FRONT - X_BAY + 1, 2 * BAY_HW, Z_TOP - BAY_ROOF - Z_BOT + 1,
                      x=(X_FRONT + 1 + X_BAY) / 2, z=(Z_TOP - BAY_ROOF + Z_BOT - 1) / 2))
@@ -232,11 +233,19 @@ def cap() -> cq.Workplane:
 # the shortest is ~5.8 long and there is 4.2 between the dowel and the boss's end. A SQUARE NUT does: DIN 562
 # M5, 8 x 8 x 2.7, slid along Y into a slot in the boss. NEW PART (one per lever), with the screw. Both McMaster,
 # read 2026-12-01: screw 91390A605 $2.63 / 25, nut 97259A103 $9.77 / 100 -- $2.03 an instrument at ten levers.
-SET_D, SET_L, SET_CLR = 5.0, 4.0, 5.4        # the screw; its clearance hole through the print
-SET_NUT = (8.0, 2.7)                         # the square nut: across flats, thick
+# 2026-12-03 (user): THE ARM GROWS +X to FACE_X, the most the flat fold allows (folded, that face is FACE_X over
+# the axle and the body is at Z_TOP), so the boss is gone: the screw is inside the arm. The M5 square nut (8 x 2.7)
+# left 0.3 of wall and had no way in. Now an M3 grub screw into an M3 SQUARE NUT (DIN 562, 5.5 x 1.8) that drops
+# into a slit from the lever's top; 1.0 of print between nut and dowel, 1.2 outside it. ITS KEY IS 1.5, NOT THE
+# 2.5: set once, with the lever off the instrument. (An M3 with a 2.5 key is a socket head; its head would stand
+# 3 proud of the face and stop the fold.) NOT YET RULED ON by the user.
+FACE_X = Z_TOP - 0.4                         # 6.2: the arm's +X face
+SET_D, SET_L, SET_CLR = 3.0, 4.0, 3.4        # the screw; its clearance hole through the print
+SET_NUT = (5.5, 1.8)                         # the square nut: across flats, thick
 SET_NUT_X = AXLE_D / 2 + 1.0                 # its inner face: 1.0 of print between it and the dowel
-SET_BOSS = (2 * (SET_NUT[0] / 2 + 0.2 + B), 6.2)   # the boss: 10.0 square, and its end's distance from the axle (folded
-                                             # it points UP: 6.2 is 0.4 under the body, through a slot in the bay's roof)
+LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03): the lever is a prism along its axle;
+                                             # the axle's bore and the pin's eyes stand upright, the knee's bending
+                                             # runs along the layers. Only the set screw's hole lies sideways
 EYE_WALL = 1.5 * B                           # 1.2 round the pin
 EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
 
@@ -245,8 +254,10 @@ def lever() -> cq.Workplane:
     """Arm down, as at rest."""
     w = cyl_y(HUB_D, 2 * HUB_HW, -HUB_HW)
     w = w.union(cyl_y(FOOT_D, BRG_Y0 + BRG_YM, -BRG_YM))                 # the feet, onto the inner races
-    w = w.union(box_at(PLATE[1] - PLATE[0], 2 * HUB_HW, -ARM_FULL_Z + 0.01, x=(PLATE[0] + PLATE[1]) / 2, z=ARM_FULL_Z / 2))
-    w = w.union(box_at(ARM_T, 2 * HUB_HW, ARM_LEN + ARM_FULL_Z, z=(ARM_FULL_Z - ARM_LEN) / 2))
+    w = w.union(box_at(FACE_X - PLATE[0], 2 * HUB_HW, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, z=ARM_FULL_Z / 2))
+    # beside the axle, up to the hub's top, inside the circle FACE_X about the axle (what the fold sweeps)
+    w = w.union(box_at(FACE_X, 2 * HUB_HW, HUB_D / 2 + 0.01, x=FACE_X / 2, z=HUB_D / 4).intersect(cyl_y(2 * FACE_X, 2 * HUB_HW, -HUB_HW)))
+    w = w.union(box_at(ARM_T / 2 + FACE_X, 2 * HUB_HW, ARM_LEN + ARM_FULL_Z, x=(FACE_X - ARM_T / 2) / 2, z=(ARM_FULL_Z - ARM_LEN) / 2))
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
@@ -259,12 +270,10 @@ def lever() -> cq.Workplane:
     w = w.cut(cq.Workplane("XY").polyline([(r0, y1 + LEAD_L), (r0 + 0.4, y1 + LEAD_L), (r0 + 0.4, y1 - 0.01),
                                            (r1, y1 - 0.01), (r1, y1)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))
-    w = w.union(box_at(SET_BOSS[1], SET_BOSS[0], SET_BOSS[0], x=SET_BOSS[1] / 2))   # the set screw's boss
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
-    w = w.cut(cyl_x(SET_CLR, SET_BOSS[1] + 1.0, 0.0))                      # .. and the set screw's hole
-    nw = SET_NUT[0] + 0.4                                                  # .. and its nut's slot, open at +Y
-    w = w.cut(box_at(SET_NUT[1] + 0.2, nw / 2 + SET_BOSS[0] / 2 + 1.0, nw, x=SET_NUT_X + (SET_NUT[1] + 0.2) / 2,
-                     y=(SET_BOSS[0] / 2 + 1.0 - nw / 2) / 2))
+    w = w.cut(cyl_x(SET_CLR, FACE_X + 1.0, 0.0))                           # .. and the set screw's hole
+    nw, nt = SET_NUT[0] + 0.4, SET_NUT[1] + 0.2                            # .. and its nut's slit, open at the top
+    w = w.cut(box_at(nt, nw, nw / 2 + FACE_X, x=SET_NUT_X + nt / 2, z=(FACE_X - nw / 2) / 2))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 2, -HUB_HW - 1, x=0.0, z=-R_PIN))   # .. and the pin's, under the boss
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
     return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6, z=-R_PIN))
@@ -314,7 +323,7 @@ def assembly(deg: float = 0.0) -> list:
     yw = -BRG_YM - BRG[2] - WAVE[2]
     out.append(("lv_set_screw", _rot(cyl_x(SET_D - 0.6, SET_L, AXLE_D / 2), deg)))
     out.append(("lv_set_nut", _rot(box_at(SET_NUT[1], SET_NUT[0], SET_NUT[0], x=SET_NUT_X + 0.1 + SET_NUT[1] / 2)
-                                    .cut(cyl_x(SET_D - 0.6, SET_NUT[1] + 2, SET_NUT_X - 1)), deg)))
+                                    .cut(cyl_x(SET_D - 0.6 + 0.02, SET_NUT[1] + 2, SET_NUT_X - 1)), deg)))
     out.append(("lv_wave_washer", cyl_y(WAVE[0], WAVE[2], yw).cut(cyl_y(WAVE[1], WAVE[2] + 2, yw - 1))))
     for s in (1, -1):
         y0 = BRG_Y0 if s > 0 else -BRG_YM - BRG[2]
