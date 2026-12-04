@@ -1571,6 +1571,15 @@ def build(panel):
 
 # ── the board ────────────────────────────────────────────────────────────────────────
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "superseded: both boards are being respun as one 80 mm board for the v2 deck's "
+                    "screwless cradle (rails and lips, nut block and corner tabs). These two are "
+                    "70.4 wide with an ear and two M4 holes for v1 deck bosses, and must not be "
+                    "fitted"),
+    },
     "layers": 4,
     "thickness_mm": 1.6,
     # ⚠ THE RAIL IS THE BACK OF THE BOARD, GND IS In2, AND In1 CARRIES THE FEEDS.
