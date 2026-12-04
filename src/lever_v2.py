@@ -163,6 +163,9 @@ def contact_x(deg: float) -> float:
 # mirroring it. In this frame the arm stands its throw ABOVE level at rest and comes level at full throw; mirrored,
 # it hangs its throw under level and comes up level, nothing over or under it.
 VERT_TRAVEL, VERT_ARM = 12.0, 100.0
+VERT_BODY_GAP = 0.4                          # THE ARM, LEVEL AT FULL THROW, IS THIS FAR UNDER THE BODY, as the knee
+                                             # lever is folded (user, 2026-12-04: it sat 3.7 away). The axle cannot
+                                             # go up -- the springs are over it -- so the ARM is set up on the hub
 THROWS = {"knee": THROW, "vert": math.degrees(math.asin(VERT_TRAVEL / VERT_ARM)), "pedal": 20.0}
 ARM_LENS = {"knee": ARM_LEN, "vert": VERT_ARM, "pedal": 89.6}
 PEDAL_Z = (-8.2, 2.5)                        # the pedal arm's section in z
@@ -387,11 +390,15 @@ def lever(kind: str = "knee") -> cq.Workplane:
     if kind == "knee":
         w = w.union(box_at(ta, W, ARM_LEN + ARM_FULL_Z, x=xa, y=yc, z=(ARM_FULL_Z - ARM_LEN) / 2))
     else:
-        w = w.intersect(box_at(40, 2 * W, 40, z=20 + PEDAL_Z[0] - 0.01))   # no arm below the pin's eyes
-        arm = box_at(ARM_LENS[kind], W, PEDAL_Z[1] - PEDAL_Z[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(PEDAL_Z) / 2)
-        if kind == "vert":                                                  # its throw above level at rest (see THROWS)
-            arm = arm.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])
-        w = w.union(arm)
+        # the pedal's arm stops at the pin's eyes; the vertical lever's (this frame is upside down for it, see
+        # THROWS) runs VERT_BODY_GAP inside the housing's far face, which is the body's underside
+        az = PEDAL_Z if kind == "pedal" else (Z_BOT + VERT_BODY_GAP, Z_BOT + VERT_BODY_GAP + PEDAL_Z[1] - PEDAL_Z[0])
+        keep = box_at(40, 2 * W, 40, z=20 + az[0] - 0.01)
+        arm = box_at(ARM_LENS[kind], W, az[1] - az[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(az) / 2)
+        if kind == "vert":                                                  # its throw above level at rest (see THROWS);
+            arm = arm.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])           # the hub's plate is cut off on the arm's own
+            keep = keep.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])         # face, so both come level together
+        w = w.intersect(keep).union(arm)
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
