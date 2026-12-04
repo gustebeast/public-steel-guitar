@@ -25,6 +25,8 @@ C12); both are written down with what guards them.
 | Brain | Q6-Q8, Q208, Q209 NCEP4090GU to WSD40120DN56G | 0 in stock at JLCPCB today; same land and pin order, lower resistance |
 | Brain | R25 10k to 1M | Right channel of the stereo output was 2.5 dB below the left |
 
+JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all rows matched, U39 arrives unticked as before (tick it). Q6, Q7, Q8, Q208, Q209 (the new FET) each show the pin-1 dot on our pad 1.
+
 ## Brain board
 
 ### Power in (the two front USB-C ports)
@@ -35,7 +37,7 @@ C12); both are written down with what guards them.
 | B2 | Two sources at once: no back-feed, no fight, either can be pulled | PASS | Ideal diodes OR the ports; the higher voltage carries the load |
 | B3 | With two sources, uses the stronger one | ACCEPT | Hardware picks the higher voltage, not the higher wattage. Firmware reads each port's contract and can ask a port for a lower voltage to steer; a 20 V 45 W brick wins over a 15 V 65 W one unless firmware steps in |
 | B4 | A PC port (5 V only) plus a brick: runs from the brick, PC stays as data | PASS | 5 V never wins the OR |
-| B5 | 5 V-only source alone: shows a message on the screen | RISK | The CM5's supply needs 6.5 V or more in, so the CM5 cannot start on 5 V. The MCU is alive and can drive LEDs. No value-only fix; if the message must come from the CM5 screen this needs a redesign of the 5 V path. My read: accept for R1, the MCU signals "weak supply" |
+| B5 | 5 V-only source alone: nothing breaks; levers and motors still work if they can | PASS / BENCH | Owner 2026-12-04: the CM5 stays off on 5 V, no message needed. That is what the hardware does by itself: the CM5's supply does not turn on under 6.5 V in, while the logic 5 V (levers, MCU) runs from 3.8 V and the 24 V boost from 4.5 V (its loop was checked at 5 V in). From a 5 V 3 A charger about 1 A goes to logic and levers, leaving roughly 8 to 10 W for motors: holding, and one string moving at a time. A PC's USB-A port (0.5 to 0.9 A) cannot run even the logic. Firmware: on a 5 V contract keep the boost on and cap motor current from the measured input. BENCH: the boost's 4.5 V threshold is close to 5 V less cable drop, so check it does not chatter on a long cable. Audio supply, relay and the service port's role chip are not guaranteed at 5 V in |
 | B6 | Overload does not damage anything | PASS | Fuses, eFuse, boost current limit. The boost's limit (16 to 22 A) is far above any source, so an overload collapses the charger rather than the board; firmware must cap motor current from the port's contract |
 | B7 | Second charger attaches while the first is running | BENCH | An empty port's VBUS is lifted by diode leakage with nothing bleeding it; some chargers may not attach. Fix if seen: 4k7 from each port's VBUS to ground (two new parts) |
 | B8 | Hot plug at 20 V | BENCH | About 32 uF + 96 uF behind the port; a 5 to 20 V step can pump Q202's gate. Inside ratings on paper |
