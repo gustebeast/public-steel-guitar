@@ -34,7 +34,7 @@ import cadquery as cq
 
 from . import dimensions as D
 from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
-from cadkit.fasteners import M4, NUT, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
+from cadkit.fasteners import HEAT_SET, M4, NUT, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
@@ -130,33 +130,22 @@ def block_x(lane: str, deg: float) -> float:
 
 
 # ── the printed parts ─────────────────────────────────────────────────────────────────────────
-# THE END CAP (user, 2026-12-03: "guide the cap with geometry and then let the end stop and spring screws hold it
-# in place"). Closed, the lanes trapped their blocks: a block's rail reaches |y| 21.6, the bay's mouth is 15.2 wide,
-# and the end block was solid. So the housing ends at X_LANE0, its lanes open at -X, and the end block is a CAP:
-#   * GUIDED by two dovetails running along Z, on ears at the housing's -X corners. It slides UP onto them from
-#     below (the lever can stay on the instrument); its sockets are open at the top and closed at the bottom by a
-#     CAP_FLOOR, which stops on the dovetails' lower ends with the cap flush. Printed bottom down: the sockets
-#     open upward, no ceiling.
-#   * HELD by the screws: the end stop and the two rods pass from the cap into the housing, so it cannot slide
-#     back down. They hold nothing along X and need not: at rest each spring's push on its tension screw (-X)
-#     and its rod's pull (+X) cancel in the cap; with the knee pushing, the block leaves its rod and the spring
-#     pushes the cap -X, up to spring_force(1.0) a lane -- the dovetails take that.
-#   * The tension screws' nuts sit in the cap's +X face; each spring's washer in a counterbore there, so with the
-#     tension screws backed off nothing stands proud of the cap or the lanes while it slides.
-EAR_W, EAR_L = 6.0, 6.0                      # the housing's ears beside its end: along Y (outboard), along X
-DT_ROOT, DT_HEAD, DT_FLARE, DT_DEPTH = 3.0, 5.0, 1.0, 2.5   # the dovetail: at the ear's face, its widest, the 45 deg
-                                             # flare's run and its whole run along -X
-CAP_FLOOR = 1.2                              # the cap's sockets stop this far over its bottom
-CAP_HW = HOUS_HW + EAR_W + 2 * B             # the cap's half width: the ears' line plus two beads round the sockets
-EAR_Y = HOUS_HW + EAR_W / 2                  # the ears' (and dovetails') centre line, |y|
-
-
-def _dovetail(s: float, clr: float, z0: float, z1: float) -> cq.Workplane:
-    """The dovetail on side s, along Z from z0 to z1, its root on x = X_LANE0 running -X; grown by clr."""
-    y, r, hd = s * EAR_Y, DT_ROOT / 2 + clr, DT_HEAD / 2 + clr
-    x0, x1, x2 = X_LANE0 + 0.01 + (0.5 if clr else 0.0), X_LANE0 - DT_FLARE, X_LANE0 - DT_DEPTH - clr
-    pts = [(x0, y - r), (x1, y - hd), (x2, y - hd), (x2, y + hd), (x1, y + hd), (x0, y + r)]
-    return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
+# THE END CAP (user, 2026-12-03). Closed, the lanes trapped their blocks: a block's rail reaches |y| 21.6, the bay's
+# mouth is 15.2 wide, and the end block was solid. So the housing ends at X_LANE0, its lanes open at -X, and the
+# end block is a CAP, no wider than the housing (user: "we can't afford to make the assembly any wider"):
+#   * LOCATED by a rectangular TONGUE on the housing's end face, in the band over the lanes, that the cap's pocket
+#     slots onto ("similar to how the endplates attach to the chassis"). It holds Y and Z only. It is broken in
+#     the middle, where the clamp screw passes.
+#   * HELD along X by ONE CLAMP SCREW in the middle web: an M4 button (the 2.5 key) through the cap into a
+#     heat-set insert, its head on the cap's -X face. The other screws cannot hold it: at rest each spring's push
+#     on its tension screw (-X) and its rod's pull (+X) cancel in the cap, but with the knee pushing the block
+#     leaves its rod and the spring pushes the cap -X, up to spring_force(1.0) a lane, and the end stop's head
+#     floats (it is set by turning). The clamp takes both lanes at full throw, ~400 N.
+#   * The cap goes on along +X. The tension screws' nuts sit in its +X face, each spring's washer in a
+#     counterbore there; with the tension screws backed off each spring has 0.5 of room, nothing to push against.
+TONGUE_HW, TONGUE_Z, TONGUE_L = 17.5, (2.4, 4.8), 2.0   # |y| reach, z span (3 beads), run along -X
+TONGUE_GAP = 4.4                             # |y|: the tongue's halves stop here, either side of the clamp
+CLAMP_Z, CLAMP_L = 1.9, 25.0                 # the clamp screw's height (over the end stop's way, under the top)
 
 
 def _whole() -> cq.Workplane:
@@ -201,26 +190,28 @@ def _whole() -> cq.Workplane:
 
 
 def housing() -> cq.Workplane:
-    """From the lanes' open ends (X_LANE0) to the front, with the ears and the dovetails the cap slides onto."""
-    big = 4 * CAP_HW
+    """From the lanes' open ends (X_LANE0) to the front, the tongue and the clamp's insert in its end face."""
+    big = 4 * HOUS_HW
     h = _whole().intersect(box_at(X_FRONT - X_LANE0 + 2, big, big, x=(X_FRONT + X_LANE0) / 2 + 1))
     for s in (1, -1):
-        h = h.union(box_at(EAR_L, EAR_W + 0.02, Z_TOP - Z_BOT, x=X_LANE0 + EAR_L / 2, y=s * (HOUS_HW + EAR_W / 2 - 0.01),
-                           z=(Z_TOP + Z_BOT) / 2))
-        h = h.union(_dovetail(s, 0.0, Z_BOT + CAP_FLOOR + CLR, Z_TOP))
-    return h
+        y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
+        h = h.union(box_at(TONGUE_L + 0.01, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0], x=X_LANE0 - TONGUE_L / 2 + 0.005,
+                           y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
+    h = h.cut(fitted_insert_cutter(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0), HEAT_SET))
+    return h.cut(clearance_cutter(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0), CLAMP_L - (X_LANE0 - X_END) + 1.5))   # its tip, on past
 
 
 def cap() -> cq.Workplane:
-    """The end block: the five adjusters' heads in its -X face, the tension nuts in its +X face."""
+    """The end block: the five adjusters' heads and the clamp's in its -X face, the tension nuts in its +X face,
+    the tongue's pocket."""
     c = _whole().intersect(box_at(X_LANE0 - X_END + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2 - 1,
                                   z=(Z_TOP + Z_BOT) / 2))
-    for s in (1, -1):                                  # the wings that carry the sockets
-        c = c.union(box_at(X_LANE0 - X_END, CAP_HW - HOUS_HW + 0.02, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2,
-                           y=s * (HOUS_HW + CAP_HW) / 2, z=(Z_TOP + Z_BOT) / 2))
-        c = c.cut(_dovetail(s, CLR, Z_BOT + CAP_FLOOR, Z_TOP + 1.0))
+    for s in (1, -1):
+        y0, y1 = s * (TONGUE_GAP - CLR), s * (TONGUE_HW + CLR)
+        c = c.cut(box_at(TONGUE_L + CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
+                         x=X_LANE0 - (TONGUE_L + CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
-    return c
+    return c.cut(clearance_cutter(M4, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
 
 
 # THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
@@ -340,6 +331,8 @@ def assembly(deg: float = 0.0) -> list:
         out.append((f"lv_rod_{lane}", _screw(ROD_L, head_x + ROD_L, s * ROD_Y, LANE_Z)))
         out.append((f"lv_rod_insert_{lane}", fitted_insert(M4, (lug_x, s * ROD_Y, LANE_Z), (-1, 0, 0))))
     out.append(("lv_stop", _screw(STOP_L, contact_stop_tip(STOP_AT), 0.0, LANE_Z)))
+    out.append(("lv_clamp", _screw(CLAMP_L, X_END + CLAMP_L, 0.0, CLAMP_Z)))
+    out.append(("lv_clamp_insert", fitted_insert(M4, (X_LANE0, 0.0, CLAMP_Z), (1, 0, 0))))
     out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
     return out + sensor_refs()
 
