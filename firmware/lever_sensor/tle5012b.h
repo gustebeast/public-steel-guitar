@@ -20,10 +20,21 @@
  *   p.46  the E1000 leaves the factory with autocalibration mode 1 ON. It needs 1.5 revolutions
  *         to work and a lever never turns that far, so tle5012b_init() turns it off; the
  *         registers are RAM, so that is done at every start.
- * ⚠ NOT IN THE DATA SHEET, FROM MEMORY OF INFINEON'S REGISTER MANUAL, UNCHECKED ON A PART:
- *   the register addresses (STAT 0x00, AVAL 0x02, MOD_2 0x08) and MOD_2's AUTOCAL field at
- *   bits 1:0. AVAL: bit 15 = new value, bits 14:0 the angle, 32768 counts a turn.
- *   Check them against the manual, or on the bench, before trusting the first board.
+ * THE REGISTERS are not in the data sheet. They are read off Infineon's own library
+ * (github.com/Infineon/TLE5012-Magnetic-Angle-Sensor v3.1.0, src/corelib), 2026-12-03:
+ *   tle5012b_reg.hpp  enum Addr_t: REG_STAT 0x0000, REG_AVAL 0x0020, REG_MOD_2 0x0080 (the
+ *                     address already shifted into the command word's bits 9:4)
+ *   tle5012b_reg.cpp  bitFields[]: AVAL ANGVAL 0x7FFF (14:0), RDAV 0x8000; MOD_2 AUTOCAL 0x3
+ *                     (1:0, 0 = off), PREDICT 0x4, ANGDIR 0x8, ANGRANGE 0x7FF0
+ *   TLE5012b.cpp      crc8(): seed 0xFF, polynomial 0x1D, inverted, over the command word and
+ *                     the data words, compared with the safety word's low byte -- as p.34
+ *   tle5012b_util.hpp READ_SENSOR 0x8000, WRITE_SENSOR 0x5000 (= write with lock 1010)
+ * ONE DIFFERENCE: that library READS the configuration registers with lock 0000, where p.31
+ * asks for 1010. tle5012b_init() reads MOD_2 with 1010 and, if the safety word reports an
+ * access error (bit 13 low), again with 0000.
+ * Infineon's register manual itself was not reachable with tools/datasheet.py (LCSC carries
+ * only the data sheet), so there are no manual page numbers here.
+ * ⚠ NOT COMPILED AND NOT RUN ON A PART: no RISC-V toolchain on the machine it was written on.
  *
  * Zero and direction live in the MCU (lever.c), as they did for the MA730.
  */
