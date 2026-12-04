@@ -3429,3 +3429,12 @@ Nothing changes at assembly. The collars' and plugs' spring grooves, and the dra
 - The groove is the true round arc now (it was 32 flats). Each part's volume moved by under 0.6 mm3, so already-printed collars and plugs are the same parts.
 - The thread fits (groove diameters and clearances) are unchanged.
 - All ten collars and ten plugs build in about 70 s where they took about 20 minutes.
+
+## Optical comb: the screw moves to the +Y end (2026-12-04, waits on the board)
+
+Owner: the screw that holds the comb goes to the +Y side, so the -Y side stays clear for the picking hand.
+
+- The lid now hooks at -Y (a flat tab, 1.2 thick, under a printed lip on the plinth) and screws at +Y (one M3 x 10 into a heat-set insert in a boss, world (-25.63, 72.25)). Fit it: hook the -Y tab, swing the +Y end down, one screw.
+- The -Y lip reaches 4.2 past the board's end (the old boss reached 13.4) and tops out 3.0 over the board, under the lid's own top.
+- The board ends 2.0 earlier at +Y (world y 68.0) and its round locating hole is at world y 65.25 (bronner, agreed 12-04). The plastic is drawn to those numbers; `elec/geom/optical_board.geom.json` does not carry them yet, so `deck_v2_region`'s outline assert fails until it does. Do not merge this before the board file.
+- Checked against a simulated shorter board: no overlap between lid, mount and board; the insert keeps 1.6 of plastic on both sides.
