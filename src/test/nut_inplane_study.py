@@ -167,11 +167,15 @@ def draw(path="nut_inplane_study.png"):
 if __name__ == "__main__":
     for name, ok, val in checks():
         print(f"  [{'OK' if ok else 'FAIL'}] {name}: {val}")
-    os.makedirs("quotes", exist_ok=True)
+
     a, p = anchor_plate(), pad_plate()
-    cq.exporters.export(a, "quotes/nut_anchor_plate.step")
-    cq.exporters.export(p, "quotes/nut_clamp_pad.step")
+    import sys
+    if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
+        from cadkit import print_queue as _pq
+        from cadkit.orientation import PrintOrientation as _PO
+        for nm, w in (("nut_anchor_plate", a), ("nut_clamp_pad", p)):
+            print("queued", _pq.export_part(nm, w, _PO(None, "as drawn"), "steel", note="nut in-plane study"))
     bb = a.val().BoundingBox()
     print(f"  anchor plate {bb.xlen:.1f} x {bb.zlen:.1f} x {bb.ylen:.1f}; pad {PAD_D} x {PAD_H} x {T_PL}")
     draw()
-    print("  wrote nut_inplane_study.png, quotes/nut_anchor_plate.step, quotes/nut_clamp_pad.step")
+    print("  wrote nut_inplane_study.png")

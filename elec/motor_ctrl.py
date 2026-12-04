@@ -1264,6 +1264,13 @@ assert REV in (1, 2), "MOTOR_CTRL_REV is 1 (the board in hand) or 2"
 TP6_X, TP6_Y = 4.10, -5.50     # elec/sitesearch.py: the nearest legal site to R7, 5.6 mm
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: the v1 bay's controller. Not in the v2 instrument -- the brain "
+                    "board replaced it. It stood on a v1 post with an M4 beside its edge"),
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # (no outline_poly and no cutouts: with the ear gone the board is exactly outline_mm, and
     # a rectangle is better said by its absence than by four points restating it. No

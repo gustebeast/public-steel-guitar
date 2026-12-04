@@ -1933,3 +1933,28 @@ The firmware's lights cap (1.07 A at 24 V for frets and foot together) does NOT 
 this board: the frets alone at full white draw 0.93 A. The 18 C of margin above is the
 hardware's. With the alternate 2.1 MHz part it is 127 C at full white and 110 C at
 75 %, so that part needs a fret cap of its own.
+
+# 11. THE v2 BOARD'S SUPPLY, AND THE LIGHTS CAP FIRMWARE MUST KEEP (2026-12-03)
+
+One board now (`fret_led`, 459.1 x 80, 100 channels, nine drivers): 1.50 A of LED current
+at 14.52 V with every fret at full white, about 1.7 A out of the buck with the drivers'
+own supply, about 1.0 A from the 24 V lighting bus.
+
+**The regulator is the padded part.** U10 was LMR33630BRNXR, a 3 x 2 mm VQFN with no
+thermal pad, estimated at 113 C at full white in 45 C air against 125 C operating. It is
+LMR33630BDDAR now (HSOIC-8 with PowerPAD, LCSC C544370): the same 1.4 MHz circuit and
+inductor, about 30 C/W on TI's four-layer copper curve against 57, so about 84 C in the
+same corner (101 C on the JEDEC figure). The cell is `elec/buck_cell_dda.py`. Every
+temperature here is calculated; none is measured.
+
+**The cap is still the normal operating limit.** Whatever drives the chain (the effects
+daemon on the CM5, over SPI0) holds total LED current to **half of full white: 0.75 A of
+the 1.50 A, summed over all 100 channels** (each channel is 15 mA at full scale, so the
+sum of the 16-bit grayscale values, or the global brightness bits, is the thing to
+limit). At that load the buck loses about 0.6 W and sits near 65 C. The cap is for the
+24 V budget and the LEDs' own heat as much as for U10; the hardware no longer depends on
+it. If software ever breaks the promise the regulator runs at the full-white figure
+above, inside its rating, and its own 165 C shutdown is behind that.
+
+Bench items before an order: a thermocouple on U10 at full white, and the SCK / SDT eye
+at U1 over the real ribbon and lead.

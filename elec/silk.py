@@ -62,7 +62,14 @@ def silk(stem):
             notes = json.load(fh)
     except OSError:
         notes = {}
-    return kicad_silk.silk(stem, notes.get("silk_rev", REV), tuple(notes.get("strip_silk", ())),
+    # `silk_dark` / `silk_optics_clr` (2026-12-02, optical_board R2): the parts no ink may come near and
+    # how near, where that is not "every part whose outline was stripped, 12 mm". R2's photodiodes
+    # stand in a black comb's cells and most of its stripped parts are underneath: with the default
+    # both faces were dark from end to end and the board came out without one character.
+    if "silk_optics_clr" in notes:
+        kicad_silk.OPTICS_CLR = kicad_silk.OPTICS_NAME_CLR = float(notes["silk_optics_clr"])
+    return kicad_silk.silk(stem, notes.get("silk_rev", REV),
+                           tuple(notes.get("silk_dark", notes.get("strip_silk", ()))),
                            face=notes.get("silk_font", SILK_FACE),
                            reach=notes.get("silk_pinout_reach", PINOUT_REACH))
 

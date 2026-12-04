@@ -2634,7 +2634,7 @@
   ],
   "rot": 180.0,
   "hard": true,
-  "why": "magnetic pickup terminals down the board face, plug +Y to board y 41.5 (instrument z -16.7), pads centre board y 24.54 (instrument z -33.7); x -24.3 leaves the barrier column (U32/U33 at x -13.5) a 2.3 mm strip for U32/U33's audio-side decaps -- pins at instrument x -48.9 / -52.4",
+  "why": "magnetic pickup terminals down the board face, plug +Y to board y 41.5 (instrument z -16.7), pads centre board y 24.54 (instrument z -33.7); x -24.3 leaves the barrier column (U32/U33 at x -13.5) a 2.3 mm strip for U32/U33's audio-side decaps -- pins at instrument x -48.9 / -51.44 (the 2.54 mm header since 2026-12-01: pad 1 where the 3.5 mm header had it, pad 2 0.96 nearer)",
   "src": "branner 2026-11-15 (J8 re-measure); bronner x -55 audio corner"
  },
  {

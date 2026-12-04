@@ -64,12 +64,10 @@ def _cad(board):
     if board == "optical":
         from src import optical_pickup as OP
         return OP.opt_pcb(), OP.opt_silk()
-    if board in ("fret_led_mid", "fret_led_key"):
-        # the two fret boards: the laminate with every routed body, and the LEDs, which
-        # src/fret_light.py draws as their own part so they read as lit
+    if board == "fret_led":
+        # the v2 deck's one fret board, as src/fret_light places the routed geom
         from src import fret_light as FL
-        panel = board.rsplit("_", 1)[1]
-        return FL.pcb(panel), FL.silk(panel)
+        return FL.pcb("all"), FL.silk("all")
     if board == "connector_board":
         # the new connector board (src/new_boards_view.py), in its own frame, with the MX15EDGK
         # plugs src/pluggable_terminal.py seats in J4 / J5 / J11-J20 -- drawn as their own
@@ -80,6 +78,12 @@ def _cad(board):
         for v in PT.parts(board).values():
             sol = sol.union(v)
         return sol, ink
+    if board == "optical_board":
+        # optical R2 from the routed geom, by the function src/new_boards_view.py draws it with -- WITH its ribbon
+        # header J4, which the view leaves out of the board's solid only because src.deck_v2_region draws the
+        # header and its socket together (new_boards_view.SKIP)
+        from src import new_boards_view as NB
+        return NB.BOARDS.solid(board), NB.BOARDS.ink(board)
     if board == "brain_board":
         # the brain board as src/new_boards_view.py draws it from the routed geom (the CM5, its
         # plugs and the endplate-reaching courtyards are separate parts and not judged here)
@@ -92,7 +96,8 @@ def _cad(board):
 # 2026-11-17): both get redesigned for the direct body, and their CAD comes back with them.
 # foot_led_a / _b left with the v1 chassis they lit (round 3; the board was deferred).
 BOARDS = ("output_panel", "motor_ctrl", "optical", "can_tee",
-          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board", "brain_board")
+          "pi_cap", "ui_board", "fret_led", "connector_board", "brain_board",
+          "optical_board")
 
 
 def _ui_rule_check():

@@ -19,8 +19,11 @@ between the two blind ends (c each way), and in Z and Y by the tenons' heads.
 
 THE JOINT is the fit-tested nozzle tenon (cadkit.fitted_joint, "N": the adapter PRINTS ALONG X,
 ADAPTER_UP, so the profile lies in its layers) in two sockets:
-  - the BODY's, mouth down on its bed ("up"), at the N/up long-joint pick BODY_C (as the v1
-    endplate's X dovetail, chassis.KH_DT_CLR);
+  - the BODY's: the body prints along X too since 2026-12-02 (direct_bench.BODY_UP, -X -> +X), so
+    it is the N/N pair as the endplates' (BODY_C = END_C). At the -X end the socket opens on that
+    section's BED, and a blind end there would be a ceiling: it RAMPS instead (RAMP, as the
+    tenons' outer ends), and the -X adapters' tenons ramp to match at their inner tips, so the
+    adapter still bears on it in X. At +X the blind end is a floor and stays square;
   - the ENDPLATES' (both print along X, so "N"), at the N/N full-length pick END_C. The N/up
     profile's tenon is the same at both clearances (it is sized by the pair, not c), so one tenon
     rides both; the endplates' socket is that profile's cavity at END_C.
@@ -46,8 +49,9 @@ from . import dimensions as D
 from .helpers import box_at
 
 BEAD = D.BEAD
-BODY_C = 0.30                       # N/up, long joint (chassis.KH_DT_CLR's pick)
 END_C = 0.55                        # N/N, full length (fitted_joint FULL_LENGTH, locked)
+BODY_C = END_C                      # the body PRINTS ALONG X now (2026-12-02, direct_bench.BODY_UP):
+                                    # its sockets are N/N as the endplates' (was 0.30, the N/up pick)
 HOST_W = 10 * BEAD                  # 8.0 the joint's host slab across Y (as the v1 X dovetail)
 DROP = 1.0                          # each socket carried this far past its open face
 END_WALL = 2 * BEAD                 # each socket's blind end past the tenon's tip, beyond its c
@@ -206,10 +210,25 @@ def _tenons(ex: int, ey: int) -> cq.Workplane:
              .close().extrude(-50.0).translate((0, -25.0, 0)))
     out = None
     for y in stations(ey):
-        t = _place(_halves(BODY_C, round(L, 3))[0], x_in, x_out, y)
+        if ex < 0:                                   # the inner tip ramped into the body's ramped socket
+            ht = _halves(BODY_C, 10.0)[0].val().BoundingBox().zmax
+            ext = RAMP * ht
+            t = _place(_halves(BODY_C, round(L + ext, 3))[0], x_in + ext, x_out, y)
+            t = t.cut(_ramp_cut(x_in, z0 + ht, 1.0, y))
+        else:
+            t = _place(_halves(BODY_C, round(L, 3))[0], x_in, x_out, y)
         t = t.cut(wedge.translate((0, y, 0)))
         out = t if out is None else out.union(t)
     return out
+
+
+def _ramp_cut(xt: float, zt: float, i: float, y: float) -> cq.Workplane:
+    """Everything past the plane through (xt, zt) that runs `i` (+1: +X) RAMP per unit DOWN: what
+    a ramped end leaves off (a socket's, a tenon's, a rib's top)."""
+    H = 40.0
+    pts = [(xt - i * RAMP * H, zt + H), (xt + i * RAMP * H, zt - H), (xt + i * (RAMP * H + 80), zt - H),
+           (xt + i * (RAMP * H + 80), zt + H)]
+    return cq.Workplane("XZ", origin=(0, y + 30.0, 0)).polyline(pts).close().extrude(60.0)
 
 
 def socket_body(ex: int, ey: int) -> cq.Workplane:
@@ -223,7 +242,13 @@ def socket_body(ex: int, ey: int) -> cq.Workplane:
     L = abs(x1 - x0)
     out = None
     for y in stations(ey):
-        c = _place(_halves(BODY_C, round(L, 3))[1], x0, x1, y)
+        if ex < 0:                                   # opens on its section's bed: the end ramps (+X)
+            roof = _halves(BODY_C, 10.0)[1].val().BoundingBox().zmax
+            ext = RAMP * roof
+            c = _place(_halves(BODY_C, round(L + ext, 3))[1], x0 + ext, x1, y)
+            c = c.cut(_ramp_cut(x0, frame()["z0"] + roof, 1.0, y))
+        else:
+            c = _place(_halves(BODY_C, round(L, 3))[1], x0, x1, y)
         out = c if out is None else out.union(c)
     return out
 
@@ -255,8 +280,18 @@ def body_ribs(ex: int, ey: int) -> cq.Workplane:
     xj = joint_x(ex)
     s = 1.0 if ex > 0 else -1.0
     xa = x_in - s * (BODY_C + RIB_WALL)
-    lo, hi = min(xa, xj), max(xa, xj)
-    return box_at(hi - lo, 2 * RIB_HW, top - f["z0"], x=(lo + hi) / 2, y=y, z=(f["z0"] + top) / 2)
+    h = top - f["z0"]
+    if ex < 0:      # its inboard end on top of the print: carried on over the ramped socket, its top ramped
+        lo, hi = xj, xa + RAMP * h
+        r = box_at(hi - lo, 2 * RIB_HW, h, x=(lo + hi) / 2, y=y, z=(f["z0"] + top) / 2)
+        return r.cut(_ramp_cut(xa, top, 1.0, y))
+    # +X end: its inboard (-X) end would be a ceiling over the floor -- it leans back 45 deg to it
+    lo, hi = xa - h, xj
+    r = box_at(hi - lo, 2 * RIB_HW, h, x=(lo + hi) / 2, y=y, z=(f["z0"] + top) / 2)
+    lean = (cq.Workplane("XZ", origin=(0, y + RIB_HW + 1, 0))
+            .polyline([(xa - h - 1, f["z0"] - 1), (xa, top), (xa, top + 1), (xa - h - 5, top + 1), (xa - h - 5, f["z0"] - 1)]).close()
+            .extrude(2 * RIB_HW + 2))
+    return r.cut(lean)
 
 
 def adapter(k: int, _frame=None) -> cq.Workplane:

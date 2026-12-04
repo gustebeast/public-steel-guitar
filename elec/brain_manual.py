@@ -525,8 +525,8 @@ MANUAL = {
         'stripe-to-way-1 step in INSTALL_NOTES (Brain board: ribbon stripes to way 1, 2026-11-30). J1 / J2 '
         "(PTCFW-H22A-005) and J7 (TYPE-C-31-M-12): USB-C contact names off the makers' drawings (pinouts), "
         'both rows wired. J5 NMJ6HCD2: T JACK_TIP, R JACK_RING, S and the three normals AGND. J8 '
-        "MX15EDGRC-3.5-02P (MAX's drawing numbers nothing; numbering is the footprint's, pinouts record "
-        "2026-11-30): pad 1 at (77.45, 75.46) AGND, pad 2 at (73.95, 75.46) PICKUP_HOT, silk '1' at pad 1 on "
+        "DB2ERC-2.54-2P-GN (DORABO's drawing numbers nothing; numbering is the footprint's, pinouts record "
+        "2026-12-01): pad 1 at (77.45, 75.46) AGND, pad 2 at (74.91, 75.46) PICKUP_HOT, silk '1' at pad 1 on "
         "the front and '1 AGND' / '2 PICKUP_HOT' under the pins on the back; INSTALL_NOTES names pin 1 as the"
         " coil's return."
     ),
@@ -842,8 +842,8 @@ MANUAL = {
         "01 / 02 across); the far-end netlists carry the same signal on every pin for J205 <-> UI board J2 "
         "(16 of 16) and J240 <-> connector board J1 (30 of 30); J4 is 20 of 20 against harness.OPT_RIBBON "
         "(the optical board's 2x10 does not exist yet: repeat there). J5 Neutrik NMJ6HCD2 (ST-NMJ6HCD2, "
-        "23.02.2021): T / R / S at 16.7 / 10.35 / 4.0 mm from the panel face, as ours. J8 MX15EDGRC-3.5-02P "
-        "with the MX15EDGK plug (MAX drawings 22.09.14; neither numbers a pin): pad 1 AGND, pad 2 "
+        "23.02.2021): T / R / S at 16.7 / 10.35 / 4.0 mm from the panel face, as ours. J8 DB2ERC-2.54-2P-GN "
+        "with the DB2EK plug (DORABO drawings 2022.11.24 / 2023.07.05; neither numbers a pin): pad 1 AGND, pad 2 "
         "PICKUP_HOT, silk '1' on the front and the two words on the back. THE 1:1 PRINT offered to the real "
         "parts is NOT done -- no part is in hand before the first order. Decided: the first board is the "
         "print; five hand checks before power are written in docs/board-bringup-diagnostics.md (CM5 seat, "

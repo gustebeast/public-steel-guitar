@@ -206,14 +206,8 @@ def lip_depth():
     return lip_reach() - LIP_RISE + LIP_CAP
 
 
-# the one M4's Y per board -- elec/fret_led.py cuts the hole there, reading THIS.
-# ⚠ ON +Y, OPPOSITE THE LIP (user, 2026-10-01), AND AT 31.50 RATHER THAN 28 BECAUSE OF
-# MID'S POGOS. The deck boss is O9.2 and stands on the board's TOP face; mid's +Y seam lane
-# puts a barrel out to y 26.45, so the boss centre must be past 31.05. At 31.50 it clears
-# the barrel by 0.45, leaves 1.45 of laminate between the O4.50 hole and the board's edge,
-# and the O7.6 head laps 0.10 past that edge, under the datum wall's flush underside.
-M4_Y       = {"mid": 31.50, "key": 31.50}
-# ...AND THE FAR ONE, AT THE +X END, STANDS ON AN EAR OUTSIDE THE LIT LINE. There is no bay
+# THE v1 BOARDS' FAR M4, AT THE +X END, STOOD ON AN EAR OUTSIDE THE LIT LINE (the v1 pair is gone;
+# far_y() and ear_h() are still read by the UI panel and the old board views). There is no bay
 # at that end, and nowhere inside the board's rectangle for an O9.2 boss: mid's last cells
 # are 8.6 wide with a 5.0 LED in each, so a boss on a cell wall lands on two LEDs
 # (tools/_probe_m4_far.py: 35.4 mm3) and one between the LED rows stands in the light. Past
@@ -224,8 +218,6 @@ M4_Y       = {"mid": 31.50, "key": 31.50}
 # through, which stops short of it.
 EAR_W      = 9.60                  # the ear along X, flush with the board's +X end
 M4_FAR_FUSE = 0.40                 # the far boss's overlap into the wedge's outer face
-M4_LEN     = 10.0                  # M4x10 button head, the instrument's standard
-M4_TIP_CLR = 2.0                   # blind hole past the screw's tip
 DECK_UNDER = 0.0                   # the deck's own underside: above it is material the
                                    # colour layer takes, below it is structure hanging free
 
@@ -341,9 +333,18 @@ END_CELL_MAX = 11.50
 
 
 def fret_xs():
-    """[(n, x)] the marked frets that get a cell, bridge end first — off top_plate."""
-    fr = [(n, x) for n, x in DL._fret_positions(-100.0, -620.0)
-          if n <= 24 and n not in SKIP_FRETS]
+    """[(n, x)] the frets that get a cell and the x of each one's ROW OF LEDS, bridge end first.
+
+    THE DECK SAYS WHERE A ROW STANDS (src/deck_v2.lit_led_xs, 2026-12-03): on its fret line,
+    except fret 24's, which is fret 0's twin -- a courtyard's half and 0.2 inside the board's +X
+    end, under the window at the panels' edge -- and fret 23's, stepped -X so a cell wall still
+    fits between the two. Read from there, not from the fret lines, so the board and the deck
+    cannot drift apart. Fret 0's row (the nut's) is in the deck's list and NOT here: no board
+    reaches it yet."""
+    from . import deck_v2 as D2                                  # lazy: deck_v2 imports this module
+    lit = D2.lit_led_xs()
+    assert len(lit) == 25, "the deck lights %d rows; this reads fret 0 then 1 .. 24" % len(lit)
+    fr = [(n, lit[n]) for n in range(1, 25) if n not in SKIP_FRETS]
     return sorted(fr, key=lambda t: -t[1])
 
 
@@ -452,70 +453,9 @@ def far_y():
     return half_len() + FAR_BOSS_OD_LAID_OUT / 2.0 - M4_FAR_FUSE
 
 
-def ear_span(panel):
-    """(x0, x1, y_top) of the board's ear: EAR_W of its +X end, out to past the far M4."""
-    bx1 = board_span(panel)[1]
-    return bx1 - EAR_W, bx1, far_y() + EAR_W / 2.0
-
-
 def ear_h():
     """How far the ear stands off the board's +Y edge."""
     return far_y() + EAR_W / 2.0 - BOARD_HALF_W
-
-
-def m4_xys(panel):
-    """World (x, y) of this board's two M4s, which is where elec/ cuts the holes.
-
-    ⚠ NOT RETYPED. elec/fret_led.py reads THIS for its cutouts. [0] is 4.50 in from the
-    board's -X end, inside the BAY; [1] is centred in the ear at the +X end."""
-    x0, x1 = board_span(panel)
-    return [(x0 + 4.50, M4_Y[panel]), (x1 - EAR_W / 2.0, far_y())]
-
-
-def m4_boss(w, x_lo=None, x_hi=None):
-    """Union this panel's M4 boss into the deck/comb solid `w`, and return it.
-
-    A post from the deck's underside down to the board's top face, with the melt-fit
-    pocket bored UP from its bottom. The screw comes from BELOW, through the board, so the
-    pocket's mouth is the boss's lowest face -- which is also the LAST face printed in the
-    deck's own direction (top_plate.PIECE_UP = -Z), so it needs no support and no bridging.
-
-    ⚠ THE BOSS IS FINISHED BEFORE IT MEETS THE COMB, AND THAT IS A BUILD-TIME FIX, NOT
-    A STYLE ONE. Cutting the pocket and the clearance bore out of the comb costs three
-    booleans against a 23-wall solid per panel, and it took the deck's build from about
-    4 minutes to over 20 -- enough to trip tools/build_profile.py on its own. Done on the
-    bare post first, the same three booleans are against a single cylinder and the comb
-    sees ONE union.
-
-    ⚠ THE HOLE IS THE JOINT'S, NOT THIS FUNCTION'S (user, 2026-10-01: "use cadkit's screw
-    system which adds fitted inserts"). `m4_joint` defines the screw once -- entry, stock
-    length, where the insert's pocket opens, where the hole stops -- and the boss cuts
-    `joint.cutter(print_up)`, so the pocket, the clearance and the dummies cannot drift
-    apart. What it replaced was a set-screw boss cutter handed a point inside a hand-drawn
-    post, and a screw dummy placed by its own arithmetic: no insert in the assembly, and
-    the screw's head inside the board until something finally intersected it (9.1f)."""
-    from cadkit.fasteners import M4
-    up = DL.PIECE_UP
-    for panel in BOARD_NAME:
-        bx0, bx1 = board_span(panel)
-        if x_lo is not None and not (x_lo <= (bx0 + bx1) / 2.0 <= x_hi):
-            continue
-        for i, (x, y) in enumerate(m4_xys(panel)):
-            boss = (cq.Workplane("XY").circle(M4.boss_od / 2.0)
-                    .extrude(DECK_UNDER - BOARD_TOP).translate((x, y, BOARD_TOP)))
-            w = w.union(boss.cut(m4_joint(panel, i).cutter(up)))
-    return w
-
-
-def m4_joint(panel, i):
-    """This board's M4 number `i` as a cadkit ScrewJoint: head on the board's underside, up
-    through the board, into a heat-set insert whose pocket opens on the boss's bottom
-    face -- the face the board's top bears on, and the last one the deck prints."""
-    from cadkit.fasteners import ScrewJoint, M4, M4_BUTTON_HEAD_D, M4_BUTTON_HEAD_H
-    x, y = m4_xys(panel)[i]
-    return ScrewJoint(M4, (x, y, BOARD_BOT), (0.0, 0.0, 1.0), M4_LEN,
-                      insert_at=BOARD_T, end_at=M4_LEN + M4_TIP_CLR,
-                      head_d=M4_BUTTON_HEAD_D, head_h=M4_BUTTON_HEAD_H)
 
 
 def columns(x_lo=None, x_hi=None):
@@ -539,35 +479,47 @@ def columns(x_lo=None, x_hi=None):
 # rather than there because it is geometry -- where a board may reach is a fact about
 # the deck and the harness, and the CAD has to place the board without reading elec/.
 #
-# THE BAY is the run at each board's -X end that lies OUTSIDE the light cells: the
-# 24 V harness plug, the buck and its inductor go there, because a part standing inside
-# a cell is a dark patch on that cell's floor. Both ends were MEASURED, not chosen:
-#   mid   the mid comb's end wall is at -350.00 and the panel runs to -361.15, so the
-#         bay is the panel's own last 11 mm. It stops at -360.50, which leaves 0.65 to
-#         the keyhead panel's edge -- the two boards are coplanar and the keyhead comb's
-#         last wall stands right at that edge, so this is a face-to-face clearance.
-#         ⚠ IT WAS -359.50 UNTIL THE CONNECTOR WOULD NOT FIT. The 6-way PH's courtyard
-#         reaches 11.91 back from the board edge and fret 10's outer LED begins 12.29
-#         in, which is 0.38 of clearance and was -0.62 before `_boundaries` stopped
-#         hanging a clamped wall half outside its panel. The checker in elec/fret_led.py
-#         is what found it, before the board was routed rather than after.
-#   key   the keyhead comb's end wall is at -591.98 and the endplate's +X face at -607.80.
-#         It stops 0.30 short of that face: J1 needs all of it.
-BOARD_BAY = {"mid": -360.50, "key": -607.50}
-BOARD_NAME = {"mid": "fret_led_mid", "key": "fret_led_key"}
+# THE BAY is the run at the board's -X end that lies OUTSIDE the light cells: the 24 V
+# harness plug, the buck and its inductor go there (on the v2 board's underside), because a
+# part standing inside a cell is a dark patch on that cell's floor.
+BOARD_NAME = {"all": "fret_led"}
+# "all" IS THE v2 DECK'S ONE BOARD (2026-12-03): nut block to the panels' +X end, every lit row
+# of src/deck_v2 on it, fret 0's included, held by the deck's rails and lips with no screw.
+# The v1 pair it replaced ("mid" and "key": 70.4 wide, an ear, two M4s, a seam of pogos) is in git.
 
 
-def panel_range(panel):
-    """(x_lo, x_hi) of the deck panel a board serves."""
-    return (DL.MID_X1, DL.MID_X0) if panel == "mid" else (DL.KEY_X1, DL.KEY_X0)
+def rows_all():
+    """[(fret, x)] every lit row of the v2 deck, fret 0 first (ascending X)."""
+    from . import deck_v2 as D2                                  # lazy: deck_v2 imports this module
+    return list(enumerate(D2.lit_led_xs()))
 
 
-def board_span(panel):
-    """(x0, x1) of the PCB in world X: its comb's boundaries, plus the bay at the -X end."""
-    lo, hi = panel_range(panel)
-    xs = [x for _n, x in fret_xs() if lo <= x <= hi]
-    bnd = _boundaries(xs, lo, hi)
-    return min(BOARD_BAY[panel], min(bnd)), max(bnd)
+def half_w(panel="all"):
+    """Half the board's width: the v2 board fills the deck's rails (deck_v2.BOARD_HW)."""
+    from . import deck_v2 as D2
+    return D2.BOARD_HW
+
+
+def stop_notches():
+    """[(x0, x1, y0, y1)] the v2 board's two +X corner notches, world: the deck's corner tabs
+    stand in them (deck_v2.STOP_L along X, STOP_W in from each Y edge)."""
+    from . import deck_v2 as D2
+    x1 = D2.board_x()[1]
+    hw = D2.BOARD_HW
+    return [(x1 - D2.STOP_L, x1, s * (hw - D2.STOP_W) if s > 0 else -hw,
+             hw if s > 0 else -(hw - D2.STOP_W)) for s in (-1, 1)]
+
+
+def panel_range(panel="all"):
+    """(x_lo, x_hi) of the run of deck the board serves: the deck's own board span
+    (deck_v2.board_x)."""
+    from . import deck_v2 as D2
+    return D2.board_x()
+
+
+def board_span(panel="all"):
+    """(x0, x1) of the PCB in world X."""
+    return panel_range(panel)
 
 
 def board_cx(panel):
@@ -583,9 +535,10 @@ def _led_refs(panel):
 
 
 def _placed(panel, wp):
-    # ⚠ THE ROUTED BOARD'S ORIGIN IS THE CENTRE OF ITS EDGE BOX, EAR INCLUDED
-    # (elec/export_geom.py), so it sits half the ear's height +Y of the rectangle's centre.
-    return wp.translate((board_cx(panel), ear_h() / 2.0, BOARD_BOT))
+    # the routed board's origin is the centre of its edge box (elec/export_geom.py): the
+    # rectangle. At the v2 deck's board height.
+    from . import deck_v2 as D2
+    return wp.translate((board_cx(panel), 0.0, D2.BOARD_BOT))
 
 
 def pcb(panel):
@@ -615,112 +568,3 @@ def leds(panel):
     the LEDs specifically. The build draws them as part of pcb()."""
     from . import board_geom as BG
     return _placed(panel, BG.bodies(BOARD_NAME[panel], _led_refs(panel)))
-
-
-def parts(panel):
-    """[(name, solid)] for build.py, so the idea renders in the viewer."""
-    lo, hi = panel_range(panel)
-    return [("fret_cell_%s" % panel, walls(lo, hi).union(ramps(lo, hi))),
-            ("fret_pcb_%s" % panel, pcb(panel))]
-
-
-# ── THE SEAM JOINT ────────────────────────────────────────────────────────────────────
-# docs/fret-led.md 9.1f. The two boards meet across the deck-panel seam TIP TO TIP: six
-# side-mount pogos on each, on one axis, 1.90 above each board's top face -- the boards
-# are coplanar, so both axes are at the same height by construction. The keyhead board
-# carries the harness plug and the buck; the seam carries +14V5, GND and the TLC59711
-# chain from key's last driver into mid's first.
-#
-# The part's own numbers live in src/pogo_part.py, shared with the foot strip's seam.
-from .pogo_part import (POGO_MPN, POGO_PAD_L, POGO_PAD_W, POGO_BODY_L, POGO_BODY_W,   # noqa: E402,F401
-                        POGO_BODY_H, POGO_AXIS_H, POGO_PLUNGER_D,
-                        POGO_FREE, POGO_LIMIT, POGO_WORK)
-# not used here, but read through this module: POGO_MPN by elec/fret_led.py, the body's
-# width and height by tools/check_part_specs.py
-_RE_EXPORTED = (POGO_MPN, POGO_BODY_W, POGO_BODY_H, POGO_AXIS_H)
-POGO_STACK = 0.80          # +- the deck stack at the seam, both panels' ribs and the gap
-# key's barrels to key's end wall: elec/fret_led.py's WALL_CLR (0.30), plus 0.05 so its
-# strict float test is not decided by rounding when the two are equal
-POGO_WALL_CLR = 0.35
-POGO_EDGE_MIN = 0.50       # a pad's inboard edge to its board's edge
-POGO_NOTCH_CLR = 0.50      # the plunger's lateral float in its notch, each side
-POGO_PITCH = 4.50          # 4.00 courtyards with 0.50 between -- and 0.45 to the LEDs
-# ⚠ TWO LANES, THREE EACH, AND THE LED ROWS ARE WHAT DECIDE IT. key's pogos stand INSIDE
-# fret 9's cell (its seam end is a comb end, not a bay), so they must sit between LED
-# rows: 13.90 clear between two courtyards, which takes three 4.00 courtyards and not
-# four. The -Y lane is left for the M4 on mid (M4_Y["mid"] = -28.00 is in it).
-#     centre lane   +14V5 GND +14V5     power doubled, its return in the middle
-#     +Y lane       SCK  GND SDT      each signal beside a ground, loop ~4.5 x 12
-# FOUR CIRCUITS, ONE PIN EACH (user, 2026-10-04): the rail and its return in one lane, the
-# clock and the data in the other. The part is rated 12 A a pin against the 0.90 A that
-# crosses this seam, so a second pin on the rail bought nothing but a lost-contact margin.
-POGO_LANES = ((0.0, ("+14V5", "GND")),
-              ((LED_Y_IN + LED_Y_OUT) / 2.0, ("SCK_SEAM", "SDT_SEAM")))
-# (which end of board_span faces the seam, which way is inboard)
-_SEAM = {"mid": (0, 1.0), "key": (1, -1.0)}
-
-
-def pogo_ys():
-    """[(y, net)] the four contacts, -Y to +Y -- the same on both boards, tip to tip."""
-    out = []
-    for yc, nets in POGO_LANES:
-        for i, net in enumerate(nets):
-            out.append((yc + (i - (len(nets) - 1) / 2.0) * POGO_PITCH, net))
-    return sorted(out)
-
-
-def _key_seam_wall():
-    """X of the comb wall at key's seam end -- it straddles the board's +X edge."""
-    lo, hi = panel_range("key")
-    return max(_boundaries([x for _n, x in fret_xs() if lo <= x <= hi], lo, hi))
-
-
-def pogo_sep_flush():
-    """Board edge to board edge across the seam with the two panels BUTTED (9.1e).
-
-    The two insets, derived: a panel length that moves moves this, and the setbacks
-    follow instead of the joint silently leaving preload."""
-    return ((board_span("mid")[0] - panel_range("mid")[0])
-            + (panel_range("key")[1] - board_span("key")[1]))
-
-
-def pogo_set():
-    """{panel: its pads' centre, inboard of its seam edge}.
-
-    The two must SUM to the tip-to-tip span at POGO_WORK, less the flush separation.
-    Key's is the one with a floor that is not the board edge: its barrels stand in fret
-    9's cell and must clear the end wall that straddles the edge. Mid takes the rest."""
-    reach = POGO_WORK - POGO_BODY_L / 2.0            # pad centre to tip
-    total = 2.0 * reach - pogo_sep_flush()
-    wall_in = board_span("key")[1] - (_key_seam_wall() - WALL / 2.0)
-    key = wall_in + POGO_WALL_CLR + POGO_BODY_L / 2.0
-    return {"mid": total - key, "key": key}
-
-
-def pogo_pads(panel):
-    """[(x, y, net)] world pad centres on this board, -Y to +Y."""
-    end, inb = _SEAM[panel]
-    x = board_span(panel)[end] + inb * pogo_set()[panel]
-    return [(x, y, net) for y, net in pogo_ys()]
-
-
-def pogo_fire(panel):
-    """+1 / -1: which way this board's plungers point in world X."""
-    return -_SEAM[panel][1]
-
-
-_ps = pogo_set()
-assert min(_ps.values()) - POGO_PAD_L / 2.0 >= POGO_EDGE_MIN - 1e-9, (
-    "a seam pad hangs within %.2f of its board edge: %s" % (POGO_EDGE_MIN, _ps))
-assert POGO_WORK - POGO_STACK / 2.0 > POGO_LIMIT, (
-    "the seam pogos bottom out at the short end of the stack: %.2f vs %.2f"
-    % (POGO_WORK - POGO_STACK / 2.0, POGO_LIMIT))
-assert POGO_WORK + POGO_STACK / 2.0 < POGO_FREE, "the seam pogos lose contact"
-for _yc, _nets in POGO_LANES:
-    _half = (len(_nets) - 1) / 2.0 * POGO_PITCH + POGO_PAD_W / 2.0 + 0.25
-    _near = min(abs(_yc - _ly) for _ly in LED_YS)
-    assert _near - LED_CRTYD / 2.0 - _half >= 0.30 - 1e-9, (
-        "seam lane at y %.2f comes within %.2f of an LED courtyard"
-        % (_yc, _near - LED_CRTYD / 2.0 - _half))
-assert POGO_PITCH - POGO_PLUNGER_D - 2.0 * POGO_NOTCH_CLR >= D.MIN_WALL, (
-    "the wall between two seam notches is under a bead")

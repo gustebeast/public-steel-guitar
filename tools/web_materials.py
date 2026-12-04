@@ -82,8 +82,8 @@ _FINISH = [(re.compile(rx), finish) for rx, finish in _motor_rules() + (
     (r"^brain_board_cm5_soc$", "polished"),     # ...its SoC's metal lid
     (r"^brain_board_cm5_plug$", "nylon"),       # ...the DF40 plugs on its underside (LCP)
     (r"^brain_board_df40_leads$", "gold"),      # J201 / J202's contact leads on their pads
-    (r"^connector_board_tb_plug$", "nylon"),      # J11-J20's MX15EDGK plugs (src/pluggable_terminal.py)
-    (r"^connector_board_tb_screws$", "steel"),    # ...their M2 slotted screws
+    (r"^(connector_board|brain_board)_tb_plug$", "nylon"),      # the screw plugs in their headers (src/pluggable_terminal.py)
+    (r"^(connector_board|brain_board)_tb_screws$", "steel"),    # ...their slotted screws
     (r"^(brain|connector)_board_idc$", "nylon"),           # IDC sockets (src/ribbon_socket.py)
     (r"^(brain|connector)_board_idc_ribbon$", "pvc"),      # ...a stub of each ribbon
     (r"(^|_)pcb(_[a-z]+)?$|_board_(top|bottom)$|^(motor_ctrl|output_panel|pi_cap|pi4)$", "board"),
@@ -173,6 +173,12 @@ def _filament_of(name: str):
     # BLACK PCTG (user, 2026-10-09), not the deck's colour
     if base in ("ui_knob", "ui_pwr_cap"):
         return "pctg-black"
+    # the optical board's light comb is black (it is a light baffle) and its filter strip is a
+    # bought strip of infrared-pass acrylic, drawn as glass (src/optical_comb.py, 2026-12-02)
+    if base == "optical_comb":
+        return "pctg-black"
+    if base == "optical_filter":
+        return "glass"
     # PRINTED, AND IN NO PARTS ROW (they are exported inside a coupon, or not yet at all):
     # the build table cannot say what these are made of, so this does. PCTG, like every
     # other small fine-feature part (user, 2026-10-12: the nut's sliding inserts and the

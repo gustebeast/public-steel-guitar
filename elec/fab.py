@@ -31,7 +31,9 @@ from cadkit.pcbflow import fab_package as _fab  # noqa: E402
 # the passive connector board. motor_ctrl, output_panel and pi_cap left the count here;
 # their generators and fab outputs stay as the locked R1 record (r1-boards-locked).
 BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
-          "optical", "ui_board", "fret_led_mid", "fret_led_key")
+          "optical", "optical_board", "ui_board", "fret_led")
+# fret_led is the v2 deck's one board (2026-12-03); fret_led_mid / _key were the v1 pair (git).
+# optical_board is the optical pickup's R2 (elec/optical_board.py, 2026-12-03); "optical" is R1, kept as the record.
 # foot_led_a / _b left with the v1 chassis they lit (main 246f34fe): a foot light for the
 # direct instrument is re-authored against its body when it is wanted; brain J4 keeps the
 # LED_DROP socket for it.
@@ -72,6 +74,7 @@ LCSC = {
     "CH32V203G6U6": "C5142280",     # lever board MCU until 2026-11-03 (rev 1)
     "CH32V203C8T6": "C3001172",     # lever board MCU since 2026-11-03: USBFS on PB6/PB7; 9,420 on 2026-11-03
     "CH32V307WCU6": "C5142795",     # motor controller MCU
+    "TLE5012BE1000": "C123083",     # the lever board's angle sensor since 2026-12-03 (16,663 at JLCPCB that day)
     "MA730GQ-Z": "C161798",         # the angle sensor since 2026-11-03: JLC listing only (LCSC
                                     # itself does not sell it). No consignment (user): if the
                                     # listing is gone at order time, AS5600-ASOM C79815 = a respin
@@ -100,6 +103,7 @@ LCSC = {
     "WPN4020H4R7MT": "C98363",       # 4.7 uH, 4x4x2.0 closed-circuit, Isat 4.0 A (optical L1)
     "FXL0630-4R7-M": "C167220",      # 4.7 uH, 6.45x6.6x2.8 molded, 6 A / 9 A (brain_board L1, merged)
     "SWPA5040S4R7MT": "C48496",      # 4.7 uH, 5x5x4.0 shielded, Isat 3.50 A min (the LED bucks)
+    "LMR33630BDDAR": "C544370",      # the same 1.4 MHz buck in the padded HSOIC-8 (fret_led U10, elec/buck_cell_dda.py)
     "LMR33630BRNXR": "C2071384",     # the 1.4 MHz RNX part (the LED bucks, elec/buck_cell.py; optical U13)
     # -- motor_ctrl's parts that were values and not parts until the 2026-10-04 review --
     "PNR3015-150M": "C19634062",     # APV 15 uH 3015, Isat 1.4 A guaranteed; 906 (LMR16006 L1).
@@ -248,6 +252,8 @@ LCSC = {
     "MX15EDGRC-3.5-04P": "C5188297",  # MAX 3.5 mm pluggable header, right angle, 4-way, 300 V 8 A; 8,523 stock (connector board J11-J20)
     "MX15EDGRC-3.5-02P": "C5188295",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-11-14)
     "MX15EDGK-3.5-02P": "C5188249",   # the 2-way plug, slotted (Y); stock to confirm at order time
+    "DB2ERC-2.54-2P-GN": "C2927503",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-12-01); 9,472 stock
+    "DB2EK-2.54-2P-GN-S": "C2927483", # the 2-way plug, M1.6 slotted screws, 26-20 AWG; 9,121 stock
     "DB2ERC-2.54-4P-GN": "C2927505",  # DORABO 2.54 mm pluggable header, right angle, 4-way, 5 A; 29,718 stock 2026-11-30 (connector board J11-J20)
     "DB2EK-2.54-4P-GN-S": "C2927485", # its plug, M1.6 slotted screws, 26-20 AWG; 20,603 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "MX15EDGK-3.5-04P": "C5188251",   # its plug, M2 slotted screws, 28-16 AWG; 9,319 stock -- the mating half (tools/lcsc_prices.PLUGS)
@@ -287,6 +293,16 @@ LCSC = {
                                     # 3.8 A ripple at 100 kHz; 66,146 on 2026-11-13 (brain C113/C114).
                                     # Was C46550413, a wet Al part rated 0.42 A at 250 kHz against
                                     # a boost whose output caps carry ~5.8 A RMS between them
+    # optical_board R2 (2026-12-01), JLC parts API stock on that day
+    "VSMB2000X01": "C5137034",      # Vishay IR emitter 940 nm +-12 deg, reverse gullwing; 6,456
+    "DMN2300UFB4-7B": "C154728",    # Diodes N-FET X2-DFN1006-3, 1.3 A 0.175 ohm; 15,363 (2026-12-01): optical row switch
+    "DMG1012T-7": "C20512",         # Diodes N-FET SOT-523, Vth 0.5-1.0 V; 44,219 (2026-12-01): optical sunlight drain
+    "VEMD8081": "C3001848",         # Vishay PIN photodiode, 5.4 mm2, 4.8 x 2.5 x 0.48, clear; 2,585 (2026-12-01)
+    "TEMD7100X01": "C145452",       # Vishay PIN photodiode, daylight filter, 2.0 x 1.25 x 0.85; 5,109
+    "XL9535QF24": "C5444301",       # XINLUDA 16-bit I2C expander, QFN-24 4x4; 4,382
+    "TCA9543APWR": "C2653307",      # TI 2-channel I2C switch, TSSOP-14; 782
+    "MCP4725A0T-E/CH": "C144198",   # Microchip 12-bit I2C DAC, SOT-23-6; 8,783
+    "AP7361C-Y5-13": "C507885",     # Diodes 1 A adjustable LDO, SOT89-5; 2,365
 }
 # ── EVERY PASSIVE, BY (VALUE, FOOTPRINT) ──────────────────────────────────────────────
 # These rows used to go to the fab with no part number -- "a generic passive, chosen at
@@ -345,6 +361,7 @@ PASSIVES = {
     ("1uF/16V", "C_0402_1005Metric"):        "C52923",
     ("1uF/25V", "C_0402_1005Metric"):        "C52923",
     ("2.2nF C0G", "C_0402_1005Metric"):      "C2987940",   # Murata GRM1555C1H222GA01D, 50 V C0G 2 %; 103,502 in stock
+    ("10pF", "C_0402_1005Metric"):           "C32949",   # Samsung CL05C100JB5NNNC, 50 V C0G 5 %; basic
     ("2.2pF", "C_0402_1005Metric"):          "C325452",   # Yageo CC0402BRNPO9BN2R2, 50 V NP0 +-0.1 pF: the TIA's Cf, tighter than the +-10 % its stability sum assumes
     ("22nF/50V", "C_0402_1005Metric"):       "C1532",   # FH 0402B223K500NT, 50 V X7R 10 %; basic
     ("4.7uF", "C_0402_1005Metric"):          "C23733",   # Samsung CL05A475MP5NRNC, 10 V X5R 20 %; basic. On 3.3 V
@@ -403,6 +420,8 @@ PASSIVES = {
     ("200k 1%", "R_0402_1005Metric"):        "C25764",   # UniOhm 0402WGF2003TCE, 1 %; basic
     ("220R", "R_0402_1005Metric"):           "C25091",   # UniOhm 0402WGF2200TCE, 1 %; basic
     ("24k9 1%", "R_0402_1005Metric"):        "C138027",   # Yageo RC0402FR-0724K9L, 1 %; 356,026 in stock
+    ("300k 1%", "R_0402_1005Metric"):        "C25774",   # UniOhm 0402WGF3003TCE, 1 %; extended, 1.86 M (2026-12-01)
+    ("47k 1%", "R_0402_1005Metric"):         "C25792",   # UniOhm 0402WGF4702TCE, 1 %; basic
     ("249k 1%", "R_0402_1005Metric"):        "C2076822",   # Panasonic ERJ2RKF2493X, 1 %; 30,031 in stock
     ("2R2", "R_0603_1608Metric"):            "C22939",    # UniOhm 0603WAF220KT5E, 1 %, 100 mW (brain board FB1, 2026-11-30)
     ("2R2", "R_0402_1005Metric"):            "C327251",   # Yageo RC0402FR-072R2L, 1 %; 758,197 in stock
@@ -416,7 +435,7 @@ PASSIVES = {
     ("5k1", "R_0402_1005Metric"):            "C25905",   # UniOhm 0402WGF5101TCE, 1 %; basic
     ("68R", "R_0402_1005Metric"):            "C163455",   # Yageo RC0402FR-0768RL, 1 %; 396,451 in stock
     ("7k68 1%", "R_0402_1005Metric"):        "C25919",   # UniOhm 0402WGF7681TCE, 1 %; 106,451 in stock
-    ("9k09 1%", "R_0402_1005Metric"):        "C274897",   # Yageo RC0402FR-079K09L, 1 %; 47,319 in stock
+    ("9k09 1%", "R_0402_1005Metric"):        "C11549",    # UNI-ROYAL 0402WGF9091TCE, 1 %, 62.5 mW; extended, 38,549 in stock 2026-12-03 (Yageo C274897 read 2 that day)
     ("0R", "R_0603_1608Metric"):             "C21189",   # UniOhm 0603WAF0000T5E; basic
     ("120R", "R_0603_1608Metric"):           "C22787",   # UniOhm 0603WAF1200T5E, 1 %, 100 mW; basic
     # -- the brain board, 2026-11-13, read off JLCPCB's parts API ------------------------
@@ -433,6 +452,16 @@ PASSIVES = {
     ("68k1 1%", "R_0402_1005Metric"):        "C11537",    # UniOhm 0402WGF6812TCE, 1 %; 10,081 in stock
     ("3R", "R_0603_1608Metric"):             "C23157",   # UniOhm 0603WAF300KT5E, 1 %, 100 mW; 26,653 in stock
     ("4mR 1W", "R_2512_6332Metric"):         "C326588",   # Yageo PA2512FKF7W0R004E, 1 %, 2 W; 9,402 in stock
+    # optical_board R2 (2026-12-01)
+    ("51R/0.5W", "R_1206_3216Metric"):       "C6458010",  # Yageo AC1206FR-7W51RL, 1 %, 500 mW; extended, 3.4k (2026-12-01). The optical board's ballasts: 0.25 W at the rail's maximum
+    ("51R", "R_1206_3216Metric"):            "C18019",   # UniOhm 1206W4F510JT5E, 1 %, 250 mW; 442,650 in stock
+    ("30k 1%", "R_0402_1005Metric"):         "C25776",   # UniOhm 0402WGF3002TCE, 1 %; 5.1 M in stock
+    ("27k 1%", "R_0402_1005Metric"):         "C25771",   # UniOhm 0402WGF2702TCE, 1 %; 305,460 in stock
+    ("8k2 1%", "R_0402_1005Metric"):         "C25924",   # UniOhm 0402WGF8201TCE, 1 %; 467,083 in stock
+    ("22uF/10V", "C_0603_1608Metric"):       "C86295",   # Samsung CL10A226MP8NUNE, 10 V X5R 20 %; extended, 2.98 M (2026-12-01). The optical board's emitter rail (4.74 V max)
+    ("22uF", "C_0603_1608Metric"):           "C59461",   # Samsung CL10A226MQ8NRNC, 6.3 V X5R 20 %; basic, 4.7 M in stock
+    ("10uF", "C_0603_1608Metric"):           "C19702",   # Samsung CL10A106KP8NNNC, 10 V X5R 10 %; basic, 11.6 M in stock
+    ("22uF", "C_0805_2012Metric"):           "C5674",    # Samsung CL21A226MQQNNNE, 6.3 V X5R 20 %; 5.7 M in stock. On 5 V or the emitter rail (4.6 V max)
 }
 
 # ⚠ EVERY VALUE STRING MUST BE ACCOUNTED FOR -- IN LCSC, GENERIC, OR HERE.
@@ -595,8 +624,12 @@ def _check_bom_md(names):
               % (val, LCSC[val]))
 
 
+# Hand turns for single parts, {LCSC: (degrees, why)}. Back-side angles are cadkit's (fab_frames.placed_angle,
+# fixed 2026-12-03): no entry is needed for those.
+FAB_TURN = {}
+
 _fab.configure(HERE, BOARDS, {**LCSC, **PASSIVES}, OPEN_VALUES, ORDER_EVERY_BOARD,
-               after=_check_bom_md, part_notes=PART_NOTES)
+               after=_check_bom_md, part_notes=PART_NOTES, fab_turn=FAB_TURN)
 fab = _fab.fab
 main = _fab.main
 

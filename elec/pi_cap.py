@@ -452,7 +452,7 @@ def pi_cap():
                             "PWR_SW_DN": ui_nets["PWR_SW_DN"]})
 
     # the fret drop: power and both signals, in fret_led's J1 order
-    j3 = _xh("J3", "to fret_led_key J1 -- 24 V and SPI0", ways=STRIP_PINS)
+    j3 = _xh("J3", "to fret_led J1 -- 24 V and SPI0", ways=STRIP_PINS)
     _bind(j3, STRIP_PINS, {"GND": gnd, "V24": v24_led})
 
     # the foot drop: S4B-XH-A, the through-hole side-entry XH (why that one: the note at
@@ -506,6 +506,14 @@ _POUR = [(-BOARD_W / 2 - CAP_EXT_X + 0.3, -BOARD_L / 2 + 0.3), (BOARD_W / 2 - 0.
          (BOARD_W / 2 - 0.3, BOARD_L / 2 - 0.3), (-BOARD_W / 2 - CAP_EXT_X + 0.3, BOARD_L / 2 - 0.3)]
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: the cap on the v1 Pi 4's header. Not in the v2 instrument -- the "
+                    "compute module sits on the brain board. It hung on the Pi's 2 x 20 header "
+                    "alone"),
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # the rectangle grown CAP_EXT_X west for J6 (see J5_DX); outline_mm stays the pour region
     "outline_poly": [(-BOARD_W / 2 - CAP_EXT_X, -BOARD_L / 2), (BOARD_W / 2, -BOARD_L / 2),
@@ -901,7 +909,7 @@ BOARD_NOTES = {
                   "assembly error the stripe-to-pin-1 step in INSTALL_NOTES guards, not a "
                   "wiring one. The four JST leads, pad nets read at both ends, all crimped "
                   "1:1: J2 <-> motor_ctrl J5 (5V GND - - GND 5V, PI_5V_LINK); J4 <-> "
-                  "motor_ctrl J7 (24 GND SW_UP SW_DN, LIGHTS_LINK); J3 <-> fret_led_key J1 "
+                  "motor_ctrl J7 (24 GND SW_UP SW_DN, LIGHTS_LINK); J3 <-> fret_led J1 "
                   "and J6 <-> foot_led_a J1 (24 GND SCK SDT, LED_DROP)",
             "M3": "done: In2 is an unbroken GND plane under the whole board (plane_layers), "
                   "with GND pours on B.Cu and F.Cu stitched to it. Every supply path above "

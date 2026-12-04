@@ -122,7 +122,7 @@ XH6_FP = "Connector_JST:JST_XH_S6B-XH-SM4-TB_1x06-1MP_P2.50mm_Horizontal"
 PH6_FP = "Connector_JST:JST_PH_S6B-PH-SM4-TB_1x06-1MP_P2.00mm_Horizontal"
 TERM_FP = "TerminalBlock:TerminalBlock_MaiXu_MX126-5.0-02P_1x02_P5.00mm"
 TERM_FP_R2 = "Steel:MaiXu_MX128-5.0-02P_1x02_P5.00mm"     # slotted: no second tool (R2-3)
-TERM_FP_PLUG2 = "Steel:MAX_MX15EDGRC-3.5-02P_1x02_P3.50mm_Horizontal_Mated"   # J8, pluggable (2026-11-14)
+TERM_FP_PLUG2 = "Steel:DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated"   # J8, pluggable; the 2.54 mm pair since 2026-12-01
 MCU_FP = "Package_DFN_QFN:QFN-68-1EP_8x8mm_P0.4mm_EP5.2x5.2mm"
 ADC_FP = "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"     # PCM1808PWR is a 14-pin TSSOP
 DAC_FP = "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
@@ -1397,11 +1397,22 @@ def brain_board():
               # magnetic pickup connector on the brain board" -- plug-style screw terminals are
               # preferred where space allows): MAX MX15EDGRC-3.5-02P header + its MX15EDGK plug,
               # the motors' and LED leads' family. A pickup swap is now unplug, rewire on the
-              # bench, plug back. The mated plug runs 16.5 from the pin row (the 04P's numbers).
-              value="MX15EDGRC-3.5-02P",
-              description="magnetic pickup in, 3.5 mm pluggable header; its MX15EDGK plug takes the "
-                          "leads on M2 slotted screws (2.0 mm blade, as the motors' and the "
-                          "connector board's)",
+              # bench, plug back.
+              # 2.54 mm SINCE 2026-12-01 (user: "smaller is better so long as it can handle the
+              # necessary gauge and current", then "Update the brain board to use the new
+              # connector"): DORABO DB2ERC-2.54-2P-GN header (C2927503, 9,472 in stock) + its
+              # DB2EK-2.54-2P-GN-S plug (C2927483, 9,121), the motor plugs' pair in 2 ways. 26-20
+              # AWG, 5 A; a pickup lead thinner than 26 AWG is doubled back before it goes under
+              # the screw. PAD 1 STAYS where the 3.5 mm header had it and pad 2 moves 0.96 mm toward
+              # it: ADC_IN runs on the front between the two pads, 1.07 mm from pad 1's axis, so
+              # a header centred on the old pair put pad 1 on that track (tried, 18 DRC errors).
+              # PICKUP_HOT's track is carried 1.3 mm on to the moved pad (hand copper on the kept
+              # board: F.Cu 0.2 mm, KiCad (73.95, 76.36) -> (74.91, 75.46)). The mated plug runs
+              # 16.2 from the pin row (the 3.5 mm pair ran 16.5).
+              value="DB2ERC-2.54-2P-GN",
+              description="magnetic pickup in, 2.54 mm pluggable header; its DB2EK plug takes the "
+                          "leads on M1.6 slotted screws (26-20 AWG, as the motors' plugs on the "
+                          "connector board)",
               footprint=TERM_FP_PLUG2,
               pins=[Pin(num=1, name="HOT", func=P), Pin(num=2, name="RET", func=P)])
     # R2 TURNS J8 180 DEGREES (lead, 2026-10-29): on the dropped board its +Y entry sat in
@@ -2675,6 +2686,23 @@ FIRMWARE_NOTES = [
 
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "into": "the body floor's groove beside the -Y wall, on edge, parts facing +Y; -X end in a "
+                "printed U, +X end in the +X endplate's pocket (src/direct_bench.py)",
+        "locate": {
+            "x": {"by": "a fin past the board's -X end, and the +X endplate cover's inner face",
+                  "play": 0.5},
+            "y": {"by": "the floor groove along the bottom edge, the U and its post at the -X end, "
+                        "the endplate's slot at the +X end", "play": 0.4},
+            "z": {"by": "the groove's floor under the bottom edge; the endplate's slot and the "
+                        "deck panel's rib over the top edge", "play": 0.4},
+        },
+        "retain": [{"by": "part", "what": "the +X endplate, held by its own four M3 x 20 into the "
+                                          "wall bars: it closes the pocket the board slid into; J5's "
+                                          "panel nut clamps the endplate's boss to the jack"}],
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # place_flow's channel-swap plan leaves these out (cadkit 03cb248): FL3 / FL4's winding swap lost
     # W48k's A/B (2026-11-19) and esc13's 2-seed A/B (2026-11-22, rPS_13s1/s2 vs 13c1/c2)
@@ -3174,14 +3202,14 @@ def quality_notes(net_path):
     # J8 (manual review M1, 2026-11-30): it had no record. The maker numbers nothing, as the
     # connector board's -04P record found, so the numbering is the footprint's and the board
     # prints a word at each pin.
-    q["pinouts"]["MX15EDGRC-3.5-02P"] = (
-        "MAX drawing MX15EDGRC-3.5-XXP, 22.09.14, sheet 1/1, 'PCB Layout' view, as read for the "
-        "-04P on the connector board (connector_board.py, 2026-11-18; the -02P listing C5188295's "
-        "PDF has no text layer and was not read again): 3.50 pitch, 1.40 holes in one row, no pin "
-        "numbers -- the numbering is the footprint's, Steel:MAX_MX15EDGRC-3.5-02P_1x02_P3.50mm_"
-        "Horizontal_Mated, pads 1 / 2 at 3.5 mm. J8: pad 1 AGND (the coil's return), pad 2 "
+    q["pinouts"]["DB2ERC-2.54-2P-GN"] = (
+        "DORABO drawing DB2ERC-2.54-XXP-C, 2022.11.24, sheet 1/1, 'PCB Layout' view, as read for the "
+        "4-way on the connector board (connector_board.py, 2026-11-30; the drawing is the series', "
+        "XX = pin count): 2.54 pitch, 1.40 holes in one row, no pin "
+        "numbers -- the numbering is the footprint's, Steel:DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_"
+        "Horizontal_Mated, pads 1 / 2 at 2.54 mm. J8: pad 1 AGND (the coil's return), pad 2 "
         "PICKUP_HOT; J8 is turned 180 deg on this board (on the kept board pad 1 is at KiCad "
-        "(77.45, 75.46), pad 2 at (73.95, 75.46)). The silk says it: '1' at pad 1 on the front, '1 AGND' / '2 PICKUP_HOT' under the pins on the back "
+        "(77.45, 75.46), pad 2 at (74.91, 75.46)). The silk says it: '1' at pad 1 on the front, '1 AGND' / '2 PICKUP_HOT' under the pins on the back "
         "(recorded 2026-11-30)")
     for k in [k for k in q["pinouts"] if "2x12_P1.27mm" in k]:
         del q["pinouts"][k]

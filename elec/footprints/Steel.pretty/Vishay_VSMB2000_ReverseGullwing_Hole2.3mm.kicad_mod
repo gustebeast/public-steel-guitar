@@ -1,0 +1,120 @@
+(footprint "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Vishay VSMB2000X01 reverse-gullwing IR emitter (LCSC C5137034), mounted with its dome through the board. From Vishay document 81930 rev 1.5 p.4 (drawing 6.544-5391.02-4), read as an image 2026-12-01: body 2.3 x 2.3, leads on one axis 5.8 +-0.2 tip to tip and 0.4 wide, solder pad proposal 1.7 x 0.75 out to 6.7 over both, hole 2.3 +-0.1; the leads leave at the dome end, the body stands 1.6 off the lead plane and the 1.8 dome reaches 1.17 into the hole. THE HOLE IS PLATED AND ON GND (pad 3): its copper barrel is the light block. Pad 1 cathode, pad 2 anode. The drawing shows the part from the dome side with the cathode on the left; this footprint is seen from the body side, so the cathode is on the right (+X). CHECK AGAINST THE FAB'S PLACEMENT PREVIEW before an order")
+	(tags "IR emitter reverse gullwing reverse mount")
+	(property "Reference" "REF**"
+		(at 0 -2.4 0)
+		(layer "F.SilkS")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1001")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Vishay_VSMB2000_ReverseGullwing_Hole2.3mm"
+		(at 0 2.6 0)
+		(layer "F.Fab")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1002")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1003")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1004")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -3.6 -1.65)
+		(end 3.6 1.65)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1005")
+	)
+	(fp_rect
+		(start -1.15 -1.15)
+		(end 1.15 1.15)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1006")
+	)
+	(fp_line
+		(start 3.55 -0.7)
+		(end 3.55 0.7)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1007")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 1.9 0)
+		(layer "F.Fab")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1008")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.1)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at 2.5 0)
+		(size 1.7 0.75)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f1009")
+	)
+	(pad "2" smd rect
+		(at -2.5 0)
+		(size 1.7 0.75)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f100a")
+	)
+	(pad "3" thru_hole circle
+		(at 0 0)
+		(size 2.8 2.8)
+		(drill 2.3)
+		(layers "*.Cu" "F.Mask")
+		(remove_unused_layers no)
+		(uuid "0b6f0c52-5d7a-4a0e-9a53-2f6a3f7f100b")
+	)
+	(embedded_fonts no)
+)

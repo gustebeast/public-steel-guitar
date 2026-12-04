@@ -118,15 +118,34 @@ def _build(board):
     solid (laminate + every part, BOARDS.solid) and its silkscreen (BOARDS.ink). The web
     export finds the board by its lettering and swaps the boxes for KiCad's coloured models
     (cadkit.web.boards), so the two must be posed alike and the parts must not be split off."""
-    return (BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED),
-            BOARDS.ink(board))
+    solid = BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED)
+    if board == "optical_board":
+        # the ten emitters shine UP THROUGH the board: their 2.3 mm plated holes are open (the user,
+        # 2026-12-02: "there still aren't holes for the emitters"). BOARDS.solid drills nothing.
+        import json as _json
+        import os as _os
+        import cadquery as _cq
+        g = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                          "elec", "geom", "optical_board.geom.json")))
+        n = 0
+        for f in g["footprints"]:
+            if "Hole" not in f["fpid"]:
+                continue
+            hole = next(l["hole"] for l in f["lands"] if l.get("hole"))
+            pts = [tuple(float(v) for v in q.split(",")) for q in hole.split()]
+            solid = solid.cut(_cq.Workplane("XY").polyline(pts).close().extrude(g["thickness_mm"] + 0.02)
+                              .translate((0, 0, -0.01)))
+            n += 1
+        assert n == 10, "expected ten emitter holes, cut %d" % n
+    return (solid, BOARDS.ink(board))
 
 
 # parts the project draws as THE PART, not a box (as output_panel's J8 is: src/screw_terminal.py,
 # the slotted MX128 -- one flat blade for it and the motors' terminals)
 # brain_board's J8 is a 3.5 mm terminal now (screw_terminal draws the 5.00-pitch MX128 and
 # asserts it): drawn as its box until screw_terminal learns the part (2026-11-14)
-SKIP = {}
+# optical_board's J4 (the ribbon header underneath) is drawn by src.deck_v2_region with its socket
+SKIP = {"optical_board": ("J4",)}
 # boards drawn with their plugs in (BOARDS.solid(mated=True)): NONE. This is a view, not a fit
 # study, and a mated solid carries each side-entry plug's RUN as a bare box (SIDE_PLUG_RUN)
 # that no model replaces -- J11-J20 showed as big boxes in front of the screw terminals
@@ -293,6 +312,12 @@ def _cb_check() -> None:
     assert abs(CB_Z - DB.CB_BOSS[2]) < 1e-6 and abs(g["thickness_mm"] - DB.CB_T) < 1e-6
 
 
+def _opt_at() -> tuple:
+    from . import deck_v2_region as DV
+    (x0, x1), (y0, y1) = DV.OPT_R2_X, DV.OPT_R2_Y
+    return ((x0 + x1) / 2.0, (y0 + y1) / 2.0, DV.PLINTH_TOP)
+
+
 def boards() -> list:
     _cb_check()
     out = []
@@ -302,6 +327,9 @@ def boards() -> list:
         # board -X = instrument +X, parts toward +Y: (x, y, z) -> (-x, z, y)
         ("brain_board", _facing_plus_y_mirrored, (OB_X, OB_BACK_Y, OB_Z)),
         ("connector_board", _flat_up, (CB_X, CB_Y, CB_Z)),
+        # optical_board R2 (bronner, in progress): its frame is the outline's centre with board
+        # +X / +Y = instrument +X / +Y, underside on the plinth (elec/optical_board.py)
+        ("optical_board", _flat_up, _opt_at()),
     )
     from cadkit.web.finishes import made_of
     for b, pose, at in place:
@@ -323,18 +351,27 @@ def boards() -> list:
             out.append(("brain_board_cm5_soc", made_of(pose(soc, *at), "polished")))
             out.append(("brain_board_cm5_plug", made_of(pose(plug, *at), "nylon")))
             out.append(("brain_board_df40_leads", made_of(pose(leads, *at), "gold")))
+        if b == "optical_board":
+            # the comb and the filter strip between the board and the strings (src/optical_comb.py,
+            # a draft the user asked to see, 2026-12-02)
+            from . import optical_comb as OC
+            oc = OC.parts()
+            out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
+            out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)
         if rs:
             out.append(("%s_idc" % b, made_of(pose(rs["socket"], *at), "nylon")))
             out.append(("%s_idc_ribbon" % b, made_of(pose(rs["ribbon"], *at), "pvc")))
-        if b == "connector_board":
-            # J11-J20: the MX15EDGK screw plugs in their headers (src/pluggable_terminal.py)
-            from . import pluggable_terminal as PT
+        # the screw plugs in their pluggable headers (src/pluggable_terminal.py): the connector
+        # board's J4 / J5 / J11-J20 and, since 2026-12-01, the brain board's J8 (user: "I like that
+        # you drew the male part too, the brain board was missing that")
+        from . import pluggable_terminal as PT
+        if PT.refs(b):
             tb = PT.parts(b)
-            out.append(("connector_board_tb_plug", made_of(pose(tb["housing"], *at), "nylon")))
-            out.append(("connector_board_tb_screws", made_of(pose(tb["metal"], *at), "steel")))
+            out.append(("%s_tb_plug" % b, made_of(pose(tb["housing"], *at), "nylon")))
+            out.append(("%s_tb_screws" % b, made_of(pose(tb["metal"], *at), "steel")))
         if "J8" in SKIP.get(b, ()):
             from . import screw_terminal as ST
             for k, v in ST.parts(b, "J8").items():
@@ -346,7 +383,8 @@ def assembly() -> list:
     from . import direct_bench as DB
     # ob_board is branner's stand-in for the brain board (the gates' courtyards): the
     # routed board drawn here replaces it
-    return [p for p in DB.assembly() if p[0] != "ob_board"] + boards()
+    # ...and optical_board is the lead's stand-in for the optical board, replaced the same way
+    return [p for p in DB.assembly() if p[0] not in ("ob_board", "optical_board")] + boards()
 
 
 # ── WHERE A BOARD'S HEADER IS, IN THE INSTRUMENT (lead, 2026-11-23) ───────────────────────────────
@@ -359,11 +397,8 @@ def assembly() -> list:
 #                                  UI station +Y by ui_parts()[1]
 #   optical                        DECLARED, not routed: src.deck_v2_region's J4 (j4_pose), the
 #                                  interface the redesigned board keeps (2 x 10 under the strip)
-#   fret_led_key, fret_led_mid     src.fret_light's own placing of the routed board (_placed: its
-#                                  x span and the ear offset), at the DIRECT deck's board height
-#                                  (src.deck_v2.BOARD_BOT): the deck draws that board as a stand-in
-#                                  slab over the same frets (deck_v2.board_x() ends at the mid
-#                                  board's +X end, -149.7), so the routed board is where the slab is
+#   fret_led                       src.fret_light's own placing of the routed board (_placed), at
+#                                  the deck's board height (src.deck_v2.BOARD_BOT)
 def header_pose(board: str, ref: str) -> tuple:
     """(x, y, z) in instrument mm of the middle of footprint `ref`'s F.Fab body on `board`, 1 mm
     tall off the board's component face (what a lead's end is measured from)."""
@@ -391,9 +426,7 @@ def header_pose(board: str, ref: str) -> tuple:
         from . import ui_panel as U, direct_bench as DB
         cx, cy = U.board_centre()
         return (cx + (x0 + x1) / 2, cy + DB.ui_parts()[1] + (y0 + y1) / 2, U.board_z0() + zf)
-    if board.startswith("fret_led_"):
+    if board == "fret_led":
         from . import fret_light as FL, deck_v2 as DK
-        panel = {v: k for k, v in FL.BOARD_NAME.items()}[board]
-        return (FL.board_cx(panel) + (x0 + x1) / 2, FL.ear_h() / 2 + (y0 + y1) / 2,
-                DK.BOARD_BOT + zf)
+        return (FL.board_cx("all") + (x0 + x1) / 2, (y0 + y1) / 2, DK.BOARD_BOT + zf)
     raise KeyError("header_pose: %s is not placed in the instrument" % board)

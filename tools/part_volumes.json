@@ -3,27 +3,35 @@
  "parts": {
   "adapter_0": {
    "material": "petg-gf",
-   "volume_mm3": 83194.7
+   "volume_mm3": 84078.1
   },
   "adapter_1": {
    "material": "petg-gf",
-   "volume_mm3": 83194.7
+   "volume_mm3": 83180.6
   },
   "adapter_2": {
    "material": "petg-gf",
-   "volume_mm3": 83194.7
+   "volume_mm3": 83180.6
   },
   "adapter_3": {
    "material": "petg-gf",
-   "volume_mm3": 83194.7
+   "volume_mm3": 84078.1
   },
   "anchor": {
    "material": "steel",
    "volume_mm3": 81896.1
   },
-  "body": {
+  "body_0": {
    "material": "petg-gf",
-   "volume_mm3": 1247938.3
+   "volume_mm3": 376125.7
+  },
+  "body_1": {
+   "material": "petg-gf",
+   "volume_mm3": 376370.0
+  },
+  "body_2": {
+   "material": "petg-gf",
+   "volume_mm3": 390571.6
   },
   "collar_0": {
    "material": "pctg",
@@ -179,7 +187,7 @@
   },
   "endplate": {
    "material": "petg-gf",
-   "volume_mm3": 350227.2
+   "volume_mm3": 351953.9
   },
   "guide_rod_saw_jig": {
    "material": null,
@@ -347,7 +355,7 @@
   },
   "plug_0": {
    "material": "petg-gf",
-   "volume_mm3": 7929.2
+   "volume_mm3": 7943.7
   },
   "plug_1": {
    "material": "petg-gf",
@@ -407,7 +415,7 @@
   },
   "ui_clamp": {
    "material": "petg-gf",
-   "volume_mm3": 18259.1
+   "volume_mm3": 18336.0
   },
   "ui_knob": {
    "material": "pctg",
@@ -419,7 +427,15 @@
   },
   "wall_bar_blank": {
    "material": null,
-   "volume_mm3": 343520.0
+   "volume_mm3": 361834.4
+  },
+  "wall_bar_drill_cap": {
+   "material": null,
+   "volume_mm3": 41469.4
+  },
+  "wall_bar_drill_plate": {
+   "material": null,
+   "volume_mm3": 154250.5
   },
   "yoke_0": {
    "material": "petg-gf",
