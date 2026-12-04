@@ -2633,8 +2633,70 @@ removed (git history has it); the wood bench keeps its v2 nut block.
 - **Install:** the collars slide past each other on a shared rod; no order to keep. Fit all ten,
   then push each rod home from -X as before (new rods: from -X into the endplate seat).
 
+### Frugal assist spring: 9664K27 music wire, 29 coils (2026-11-24)
+- **Spring stock is McMaster 9664K27** (music wire, 0.625" OD x 0.063" wire, 36" sticks, $8.74),
+  replacing the 9665K36 stainless. Cut it into pieces of **41 whole coils** (65.6 long): 29 working
+  coils plus **6 grip turns** at each end. 13 pieces a stick. Cut it in `tools/spring_saw_jig.step`.
+- **Force:** 56 N at slack, 53 N at open pitch, 44 N at full raise (the stainless: 59 / 53 / 35):
+  more help at the top of a raise.
+- **Protect it:** wipe on a PTFE dry film (no oil or grease) before fitting.
+- **Setting the screw tip:** this spring no longer closes solid near the travel, so use the
+  **spring gauge** (`tools/spring_gauge.step`, PETG-GF, print standing on an end): with no string
+  on, slip the C over the spring sideways between the plug's and the collar's stop flanges and let
+  the spring pull the collar onto it. Thread the screw in until its tip touches the keyplate's back
+  face, back it off half a turn, clamp the collars, then slide the gauge off. One gauge does every
+  string. Screw cut lengths are unchanged.
+- **Not yet proven:** the grip of a 1.6 mm wire in the printed thread. Bench it first with the
+  **spring grip coupons** (`coupons/spring_grip_plug.step` PETG-GF, `coupons/spring_grip_collar.step`
+  PCTG, flange down; `src/test/spring_grip_coupon.py`): screw a 41-coil piece onto both, hang ~6 kg
+  through the Ø10 holes for a day, and report whether it went on by hand, held, walked or shaved a crest.
+
 ### Tie spacers cut from tube (2026-11-24)
-- **The anchor ties' spacers are cut from K&S 8104 aluminium tube** (3/16" OD x 0.014 wall, 12" lengths, $1.39 at Ace): 13.0 long, 20 an instrument (one 12" length with the kerfs). Cut with a fine hacksaw or a tube cutter in a stop jig so all 20 match to +-0.1, square and deburr both ends. The bore (4.05) is loose on the M3: it only carries the lip's pull to the plate.
+- **The anchor ties' spacers are cut from McMaster 7237K16 aluminium tube** (3/16" OD x 0.014 wall, 1 ft lengths, $2.22; it rides in the McMaster order with no extra shipping, where a 6 ft length adds a long-parcel charge, and K&S 8104 from Ace is the same tube): 13.0 long, 20 an instrument (one 1 ft length with the kerfs). Cut with a fine hacksaw or a tube cutter in a stop jig so all 20 match to +-0.1, square and deburr both ends. The bore (4.05) is loose on the M3: it only carries the lip's pull to the plate.
+
+### Wall bars: hot-rolled bar bought cut to length, drilled with jigs (2026-11-24)
+- **Buy:** Metals Depot F214312, 1/4" x 3-1/2" hot-rolled A-36, **cut to 25-1/4"** (641.35,
+  `direct_bench.bar_order_l`; their cut is +-1/16"). Two a instrument. Replaces the JLCCNC
+  laser-cut 6 mm bars; the walls' channels are back to 1/4".
+- **Mill tolerances are designed in:** each channel fits the thickest bar (+0.30) and the widest
+  (+1/16"). The bar sits on its channel's floor; any extra width rises into the channel.
+- **The two datums:** mark each bar's **+X END** and **BOTTOM EDGE** before drilling, and fit
+  it that way round. Every hole is measured from those two.
+- **Length tolerance goes to the nut end:** the anchor screws hold the bar along X, and their
+  holes are measured from the +X end. So the +X end always stops 1.0 short of the +X endplate's
+  back wall. The nut end stops 2.5 to 5.6 short of the nut endplate's, depending on the cut, and
+  sits 3.4 to 6.6 into its pocket. Don't file the bars to length.
+- **Anchor holes:** use the drill plate `tools/wall_bar_drill_plate.step` (PETG-GF, printed face
+  down).
+  1. Lay the bar flat on the drill press table.
+  2. Push the plate onto the bar's face, its stop on the +X end and its lip under the bottom edge,
+     and clamp it.
+  3. Drill the four holes 3.3 through, oil, slow.
+  4. Tap them M4.
+- **End holes:** use the end cap `tools/wall_bar_drill_cap.step` (printed standing on its back).
+  1. Slide it over a bar end, the grooved wall held to the bar's face.
+  2. Drill the two holes 2.5 to the depth in `direct_bench._wall_bar` (11.5 at the nut end).
+  3. Tap them M3.
+  4. Repeat at the other end.
+  - The nut end's screws are M3 x 20, which reach 6.4 into the shortest bar and 9.5 into the
+    longest.
+- **Finish:** wire-wheel off the mill scale and spray cold-galvanizing paint before fitting.
+- **Tools:** a 3.3 and a 2.5 cobalt bit, M4 and M3 hand taps, cutting oil.
+
+### Nut datum and floor: stock 304 flat, cut to length (2026-11-24)
+- **Buy:** Metals Depot F512112, 1/2" x 1-1/2" 304 stainless flat, **cut to 3-1/2"**, two per
+  instrument (one datum, one floor). The model uses the bar exactly as bought: 12.7 x 38.1.
+  Was a JLCCNC-machined 12 x 32 datum and a 14 x ~37 floor.
+- **Datum:** the +X face stays on the fret-0 bar clearance, so the extra 6 mm sticks out -X,
+  over the strings. Grind the underside and the +X lower edge's R1.5 as before.
+- **Floor:** the -X face sits on the printed wall, as before.
+- **Holes only, no sawing:** drill the tie-screw clearance holes and counterbores in 304 with a
+  cobalt bit, cutting fluid and a slow speed. Don't file either bar to length.
+- **Checks** (`src/test/nut_flex_study.py`), all OK:
+  - The datum's bar force to level at fret 1 is 0.98 N (was 1.39).
+  - Stresses: datum 110 MPa, floor 115 MPa.
+  - The weakest clamp after 4 passes is 526 N (slip is 447).
+  - Tie threads go 9.7 and 11.1 into the standoff.
 
 ### Every guide rod the same (2026-11-24)
 - **The three new shared rods are full 202.5 rods now**, like the other ten (the 69.4 pieces are gone):
@@ -2845,6 +2907,274 @@ z -36.5, 3.5 under the R1 board, and their feet reach x -90.5.
 - **Rail:** the anchor's rail stops at x -103.3 and butts the -Y flange.
 - **Reprint:** wb_endplate and wb_anchor.
 
+### Screw lengths trimmed (2026-11-25)
+
+The instrument now uses five M3 SHCS lengths: 40, 35, 25, 20 and 10.
+
+- **Motor mounts:** M3 x 10 (was 12), four per motor. Each plate boss is now 2 mm (was 4), so the
+  screw still reaches 4 into the motor. Reprint: motor plates.
+- **Collar and coupler clamps:** modeled and BOM'd as M3 x 10. Benches built before this use M3 x 12,
+  which works for now.
+- **Stack screws:** stay M3 x 35. An M3 x 40 (to share the plug ties' length) hits the drive
+  spring's coil in the collar's grip.
+- **Endplate bar clamps:** both ends M3 x 20 (the nut end was 16).
+- **Unchanged:** plug ties M3 x 40, nut clamp screws M3 x 25.
+
+## Drill press: grip test slice (2026-11-26)
+
+- Print `coupons/drill_press/dp_grip_slice_head.step` and `dp_grip_slice_insert.step` flat, in PETG-GF.
+- This is a 14.4 mm slice through the handle fork: two side arms with pads, and the cross wall in front of the grip. It is open behind the grip, like the fork.
+- Set the M4 heat-set insert from the `_insert` half's outer face.
+- Slide the halves onto the grip from either side and close them with one M4×20 button screw from the `_head` half.
+- Try it at several heights below the trigger. Tighten it, then twist the drill by the chuck. Note where it rocks or slips, and how far the 1.6 mm slit stays open.
+- The slice is weaker than the fork, so slip here is a warning, not a verdict.
+
+## Drill press: collar test (2026-11-26)
+
+- Print `coupons/drill_press/dp_collar_test_head.step` and `dp_collar_test_insert.step` in PETG-GF, standing on their chuck end.
+- Set two M4 heat-set inserts from the `_insert` half's outer face.
+- Fit the halves round the drill head, chuck-end face flush with where the 45° step starts, and close them with two M4×20 button screws from the `_head` half.
+- The 5 mm bore (56.4) is the only contact. Behind it the bore opens at 45° to 64.4 so it stays clear of the LED bump and the band's lugs.
+- Check that the clutch ring still turns freely. Look inside the cone for rub marks from the bump. Twist the drill against the collar to see how well 5 mm holds.
+
+## Drill press: one-piece clamp test (2026-11-27) -- SUPERSEDED by v2 below (gripped the 56 land; pads too low)
+
+`coupons/drill_press/dp_clamp_test.step` (src/drill_clamp_coupon.py): the collar and the handle fork
+as ONE part, a C split at y = 0 from the grip's cross wall to a thin back beam on +X (the flexure).
+PETG-GF, on its bottom face as exported, no supports. Hardware: 2x M4 x 20 button screws, 2x M4
+inserts used as NUTS (not heat-set).
+
+1. Slide each insert down its channel from the +Y outer face (lug face and cross wall's +Y end)
+   until it stops on the pocket floor. Thread the screws in a turn or two from the -Y side so the
+   inserts stay put.
+2. Pull the two fork arms apart by hand (~10 mm each side at the grip end; the back beam flexes
+   ~3 deg a side, under 1 % strain) and lower the drill in from above, chuck first, handle on the
+   fork side. The torque ring passes through the collar; the grip drops into the open fork.
+3. Let go, seat the collar's chuck-end face where the 45 deg diagonal starts (the land is the 5 mm
+   of Ø56 above it), then tighten the cross-wall screw first (long lever, closes the whole C), then
+   the collar screw.
+4. Test: twist the drill by the chuck against the part; look for rub marks in the relief cone (the
+   LED bump), check the clutch ring turns free, note any slip at the land or the grip pads.
+
+## Drill press: one-piece clamp test v2 (2026-11-28)
+
+**Revised 11-28 after the first v2 print (same file name):** the collar bore is one Ø60.5 top to
+bottom (halfway between 58.4 and 62.6; 56 was too tight on the chuck; no ramp, no relief by the slit),
+so the drill drops straight in; the collar's slit is 8.0 so its screw closes the bore onto the 58 ring
+(8/π = 2.5 off the diameter; its head sits in a 3.6 counterbore, insert 6.4..11.4); the cross wall rises 104 → 113
+to meet the grip's front; the pads sit 31 apart (was 34) and the wall's slit is 4.0 (was 1.6), so the
+pads touch the grip early and the screw still has ~3 mm to squeeze; the 16 thick neck runs into the
+collar's outer circle and tapers to 8 by the arch's apex (no step under the hand). **11-29 (after a print on the drill):** the grip section moved 40 nearer the trigger:
+cross wall x -87..-71 (its top sloped along the grip's front, 0.3 under it), pads x -84..-54, the plates end
+at -90; the arch over the trigger finger is now x -38..-71 (vertical sides to tip+98, 45° roof); the plates
+stay 16 thick to their end. The
+original v2 text follows.
+
+`coupons/drill_press/dp_clamp_test2.step` (src/drill_clamp_coupon.py). Grips the SILVER RING after
+the numbers (Ø58, bore 58.4, all round but a 35 wide gap at the handle), its top face just under the
+body's lip. 8 thick side plates (16 thick by the F/R knob, 11-28: the 8 x 7 neck was fragile) hug the handle (1 off its 35 neck) up to tip+152, their underside an
+arch that stays over the trigger and your finger; the F/R knob is left free both sides. Pads on the
+grip's flanks from tip+120 to +152. PETG-GF, as exported, no supports. Hardware: 2x M4 x 20 button
+screws, 2x M4 inserts used as NUTS.
+**F/R switch pocket (11-29):** the switch's underside hit the clamp by 5 in X; a 7 (x -38..-31; 5 at first, widened 11-29) x 9 (|y| 18.5..27.5) x 4
+(z 107.5..111.5) pocket each side, symmetric (`FR_SWITCH`). Opens through the top, so no bridge; 145.9 cm3.
+**Cross wall 4 lower (11-29):** the grip landed on the wall first and held the rim 4 above its rest; the wall's
+whole sloped top dropped 4 (`WALL_DROP`): 105.1 at x -87, 101.9 at -71; its pin to z 94.95. 143.8 cm3.
+**Switch pocket 2 more -X (11-29):** `FR_SWITCH` x0 -40. The trigger arch's roof dropped 2.4 (`ARCH_DROP`) so the
+angled support's section at x -38.5..-40.5 is no smaller than before (226-295 vs 224-257 mm2 per side).
+
+**THE PRESS, v3 (11-29): `coupons/drill_press/dp_plate.step`** (all five parts, 222 x 244; also one STEP each:
+dp_base, dp_bridge, dp_sled, dp_clamp, dp_pad). The jaw and the old collar/fork are gone (STEPs in _superseded).
+- The CLAMP is the tested one-piece clamp plus a hold-down TAB off the back beam's middle (the one point that
+  does not move as the halves close). It sits on the SLED and one M4 x 10 goes down through the tab into a
+  heat-set insert in the sled's back wall.
+- The SLED: a C cradle under the clamp's ring (the push down goes straight down it), two 45 deg gusset ribs
+  under the clamp's lug/back, a back wall between the housings, and cheeks 1.6 off the clamp's back blocks
+  (the drill's twist; the blocks swing ~1.1 out as the collar closes). Every wall stands on the bed.
+- The RODS moved behind the clamp, XR 65 -> 90, so the bridge clears the clamp's back at the top of the
+  stroke (2.0). The base is narrowed to +-46 (was +-70) and ends at the bosses' lugs.
+- Assembly: base, rods, bridge, sled on the bushings as before; drop the drill into the clamp, set the
+  clamp on the sled, M4 x 10 through the tab; then tighten the collar and wall pinches.
+- Hardware: 8 M4 x 20 (bosses 4, housings 4) + 2 M4 x 20 on the clamp; 1 M4 x 10 hold-down; stop M4 x 40 +
+  M4 x 10 lock; inserts as before plus one for the hold-down.
+
+
+1. Slide each insert down its channel from the +Y face (lug and cross wall) to the pocket floor;
+   start the screws from -Y a turn or two.
+2. Spring the halves open (~6 mm a side at the grip end) and lower the drill in from above, chuck
+   first: the turning ring passes the collar, the handle drops between the plates.
+3. Push the part up until the collar's top meets the body's lip over the silver ring. Tighten the
+   cross-wall screw first, then the collar's.
+4. Check: the clutch ring turns free; the F/R knob pushes both ways; your finger reaches the
+   trigger; the pads sit on the grip (if they still sit short of the grip's back, say by how much).
+   Then twist the drill by the chuck against the part and push it up through the part.
+
+## Spring thread coupons: inside vs outside, 0.8 nozzle (2026-11-29)
+
+`coupons/spring_thread.step` (src/test/spring_thread_coupon.py; ONE STEP, seven separate named pieces: post_010..040, sleeve_025..045, in that order along X), for the 9664K27 spring (1.6 wire, the
+instrument's grip thread: its own pitch, 6 turns, 45° lead-ins). ONE PIECE PER VARIANT, each on its
+own 2 mm round flange, a Ø6 hole through; the piece name's number is the groove's clearance over the
+wire in hundredths (`_030` = +0.30). 0.8 nozzle, flange down, no supports.
+
+- POSTS (inside thread): `spring_thread_post_010/020/030/040`, 19 Ø x 11.6, ~1.5 cm³ each. Print in
+  BOTH materials: the 11-17 bench set PCTG (collar) +0.2 and PETG-GF (plug) +0.3 separately.
+- SLEEVES (outside thread): `spring_thread_sleeve_025/035/045`, 24 OD (3 beads past the groove; the
+  instrument's 22.45 is one 0.8 bead there), ~3.3 cm³ each. +0.35 is the instrument's, both materials.
+
+Screw a piece of spring onto each post / into each sleeve until it bottoms on the flange. Report per
+piece: on by hand / wrist strength / won't start; holds when pulled hard; comes back off; crests shaved.
+
+**Round 1 result (11-29, PETG-GF, 0.8 nozzle, 0.4 layers):** post +0.10 fit decently, +0.2..0.4 way too
+loose; sleeve +0.35 felt good. **Round 2:** `coupons/spring_thread_posts2.step`, six posts with the +0.10
+groove moved OUTWARD (the whole post grows): `post_010_up05 .. up30` = +0.05 .. +0.30 on the radius
+(+0.1 .. +0.6 on the diameter), left to right. Find where it gets too tight to start by hand.
+
+**Round 2 result (11-29):** `post_010_up30` good ("don't want to go any larger"), sleeve +0.35 good. Now the
+instrument's POST_GROOVE_C/_P = (wire + 0.1, +0.30 out) and SLEEVE_GROOVE = (wire + 0.35, 0).
+**Round 3:** `coupons/spring_thread_combo.step`, both threads on one part as the collar carries them
+(stop flange, lip band, post, outer wall; the Ø10 screw bore; printed +X face down like the collar):
+`combo_solid` (no cut-outs) and `combo_collar` (the stack channels, insert pockets, post splits with their
+45° edges and the bumps, cut by direct_bench's own code). Print the collar one in PCTG (the collar's material).
+**PCTG first (11-29):** `coupons/spring_thread_pctg.step`, print in PCTG. Row 1, posts: the +0.10 groove
+moved out 0.20 / 0.25 / 0.30 / 0.35 / 0.40 (`post_010_up20..40`); row 2, sleeves +0.25 / 0.30 / 0.35 /
+0.40 / 0.45 (`sleeve_025..045`), smallest at -X in each row. The combo above waits for the PCTG result.
+**PCTG post result (11-29):** `post_010_up35`, one step bigger than PETG-GF's up30, now `POST_GROOVE_C`
+(wire+0.1, 0.35). PCTG sleeve: `sleeve_030` (second tightest), so the sleeve groove is now per material:
+`SLEEVE_GROOVE_C` +0.30 (collar, PCTG), `SLEEVE_GROOVE_P` +0.35 (plug, PETG-GF). `spring_thread_combo.step`
+rebuilt with the PCTG collar values; print it in PCTG.
+
+### Drill press v4 (11-30): rods on the bit's line, no bridge
+- The rods stand at (0, ±53), either side of the drill, so the bit is on the line between them. The bridge is gone: across that line it would cross the drill's path. The rods stand free from the base's bosses.
+- Rod bores are drawn 8.85 and LM8UU bores 15.85 (shaft + 0.85, the measured snug slide for upright holes). The pinch screws then grip. If a bore still binds, use a round file. Do not ream.
+- All pinch screw heads face outward, away from the drill, so the key reaches them.
+- Up top there are two parts: the clamp (the drill's part) and the sled (the rods' part). The clamp drops into the sled's cradle between its cheeks; one M4 × 10 through the tab into the back wall's insert holds it.
+- Assembly: rods into the base bosses and pinch them. Press the bushings into the sled, slide it onto the rods and pinch the housings. Drop the drill into the clamp, set the clamp on the sled, fit the tab screw, then tighten the collar and wall screws.
+- Hardware change: the two bridge pinches (2 × M4 × 20 + inserts) are no longer needed.
+- (11-30) The bushing housings are open at the top, with a 1.6 mm lead-in at the mouth, and keep only the bottom lip. Before the sled goes on the rods, press both bushings in from the top: the first goes down onto the bottom lip, the second sits flush with the top. Then fit the pinch screws, which hold the upper bushing.
+
+### Drill clamp v3 (11-30): two collars on the head, no handle grip
+- The side plates, grip pads, cross wall and its screw are removed. There are two collars on one bore (Ø60.5) and one +X slit:
+  - The upper collar is on the silver ring, as tested, and is open on -X for the handle neck.
+  - The lower ring is on the clear band 30–38 mm under the body face and is closed all round.
+  - Each collar has its own M4 × 20, with an M4 insert used as a nut, through the lug. The flex back and hold-down tab are unchanged.
+- Fitting: lower the drill straight down into the clamp, chuck first; no spreading is needed. Then seat the clamp on the sled with the tab screw and tighten both collar screws.
+- Hardware change: the wall pinch (1 × M4 × 20 + insert) moves to the lower collar, so the count is unchanged.
+- (11-30, later) The lower ring's pinch moved to its -X side, with its own slit (3.2 mm) and lug under the trigger, using an M4 × 20 and an M4 insert as a nut. The +X lug keeps one M4 × 20 for the upper collar. The clamp now starts 6.4 mm below the band, as a skirt that does not touch the drill, so the -X screw head fits.
+- (11-30) THE CLAMP–SLED JOINT replaces the hold-down tab and its screw.
+  - A fitted slide joint (cadkit fitted_joint, N/N, 0.55 per side) sits on the clamp's +X face, full height. Its neck is 4.8 mm wide and leaves the flex beam at its still middle.
+  - The clamp drops straight down into the socket in the sled's back post and lands on the cradle.
+  - Keeper: before assembly, heat-set an M4 insert into the tenon's tip. After the clamp is seated, drive an M4 × 10 through the post's +X wall into it. It only stops the clamp lifting out on the return stroke and pulls the joint's flanks tight; it carries no working load.
+
+### Horizontal drill press (11-30): replaces the vertical press
+The drill lies along the table, handle up, and feeds sideways along X. `src/drill_press.py` was rewritten from scratch in table coordinates; the vertical sources are in `coupons/drill_press/_superseded/vertical_src/`.
+- Printed parts: head, tail, sled, clamp, bar guide ×2 (one per end hole), bar rest ×2, backstop. Two plates: `dp_plate_1.step` and `dp_plate_2.step`.
+- Hardware:
+  - 2 rods, 8 × 200, and 4 LM8UU bushings.
+  - 10 × M4 × 20: 4 block pinches, 4 housing pinches, 2 clamp pinches.
+  - 5 × M4 × 10: 2 keepers, 1 stop lock, 2 fixture screws.
+  - 1 × M4 × 40 for the depth stop.
+  - 18 M4 inserts: 16 heat-set (8 pinch, 2 keeper, 2 stop/lock, 2 in the head sill, 2 in the head posts' outer faces), and 2 used as nuts in the clamp.
+- Assembly:
+  1. Set the inserts.
+  2. Press the two bushings into each sled housing from the rear, then fit the housing pinches.
+  3. Stand the head and tail with the sled between them. Slide each rod in from behind the tail, through the sled, into the head's blind socket. Pinch all four rod ends.
+  4. Clamp the feet of both blocks to the table.
+  5. Tighten the clamp's two pinches on the drill: the main one under the collar, the low one on top of the front ring.
+  6. Slide the drill and clamp forward (+X) into the sled until the clamp seats on the sled floor, with the tenon in the keel socket. Fit the two M4 × 10 keepers from the front of the floor.
+- Depth stop: the M4 × 40 in the sled's ear lands on the head's -Y post. Set it with the 2.5 key from the front, then lock it with the M4 × 10 from the -Y side.
+- Wall bar end holes: bolt the bar guide for that hole to the head's sill with 2 × M4 × 10. Guide 0 is for the low hole, 5.5 mm above the bottom edge; guide 1 is for the high hole. Stand the bar on its bottom edge on the shelf with its marked face on the fence, put the far end on the matching rest, and clamp the bar to the fences. Touch the bit to the end face to set the stop.
+- Nut-block bar face holes: bolt the backstop's arms to the head posts' outer faces with 2 × M4 × 10. Lay the bar across on the ledge, against the wall, and clamp bar and wall together from above.
+- Checks: `python -m src.drill_press`, `tools/dp_overlaps.py`, `coupons/drill_press/export.py`.
+
+## Drill press, low version (2026-11-30)
+
+Replaces the horizontal press above. The drill's axis is 49.2 mm over the table (was 100).
+
+- **Printed parts:** `dp_base` (one piece: rod posts, rails, well with the cradles' key, shelf, fence), `dp_sled` (carries the clamp's fixed jaw), `dp_jaw` (the loose jaw), `dp_rest`, two beds, four cradles, and three anchor-hole blocks.
+- **Hardware:** 2 rods (McMaster 6112K44, 8 x 200), 2 LM8UU, 7 M4 heat-set inserts (5 base, 2 sled) plus 2 M4 inserts slid into the loose jaw as nuts, M4 x 20 x 4 (two housing pinches, two clamp screws), M4 x 10 x 4 (the rod set screws), M4 x 40 x 1 (the depth stop).
+- **Inserts:** one down into the top of each of the four posts; one up into the underside of each housing lug on the sled; the depth stop's in the front face of the -Y head post, under the rod.
+- **Assembly:**
+  1. Press one LM8UU into each sled housing from behind and nip its pinch screw (from the top).
+  2. Hold the sled between the posts, slide both rods in from behind the tail, through the bushings, into the head's blind sockets. The rods stick out about 61 mm behind the tail. Tighten the four set screws onto the rods.
+  3. Hang the loose jaw on its two M4 x 20 (heads on the fixed jaw's side: one over the drill, one under it), a few turns only.
+  4. Slide the drill in from behind, handle up, until the body's lip meets the jaws. Tighten both clamp screws. The lower one is reached from the -Y side, over the flat rail.
+- **The jaws bear on the clear band and the silver ring only.** The bore is relieved over the torque ring between them.
+- **Calibrate once:** drill a test hole in scrap on the shelf and measure it off the fence. The fixed jaw is drawn 0.5 mm toward the drill to put the bit on centre for a bore that prints 58.9; if yours differs, the bit sits off by half the difference, the same for every hole. Shim the spacers (or reprint the tile) by that much.
+- **Setups.** One printed piece places each cut. The base is no wider than the posts (130 mm) and has no clamp pads: clamp across the shelf, or work and shelf together, to the table.
+  - *Wall bar end holes:* a BED on the shelf, the slot under it over the shelf's rail, slid back until it stops on the rail's front end; push it toward -Y each time so the slot bears on the same side of the rail. Bar flat on it, an edge against the bed's ridge, its end flush with the bed's front edge (4 mm off the retracted bit); far end on `dp_rest`. `dp_bed_a` (1 notch in its front edge, ridge 6.5): the bar's BOTTOM edge on the ridge, the hole 5.5 off that edge. `dp_bed_b` (2 notches, ridge 4.0): the TOP edge on the ridge, the hole 8.0 off that edge. The bar overhangs the shelf's +Y edge by about 18 mm.
+  - *Datum bar tie holes:* a CRADLE on the floor of the well, its slot dropped over the key (the rib on the floor under the bit's line), its back on the shelf's front face. Bar standing on the cradle's ledge, counterbore face toward the drill, back on the shelf's front face, its end against the cradle's tower. `dp_cradle_datum_a` (1 notch in the ledge's far end, ledge 12.1): the bar's +X edge UP, the holes 5.0 off that edge. `dp_cradle_datum_b` (2 notches, ledge 24.49): the +X edge DOWN, the holes 20.71 off it. Tower toward -Y, the hole nearest the bar's -Y end is on the bit; lift the cradle, turn it end for end on the key, and the hole at the other end is. Push the cradle toward its tower each time so the slot bears on the same side of the key.
+  - *Floor bar tie holes:* the same with `dp_cradle_floor_a` (3 notches, ledge 16.35; +X edge UP, holes 9.25 off it) and `dp_cradle_floor_b` (4 notches, ledge 20.25; +X edge DOWN, holes 24.95 off it).
+  - *Wall bar anchor holes* (four, 157.5 from the +X end): bar standing in the well, back on the shelf's front face, its +X end toward -Y and flush with the far face of the anchor end gauge (92.5; it stands on the table against the base's -Y side, in front of the bar). Bottom edge down on riser A (4 chamfers): 41.7 up for the hole 3.5 off the bottom edge, 19.39 up for the one at 25.81. Then turn the bar bottom edge UP, same end still on the gauge, on riser B (the thin one): 26.74 up for the hole at 70.44, 4.43 up for the one at 48.13.
+- **Adjusting a cut:** reprint its one piece. A bed's plate thickness (6.0) is the hole's height in a flat bar and its ridge width the hole's place across the bar; a cradle's ledge height and its tower's distance from the slot (6.5) do the same for a tie bar.
+- **Back stop:** fully back, the sled's housings land on the tail posts. That is the position the 4 mm bit gap is measured from.
+- **Depth:** feed is 19 mm: 4 mm of approach and a 15 mm cut (a 12.7 tie bar and the bit's point out its back). Pushed right up, the sled's housings land on the head posts: that is the deepest hole. For a shallower one, turn the M4 x 40 in the -Y head post (its head is on the post's front face, reached from the front) further in: each millimetre its tip stands out behind the post is a millimetre less depth (the wall bars' end holes are 10.5 at most). Nothing locks it but its thread.
+- (11-30, off the first clamp print) The lug over the drill ends 3 mm further forward (u 78.6, was 81.6), and so does the ring under the handle's neck: the handle's LED stands in front of the neck and the lug was on it. Its screw moved 1.2 forward with it. Reprint the sled and the loose jaw together.
+- (11-30, off the first clamp print) The jaws bottomed out on each other before they gripped. The bore is now Ø59.5 (was 60.5) and the slit between the jaws 4.2 (was 3.2). The fixed jaw's offset follows: 0.5 (was 1.0).
+
+## Drill press, chuck version (2026-11-30, replaces the drill clamp)
+
+The Makita is no longer clamped. The hex-shank chuck (McMaster 28055A72) runs in the sled between six 608 skate bearings, and a drill or impact driver on its hex turns and feeds it. The base, rods, shelf, beds, cradles and depth stop are as before (the base is 48 mm shorter; the tail's tie is straight).
+
+- **Hardware added:** 6 x 608 bearing; 3 x M4 x 40 and 3 M4 inserts used as nuts (the roller pins); 1 x M4 x 20 and 1 M4 insert as a nut (the arm's pinch). No heat on these four: they slide into their pockets. The clamp's two M4 x 20 and two nut inserts are gone.
+- **Roller nuts:** slide an M4 insert, cold, into the end of each printed barrel that has the wider hole.
+- **Rollers:** on each of the three pins on the sled's back, slide two 608s, then a barrel (plain end on the bearing), and run an M4 x 40 in from the plate's front. Snug only: it clamps the inner races.
+- **Arm:** slide an M4 insert, cold, into the lower lug's pocket (from the lug's outer face), M4 x 20 through the upper lug. Leave it slack.
+- **Chuck:** slide it in from behind, bit end first, until the silver ring's front edge stops on the plate. Turn the arm's screw until the ring has no play and still turns freely. Do not crush it: the slit should stay open.
+- **Drilling:** push the driver; the chuck carries the sled forward by its seat on the plate. Pulling back, only the rollers' grip on the knurl brings the sled with it. If the chuck slides back out of the rollers, add a turn on the arm's screw.
+- **Bit changes:** hold the silver ring through the gaps between the rollers and turn the black sleeve, or slack the arm and take the chuck out.
+- **Unproven:** the ring's seat on the printed bore (steel rubbing plastic whenever the sled is pushed), tilt with rollers only 7 mm apart, the hinge strip's life.
+- The pins are drawn Ø8.2 (2026-12-01: 8.0 fitted well but a little tighter was wanted; 8.1 printed still loose. The retractable cable spool's axles are 8.0, and 7.95 was a touch loose there).
+- 2026-12-01: the arm bottomed out before the rollers pressed. The slit is now 4.0 (was 2.4) and the arm's roller sits 0.25 nearer the chuck (touching it as drawn), so the chuck is a close slip fit with the pinch screw loose: spread the arm a little by hand if it will not go in.
+
+### Drill press: the keeper and the arm roller's nut (2026-12-01)
+
+- The two FIXED rollers (the lower pair) share one thin plate, `dp_keeper`, in place of their two nut barrels. Its face sits 0.6 mm behind the chuck's silver ring, so the chuck cannot be pulled out past it; the hex shank passes through its hole. The arm's roller (the top one) keeps its own barrel, `dp_roller_nut`, because the arm moves.
+- Slide an M4 insert into each rear pocket, knurled end first, no heat: two in the plate, one in the barrel. The pockets are only as deep as the knurl (3.3 for its 3.0), so the insert's plain end stands 1.4 mm out. That is as designed.
+- Fit the chuck, then the plate and the barrel, then the three M4 x 40 from the sled's front. The two screws through the plate come out about 6 mm behind it.
+- **Check:** with everything tight the chuck must turn freely by hand and must not pull back more than about 0.6 mm.
+- M4 clearance holes printed upright are drawn 4.7 (they were 4.4 and the screws had to be threaded through).
+- Not yet printed: the ring rubbing the plate while a bit is withdrawn, and the plate held by two screws only, are unproven.
+
+### Drill press: the sled prints with its arm open (2026-12-01)
+
+- The sled is designed CLAMPED: with the arm's pinch tight on the chuck the hole round the chuck is round and the slit's two faces are parallel, 2.4 mm apart. As it comes off the printer the arm is swung 1.2 degrees open, so the hole looks slightly out of round and the slit is a taper (about 3.0 at the hole, 3.5 at the rim). That is as designed.
+- The slit does NOT close when clamped. If its faces meet before the chuck is held, the rollers are not pressing: say so, do not shim.
+- The guide bushings' bores are now drawn to print at 15.0, line to line on the bushing. Push each bushing in from behind with its pinch screw slack (the slit lets the housing open), then tighten. **Check:** a tightened bushing must not slide by hand.
+- Each housing's pinch screw now sits 12.45 from the rod's centre (it was 17.8).
+
+### Drill press: the rear clamp replaces the keeper and the top roller's nut (2026-12-01)
+
+Supersedes "the keeper and the arm roller's nut" above.
+
+- Each roller pin is now in two halves that do not touch: the sled's pin carries the FRONT bearing, and a second plate behind the chuck's silver ring, `dp_rear_clamp`, carries the REAR bearing on its own pin. The rear plate has its own arm and its own M4 x 20 pinch, like the sled's.
+- Slide an M4 insert into each of the three pockets in the rear plate's back face, knurled end first, no heat. The plain end stands out; that is as designed.
+- Order of assembly: chuck into the sled; three bearings on the sled's pins; three bearings on the rear plate's pins; offer the rear plate up and start the three M4 x 40 from the sled's front, LEFT SLACK.
+- Tighten the sled's pinch until its three bearings bear on the ring. Tighten the rear plate's pinch until its three bear. Only then tighten the three M4 x 40: they lock the rear plate where it centred itself. The screw holes through the sled's pins are oversize (5.2) so the rear plate can find its place.
+- **Check:** all six bearings turn when the chuck is turned by hand; the chuck does not pull back more than about 0.6 mm.
+- Not yet printed. Unproven: that the three M4 x 40 hold the rear plate's position by friction alone under drilling.
+
+### Drill press: a TPU band under the rollers (2026-12-01)
+
+- The roller pins now stand 0.8 mm further out, for one bead of TPU between the rollers and the chuck's silver ring (steel on the knurled steel ring was loud).
+- EITHER `dp_band` (one): print in TPU, standing on an end, one wall, spiral (vase) mode. It is 43.8 inside; stretch it over the 45 mm ring and centre it under the six rollers, clear of both plates.
+- OR `dp_tyre` (six): the same, 21.4 inside, one stretched over each bearing. Not both: the plates leave room for 0.8 mm only.
+- Without either, the rollers cannot reach the ring.
+- Not yet printed. Unproven: the TPU warming or walking at drill speed.
+
+### Drill press: the clamps are drawn fully closed (2026-12-01)
+
+Supersedes "the sled prints with its arm open" above where they differ. Applies to the sled and to the rear clamp, from the next print on.
+
+- Each plate is designed with its pinch screw run RIGHT HOME: the slit's two faces flat on each other, the hole round. Tighten each pinch until its slit is shut. (The pair printed before this had a 2.4 mm slit that was meant to stay open; the user ran those shut and that is the hold this version is drawn to.)
+- As they come off the printer the arms are swung about 3.5 degrees open: the slit is a taper, about 3.7 mm at the screw, and the holes look out of round. That is as designed.
+- With the slit shut the arm's roller is 1.1 mm inside where it would just touch the TPU band. The band, the pins and the hinge take that up; the chuck turns with noticeable drag.
+- **Check:** after the first few holes, feel the TPU band. If it is warm or has crept along the ring, say so: the 1.1 is one constant (ARM_SQUEEZE).
+
+### Drill press: rod seats 8.30, the press plate, the pins' holes (2026-12-01)
+
+- The guide rods' seats in the base's posts are drawn 8.30 (cadkit `shaft_hole`, from the `coupons/shaft_fit` coupon: the second tightest of 8.25 / 8.30 / 8.35 / 8.40 fitted best). The rods push in by hand with no play. They were 8.45.
+- Plates: `dp_press_1.step` is the base ALONE; `dp_clamp_1.step` is the sled and the rear clamp. (All three miss one plate by about 1 mm, so the base is not shared.) The TPU band and tyres print on their own.
+- The screw holes through the sled's three roller pins are 5.0 (were 5.2): the pin's wall is then two whole beads (1.6). The rear clamp still floats +-0.5 on its screws before they are tightened.
 ### Brain board: ribbon stripes to way 1, and the pickup plug (2026-11-30)
 
 The brain board's three ribbon headers are plain 1.27 mm pin headers. None has a shroud or a
@@ -3091,3 +3421,11 @@ the sections above. One board, 459.1 x 80, lights frets 0 to 24.
 - **The deck now draws bronner's routed fret_led board** (459.1 x 80, one piece) in place of the slab. It clears all three panels where it sits, and nothing touches it anywhere along its slide in from -X (checked every 10 mm). Its supply bay hangs under the -X end, x -605..-591, down to z -12.95. Nothing is under it there.
 - **Install:** with the keyhead (nut endplate) off, slide the board in from -X, +X end first, LEDs up, along the lips, until its corner notches meet the stop tabs. Plug the connector board's FRET LED lead into J1 from -Y before the keyhead goes back on. The keyhead's face then closes the -X end.
 - **Its leading (+X) bottom edge wants a 0.5 x 45 degree chamfer** to ride over a lip step between panels: a fab edge-bevel note, or file it by hand.
+
+## Grip threads and leadscrew model built by the shared helix helper (2026-12-03)
+
+Nothing changes at assembly. The collars' and plugs' spring grooves, and the drawn leadscrew, are now built by `cadkit.threads.helical_body` instead of a groove cut from the wall one turn at a time.
+
+- The groove is the true round arc now (it was 32 flats). Each part's volume moved by under 0.6 mm3, so already-printed collars and plugs are the same parts.
+- The thread fits (groove diameters and clearances) are unchanged.
+- All ten collars and ten plugs build in about 70 s where they took about 20 minutes.

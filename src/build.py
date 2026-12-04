@@ -129,7 +129,11 @@ PARTS = {
     "spring_saw_jig": (
     lambda: heal(_m("spring_saw_jig").body()),
     "tools/spring_saw_jig.step",
-    "TOOL — hacksaw jig for cutting each 20 in length of the nut spring stock (McMaster 9665K36) into 42-coil pieces (direct_bench.SPRING_COILS, 97.0) with one Quick-Grip and no vise or screws: one straight cut square to the axis parts the close-wound spring along one turn, its flat end butting the stop for the next piece. The guide rod jig's sibling: the stock rests in a diamond-tunnel guide -X of a 1.3 saw slot (McMaster 6927A16), the piece in a supported 90 deg V trough out to an end stop at 97.0 from the slot's +X face, clamped next to the slot through the LEADSCREW JIG'S CAP (saw_jig_cap, riding the spring on its notch's edges). PETG-GF, printed as drawn (table face on the bed)"),
+    "TOOL — hacksaw jig for cutting each 36 in stick of the nut spring stock (McMaster 9664K27 music wire since 2026-11-24) into 41-coil pieces (direct_bench.SPRING_COILS, 65.6) with one Quick-Grip and no vise or screws: one straight cut square to the axis parts the close-wound spring along one turn, its flat end butting the stop for the next piece. The guide rod jig's sibling: the stock rests in a diamond-tunnel guide -X of a 1.3 saw slot (McMaster 6927A16), the piece in a supported 90 deg V trough out to an end stop at 97.0 from the slot's +X face, clamped next to the slot through the LEADSCREW JIG'S CAP (saw_jig_cap, riding the spring on its notch's edges). PETG-GF, printed as drawn (table face on the bed)"),
+    "spring_gauge": (
+    lambda: heal(_m("spring_gauge").body()),
+    "tools/spring_gauge.step",
+    "TOOL — sets each string's screw tip at assembly now that the soft 9664K27 spring never closes near the travel: a 200 deg C round the spring, from the plug's stop flange to the collar's (spring_gauge.gauge_len, the nut at direct_bench.T_TIP), slipped on sideways; the spring pulls the collar onto it while the screw is threaded to the keyplate and backed off. One serves every string. PETG-GF, printed on its side, mouth up: 45 deg flats to a flat floor under the round (spring_gauge.GAUGE_UP)"),
     "key_seat_plate": (lambda: _m("direct_bench").key_seat_plate(), "steel/key_seat_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): keyhole v4's POCKET sheet, ONE per string under the 3 mm keyhole plate, on the yoke -- the outline with a lobe round each stack screw's Ø3.4 hole, the 3.2 slit, the Ø5.4 entry, and a 4.25 x 3.2 rectangle round the axis that only a hole-up ball fits. Not printed"),
     "wall_bar_blank": (lambda: _m("direct_bench").wall_bar_blank(), "steel/wall_bar.step", "HOT-ROLLED A-36 FLAT BAR, 1/4 x 3-1/2 in, x2, bought CUT TO LENGTH (Metals Depot F214312, direct_bench.bar_order_l, +-1/16): the chassis wall bar as we drill it -- the anchor's M4 tap-drill holes (Ø3.3) set off the +X END and the BOTTOM edge with a drill jig (wall_bar_drill_plate), tapped M4; the two M3 holes in EACH END drilled and tapped (wall_bar_drill_cap). Wire-wheel the mill scale, then zinc spray. Not printed"),
     "keyhole_plate": (lambda: _m("direct_bench").key_sheet(0), "steel/keyhole_plate.step", "LASER-CUT 304 STAINLESS, 3 mm, x10 (JLCCNC, no finish): the direct-drive yoke's roof, over the 3 mm key_seat_plate (3 + 3 = 6; keyhole v4: the ball sits hole up in its pocket). The ball pulls on this one. The string's ball end bears on it; a lobe round each of the stack's two Ø3.4 CLEAR holes (no tapping, at +-Y over the nut flange's own holes): the M3 x 35s go in from +X, heads on this plate, through the yoke and the flange into inserts used as nuts on the collar's lip. Not printed"),
@@ -182,6 +186,10 @@ def _declared():
         (["screw_spin_jig"], _m("direct_bench").COLLAR_A_UP,
          "direct_bench.COLLAR_A_UP — as collar A, its -X face on the bed: the flat cap bridges the bore, "
          "the hex stands on it, the pockets peaked +X as the collar's"),
+        (["spring_gauge"], _m("spring_gauge").GAUGE_UP,
+         "spring_gauge.GAUGE_UP — on its side, the floor on the bed and the mouth up (user, 2026-12-03: "
+         "standing on an end it is a 110 tall tower): the round below its 45 deg points runs on as 45 deg "
+         "flats to the floor"),
         (["saw_jig_cap"], SJG.CAP_UP,
          "saw_jig.CAP_UP — as drawn: the rod notch's two 45 deg faces rise off the bed, the "
          "pad pocket opens up"),
@@ -891,6 +899,16 @@ def _web_view(comps, build_n, publish=True):
 _FAMILY_STEM = {"collar_a": "clamp_collar", "collar_b": "clamp_collar"}
 
 
+def _adapter(k):
+    """Body adapter `k`, kept on the body's frame. The frame is read HERE, at build time: it needs
+    the whole drive (body_box -> every string's parts), and reading it while PARTS was being made
+    built every string's parts on import -- `--part collar` took half an hour after a cadkit edit
+    (2026-11-24)."""
+    from . import body_adapter_v2 as BA
+    from cadkit.kept import kept
+    return kept(BA.adapter, k, tuple(sorted(BA.frame().items())))
+
+
 def _direct_parts():
     """The direct instrument's own parts: each per-string printed part, one per string that has
     it, as drawn at T_OPEN; a family's members print from ONE STEP PER DISTINCT SHAPE
@@ -928,12 +946,13 @@ def _direct_parts():
                           "PETG-GF -- the +X ENDPLATE (rod plate, axles, lanes, the bars' ends). "
                           "PRINTED +X -> -X. src.direct_bench._endplate")
     out["anchor"] = (partial(kept, DB._anchor), "steel/anchor.step",
-                        "STAINLESS SHEET, laser cut and bent -- the spring anchor tray, on 8 "
-                        "M4 x 10 into the wall bars. Not printed")
+                        "COLD-ROLLED STEEL SHEET, 4 mm, laser cut and bent by JLCCNC -- the spring "
+                        "anchor tray, on 8 M4 x 10 into the wall bars; cold-galvanizing spray "
+                        "before fitting. Not printed")
     # THE BODY ADAPTERS (user, 2026-11-17), one a corner, each its own STEP
     from . import body_adapter_v2 as BA
     for k, ex, ey in BA.corners():
-        out[f"adapter_{k}"] = (partial(kept, BA.adapter, k, tuple(sorted(BA.frame().items()))), f"petg-gf/adapter_{k}.step",
+        out[f"adapter_{k}"] = (partial(_adapter, k), f"petg-gf/adapter_{k}.step",
                                f"PETG-GF -- body adapter, {'+X' if ex > 0 else '-X'}/{'+Y' if ey > 0 else '-Y'} "
                                "corner: the v1 leg half (blind mortise, latch pocket) under two X "
                                "tenons that slide into the body and the endplate. src.body_adapter_v2")

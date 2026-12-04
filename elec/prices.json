@@ -53,8 +53,30 @@
       "usd": 33.99,
       "qty": 10,
       "verified": "v",
+      "per_instrument": 0,
+      "what": "OUT OF THE BOM 2026-11-26 (user: \"The BOM we can update, the servo42D remains my stand in and what we design around for now\"): the CAD and the user's own instrument keep it (run open loop); the BOM prices motor_42cm06 + motor_driver_tmc2209 instead. MKS SERVO42D CAN MT (board + MOTOR) -- makerbase3d.com variant table, in stock 2026-09-30. MB is the BOARD ONLY at $22.99 and is the wrong SKU."
+    },
+    "motor_42cm06": {
+      "usd": 8.7826,
+      "qty": 100,
+      "verified": "v",
       "per_instrument": 10,
-      "what": "MKS SERVO42D CAN MT (board + MOTOR) -- makerbase3d.com variant table, in stock 2026-09-30. MB is the BOARD ONLY at $22.99 and is the wrong SKU."
+      "vendor": "JLCMC",
+      "sku": "42CM06 (Leadshine, BR1841)",
+      "date": "2026-11-25",
+      "order": "100 x 42CM06 at $8.7826 flat (no quantity breaks) = $878.26, 'In Stock', ships within 7 days, read 2026-11-25. Shipping on landed.jlcmc_motors.",
+      "what": "BOM MOTOR from 2026-11-26 (user): Leadshine 42CM06 NEMA17, 1.8 deg, 42 mm flange, 47 long, 2.5 A, 0.9 ohm / 1.6 mH, 0.6 N.m, open loop on a TMC2209 (motor_driver_tmc2209). PRICE ONLY: the model still draws the SERVO42D (53.4 long) and the bay is sized for it; the 42CM06 CAD re-author is parked (user 2026-11-26)."
+    },
+    "motor_driver_tmc2209": {
+      "usd": 1.71,
+      "qty": 100,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "JLCPCB parts",
+      "sku": "TMC2209 C2150710",
+      "date": "2026-11-24",
+      "order": "100 at $1.71 (JLCPCB parts, qty 100, read 2026-11-24).",
+      "what": "PLACEHOLDER until the connector board carries them: one TMC2209 per motor (the open-loop drivers that replace the SERVO42D's own board). They are not on any routed board yet, so the board line does not count them; their passives, the CH32V203 that steps them, the board area and assembly, and the 30.5% PCB tariff are NOT in this line. Move into the board count once placed."
     },
     "psu_usbc_65w": {
       "usd": 29.99,
@@ -177,7 +199,7 @@
       "per_instrument": 0,
       "vendor": "McMaster-Carr",
       "sku": "91292A114",
-      "what": "SUPERSEDED 2026-11-23, per_instrument 0: both uses are gone -- the belt clamps' draw screws went with the belt (direct drive), and the Raspberry Pi hold-down went with the Pi (the CM5 sits on the brain board). M3x12 socket head cap screw (ISO 4762, 2.5 mm key) -- the belt clamps' draw screws, one per string, and the Raspberry Pi's hold-down through its own mounting hole (forced into the 2.7 hole, head on the board, tip hanging in clearance under the insert: electronics.pi_hold_bore). $7.11 per pack of 100, read off McMaster 2026-10-07."
+      "what": "RECOUNT 2026-11-25 (later): 40 -> 0: the motor mounts went to M3 x 10 (MOTOR_M3_L, boss 2; m3_shcs_10). RECOUNT 2026-11-25: 0 -> 40: the motor mount screws, four per motor through the plate's bosses into the NEMA17 face (direct_bench.MOTOR_M3_L, _mplate; designed 2026-11-18 but never drawn, so the 11-23 recount by part name missed them). Earlier (11-23): both uses are gone -- the belt clamps' draw screws went with the belt (direct drive), and the Raspberry Pi hold-down went with the Pi (the CM5 sits on the brain board). M3x12 socket head cap screw (ISO 4762, 2.5 mm key) -- the belt clamps' draw screws, one per string, and the Raspberry Pi's hold-down through its own mounting hole (forced into the 2.7 hole, head on the board, tip hanging in clearance under the insert: electronics.pi_hold_bore). $7.11 per pack of 100, read off McMaster 2026-10-07."
     },
     "m3_insert": {
       "usd": 0.2182,
@@ -322,7 +344,7 @@
       "vendor": "JLCCNC (sheet metal)",
       "date": "2026-11-20",
       "sku": "nut_head_plate (nut_flex_study.head_plate)",
-      "order": "10 x laser-cut 304, 6 mm: $18.50 (instant quote 2026-11-20). Shipping on jlccnc_shipping.",
+      "order": "10 x laser-cut 304, 6 mm: $18.50 (instant quote 2026-11-20). Shipping on jlccnc_shipping. SOURCING FINAL (user 2026-11-25): JLCCNC -- laser-cut holes on the string pitch beat hand-drilling 304; re-quote from the current STEP before ordering.",
       "what": "The nut end's HEAD PLATE, one per instrument: 6 mm 304, the ten clamp screws' disc stacks push on it, GREEN's X stop; no screws, the printed endplate locates it."
     },
     "jlccnc_shipping": {
@@ -361,15 +383,15 @@
       "per_instrument": 20,
       "vendor": "McMaster-Carr",
       "sku": "91292A033",
-      "what": "M3x35 socket head cap screw (18-8, ISO 4762, partially threaded) -- 2026-11-23: the STACK screws, two per string, plates -> yoke -> nut flange -> collar lip into an insert used as a nut (the stack without ears; the M3 x 40s and M3 x 10 pins they replace were never priced). The anchor ties this line was for went to M3 x 40 on 2026-11-17 (direct_bench.TIE_L) and have NO line yet (recount). $5.39 per pack of 25, read off McMaster 2026-11-16."
+      "what": "2026-11-25: M3 x 40 tried here to share TIE_L's SKU, but its tip hits the spring's coil in the collar's grip -- stays 35. M3x35 socket head cap screw (18-8, ISO 4762, partially threaded) -- 2026-11-23: the STACK screws, two per string, plates -> yoke -> nut flange -> collar lip into an insert used as a nut (the stack without ears; the M3 x 40s and M3 x 10 pins they replace were never priced). The anchor ties this line was for went to M3 x 40 on 2026-11-17 (direct_bench.TIE_L) and have NO line yet (recount). $5.39 per pack of 25, read off McMaster 2026-11-16."
     },
     "m3_shcs_10": {
       "usd": 0.0711,
       "verified": "v",
-      "per_instrument": 29,
+      "per_instrument": 69,
       "vendor": "McMaster-Carr",
       "sku": "91292A113",
-      "what": "2026-12-03: +1, the optical lid's -Y ear (deck_v2_region.EAR_SCREW). M3x10 socket head cap screw (18-8, ISO 4762) -- the anchor collars' clamp screws (2026-11-16): one per collar, head sunk in the body, across the split into the collar's M3 insert. 10 collar B + 8 collar A (stations 0's two strings use the coupler as collar A) + 10 couplers (the collar's clamp, 2026-11-16). (The 10 grip-sleeve locks of 2026-11-16 went with the sleeves on 2026-11-17.) $7.11 per pack of 100, read off McMaster 2026-11-16."
+      "what": "69 = 68 (RECOUNT 2026-11-25: 28 -> 68, the motor mounts joined, four per motor, MOTOR_M3_L = 10, the plate's bosses 2) + 1 (2026-12-03: the optical lid's -Y ear, deck_v2_region.EAR_SCREW). M3x10 socket head cap screw (18-8, ISO 4762) -- the anchor collars' clamp screws (2026-11-16): one per collar, head sunk in the body, across the split into the collar's M3 insert. 10 collar B + 8 collar A (stations 0's two strings use the coupler as collar A) + 10 couplers (the collar's clamp, 2026-11-16). (The 10 grip-sleeve locks of 2026-11-16 went with the sleeves on 2026-11-17.) $7.11 per pack of 100, read off McMaster 2026-11-16."
     },
     "disc_spring_96445k101": {
       "usd": 0.2683,
@@ -387,25 +409,25 @@
       "verified": "m",
       "per_instrument": 10,
       "vendor": "McMaster-Carr",
-      "sku": "TBD -- ISO 4762 M3 x 25",
+      "sku": "91292A020 (18-8, partially threaded, 18 thread; pack of 100 $10.34, 2026-11-25)",
       "order": "ESTIMATE ~ the M3 x 30's $0.1228 a screw; read the page before ordering.",
       "what": "M3 x 25 socket head cap screw (ISO 4762; nut_flex_study.SCREW_L) -- the nut clamp screws, one per string, head on its disc stack, into the shoe's square nut (nut_screw)."
     },
     "m3_shcs_16": {
       "usd": 0.1,
       "verified": "m",
-      "per_instrument": 7,
+      "per_instrument": 3,
       "vendor": "McMaster-Carr",
-      "sku": "TBD -- ISO 4762 M3 x 16",
+      "sku": "91292A115 (18-8, fully threaded; pack of 100 $8.44, 2026-11-25)",
       "order": "ESTIMATE; read the page before ordering.",
-      "what": "2026-12-01: 4 -> 7: +3 pickup height jacks (deck_layout.JACK_SCREW_L), heads captured in the pickup piece. M3 x 16 socket head cap screw -- the nut endplate's bar clamp, two in each tapped wall-bar end (nut_bar_m3; bar_screw_len(-1) = 16)."
+      "what": "3: the pickup height jacks only (2026-12-01, deck_layout.JACK_SCREW_L, heads captured in the pickup piece). RECOUNT 2026-11-25 took the bar clamp's four off this length: bar_screw_len(-1) is now 20 (m3_shcs_20). Was listed for: M3 x 16 socket head cap screw -- the nut endplate's bar clamp, two in each tapped wall-bar end (nut_bar_m3; bar_screw_len(-1) = 16)."
     },
     "m3_shcs_40": {
       "usd": 0.22,
       "verified": "m",
       "per_instrument": 20,
       "vendor": "McMaster-Carr",
-      "sku": "TBD -- ISO 4762 M3 x 40",
+      "sku": "91292A024 (18-8, partially threaded, 18 thread; pack of 25 $4.58, 2026-11-25)",
       "order": "ESTIMATE ~ the M3 x 35's $0.2156; read the page before ordering.",
       "what": "M3 x 40 socket head cap screw (direct_bench.TIE_L, since 2026-11-17) -- the anchor ties, two per string: heads on the lid, through the housing's posts, the tie spacers and the plate into the plug's inserts (hb). Was counted on m3_shcs_35 until 2026-11-23."
     },
@@ -414,7 +436,7 @@
       "verified": "m",
       "per_instrument": 10,
       "vendor": "McMaster-Carr",
-      "sku": "TBD -- DIN 562 M3 thin square nut",
+      "sku": "97259A101 (pack of 100 $7.20, 2026-11-25)",
       "order": "ESTIMATE; read the page before ordering.",
       "what": "M3 thin square nut, 5.5 across x 1.8 (DIN 562; nut_flex_study NUT_S / NUT_M) -- in each shoe's window, the clamp screw's nut (nut_sqnut)."
     },
@@ -423,7 +445,7 @@
       "verified": "m",
       "per_instrument": 4,
       "vendor": "McMaster-Carr",
-      "sku": "TBD -- M4 F-F hex standoff, 7 hex, 40 long, steel",
+      "sku": "94868A189 (18-8, 6 mm hex -- no 7 mm hex M4x40 at McMaster; $4.55 each, 2026-11-25)",
       "order": "ESTIMATE; read the page before ordering.",
       "what": "M4 female-female hex standoff, 7 across flats, 40 long, steel (nut_flex_study SO_L, TIE_SPECS M4) -- the nut end's ties, datum to floor, two each side (nut_standoff)."
     },
@@ -437,20 +459,21 @@
       "what": "M3 flat washer, 3.2 x 7 x 0.5 (direct_bench.EP_WASHER) -- under the bar-clamp screws' heads, four at each endplate (bar_washer, nut_bar_washer)."
     },
     "tie_spacer": {
-      "usd": 0.0695,
+      "usd": 0.111,
       "verified": "v",
       "per_instrument": 20,
-      "vendor": "Ace Hardware",
-      "sku": "K&S 8104 (3/16 in OD x 0.014 wall aluminium tube, 12 in)",
-      "what": "FRUGAL 2026-11-24 (user: \"the tie spacers sound pretty easy to do ourselves since aluminum is easy to cut\"): the anchor ties' spacers, two per string, lip to plate, CUT FROM TUBE to 13 (direct_bench.TIE_SPACER): one 12 in length makes the instrument's 20 with the kerfs. OD 4.76 / ID 4.05 (loose on the M3: compression only). $1.39 a length ($0.0695 a spacer, 20 a length), read off acehardware.com (5024005) 2026-11-24. Replaces McMaster 94669A107 (OD 4.5 / ID 3.2 / 13, $0.65 each, $13.00 an instrument)."
+      "vendor": "McMaster-Carr",
+      "sku": "7237K16 (3/16 in OD x 0.014 wall aluminium tube, 1 ft)",
+      "what": "FRUGAL 2026-11-24: the anchor ties' spacers, two per string, lip to plate, CUT FROM TUBE to 13 (direct_bench.TIE_SPACER): one 1 ft length makes an instrument's 20 with the kerfs. OD 4.76 / ID 4.04 (loose on the M3: compression only, clamped). $2.22 a foot ($0.111 a spacer), in the McMaster order with no change to its shipping (a 6 ft length added $40.51 long-parcel; 1 ft lengths add nothing), read in the order 2026-11-24. Same tube as K&S 8104 (Ace, $1.39) without a separate shipment. Replaces McMaster 94669A107 (to length, $0.49 each at 200: $10.81 an instrument landed).",
+      "date": "2026-11-24"
     },
     "m3_shcs_20": {
       "usd": 0.0969,
       "verified": "v",
-      "per_instrument": 4,
+      "per_instrument": 8,
       "vendor": "McMaster-Carr",
       "sku": "91292A123",
-      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 8 -> 4: bar_m3: the +X endplate's four (bar_screw_len(1) = 20); the nut end's four are M3 x 16 (m3_shcs_16). M3x20 socket head cap screw (18-8, ISO 4762) -- the direct-drive endplates' bar clamp, four per endplate into the tapped wall-bar ends. $9.69 per pack of 100, read off McMaster 2026-11-12."
+      "what": "RECOUNT 2026-11-25: 4 -> 8: the nut end's four are also M3 x 20 now (bar_screw_len(-1) = 20). RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 8 -> 4: bar_m3: the +X endplate's four (bar_screw_len(1) = 20); the nut end's four are M3 x 16 (m3_shcs_16). M3x20 socket head cap screw (18-8, ISO 4762) -- the direct-drive endplates' bar clamp, four per endplate into the tapped wall-bar ends. $9.69 per pack of 100, read off McMaster 2026-11-12."
     },
     "guide_rod_3_16": {
       "usd": 1.2423,
@@ -470,10 +493,28 @@
       "order": "2 x $15.46 (1 ft length) = $30.92 for 6 axles, 5 needed; read off the product page and cart 2026-11-13",
       "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 5 -> 4: bend_axle_ra/rb/rc + bridge_axle (AXLE_L 100); the keyhead's 83 mm wrap rod went with it. O8 304 stainless rod, cold worked, -0.036/0, Rockwell B80 -- cut into THREE 100 mm axles per foot (user, 2026-11-13: not linear-motion duty, so not the $10.18 6459K118 420 linear shaft). Five per instrument: the three bend rows and the bridge axle in the endplate (direct_bench.AXLE_L) at 100, and the nut end's wrap rod cut to 83 (nut_block_v2.ROD_L: the block is the fretboard's 85.5 width, user 2026-11-13). Chamfer the sawn ends. Slip fit in the 688ZZ bore (up to 0.036 clear) and softer than the hardened shaft: watch for inner-race creep wear on the bench."
     },
+    "anchor_plate": {
+      "usd": 5.01,
+      "verified": "v",
+      "per_instrument": 1,
+      "vendor": "JLCCNC (sheet metal)",
+      "sku": "steel/anchor.step (direct_bench._anchor)",
+      "order": "10 x = $50.10, cold-rolled steel, no finish, 4-day build; JLCCNC instant quote 2026-11-24 (uploaded, saved, nothing ordered). Same quote in 304: $85.80 ($53.70 material + $32.10 machining). Shipping alone for the 10 (8.89 kg, UPS Express Saver DDP): $106.30 -- NOT in this line: it belongs on jlccnc_shipping once the final JLCCNC basket is measured.",
+      "what": "FIRST PRICED 2026-11-24. The anchor plate, one per instrument: the 4 mm tray (web 156.7 x 90, 16 mm folds on all four sides), laser-cut and bent by JLCCNC in COLD-ROLLED STEEL (user, 2026-11-24, frugal: the bent tray kept over a DIY 1/4 in flat bar -- 43 accurate holes are worth the ~$5-9), painted with cold-galvanizing spray before fitting. Was planned in 304 and never in the total."
+    },
+    "drive_spring_9664k27": {
+      "usd": 0.6723,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "McMaster-Carr",
+      "sku": "9664K27 (36 in)",
+      "order": "8 x $8.74 (36 in stick) = $69.92 for 100 pieces at 13 a stick (10 instruments); price read off mcmaster.com/extension-spring-stock 2026-11-24",
+      "what": "FRUGAL 2026-11-24 (user: \"Let's try to get the 29 coil 1.6 version working\"): music-wire extension spring STOCK, 0.625in OD, 0.063in wire, 2.32 lb initial tension, 36in -- the direct drive's assist springs, one per string, cut into 41-coil pieces (29 working + 6 grip turns each end; direct_bench.SPRING_COILS): 56 N at slack, 53 at open, 44 at full raise. Grip on the 1.6 wire NOT YET BENCH-PROVEN. Rust: PTFE dry film. Replaces 9665K36 302 stainless ($63.84 an instrument)."
+    },
     "drive_spring_9665k36": {
       "usd": 6.384,
       "verified": "v",
-      "per_instrument": 10,
+      "per_instrument": 0,
       "vendor": "McMaster-Carr",
       "sku": "9665K36",
       "order": "2 x $31.92 (20 in length) = $63.84 for 10 pieces, 5 per length; read off the product page and cart 2026-11-13",
@@ -8646,6 +8687,18 @@
     }
   },
   "landed": {
+    "jlcmc_motors": {
+      "vendor": "JLCMC",
+      "ships_from": "CN",
+      "order_usd": 878.26,
+      "shipping_usd": 462.01,
+      "tax_usd": null,
+      "tariff_usd": null,
+      "ddp": true,
+      "verified": "v",
+      "what": "100 x 42CM06 (motor_42cm06). UPS Express Saver DDP $462.01 for the motors ALONE, read 2026-11-25: an UPPER BOUND -- they are meant to ride in the merged JLC cart, whose shipping share has not been read. DUTY OPEN: the checkout shows it only at payment, not read; whether DDP's line already holds it is unknown. Do not guess either.",
+      "counted_in_unit_price": false
+    },
     "_note": [
       "SHIPPING, SALES TAX AND TARIFF, measured at real checkouts on 2026-09-30 with the",
       "user's own address (Berkeley CA 94702) and a TEN-INSTRUMENT order in the cart.",
@@ -8689,7 +8742,7 @@
       "tax_pct": 0.0,
       "ddp": false,
       "verified": "v",
-      "what": "100 x SERVO42D CAN MT (10 per instrument) = $3,399.00 -- free shipping (10-16 d); paid options 4PX $8.99, DHL/UPS $22.80, standard $3.99. No tax collected at checkout.",
+      "what": "OUT OF THE BOM 2026-11-26 (motor_42cm06 replaces it; zero freight and tax either way). 100 x SERVO42D CAN MT (10 per instrument) = $3,399.00 -- free shipping (10-16 d); paid options 4PX $8.99, DHL/UPS $22.80, standard $3.99. No tax collected at checkout.",
       "counted_in_unit_price": false
     },
     "jlcpcb_boards": {

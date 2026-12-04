@@ -35,43 +35,43 @@
   },
   "collar_0": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_1": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_2": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_3": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_4": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_5": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_6": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_7": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_8": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_9": {
    "material": "pctg",
-   "volume_mm3": 4658.9
+   "volume_mm3": 4448.4
   },
   "collar_a_0": {
    "material": "petg-gf",
@@ -147,43 +147,43 @@
   },
   "coupler_0": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_1": {
    "material": "petg-gf",
-   "volume_mm3": 4992.6
+   "volume_mm3": 4993.7
   },
   "coupler_2": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_3": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_4": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_5": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_6": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_7": {
    "material": "petg-gf",
-   "volume_mm3": 4992.6
+   "volume_mm3": 4993.7
   },
   "coupler_8": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "coupler_9": {
    "material": "petg-gf",
-   "volume_mm3": 4771.2
+   "volume_mm3": 4772.3
   },
   "endplate": {
    "material": "petg-gf",
@@ -291,43 +291,43 @@
   },
   "mplate_0": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_1": {
    "material": "petg-gf",
-   "volume_mm3": 6005.8
+   "volume_mm3": 5540.9
   },
   "mplate_2": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_3": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_4": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_5": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_6": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_7": {
    "material": "petg-gf",
-   "volume_mm3": 6005.8
+   "volume_mm3": 5540.9
   },
   "mplate_8": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "mplate_9": {
    "material": "petg-gf",
-   "volume_mm3": 6159.6
+   "volume_mm3": 5770.1
   },
   "pin_drill_bushing_pilot": {
    "material": null,
@@ -355,43 +355,43 @@
   },
   "plug_0": {
    "material": "petg-gf",
-   "volume_mm3": 7943.7
+   "volume_mm3": 5183.3
   },
   "plug_1": {
    "material": "petg-gf",
-   "volume_mm3": 7562.3
+   "volume_mm3": 4872.9
   },
   "plug_2": {
    "material": "petg-gf",
-   "volume_mm3": 7621.4
+   "volume_mm3": 4929.6
   },
   "plug_3": {
    "material": "petg-gf",
-   "volume_mm3": 7430.3
+   "volume_mm3": 4784.0
   },
   "plug_4": {
    "material": "petg-gf",
-   "volume_mm3": 7843.9
+   "volume_mm3": 5097.9
   },
   "plug_5": {
    "material": "petg-gf",
-   "volume_mm3": 7484.7
+   "volume_mm3": 4820.0
   },
   "plug_6": {
    "material": "petg-gf",
-   "volume_mm3": 7430.3
+   "volume_mm3": 4784.0
   },
   "plug_7": {
    "material": "petg-gf",
-   "volume_mm3": 9633.2
+   "volume_mm3": 5685.9
   },
   "plug_8": {
    "material": "petg-gf",
-   "volume_mm3": 9984.4
+   "volume_mm3": 5962.7
   },
   "plug_9": {
    "material": "petg-gf",
-   "volume_mm3": 10231.1
+   "volume_mm3": 6162.4
   },
   "ream_jig": {
    "material": null,
@@ -409,9 +409,13 @@
    "material": null,
    "volume_mm3": 4105.7
   },
+  "spring_gauge": {
+   "material": null,
+   "volume_mm3": 11042.0
+  },
   "spring_saw_jig": {
    "material": null,
-   "volume_mm3": 66045.5
+   "volume_mm3": 56634.4
   },
   "ui_clamp": {
    "material": "petg-gf",
