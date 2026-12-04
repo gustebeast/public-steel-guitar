@@ -485,9 +485,9 @@ BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
 TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
                                              # the board's top edge. z 1.1 keeps a bead over the rail's cavity
-HOOKS_X = ((1.0, 7.0), (-47.0, -41.0))       # the housing's clips (the cap carries the last 6): the terminals go between
+HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_H - CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 2.35: magnet face to the sensing point
-HDR_X0, HDR_GAP = -8.0, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
+HDR_X0, HDR_GAP = -16.6, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
 BOARD_X = (-53.0, 7.0)                       # 60 long (bronner 12-03: about 59): 6 onto the cap's side, its +X end
                                              # on the stop a bead short of the housing's front
