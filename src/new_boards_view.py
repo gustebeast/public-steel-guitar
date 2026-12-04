@@ -429,6 +429,9 @@ def header_pose(board: str, ref: str) -> tuple:
         from . import ui_panel as U, direct_bench as DB
         cx, cy = U.board_centre()
         return (cx + (x0 + x1) / 2, cy + DB.ui_parts()[1] + (y0 + y1) / 2, U.board_z0() + zf)
+    if board == "fret_led":
+        from . import fret_light as FL, deck_v2 as DK
+        return (FL.board_cx("all") + (x0 + x1) / 2, (y0 + y1) / 2, DK.BOARD_BOT + zf)
     if board.startswith("fret_led_"):
         from . import fret_light as FL, deck_v2 as DK
         panel = {v: k for k, v in FL.BOARD_NAME.items()}[board]

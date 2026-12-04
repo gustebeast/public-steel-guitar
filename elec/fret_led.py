@@ -261,10 +261,10 @@ RET_LANE0, RET_LANE = 3.05, 0.40     # the returns' lanes beside the column
 # from its own, and 7.70 is then exactly one lane between the two groups.
 NARROW = {"own_out": (3.10, 3.40), "lane0": 3.10, "lane": 0.30, "w": 0.15}
 FEED_W = 0.25
-LINK_DY = -3.65                      # the 0 ohm link, under the driver's two NC pins
+LINK_DY = -3.70                      # the 0 ohm link, under the driver's two NC pins: 1.00 off its lands (A34)
 ROOT_DY = -2.85                      # its feed-side via, between the link and those pins
 LEG_DX, LEG_DY = 2.90, -1.90         # a flank's own feed via, beside the driver
-BULK_DY = -5.40
+BULK_DY = -5.45                      # 0.30 between its courtyard and the link's (the link moved 0.05 for A34)
 # the driver's own column (see _own_tracks), x from the driver's centre:
 OWN_IN = (1.75, 2.20)                # two link lanes a side on In1, between the heat
                                      # pad's vias and the flank feed's via
@@ -442,6 +442,56 @@ PIN_VOLTS = BC.pin_volts(FL.POGO_MPN, ("0R", "3k3", "1k 1%", "100k 1%", "200k 1%
                                        "7k68 1%"))
 
 
+ALL = "all"                          # the v2 deck's one board (src/fret_light.BOARD_NAME)
+BAY_AXIS_DX = 1.90                   # the bay's column off the middle of the gap between rows 0 and 1
+# the line the v2 board's bay is laid out from, standing for the keyhead board's -Y edge: 11 mm
+# further in, so J1's mouth is at y -23.2 -- its plug and leads clear the deck's lip (parts on
+# the back keep inside |y| 38.5) and the fuse at the block's far end stays inside it too
+BAY_EDGE_Y = -24.20
+MOUNTING_ALL = {
+    "into": "the v2 deck's cradle (src/deck_v2.py): the board slides in +X from the nut end on "
+            "the two rails' 45 degree lips",
+    "locate": {
+        "x": {"by": "the nut endplate's face at -X, the two corner tabs in the board's +X notches",
+              "play": 0.5},
+        "y": {"by": "the two rails, one each side (deck_v2 PLAY)", "play": 0.3},
+        "z": {"by": "the rails' lips under both long edges, the deck's comb walls over the top "
+                    "face", "play": 0.3},
+    },
+    "retain": [
+        {"by": "plastic", "what": "the deck's rails and lips along both long edges, and the two "
+                                  "+X corner tabs"},
+        {"by": "part", "what": "the nut endplate, screwed to the body: it closes the -X end the "
+                               "board slid in from"},
+    ],
+}
+
+
+def _trios(panel, zs):
+    """[(trio, di)] the zones each driver takes and which of them it stands on.
+
+    Threes, the driver on the middle one; a short pair's driver is on its -X fret. The v2
+    board has 25 rows on nine drivers: a pair at each end, turned so the driver is the INNER
+    fret of each (fret 1 and fret 23) -- a driver on fret 0 or fret 24 would stand 3 mm from the
+    board's end, where there is no room for its stitching vias (the keyhead board's lesson)."""
+    if panel != ALL:
+        out = [zs[i:i + 3] for i in range(0, len(zs), 3)]
+        return [(tr, 1 if len(tr) == 3 else 0) for tr in out]
+    assert len(zs) == 25, len(zs)
+    return ([(zs[0:2], 1)] + [(zs[i:i + 3], 1) for i in range(2, 23, 3)] + [(zs[23:25], 0)])
+
+
+def _idle_by_driver(trios):
+    """{driver number: its output pins no fret uses}."""
+    out = {}
+    for k, (trio, di) in enumerate(trios):
+        used = {max(-1, min(1, s - di)) for s in range(len(trio))}
+        idle = [p for side in (-1, 0, 1) if side not in used for p in ZONE_OUTS[side]]
+        if idle:
+            out[k + 1] = tuple(idle)
+    return out
+
+
 def _idle_outs(n_drv, n_zone):
     """Outputs of the LAST driver that no fret uses: a short trio sits at sides 0 and +1
     (see build), so the -X zone's four are the idle ones."""
@@ -463,6 +513,20 @@ def _unconnected(panel, n_drv, n_zone):
         d["J1.MP"] = "the socket's two mounting lands: solder only"
     else:
         d["U%d.[56]" % n_drv] = "SCKO / SDTO of the last driver in the chain"
+    return d
+
+
+def _unconnected_all(trios):
+    n_drv = len(trios)
+    d = {"U[1-%d]" % n_drv: {"pins": "3 4 14 17",
+                             "why": "TLC5971 RGE: no internal connection (SBVS146D)"}}
+    for k, idle in _idle_by_driver(trios).items():
+        d["U%d" % k] = {"pins": " ".join(str(p) for p in idle),
+                        "why": "constant-current sinks no fret uses (25 rows on %d drivers, a "
+                               "pair at each end): left open, GS data 0" % n_drv}
+    d["U10.8"] = "LMR33630 PG: an open drain, left open as its sheet allows"
+    d["J1.MP"] = "the socket's two mounting lands: solder only"
+    d["U%d.[56]" % n_drv] = "SCKO / SDTO of the last driver in the chain"
     return d
 
 
@@ -521,6 +585,18 @@ CELL_BULK = dict({ref: BC.BULK[role] for role, ref in BULK_REFS.items()}, **{
     "TP2": (+12.50, +5.00, 0.0),     # the rail, beside the output bulk
 })
 cell_org = []                        # (origin, turn) of the cell as _supply placed it
+# every part of the bay: what moves, and on the v2 board turns over, as one block
+BAY_REFS = ("J1", "F1", "U10", "L1", "R10", "R11", "R12", "R21", "R22", "TP1", "TP2", "TP3",
+            "C30", "C31", "C32", "C33", "C34", "C35", "C36", "C37", "C38")
+BACK_ROT = lambda rot: (180.0 - rot) % 360.0       # noqa: E731 -- a turned-over part's angle
+_SWAP = {"F.Cu": "B.Cu", "B.Cu": "F.Cu", "In1.Cu": "In2.Cu", "In2.Cu": "In1.Cu"}
+
+
+def _over(axis_x, tracks=(), vias=()):
+    """Laid copper turned over with the bay: mirrored about x = axis_x, the stack reversed."""
+    tr = [(n, _SWAP[l], w, [(round(2 * axis_x - x, 4), y) for x, y in pts]) for n, l, w, pts in tracks]
+    vs = [(v[0], round(2 * axis_x - v[1], 4)) + tuple(v[2:]) for v in vias]
+    return tr, vs
 
 
 def _r(ref, value, desc, fp=R_FP):
@@ -559,7 +635,7 @@ def zones_for(x_lo, x_hi):
                   key=lambda t: t[1])
 
 
-def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx):
+def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx, edge_y=None):
     """The bay: harness in, fused, 24 V -> 14.5 V, at the board's -X end.
 
     ⚠ AT THE -X END BECAUSE THAT IS THE FAR END FROM THE PICKUP (docs/fret-led.md 6.3
@@ -734,6 +810,9 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx):
     # exchange the cell keeps one shape on both boards, with its ground and input slabs
     # taking the bulk capacitors in.
     bx0, bx1 = bay_x0 - cx, bay_x1 - cx
+    # edge_y: the line the bay is laid out from in place of the board's -Y edge (the v2 board's
+    # bay is on the back, inboard of the deck's lips, and the whole block moves +Y with it)
+    dy_bay = 0.0 if edge_y is None else edge_y + FL.BOARD_HALF_W
     mouth = -FL.BOARD_HALF_W + 1.0
     # 5.25 from the board edge: 1.07 between the board edge and the feedback pair's far
     # courtyard on one side, and the whole rest of the bay for the test pads on the other
@@ -760,6 +839,12 @@ def _supply(place, fps, gnd, v24, vrail, bay_x0, bay_x1, cx):
         + [(r, C12_FP) for r in ("C30", "C31", "C36", "C37")]
         + [(r, C_FP) for r in ("C32", "C33", "C34", "C35", "C38")]
         + [(r, TP_FP) for r in ("TP1", "TP2", "TP3")]))
+    if dy_bay:
+        org = (org[0], org[1] + dy_bay)
+        for ref in list(fps):
+            if ref in place and (ref in BAY_REFS):
+                x, y, rot = place[ref]
+                place[ref] = (x, round(y + dy_bay, 4), rot)
     cell_org[:] = [org, turn]
     assert bx1 - bx0 >= 9.0, "the bay is %.2f mm long and J1 plus the buck needs 9" % (
         bx1 - bx0)
@@ -1139,9 +1224,12 @@ def build(panel):
     name = FL.BOARD_NAME[panel]
     skidl.reset()
     x_lo, x_hi = FL.panel_range(panel)
-    zs = zones_for(x_lo, x_hi)
+    zs = FL.rows_all() if panel == ALL else zones_for(x_lo, x_hi)
     assert zs, "%s: fret_light gives this panel no lit frets" % name
-    n_drv = (len(zs) + 2) // 3
+    trios = _trios(panel, zs)
+    n_drv = len(trios)
+    harness = panel in (HARNESS, ALL)
+    board_w = 2.0 * FL.half_w(panel)
     xs = [x for _n, x in zs]
     bnd = FL._boundaries(xs, x_lo, x_hi)
     # ⚠ THE COMB'S WALLS, FOR check_walls -- NOT `bnd`. `xs` runs keyhead end first and
@@ -1153,6 +1241,10 @@ def build(panel):
     comb = FL._boundaries(sorted(xs, reverse=True), x_lo, x_hi)
     if panel == "mid":
         comb = comb[1:]
+    if panel == ALL:
+        # the v2 deck's walls: one midway between every two rows, none past either end row
+        # (the nut block is the -X end, the panels' own end wall stands beyond the board)
+        comb = [(a + b) / 2.0 for a, b in zip(xs, xs[1:])]
     x0, x1 = FL.board_span(panel)
     cx = FL.board_cx(panel)
     length = x1 - x0
@@ -1163,18 +1255,41 @@ def build(panel):
     place, fps = {}, {}
     seam = {"+14V5": vrail, "GND": gnd,
             "SCK_SEAM": Net("SCK_SEAM"), "SDT_SEAM": Net("SDT_SEAM")}
-    if panel == HARNESS:
+    back, bay_axis = [], None
+    if panel == ALL:
+        # THE BAY IS ON THE BACK, BETWEEN ROWS 0 AND 1 (brenner 2026-12-03: 80 mm free under the
+        # board at x -612..-532, and nothing over 1.9 may stand on top while the board slides
+        # in under the comb). It is the keyhead board's bay as a block -- the same cell, the
+        # same laid copper -- moved +Y off the deck's lip (BAY_EDGE_Y stands for the old -Y
+        # edge) and turned over about the cell's own column. On top, that stretch carries only
+        # the fret-0 zone's returns and feed, along the drivers' line at y +16 and up.
+        gap0, gap1 = xs[0] + FL.LED_CRTYD / 2.0, xs[1] - FL.LED_CRTYD / 2.0
+        bay_axis = round((gap0 + gap1) / 2.0 + BAY_AXIS_DX - cx, 3)
+        sck, sdt = _supply(place, fps, gnd, v24, vrail, bay_axis - 5.25 + cx, bay_axis + 12.0 + cx,
+                           cx, edge_y=BAY_EDGE_Y)
+        for ref in BAY_REFS:
+            x, y, rot = place[ref]
+            place[ref] = (round(2 * bay_axis - x, 4), y, BACK_ROT(rot))
+            back.append(ref)
+        lo_x = min(place[r][0] for r in BAY_REFS) + cx
+        hi_x = max(place[r][0] for r in BAY_REFS) + cx
+        assert gap0 + 2.0 < lo_x and hi_x < gap1 - 2.0, (
+            "the bay's parts (%.2f..%.2f) leave the gap between rows 0 and 1 (%.2f..%.2f)"
+            % (lo_x, hi_x, gap0, gap1))
+        del seam_vias[:]
+    elif panel == HARNESS:
         sck, sdt = _supply(place, fps, gnd, v24, vrail, x0, min(bnd), cx)
     else:
         # the chain comes in over the seam, from the harness board's last driver
         sck, sdt = seam["SCK_SEAM"], seam["SDT_SEAM"]
         _arrival(place, fps, gnd, vrail, x0, cx)
-    del seam_vias[:]
-    _seam(panel, place, fps, cx, seam)
+    if panel != ALL:
+        del seam_vias[:]
+        _seam(panel, place, fps, cx, seam)
 
     drivers = []
     for k in range(n_drv):
-        trio = zs[3 * k:3 * k + 3]
+        trio, di = trios[k]
         # ⚠ THE DRIVER SITS ON A FRET CENTRE, AND ON THE -X ONE WHEN THE TRIO IS SHORT.
         # It is the middle zone of a full three; 8 zones on the keyhead board, as it was
         # before fret 1, left a trio of TWO, and "the middle of two" is trio[1], the +X one
@@ -1183,7 +1298,6 @@ def build(panel):
         # driver a whole fret pitch further in, with its two zones at side 0 and +1.
         # ⚠ AND NOT THE MIDPOINT OF THE TWO, which is the obvious alternative and is
         # exactly where a comb wall stands: every boundary between two frets carries one.
-        di = 1 if len(trio) == 3 else 0
         xd = trio[di][1] - cx
         u = Part(name="TLC5971", ref_prefix="U", ref="U%d" % (k + 1), tag="U%d" % (k + 1),
                  dest="NETLIST", tool="skidl", value="TLC5971RGER",
@@ -1251,7 +1365,7 @@ def build(panel):
         # pin, takes the far side alone.
         # ...and the VCC bypass comes in off 2.30 where a wall stands closer than that
         # allows: 0.10 at fret 23, whose row is 3.85 from the wall toward fret 24
-        w_e = min(b for b in comb if b > xd + cx) - FL.WALL / 2.0
+        w_e = min([b for b in comb if b > xd + cx] or [x1]) - FL.WALL / 2.0
         dx_c = min(2.30, round(w_e - WALL_CLR - C04_HALF - (xd + cx) - 0.05, 2))
         assert dx_c >= 2.15, (name, k + 1, dx_c)
         # ...and further where the east pair's lanes are the narrow ones: the nearer
@@ -1294,7 +1408,7 @@ def build(panel):
             "%s U%d: its %d zones share driver outputs %s" % (name, k + 1, len(trio), used))
         east_ln = (lanes_for(trio[di + 1][1] - cx - xd) if di + 1 < len(trio) else WIDE)
         for s, (fret, xf) in enumerate(trio):
-            zi = 3 * k + s
+            zi = sum(len(tr) for tr, _d in trios[:k]) + s
             side = s - di
             side = -1 if side < 0 else (1 if side > 0 else 0)
             rot = ROT_TOWARD_DRIVER[side]
@@ -1333,7 +1447,8 @@ def build(panel):
             # whose centre line runs over all four pogo pads (5.0 wide, 0.9 from the
             # board's end). Its links past the pads are the router's, and its feed
             # goes between two of a supply land's three vias.
-            seam_x = [px - cx for px, _py, _n in FL.pogo_pads(panel)
+            pogos = [] if panel == ALL else FL.pogo_pads(panel)
+            seam_x = [px - cx for px, _py, _n in pogos
                       if abs(px - cx - xz) < 4.0]
             n_laid = (0, 1, 2) if not seam_x else (0,)
             if seam_x:
@@ -1346,7 +1461,7 @@ def build(panel):
                 # that ends there gets a via in the land (5.0 x 3.5: A14 allows it) and
                 # 6 mm of the back, under the wall, to a via the router can reach. Left
                 # to the router it was the one net open on the board (2026-10-06).
-                for px, py, pnet in FL.pogo_pads(panel):
+                for px, py, pnet in pogos:
                     if pnet in ("+14V5", "GND") or py < DRV_Y - 1.35:
                         continue
                     hop = [(px - cx - sc * BC.POGO_VIA_DX[1], py),
@@ -1382,9 +1497,17 @@ def build(panel):
     # check enforces; real courtyard overlaps are still DRC's to refuse
     cell = ["U10"] + sorted(CELL_REFS.values()) + sorted(CELL_BULK)
     exempt = ([(a, b) for i, a in enumerate(cell) for b in cell[i + 1:]]
-              if panel == HARNESS else [])
-    check_placement(name, place, fps, exempt=exempt)
-    check_walls(name, place, fps, comb, min(bnd), cx)
+              if harness else [])
+    if panel == ALL:
+        # two faces: a courtyard keeps other parts off its own face only, and the comb's
+        # walls hang over the top
+        top = {r: v for r, v in place.items() if r not in back}
+        check_placement(name, top, fps)
+        check_placement(name, {r: place[r] for r in back}, fps, exempt=exempt)
+        check_walls(name, top, fps, comb, x0 - 1.0, cx)
+    else:
+        check_placement(name, place, fps, exempt=exempt)
+        check_walls(name, place, fps, comb, min(bnd), cx)
     ERC()
     net = os.path.join(OUT_DIR, "%s.net" % name)
     generate_netlist(file_=net)
@@ -1392,7 +1515,7 @@ def build(panel):
     netcheck.no_orphan_pins(net)
 
     notes = dict(BOARD_NOTES)
-    notes["outline_mm"] = (round(length, 3), BOARD_W)
+    notes["outline_mm"] = (round(length, 3), board_w)
     notes["placements"] = {k: list(v) for k, v in place.items()}
     # ⚠ TWO M4s, BOTH ON THE +Y SIDE, opposite the tilt-in lip (fret_light.m4_xys): one in
     # the BAY at the -X end, and one on an EAR off the +Y edge at the +X end, outside the
@@ -1401,15 +1524,26 @@ def build(panel):
     # head_d: the M4's button head bears on the UNDERSIDE (fret_light.m4_joint), so no
     # copper runs under it on that face
     from cadkit.fasteners import M4_BUTTON_HEAD_D
-    notes["cutouts"] = [{"xy": [round(wx - cx, 4), round(wy, 4)], "d": 4.50,
-                         "head_d": M4_BUTTON_HEAD_D, "head_side": "back"}
-                        for wx, wy in FL.m4_xys(panel)]
-    # the rectangle, plus the ear. outline_mm above stays the LAYOUT REGION.
-    hl, hw = length / 2.0, BOARD_W / 2.0
-    ex0, ex1, ey = FL.ear_span(panel)
-    assert abs((ex1 - cx) - hl) < 1e-6, (ex1 - cx, hl)
-    notes["outline_poly"] = [[round(v, 4) for v in pt] for pt in (
-        (-hl, -hw), (hl, -hw), (hl, ey), (ex0 - cx, ey), (ex0 - cx, hw), (-hl, hw))]
+    hl, hw = length / 2.0, board_w / 2.0
+    if panel == ALL:
+        # NO HOLE AND NO EAR: the deck's rails, lips, nut block and corner tabs hold it
+        # (mounting, below). The rectangle less the two +X corner notches the tabs stand in.
+        (nx0, _nx1, _a, ny_in), _n2 = FL.stop_notches()
+        nx, ny = round(nx0 - cx, 4), round(abs(ny_in), 4)
+        notes["outline_poly"] = [list(pt) for pt in (
+            (-hl, -hw), (nx, -hw), (nx, -ny), (hl, -ny), (hl, ny), (nx, ny), (nx, hw), (-hl, hw))]
+        notes["back_refs"] = list(back)
+        notes["single_sided"] = False
+        notes["mounting"] = MOUNTING_ALL
+    else:
+        notes["cutouts"] = [{"xy": [round(wx - cx, 4), round(wy, 4)], "d": 4.50,
+                             "head_d": M4_BUTTON_HEAD_D, "head_side": "back"}
+                            for wx, wy in FL.m4_xys(panel)]
+        # the rectangle, plus the ear. outline_mm above stays the LAYOUT REGION.
+        ex0, ex1, ey = FL.ear_span(panel)
+        assert abs((ex1 - cx) - hl) < 1e-6, (ex1 - cx, hl)
+        notes["outline_poly"] = [[round(v, 4) for v in pt] for pt in (
+            (-hl, -hw), (hl, -hw), (hl, ey), (ex0 - cx, ey), (ex0 - cx, hw), (-hl, hw))]
     notes["qty_per_instrument"] = 1
     # Designators for what a hand reworks or probes -- the drivers, the regulator and
     # its inductor, the fuse, and every LED (a dead one is reported by number).
@@ -1427,36 +1561,51 @@ def build(panel):
          [(round(xd + dx, 3), round(DRV_Y + dy, 3))
           for dx, dy in ((-0.25, 1.96), (-0.25, 2.75), (-1.79, 2.75), (-1.79, 3.75))])
         for k, (_u, xd, _trio, _di, _f) in enumerate(drivers)] + laid
-    if panel == HARNESS:
+    def _bay(tracks=(), vias=()):
+        """The bay's laid copper, as it is on this board (turned over on the v2 board)."""
+        if panel == ALL:
+            return _over(bay_axis, tracks, vias)
+        return list(tracks), list(vias)
+
+    if harness:
         # ...and the socket's ground way, which is the whole instrument's fret-light return
         # buck_cell's ground via, for this J1: a quarter turn on from the rot 270 it is written for
         _jx, _jy = place["J1"][:2]
+        if panel == ALL:
+            _jx = 2 * bay_axis - _jx          # the block's own frame, before it turns over
         _gx = round(_jx - BC.xh_way_dy(BC.xh_way(LED_WAYS, "GND")), 3)
         _gy = round(_jy + BC.XH_TOE_VIA, 3)
-        _trk = ("GND", "F.Cu", 0.40, [(_gx, round(_jy + 3.50, 3)), (_gx, _gy)])
-        _via = ("GND", _gx, _gy)
-        notes["tracks"] = list(notes.get("tracks", [])) + [_trk]
-        notes["vias"] = notes["vias"] + [_via]
+        _t, _v = _bay([("GND", "F.Cu", 0.40, [(_gx, round(_jy + 3.50, 3)), (_gx, _gy)])],
+                      [("GND", _gx, _gy)])
+        notes["tracks"] = list(notes.get("tracks", [])) + _t
+        notes["vias"] = notes["vias"] + _v
     # WHAT EACH SUPPLY NET CARRIES, all-white. The 14 V rail is made on the key board and
     # crosses the seam pogos to the mid board, so the key board's rail is held to BOTH
     # boards' channels. On either board a string's current reaches its LEDs through its
     # driver's FEED path (below), so the mid board's rail itself carries only the
     # drivers' logic supply.
-    rail_j = ["J%d" % (11 + i) for i, (_x, _y, _net) in enumerate(FL.pogo_pads(panel))
+    rail_j = ["J%d" % (11 + i) for i, (_x, _y, _net) in enumerate(
+                  [] if panel == ALL else FL.pogo_pads(panel))
               if _net == "+14V5"]            # the seam pogo(s) the rail crosses on
-    i_all = 4 * I_CHAN * sum(len(zones_for(*FL.panel_range(q))) for q in ("mid", "key"))
-    if panel == "key":
+    i_all = 4 * I_CHAN * (len(zs) if panel == ALL else
+                          sum(len(zones_for(*FL.panel_range(q))) for q in ("mid", "key")))
+    if harness:
         i_24 = i_all * V_RAIL / 24.0 / 0.90
         paths = [
             {"net": "+24V_IN", "from": "J1.%d" % BC.xh_way(LED_WAYS, "V24"), "to": "F1.1",
              "amps": round(i_24, 3)},
             {"net": "+24V", "from": "F1.2", "to": "U10.2", "amps": round(i_24, 3)},
+            # the switch node, as HEATING current: the load with the inductor's triangle on it
+            # (0.87 A pk-pk at 14.52 V out of 24 V, 1.4 MHz, 4.7 uH -- the note at L1), whose
+            # RMS is sqrt(I^2 + ripple^2 / 12). The peak (I + 0.44) is the inductor's question.
+            {"net": "SW", "from": "U10.12", "to": ["L1.1"],
+             "amps": round((i_all ** 2 + 0.87 ** 2 / 12.0) ** 0.5, 2)},
             # the rail: out of the inductor, onto the plane, across the seam pogos. Held
             # to the WHOLE rail rather than the mid board's share, because the stretch
             # that matters is L1's own exit and all of it leaves there. A driver's VCC is
             # only its logic supply (the LED current enters at the anodes, off the plane).
-            {"net": "+14V5", "from": "L1.2", "to": [r + ".1" for r in rail_j],
-             "amps": round(i_all, 3)},
+        ] + ([{"net": "+14V5", "from": "L1.2", "to": [r + ".1" for r in rail_j],
+               "amps": round(i_all, 3)}] if rail_j else []) + [
             {"net": "+14V5", "from": "L1.2",
              "to": ["U%d.13" % (k + 1) for k in range(n_drv)], "amps": I_VCC},
         ]
@@ -1476,25 +1625,33 @@ def build(panel):
         # with its own via, and A1 measures the path.
         notes["vias"] = list(notes.get("vias", []))
         # the switch node and the two input loops are laid, not routed (buck_cell.tracks)
-        notes["tracks"] = list(notes.get("tracks", [])) + BC.copper(
-            *cell_org, v_out="+14V5") + BC.heat_copper(*cell_org)
+        _cell_t = BC.copper(*cell_org, v_out="+14V5") + BC.heat_copper(*cell_org)
         # ⚠ THE 24 V FEED FROM THE FUSE IS LAID, 0.5 mm. F1 stands on the far side of J1
         # from the cell, and the way between them is the 2.6 mm of board under the
         # socket's body, between its four lands and its two mounting lands. The router
         # left this net for last and its repair closed it with 24 mm of 0.20 track,
         # which is 0.93 A on copper sized for 0.7. Along the cell's own input slab's
         # line, so it arrives end-on.
-        _fx = CELL_Y - place["F1"][1]              # the fuse, in the cell's frame: -29.8
-        notes["tracks"] += [("+24V", "F.Cu", 0.50, [
+        _fx = -29.80                               # the fuse, in the cell's frame (_supply)
+        _cell_t += [("+24V", "F.Cu", 0.50, [
             BC.at(*cell_org, dx=_fx, dy=-1.40)[:2],
             BC.at(*cell_org, dx=_fx + 1.30, dy=-1.40)[:2],
             BC.at(*cell_org, dx=_fx + 2.85, dy=0.15)[:2],
             BC.at(*cell_org, dx=BC.BULK["CIN_2"][0], dy=0.15)[:2]]),
             ("+24V", "F.Cu", 0.50, [BC.at(*cell_org, dx=-9.75, dy=0.15)[:2],
                                     BC.at(*cell_org, dx=-9.75, dy=5.00)[:2]])]
-        notes["vias"] = notes["vias"] + BC.vias(*cell_org) + BC.heat_vias(*cell_org)
+        _t, _v = _bay(_cell_t, BC.vias(*cell_org) + BC.heat_vias(*cell_org))
+        notes["tracks"] = list(notes.get("tracks", [])) + _t
+        notes["vias"] = notes["vias"] + _v
         notes["stitch_exceptions"] = BC.STITCH_EXCEPTIONS
+        notes["supply_pins"] = dict({"U%d" % (k + 1): {"13": "VCC"} for k in range(n_drv)},
+                                    U10={"2": "VIN", "10": "VIN"})
         waive = {
+            **{"A34:%s/U10" % c: "the buck's own cell (elec/buck_cell.py): TI's layout example puts the "
+                                 "input, bootstrap and VCC capacitors and the feedback divider against "
+                                 "the package (SNVSAN3F 10.2), nearer than the fab's 1.00 mm "
+                                 "recommendation; 0402s beside a 2 x 3 mm VQFN, placed by machine"
+               for c in ("C32", "C33", "C34", "C35", "R11")},
             "A2:J1": "the harness plug, ahead of the fuse; the input capacitors C30-C32 "
                      "are on the fused side so a shorted one blows F1",
         }
@@ -1512,7 +1669,8 @@ def build(panel):
     # the check read 0.4 ohm of In1 as a 75 mV drop on a branch that carries a third of
     # that; the stretch all three share is the link's 0.9 mm stub and its via.)
     paths += [{"net": "FEED%d" % (k + 1), "from": "R%d.2" % (40 + k + 1),
-               "to": ["D%d.1" % (4 * (3 * k + q) + 1) for q in range(len(trio))],
+               "to": ["D%d.1" % (4 * (sum(len(tr) for tr, _d in trios[:k]) + q) + 1)
+                      for q in range(len(trio))],
                "amps": round(4 * I_CHAN, 3)}
               for k, (_u, _xd, trio, _di, _f) in enumerate(drivers)]
     notes["quality"] = {
@@ -1536,14 +1694,16 @@ def build(panel):
             ),
         }, **pin),
         "waive": waive,
-        "manual": _manual(panel, n_drv, len(zs), MEASURED[panel]),
+        # the v2 board's manual review is signed on the routed board, not carried over from v1
+        "manual": {} if panel == ALL else _manual(panel, n_drv, len(zs), MEASURED[panel]),
         # WHAT THE DESIGN MEANS, for cadkit quality A13 to hold the routed board to:
         # written from the counts (drivers, frets, four LEDs a string), not read off it.
-        "unconnected": _unconnected(panel, n_drv, len(zs)),
+        "unconnected": (_unconnected_all(trios) if panel == ALL
+                        else _unconnected(panel, n_drv, len(zs))),
         "net_groups": [
             {"name": "driver outputs in use: four a fret, every one on its own return",
              "pins": ["U%d.%d" % (k + 1, p) for k in range(n_drv) for p in DRV_OUT_PINS
-                      if not (k == n_drv - 1 and p in _idle_outs(n_drv, len(zs)))],
+                      if p not in _idle_by_driver(trios).get(k + 1, ())],
              "nets": 4 * len(zs), "each": 1, "pins_count": 4 * len(zs)},
             {"name": "string returns: one a colour a fret, last cathode to a driver output",
              "nets_like": "Z[0-9]+_[RGBW]_RET", "count": 4 * len(zs), "pads": 2},
@@ -1553,10 +1713,10 @@ def build(panel):
              "pins": ["U[1-%d].1[56]" % n_drv], "nets": 2 * n_drv, "each": 1},
             {"name": "the chain between drivers: SCK and SDT, driver to driver",
              "nets_like": "S(CK|DT)_[0-9]+", "count": 2 * (n_drv - 1), "pads": 2},
-            {"name": "the seam: four pins, four ways",
-             "pins": ["J1[1-4].1"], "nets": 4, "each": 1, "pins_count": 4},
-        ] + ([{"name": "the cable socket: four ways", "pins": ["J1.[1-4]"],
-               "nets": 4, "each": 1}] if panel == HARNESS else []),
+        ] + ([{"name": "the seam: four pins, four ways",
+               "pins": ["J1[1-4].1"], "nets": 4, "each": 1, "pins_count": 4}] if panel != ALL else [])
+        + ([{"name": "the cable socket: four ways", "pins": ["J1.[1-4]"],
+             "nets": 4, "each": 1}] if harness else []),
     }
     notes["world_x"] = [round(x0, 3), round(x1, 3)]
     notes["board_frame"] = {"cx": round(cx, 4), "z_bot": FL.BOARD_BOT}
@@ -1565,7 +1725,7 @@ def build(panel):
     with open(os.path.join(OUT_DIR, "%s.board.json" % name), "w") as f:
         json.dump(notes, f, indent=2)
     print("%-13s %6.1f x %.1f mm, frets %d..%d, %d zones, %d LEDs, %d drivers"
-          % (name, length, BOARD_W, zs[-1][0], zs[0][0], len(zs), 4 * len(zs), n_drv))
+          % (name, length, board_w, zs[-1][0], zs[0][0], len(zs), 4 * len(zs), n_drv))
     return len(zs), n_drv
 
 
@@ -1610,14 +1770,15 @@ BOARD_NOTES = {
     # 10 C): 0.93 A of 24 V wants 0.27 and was routed at 0.19-0.25; the 14 V rail's whole
     # 1.38 A left L1 on ONE 0.25 track and wants 0.47. The plane carries the rail the
     # length of the board -- these are the stubs that reach it.
-    "net_widths": {"+24V_IN": 0.30, "+24V": 0.30, "+14V5": 0.50},
+    "net_widths": {"+24V_IN": 0.40, "+24V": 0.40, "+14V5": 0.50},
     "zone_clearance": 0.5,      # inherited KiCad default, unreviewed
 }
 
 
 if __name__ == "__main__":
     tot_z = tot_d = 0
-    for panel in ("mid", "key"):
+    # the v2 deck's one board; `py elec/fret_led.py v1` builds the pair it replaces
+    for panel in (("mid", "key") if "v1" in sys.argv[1:] else (ALL,)):
         z, d = build(panel)
         tot_z += z
         tot_d += d
