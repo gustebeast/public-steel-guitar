@@ -432,11 +432,8 @@ def _spring(x0: float, x1: float, y: float) -> cq.Workplane:
     L, pc = x1 - x0, wt + 0.02                                               # pc: a closed coil's pitch
     act = L - 2 * pc
     assert act > SPRING_COILS * wt, "the spring is drawn past solid at %.2f" % L
-    try:
-        m = coil_mesh([(0.0, pc, pc), (pc, act / SPRING_COILS, act), (pc + act, pc, pc)], (SPRING[0] - wr) / 2,
-                      section=SPRING_WIRE, clip=(0.0, L))
-    except TypeError:                                                        # vendored cadkit before 1aaff5f: the tube
-        return tube
+    m = coil_mesh([(0.0, pc, pc), (pc, act / SPRING_COILS, act), (pc + act, pc, pc)], (SPRING[0] - wr) / 2,
+                  section=SPRING_WIRE, clip=(0.0, L))
     return with_mesh(tube, m, affine_of(lambda w: w.rotate((0, 0, 0), (0, 1, 0), 90.0).translate((x0, y, LANE_Z))))
 
 
