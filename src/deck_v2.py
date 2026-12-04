@@ -213,9 +213,15 @@ def zero_led_x() -> float:
 
 # FRET 24 IS FRET 0'S TWIN (user, 2026-12-03): the panels end on its +X edge (DL.fret_end_x), so
 # its window is the band at that edge and its LED row stands a courtyard's half and 0.2 inside the
-# board's +X end, which is BOARD_END_PLAY short of the panel's face. No stop wall past the board any
-# more: it would stand under the window. The board is held by its screws.
+# board's +X end, which is BOARD_END_PLAY short of the panel's face. No stop WALL past the board any
+# more: it would stand under the window. The cradle is screwless, so the board still needs a +X stop:
+# two CORNER TABS off the rails' inner faces, in notches STOP_L x STOP_W in the board's +X corners,
+# outboard of the LEDs (LED_Y_OUT + half a courtyard = 33.45) and under the light: each tab's top is
+# a 45 degree ramp up to the rail from just over the board's top (it prints deck-down).
 BOARD_END_PLAY = 0.5
+STOP_L = 2.0                                    # the notch along X (the tab bears 1.5 of it)
+STOP_W = 2.0                                    # ... and in from the board's Y edge
+STOP_TOP = 0.3                                  # the tab's inner top over the board's top
 
 
 def end_led_x() -> float:
@@ -242,6 +248,17 @@ def board_x() -> tuple:
 def stop_x() -> tuple:
     """Degenerate since 2026-12-03 (no stop wall): both at the panels' +X face."""
     return DL.FRET_END_X, DL.FRET_END_X
+
+
+def _stop_tab(s: int) -> cq.Workplane:
+    """One +X corner stop, s = +1 / -1: from the rail's inner face in to PLAY short of the notch's inner side,
+    x from the notch's -X side plus BOARD_END_PLAY to the panels' +X face."""
+    yr, yn = BOARD_HW + PLAY + 0.01, BOARD_HW - STOP_W + PLAY
+    zt = BOARD_TOP + STOP_TOP
+    pts = [(yr, LIP_BOT), (yn, LIP_BOT), (yn, zt), (yr, zt + (yr - yn))]
+    x1 = board_x()[1]
+    assert FL.LED_Y_OUT + FL.LED_CRTYD / 2 < yn, "the +X stop tabs stand on the outer LEDs"
+    return _yz_prism([(s * y, z) for y, z in pts], x1 - STOP_L + BOARD_END_PLAY, DL.FRET_END_X)
 
 
 def _seam_ok(x: float) -> bool:
@@ -380,6 +397,9 @@ def _panel_solid(k: int) -> cq.Workplane:
         w = w.union(_comb(x0, x1))
     if x0 < sx0 < x1:
         w = w.union(_box(sx0, sx1, -(BOARD_HW + PLAY + 0.01), BOARD_HW + PLAY + 0.01, LIP_BOT, PZ + 0.01))
+    if x0 < board_x()[1] < x1:                  # the +X corner stops (see STOP_L)
+        for s in (1, -1):
+            w = w.union(_stop_tab(s))
     for s in (1, -1):
         w = w.union(_side(s, xw, x1, inner, keep_out))
     # the UI station: v1's deck depth under its footprint, then its own cutter and cradle
@@ -489,7 +509,11 @@ def _inlay(k: int) -> cq.Workplane:
 # ── the LED system (stand-in: v1's four per fret, at the new height) ───────────────────────────
 def board() -> cq.Workplane:
     x0, x1 = board_x()
-    return _box(x0, x1, -BOARD_HW, BOARD_HW, BOARD_BOT, BOARD_TOP)
+    b = _box(x0, x1, -BOARD_HW, BOARD_HW, BOARD_BOT, BOARD_TOP)
+    for s in (1, -1):                           # the +X corner notches the stops sit in
+        b = b.cut(_box(x1 - STOP_L, x1 + 1, min(s * BOARD_HW, s * (BOARD_HW - STOP_W)) - (1 if s < 0 else 0),
+                       max(s * BOARD_HW, s * (BOARD_HW - STOP_W)) + (1 if s > 0 else 0), BOARD_BOT - 1, BOARD_TOP + 1))
+    return b
 
 
 def leds() -> cq.Workplane:
