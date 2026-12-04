@@ -988,6 +988,10 @@ def _silk_fixed():
         # the full name has no site within 14 mm of J5's pins (probed 2026-12-01: regulator and
         # bulk parts all round); the one word does, at its way 1, across from J4's FRET LED
         ["FOOT", 66.71, 71.5, "front", 1.5, 0.0],
+        # which arm goes in which PH socket (owner 2026-12-04: the silk said only "5V" and the
+        # reference): PEDAL over J2, LEVER under J3, on clear mask at the +X edge
+        ["PEDAL", 143.0, 55.6, "front", 1.5, 0.0],
+        ["LEVER", 143.0, 95.6, "front", 1.5, 0.0],
         # one name a plug (owner 2026-12-01: "I see two fret led labels, we only need one"): the
         # second pair, under the plugs' mouths, is gone
     ]
