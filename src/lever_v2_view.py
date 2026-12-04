@@ -28,8 +28,10 @@ def add(kind, deg, tag, dx, dy):
             # and otherwise untouched, so the web export finds the board and swaps its boxes for component models
             mv = lambda w, dx=dx, dy=dy: w.translate((dx, dy, 0))   # noqa: E731
             solid, ink, plug, heads = (mv(q) for q in L.sensor_board(view=True))
-            parts.append((f"lever_sensor_tb_plug_{tag}", made_of(plug, "nylon"), (0.10, 0.45, 0.20)))
-            parts.append((f"lever_sensor_tb_screws_{tag}", made_of(heads, "steel"), (0.75, 0.75, 0.78)))
+            # one entry per solid: the export splits a multi-solid part, and a split piece no longer matches made_of
+            for nm, grp, mat, rgb in (("plug", plug, "nylon", (0.10, 0.45, 0.20)), ("screws", heads, "steel", (0.75, 0.75, 0.78))):
+                for i, sol in enumerate(grp.val().Solids() if hasattr(grp, "val") else grp.Solids()):
+                    parts.append((f"lever_sensor_tb_{nm}_{tag}_{i}", made_of(sol, mat), rgb))
             parts.append((f"lever_sensor_pcb_{tag}", made_of(solid, "board"), mask_rgb("green")))
             parts.append((f"lever_sensor_pcb_{tag}_silk", made_of(ink, "ink"), (0.95, 0.95, 0.95)))
             continue
