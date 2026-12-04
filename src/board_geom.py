@@ -118,6 +118,9 @@ _HEIGHT: dict = {
     # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
+    # connector board J2 / J3 since 2026-12-04: DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
+    # plug 11.20 -- the mated pair's height
+    "DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated": 11.2,
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)
     "SOIC-14_3.9x8.7mm_P1.27mm": 1.75,
     # the tee's 8-way trunk: the same shell as cadkit's S4B-XH-A, eight ways long. The tee
@@ -210,7 +213,8 @@ _FONT = _silk_font()
 # past the header's front face (5.9 from the pin row): 16.5 from the pins, the footprint's
 # 17 mm courtyard
 SIDE_PLUG_RUN = {"MAX_MX15EDGRC-3.5-": 10.6,
-                 "DORABO_DB2ERC-2.54-": 7.3}        # DB2EK-2.54: 13.15 long, 5.85 of it inside the header
+                 "DORABO_DB2ERC-2.54-": 7.3,        # DB2EK-2.54: 13.15 long, 5.85 of it inside the header
+                 "DORABO_DB2ERC-3.81-": 9.5}        # DB2EK-3.81: 16.20 long, 6.70 of it inside the header
 # WHAT EACH BODY WITH NO 3D MODEL IS MADE OF (cadkit Boards(body_material=), 2026-11-14): the
 # web export has no board-green default any more -- a footprint with no model, no web_parts
 # drawing and no entry here stops the export. Colours as these packages usually come; a part

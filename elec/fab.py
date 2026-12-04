@@ -134,7 +134,9 @@ LCSC = {
     # with no source is the thing this file exists to refuse. Picked by EXACT model and
     # genuine manufacturer; where a listing was the bare MPN at 0 stock and its (LF)(SN)
     # tin-plated form was stocked, the stocked form is the same part as ordered from JST.
-    "B4B-PH-SM4-TB": "C160354",     # JST B4B-PH-SM4-TB(LF)(SN), SMD top entry, 100 V 2 A; 2,123 stock (connector board J2 / J3)
+    "B4B-PH-SM4-TB": "C160354",     # JST B4B-PH-SM4-TB(LF)(SN), SMD top entry, 100 V 2 A (connector board J2 / J3 until 2026-12-04)
+    "DB2ERC-3.81-4P-BK": "C2938681",  # DORABO 3.81 mm pluggable header, right angle, 4-way, black, 300 V 8 A; 1,650 stock 2026-12-04 (connector board J2 / J3)
+    "DB2EK-3.81-4P-BK-S": "C2938680", # its plug, M2 slotted screws, 28-16 AWG; 1,830 stock -- the mating half (tools/lcsc_prices.PLUGS)
     "B4B-XH-A": "C144395",          # JST B4B-XH-A(LF)(SN), stock 60,424
     "TLC5971RGER": "C543004",       # 12-ch 16-bit constant-current LED driver, VQFN-24 (fret_led, foot_led)
     "XL-5050RGBW": "C7371891",      # XINGLIGHT RGBW 5050, separate anodes/cathodes (fret_led, foot_led)
