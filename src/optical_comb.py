@@ -42,9 +42,9 @@ slides in under a 45-degree lip on each long rim and stops under the +Y end's. T
 the width the cells' X walls already come in by at the top (X_TAPER), so they cover wall, not opening.
 They add LIP to the stack: its top is 3.05 above the board, 0.95 under the strings.
 
-NOT DECIDED: how the lid is held down (drawn loose: a bead of glue at each end is the first guess),
-what stops the strip sliding back out of the open -Y end, and whether the lean is worth its printing
-trouble (a bench question).
+HELD DOWN since 2026-12-03 by a tab under a plinth lip at +Y and one M3 through an ear at -Y (TAB_W
+below); it is what clamps the board. NOT DECIDED: what stops the strip sliding back out of its open
+-Y end, and whether the lean is worth its printing trouble (a bench question).
 """
 from __future__ import annotations
 
@@ -107,20 +107,55 @@ def dims() -> dict:
     cells = sorted((b[2] - PD_CLR, b[3] + PD_CLR) for b in pds)
     gaps = [b[0] - a[1] for a, b in zip(cells, cells[1:])]
     wall_next = min(v for v in gaps if v < 1.5)          # between two strings' cells
-    # THE TWO Y ENDS ARE THE ENDPLATE'S (the user, 2026-12-02: "the comb doesn't extend to the edge of the
-    # endplate. It should be fixed to match the endplate"): its raised band runs to or past the board at
-    # both ends, and the lid ends flush with that band.
-    from . import deck_v2_region as _VR
-    from .direct_bench import ep_raised_y
-    yc = (_VR.OPT_R2_Y[0] + _VR.OPT_R2_Y[1]) / 2.0
-    lo, hl = (v - yc for v in ep_raised_y())
-    assert lo <= -g["outline_mm"][1] / 2.0 and hl >= g["outline_mm"][1] / 2.0, "the endplate's band is shorter than the board"
+    # THE LID'S TWO Y ENDS ARE THE BOARD'S, EDGE_IN inside its edge like the long sides (2026-12-03: the
+    # board grew past each end for its two locating holes, elec/optical_board.py MOUNT_EXT; before that
+    # the lid ended on the endplate's raised band -- the user, 2026-12-02 -- which follows the board).
+    # The cell block still starts BLOCK_LEAD past the last photodiode, where it did: the -Y pin stands
+    # in the lid's room beyond it.
+    hy = g["outline_mm"][1] / 2.0
+    blk0, lo, hl = y0 - BLOCK_LEAD, -hy + EDGE_IN, hy - EDGE_IN
     hw = g["outline_mm"][0] / 2.0 - EDGE_IN
+    holes = _mount_holes(g)
     # every part that stands on top beside the photodiodes: (ref, body box, its lands)
     top = [(f["ref"], f["fab"], _lands(f)) for f in g["footprints"]
            if f["side"] == "F" and not f["ref"].startswith("PD") and f.get("fab")]
     return dict(t=g["thickness_mm"], ems=ems, pds=pds, x=(x0, x1), y=(y0, y1), wall_next=wall_next,
-                hw=hw, hl=hl, lo=lo, top=top)
+                hw=hw, hl=hl, lo=lo, blk0=blk0, hy=hy, holes=holes, top=top)
+
+
+def _mount_holes(g):
+    """Board-frame (x, y) of the board's two locating holes -- the round one and the slot -- as
+    the centres of the two inner cuts in the routed outline."""
+    out = []
+    for poly in g.get("holes", ()):
+        xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+        out.append(((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0))
+    assert len(out) == 2, "the optical board has %d inner cuts; the lid is drawn for its two locating holes" % len(out)
+    return sorted(out, key=lambda q: q[1])
+
+
+# THE LID IS THE BOARD'S CLAMP (quality A35, owner 2026-12-03; agreed with brenner): the board sits on
+# two printed pins in the plinth and the lid holds it down. At +Y a flat TAB off the lid's end hooks
+# under a lip on the plinth (the side wall is 6.25 past the board there: no room for an insert); at -Y
+# an EAR takes one M3 socket screw into an insert in the plinth. Hook the tab, swing the -Y end down,
+# one screw. Both stand on the plane of the lid's foot (the board's top face), so the lid still prints
+# foot down. brenner draws the lip, the pins and the boss (its top 0.2 under the ear).
+TAB_W, TAB_T, TAB_REACH = 8.0, 1.6, 2.5          # the +Y tab: across X, thick, past the lid's end
+EAR_W, EAR_AXIS = 8.0, 3.25                      # the -Y ear: square, its screw this far past the board's end
+EAR_HOLE_D, EAR_CBORE_D, EAR_CBORE = 3.4, 6.0, 1.5     # M3 clearance; the head's counterbore, 1.5 deep
+BLOCK_LEAD = 3.46                                # the cell block's run -Y of the last photodiode's cell
+PIN_ROOM = (2.80 / 2.0 + 0.30, 0.80 + 0.30)      # round a pin: brenner's 2.80, 0.8 over the board, 0.3 to spare
+
+
+def ear_axis() -> tuple:
+    """Board-frame (x, y) of the -Y ear's screw."""
+    return 0.0, -(dims()["hy"] + EAR_AXIS)
+
+
+def tab_box() -> tuple:
+    """Board-frame (x0, x1, y0, y1, z0, z1) of the +Y tab; z from the board's underside."""
+    d = dims()
+    return -TAB_W / 2.0, TAB_W / 2.0, d["hl"], d["hl"] + TAB_REACH, d["t"], d["t"] + TAB_T
 
 
 def _hits(box, r):
@@ -133,8 +168,8 @@ def parts() -> dict:
     t, hw = d["t"], d["hw"]
     (px0, px1), (py0, py1) = d["x"], d["y"]
     bx0, bx1 = px0 - RIM, px1 + RIM
-    by0, by1 = d["lo"], py1 + END_PLUS
-    hl = d["hl"]
+    by0, by1 = d["blk0"], py1 + END_PLUS        # the cell block
+    ly0, hl = d["lo"], d["hl"]                  # the lid: the board's own ends
     H = STACK_TOP + LIP
     # THE CELL BLOCK: solid from the board to the top over the photodiodes' column
     comb = (cq.Workplane("XY").box(bx1 - bx0, by1 - by0, H, centered=False).translate((bx0, by0, t)))
@@ -157,11 +192,28 @@ def parts() -> dict:
     # board's edge with a roof bridged from them to the cell block, the parts in the room under it). The
     # roof is ROOF_T under the comb's top: its underside is 2.25 over the board, 0.65 over the tallest part
     # (the SOT-89 regulator, 1.6) -- a bridge sags (the user, 2026-12-02: "aim for extra clearance").
-    walls = ((-hw, -hw + RIM, by0, hl), (hw - RIM, hw, by0, hl), (-hw, hw, by0, by0 + RIM), (-hw, hw, hl - RIM, hl))
-    lid = (cq.Workplane("XY").box(2 * hw, hl - by0, H, centered=False).translate((-hw, by0, t)))
-    lid = lid.cut(cq.Workplane("XY").box(2 * hw - 2 * RIM, hl - by0 - 2 * RIM, H - ROOF_T + 0.01, centered=False)
-                  .translate((-hw + RIM, by0 + RIM, t - 0.01)))
+    walls = ((-hw, -hw + RIM, ly0, hl), (hw - RIM, hw, ly0, hl), (-hw, hw, ly0, ly0 + RIM), (-hw, hw, hl - RIM, hl))
+    lid = (cq.Workplane("XY").box(2 * hw, hl - ly0, H, centered=False).translate((-hw, ly0, t)))
+    lid = lid.cut(cq.Workplane("XY").box(2 * hw - 2 * RIM, hl - ly0 - 2 * RIM, H - ROOF_T + 0.01, centered=False)
+                  .translate((-hw + RIM, ly0 + RIM, t - 0.01)))
     comb = comb.union(lid)
+    # the +Y tab and the -Y ear (see TAB_W): on the foot's plane, fused into the end walls
+    tb = tab_box()
+    comb = comb.union(cq.Workplane("XY").box(tb[1] - tb[0], tb[3] - tb[2] + 0.1, tb[5] - tb[4], centered=False)
+                      .translate((tb[0], tb[2] - 0.1, tb[4])))
+    ex, ey = ear_axis()
+    ear = (cq.Workplane("XY").box(EAR_W, ly0 + 0.1 - (ey - EAR_W / 2.0), H, centered=False)
+           .translate((ex - EAR_W / 2.0, ey - EAR_W / 2.0, t)))
+    ear = ear.cut(cq.Workplane("XY").circle(EAR_HOLE_D / 2.0).extrude(H + 0.02).translate((ex, ey, t - 0.01)))
+    ear = ear.cut(cq.Workplane("XY").circle(EAR_CBORE_D / 2.0).extrude(EAR_CBORE + 0.01)
+                  .translate((ex, ey, t + H - EAR_CBORE)))
+    comb = comb.union(ear)
+    # the two pins stand in the lid's room, clear of every wall and of the block
+    for hx, hyy in d["holes"]:
+        pin = (hx - PIN_ROOM[0], hx + PIN_ROOM[0], hyy - PIN_ROOM[0], hyy + PIN_ROOM[0])
+        for w in walls + (block,):
+            assert not _hits(w, pin), "a locating pin at (%.2f, %.2f) stands in the lid's wall or block %s" % (hx, hyy, w)
+        assert H - ROOF_T >= PIN_ROOM[1], "the roof is under a pin's top"
     # nothing but a photodiode stands under the block, and no body in a wall or a foot; a LAND that reaches
     # under one is relieved TOE_H high (copper and solder, no lead), from the inner face only
     for ref, fab, lands in d["top"]:
@@ -190,6 +242,11 @@ def parts() -> dict:
     seat = (cq.Workplane("XY").box(sx1 - sx0, sy1 - by0 + 1.0, STRIP_T + SEAT_CLR, centered=False)
             .translate((sx0, by0 - 1.0, t + COMB_H)))
     comb = comb.cut(seat)
+    # ...and between the block and the lid's -Y end the roof is OPEN over the strip's line, down to the
+    # seat's floor: the strip is laid in there and pushed +Y under the lips (the lid's end wall is 4.4
+    # past the block now, and a roof left over the seat's cut would be 0.3 thick)
+    comb = comb.cut(cq.Workplane("XY").box(sx1 - sx0, by0 - ly0 - RIM, H, centered=False)
+                    .translate((sx0, ly0 + RIM, t + COMB_H)))
     z0 = t + COMB_H + STRIP_T + SEAT_CLR
     my0 = py0 - MOUTH_END
     mouth = (cq.Workplane("XY").workplane(offset=z0)

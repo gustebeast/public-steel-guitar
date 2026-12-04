@@ -273,3 +273,12 @@ MANUAL.update({
            "count looked at: the one odd neighbour is 9k09 beside 8k2 / 10k, which is the rail divider's "
            "E96 value and stays",
 })
+
+# M11 IS OPEN AGAIN (2026-12-03). The board grew 5.5 past each end for its two locating holes (quality
+# A35: elec/optical_board.py MOUNT_EXT) and the sign-off above describes the 113.5 board that lay loose
+# on the plinth. Checked on the grown board so far: cad_geom_check 335 of 335 parts, 13 of 13 labels,
+# the two cutouts match; the lid (src/optical_comb.py) builds on it with its tab and ear. NOT yet in
+# the model: the plinth's two pins, the lip over the tab and the insert boss under the ear (brenner).
+# Sign it again when those are drawn and the overlap gate has seen board, lid and plinth together.
+MANUAL.pop("M11", None)
+

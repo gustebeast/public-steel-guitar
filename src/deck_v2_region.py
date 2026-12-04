@@ -315,7 +315,8 @@ OPT_R2_EXT = 1.6                                # R2's reach -X over the neighbo
                                                 # 10.0 -> 1.6, the narrow board, bronner 2026-12-02)
 OPT_R2_EP = 3.25                                # ...and +X over the bridge endplate (r2_seat_cut)
 OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75 + OPT_R2_EP)   # R2's board: 16.26 wide
-OPT_R2_Y = (-49.0, 64.5)                        # the stand-in's -Y end; +Y past the raised part, for J4
+OPT_R2_Y = (-54.5, 70.0)                        # 5.5 past each old end (-49.0, +64.5) for the two locating
+                                                # holes (elec/optical_board.py MOUNT_EXT, bronner 2026-12-03)
 
 
 def j4_socket_len() -> float:

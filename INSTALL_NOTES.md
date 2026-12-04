@@ -2884,7 +2884,7 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
 - **Check:** with the endplate on, the board must not move along X by more than about half a
   millimetre and must not rattle sideways at the far end. The far end may lift about 1 mm
   before the deck panel's rib stops it; that is by design.
-- **To remove:** endplate off, unplug, pull the board straight out +X. Nothing to unscrew.
+- **To remove:** J5's panel nut off first (it clamps the endplate's boss to the jack: see the fit steps above), then the four M3 endplate screws and the endplate, unplug, and pull the board straight out +X. No screw holds the board itself.
 - The first board to go in should be pushed home by hand before anything is plugged: if it
   binds in the last 2 mm, the slot printed tight -- say so before forcing it.
 
@@ -2894,7 +2894,8 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   sits on five posts: the screw boss near its +X edge and four plain posts under its middle.
 - Fit the M4 insert into the boss first (heat-set, from above).
 - Tilt the board, -X edge down, and push that edge under the two hooks on the floor. Then
-  lower the +X end onto the boss and fit one M4 x 10 button screw through the board's hole.
+  lower the +X end onto the boss and fit one M4 x 6 button screw with an M4 washer through the board's hole
+  (the generator's `mount_screw`; an M4 x 10 bottoms in the insert).
 - **Check:** the -X edge must not lift more than about 0.3 mm under the hooks, and the board
   must not rock on the posts. If the edge will not go under a hook, say so before trimming.
 - Plug the motor leads after the board is screwed down. The front row's headers stand 1.9 mm

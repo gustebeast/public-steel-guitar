@@ -2700,7 +2700,8 @@ BOARD_NOTES = {
                         "deck panel's rib over the top edge", "play": 0.4},
         },
         "retain": [{"by": "part", "what": "the +X endplate, held by its own four M3 x 20 into the "
-                                          "wall bars: it closes the pocket the board slid into"}],
+                                          "wall bars: it closes the pocket the board slid into; J5's "
+                                          "panel nut clamps the endplate's boss to the jack"}],
     },
     "outline_mm": (BOARD_W, BOARD_L),
     # place_flow's channel-swap plan leaves these out (cadkit 03cb248): FL3 / FL4's winding swap lost
