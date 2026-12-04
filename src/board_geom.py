@@ -118,6 +118,8 @@ _HEIGHT: dict = {
     # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
+    # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
+    "D_SOD-323": 1.00,
     # connector board J2 / J3 since 2026-12-04: DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
     # plug 11.20 -- the mated pair's height
     "DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated": 11.2,

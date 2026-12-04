@@ -111,9 +111,9 @@ LEAD_IN = 0.6                                   # the rails' and lips' lead-in a
 N_LIT = DL.LAST_FRET                            # frets with LEDs (fret_led: 24 zones)
 
 
-def _db():
-    from . import direct_bench as DB
-    return DB
+# direct_bench is read as _DB.attribute below, never through a helper or a local alias: kept names a
+# result by what it reads, and a module reached through a function's return is invisible to it (2026-11-24:
+# deck_1 stayed at the old nut joint after kh_x moved it, and overlapped the nut endplate by 1980 mm3)
 
 
 def _nb():
@@ -124,15 +124,14 @@ def _nb():
 # ── where things are ────────────────────────────────────────────────────────────────────────
 def walls() -> dict:
     """The body's walls in y: outer faces, inner faces, centre lines (where the tongues run)."""
-    DB = _db()
-    (_, _), (y0, y1), _ = DB.body_box()["outer"]
-    (_, _), (b0, b1), _ = DB.body_box()["inner"]
+    (_, _), (y0, y1), _ = _DB.body_box()["outer"]
+    (_, _), (b0, b1), _ = _DB.body_box()["inner"]
     return dict(y0=y0, y1=y1, b0=b0, b1=b1, c0=(y0 + b0) / 2, c1=(y1 + b1) / 2)
 
 
 def block_face() -> float:
     """World x of the nut endplate's +X face (GREEN's, the crown's tangent): the board's -X stop."""
-    return D.NUT_BLOCK_X + _db()._NF.X_FRONT
+    return D.NUT_BLOCK_X + _DB._NF.X_FRONT
 
 
 def block_hw() -> float:
@@ -143,8 +142,7 @@ def block_hw() -> float:
 
 def deck_x() -> tuple:
     """(x_kj, x_j): the deck runs from the keyhead's joint face to the +X endplate's."""
-    DB = _db()
-    return DB.kh_x()["x_kj"], DB.ep_x()["x_j"]
+    return _DB.kh_x()["x_kj"], _DB.ep_x()["x_j"]
 
 
 def pickup_keepout(grow: float = 1.0) -> tuple:
@@ -154,7 +152,7 @@ def pickup_keepout(grow: float = 1.0) -> tuple:
 
 
 def _ui_shift() -> float:
-    return _db().ui_parts()[1]
+    return _DB.ui_parts()[1]
 
 
 # kept cannot see ui_panel through the import inside these, so they are keyed on the value the UI's
