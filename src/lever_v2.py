@@ -422,31 +422,22 @@ def block(lane: str) -> cq.Workplane:
     return w
 
 
-_COILS = {}
-
-
-def spring_coils(length: float) -> list:
-    """THE VIEW'S SPRING: the flat wire on its helix, squeezed to `length`, along +X from x = 0 about the X axis --
-    a closed coil ground flat, SPRING_COILS working coils sharing what is left, a closed ground coil. Three pieces (each piece starts
-    at angle 0, whole turns). The overlap check keeps the plain tube (assembly's lv_spring_*)."""
-    key = round(length, 2)
-    if key not in _COILS:
-        wr, wt = SPRING_WIRE
-        r = (SPRING[0] - wr) / 2
-        pc = wt + 0.02                                                       # a closed coil's pitch
-        act = key - 2 * pc
-        assert act > SPRING_COILS * wt, "the spring is drawn past solid at %.2f" % key
-        slab = cq.Workplane("XY").box(SPRING[0] + 2, SPRING[0] + 2, key, centered=(True, True, False))
-        out = []
-        for z0, pitch, h in ((0.0, pc, pc), (pc, act / SPRING_COILS, act), (pc + act, pc, pc)):
-            hx = cq.Wire.makeHelix(pitch=pitch, height=h, radius=r)
-            w = (cq.Workplane("XZ").center(r, 0).rect(wr, wt).sweep(cq.Workplane("XY").add(hx), isFrenet=True)
-                 .translate((0, 0, z0)))
-            if pitch == pc:                                                  # the ends are GROUND flat
-                w = w.intersect(slab)
-            out.append(w.rotate((0, 0, 0), (0, 1, 0), 90.0))                 # +Z -> +X
-        _COILS[key] = out
-    return _COILS[key]
+def _spring(x0: float, x1: float, y: float) -> cq.Workplane:
+    """A lane's spring from x0 to x1: the tube OD..ID is its solid (what the overlap check sees); its LOOK is the
+    flat wire on its helix at that length -- a closed coil ground flat, SPRING_COILS working coils sharing what is
+    left, a closed ground coil -- drawn by cadkit.mesh_parts.coil_mesh, the helper the drivetrain's springs use."""
+    tube = cyl_x(SPRING[0], x1 - x0, x0, y=y, z=LANE_Z).cut(cyl_x(SPRING[1], x1 - x0 + 2, x0 - 1, y=y, z=LANE_Z))
+    from cadkit.mesh_parts import coil_mesh, with_mesh, affine_of
+    wr, wt = SPRING_WIRE
+    L, pc = x1 - x0, wt + 0.02                                               # pc: a closed coil's pitch
+    act = L - 2 * pc
+    assert act > SPRING_COILS * wt, "the spring is drawn past solid at %.2f" % L
+    try:
+        m = coil_mesh([(0.0, pc, pc), (pc, act / SPRING_COILS, act), (pc + act, pc, pc)], (SPRING[0] - wr) / 2,
+                      section=SPRING_WIRE, clip=(0.0, L))
+    except TypeError:                                                        # vendored cadkit before 1aaff5f: the tube
+        return tube
+    return with_mesh(tube, m, affine_of(lambda w: w.rotate((0, 0, 0), (0, 1, 0), 90.0).translate((x0, y, LANE_Z))))
 
 
 def contact_stop_tip(deg: float) -> float:
@@ -483,9 +474,7 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
         out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], BLOCK, y - BLOCK / 2, x=xr, z=LANE_Z)))
         x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
         x_back = contact_x(start_of(lane, kind)) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
-        spring = cyl_x(SPRING[0], x_seat - x_back, x_back, y=y, z=LANE_Z).cut(
-            cyl_x(SPRING[1], x_seat - x_back + 2, x_back - 1, y=y, z=LANE_Z))
-        out.append((f"lv_spring_{lane}", spring))
+        out.append((f"lv_spring_{lane}", _spring(x_back, x_seat, y)))
         out.append((f"lv_washer_{lane}", cyl_x(WASHER[0], WASHER[1], x_back - WASHER[1], y=y, z=LANE_Z)))
         out.append((f"lv_tension_{lane}", _screw(TENS_L, x_back - WASHER[1], y, LANE_Z)))
         out.append((f"lv_tension_insert_{lane}", fitted_insert(M4, (X_LANE0, y, LANE_Z), (-1, 0, 0))))
