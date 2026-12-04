@@ -617,6 +617,7 @@ _COLORS = {
     "brain_board_pcb_silk": (0.95, 0.95, 0.93),      # silk ink, as ui_pcb_silk
     "connector_board_pcb_silk": (0.95, 0.95, 0.93),
     "optical_board_pcb_silk": (0.95, 0.95, 0.93),
+    "fret_board_silk": (0.95, 0.95, 0.93),             # the routed fret_led board's ink (deck_v2)
     # optical board R2's comb (black PCTG) and its IR-pass filter strip (src/optical_comb.py)
     "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04),
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
