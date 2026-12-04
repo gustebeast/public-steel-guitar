@@ -657,6 +657,18 @@ BOARD_NOTES = {
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
+        "EMITTER LINKS BESIDE THE SUMMING NODES (left as placed, 2026-12-04): on the finished board "
+        "tools/prelay/eco/couple.py reads 14.1 mm of LED_K / LED_A copper and 9.1 mm of LED_ROW within 0.6 mm of an "
+        "amplifier input, closest 0.15 mm (LED_K2 / 4 / 6 / 8, 3.1 mm each beside a cathode land); SAI is down to "
+        "2.5 mm at 0.40 and I2C to 0. Why it is left: these nets switch WITH the carrier (rail to ground, about "
+        "3.6 V, 48 kHz), so what they put into an input is a fixed charge at each edge, the same every cycle -- "
+        "an offset on the carrier, not noise. Size, with a pessimistic 0.03 pF a mm of side-by-side copper: "
+        "0.09 pF x 3.6 V = 0.33 pC an edge = 31 nA averaged over the lit half-cycle, against a photocurrent "
+        "of tens of uA (0.1-0.3 %); the lock-in turns it into DC, which the audio path does not pass. Only its "
+        "variation is noise: the rail's ripple and jitter, parts in a thousand of 31 nA, under the 0.36 nA of "
+        "shot noise that 20 uA makes in 20 kHz. The capacitance is an estimate, not extracted. FIRST-BOARD "
+        "CHECK: emitters gated with the photodiodes covered -- the output at the carrier is this feedthrough; "
+        "more than 1 % of a string's lit level means the cell is re-placed",
         "the VEMD8081's and VSMB2000X01's TAPE orientation has not been read; their rotation was read in "
         "the fab's preview 2026-12-03 (optical_manual M2) and the fab confirms placement before the run",
         "the ten TLV9062's rotation was NOT seen in the fab's preview (no model drawn): look at the fab's "
