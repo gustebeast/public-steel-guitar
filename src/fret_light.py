@@ -341,9 +341,18 @@ END_CELL_MAX = 11.50
 
 
 def fret_xs():
-    """[(n, x)] the marked frets that get a cell, bridge end first — off top_plate."""
-    fr = [(n, x) for n, x in DL._fret_positions(-100.0, -620.0)
-          if n <= 24 and n not in SKIP_FRETS]
+    """[(n, x)] the frets that get a cell and the x of each one's ROW OF LEDS, bridge end first.
+
+    THE DECK SAYS WHERE A ROW STANDS (src/deck_v2.lit_led_xs, 2026-12-03): on its fret line,
+    except fret 24's, which is fret 0's twin -- a courtyard's half and 0.2 inside the board's +X
+    end, under the window at the panels' edge -- and fret 23's, stepped -X so a cell wall still
+    fits between the two. Read from there, not from the fret lines, so the board and the deck
+    cannot drift apart. Fret 0's row (the nut's) is in the deck's list and NOT here: no board
+    reaches it yet."""
+    from . import deck_v2 as D2                                  # lazy: deck_v2 imports this module
+    lit = D2.lit_led_xs()
+    assert len(lit) == 25, "the deck lights %d rows; this reads fret 0 then 1 .. 24" % len(lit)
+    fr = [(n, lit[n]) for n in range(1, 25) if n not in SKIP_FRETS]
     return sorted(fr, key=lambda t: -t[1])
 
 
@@ -558,8 +567,13 @@ BOARD_NAME = {"mid": "fret_led_mid", "key": "fret_led_key"}
 
 
 def panel_range(panel):
-    """(x_lo, x_hi) of the deck panel a board serves."""
-    return (DL.MID_X1, DL.MID_X0) if panel == "mid" else (DL.KEY_X1, DL.KEY_X0)
+    """(x_lo, x_hi) of the run of deck a board serves. The mid board's +X limit is the DECK's
+    board end (deck_v2.board_x: BOARD_END_PLAY short of the fret panels' +X face), since the
+    panels were cut back to end on fret 24 (2026-12-03)."""
+    if panel == "mid":
+        from . import deck_v2 as D2
+        return DL.MID_X1, D2.board_x()[1]
+    return DL.KEY_X1, DL.KEY_X0
 
 
 def board_span(panel):
@@ -567,7 +581,9 @@ def board_span(panel):
     lo, hi = panel_range(panel)
     xs = [x for _n, x in fret_xs() if lo <= x <= hi]
     bnd = _boundaries(xs, lo, hi)
-    return min(BOARD_BAY[panel], min(bnd)), max(bnd)
+    # the mid board ends where the deck says, not at a comb wall: there is none past fret 24's
+    # row any more (the panel's own end wall stands beyond the board)
+    return min(BOARD_BAY[panel], min(bnd)), (hi if panel == "mid" else max(bnd))
 
 
 def board_cx(panel):
@@ -700,7 +716,13 @@ def pogo_set():
 def pogo_pads(panel):
     """[(x, y, net)] world pad centres on this board, -Y to +Y."""
     end, inb = _SEAM[panel]
-    x = board_span(panel)[end] + inb * pogo_set()[panel]
+    # ⚠ CHECKED HERE, NOT AT IMPORT. board_span reads the deck (deck_v2.board_x) and deck_v2
+    # imports this module: at import, with deck_v2 first, it is only half there (the lead's
+    # build, 2026-12-03 -- elec/ imports this module first and never saw it).
+    ps = pogo_set()
+    assert min(ps.values()) - POGO_PAD_L / 2.0 >= POGO_EDGE_MIN - 1e-9, (
+        "a seam pad hangs within %.2f of its board edge: %s" % (POGO_EDGE_MIN, ps))
+    x = board_span(panel)[end] + inb * ps[panel]
     return [(x, y, net) for y, net in pogo_ys()]
 
 
@@ -709,9 +731,6 @@ def pogo_fire(panel):
     return -_SEAM[panel][1]
 
 
-_ps = pogo_set()
-assert min(_ps.values()) - POGO_PAD_L / 2.0 >= POGO_EDGE_MIN - 1e-9, (
-    "a seam pad hangs within %.2f of its board edge: %s" % (POGO_EDGE_MIN, _ps))
 assert POGO_WORK - POGO_STACK / 2.0 > POGO_LIMIT, (
     "the seam pogos bottom out at the short end of the stack: %.2f vs %.2f"
     % (POGO_WORK - POGO_STACK / 2.0, POGO_LIMIT))
