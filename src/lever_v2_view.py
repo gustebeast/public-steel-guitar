@@ -37,6 +37,48 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (15.0, "half"), (30.0, "full"), (
 t = L.THROWS["vert"]
 for i, (deg, tag) in enumerate(((0.0, "rest"), (t / 2, "half"), (t, "full"))):
     add("vert", deg, "vert_" + tag, 200.0, i * 70.0)
+# THE VERTICAL LEVER WITH A LEVEL PAD (user, 2026-12-03: 'flat and move parallel'): a CONCEPT in stand-in boxes. The
+# lever is the vertical one unchanged (springs, half stop, screws and sensor as they are). A second pair of links,
+# equal to the line from the axle to the arm's end, hangs from pivots PARA_G under the axle on the housing; a post
+# joins the arm's end to the links' ends and carries the pad. The post cannot tilt, so the pad stays level; every
+# point of it moves on the arm end's own arc.
+import math
+import cadquery as cq
+PARA_G, PARA_Y, PARA_PAD = 20.0, 19.0, (70.0, 44.0, 4.0)
+_xa = (L.FACE_X - L.ARM_T / 2) / 2
+_a = math.radians(L.VERT_DROOP)
+J1 = (_xa - (L.ARM_LENS["vert"] - 5.0) * math.cos(_a), L.VERT_ELBOW_Z - (L.ARM_LENS["vert"] - 5.0) * math.sin(_a))
+_len, _ang = math.hypot(*J1), math.degrees(math.atan2(-J1[1], -J1[0]))
+
+
+def _j1(deg):
+    c = L._rot(cq.Workplane("XY").sphere(0.5).translate((J1[0], 0, J1[1])), deg).val().Center()
+    return c.x, c.z
+
+
+def para(deg, tag, dx, dy):
+    out = []
+    for sy in (-1, 1):
+        link = box_at(_len, 3.2, 8.0, x=-_len / 2, y=sy * PARA_Y).rotate((0, 0, 0), (0, 1, 0), -_ang)
+        out.append((f"para_link{'ab'[sy > 0]}", L._rot(link, deg).translate((0, 0, -PARA_G)), "#e0559a"))
+        out.append((f"para_hanger{'ab'[sy > 0]}", box_at(10.0, 3.2, L.Z_BOT + PARA_G + 5.0, y=sy * (PARA_Y + 3.4),
+                                                        z=(L.Z_BOT - PARA_G - 5.0) / 2), "#3a7bd5"))
+    x, z = _j1(deg)
+    post = box_at(8.0, 2 * PARA_Y + 3.2, PARA_G + 12.0, x=x, z=z - PARA_G / 2)
+    pad = box_at(*PARA_PAD, x=x, z=z - PARA_G - 6.0 - PARA_PAD[2] / 2)
+    out.append(("para_pad", post.union(pad), "#f2b628"))
+    for name, wp, h in out:
+        rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
+        parts.append((f"{name}_{tag}", made_of(placed(wp, lambda w, dx=dx, dy=dy: w.translate((dx, dy, 0))), "petg-gf"), rgb))
+
+
+t = L.THROWS["vert"]
+for i, (deg, tag) in enumerate(((0.0, "rest"), (t / 2, "half"), (t, "full"))):
+    add("vert", deg, "para_" + tag, 400.0, i * 70.0)
+    para(deg, "para_" + tag, 400.0, i * 70.0)
+_r, _f = _j1(0.0), _j1(t)
+print("level-pad vertical lever (concept): the pad rises %.1f and drifts %.1f along X over the %.0f deg throw" % (
+    _f[1] - _r[1], _f[0] - _r[0], t))
 t = L.THROWS["pedal"]
 PX = -260.0
 for i, (deg, tag) in enumerate(((0.0, "rest"), (t, "full"))):
@@ -44,4 +86,4 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (t, "full"))):
 bar = box_at(L.X_BAY - L.X_END, 2 * PEDAL_PITCH, BAR_H, x=PX + (L.X_BAY + L.X_END) / 2, y=PEDAL_PITCH / 2, z=L.Z_BOT - BAR_H / 2)
 parts.append(("pedal_bar_standin", made_of(bar, "petg-gf"), (0.35, 0.35, 0.38)))
 print(L.report())
-print(show(parts, root=ROOT, title="Lever v2: knee (rest / half / full / folded), vertical knee (rest / half / full), two pedals on a bar"))
+print(show(parts, root=ROOT, title="Lever v2: knee (rest / half / full / folded), vertical knee (rest / half / full), the same with a level pad (concept), two pedals on a bar"))
