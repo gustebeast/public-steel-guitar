@@ -455,13 +455,16 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
 # ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
 PITCH_MAX = 62.0                             # user 12-01: the foot pedals' pitch is the width limit
 MAGNET = (6.0, 3.0)                          # diametric disc on the axle's +Y end (bronner 12-03: 6 x 3 for field margin)
-CHIP_H, PCB_T = 0.9, 1.6                     # the board is TWO-SIDED (user 12-01, ~$5.60 an instrument): the chip on
-                                             # its inner face
+CHIP_H, PCB_T = 1.75, 1.6                    # the chip's package off the board's outer face (TLE5012B, SO-8), the board
+CHIP_XZ = (4.9, 6.0)                         # its body along X, over its leads along Z (bronner 12-03)
 SKIN = B                                     # THE +Y CHEEK'S OUTER BEAD, left whole in front of the magnet (user 12-01:
                                              # 'what prevents the axle from sliding out +Y'; no new screw). The dowel
                                              # and magnet cannot pass it. It is plastic: the field goes through
 RING = (8.0,)                                # the magnet's centring ring: its od
-CHIP_SENSE = 0.45                            # MA730: its sensing point under the package's top
+CHIP_SENSE = 1.22                            # TLE5012B (bronner 12-03; the MA730 is out of stock into 2027): its sensing
+                                             # point ABOVE the board's outer face, +-0.18. It reads the in-plane field's
+                                             # direction and wants 30..70 mT: 51 (N35) .. 58 (N42) at this gap, so the
+                                             # gap is NOT to be closed for it
 BOARD_GAP = 0.0                              # the board's inner face off the housing's +Y face. ONE-SIDED BOARD (user
                                              # 12-01): the chip is on the BACK with the terminals and reads the magnet
                                              # THROUGH the board; the axle is longer to bring the magnet up to it. The
@@ -487,7 +490,7 @@ LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over
 TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
                                              # the board's top edge. z 1.1 keeps a bead over the rail's cavity
 HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
-SENSE_GAP = BOARD_Y + PCB_T + CHIP_H - CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 2.35: magnet face to the sensing point
+SENSE_GAP = BOARD_Y + PCB_T + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 3.12: magnet face to the sensing point
 HDR_X0, HDR_GAP = -16.18, 0.68                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
 BOARD_X = (-60.0, 7.0)                       # 67 long (bronner 12-03: it would not place at 60): 13 onto the cap's side, its +X end
@@ -516,7 +519,7 @@ def sensor_refs() -> list:
     out = [("lv_magnet", cyl_y(MAGNET[0], MAGNET[1], MAG_Y0)), ("lv_ring", magnet_ring()),
            ("lv_board", box_at(BOARD_X[1] - BOARD_X[0], PCB_T, BOARD_Z[1] - BOARD_Z[0], x=sum(BOARD_X) / 2,
                                y=BOARD_Y + PCB_T / 2, z=sum(BOARD_Z) / 2)),
-           ("lv_chip", box_at(3.0, CHIP_H, 3.0, y=yb + CHIP_H / 2))]
+           ("lv_chip", box_at(CHIP_XZ[0], CHIP_H, CHIP_XZ[1], y=yb + CHIP_H / 2))]
     for k in range(2):
         x = HDR_X0 - k * (HDR[0] + HDR_GAP) - HDR[0] / 2
         out.append((f"lv_header_{k}", box_at(HDR[0], HDR[2], HDR[1], x=x, y=yb + HDR[2] / 2, z=BOARD_Z[1] - HDR[1] / 2)))
