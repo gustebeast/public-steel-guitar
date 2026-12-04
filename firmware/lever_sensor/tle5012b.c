@@ -29,6 +29,7 @@ uint8_t tle5012b_crc8(const uint8_t *p, uint8_t n)
 
 #define SAFE_NO_ERR   0x4000u
 #define SAFE_VALID    0x1000u
+#define SAFE_ACCESS   0x2000u            /* low: wrong address or wrong lock */
 
 static uint16_t last_angle, crc_errors;
 
@@ -126,8 +127,10 @@ void tle5012b_init(void)
     /* Autocalibration off (see the header). Writes are refused during the 7 ms power-on time
      * (p.19, note 4): the caller's clock and watchdog start take longer than that, and if the
      * write did not take, the read-back differs and it is tried again, three times at most. */
-    for (uint8_t i = 0; i < 3; i++) {
-        if (!read_reg(LOCK_CFG, REG_MOD_2, &v, &safe)) continue;
+    uint16_t lock = LOCK_CFG;
+    for (uint8_t i = 0; i < 4; i++) {
+        if (!read_reg(lock, REG_MOD_2, &v, &safe)) continue;
+        if (!(safe & SAFE_ACCESS)) { lock = 0; continue; }   /* refused: Infineon's library reads with lock 0000 */
         if (!(v & MOD_2_AUTOCAL)) break;
         write_reg(LOCK_CFG, REG_MOD_2, v & (uint16_t)~MOD_2_AUTOCAL);
     }
