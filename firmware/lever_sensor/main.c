@@ -1,4 +1,4 @@
-/* lever_sensor application: the MA730's angle at SAMPLE_US, filtered and calibrated (lever.c),
+/* lever_sensor application: the TLE5012B's angle at SAMPLE_US, filtered and calibrated (lever.c),
  * out on bus B as CAN frames (the ids are in lever.h). It runs at APP_AT, under the CAN loader
  * (boot.c, ldr.h), which is how it is updated: CMD 'B' sends the board there.
  *
@@ -14,10 +14,10 @@
  * flash (CFG_AT_OFF), shared with the loader. */
 #include "hw.h"
 #include "ldr.h"
-#include "ma730.h"
+#include "tle5012b.h"
 
 static void watchdog_init(void)
-{   /* LSI 40 kHz / 32 = 1.25 kHz, 500 counts: 400 ms, over a 20 ms MA730 register write */
+{   /* LSI 40 kHz / 32 = 1.25 kHz, 500 counts: 400 ms, over a flash page write */
     IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
     IWDG_SetPrescaler(IWDG_Prescaler_32);
     IWDG_SetReload(500);
@@ -53,9 +53,8 @@ int main(void)
 
     clock_init();
     watchdog_init();
-    ma730_init();
+    tle5012b_init();
     lever_init(&l, (const lever_cfg_t *)(FLASH_BASE + CFG_AT_OFF), hw_uid(), now_us());
-    if (l.cfg.mglt != 0xFF) ma730_thresholds(l.cfg.mglt, l.cfg.mght);
     hw_bus_init();
     filter_ids(l.cfg.slot, ids);
     hw_can_init(ids);
@@ -68,16 +67,16 @@ int main(void)
         if (now - t_sample >= SAMPLE_US) {
             t_sample += SAMPLE_US;
             if (now - t_sample >= SAMPLE_US) t_sample = now;    /* fell behind (a flash write) */
-            lever_sample(&l, ma730_angle());
+            lever_sample(&l, tle5012b_angle());
         }
         if (now - t_field >= FIELD_US) {
             t_field = now;
-            lever_field(&l, ma730_field());
+            lever_field(&l, tle5012b_field());
         }
         while (hw_can_take(&f)) lever_rx(&l, &f);
         if (l.want_thresh) {
             l.want_thresh = 0;
-            ma730_thresholds(l.cfg.mglt, l.cfg.mght);
+            /* the TLE5012B has no field thresholds to set: the command is taken and does nothing */
         }
         if (l.want_save) {
             l.want_save = 0;

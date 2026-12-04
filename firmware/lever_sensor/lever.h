@@ -14,7 +14,7 @@
  *                                   on a change of DEADBAND, at most every TX_MIN_US; every
  *                                   TX_IDLE_US regardless
  *   0x200+slot  DIAG   board -> Pi  raw u16 (14-bit angle, filtered), rest u16, full u16,
- *                                   field u8 (MA730 MGH 0x80 / MGL 0x40), version u8; every DIAG_US
+ *                                   field u8 (0x40 = the sensor reports a fault; 0x80 was the MA730's 'too strong'), version u8; every DIAG_US
  *   0x300+slot  CMD    Pi -> board  op u8 then arguments (LC_*)
  *   0x380+slot  REPLY  board -> Pi  op u8, ok u8
  *   0x7F1       ALL    Pi -> every  'I': every board sends HELLO; 'S' uid u32 LE, slot u8: the
@@ -67,7 +67,7 @@
 #define POS_NONE   0xFFFFu
 
 #define SAMPLE_US  1000u                    /* one angle read */
-#define FIELD_US   10000u                   /* one MA730 field-flags read */
+#define FIELD_US   10000u                   /* one sensor status read */
 #define TX_MIN_US  2000u
 #define TX_IDLE_US 50000u
 #define DIAG_US    100000u
@@ -88,7 +88,7 @@
 #define LC_CAL     'K'                      /* rest u16, full u16: set both */
 #define LC_SAVE    'W'                      /* calibration and slot to flash */
 #define LC_SLOT    'S'                      /* slot u8: move to another slot (then W) */
-#define LC_THRESH  'T'                      /* mglt u8, mght u8: MA730 register 6 (non-volatile) */
+#define LC_THRESH  'T'                      /* mglt u8, mght u8: kept for the MA730; the TLE5012B ignores it */
 #define LC_HELLO   'I'
 #define LC_LOADER  'B'                      /* restart in the CAN loader, if there is one */
 #define LC_RELEASE 'U'                      /* ALL only: ms u16, slot u8 (see above) */
@@ -139,7 +139,7 @@ void lever_cfg_seal(lever_cfg_t *c);
 /* stored: the flash copy, or 0. now_us: the clock, so the first HELLO goes at once. */
 void lever_init(lever_t *l, const lever_cfg_t *stored, uint32_t uid, uint32_t now_us);
 void lever_sample(lever_t *l, uint16_t raw14);      /* every SAMPLE_US */
-void lever_field(lever_t *l, uint8_t mgh_mgl);      /* MA730 register 27, every FIELD_US */
+void lever_field(lever_t *l, uint8_t mgh_mgl);      /* the sensor's fault flags, every FIELD_US */
 uint16_t lever_raw(const lever_t *l);               /* the filtered 14-bit angle */
 uint16_t lever_pos(const lever_t *l);               /* POS_NONE uncalibrated */
 uint8_t lever_status(const lever_t *l);
