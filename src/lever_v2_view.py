@@ -55,14 +55,14 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (15.0, "half"), (30.0, "full"), (
 # THE VERTICAL KNEE LEVER AS IT LIES IN THE INSTRUMENT (user, 2026-12-04: "align it along the Y axis"; "pointing the
 # lever away from the springs so it can travel all the way to the instrument underside"). lever_v2 draws this kind
 # in the pedal's frame; HERE IT IS MIRRORED TOP TO BOTTOM, springs and pin above the axle, so the knee's push UP is
-# its pressing sense. The printed parts are mirrored (a housing, cap and lever of this hand); everything else is
-# turned half round X (the same thing for a part with no hand, and its look stays right); what sits on the axle
-# stays put, and so does THE BOARD -- upright on the same face, plugs opening down. ITS SEAT ON THE MIRRORED
-# HOUSING IS NOT DESIGNED: the board hangs 4.5 under this housing's bottom. Then the whole lever is turned to lie
-# along Y, the arm toward the player (-Y), the end cap and its adjusting screws away from them.
+# its pressing sense. Its housing and cap are lever_v2's own vert=True parts (mirrored inside, THE JOINT ON TOP, the
+# board's clips at the board's height); its lever is mirrored; everything else is turned half round X (the same
+# thing for a part with no hand, and its look stays right); what sits on the axle stays put, and so does THE BOARD
+# -- upright on the same face, plugs opening down. Then the whole lever is turned to lie along Y, the arm toward
+# the player (-Y), the end cap and its adjusting screws away from them.
 VERT_TURN = -90.0                                        # unit +X (the arm) -> instrument -Y
 VERT_KEEP = ("lv_axle", "lv_magnet", "lv_ring", "lv_brg", "lv_wave", "lv_board")
-VERT_MIRROR = ("lv_housing", "lv_cap", "lv_lever")
+VERT_OWN = {"lv_housing": lambda: L.housing(vert=True), "lv_cap": lambda: L.cap(vert=True)}   # drawn as they are
 
 
 def add_vert(deg, tag, dx, dy):
@@ -83,7 +83,9 @@ def add_vert(deg, tag, dx, dy):
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
         mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
-        if name in VERT_MIRROR:
+        if name in VERT_OWN:
+            shown = lie(VERT_OWN[name]())
+        elif name == "lv_lever":
             shown = lie(wp.mirror("XY"))
         elif any(name.startswith(k) for k in VERT_KEEP):
             shown = placed(wp, lie)

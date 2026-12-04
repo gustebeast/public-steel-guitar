@@ -204,13 +204,35 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
                                              # ~400 N through it: ~8 MPa of shear round the hole)
 
 
-def _whole() -> cq.Workplane:
+def _tees(x0: float, x1: float, top: float) -> cq.Workplane:
+    """The joint to the body, a STAND-IN: two tees along X standing on the face at z = top."""
+    w = None
+    for s in (1, -1):
+        for wd, ht, z in ((4 * B, 1.2, top + 0.6 - 0.01), (8 * B, 1.6, top + 1.2 + 0.8 - 0.01)):
+            b = box_at(x1 - x0, wd, ht, x=(x0 + x1) / 2, y=s * 15.0, z=z)
+            w = b if w is None else w.union(b)
+    return w
+
+
+# THE VERTICAL LEVER'S HOUSING AND CAP (vert=True) are the standard ones MIRRORED TOP TO BOTTOM inside -- lanes,
+# pin and bay above the axle (see THROWS) -- with what belongs to a side put back where it belongs: THE JOINT ON
+# TOP (user, 2026-12-04: "the joinery is wrong, it needs to go on top"), and the board's clips at the board's own
+# height, since the board stays upright on the axle with its plugs opening down. That leaves the board VERT_APRON
+# under this housing's bottom, on an apron let down from the +Y face.
+# OPEN: (1) the terminals' tails stand 2.5 behind the board and this housing's +Y rail cavity is 1.6 behind the
+# face at their height (in the standard housing it is solid roof there): the groove is drawn VERT_GROOVE deep, a
+# bead left, and THE TAILS DO NOT FIT IT -- the board has to stand ~1.9 off this face, the magnet with it.
+# (2) the clamp's nut slot opens downward here: the nut drops out when the screw is out.
+VERT_GROOVE = B
+VERT_APRON = Z_TOP + Z_BOT                   # -5.3: the mirrored housing's bottom (-Z_TOP) to the board's (Z_BOT)
+
+
+def _whole(tees: bool = True) -> cq.Workplane:
     """The housing as one block with every bore in it: housing() and cap() are its two halves."""
     L = X_FRONT - X_END
     h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + X_END) / 2, z=(Z_TOP + Z_BOT) / 2)
-    for s in (1, -1):                                  # the joint's STAND-IN: two tees along X
-        h = h.union(box_at(L, 4 * B, 1.2, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 0.6 - 0.01))
-        h = h.union(box_at(L, 8 * B, 1.6, x=(X_FRONT + X_END) / 2, y=s * 15.0, z=Z_TOP + 1.2 + 0.8 - 0.01))
+    if tees:
+        h = h.union(_tees(X_END, X_FRONT, Z_TOP))
     # THE ROOF IS OPEN IN FRONT OF THE AXLE, the bay's whole width: folded, the arm's +X face lies FACE_X over
     # the axle, 0.4 under the body. The cheeks stay tied by the roof behind the axle and by the web
     h = h.cut(box_at(X_FRONT + FACE_X + 0.6 + 1, 2 * BAY_HW, 4.0, x=(X_FRONT + 1 - FACE_X - 0.6) / 2, z=Z_TOP + 0.5 - 2.0 + 0.5))
@@ -245,7 +267,12 @@ def _whole() -> cq.Workplane:
     return h
 
 
-def _board_hold(x0: float, x1: float, hooks) -> tuple:
+def _apron(x0: float, x1: float) -> cq.Workplane:
+    """The vertical lever's: the +Y face let down from the mirrored housing's bottom to the board's bottom edge."""
+    return box_at(x1 - x0, 2 * B, -Z_TOP - Z_BOT + 0.01, x=(x0 + x1) / 2, y=HOUS_HW - B, z=(Z_BOT - Z_TOP) / 2)
+
+
+def _board_hold(x0: float, x1: float, hooks, groove_d=None) -> tuple:
     """(what to add, what to cut) on the +Y face from x0 to x1: the clips over the board's top and bottom edges
     in the x spans `hooks`, the tails' groove."""
     t, reach, c = LIP
@@ -262,15 +289,16 @@ def _board_hold(x0: float, x1: float, hooks) -> tuple:
             e = ell(xa, xb, top)                               # (10.1 + 7.3 of 16.9 + a bead), so no lip passes them
             add = e if add is None else add.union(e)
     g0, g1, gd = TAIL_GROOVE
+    gd = gd if groove_d is None else groove_d
     xg = min(x1, -RING[0] / 2 - 1.5)
     cut = box_at(xg - x0 + 0.02, gd + 0.01, g1 - g0, x=(x0 + xg) / 2 - 0.01, y=HOUS_HW - gd / 2, z=(g0 + g1) / 2)
     return add, cut
 
 
-def housing() -> cq.Workplane:
+def housing(vert: bool = False) -> cq.Workplane:
     """From the lanes' open ends (X_LANE0) to the front, the tongue and the clamp's insert in its end face."""
     big = 4 * HOUS_HW
-    h = _whole().intersect(box_at(X_FRONT - X_LANE0 + 2, big, big, x=(X_FRONT + X_LANE0) / 2 + 1))
+    h = _whole(not vert).intersect(box_at(X_FRONT - X_LANE0 + 2, big, big, x=(X_FRONT + X_LANE0) / 2 + 1))
     for s in (1, -1):
         y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
         h = h.union(box_at(TONGUE_L + 0.01, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0], x=X_LANE0 - TONGUE_L / 2 + 0.005,
@@ -280,14 +308,16 @@ def housing() -> cq.Workplane:
     nut = fitted_insert_cutter(M3, (x_nut, 0.0, CLAMP_Z), (1, 0, 0), NUT, roof=False)
     d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
     h = h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
-    add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X)
+    if vert:
+        h = h.mirror("XY").union(_tees(X_LANE0, X_FRONT, -Z_BOT)).union(_apron(X_LANE0, X_FRONT))
+    add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X, VERT_GROOVE if vert else None)
     h = h.union(add).cut(cut)
     # the board's stop at its +X end: a bead on the face
     return h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
                           y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
 
 
-def cap() -> cq.Workplane:
+def cap(vert: bool = False) -> cq.Workplane:
     """The end block: the five adjusters' heads and the clamp's in its -X face, the tension nuts in its +X face,
     the tongue's pocket."""
     c = _whole().intersect(box_at(X_LANE0 - X_END + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2 - 1,
@@ -299,7 +329,10 @@ def cap() -> cq.Workplane:
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
-    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),))
+    if vert:
+        c = c.mirror("XY").union(_apron(BOARD_X[0] - LIP[2], X_LANE0))
+    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),),
+                           VERT_GROOVE if vert else None)
     xt = BOARD_X[0] - LIP[2]
     tab = box_at(B, PCB_T + LIP[2] + B + 0.01, Z_TOP - Z_BOT, x=xt - B / 2, y=HOUS_HW + (PCB_T + LIP[2] + B) / 2 - 0.005,
                  z=(Z_TOP + Z_BOT) / 2)
