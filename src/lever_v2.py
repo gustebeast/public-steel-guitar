@@ -206,16 +206,37 @@ def _whole() -> cq.Workplane:
         h = h.cut(cyl_y(BRG[0] + 0.1, depth, BAY_HW if s > 0 else -BAY_HW - depth))
     # THE DOWEL GOES IN FROM -Y, through the -Y cheek; the +Y cheek is CLOSED by its own outer bead (SKIN), with
     # only the 2.5 key's hole in it: the dowel's way back out is that key, pushing on the magnet
-    h = h.cut(cyl_y(AXLE_D + 0.3, 2 * HOUS_HW - SKIN + 1.0, -HOUS_HW - 1.0))
-    h = h.cut(cyl_y(2.9, 3.0, HOUS_HW - 2.0))
+    h = h.cut(cyl_y(AXLE_D + 0.3, 2 * HOUS_HW + 2.0, -HOUS_HW - 1.0))
     # the end stop: its insert in the web's front (pushed -X onto its floor), its way, its head's room
     p = (X_BAY, 0.0, LANE_Z)
     h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
     h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - X_END, overshoot=0.5))
     xt = contact_stop_tip(STOP_AT)
     h = h.cut(cyl_x(8.4, 8.0, xt - STOP_L - HEAD_H - 4.0, z=LANE_Z))
-    h = h.cut(cyl_y(RING[0] + 1.0, HOUS_HW - SKIN - (BRG_Y0 + BRG[2]) + 0.01, BRG_Y0 + BRG[2] - 0.01))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
+    h = h.cut(cyl_y(RING[0] + 1.0, HOUS_HW - (BRG_Y0 + BRG[2]) + 1.0, BRG_Y0 + BRG[2] - 0.01))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
     return h
+
+
+def _board_hold(x0: float, x1: float, hooks) -> tuple:
+    """(what to add, what to cut) on the +Y face from x0 to x1: the clips over the board's top and bottom edges
+    in the x spans `hooks`, the tails' groove."""
+    t, reach, c = LIP
+    y0, y1 = HOUS_HW, HOUS_HW + PCB_T + c + t                  # the face; the lip's outside
+
+    def ell(xa, xb, top):                                      # an L: a bar past the board's edge, a lip over its face
+        za, zb = (BOARD_Z[1] + c, Z_TOP) if top else (Z_BOT, BOARD_Z[0] - c)
+        bar = box_at(xb - xa, y1 - y0 + 0.01, zb - za, x=(xa + xb) / 2, y=(y0 + y1) / 2 - 0.005, z=(za + zb) / 2)
+        zl = (BOARD_Z[1] - reach, zb) if top else (za, BOARD_Z[0] + reach)
+        return bar.union(box_at(xb - xa, t, zl[1] - zl[0], x=(xa + xb) / 2, y=y1 - t / 2, z=sum(zl) / 2))
+    add = None
+    for xa, xb in hooks:                                       # CLIPS AT THE CORNERS ONLY, top and bottom: a terminal's
+        for top in (True, False):                              # body and its plug fill the face's whole height
+            e = ell(xa, xb, top)                               # (10.1 + 7.3 of 16.9 + a bead), so no lip passes them
+            add = e if add is None else add.union(e)
+    g0, g1, gd = TAIL_GROOVE
+    xg = min(x1, -RING[0] / 2 - 1.5)
+    cut = box_at(xg - x0 + 0.02, gd + 0.01, g1 - g0, x=(x0 + xg) / 2 - 0.01, y=HOUS_HW - gd / 2, z=(g0 + g1) / 2)
+    return add, cut
 
 
 def housing() -> cq.Workplane:
@@ -230,7 +251,12 @@ def housing() -> cq.Workplane:
     h = h.cut(clearance_cutter(M3, (X_LANE0 - TONGUE_L - 1, 0.0, CLAMP_Z), (1, 0, 0), X_END + CLAMP_L - X_LANE0 + TONGUE_L + 2.5))
     nut = fitted_insert_cutter(M3, (x_nut, 0.0, CLAMP_Z), (1, 0, 0), NUT, roof=False)
     d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
-    return h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
+    h = h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
+    add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X)
+    h = h.union(add).cut(cut)
+    # the board's stop at its +X end: a bead on the face
+    return h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
+                          y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
 
 
 def cap() -> cq.Workplane:
@@ -243,7 +269,13 @@ def cap() -> cq.Workplane:
         c = c.cut(box_at(TONGUE_L + CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
                          x=X_LANE0 - (TONGUE_L + CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
-    return c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
+    c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
+    # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
+    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], X_LANE0),))
+    xt = BOARD_X[0] - LIP[2]
+    tab = box_at(B, PCB_T + LIP[2] + B + 0.01, Z_TOP - Z_BOT, x=xt - B / 2, y=HOUS_HW + (PCB_T + LIP[2] + B) / 2 - 0.005,
+                 z=(Z_TOP + Z_BOT) / 2)
+    return c.union(add).union(tab).cut(cut)
 
 
 # THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
@@ -414,28 +446,43 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
 
 # ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
 PITCH_MAX = 62.0                             # user 12-01: the foot pedals' pitch is the width limit
-MAGNET = (6.0, 2.5)                          # diametric disc on the axle's +Y end
+MAGNET = (6.0, 3.0)                          # diametric disc on the axle's +Y end (bronner 12-03: 6 x 3 for field margin)
 CHIP_H, PCB_T = 0.9, 1.6                     # the board is TWO-SIDED (user 12-01, ~$5.60 an instrument): the chip on
                                              # its inner face
 SKIN = B                                     # THE +Y CHEEK'S OUTER BEAD, left whole in front of the magnet (user 12-01:
                                              # 'what prevents the axle from sliding out +Y'; no new screw). The dowel
                                              # and magnet cannot pass it. It is plastic: the field goes through
-RING_FLOOR = 0.8                             # the ring's floor = how far the dowel stands out of the +Y bearing
 RING = (8.0,)                                # the magnet's centring ring: its od
 CHIP_SENSE = 0.45                            # MA730: its sensing point under the package's top
-BOARD_GAP = 1.0                              # the board's inner face off the housing's +Y face. ONE-SIDED BOARD (user
+BOARD_GAP = 0.0                              # the board's inner face off the housing's +Y face. ONE-SIDED BOARD (user
                                              # 12-01): the chip is on the BACK with the terminals and reads the magnet
                                              # THROUGH the board; the axle is longer to bring the magnet up to it. The
                                              # terminals' solder tails want shallow reliefs in the wall
 HDR = (12.0, 10.1, 8.1)                      # DORABO DB2ERC-2.54-4P: along its pins, mouth-ward, off the board
 PLUG = (7.3, 10.5)                           # its plug: past the mouth, off the board
 BOARD_Y = HOUS_HW + BOARD_GAP                # the board's magnet face
-MAG_Y0 = BRG_Y0 + BRG[2] + RING_FLOOR        # 20.0: the magnet, on the dowel's end, set by the bearing not the board
-MAG_FLOAT = HOUS_HW - SKIN - (MAG_Y0 + MAGNET[1])     # 0.5: the magnet's face off the skin
-SENSE_GAP = BOARD_Y - CHIP_H + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 1.85: magnet face to the sensing point
-HDR_X0, HDR_GAP = -4.0, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
+# THE ONE-SIDED BOARD (bronner's concept, 2026-12-03; the user would rather one-sided): its BARE BACK lies flat on the
+# housing's +Y face, every part on its outer face, the chip reading the magnet THROUGH the 1.6 board. The +Y skin
+# is gone: a round WINDOW, the magnet's face MAG_BACK short of the board's back. The dowel is NON-MAGNETIC (304):
+# a steel one shunts the field. So the magnet no longer clings to it: it is pressed into its ring, the ring a push
+# fit on the dowel's end, and both are captive between the bearing's inner race and the board (MAG_BACK of float).
+# HELD BY PLASTIC ALONE (bronner's rule A35): the board slides in along +X from the housing's -X end, under a LIP
+# over its top edge and HOOKS under its bottom edge, at its corners only, to a STOP at its +X end; a TAB on the
+# end cap closes the -X end.
+# The terminals' through-hole tails ride in a GROOVE along X in the face (it runs out the -X end, and on in the cap).
+MAG_BACK = 0.3
+MAG_Y0 = HOUS_HW + BOARD_GAP - MAG_BACK - MAGNET[1]       # 20.5: the magnet's inner face = the dowel's end
+RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stands this far out of the +Y bearing
+BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
+LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
+TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
+                                             # the board's top edge. z 1.1 keeps a bead over the rail's cavity
+HOOKS_X = ((1.0, 7.0), (-47.0, -41.0))       # the housing's clips (the cap carries the last 6): the terminals go between
+SENSE_GAP = BOARD_Y + PCB_T + CHIP_H - CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 2.35: magnet face to the sensing point
+HDR_X0, HDR_GAP = -8.0, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
-BOARD_X = (-37.0, 5.0)                       # 42 long: bronner needs the area, and X along the housing is free
+BOARD_X = (-53.0, 7.0)                       # 60 long (bronner 12-03: about 59): 6 onto the cap's side, its +X end
+                                             # on the stop a bead short of the housing's front
 
 
 RING_SEAT_D = 5.4                            # the ring's foot: on the 694's INNER race only (it turns with the axle)
@@ -458,21 +505,21 @@ def sensor_refs() -> list:
     """Magnet, board and the two pluggable terminals with their plugs in, as boxes."""
     yb = BOARD_Y + PCB_T
     out = [("lv_magnet", cyl_y(MAGNET[0], MAGNET[1], MAG_Y0)), ("lv_ring", magnet_ring()),
-           ("lv_board", box_at(BOARD_X[1] - BOARD_X[0], PCB_T, Z_TOP - Z_BOT, x=sum(BOARD_X) / 2,
-                               y=BOARD_Y + PCB_T / 2, z=(Z_TOP + Z_BOT) / 2)),
-           ("lv_chip", box_at(3.0, CHIP_H, 3.0, y=BOARD_Y - CHIP_H / 2))]
+           ("lv_board", box_at(BOARD_X[1] - BOARD_X[0], PCB_T, BOARD_Z[1] - BOARD_Z[0], x=sum(BOARD_X) / 2,
+                               y=BOARD_Y + PCB_T / 2, z=sum(BOARD_Z) / 2)),
+           ("lv_chip", box_at(3.0, CHIP_H, 3.0, y=yb + CHIP_H / 2))]
     for k in range(2):
         x = HDR_X0 - k * (HDR[0] + HDR_GAP) - HDR[0] / 2
-        out.append((f"lv_header_{k}", box_at(HDR[0], HDR[2], HDR[1], x=x, y=yb + HDR[2] / 2, z=Z_TOP - HDR[1] / 2)))
+        out.append((f"lv_header_{k}", box_at(HDR[0], HDR[2], HDR[1], x=x, y=yb + HDR[2] / 2, z=BOARD_Z[1] - HDR[1] / 2)))
         out.append((f"lv_plug_{k}", box_at(HDR[0], PLUG[1], PLUG[0], x=x, y=yb + PLUG[1] / 2 + 0.01,
-                                           z=Z_TOP - HDR[1] - PLUG[0] / 2)))
+                                           z=BOARD_Z[1] - HDR[1] - PLUG[0] / 2)))
     return out
 
 
 def width_budget() -> str:
     w = HOUS_HW + BOARD_Y + PCB_T + PLUG[1]
     return (f"width with the sensor end: {w:.1f} of {PITCH_MAX:.0f} ({PITCH_MAX - w:.1f} between neighbours); "
-            f"board x {BOARD_X[0]:.1f}..{BOARD_X[1]:.1f}; magnet to sensing point {SENSE_GAP:.2f}; plugs {Z_TOP - HDR[1] - PLUG[0] - Z_BOT:.1f} above the housing's bottom")
+            f"board x {BOARD_X[0]:.1f}..{BOARD_X[1]:.1f}; magnet to sensing point {SENSE_GAP:.2f}; plugs {BOARD_Z[1] - HDR[1] - PLUG[0] - Z_BOT:.1f} above the housing's bottom")
 
 
 PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half", "lv_ring")
