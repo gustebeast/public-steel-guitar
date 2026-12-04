@@ -3341,14 +3341,14 @@
       "what": "DB2ERC-2.54-4P-GN C2927505 -- JLCPCB parts API at qty 320"
     },
     "connector_board:J4": {
-      "usd": 0.0782,
+      "usd": 0.147,
       "verified": "v",
-      "what": "MX15EDGRC-3.5-04P C5188297 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-2.54-4P-GN C2927505 -- JLCPCB parts API at qty 320"
     },
     "connector_board:J5": {
-      "usd": 0.0782,
+      "usd": 0.147,
       "verified": "v",
-      "what": "MX15EDGRC-3.5-04P C5188297 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-2.54-4P-GN C2927505 -- JLCPCB parts API at qty 320"
     },
     "brain_board:C313": {
       "usd": 0.3655,
@@ -3401,14 +3401,14 @@
       "what": "22uF/35V C778721 -- JLCPCB parts API at qty 20"
     },
     "connector_board:J2": {
-      "usd": 0.248,
+      "usd": 0.147,
       "verified": "v",
-      "what": "DB2ERC-3.81-4P-BK C2938681 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-2.54-4P-GN C2927505 -- JLCPCB parts API at qty 320"
     },
     "connector_board:J3": {
-      "usd": 0.248,
+      "usd": 0.147,
       "verified": "v",
-      "what": "DB2ERC-3.81-4P-BK C2938681 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-2.54-4P-GN C2927505 -- JLCPCB parts API at qty 320"
     },
     "brain_board:C119": {
       "usd": 0.0168,
