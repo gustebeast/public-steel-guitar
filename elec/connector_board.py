@@ -77,7 +77,13 @@ TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
 # M1.6 slotted screws, 26-20 AWG, 5 A). The land is from DORABO's drawing (O1.40 holes, 2.54 pitch);
 # the courtyard carries the mated plug, 16.2 mm in front of the pin row
 TBM = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated"
-PH4_TOP = "Connector_JST:JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical"
+# the arm ports (owner 2026-12-04: pluggable screw terminals in place of v1's JST PH): DORABO
+# DB2ERC-3.81-4P-BK header (C2938681, black) + DB2EK-3.81-4P-BK-S plug (C2938680, M2 slotted, 28-16
+# AWG). 3.81 mm because neither plug already on this board can enter it: the motors' 2.54 mm one
+# lands its second pin on a partition, and this plug (16.1 wide) cannot start in the 3.5 mm LED
+# header (15.1). Black against the motors' green. Land: Phoenix MC 1,5/4-G-3,81 at a 1.40 mm hole;
+# the courtyard carries the mated plug, 18 mm in front of the pin row
+TBA = "Steel:DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
 # THE TMC2209's SLUG IS 3.7 +-0.1 SQUARE, NOT THE TMC2208's (datasheet rev 1.03 p.81: "These
 # parameters differ to TMC2208 package!"). The board was first routed on KiCad's QFN-28 EP3.35:
@@ -494,13 +500,14 @@ def connector_board():
         diags[2 * i + 1] += d["A2"]
         diag_or += d["K"]
 
-    # ── J2 / J3: bus B, the pedal and lever arms (PH, 5 V), passed through ───────────────
+    # ── J2 / J3: bus B, the pedal and lever arms (3.81 mm pluggable, 5 V), passed through ─
     for tag, h, l, v5n, what, cbk, d_h, d_l in (
             ("J2", "PED_H", "PED_L", "+5V_PED", "PEDAL", "C2", "D2", "D3"),
             ("J3", "LEV_H", "LEV_L", "+5V_LEV", "LEVER", "C3", "D4", "D5")):
-        _ways(tag, "B4B-PH-SM4-TB", "bus B, the %s arm -- 5 V PH, top entry, mouth up (+Z)" % what,
-              PH4_TOP, harness.PH_PINOUT,
-              {"V5": n[v5n], "GND": gnd, "CAN_H": n[h], "CAN_L": n[l]}, power=("V5",), mp=True)
+        _ways(tag, "DB2ERC-3.81-4P-BK", "bus B, the %s arm -- 5 V, 3.81 mm pluggable header, mouth at the "
+              "+X edge; its DB2EK plug takes the wires on M2 slotted screws" % what,
+              TBA, harness.PH_PINOUT,
+              {"V5": n[v5n], "GND": gnd, "CAN_H": n[h], "CAN_L": n[l]}, power=("V5",))
         _cap(cbk, "10uF/16V", "%s arm bulk at %s" % (what.lower(), tag), n[v5n], gnd, C0805)
         for dt, net in ((d_h, n[h]), (d_l, n[l])):
             d = _part(dt, "ESD5B5.0ST1G", "ESD5B5.0ST1G", "bus B ESD clamp, arm pin to GND "
@@ -618,11 +625,11 @@ QUALITY = {
                                "they have no ground (harness.MOTOR_PHASES)" for m in _MOT}),
     # A4: each multi-pin part's pin order, against its maker's document
     "pinouts": {
-        "B4B-PH-SM4-TB": "JST ePH.pdf p.2, PC board layout (SMT type) / Top entry type, viewed from the mounting "
-                         "surface: the signal row above the two reinforcement tabs, No. 1 circuit the RIGHT-hand "
-                         "post (p.4 header drawing, Mark of No. 1 circuit). KiCad JST_PH_B4B-PH-SM4-TB has the "
-                         "tabs at -Y (MP y -1.75 against the row's +0.5) and pad 1 at x -3: the same drawing "
-                         "turned 180 deg, the same post. Way names from harness.PH_PINOUT. Read 2026-11-15",
+        "DB2ERC-3.81-4P-BK": "DORABO drawing DB2ERC-3.81-XXP (LCSC C395698 / C2938681) sheet 1/1, 'PCB Layout' view: 3.81 pitch, "
+                             "0.8 mm square pins in 1.40 holes, pin row 1.20 from the back face; the drawing numbers "
+                             "no way, so way 1 is the footprint's pad 1 -- the +Y-file end (toward the motors) with "
+                             "the mouth at +X -- and the silk numbers J2's four ways. Way names from "
+                             "harness.PH_PINOUT, the lever boards' order. Read 2026-12-04",
         "A127M05-0B30P51-H10A40": "JXTCONN A127M05-0B30P51-H10A40 drawing (sheet 1/1, revision block blank; LCSC "
                                   "C41427104), read 2026-11-18 for the brain's J240: a plain straight two-row "
                                   "header, the maker numbers nothing -- the numbering is the footprint's (KiCad "
@@ -707,7 +714,7 @@ MANUAL = {
           "is a palindrome in kind (harness.py asserts it) -- 24 V meets 24 V, ground ground, the arms' 5 V swap, "
           "signals only meet signals -- so a turned plug does not work and does no damage. Pin 1 is on the silk at "
           "both ends and the cable has its red wire. The field plugs: J2 / J3 are harness.PH_PINOUT (5 V, GND, "
-          "CAN_H, CAN_L), the lever boards' order, on a PHR-4 lead whose far end goes into the first lever board's screw plug; J4 / J5 are harness.LED_DROP; "
+          "CAN_H, CAN_L), the lever boards' order, a 3.81 mm screw plug (black) whose lead ends in the first lever board's 2.54 mm screw plug; J4 / J5 are harness.LED_DROP; "
           "J11-J20 are the motor's two coils, ways 1-2 one coil and 3-4 the other, and a coil pair swapped end "
           "for end only reverses the direction (firmware's sign).",
     "M4": "Buck U2: 4.7 uF 50 V at VIN and 22 uF at the output, the R1 lever board's values (TI SNVSA24 s9.2.2 "
@@ -919,7 +926,8 @@ MANUAL.update({
            "and a letter at every way; 'FRET LED' beside J4's pins, 'FOOT' at J5's way 1 (the full name has no "
            "site within 14 mm of its pins; one name a plug, owner 2026-12-01); one LED PLUG key (1 24V, "
            "2 GND, 3 CLOCK, 4 DATA) for J4 / J5 "
-           "in place of their two pinout blocks; J1's, J2's and J3's pinouts on the back and a way-1 mark at J1; "
+           "in place of their two pinout blocks; J1's pinout on the back and a way-1 mark at J1; PEDAL over J2 and LEVER under J3 with one ARM PLUG key "
+           "(1 5V, 2 GND, 3 CAN H, 4 CAN L), 1 2 3 4 at J2's ways and 1 at J3's (owner 2026-12-04), and their names and ways on the back; "
            "the five test pads' signals (SWDIO, SWCLK, GND, NRST, +3V3); a designator beside 14 of the 16 ICs "
            "(U2 and U6 found no site). Polarity marks are the footprints' own silk: D1's cathode bar, the "
            "polymers' + corner, each IC's pin-1 mark outside its body. A17 0 FAIL, A18 0 clipped.",
@@ -931,9 +939,9 @@ MANUAL.update({
            "B B) are symmetric end for end on purpose: a lead built mirror-image swaps the two coils, which "
            "reverses nothing a stepper cares about but direction, and direction is the firmware's. J4 / J5 MAX "
            "MX15EDGRC-3.5-04P (22.09.14): as the brain's J8, numbering is the footprint's, way 1 marked. J2 / J3 "
-           "JST PH top entry: harness.PH_PINOUT, as the lever and pedal boards. J1 2x15 1.27 mm header: "
+           "DORABO DB2ERC-3.81-4P (no way numbered on the drawing; pad 1 the footprint's, numbered on the silk): harness.PH_PINOUT, as the lever and pedal boards. J1 2x15 1.27 mm header: "
            "pad-for-pad the brain's J240 through harness.CONN_RIBBON (30 of 30). Contact ratings against the "
-           "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 8 A, PH 0.565 A on 2 A, ribbon "
+           "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 8 A, arm ways 0.565 A on 8 A, ribbon "
            "1 A a way. NOT DONE, and cannot be before parts exist: a 1:1 print offered to the real DORABO pair "
            "(open_items, with the 2.0 mm blade check).",
     "M38": "Measured on run cb16. One M4 holds the board on branner's boss, with two hook lips over the -X edge; "
@@ -988,6 +996,23 @@ def _silk_fixed():
         # the full name has no site within 14 mm of J5's pins (probed 2026-12-01: regulator and
         # bulk parts all round); the one word does, at its way 1, across from J4's FRET LED
         ["FOOT", 66.71, 71.5, "front", 1.5, 0.0],
+        # which arm goes in which PH socket (owner 2026-12-04: the silk said only "5V" and the
+        # reference): PEDAL over J2, LEVER under J3, on clear mask at the +X edge
+        ["PEDAL", 143.0, 52.2, "front", 1.5, 0.0],
+        ["LEVER", 143.0, 98.7, "front", 1.5, 0.0],
+        ["ARM PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 143.6, 106.2, "front", 1.5, 0.0],
+        # owner 2026-12-04: "for a given rotation we should have at least one connector feature
+        # 1,2,3,4 labels to make it clear how the legend applies": J2 carries all four, J3 its 1
+        ["1", 138.2, 68.215, "front", 1.3, 0.0], ["2", 138.2, 64.405, "front", 1.3, 0.0],
+        ["3", 138.2, 60.595, "front", 1.3, 0.0], ["4", 138.2, 56.785, "front", 1.3, 0.0],
+        ["1", 138.2, 94.115, "front", 1.3, 0.0],
+        # the same rule for the other two plug kinds: the motor plugs (all one way round) show
+        # their four ways at STR3 (J13), behind its pin row, the one plug of the ten with clear
+        # mask there; the LED plugs show 2 3 4 at FOOT (J5) beside its way-1 mark
+        ["1", 88.19, 139.45, "front", 1.3, 0.0], ["2", 90.73, 139.45, "front", 1.3, 0.0],
+        ["3", 93.27, 139.45, "front", 1.3, 0.0], ["4", 95.81, 139.45, "front", 1.3, 0.0],
+        ["2", 73.65, 72.1, "front", 1.3, 0.0], ["3", 77.15, 72.1, "front", 1.3, 0.0],
+        ["4", 80.65, 72.1, "front", 1.3, 0.0],
         # one name a plug (owner 2026-12-01: "I see two fret led labels, we only need one"): the
         # second pair, under the plugs' mouths, is gone
     ]
@@ -1091,7 +1116,8 @@ BOARD_NOTES = {
     # only their way-1 mark.
     "silk_pinout": ["J1"],
     "silk_bare": dict({"J%d" % (10 + m): {"name": "STR%d" % m, "key": "MOTOR PLUG"} for m in range(1, MOTORS + 1)},
-                      J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT", "key": "LED PLUG"}),
+                      J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT", "key": "LED PLUG"},
+                      J2={"name": "PEDAL", "key": "ARM PLUG"}, J3={"name": "LEVER", "key": "ARM PLUG"}),
     "silk_fixed": SILK_FIXED,
     "silk_mark_in_body": {"J%d" % k: "mated plug: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"

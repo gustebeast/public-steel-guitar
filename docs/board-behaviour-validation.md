@@ -24,6 +24,7 @@ C12); both are written down with what guards them.
 | Connector | Bus transceiver to TCAN3413, R23 4k7 | Same flash-detector weakness as the lever board |
 | Brain | Q6-Q8, Q208, Q209 NCEP4090GU to WSD40120DN56G | 0 in stock at JLCPCB today; same land and pin order, lower resistance |
 | Brain | R25 10k to 1M | Right channel of the stereo output was 2.5 dB below the left |
+| Connector | Arm ports J2 / J3: JST PH to 3.81 mm pluggable screw terminals, PEDAL / LEVER silk and key | Owner: v2 moves field wiring to pluggable screw terminals |
 
 JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all rows matched, U39 arrives unticked as before (tick it). Q6, Q7, Q8, Q208, Q209 (the new FET) each show the pin-1 dot on our pad 1.
 
@@ -96,8 +97,8 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | C8 | Remembers string positions through a power cut | BENCH | 6 to 25 ms of hold-up; needs a pre-erased flash page so the save is one write |
 | C9 | Flashed over the ribbon from the brain | FIXED | Transceiver swap; reset timing checked |
 | C10 | Driver power pad soldered to ground, nothing under it | FIXED | Land now matches the part |
-| C11 | Pedal and knee arms plug in (J2 / J3) | PASS | JST PH pigtail to the first board's screw plug |
-| C12 | A motor lead in the wrong socket | RISK | Motor plugs (4-way) and lever plugs are the same pluggable family. A live motor header lead into a lever board would damage it. Arm ports on this board are a different connector on purpose; label the leads |
+| C11 | Pedal and knee arms plug in (J2 / J3) | FIXED | Were JST PH sockets left from v1. Now 3.81 mm pluggable screw terminals (DORABO DB2ERC-3.81-4P, plug DB2EK-3.81-4P) off the +X edge, marked PEDAL and LEVER with way numbers 1 to 4 at PEDAL and a key (1 5V, 2 GND, 3 CAN H, 4 CAN L) on both faces |
+| C12 | A motor lead in the wrong socket | RISK | The board end is now keyed by pitch: a 2.54 mm motor plug does not seat in the 3.81 mm arm header, and the arm plug does not start in a motor or LED header. Still open: the lever-board end of an arm lead is the same 2.54 mm plug as a motor lead, so a live motor lead can reach a lever board there (damage). Guard is the labels. BENCH: try the 3.5 mm LED plug in the 3.81 mm header |
 | C13 | Fret LED clock and data out | ACCEPT | Lines are not clamped; short internal run |
 
 ## Lever sensor board

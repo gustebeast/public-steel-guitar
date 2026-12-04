@@ -286,6 +286,8 @@ ALTERNATES = {
         'no maker lifecycle read (Hottech; JLC buyable, 155885, 2026-12-01); alternate: LBAT54ALT1G LRC C12743 (233867) -- a common-anode Schottky pair in SOT-23, 30 V; confirm pins 1 / 2 cathodes, 3 anode on its sheet before the swap',
     'BAV70':
         'no maker lifecycle read (CJ; JLC basic part, 489782, 2026-12-01); alternate: BAV70,215 Nexperia C2501 (1161149) -- the part this is a second source of: common-cathode pair, SOT-23',
+    'DB2ERC-3.81-4P-BK':
+        'no maker lifecycle read (DORABO; JLC buyable, 1650, 2026-12-04); alternate: DB2ERC-3.81-4P-GN DORABO C395698 (17227) -- the same header in green, same drawing and land; MAX MX15EDGRC-3.81-04P C5188159 (7020) is the same 3.81 mm land from a second maker',
     'DB2ERC-2.54-2P-GN':
         'no maker lifecycle read (DORABO; JLC buyable, 9472, with its plug DB2EK-2.54-2P-GN-S C2927483 at 9121, 2026-12-01); alternate: the Cixi Kefa KF2EDGR-2.54 2-way with its KF2EDGK plug -- the generic 2.54 mm pluggable pair, as named for the connector board\'s 4-way; its LCSC code, land and fit to the DORABO plug still to be checked',
     'DB2ERC-2.54-4P-GN':

@@ -2643,9 +2643,13 @@ FIRMWARE_NOTES = [
     "BOOT_ORDER: never put RPIBOOT (USB device boot) in the CM5's EEPROM BOOT_ORDER -- it has no "
     "timeout. Flash mode holds nRPIBOOT in hardware (Q217); nothing else should send the ROM to USB.",
     "5 V ONLY (a 5 V-only charger, or a PC's port outside flash mode): run the low-power mode -- "
-    "the CM5, the optical board and the lights OFF, the boost off (BRAIN_EN low). U5 then carries "
+    "the CM5, the optical board and the lights OFF. The CM5 is off by hardware there (its supply's "
+    "UVLO is 6.53 V on VIN_SW), so BRAIN_EN may stay high and the BOOST MAY RUN (its UVLO is 4.49 V "
+    "and the loop was checked at 5 V in): owner 2026-12-04, keep the levers and the motors alive on "
+    "5 V if the source can carry them -- cap the motor current from the measured input (about 8-10 W "
+    "is left of a 5 V 3 A charger), and drop the boost if VIN sags toward 4.5 V. With the boost off U5 carries "
     "~1.3 A, inside the 3 A a 5 V contract gives a port and D14 / D16's (SS34) 3 A; full load "
-    "(~3.1 A) needs a 9 V or higher contract (lead 2026-11-17). The motors need a contract too. "
+    "(~3.1 A) needs a 9 V or higher contract (lead 2026-11-17). "
     "The one exception is hardware flash mode, which powers the CM5 by design (budget below). "
     "LIMITS AT A 5 V INPUT (manual review M15, 2026-11-30): the regulators have no headroom "
     "there. Keep +3V3D at or under 0.38 A in low-power mode; the audio supply (U30) and the relay "
@@ -2685,7 +2689,13 @@ FIRMWARE_NOTES = [
     "CM5's. So when the offer cannot run everything: the CM5 first, it shows the message and waits "
     "for the user to confirm on the encoder, then shuts down cleanly (LOW_PWR / CM5_PWRBTN, wait, "
     "CM5_ON low) and the motors get the power. A bigger charger later: turn the CM5 back on. A "
-    "5 V-only supply cannot run the motors at all: keep the CM5 up with the message.",
+    "5 V-only supply cannot run the CM5 at all (owner 2026-12-04: that is fine, no message is owed there).",
+    "MCU UPDATES WITH THE CM5 UP (validation 2026-12-04): an MCU reset lets BRAIN_EN fall and the CM5 loses "
+    "its supply about 150 ms later. The first code after reset drives BRAIN_EN high, and in-place updates go "
+    "through a resident boot stage that keeps it there; until that exists, flash over the service port with the CM5 off.",
+    "MOTOR MOVES (validation 2026-12-04): the open-loop drivers draw their set current whatever the load. Stagger or "
+    "current-limit moves of many strings against the measured input, and hold at a reduced current; the sub-second "
+    "peak is still to be measured on the first board (F204).",
 ]
 
 
