@@ -79,7 +79,12 @@ TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
 TBM = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated"
 PH4_TOP = "Connector_JST:JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
-TMC_FP = "Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm"
+# THE TMC2209's SLUG IS 3.7 +-0.1 SQUARE, NOT THE TMC2208's (datasheet rev 1.03 p.81: "These
+# parameters differ to TMC2208 package!"). The board was first routed on KiCad's QFN-28 EP3.35:
+# +24V copper and vias ended 1.8 mm from centre, under the rim of a grounded slug with only mask
+# between (2026-12-04 pre-order validation). Steel:TMC2209_... is that footprint with the 3.7
+# land (0.25 mm corner chamfers, for the corner vias) and the paste squares scaled to it.
+TMC_FP = "Steel:TMC2209_QFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm"
 
 MOTORS = 10
 # ── THE MCU'S PINS (WCH CH32V203 datasheet V3.0 table 3-1-1 pp.15-17, the LQFP48 column) ────
@@ -293,23 +298,25 @@ def connector_board():
         net += tp[1]
 
     # ── bus A: transceiver, the USB / CAN switch, the BOOT0 detector (lever_sensor.py's) ──
-    # SN65HVD230DR SOIC-8 (TI SLOS346O s.7): 1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 Rs
+    # TCAN3413DR SOIC-8 (TI SLLSFS8 table 4-1): 1 TXD, 2 GND, 3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH,
+    # 8 STB (pull-up inside; R3 holds it low = normal). It was an SN65HVD230 until 2026-12-04: that
+    # part, unpowered, takes 100-350 uA at 7 V on each bus pin (SLOS346 p.8: 20-70 kohm to ground),
+    # and in reset it hangs unpowered on the pair the BOOT0 detector reads -- see U6 below.
     can_tx, can_rx, v33_can = Net("CAN_TX"), Net("CAN_RX"), Net("+3V3_CAN")
     usb_dp, usb_dm = Net("USB_DP"), Net("USB_DM")
     usb_sel, xcvr_en_n = Net("USB_SEL"), Net("XCVR_EN_N")
-    u4 = _named("U4", "SN65HVD230DR", "bus A transceiver, 3.3 V (LCSC C12084)",
+    u4 = _named("U4", "TCAN3413DR", "bus A transceiver, 3.3 V, high impedance unpowered (LCSC C22433320)",
                 "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-                {"D": 1, "GND": 2, "VCC": 3, "R": 4, "Vref": 5, "CANL": 6, "CANH": 7, "Rs": 8})
+                {"D": 1, "GND": 2, "VCC": 3, "R": 4, "VIO": 5, "CANL": 6, "CANH": 7, "Rs": 8})
     can_tx += u4["D"], u1["PB9"]
     can_rx += u4["R"], u1["PB8"]
     gnd += u4["GND"]
-    v33_can += u4["VCC"]
+    v33_can += u4["VCC"], u4["VIO"]
     can_l += u4["CANL"]
     can_h += u4["CANH"]
-    Net("U4_VREF_NC").connect(u4["Vref"])
     rs = Net("U4_RS")
     rs += u4["Rs"]
-    _res("R3", "10k", "transceiver slope control", rs, gnd)
+    _res("R3", "10k", "transceiver STB held low: normal mode", rs, gnd)
     _cap("C28", "100nF", "transceiver decoupling", v33_can, gnd)
     # its supply, OFF until the application turns it on (PB4 low): powered, its receiver bias
     # would hold the pair near 2.3 V and wreck USB's single-ended states. AO3401A: 1 G, 2 S, 3 D
@@ -343,8 +350,12 @@ def connector_board():
     _res("R4", "120R 100mW", "bus A termination, on the pair only in CAN mode (Panasonic "
          "ERJ2RKF1200X, LCSC C413065)", term_h, term_l)
     # LMV331IDBVR (TI SLCS136V table 4-1): 1 IN+ 2 GND 3 IN- 4 OUT (open drain) 5 VCC.
-    # IN- = 0.32 x CANA_H, IN+ = 0.30 V: the pair reads CAN above 0.94 V. The brain's
-    # TCAN3413 holds a recessive bus at 1.5 V or more (SLLSFP9 p.6 VO(REC) 1.5 / 1.9 / 2.25 V);
+    # IN- = 0.32 x CANA_H, IN+ = 0.30 V: the pair reads CAN above 0.94 V (0.62-1.01 V with
+    # tolerances, offset and bias current). The brain's TCAN3413 holds an UNLOADED recessive bus
+    # at 1.5 / 1.9 / 2.25 V behind 13-25 kohm (SLLSFS8 5.8); what loads it is this board's own
+    # unpowered transceiver. An SN65HVD230 there pulled the worst case to 0.67 V -- under the
+    # threshold: the board would start in the ROM loader at power-up. The TCAN3413 leaks 5 uA at
+    # most (ILKG(IOFF)), U6's divider takes 1 uA: 1.3 V at the worst, 1.85 V typical.
     # a USB host's 15k pull-downs, or a floating pair (R14), hold it at 0. Read at reset only,
     # when this board's own transceiver is unpowered.
     u6 = _named("U6", "LMV331IDBVR", "bus-is-USB detector -> BOOT0 (LCSC C34731)", SOT235,
@@ -407,7 +418,8 @@ def connector_board():
     enn += u1["PB5"]
     diag_or += u1["PA5"]
     # "Start with ENN=high!" (TMC2209 p.12): off until the MCU has written every driver
-    _res("R23", "10k", "ENN pull-up: every driver off in reset", v33, enn)
+    _res("R23", "4k7", "ENN pull-up: every driver off in reset (ten inputs at 10 uA leakage drop 1.0 V "
+         "in 10k: 2.30 V against VIH 2.31 V; 4k7 leaves 2.83 V)", v33, enn)
     _res("R24", "10k", "DIAG_OR pull-down", diag_or, gnd)
     uart = {}
     for k, (g, pin, _fn, _members) in enumerate(UART_PIN):
@@ -571,7 +583,7 @@ QUALITY = {
            # MCU ~25 mA, transceiver 17 mA (52 while it drives), the rest under 5 mA: 0.15 A with margin
            {"net": "+3V3", "from": "L1.2", "to": ["U1.1", "U1.9", "U1.24", "U1.36", "U1.48", "Q3.2", "U5.10", "U6.5"]
             + ["U%d.15" % (10 + m) for m in _MOT], "amps": 0.15},
-           {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U4.3"], "amps": 0.06}]
+           {"net": "+3V3_CAN", "from": "Q3.3", "to": ["U4.3", "U4.5"], "amps": 0.06}]
         # each coil way: 1.4 A RMS, the QFN's design guideline (TMC2209 p.72 IRMS) and FIRMWARE_NOTES' IRUN cap
         + [{"net": "M%d_%s" % (m, w), "from": "U%d.%d" % (10 + m, pin), "to": ["J%d.%d" % (10 + m, way)], "amps": 1.4}
            for m in _MOT for w, pin, way in (("A1", 21, 1), ("A2", 24, 2), ("B1", 26, 3), ("B2", 1, 4))]
@@ -584,8 +596,7 @@ QUALITY = {
            {"net": "+5V_LEV", "from": "J1.%d" % harness.ribbon_ways("V5_LEV")[0], "to": ["J3.1"], "amps": 0.5}]),
     # A13: what the design leaves open, and how many nets each repeated structure is on
     "unconnected": dict(
-        {"U2.4": "LMR16006 SHDN: internal pull-up, open = enabled (TI SNVSA24 s7.3.4)",
-         "U4.5": "SN65HVD230 Vref output: nothing here uses the reference"},
+        {"U2.4": "LMR16006 SHDN: internal pull-up, open = enabled (TI SNVSA24 s7.3.4)"},
         **{u + ".12": "TMC2209 INDEX output (rev 1.03 p.10): the microstep index pulse, not used -- position is the "
                       "MCU's own step count" for u in _DRV}),
     "net_groups": [
@@ -664,8 +675,9 @@ QUALITY = {
         "BAV70": "JSCJ BAW56 / BAV70 / BAV99 sheet p.1 (LCSC C68978), the BAV70 circuit: pins 1 and 2 the "
                  "anodes, 3 the common cathode. Board (D11): 1 DIAG1, 2 DIAG2, 3 DIAG_OR. Read 2026-11-30 "
                  "(the drawing is an image)",
-        "SN65HVD230DR": _TI_230 + "; pads as KiCad's SOIC-8 -- U4: 1 CAN_TX, 3 +3V3_CAN, 4 CAN_RX, 5 open, "
-                                  "6 CANA_L, 7 CANA_H, 8 to GND via the slope resistor (read 2026-11-18)",
+        "TCAN3413DR": "TI TCAN3413 data sheet SLLSFS8 (ZHCSRW5A, Nov 2023) p.3 table 4-1, D package: 1 TXD, 2 GND, "
+                      "3 VCC, 4 RXD, 5 VIO, 6 CANL, 7 CANH, 8 STB; pads as KiCad's SOIC-8 -- U4: 1 CAN_TX, 3 and 5 "
+                      "+3V3_CAN, 4 CAN_RX, 6 CANA_L, 7 CANA_H, 8 to GND through R3 (read 2026-12-04)",
         "TS3USB221ARSER": "TI SCDS277C table 4-1, RSE: 1 1D+, 2 1D-, 3 2D+, 4 2D-, 5 GND, 6 OE, 7 D-, 8 D+, 9 S, "
                           "10 VCC; table 7-1 truth table. KiCad Texas_UQFN-10_1.5x2mm_P0.5mm (RSE0010A) numbers "
                           "the same. Board: 1 USB_DP, 2 USB_DM, 3 TERM_H, 4 TERM_L, 5 / 6 GND, 7 CANA_L, "
@@ -680,7 +692,7 @@ QUALITY = {
 }
 SUPPLY_PINS = dict(
     {"U1": {"1": "VBAT", "9": "VDDA", "24": "VDD", "36": "VDD", "48": "VDD"},
-     "U2": {"5": "VIN"}, "U4": {"3": "VCC"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
+     "U2": {"5": "VIN"}, "U4": {"3": "VCC", "5": "VIO"}, "U5": {"10": "VCC"}, "U6": {"5": "VCC"}},
     **{u: {"15": "VCC_IO", "22": "VS", "28": "VS"} for u in _DRV})
 
 
@@ -695,7 +707,7 @@ MANUAL = {
           "is a palindrome in kind (harness.py asserts it) -- 24 V meets 24 V, ground ground, the arms' 5 V swap, "
           "signals only meet signals -- so a turned plug does not work and does no damage. Pin 1 is on the silk at "
           "both ends and the cable has its red wire. The field plugs: J2 / J3 are harness.PH_PINOUT (5 V, GND, "
-          "CAN_H, CAN_L), the lever boards' order, on straight PHR-4 jumpers; J4 / J5 are harness.LED_DROP; "
+          "CAN_H, CAN_L), the lever boards' order, on a PHR-4 lead whose far end goes into the first lever board's screw plug; J4 / J5 are harness.LED_DROP; "
           "J11-J20 are the motor's two coils, ways 1-2 one coil and 3-4 the other, and a coil pair swapped end "
           "for end only reverses the direction (firmware's sign).",
     "M4": "Buck U2: 4.7 uF 50 V at VIN and 22 uF at the output, the R1 lever board's values (TI SNVSA24 s9.2.2 "
@@ -723,8 +735,8 @@ MANUAL = {
           "single-wire UART; VREF at 3.3 V -- p.51: 'a voltage of 2.5 V (or any voltage between 2.5 V and 5 V) "
           "gives the same current', and under VCC_IO + 10 % (p.72); the pad on ground. LMR16006 (SNVSA24): "
           "0.765 V x (1 + 100k / 30k1) = 3.31 V, 47 uH at 700 kHz, SHDN open = enabled, 100 nF bootstrap. CH32V203: "
-          "8 MHz crystal with 15 pF loads, 100 nF a VDD pin + 4.7 uF, NRST 100 nF. SN65HVD230: RS to ground "
-          "through the slope resistor. TL431B: 10k over 2 x 499R from VM, cathode through the cascode (the "
+          "8 MHz crystal with 15 pF loads, 100 nF a VDD pin + 4.7 uF, NRST 100 nF. TCAN3413: STB to ground "
+          "through R3 (normal mode), VIO on VCC's switched rail. TL431B: 10k over 2 x 499R from VM, cathode through the cascode (the "
           "clamp's arithmetic is brain.V24_STACK). TS3USB221A / LMV331: the lever board's circuit, value for value.",
     "M8": "NRST: internal pull-up, 100 nF, Q4 pulls it low only on the strobe (its gate held low by D8 unless "
           "both LED clocks are high, the clocks pulled down by R21 / R22). BOOT0: driven by the LMV331 from the "
@@ -757,7 +769,7 @@ MANUAL = {
            "at 27.8 V for the energy a ring carries (0.5 x 1 uH x (4 A)^2 = 8 uJ against 0.65 J).",
     "M18": "This board has no supply of its own: its 3V3 is made from the brain's 24 V, so it is down only when "
            "the brain's 24 V is. Lines that can be driven then: the bus A pair (the transceiver is unpowered by "
-           "Q3 and high impedance, SN65HVD230; U5's I/O leak 2 uA at most with VCC at 0 V, SCDS277C p.5 I(OFF)); the LED clocks "
+           "Q3 and high impedance, TCAN3413 (5 uA at most); U5's I/O leak 2 uA at most with VCC at 0 V, SCDS277C p.5 I(OFF)); the LED clocks "
            "(they reach only D8's cathodes through 1k and the pull-downs, and pass on to the LED boards); the "
            "arms' and lights' lines pass through with no part of this board's logic on them.",
     "M19": "Q1 SQD50P06-15L: driven by the TL431 through R34 / R35, up to 0.4 x VM = 11 V of gate drive; "
@@ -807,7 +819,7 @@ MANUAL = {
            "own TPS2553 (0.565 A), the lights' 24 V behind a 3 A fuse. The motor ways are current-regulated "
            "outputs with the drivers' short protection.",
     "M39": "MCU: every pin has a function (MCU_PINS). Drivers: INDEX is an unused OUTPUT, left open; CLK, "
-           "STDBY, SPREAD and pin 25 are tied to ground as p.10 allows. U4's Vref is an unused output, open. "
+           "STDBY, SPREAD and pin 25 are tied to ground as p.10 allows. U4 has no unused pin. "
            "U2's SHDN is open by design. The LMV331 and TS3USB221A have no unused sections.",
     "M40": "Every value is a stocked part with its LCSC code in fab.py. Marked DO NOT SUBSTITUTE in the "
            "generator, each with its reason: the 0.1 % clamp divider (R31-R33), the TL431B grade and pin order, "
@@ -1088,7 +1100,6 @@ BOARD_NOTES = {
     "qty_per_instrument": 1,
     "open_items": [
         "OUTLINE 100 x 100 AND THE M4 at board (40.0, -20.0) = instrument (-532.65, -34.0): to branner once the board routes, with the tallest-part map, for the boss and the gate model",
-        "TMC2209 land: the exposed pad is taken as 3.35 x 3.35 (KiCad's QFN-28 5x5) -- read the package drawing (datasheet section 22, an image) before the order",
         "BULK IS 2 x 220 uF POLYMER FOR TEN DRIVERS, under the TMC2209 sheet's 100 uF a driver (p.11): scope VM ripple with ten motors running at 1.4 A (budget: 33 mV on the polymers' 15 mohm); a third 10 x 10 land is the fix if it is not met",
         "THE CLAMP IS NOT BENCH-PROVEN: on the first board ramp a current-limited supply into VM with the ribbon out and read where it holds (27.31-27.77 V) and that it does not sing; scope VM on a ten-motor stop",
         "CRCW2512-HP pulse rating: 0.65 J in about 25 ms a resistor is taken from Vishay's pulse curve by eye -- read the curve's number",
@@ -1101,10 +1112,17 @@ BOARD_NOTES = {
         "J11-J20 DB2ERC + DB2EK (2.54 mm): the mated depth (16.2 mm from the pin row), the 10.5 height and the pin tail (3.50 +/- 0.30 below the housing: 2.2 at most under a 1.6 board) are read off two drawings, not a sample -- check one pair, and that the instrument's 2.0 mm blade seats in the M1.6 slot",
         "J4 / J5 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
         "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
-        "J4 / J5 (LED leads) are the motors' 4-way family: label the leads -- a motor plug fits an LED header (coil A across 24 V_LED and GND: the brain's 3 A fuse opens)",
+        "J11-J20 (motors) and the LEVER BOARDS' J1 / J2 are one plug family (DB2ERC-2.54-4P): a lever bus lead pushed into a motor header puts chopped 24 V on the arm's 5 V and its pair. The arm ports here (J2 / J3) are JST PH and the motor headers are lettered STRING 1-10; label the arm leads",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
     ],
-    "quality": dict(QUALITY, manual=MANUAL),
+    # A2: U4's two supply pins are on opposite rows of the SOIC-8; C28 is at pin 3
+    "quality": dict(QUALITY, manual=MANUAL, decoupling={"exempt": {
+        "U4.5": "TCAN3413 VIO, the TXD / RXD level shifter's supply (a few mA): the same net as VCC "
+                "(pin 3), whose 100 nF (C28) is at that pin and 7 mm of track from this one"}}),
+    # A21: the slug may arrive 3.8 mm square (TMC2209 rev 1.03 p.81, J / K 3.6 / 3.7 / 3.8); no via of
+    # another net stands under that
+    "slug_max": {u: [3.8, "Trinamic TMC2209 datasheet rev 1.03 p.81: exposed die pad J / K 3.6 / 3.7 / 3.8"]
+                 for u in _DRV},
     "supply_pins": SUPPLY_PINS,
     "zone_clearance": 0.3,
 }

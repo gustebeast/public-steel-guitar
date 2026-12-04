@@ -1097,7 +1097,7 @@ CAP_ACROSS["connector_board"] = {
        for m in range(1, 11)},
 }
 RES_MODEL["connector_board"] = {
-    "R4": ("v", lambda L, R: PARTS["C12084"]["vod_max"], "bus A termination, switched in by U5 in CAN mode: SN65HVD230 "
+    "R4": ("v", lambda L, R: PARTS["C22433320"]["vod_max"], "bus A termination, switched in by U5 in CAN mode: TCAN3413 "
                                                          "dominant VOD max 3 V, 100 % dominant"),
     "R31": ("v", lambda L, R: L("+24V")["v"] - 2.48, "clamp divider top: VM less U3's 2.495 V reference, always on"),
     **{r: ("i", lambda L, R: L("+24V")["v"] / (R("R31") + R("R32") + R("R33")), "the clamp divider's lower leg: the string's "

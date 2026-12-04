@@ -4970,9 +4970,9 @@
       "what": "CH32V203C8T6 C3001172 -- JLCPCB parts API at qty 120"
     },
     "connector_board:U4": {
-      "usd": 0.3458,
+      "usd": 0.9423,
       "verified": "v",
-      "what": "SN65HVD230DR C12084 -- JLCPCB parts API at qty 130"
+      "what": "TCAN3413DR C22433320 -- JLCPCB parts API at qty 10"
     },
     "connector_board:U5": {
       "usd": 0.1584,
@@ -5515,9 +5515,9 @@
       "what": "10k C25744 -- JLCPCB parts API at qty 1090"
     },
     "connector_board:R23": {
-      "usd": 0.0007,
+      "usd": 0.0009,
       "verified": "v",
-      "what": "10k C25744 -- JLCPCB parts API at qty 1090"
+      "what": "4k7 C25900 -- JLCPCB parts API at qty 180"
     },
     "connector_board:R24": {
       "usd": 0.0007,
