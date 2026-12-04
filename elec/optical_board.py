@@ -586,20 +586,22 @@ BOARD_NOTES = {
         "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
                       "into the photodiodes. Keep src/board_geom.MASK in step.",
         "silkscreen": "white (default)",
+        "finish": "ENIG (the page opens on OSP; HASL is not offered on eight layers). 17-19 USD on ten boards.",
+        "min_via": "0.2 mm / (0.3 / 0.35 mm) -- REQUIRED: 529 of the vias are 0.2 mm holes in 0.45 lands. The page "
+                   "opens on 0.3 mm and then adds its 4-wire Kelvin test by itself (about 36 USD the pair on ten).",
+        "via_covering": "Epoxy Filled & Capped (POFV) -- REQUIRED: sixteen-odd ground and supply vias stand in solder lands (quality.fab via_in_pad); open, they wick the joint. No charge at JLCPCB on six layers and over.",
     },
     "refs_on_fab": True,
     "silk_refs": ["U"],
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
-        "photodiode rotation in the fab's placement preview: land 5 (the anode) is the +X land of the "
-        "+Y row on every one; the VEMD8081's tape orientation has not been read",
-        "the two small FETs' rotation in the fab's placement preview (Qd*: gate and source toward -X; "
-        "Q1: the long drain land)",
-        "MECHANICAL, branner: filter strip (infrared-pass acrylic, cut-on about 900 nm, 1 mm) on the "
-        "photodiodes and a black comb of tilted tunnels over it; neither changes the board",
-        "emitter footprint polarity against the fab's placement preview",
-        "placement, routing, quality block",
+        "the VEMD8081's and VSMB2000X01's TAPE orientation has not been read; their rotation was read in "
+        "the fab's preview 2026-12-03 (optical_manual M2) and the fab confirms placement before the run",
+        "the ten TLV9062's rotation was NOT seen in the fab's preview (no model drawn): look at the fab's "
+        "placement confirmation for U21-U30, pin-1 dot on our pad 1",
+        "MECHANICAL: filter strip (infrared-pass acrylic, 1 mm: elec/prices.json filter_strip_ir) over the "
+        "photodiodes in the black comb lid (src/optical_comb.py); neither changes the board",
         "BENCH, not a board change: the pair's difference signal (sideways motion, the noise-cancelling "
         "mix) changes sign with string gauge in the ray trace, null gauge unknown. Both photodiodes of "
         "every string are digitised separately, so firmware picks the mix per string at calibration and "

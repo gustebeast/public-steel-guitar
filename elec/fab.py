@@ -31,7 +31,8 @@ from cadkit.pcbflow import fab_package as _fab  # noqa: E402
 # the passive connector board. motor_ctrl, output_panel and pi_cap left the count here;
 # their generators and fab outputs stay as the locked R1 record (r1-boards-locked).
 BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
-          "optical", "ui_board", "fret_led_mid", "fret_led_key")
+          "optical", "optical_board", "ui_board", "fret_led_mid", "fret_led_key")
+# optical_board is the optical pickup's R2 (elec/optical_board.py, 2026-12-03); "optical" is R1, kept as the record.
 # foot_led_a / _b left with the v1 chassis they lit (main 246f34fe): a foot light for the
 # direct instrument is re-authored against its body when it is wanted; brain J4 keeps the
 # LED_DROP socket for it.
@@ -431,7 +432,7 @@ PASSIVES = {
     ("5k1", "R_0402_1005Metric"):            "C25905",   # UniOhm 0402WGF5101TCE, 1 %; basic
     ("68R", "R_0402_1005Metric"):            "C163455",   # Yageo RC0402FR-0768RL, 1 %; 396,451 in stock
     ("7k68 1%", "R_0402_1005Metric"):        "C25919",   # UniOhm 0402WGF7681TCE, 1 %; 106,451 in stock
-    ("9k09 1%", "R_0402_1005Metric"):        "C274897",   # Yageo RC0402FR-079K09L, 1 %; 47,319 in stock
+    ("9k09 1%", "R_0402_1005Metric"):        "C11549",    # UNI-ROYAL 0402WGF9091TCE, 1 %, 62.5 mW; extended, 38,549 in stock 2026-12-03 (Yageo C274897 read 2 that day)
     ("0R", "R_0603_1608Metric"):             "C21189",   # UniOhm 0603WAF0000T5E; basic
     ("120R", "R_0603_1608Metric"):           "C22787",   # UniOhm 0603WAF1200T5E, 1 %, 100 mW; basic
     # -- the brain board, 2026-11-13, read off JLCPCB's parts API ------------------------
@@ -620,8 +621,21 @@ def _check_bom_md(names):
               % (val, LCSC[val]))
 
 
+# BACK-SIDE PARTS AT 90 / 270: A HALF TURN OUT, read on the fab's order page 2026-12-03 (optical R2).
+# pcbflow/fab_frames.apply turns a back-side part by (KiCad angle - frame + 180). On the fab's preview
+# that is right at 0 / 180 (the converters U14-U18: pin-1 dot on our pad 1) and a half turn wrong at
+# 90 / 270: the emitters' "+" (the fab footprint's anode, its pad 2) stood on our pad 1, the cathode,
+# and the expander's dot stood diagonally across from pad 1. The fab counts a back-side angle the other
+# way round, so the angle wants NEGATING, which is the same thing as this half turn at 90 / 270 and
+# nothing at 0 / 180. Both parts are on the optical board's back only. THE FIX BELONGS IN
+# cadkit/pcbflow/fab_frames.py (told to the lead 2026-12-03): when it lands there, DELETE these two.
+FAB_TURN = {
+    "C5137034": (180, "back side at 90: the fab's + (anode) previewed on our cathode pad 2026-12-03"),
+    "C5444301": (180, "back side at 270: the fab's pin-1 dot previewed opposite our pad 1 2026-12-03"),
+}
+
 _fab.configure(HERE, BOARDS, {**LCSC, **PASSIVES}, OPEN_VALUES, ORDER_EVERY_BOARD,
-               after=_check_bom_md, part_notes=PART_NOTES)
+               after=_check_bom_md, part_notes=PART_NOTES, fab_turn=FAB_TURN)
 fab = _fab.fab
 main = _fab.main
 

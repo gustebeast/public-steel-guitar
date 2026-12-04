@@ -15,7 +15,9 @@ p["vias"] += [["GND", x, y, 0.2, 0.45] for x, y in (
     (4.51, -49.1),      # Cs58.2: SHDNZ's In3 track steps 0.12 aside for it
     (3.39, 54.5),       # R38.2: R36 / R38 slid -X off the ballast's land underneath
     (4.3, -53.05),      # U3.15 (spare pin, grounded in the netlist): string 10's gate parts
-    (5.95, 53.715))]    # Q1.2, the emitter row switch's source: the +3V3D track under it steps 0.07 down
+    (5.95, 53.715),     # Q1.2, the emitter row switch's source: the +3V3D track under it steps 0.07 down
+    # U4's tab land (the emitter regulator, up to 0.33 W with the gate running): four more into the ground plane
+    (2.68, 42.89), (3.43, 43.09), (5.28, 43.84), (5.53, 43.09))]
 out = []; k = 0
 for t in p["tracks"]:
     if t[0] == "SHDNZ" and t[1] == "In3.Cu" and t[3] == [[4.17, -45.9542], [4.17, -50.4042]]:

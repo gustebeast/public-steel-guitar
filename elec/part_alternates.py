@@ -296,6 +296,24 @@ ALTERNATES = {
         'no maker lifecycle read (TI; JLC buyable, 89408, 2026-12-01); alternate: TL431BQDBZR TI C190245 (13965) -- the same 0.5 % B grade in the same DBZ package and pin order (cathode 1, ref 2, anode 3), rated to 125 C. NOT a TL432 and not another maker\'s SOT-23 431 without reading its pin order: the clamp depends on it',
     'TMC2209-LA-T':
         'no maker lifecycle read (Trinamic / Analog Devices; JLC buyable, 22355, 2026-12-01); alternate: none -- TMC2208-LA-T (C115944, 18374) shares the QFN28 package but has no StallGuard / DIAG output and 570 mohm bridges against 170, and its pins were not compared one by one: a design change, not a swap; buy spares',
+    # optical board R2, 2026-12-03 (web read by a sub-agent; maker sites for Diodes, Microchip and Nexperia
+    # refused the reader, so those statuses are the distributor's). "unverified" means exactly that.
+    'AP7361C-Y5-13':
+        'Active (DigiKey, 2026-12-03; Diodes page not readable); alternate: AP7361EA-Y5-13 Diodes -- its datasheet shows SOT89-5 with 1 EN, 2 GND, 3 ADJ, 4 IN, 5 OUT, 0.8 V reference, 1 A, 2.2-6 V in. Same maker, so a fallback for a variant going away, not a second source',
+    'DMG1012T-7':
+        'Active (DigiKey, 2026-12-03); alternate: DMN2004TK-7 Diodes, SOT-523, 20 V -- gate threshold 0.5-1.0 V, the range the drain divider is set for; weaker (0.54 A, 0.70 ohm at 2.5 V), which a 1.6 mA drain does not notice. ITS PIN NUMBERS WERE NOT READ: compare gate / source / drain against DMG1012T before using it',
+    'DMN2300UFB4-7B':
+        'Active (DigiKey, 2026-12-03); alternate: PMZ130UNEYL Nexperia, SOT883 (DFN1006-3), 20 V, about 0.22 ohm at 2.5 V, listed by DigiKey as a substitute -- PINOUT UNVERIFIED for it (neither datasheet could be opened) and it is 0.48 mm tall against about 0.4: read both drawings before using it',
+    'MCP4725A0T-E/CH':
+        'Active (DigiKey US, 2026-12-03; one regional DigiKey page showed Not For New Designs, unconfirmed); alternate: none -- the maker-recommended MCP4726A0T-E/CH is the same SOT-23-6 but has VREF where this has A0 and a different command set (from memory, not a datasheet read), so it is a board and firmware change',
+    'TCA9543APWR':
+        'ACTIVE (TI product page, 2026-12-03); alternate: PCA9543APW NXP, TSSOP14 -- NXP datasheet pins 1-14: A0, A1, RESET, INT0, SD0, SC0, VSS, INT1, SD1, SC1, INT, SCL, SDA, VDD, the same order. NXP lifecycle not read',
+    'VEMD8081':
+        'no maker lifecycle published (Vishay); Active (DigiKey, 2026-12-03); alternate: none that is optically equal -- VEMD8080, its predecessor in the same 4.8 x 2.5 mm package, gives about 15 % less current (distributor note); its lands were not compared. The optics were ray-traced for the 8081',
+    'VSMB2000X01':
+        'no maker lifecycle published (Vishay); Active (DigiKey UK, 2026-12-03); alternate: none -- VSMB2020X01 is the gullwing twin (shines the other way, not a drop-in); the nearest reverse-gullwing 940 nm part, VSMY2940RG, is the same 2.3 x 2.3 x 2.8 body but +-10 deg and 145 mW/sr against +-12 deg and 40, so the drive and the gain calibration change; its lands were not compared',
+    'XL9535QF24':
+        'no maker lifecycle published (XINLUDA; LCSC shows none, 2026-12-03); alternate: TCA9535RTWR TI, WQFN-24 4 x 4, Active -- P00-P07 on pins 1-8, GND 9, P10-P17 on 10-17, A0 18, SCL 19, SDA 20, VCC 21, INT 22, A1 23, A2 24, pad 2.45 mm against 2.6 here. That is pin for pin the XL9535 order this board is built on (XINLUDA rev 2.4 Table 2, QFN column: quality.pinouts on optical_board)',
 }
 
 WAIVE = {

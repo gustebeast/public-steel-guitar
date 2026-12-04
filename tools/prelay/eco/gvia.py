@@ -1,8 +1,8 @@
 """gvia.py <board.kicad_pcb> <out.json>: a ground via for every F/B ground-pour island that has none.
 Site = a point in the island, 0.05 grid, whose 0.45 via keeps 0.15 to every other net's copper on every layer
 and 0.25 hole to hole; nearest such point to the island's pads. Board frame out: [["GND", x, y, 0.2, 0.45], ...]."""
-import sys, json, math, pcbnew
-b = pcbnew.LoadBoard(sys.argv[1]); M = pcbnew.ToMM; F = pcbnew.FromMM
+import sys, json, math, os, pcbnew
+b = pcbnew.LoadBoard(os.environ.get("GVIA_BOARD") or sys.argv[1]); M = pcbnew.ToMM; F = pcbnew.FromMM
 R, CLR = 0.225, 0.13
 segs, circ, holes = [], [], []
 for t in b.GetTracks():
@@ -48,55 +48,59 @@ def why(x, y):
     for s in segs:
         if dseg(x, y, s) < R + CLR: out.append("track (%.2f,%.2f)-(%.2f,%.2f) w%.2f gap %.3f" % (s[0] - 100, 100 - s[1], s[2] - 100, 100 - s[3], 2 * s[4], dseg(x, y, s) - R))
     return out
-if len(sys.argv) > 3 and sys.argv[3] == "scan":
-    for spec in sys.argv[4:]:
-        cx, cy, r = [float(v) for v in spec.split(",")]
-        best = []
-        i = -r
-        while i <= r + 1e-9:
-            j = -r
-            while j <= r + 1e-9:
-                w = why(cx + i + 100, 100 - (cy + j))
-                if len(w) <= 2:
-                    worst = max(R + CLR - (float(t.rsplit("gap ", 1)[1]) + R) if "gap" in t else 9 for t in w) if w else 0
-                    best.append((len(w), round(worst, 3), round(cx + i, 2), round(cy + j, 2), w))
-                j += 0.05
-            i += 0.05
-        best.sort()
-        print("==", spec)
-        for k in best[:6]: print("  ", k)
-    sys.exit()
-if len(sys.argv) > 3:
-    for spec in sys.argv[3:]:
-        x, y = [float(v) for v in spec.split(",")]
-        print(spec, why(x + 100, 100 - y) or "FREE")
-    sys.exit()
-gv = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
-tht = [q.GetPosition() for f in b.GetFootprints() for q in f.Pads() if q.GetNetname() == "GND" and q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
-out = []
-for z in b.Zones():
-    if z.GetNetname() != "GND": continue
-    for lay in z.GetLayerSet().Seq():
-        if b.GetLayerName(lay) not in ("F.Cu", "B.Cu"): continue
-        ps = z.GetFilledPolysList(lay)
-        for i in range(ps.OutlineCount()):
-            o = ps.Outline(i)
-            if any(o.PointInside(p) for p in gv + tht): continue
-            pads = [(f.GetReference() + "." + q.GetNumber(), q.GetPosition()) for f in b.GetFootprints() for q in f.Pads()
-                    if q.GetNetname() == "GND" and q.IsOnLayer(lay) and o.PointInside(q.GetPosition())]
-            if not pads: continue
-            bx = o.BBox(); best = None
-            cx = sum(M(p.x) for _, p in pads) / len(pads); cy = sum(M(p.y) for _, p in pads) / len(pads)
-            x = math.ceil(M(bx.GetLeft()) * 20) / 20
-            while x <= M(bx.GetRight()):
-                y = math.ceil(M(bx.GetTop()) * 20) / 20
-                while y <= M(bx.GetBottom()):
-                    # the via's own land must lie in the island (so the pour really joins it)
-                    if o.PointInside(pcbnew.VECTOR2I(F(x), F(y))) and ok(x, y) and True:
-                        d = math.hypot(x - cx, y - cy)
-                        if best is None or d < best[0]: best = (d, x, y)
-                    y += 0.05
-                x += 0.05
-            print(b.GetLayerName(lay), [r for r, _ in pads], "->", "NO SITE" if best is None else "(%.2f, %.2f)" % (best[1] - 100, 100 - best[2]))
-            if best: out.append(["GND", round(best[1] - 100, 3), round(100 - best[2], 3), 0.2, 0.45, [r for r, _ in pads]])
-json.dump(out, open(sys.argv[2], "w"))
+def _main():
+    if len(sys.argv) > 3 and sys.argv[3] == "scan":
+        for spec in sys.argv[4:]:
+            cx, cy, r = [float(v) for v in spec.split(",")]
+            best = []
+            i = -r
+            while i <= r + 1e-9:
+                j = -r
+                while j <= r + 1e-9:
+                    w = why(cx + i + 100, 100 - (cy + j))
+                    if len(w) <= 2:
+                        worst = max(R + CLR - (float(t.rsplit("gap ", 1)[1]) + R) if "gap" in t else 9 for t in w) if w else 0
+                        best.append((len(w), round(worst, 3), round(cx + i, 2), round(cy + j, 2), w))
+                    j += 0.05
+                i += 0.05
+            best.sort()
+            print("==", spec)
+            for k in best[:6]: print("  ", k)
+        sys.exit()
+    if len(sys.argv) > 3:
+        for spec in sys.argv[3:]:
+            x, y = [float(v) for v in spec.split(",")]
+            print(spec, why(x + 100, 100 - y) or "FREE")
+        sys.exit()
+    gv = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"]
+    tht = [q.GetPosition() for f in b.GetFootprints() for q in f.Pads() if q.GetNetname() == "GND" and q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    out = []
+    for z in b.Zones():
+        if z.GetNetname() != "GND": continue
+        for lay in z.GetLayerSet().Seq():
+            if b.GetLayerName(lay) not in ("F.Cu", "B.Cu"): continue
+            ps = z.GetFilledPolysList(lay)
+            for i in range(ps.OutlineCount()):
+                o = ps.Outline(i)
+                if any(o.PointInside(p) for p in gv + tht): continue
+                pads = [(f.GetReference() + "." + q.GetNumber(), q.GetPosition()) for f in b.GetFootprints() for q in f.Pads()
+                        if q.GetNetname() == "GND" and q.IsOnLayer(lay) and o.PointInside(q.GetPosition())]
+                if not pads: continue
+                bx = o.BBox(); best = None
+                cx = sum(M(p.x) for _, p in pads) / len(pads); cy = sum(M(p.y) for _, p in pads) / len(pads)
+                x = math.ceil(M(bx.GetLeft()) * 20) / 20
+                while x <= M(bx.GetRight()):
+                    y = math.ceil(M(bx.GetTop()) * 20) / 20
+                    while y <= M(bx.GetBottom()):
+                        # the via's own land must lie in the island (so the pour really joins it)
+                        if o.PointInside(pcbnew.VECTOR2I(F(x), F(y))) and ok(x, y) and True:
+                            d = math.hypot(x - cx, y - cy)
+                            if best is None or d < best[0]: best = (d, x, y)
+                        y += 0.05
+                    x += 0.05
+                print(b.GetLayerName(lay), [r for r, _ in pads], "->", "NO SITE" if best is None else "(%.2f, %.2f)" % (best[1] - 100, 100 - best[2]))
+                if best: out.append(["GND", round(best[1] - 100, 3), round(100 - best[2], 3), 0.2, 0.45, [r for r, _ in pads]])
+    json.dump(out, open(sys.argv[2], "w"))
+
+if __name__ == "__main__":
+    _main()
