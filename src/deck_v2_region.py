@@ -40,9 +40,9 @@ TZ, PZ = DK.TZ, DK.PZ
 BZ = 0.0                                        # the region panels' underside: v1's 6.4 deck
 
 
-def _db():
-    from . import direct_bench as DB
-    return DB
+# direct_bench read as _DB.attribute, never through a helper: kept cannot see a module a function returns
+# (deck_v2's note, 2026-11-24)
+from . import direct_bench as _DB               # noqa: E402 (deck_v2 already imports it at module level)
 
 
 # ── the optical panel ─────────────────────────────────────────────────────────────────────────
@@ -54,12 +54,12 @@ OPT_BOARD_W = OP.PCB_X0 - OP.PCB_X1S            # 8.81: v1's sensor strip, -X ed
 
 def termination_x() -> float:
     """Where the string leaves the bridge bearing's top: over the bridge axle."""
-    return _db().X_BEND
+    return _DB.X_BEND
 
 
 def optical_x() -> tuple:
     """(x0, x1) of the optical panel: its -X edge is the board's -X edge."""
-    x1 = _db().ep_x()["x_j"] - GAP
+    x1 = _DB.ep_x()["x_j"] - GAP
     x0 = termination_x() - SENSE_D - SENSE_EDGE
     assert x1 - x0 >= OPT_BOARD_W + GAP, (x0, x1, "the sensor strip no longer fits the panel")
     return x0, x1
@@ -143,7 +143,7 @@ def _body(x0: float, x1: float) -> cq.Workplane:
 
 def optical_panel() -> cq.Workplane:
     x0, x1 = optical_x()
-    ya, yb = _db().ep_raised_y()
+    ya, yb = _DB.ep_raised_y()
     w = _body(x1, x0)
     w = w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
     sx0, sx1, sy0, sy1 = j4_slot()
@@ -220,7 +220,7 @@ def r2_mount(w: cq.Workplane) -> cq.Workplane:
     from cadkit.fasteners import HEAT_SET, cut_fitted_insert
     from . import optical_comb as OC
     x0, x1 = optical_x()
-    ya, yb = _db().ep_raised_y()
+    ya, yb = _DB.ep_raised_y()
     (by0, by1) = OPT_R2_Y
     bt = _board_top()
     cx, cy = (OPT_R2_X[0] + OPT_R2_X[1]) / 2.0, (OPT_R2_Y[0] + OPT_R2_Y[1]) / 2.0
@@ -340,7 +340,7 @@ def r2_seat_cut(xj: float) -> cq.Workplane:
     Where the board's underside parts reach past xj, the pocket goes on into it. A wall left between
     the seat and the raised band's edge thinner than MIN_WALL_2P goes too."""
     (_, bx1), (by0, by1) = OPT_R2_X, OPT_R2_Y
-    ya, yb = _db().ep_raised_y()
+    ya, yb = _DB.ep_raised_y()
     y0, y1 = by0 - SEAT_CLR, by1 + SEAT_CLR
     y0 = ya - 1.0 if y0 - ya < D.MIN_WALL_2P else y0
     y1 = yb + 1.0 if yb - y1 < D.MIN_WALL_2P else y1
@@ -428,7 +428,7 @@ def j4_socket_len() -> float:
 def j4_slot() -> tuple:
     """(x0, x1, y0, y1) of the ribbon slot through the plinth and the panel."""
     x0, x1 = optical_x()
-    ya, _ = _db().ep_raised_y()
+    ya, _ = _DB.ep_raised_y()
     sx0, sx1 = x0 + SLOT_WEB, x1 - SLOT_WEB
     sy0 = OPT_J4_XY[1] - j4_socket_len() / 2.0 - SLOT_CLR
     sy1 = sy0 + j4_socket_len() + 2.0 * SLOT_CLR

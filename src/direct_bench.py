@@ -61,6 +61,7 @@ import cadquery as cq
 from . import dimensions as D
 from . import m3_hardware as M3H
 from cadkit.fasteners import HEAT_SET, NUT, NUT_END_SLIP, fitted_insert_cutter, fitted_insert
+from cadkit.fasteners import M3 as CK_M3, clearance_cutter
 from cadkit.holes import SHAFT_FIT_TEARDROP
 from cadkit.threads import helical_body, no_clean
 from .helpers import box_at, cyl_x, cyl_y, ball_bearing
@@ -344,15 +345,21 @@ WIN_Z = (min(KEY_Z - KEY_D / 2, -3.2), max(KEY_Z + KEY_D / 2, 3.2))
 #   round it rubbed wherever a bent screw whipped. The spring cannot reach the screw anyway: it is
 #   always in tension (31 N before it stretches), so it stays straight post to post, Ø14.4 inside
 #   round a Ø8 screw. Both parts are just SCREW_CLR round the screw.
-SPRING_OD, SPRING_WIRE = 19.05, 2.31             # 0.75 / 0.091 in
-SPRING_ID = SPRING_OD - 2 * SPRING_WIRE             # 14.43: the seats' diameter
-SPRING_ACTIVE = 34                                  # working coils between the grips (whole turns):
-                                                    # 34, not 35, with the softer stainless -- at 35
-                                                    # string 1's stretched spring overran its plug by 0.7.
-                                                    # Kept at 34 with the 4 grip turns (user, 2026-11-17:
-                                                    # nothing cut yet) -- the pieces grow to 42 coils
-SPRING_IT = 7.54 * 4.448222                         # 33.5 N initial tension (9665K36)
-SPRING_K = (1.37 * 4.448222 / 25.4) * (20.0 / (SPRING_WIRE / 25.4)) / SPRING_ACTIVE   # 1.55 N/mm
+# THE FRUGAL SPRING (user, 2026-11-24: "Let's try to get the 29 coil 1.6 version working"): McMaster
+# 9664K27, MUSIC-WIRE extension spring STOCK, 0.625 in OD, 0.063 in wire, 36 in, 2.32 lbf (10.3 N)
+# initial tension, $8.74 a stick -- 13 pieces a stick, ~$7 an instrument against the stainless's $64.
+# Its low initial tension leaves 43 N of the 53 to come from stretch, so it takes many soft coils: 29
+# working (the most the plug's room takes), 0.77 N/mm -- the pull falls from 56 N at slack through 53
+# at open to 44 N at full raise (the stainless: 59 / 53 / 35): more help where the motor works hardest,
+# less where a lowered string is lightest. The rate from the wire (music wire G 79.3 GPa; the formula
+# gives both old springs' catalogue rates to under 1 %). Peak ~56 N: ~580 MPa in the wire (Wahl, C 8.9),
+# about two thirds of music wire's extension-spring allowable at this size. Rust: a PTFE dry film.
+SPRING_OD, SPRING_WIRE = 15.875, 1.6002             # 0.625 / 0.063 in
+SPRING_ID = SPRING_OD - 2 * SPRING_WIRE             # 12.67: the seats' diameter
+SPRING_ACTIVE = 29                                  # working coils between the grips (whole turns)
+SPRING_IT = 2.32 * 4.448222                         # 10.3 N initial tension (9664K27)
+SPRING_G = 79300.0                                  # music wire, MPa
+SPRING_K = (SPRING_G * SPRING_WIRE ** 4 / (8 * (SPRING_OD - SPRING_WIRE) ** 3)) / SPRING_ACTIVE   # 0.77 N/mm
 # THE FORCE PER STRING (user, 2026-11-11: per-position lengths). Each string's spring is set at
 # OPEN pitch to 95 % of its lightest string at -3 st (any C6/E9 gauge players use), less 1 N of
 # drift over the +-3 st travel and less 5 N for the stock spring's tolerance (McMaster's
@@ -384,7 +391,8 @@ SPRING_F = (53.0,) * 10
 # amount of spring that gets engaged"): 9.24 of grip, under the old 3 x 3.6. The pieces are cut to
 # SPRING_COILS (42), so the working coils and the rate stay as they were; the plugs' necks take up the
 # longer spring (no anchor or motor moves).
-GRIP_TURNS, GRIP_PITCH = 4, SPRING_WIRE
+GRIP_TURNS, GRIP_PITCH = 6, SPRING_WIRE              # 6 of the 1.6 wire (9.6 of grip; the 0.091's
+                                                    # 4 x 2.31 held on the bench)
 SPRING_COILS = SPRING_ACTIVE + 2 * GRIP_TURNS       # 42: the cut piece
 SEAT_GRIP = GRIP_TURNS * GRIP_PITCH                 # 9.24 of post under them
 SEAT_L = SEAT_GRIP                                   # no more: the open coils cross past it
@@ -400,13 +408,22 @@ SLEEVE_OD = SPRING_OD + 0.2 + 2 * SLEEVE_WALL        # 22.45
 # inside valleys (user, 2026-11-17, bench: at +0.4 "a bit too loose ... the overall diameter could
 # be larger"). The bore and the post's blank only need to lie between
 # the wire's centre line and the cusps (the grooves then cut every bit of them): asserted.
-SLEEVE_GROOVE = (SPRING_WIRE + 0.35, 0.0)            # Ø, its centre off R_COIL (+ out): the OUTER
-                                                     # thread (user, 2026-11-17: +0.3 a touch tight,
-                                                     # "a bit too much wrist strength")
-POST_GROOVE_C = (SPRING_WIRE + 0.2, 0.0)             # the collar's (PCTG) post: "fits nicely ... a
-                                                     # touch loose ... still feels solid" -- kept
-POST_GROOVE_P = (SPRING_WIRE + 0.3, 0.0)             # the plug's (PETG-GF): halfway between +0.4 ("a
-                                                     # bit too loose") and +0.2 (bound: would not come off)
+SLEEVE_GROOVE_P = (SPRING_WIRE + 0.40, 0.0)          # Ø, its centre off R_COIL (+ out): the plug's
+                                                     # (PETG-GF) OUTER thread (user, 2026-11-17: +0.3
+                                                     # a touch tight, "a bit too much wrist strength";
+                                                     # 11-29 1.6 wire coupons: +0.35 "felt good" alone;
+                                                     # 12-03 the real plug, post and sleeve together:
+                                                     # too tight, the outer thread blamed -> +0.40)
+SLEEVE_GROOVE_C = (SPRING_WIRE + 0.30, 0.0)          # the collar's (PCTG): user 11-29, spring_thread_pctg
+                                                     # sleeves 025..045, "the second tightest" = +0.30
+# THE 1.6 WIRE'S POST (user, 2026-11-29, spring_thread coupons, PETG-GF on the 0.8 nozzle): +0.2..0.4
+# "way too loose", +0.1 "decent"; the groove can't narrow further at pitch = wire, so the post grows by
+# moving the +0.1 groove OUTWARD -- +0.30 on the radius "good, don't want to go any larger". The 2.31
+# wire's per-material fits (11-17: collar PCTG +0.2, plug PETG-GF +0.3) did not carry over. PCTG
+# (user 11-29, spring_thread_pctg ladder up20..up40): up35, one step bigger than PETG-GF.
+POST_GROOVE_C = (SPRING_WIRE + 0.1, 0.35)            # the collar's (PCTG) post
+POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.25)            # the plug's (PETG-GF): 0.30 -> 0.25 (12-03: the real
+                                                     # plug still too tight with the sleeve at +0.40)
 CREST_FLAT = 0.05                                    # the blank this far short of the cusps
 
 
@@ -420,7 +437,12 @@ def groove_cusp(g) -> float:
 # negative volume). So the post's blank and the sleeve's bore stop CREST_FLAT short of the cusp
 # radius, and each turn's cutter is its circle CLIPPED there: narrower than a pitch, so no two
 # turns overlap (cadkit/threads.py's rule); the crests are a hair of flat the nozzle rounds anyway.
-SLEEVE_CLR = groove_cusp(SLEEVE_GROOVE) + SLEEVE_GROOVE[1] + CREST_FLAT   # the bore off R_COIL
+def sleeve_clr(g) -> float:
+    """The sleeve's bore off R_COIL for groove g."""
+    return groove_cusp(g) + g[1] + CREST_FLAT
+
+
+SLEEVE_CLR = sleeve_clr(SLEEVE_GROOVE_C)             # the collar's bore off R_COIL (its stack channels)
 def post_in(g) -> float:
     """The post's blank in off R_COIL for groove g: CREST_FLAT short of its cusps."""
     return groove_cusp(g) - g[1] + CREST_FLAT
@@ -428,7 +450,10 @@ def post_in(g) -> float:
 # printed on its far end "hits a wall and can't keep cutting" -- the first layers squashed onto
 # the bed close the groove's mouth): a 45 deg cone from past the wire's outside to the cusps.
 LEAD_PAST = 0.3
-STOP_D, STOP_T = SLEEVE_OD, 2.0                      # the STOP FLANGE each spring end butts against
+STOP_D, STOP_T = 22.45, 2.0                          # the STOP FLANGE each spring end butts against:
+                                                     # the 0.75 spring's SLEEVE_OD, kept (the collar is
+                                                     # as round as it, its screws' holes and the hook
+                                                     # sized to it)
 R_COIL = (SPRING_OD - SPRING_WIRE) / 2              # 8.37: the wire's centre
 SEAT_D = 2 * (R_COIL - post_in(POST_GROOVE_C))     # the posts' widest crests (the collar's)
 PLUG_GAP = 4.5                                      # the plug's flange off the plate: with the
@@ -571,9 +596,18 @@ SCREW_BACKOFF = 0.5                                 # turns
 BALL_PROUD = KEY_LOAD_T + D.STRING_NUT_D - YK_ROOF  # 1.0: a seated ball past the stack's back face
 
 
+# THE SOFT SPRING DOES NOT CLOSE NEAR THE TRAVEL (2026-11-24): 29 coils of 9664K27 close ~45 past full
+# raise, far outside the yoke's window. So the nut is held where the stainless spring closed (T_TIP,
+# every screw length kept) by the SPRING GAUGE (spring_gauge, a printed tool): a C round the spring
+# from the plug's stop flange to the collar's, its length the span there. Assembled with no string,
+# the spring pulls the collar onto the gauge; the screw is threaded in until its tip touches the
+# keyplate's back face, backed off, the collars clamped, the gauge pulled off sideways.
+T_TIP = 1.0603                                      # where the 0.091 stainless's coils closed
+
+
 def screw_tip(i: int) -> float:
-    """String i's screw tip: touched on the keyplate's back face with its spring closed, backed off."""
-    return x_yt(t_coil_close(i)) - YK_ROOF - SCREW_BACKOFF * D.SCREW_PITCH
+    """String i's screw tip: touched on the keyplate's back face with the nut at T_TIP, backed off."""
+    return x_yt(T_TIP) - YK_ROOF - SCREW_BACKOFF * D.SCREW_PITCH
 
 
 assert SCREW_BACKOFF * D.SCREW_PITCH >= BALL_PROUD, "the tip meets a seated ball at full travel"
@@ -789,7 +823,8 @@ TIE_L = 40.0                                        # M3 x 40 (user, 2026-11-17:
 # room for a nut's 5.5), its knurl only stopping it turning; the floor's hole is PLUG_FLOOR_HOLE,
 # tighter than the clearance, for more bearing under the insert's end.
 PLUG_INS_FLOOR = 7 * D.BEAD                         # 5.6
-PLUG_FLOOR_HOLE = 3.4
+# (12-03: the floor's hole was PLUG_FLOOR_HOLE 3.4 round along the build -- the M3 had to THREAD
+# through it; now cadkit's M3 clearance_cutter, 3.7 along the build)
 BENCH_TIE_L = KEY_M3_L                              # M3 x 30: the wood bench's plug keeps its heat-set
                                                     # inserts flush in the -X face (user, 2026-11-17:
                                                     # "35 shouldn't be anywhere, I never bought that
@@ -891,10 +926,13 @@ def x_collar_a():
 PLATE_T = 4.0
 # THE MOTOR SCREWS' BOSSES (user, 2026-11-18): the motor's M3 holes are shallow, so a screw through
 # the bare 4 plate bottoms out before it clamps. Each screw point stands MPLATE_BOSS proud of the
-# plate's +X face (the head's side), the M3 x 12 (MOTOR_M3_L) then reaching 4 into the motor.
-MPLATE_BOSS = 4.0
+# plate's +X face (the head's side), the screw then reaching MOTOR_ENGAGE into the motor. M3 x 10
+# (user, 2026-11-25: fewer screw SKUs -- the collars' COLLAR_M3_L), so the boss is 2, not the 4 the
+# M3 x 12 needed.
+MOTOR_M3_L = 10.0
+MOTOR_ENGAGE = 4.0
+MPLATE_BOSS = MOTOR_M3_L - PLATE_T - MOTOR_ENGAGE    # 2.0
 MPLATE_BOSS_D = 5.5 + 4 * 0.8                       # the head's Ø5.5 and two beads round it
-MOTOR_M3_L = 12.0
 STATION_GAP = 1.3
 STATION_P = M_BACK + CPL_X[1] + STATION_GAP         # 77.0: no bearing block any more
 # THE NEAREST STATION'S COUPLER IS ITS COLLAR A (user, 2026-11-15): the coupler already grips the
@@ -1065,8 +1103,18 @@ def _hold_ear(i: int, a: float, x0: float, x1: float, r: float) -> cq.Workplane:
     return ear.union(_radial_box_at(i, x0, x1, D.NUT_FLANGE_L / 2 - 2.0, r, 2 * HOLD_EAR_R, a))
 
 
-def _yoke(i: int, t: float, bench: bool = False) -> cq.Workplane:
-    """Printed YOKE_UP. The lip register steps in to the bore on a 45 deg cone, not a flat ring."""
+# THE KEYHOLE'S PROPORTIONS, (plate thickness, entry Ø, entry's drop off the axis, the yoke's pocket
+# along X): the steel v4 stack's (default), or a PRINTED plate's own (wood_bench.WB_KEY: printed
+# plastic cannot hold v4's +-0.1 sheet pocket, user 2026-11-24). The yoke takes the same tuple, so
+# its pocket matches the plate's entry and the stack's length (yoke + plate) never changes.
+KEY_V4 = (YK_ROOF, KEY_D, KEY_DROP, D.STRING_NUT_D + 0.6)
+
+
+def _yoke(i: int, t: float, bench: bool = False, key: tuple = KEY_V4) -> cq.Workplane:
+    """Printed YOKE_UP. The lip register steps in to the bore on a 45 deg cone, not a flat ring.
+    `key`: the plate it is under (KEY_V4)."""
+    YK_ROOF, KEY_D, KEY_DROP, pk = key
+    KEY_Z = KEY_SIGN * KEY_DROP
     y, z = y_of(i), za(i)
     ft, yt = x_ft(t), x_yt(t)
     out = cyl_x(YK_D, YK_H - YK_ROOF, ft, y=y, z=z)                                 # the spacer
@@ -1099,8 +1147,7 @@ def _yoke(i: int, t: float, bench: bool = False) -> cq.Workplane:
             dy, dz = at_ang(a, STACK_R)
             out = out.cut(cyl_x(M3H.CLR_PRINTED_D, YK_H + 2, ft - 1, y=y + dy, z=z + dz))
     # behind the plate, a pocket the ball slides up in (its 3 along the axis, Ø4 across)
-    rx0 = yt - YK_ROOF
-    pk = D.STRING_NUT_D + 0.6                     # v4: a ball in any roll is its Ø along X
+    rx0 = yt - YK_ROOF                            # pk: v4, a ball in any roll is its Ø along X
     # ...its bottom ROUND, the plate's ball hole (user, 2026-11-12: a square pocket left two
     # ledges of steel under the hole a ball could catch on when the string is pulled down)
     out = out.cut(box_at(pk, KEY_D, KEY_DROP, x=rx0 - pk / 2, y=y, z=z + KEY_Z / 2))
@@ -1121,12 +1168,15 @@ def _yoke(i: int, t: float, bench: bool = False) -> cq.Workplane:
 
 
 def keyhole_plate(m3_d: float = 3.4, bench: bool = False, seat: bool = False,
-                  layer: str = None, slit_w: float = None) -> cq.Workplane:
+                  layer: str = None, slit_w: float = None, key: tuple = KEY_V4) -> cq.Workplane:
     """The keyhole plate in its own frame (+X face at x = 0, axis on y = z = 0), as cut from the
     YK_ROOF (3 + 4 mm sheets): a Ø YK_D disc, the ball's hole KEY_DROP over (KEY_SIGN)
     the axis, the slit up to a round end on the axis, and the stack screws' clearance holes at
     STACK_ANG / STACK_R (Ø3.4 laser cut: the heads sit on its +X face). A PRINTED stand-in passes the printed
-    clearance as m3_d; bench=True: the wood bench's, no ears, its M3 x 30s at HOLE_ANG["m3"]."""
+    clearance as m3_d; bench=True: the wood bench's, no ears, its M3 x 30s at HOLE_ANG["m3"].
+    `key`: its proportions (KEY_V4); seat=True cuts the ball's seat over the KEY_LOAD_T load layer."""
+    YK_ROOF, KEY_D, KEY_DROP, _ = key
+    KEY_Z = KEY_SIGN * KEY_DROP
     w = cyl_x(YK_D, YK_ROOF, -YK_ROOF, y=0, z=0)
     for a in (() if bench else STACK_ANG):                       # the screws' lobes
         dy, dz = at_ang(a, STACK_R)
@@ -1136,7 +1186,8 @@ def keyhole_plate(m3_d: float = 3.4, bench: bool = False, seat: bool = False,
     w = w.cut(box_at(YK_ROOF + 2, sw, KEY_DROP, x=-YK_ROOF / 2, y=0, z=KEY_Z / 2))
     w = w.cut(cyl_x(sw, YK_ROOF + 2, -YK_ROOF - 1, y=0, z=0))
     if seat:                                                     # THE BALL'S SEAT (printed)
-        w = w.cut(cyl_x(KEY_SEAT[0], KEY_SEAT[1] + 1, -YK_ROOF - 1, y=0, z=0))
+        w = w.cut(cyl_x(KEY_SEAT[0], YK_ROOF - KEY_LOAD_T + 1, -YK_ROOF - 1, y=0, z=0))
+        assert KEY_DROP >= (KEY_D + KEY_SEAT[0]) / 2, "the entry runs into the seat: no ledge holds the ball"
     for dy, dz in ((at_ang(a) for a in HOLE_ANG["m3"]) if bench
                    else (at_ang(a, STACK_R) for a in STACK_ANG)):
         w = w.cut(cyl_x(m3_d, YK_ROOF + 2, -YK_ROOF - 1, y=dy, z=dz))
@@ -1359,7 +1410,9 @@ assert COLLAR_SLIT_W < COL_INS[0] - 1.0, "the slot lets the insert out"
 NUT_CLOCK = 45.0                                    # the nut's holes at 0/90/180/270 (from 45/135/...)
 STACK_ANG = (0.0, 180.0)                            # the two used
 STACK_R = NUT_PCD / 2                               # 8.0: the flange's own holes
-STACK_M3_L = 35.0                                   # M3 x 35: through the whole insert
+STACK_M3_L = 35.0                                   # M3 x 35: through the whole insert. NOT 40 (tried
+                                                    # 2026-11-25 to share TIE_L's SKU): its tip reaches 5 into the
+                                                    # grip and hits the spring's coil (gate: 20 m3 <-> spring)
 CH_SKIN = D.MIN_WALL_2P                             # the sleeve's bump outside each channel
 CH_DIR = (1.0, 0.0, 0.0)                            # the insert slides +X, onto the lip
 CH_D = INS.insert_pocket_d(NUT, CH_DIR, COLLAR_UP)  # 5.5: the channel = the NUT pocket
@@ -1377,7 +1430,7 @@ assert STACK_R - M3H.CLR_PRINTED_D / 2 - COLLAR_NUT_D / 2 >= D.BEAD - 0.01, "the
 assert STACK_R - INS.insert_od / 2 >= D.NUT_BOSS_D / 2 + 0.3, "the insert clear of the nut's boss"
 assert CH_LIP >= 2 * D.BEAD, "the lip under the insert"
 assert STACK_M3_L >= YK_H + D.NUT_FLANGE_T + CH_LIP + INS.insert_l, "the screw through the whole insert"
-assert STACK_M3_L <= YK_H + D.NUT_FLANGE_T + COLLAR_L + STOP_T + SEAT_GRIP, "the tip inside the collar"
+assert STACK_M3_L <= YK_H + D.NUT_FLANGE_T + COLLAR_L + STOP_T + 0.5, "the tip short of the spring's coil in the grip"
 # THE WOOD BENCH'S STACK (user, 2026-11-17: "build it without waiting for new screws ... a
 # workaround for 30mm screws ... okay if the workaround has potential to creep"; "use our earlier
 # idea where we have multiple clamping screws connecting different pieces in the stack"): the
@@ -1467,10 +1520,27 @@ def _collar_thread(i: int, t: float, bench: bool = False) -> cq.Workplane:
     return _share_cuts(i, t, out)
 
 
+def _grip_split(i: int, t: float, x_from: float) -> cq.Workplane:
+    """The post's split in the grip, x_from .. the stop flange: a radial wedge to CH_WEDGE_R_GRIP
+    (only the spring's room past the post) at each STACK_ANG, and its edges' 45 deg chamfers, ONE
+    cutter (fused first: they are plain prisms; 2026-12-03, eight cuts against the threaded collar
+    took 95 of its 153 s)."""
+    f0 = x_collar(t)[1][0]
+    tools = [_sector_x(i, x_from, f0, a - CH_TH, a + CH_TH, CH_WEDGE_R_GRIP) for a in STACK_ANG]
+    tools += [_split_chamfer(i, x_from, f0, e, sg, CH_POST_CREST - CH_CHAMFER, CH_WEDGE_R_GRIP)
+              for a in STACK_ANG for e, sg in ((a + CH_TH, 1.0), (a - CH_TH, -1.0))]
+    cutter = tools[0]
+    for u in tools[1:]:
+        cutter = cutter.union(u)
+    return cutter
+
+
 def _stack_channels(i: int, t: float, out: cq.Workplane, x_lo: float) -> cq.Workplane:
     """THE STACK WITHOUT EARS' holes in the collar: each channel, its insert's pocket and the screw's
-    hole through the lip; the post's split (a radial wedge, tangent to the channels) and its
-    edges' chamfers in the grip."""
+    hole through the lip; the post's split (a radial wedge, tangent to the channels) through the
+    stop flange and the band, and in the grip with its edges' chamfers (_grip_split), ONE cut.
+    (2026-12-03: cutting the grip's split from the post alone, before the union, handed back an
+    inside-out solid -- volume -1291 -- and every later cut crawled: 678 s.)"""
     y, z = y_of(i), za(i)
     pb, (f0, f1), _ = x_collar(t)
     mouth, floor = f1, pb - CH_LIP
@@ -1479,19 +1549,18 @@ def _stack_channels(i: int, t: float, out: cq.Workplane, x_lo: float) -> cq.Work
         py, pz = y + dy, z + dz
         out = out.cut(cyl_x(CH_D, mouth - x_lo + 1.01, x_lo - 1, y=py, z=pz))          # the channel
         out = out.cut(fitted_insert_cutter(INS, (mouth, py, pz), CH_DIR, NUT, print_up=COLLAR_UP,
-                                           roof=False))                               # its pocket
+                                           roof=False, material=MATERIAL["collar"]))   # its pocket:
+        # PCTG 0.1 under the channel (cadkit NUT_MATERIAL_ADJ; user 2026-11-24: 5.5 let the insert
+        # spin), so it slides down the channel free and is pressed the last 4.6 into its pocket
         out = out.cut(cyl_x(M3H.CLR_PRINTED_D, CH_LIP + 2, floor - 1, y=py, z=pz))     # the lip
     # THE SPLIT: in the grip to CH_WEDGE_R_GRIP (only the spring's room past the post); through the
     # stop flange and the band to the tangent points (no notch in the solid); to the pockets' floor
     r_tan = math.sqrt(STACK_R ** 2 - (CH_D / 2) ** 2)
-    for (x0, x1, rc) in ((x_lo - 1, f0, CH_WEDGE_R_GRIP), (f0 - 0.01, floor, r_tan)):
-        for a in STACK_ANG:
-            out = out.cut(_sector_x(i, x0, x1, a - CH_TH, a + CH_TH, rc))
-    for a in STACK_ANG:                        # the split's edges in the grip: 45 deg
-        for e, sg in ((a + CH_TH, 1.0), (a - CH_TH, -1.0)):
-            out = out.cut(_split_chamfer(i, x_lo - 1, f0, e, sg, CH_POST_CREST - CH_CHAMFER,
-                                         CH_WEDGE_R_GRIP))
-    return out
+    cutter = _sector_x(i, f0 - 0.01, floor, STACK_ANG[0] - CH_TH, STACK_ANG[0] + CH_TH, r_tan)
+    for a in STACK_ANG[1:]:                    # through the stop flange and the band: one cut
+        cutter = cutter.union(_sector_x(i, f0 - 0.01, floor, a - CH_TH, a + CH_TH, r_tan))
+    cutter = cutter.union(_grip_split(i, t, x_lo - 1))
+    return out.cut(cutter)
 
 
 def _sector_x(i: int, x0: float, x1: float, a0: float, a1: float, r: float) -> cq.Workplane:
@@ -1642,15 +1711,15 @@ def _post(i: int, x0: float, z0: float, bore: float, groove=POST_GROOVE_C) -> cq
     return _in_spring(post, i, x0)
 
 
-def _sleeve_local(zf: float, z_far: float, z0: float) -> cq.Workplane:
+def _sleeve_local(zf: float, z_far: float, z0: float, groove=SLEEVE_GROOVE_C) -> cq.Workplane:
     """The grip's OUTER WALL in the spring's frame: from the flange face zf to z_far, bore
-    SLEEVE_CLR off the wire's centre line, and the grip coils' groove (helix from z0, as the
+    sleeve_clr(groove) off the wire's centre line, and the grip coils' groove (helix from z0, as the
     post's). ONE PART WITH ITS PLUG OR COLLAR (user, 2026-11-17: "why not merge them into a single
     part?"): the spring screws into the slot between it and the post. No lock: the spring's two
     ends are one helix in two fixed threads, so turning it walks it deeper into one end until it
     bottoms there (user: "the spring ends up hitting the end of the threads at one side")."""
-    body = helical_body(_grip_section(SLEEVE_GROOVE, 1.0, SLEEVE_OD / 2), GRIP_PITCH, zf, z_far, z0)
-    r_c = R_COIL + groove_cusp(SLEEVE_GROOVE) + SLEEVE_GROOVE[1]
+    body = helical_body(_grip_section(groove, 1.0, SLEEVE_OD / 2), GRIP_PITCH, zf, z_far, z0)
+    r_c = R_COIL + groove_cusp(groove) + groove[1]
     r_f = R_COIL + SPRING_WIRE / 2 + LEAD_PAST
     body = body.cut(_lead_in(z_far, 1.0 if zf > z_far else -1.0, r_f, r_c))   # the slot's mouth
     return body
@@ -1658,7 +1727,7 @@ def _sleeve_local(zf: float, z_far: float, z0: float) -> cq.Workplane:
 
 def _wall_plug(i: int) -> cq.Workplane:
     """The plug's outer wall, from its stop flange over the post (world)."""
-    return _in_spring(_sleeve_local(-SPRING_WIRE / 2, SEAT_L - GRIP_PITCH / 2, 0.0), i,
+    return _in_spring(_sleeve_local(-SPRING_WIRE / 2, SEAT_L - GRIP_PITCH / 2, 0.0, SLEEVE_GROOVE_P), i,
                       spring_span(0.0, i)[0])
 
 
@@ -1903,7 +1972,8 @@ def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
     x_end = out.val().BoundingBox().xmax
     xi = a0 + PLUG_INS_FLOOR                     # the ties' inserts: on the floor, as nuts
     for ty, tz in (() if bench else tie_offsets(i)):  # the tie's way through the floor, then the insert's bore down to it
-        out = out.cut(cyl_x(PLUG_FLOOR_HOLE, PLUG_INS_FLOOR + 2.0, a0 - 1.0, y=y + ty, z=z + tz))
+        out = out.cut(clearance_cutter(CK_M3, (a0, y + ty, z + tz), (1.0, 0.0, 0.0), PLUG_INS_FLOOR + 1.0,
+                                       overshoot=1.0, print_up=PLUG_UP))   # cadkit's M3 clearance
         out = out.cut(fitted_insert_cutter(INS, (x_end + 0.01, y + ty, z + tz), (-1.0, 0.0, 0.0),
                                            HEAT_SET, depth=x_end + 0.01 - xi, overshoot=1.0,
                                            print_up=PLUG_UP, roof=False))
