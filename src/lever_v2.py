@@ -513,7 +513,7 @@ def magnet_ring() -> cq.Workplane:
     return cq.Workplane("XY").polyline(prof).close().revolve(360, (0, 0, 0), (0, 1, 0))
 
 
-def sensor_board():
+def sensor_board(view: bool = False):
     """bronner's ROUTED board (elec/geom/lever_sensor.geom.json) in the lever's frame, its plugs in. cadkit's board
     frame is centred on the outline, +Y up, parts rising +Z, SEEN FROM THE PART FACE. Here the part face looks +Y
     and the top edge +Z, and seen from +Y the lever's +X is to the LEFT, so board (x, y, z) -> (-x, z, y): a quarter
@@ -523,8 +523,12 @@ def sensor_board():
     import json, os
     g = json.load(open(os.path.join(BG.GEOM_DIR, "lever_sensor.geom.json"), encoding="utf-8"))
     u4 = next(f for f in g["footprints"] if f["ref"] == "U4")
-    w = (BG.BOARDS.solid("lever_sensor", mated=True).rotate((0, 0, 0), (1, 0, 0), 90.0)
-         .rotate((0, 0, 0), (0, 0, 1), 180.0).translate((u4["x"], BOARD_Y, -u4["y"])))
+    def pose(q):
+        return (q.rotate((0, 0, 0), (1, 0, 0), 90.0).rotate((0, 0, 0), (0, 0, 1), 180.0)
+                .translate((u4["x"], BOARD_Y, -u4["y"])))
+    if view:            # for the viewer: the board UNTOUCHED and its lettering, posed alike (cadkit/PCB_README.md 6)
+        return pose(BG.BOARDS.solid("lever_sensor")), pose(BG.BOARDS.ink("lever_sensor"))
+    w = pose(BG.BOARDS.solid("lever_sensor", mated=True))
     x0, x1 = u4["x"] - g["outline_mm"][0] / 2, u4["x"] + g["outline_mm"][0] / 2
     z0, z1 = -u4["y"] - g["outline_mm"][1] / 2, -u4["y"] + g["outline_mm"][1] / 2
     assert max(abs(x0 - BOARD_X[0]), abs(x1 - BOARD_X[1]), abs(z0 - BOARD_Z[0]), abs(z1 - BOARD_Z[1])) < 0.011, (

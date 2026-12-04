@@ -8,6 +8,7 @@ from src.helpers import box_at
 from cadkit.web import show
 from cadkit.web.finishes import made_of
 from cadkit.mesh_parts import placed
+from cadkit.board_geom import mask_rgb
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PEDAL_PITCH = 62.4                           # v1's pedal_bar.PEDAL_PITCH (78 nozzles); the user's width limit is 62
@@ -22,6 +23,14 @@ parts = []
 
 def add(kind, deg, tag, dx, dy):
     for name, wp in L.assembly(deg, kind):
+        if name == "lv_board":
+            # THE ROUTED BOARD WITH ITS REAL PARTS (user, 2026-12-04): the solid and its lettering, moved together
+            # and otherwise untouched, so the web export finds the board and swaps its boxes for component models
+            mv = lambda w, dx=dx, dy=dy: w.translate((dx, dy, 0))   # noqa: E731
+            solid, ink = (mv(q) for q in L.sensor_board(view=True))
+            parts.append((f"lever_sensor_pcb_{tag}", made_of(solid, "board"), mask_rgb("green")))
+            parts.append((f"lever_sensor_pcb_{tag}_silk", made_of(ink, "ink"), (0.95, 0.95, 0.95)))
+            continue
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
@@ -86,4 +95,5 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (t, "full"))):
 bar = box_at(L.X_BAY - L.X_END, 2 * PEDAL_PITCH, BAR_H, x=PX + (L.X_BAY + L.X_END) / 2, y=PEDAL_PITCH / 2, z=L.Z_BOT - BAR_H / 2)
 parts.append(("pedal_bar_standin", made_of(bar, "petg-gf"), (0.35, 0.35, 0.38)))
 print(L.report())
-print(show(parts, root=ROOT, title="Lever v2: knee (rest / half / full / folded), vertical knee (rest / half / full), the same with a level pad (concept), two pedals on a bar"))
+from src import board_geom as BG
+print(show(parts, root=ROOT, boards=BG.BOARDS, title="Lever v2: knee (rest / half / full / folded), vertical knee (rest / half / full), the same with a level pad (concept), two pedals on a bar"))
