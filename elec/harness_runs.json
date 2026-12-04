@@ -119,7 +119,7 @@
     "22": 2,
     "26": 2
    },
-   "note": "connector J4 to fret_led_key J1 (wires leave -Y), as placed"
+   "note": "connector J4 to fret_led J1 (wires leave -Y), as placed"
   }
  },
  "hookup_m": {

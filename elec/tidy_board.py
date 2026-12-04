@@ -1,6 +1,6 @@
 """Re-apply route.py's deterministic post-route clean-up to an ALREADY ROUTED board.
 
-    cd elec/out && "C:/Program Files/KiCad/10.0/bin/python.exe" ../tidy_board.py fret_led_key
+    cd elec/out && "C:/Program Files/KiCad/10.0/bin/python.exe" ../tidy_board.py fret_led
 
 WHY THIS EXISTS AS ITS OWN STEP. Everything route.py does after freerouting hands back a
 session file -- snapping hairline gaps, dropping degenerate fragments, re-pouring -- is

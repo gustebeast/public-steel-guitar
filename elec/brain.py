@@ -1277,7 +1277,7 @@ def brain(merged=None):
                              ("R43", io["SDT_FOOT_PI"], sdt_ft, "foot MOSI series termination")):
         _res(ref, "68R", what + " (pi_cap's 68R)", a, b_)
     if not merged:
-        _jst("J3", "S4B-XH-SM4-TB", "to fret_led_key J1 -- 24 V and SPI0 (harness.LED_DROP)",
+        _jst("J3", "S4B-XH-SM4-TB", "to fret_led J1 -- 24 V and SPI0 (harness.LED_DROP)",
              XH4_SIDE, harness.LED_DROP, {"V24": v24_led, "GND": gnd, "SCK": sck, "SDT": sdt})
         _jst("J4", "S4B-XH-SM4-TB", "foot light out -- 24 V and SPI5 (harness.LED_DROP); its board is re-authored for the direct body when wanted (foot_led_a left with v1, main 246f34fe)",
              XH4_SIDE, harness.LED_DROP, {"V24": v24_led, "GND": gnd, "SCK": sck_ft, "SDT": sdt_ft})
