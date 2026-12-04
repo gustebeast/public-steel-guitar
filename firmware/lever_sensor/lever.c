@@ -162,9 +162,34 @@ int lever_poll(lever_t *l, uint32_t now, lever_frame_t *o)
 
 static void changed(lever_t *l) { lever_cfg_seal(&l->cfg); l->unsaved = 1; }
 
+void lever_next(lever_t *l, int on)
+{
+    l->next_on = on != 0;
+    if (!on) l->has_next = 0;               /* nobody after this board any more: it is the end */
+}
+
+int lever_term(const lever_t *l)
+{
+    if (l->cfg.term == TERM_ON) return 1;
+    if (l->cfg.term == TERM_OFF) return 0;
+    return !l->has_next;
+}
+
+static void heard(lever_t *l, uint32_t uid24)
+{
+    for (uint8_t i = 0; i < l->seen_n; i++) if (l->seen[i] == uid24) return;
+    if (l->seen_n < SEEN_MAX) l->seen[l->seen_n++] = uid24;
+    if (l->next_on) l->has_next = 1;        /* new since the next board got its 5 V */
+}
+
 void lever_rx(lever_t *l, const lever_frame_t *in)
 {
-    if (in->ext || !in->len) return;
+    if (in->ext) {
+        if ((in->id & 0x1F000000u) == ID_HELLO && (in->id & 0xFFFFFFu) != (l->uid & 0xFFFFFFu))
+            heard(l, in->id & 0xFFFFFFu);
+        return;
+    }
+    if (!in->len) return;
     const uint8_t *d = in->d;
     if (in->id == ID_ALL) {
         if (d[0] == LC_HELLO) l->hello_now = 1;
@@ -209,6 +234,10 @@ void lever_rx(lever_t *l, const lever_frame_t *in)
         break;
     case LC_HELLO: l->hello_now = 1; break;
     case LC_LOADER: l->want_loader = 1; break;
+    case LC_TERM:
+        ok = in->len >= 2 && d[1] <= TERM_ON;
+        if (ok) { l->cfg.term = d[1]; changed(l); }
+        break;
     case LC_NEXT:
         ok = in->len >= 2;
         if (ok) { l->want_next = d[1] ? 1 : 2; l->held = 1; l->next_by_cmd = d[1] != 0; }

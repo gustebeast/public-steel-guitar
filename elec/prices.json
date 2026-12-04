@@ -895,9 +895,14 @@
       "what": "AP2112K-3.3TRG1 C51118 -- JLCPCB parts API at qty 120"
     },
     "lever_sensor:U2": {
-      "usd": 0.3458,
+      "usd": 0.726,
       "verified": "v",
-      "what": "SN65HVD230DR C12084 -- JLCPCB parts API at qty 130"
+      "what": "TCAN3413DR C22433320 -- JLCPCB parts API at qty 110"
+    },
+    "lever_sensor:D4": {
+      "usd": 0.0256,
+      "verified": "v",
+      "what": "B5819WS C22624 -- JLCPCB parts API at qty 110"
     },
     "lever_sensor:U3": {
       "usd": 0.6506,

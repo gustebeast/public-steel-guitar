@@ -47,6 +47,17 @@
  *                                   every HELLO_US while the board has no slot. The uid in the id
  *                                   keeps two boards' HELLOs from ever arbitrating as one frame.
  *
+ * THE TERMINATOR (R4 on the pair switch, elec/lever_sensor.py). Bus B has no fixed terminator
+ * anywhere: the board at the far end of each arm supplies it. cfg.term says which a board is:
+ * TERM_OFF, TERM_ON (CMD 'E', kept by 'W'), or TERM_AUTO (a fresh board) -- terminate until a
+ * board AFTER this one is heard: a HELLO from a uid not heard before this board switched the
+ * next one's 5 V on. A board that cuts the next one's power terminates again. So at start-up
+ * each arm's newest board carries the terminator and hands it down the chain, and a chain walk
+ * ('H', 'N') keeps one at the last live board. With both arms starting together the shorter
+ * arm's end board can hear the longer arm's next HELLO and let go: the bus is then held by one
+ * terminator, which is enough at this length, until the Pi names the ends with 'E'. Released
+ * for a USB flash ('U') every board lets the pair go altogether.
+ *
  * Load at 500 kbit/s: a POS frame is about 90 bits, so a lever moving flat out is 45 kbit/s
  * (9 %), and all eleven at once 100 %, which a pedal-and-knee player does not do; four at once
  * is 36 %. Idle, eleven boards' heartbeats and DIAGs come to about 7 %. */
@@ -94,11 +105,16 @@
 #define LC_RELEASE 'U'                      /* ALL only: ms u16, slot u8 (see above) */
 #define LC_HOLD    'H'                      /* ALL only: next boards' power off until 'N' */
 #define LC_NEXT    'N'                      /* on u8: the next board's 5 V on (1) / off (0) */
+#define LC_TERM    'E'                      /* term u8 (TERM_*): this board is / is not an end (then W) */
+#define TERM_AUTO  0u                       /* decide from what is heard (a fresh board) */
+#define TERM_OFF   1u
+#define TERM_ON    2u
+#define SEEN_MAX   16u                      /* uids remembered for TERM_AUTO */
 #define NEXT_AFTER_US 100000u               /* a board powers the next this long after start */
 
 typedef struct {
     uint32_t magic;                         /* CFG_MAGIC */
-    uint8_t slot, mglt, mght, spare;        /* mglt / mght 0xFF: leave the part's own */
+    uint8_t slot, mglt, mght, term;         /* mglt / mght 0xFF: leave the part's own; TERM_* */
     uint16_t rest, full;                    /* 14-bit angles */
     uint32_t crc;                           /* lever_crc32 of everything before it */
 } lever_cfg_t;
@@ -130,6 +146,9 @@ typedef struct {
     uint8_t want_next;                      /* 0 nothing, 1 next board on, 2 off (LC_NEXT) */
     uint8_t held;                           /* LC_HOLD heard: no automatic power-up */
     uint8_t next_by_cmd;                    /* the next board is on by an 'N' 1, not by itself */
+    uint8_t next_on, has_next;              /* TERM_AUTO: next board powered; one answered after it */
+    uint8_t seen_n;
+    uint32_t seen[SEEN_MAX];                /* 24-bit uids heard in HELLOs */
 } lever_t;
 
 uint32_t lever_crc32(const void *p, uint32_t n);
@@ -138,6 +157,8 @@ void lever_cfg_seal(lever_cfg_t *c);
 
 /* stored: the flash copy, or 0. now_us: the clock, so the first HELLO goes at once. */
 void lever_init(lever_t *l, const lever_cfg_t *stored, uint32_t uid, uint32_t now_us);
+void lever_next(lever_t *l, int on);                /* main.c switched the next board's 5 V */
+int lever_term(const lever_t *l);                   /* 1: this board must terminate the pair now */
 void lever_sample(lever_t *l, uint16_t raw14);      /* every SAMPLE_US */
 void lever_field(lever_t *l, uint8_t mgh_mgl);      /* the sensor's fault flags, every FIELD_US */
 uint16_t lever_raw(const lever_t *l);               /* the filtered 14-bit angle */

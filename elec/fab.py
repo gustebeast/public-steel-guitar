@@ -272,6 +272,7 @@ LCSC = {
     # (three codes quoted in brain.py's descriptions were NOT these parts: C191023 is a
     # 1N5819WS, C72043 an Everlight LED, C2848476 is not in the catalogue)
     "BZT52C12T-7": "C507911",       # Diodes Inc BZT52C12T-7, SOD-523; 5,736 on 2026-11-13 (brain D12)
+    "B5819WS": "C22624",            # JCET, SOD-323, 1 A 40 V Schottky: the lever board's reverse clamp D4; 519,314 on 2026-12-04
     "BAT54WS": "C124205",           # Diodes Inc BAT54WS-7-F, SOD-323; 64,872 on 2026-11-13 (brain D13)
     "KT-0603G": "C12624",           # Hubei KENTO KT-0603G, 0603 green; 267,918 on 2026-11-13 (brain D18)
     "LM5122MHX/NOPB": "C77241",     # TI LM5122MHX/NOPB: the HTSSOP-20 PWP reel (SNVS954H orderables; the value was "LM5122PWPR" until 2026-11-29,
