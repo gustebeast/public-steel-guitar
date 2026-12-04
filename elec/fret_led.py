@@ -1205,14 +1205,12 @@ def _manual_all(n_drv, n_zone, facts):
     channels on one buck. LEFT OPEN ON PURPOSE: M12 / M30 / M42 (order day), M28 (the back-side
     parts' angles must be seen in the fab's preview: elec/fab.py's back-side frame was only
     proven on the optical board), M29 (the fab's table against a 459 mm two-sided board), M31
-    (the lettering has not been read on this board), M37 (no fab package yet), and M16 / M18 /
-    M20 (what drives J1 now: see below)."""
+    (the lettering has not been read on this board) and M37 (no fab package yet)."""
     k = _manual(HARNESS, n_drv, n_zone, dict(facts, m37=""))
     n_ch = 4 * n_zone
     i_led = n_ch * I_CHAN
-    # M16, M18 and M20 are NOT carried over: the keyhead board's speak of the Pi cap, its 68 ohm
-    # source resistors and the output panel's switch, none of which feeds this board any more
-    # (connector board J4, from the brain over the ribbon). Signed when that source is read.
+    # M16, M18 and M20 are rewritten below, not carried over: the keyhead board's speak of the Pi
+    # cap and the output panel's switch, and this board is fed from the brain over the ribbon.
     m = {q: k[q] for q in ("M2", "M7", "M15", "M21", "M22", "M27", "M35")}
     m.update({
         "M1": "one joint. J1 to the connector board's J4 (FRET LED): a 4-way lead, " + J1_ORDER +
@@ -1262,9 +1260,11 @@ def _manual_all(n_drv, n_zone, facts):
                "most) against the 1.9 the comb leaves while the board slides in. UNDERSIDE: the "
                "whole bay, between rows 0 and 1 (board x -217..-207), inside |y| 36.8 against the "
                "lips' 38.5; J1 6.0 and L1 4.0 tall where brenner measured 80 mm free. J1's "
-               "mouth is at y -23.2, its plug and leads inside the lips. NOT DONE: the bay "
-               "against the deck and the parts under it in the overlap gate -- the deck still "
-               "draws a stand-in slab, not this board (brenner's to switch)",
+               "mouth is at y -23.2, its plug and leads inside the lips. The deck now draws "
+               "this routed board (brenner, 9e717534, 2026-12-03): 0.0 mm3 against all three "
+               "panels at home and at every 10 mm of the slide-in, and nothing under the bay. "
+               "ORDER NOTE: the leading (+X) bottom edge between the notches wants a 0.5 x 45 "
+               "degree chamfer for the slide-in -- a fab edge-bevel remark, or a file by hand",
         "M13": "the buck's cell is the keyhead board's, laid by elec/buck_cell.py and turned "
                "over as one block (mirrored copper, the stack reversed), so its distances are "
                "the laid ones measured there: C32 and C35 %s mm from VIN and from PGND at their "
@@ -1317,6 +1317,35 @@ def _manual_all(n_drv, n_zone, facts):
                % (n_ch, i_led, i_led + 9 * 0.022, round((i_led + 9 * 0.022) / 3.0 * 100), i_led,
                   i_led * V_RAIL / 24.0 / 0.90, round(i_led * V_RAIL / 24.0 / 0.90 / 2.0 * 100)),
         "M36": "no supply leaves this board: the rail is made and used here",
+        # WHAT DRIVES J1 NOW (read 2026-12-03 in elec/brain.py, brain_board.py, connector_board.py):
+        # the CM5's SPI0 through 68 ohm on the brain (R40 SCK, R41 SDT), the 585 mm ribbon to the
+        # connector board (a 100k pull-down on SCK and a 1k tap into its reset strobe there, no
+        # buffer), J4, then this board's lead. 24 V: the brain's boost output (+24V) through its 3 A
+        # lighting fuse (F3 in brain.py, F203 on the board), four ribbon ways, connector J4.
+        "M16": "J1 is plugged with the instrument off. Plugged live it would be the ribbon and "
+               "the lead, about 1 uH, into about 11 uF of biased ceramic behind F1 (0.13 ohm "
+               "cold, JDT) and the brain's own lighting fuse and bulk (10 uF) upstream: the "
+               "source is not stiff, and the step is shared between two capacitor banks of the "
+               "same size, so the overshoot is a few percent over 24 V. U10's 38 V is the lowest "
+               "limit on the net. +24V is the brain's boost converter output (Q9 is its "
+               "synchronous high-side FET, not a load switch) through the 3 A lighting fuse, so "
+               "at power-up the rail rises with the boost's soft start, with this board's "
+               "capacitors already on it",
+        "M18": "decision, and two resistors. The CM5 can be up while this board is dark (F1 "
+               "open, the brain's lighting fuse open, the lead's 24 V way off), and a TLC5971 "
+               "input is rated to VREG + 0.6 V with VREG then 0. R21 and R22, 1 k at the socket, "
+               "hold what the CM5 can push through the input's protection diode to 2.7 mA "
+               "((3.3 - 0.6) / 1k; the brain's 68 ohm is in series as well). Nothing here drives "
+               "back towards the brain",
+        "M20": "no I2C and no CAN. SCK and SDT are terminated at their source: 68 ohm in series "
+               "on the brain (R40, R41), ahead of 585 mm of ribbon, the connector board (a 100k "
+               "pull-down and a 1k tap on SCK, no stub of length) and this board's lead. They end "
+               "in R21 / R22 (1 k) and one CMOS input each, a few pF: the line is unterminated "
+               "at the far end as a series-terminated line should be, and the 1 k with the pin "
+               "is about 10 ns. On the board each hop is from a driver with 10 ns edges and a "
+               "small fraction of the edge in flight (M6): lumped, nothing to terminate. NOT "
+               "MEASURED: the eye at U1 over the real ribbon and lead; the clock rate is "
+               "firmware's and can be dropped",
         "M43": "no MCU and no firmware on this board: the drivers are shift registers clocked "
                "from the brain. Nothing to flash, nothing to recover",
         "M38": "the four 1206s lie along the board's length in the bay, 7 to 14 mm from the -X "
