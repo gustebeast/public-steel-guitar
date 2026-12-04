@@ -716,7 +716,13 @@ def pogo_set():
 def pogo_pads(panel):
     """[(x, y, net)] world pad centres on this board, -Y to +Y."""
     end, inb = _SEAM[panel]
-    x = board_span(panel)[end] + inb * pogo_set()[panel]
+    # ⚠ CHECKED HERE, NOT AT IMPORT. board_span reads the deck (deck_v2.board_x) and deck_v2
+    # imports this module: at import, with deck_v2 first, it is only half there (the lead's
+    # build, 2026-12-03 -- elec/ imports this module first and never saw it).
+    ps = pogo_set()
+    assert min(ps.values()) - POGO_PAD_L / 2.0 >= POGO_EDGE_MIN - 1e-9, (
+        "a seam pad hangs within %.2f of its board edge: %s" % (POGO_EDGE_MIN, ps))
+    x = board_span(panel)[end] + inb * ps[panel]
     return [(x, y, net) for y, net in pogo_ys()]
 
 
@@ -725,9 +731,6 @@ def pogo_fire(panel):
     return -_SEAM[panel][1]
 
 
-_ps = pogo_set()
-assert min(_ps.values()) - POGO_PAD_L / 2.0 >= POGO_EDGE_MIN - 1e-9, (
-    "a seam pad hangs within %.2f of its board edge: %s" % (POGO_EDGE_MIN, _ps))
 assert POGO_WORK - POGO_STACK / 2.0 > POGO_LIMIT, (
     "the seam pogos bottom out at the short end of the stack: %.2f vs %.2f"
     % (POGO_WORK - POGO_STACK / 2.0, POGO_LIMIT))

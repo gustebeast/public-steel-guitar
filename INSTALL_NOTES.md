@@ -3035,3 +3035,9 @@ change to the board's layout or its -X edge redraws it.
 - **The UI station moved 7.2 -X with the edge:** the knob body is 1.6 + 1.0 short of the panels' end.
 - **The pickup region is now the piece plus 6 small panels, each 10.78 wide, giving 7 positions.** The pickup's +X edge can sit anywhere from 26.6 to 103.6 mm from the string's termination.
 - **Waiting on:** the routed fret_led_mid board still ends at -149.7, with fret 24's LEDs on the fret line. It must end at -153.05 or further -X, with fret 24's row at -156.30 and fret 23's at -164.00. The instrument model draws deck_v2's stand-in board, which already ends there, so nothing clashes in the model meanwhile.
+
+### Fret light mid board: rerouted to the deck's rows, and it does not fit the new rails yet (2026-12-03)
+- **The mid board now ends at x -153.05** (207.45 long, was 210.80), with fret 24's LED row at -156.30 and fret 23's at -164.00, as the deck draws them. Its generator reads those from `src/deck_v2`, so the two move together.
+- **Do not fit this board to the new deck as it is.** The board is 70.4 wide with an ear off its +Y edge at the +X end (x -162.65 to -153.05, out to y +48.8) carrying the far M4 at (-157.85, +44.0). The new deck's rails have their inner faces at y +-40.3, so the ear and that screw would stand in the +Y rail. The deck draws an 80.0 wide stand-in instead of the real board.
+- **Fret 0 has no LEDs on any board.** The deck lights a row at x -608.9; the keyhead board ends at -607.5.
+- **Waiting on:** the board's envelope in the new deck (width, how it is held, where fret 0's row goes). Both boards get respun to it, and the quality items newer than these boards are closed in the same pass.
