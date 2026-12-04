@@ -3048,3 +3048,24 @@ change to the board's layout or its -X edge redraws it.
 - **The board locates on two printed pins on the optical plinth.** The +Y pin goes through the round 3.00 hole at (-25.63, +67.25) and sets X and Y. The -Y pin goes through the 3.00 x 4.0 slot at (-25.63, -51.75) and sets rotation. The pins are 2.80, so there is 0.10 a side nominal. They are printed, so check that the board drops over them without forcing; shave a pin if it is tight. The plinth now runs out under both of the board's grown ends (y -54.5 / +70.0).
 - **The comb lid clamps the board.** Hook its +Y tab under the plinth's lip at the +Y end. Swing the -Y end down onto the board, then fit one M3 x 10 socket through the lid's -Y ear into the heat-set insert in the plinth's boss (axis -25.63, -58.75). Nothing screws through the board.
 - To remove it: undo the one screw, lift the -Y end, and slide the lid -Y off the lip.
+
+## Lever sensor boards from 2026-12-03 on: screw plugs, no switch to set
+
+This replaces the PH leads and the TERM switch in the lever sections above (KL-6, PB-0 and the
+2026-11-03 notes) for the respun board (67.0 x 16.9, parts on one face).
+
+- **Mounting.** The board lies bare-back on the lever housing's +Y face, terminals up, and
+  slides in from the housing's -X end under the clips until it meets the +X stop. The end cap
+  goes on after it and its tab closes the board in. No screw through the board.
+- **Wiring.** Each board has two 4-way plug-in screw terminals: **IN** (J1, the -X one) from the
+  connector board or the board before it, **OUT** (J2) to the next board. The four ways are
+  printed in front of each header: 5V, GND, H, L. A hop is four wires, way n to way n. Wire the
+  plug in your hand (M1.6 slotted screws, 26-20 AWG), then push it into its header; the leads
+  leave the plugs downward.
+- **IN and OUT are not interchangeable**: each board switches the 5 V of the next one.
+- **Do not put a lever plug in a motor header or a motor plug in a lever header.** They are the
+  same 4-way plug. The connector board names its ports in silk; check the name before the plug
+  goes in. (Open for review: a different way count would make this impossible.)
+- **No terminator switch.** The last board of each arm is terminated by firmware: the Pi learns
+  the chain order as the boards power up one after another and tells the last one. Nothing to
+  set on the bench, and nothing to forget.
