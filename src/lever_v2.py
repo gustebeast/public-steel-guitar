@@ -466,7 +466,7 @@ BOARD_GAP = 0.0                              # the board's inner face off the ho
                                              # 12-01): the chip is on the BACK with the terminals and reads the magnet
                                              # THROUGH the board; the axle is longer to bring the magnet up to it. The
                                              # terminals' solder tails want shallow reliefs in the wall
-HDR = (12.0, 10.1, 8.1)                      # DORABO DB2ERC-2.54-4P: along its pins, mouth-ward, off the board
+HDR = (12.02, 10.1, 8.1)                      # DORABO DB2ERC-2.54-4P: along its pins, mouth-ward, off the board
 PLUG = (7.3, 10.5)                           # its plug: past the mouth, off the board
 BOARD_Y = HOUS_HW + BOARD_GAP                # the board's magnet face
 # THE ONE-SIDED BOARD (bronner's concept, 2026-12-03; the user would rather one-sided): its BARE BACK lies flat on the
@@ -487,7 +487,7 @@ TAIL_GROOVE = (1.1, 5.4, 2.8)                # the groove: z from, z to, deep. T
                                              # the board's top edge. z 1.1 keeps a bead over the rail's cavity
 HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_H - CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 2.35: magnet face to the sensing point
-HDR_X0, HDR_GAP = -16.6, 0.3                  # the terminals: on the board's BACK, running -X from the chip along the
+HDR_X0, HDR_GAP = -16.18, 0.68                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
 BOARD_X = (-53.0, 7.0)                       # 60 long (bronner 12-03: about 59): 6 onto the cap's side, its +X end
                                              # on the stop a bead short of the housing's front
