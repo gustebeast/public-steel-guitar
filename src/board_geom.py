@@ -118,6 +118,8 @@ _HEIGHT: dict = {
     # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
+    # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
+    "D_SOD-323": 1.00,
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)
     "SOIC-14_3.9x8.7mm_P1.27mm": 1.75,
     # the tee's 8-way trunk: the same shell as cadkit's S4B-XH-A, eight ways long. The tee
