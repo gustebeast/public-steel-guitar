@@ -506,6 +506,14 @@ _POUR = [(-BOARD_W / 2 - CAP_EXT_X + 0.3, -BOARD_L / 2 + 0.3), (BOARD_W / 2 - 0.
          (BOARD_W / 2 - 0.3, BOARD_L / 2 - 0.3), (-BOARD_W / 2 - CAP_EXT_X + 0.3, BOARD_L / 2 - 0.3)]
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: the cap on the v1 Pi 4's header. Not in the v2 instrument -- the "
+                    "compute module sits on the brain board. It hung on the Pi's 2 x 20 header "
+                    "alone"),
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # the rectangle grown CAP_EXT_X west for J6 (see J5_DX); outline_mm stays the pour region
     "outline_poly": [(-BOARD_W / 2 - CAP_EXT_X, -BOARD_L / 2), (BOARD_W / 2, -BOARD_L / 2),

@@ -3025,6 +3025,13 @@ def _buck_sw():
 
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "retired": (
+                    "R1, ordered: superseded by optical_board (R2). It is only on the wood bench, "
+                    "on two brackets with one M4 self-tapped into the endplate bracket"),
+    },
     "outline_mm": (round(BOARD_W, 3), round(BOARD_L, 3)),
     "outline_poly": [[round(x, 4), round(y, 4)] for x, y in _outline_poly(CX, CY)],
     # the O's HOLE: the bridge bearings and the block that carries them sit inside the

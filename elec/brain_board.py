@@ -2686,6 +2686,22 @@ FIRMWARE_NOTES = [
 
 
 BOARD_NOTES = {
+    # HOW THE BOARD IS HELD (quality A35, owner 2026-12-03): plastic first, then a neighbouring part
+    # with its own screws, then one screw through the board.
+    "mounting": {
+        "into": "the body floor's groove beside the -Y wall, on edge, parts facing +Y; -X end in a "
+                "printed U, +X end in the +X endplate's pocket (src/direct_bench.py)",
+        "locate": {
+            "x": {"by": "a fin past the board's -X end, and the +X endplate cover's inner face",
+                  "play": 0.5},
+            "y": {"by": "the floor groove along the bottom edge, the U and its post at the -X end, "
+                        "the endplate's slot at the +X end", "play": 0.4},
+            "z": {"by": "the groove's floor under the bottom edge; the endplate's slot and the "
+                        "deck panel's rib over the top edge", "play": 0.4},
+        },
+        "retain": [{"by": "part", "what": "the +X endplate, held by its own four M3 x 20 into the "
+                                          "wall bars: it closes the pocket the board slid into"}],
+    },
     "outline_mm": (BOARD_W, BOARD_L),
     # place_flow's channel-swap plan leaves these out (cadkit 03cb248): FL3 / FL4's winding swap lost
     # W48k's A/B (2026-11-19) and esc13's 2-seed A/B (2026-11-22, rPS_13s1/s2 vs 13c1/c2)
