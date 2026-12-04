@@ -154,17 +154,17 @@ def contact_x(deg: float) -> float:
 #          (v1: 20 deg of throw, 80 long). Its REST STOP is a post on the lever's +Y end, under the cheek.
 #   pedal  the foot pushes DOWN: the arm leaves the bay's open front along +X, level at rest (v1: 20 deg, 89.6).
 #          Its top carries a groove along X for the 2.5 key to reach the set screw.
-THROWS = {"knee": THROW, "vert": 20.0, "pedal": 20.0}
-ARM_LENS = {"knee": ARM_LEN, "vert": 80.0, "pedal": 89.6}
-# THE SLED (concept, user 2026-12-04: the vertical lever on guide rods; "my lever has 12mm travel"): the unit as it
-# is, turned by an 80 crank under it whose end the sled's pad lifts 12 -- 8.6 deg. Only assembly() knows this kind
-# (where the half stop starts, where the stop is set); its lever is a stand-in drawn by the view.
-SLED_TRAVEL = 12.0
-ARM_LENS["sled"] = 80.0
-THROWS["sled"] = math.degrees(math.asin(SLED_TRAVEL / ARM_LENS["sled"]))
-VERT_ELBOW_Z, VERT_DROOP = -24.0, 20.0       # the elbow under the axle; the arm's angle under level at rest (= throw:
-                                             # level, under the housing, at full throw)
-REST_GAP = 0.05                              # the vertical lever's rest post under the cheek, at rest
+# THE VERTICAL LEVER (user, 2026-12-04: "my lever has 12mm travel"; "the big win is aligning the lever along Y and
+# getting the contact area far from the bearing which means less angle for a given amount of travel"; "pointing
+# the lever away from the springs so it can travel all the way to the instrument underside"). A LONG arm out the
+# bay's open front, like the pedal's, and a SMALL turn: VERT_TRAVEL at the end of VERT_ARM is 6.9 deg. The knee
+# pushes UP, which is the pedal's sense upside down: SO THIS UNIT IS BUILT MIRRORED TOP TO BOTTOM -- springs and pin
+# ABOVE the axle -- and everything here is drawn in the pedal's frame (pressing = the arm going -Z), the view
+# mirroring it. In this frame the arm stands its throw ABOVE level at rest and comes level at full throw; mirrored,
+# it hangs its throw under level and comes up level, nothing over or under it.
+VERT_TRAVEL, VERT_ARM = 12.0, 100.0
+THROWS = {"knee": THROW, "vert": math.degrees(math.asin(VERT_TRAVEL / VERT_ARM)), "pedal": 20.0}
+ARM_LENS = {"knee": ARM_LEN, "vert": VERT_ARM, "pedal": 89.6}
 PEDAL_Z = (-8.2, 2.5)                        # the pedal arm's section in z
 
 
@@ -240,7 +240,7 @@ def _whole() -> cq.Workplane:
     h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
     h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - X_END, overshoot=0.5))
     xt = contact_stop_tip(STOP_AT)
-    h = h.cut(cyl_x(8.4, 8.0, xt - STOP_L - HEAD_H - 4.0, z=LANE_Z))
+    h = h.cut(cyl_x(8.4, 9.5, xt - STOP_L - HEAD_H - 4.0, z=LANE_Z))   # 9.5: to the vertical lever's stop (6.9 deg)
     h = h.cut(cyl_y(RING[0] + 1.0, HOUS_HW - (BRG_Y0 + BRG[2]) + 1.0, BRG_Y0 + BRG[2] - 0.01))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
     return h
 
@@ -353,22 +353,12 @@ def lever(kind: str = "knee") -> cq.Workplane:
     xa, ta = (FACE_X - ARM_T / 2) / 2, ARM_T / 2 + FACE_X                 # the full section: its centre, its thickness
     if kind == "knee":
         w = w.union(box_at(ta, W, ARM_LEN + ARM_FULL_Z, x=xa, y=yc, z=(ARM_FULL_Z - ARM_LEN) / 2))
-    elif kind == "vert":
-        w = w.union(box_at(ta, W, ARM_FULL_Z - VERT_ELBOW_Z, x=xa, y=yc, z=(ARM_FULL_Z + VERT_ELBOW_Z) / 2))
-        w = w.union(cyl_y(ta, W, -BRG_YM, x=xa, z=VERT_ELBOW_Z))          # the elbow, round
-        arm = box_at(ta, W, ARM_LENS[kind], x=xa, y=yc, z=VERT_ELBOW_Z - ARM_LENS[kind] / 2)
-        w = w.union(arm.rotate((xa, 0, VERT_ELBOW_Z), (xa, 1, VERT_ELBOW_Z), 90.0 - VERT_DROOP))
-        # ITS REST STOP: a post on the lever's +Y end (the top of its print: it stands straight up), under the +Y
-        # cheek's bottom face. The arm's weight turns the lever back (the springs only push one way): the post
-        # rises onto the cheek and holds it at rest. Pushing up, it swings down and away -- every point of its top
-        # is at least half the throw forward of the axle's plumb line, so none ends higher than it began
-        x0 = -(Z_BOT - REST_GAP) * math.tan(math.radians(THROWS[kind] / 2)) + 0.1
-        assert x0 < FACE_X - 2 * B, "no room for the rest stop's post"
-        w = w.union(box_at(FACE_X - x0, HOUS_HW - 1.0 - HUB_HW + 0.01, 4.0, x=(x0 + FACE_X) / 2,
-                           y=(HOUS_HW - 1.0 + HUB_HW) / 2 - 0.005, z=Z_BOT - REST_GAP - 2.0))
     else:
         w = w.intersect(box_at(40, 2 * W, 40, z=20 + PEDAL_Z[0] - 0.01))   # no arm below the pin's eyes
-        w = w.union(box_at(ARM_LENS[kind], W, PEDAL_Z[1] - PEDAL_Z[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(PEDAL_Z) / 2))
+        arm = box_at(ARM_LENS[kind], W, PEDAL_Z[1] - PEDAL_Z[0], x=ARM_LENS[kind] / 2, y=yc, z=sum(PEDAL_Z) / 2)
+        if kind == "vert":                                                  # its throw above level at rest (see THROWS)
+            arm = arm.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])
+        w = w.union(arm)
     w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
