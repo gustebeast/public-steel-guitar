@@ -503,16 +503,24 @@ BOARD_X = (-32.16 - EXT_X, -20.75 + OVER_ENDPLATE)
 # same at both, so the board's centre, and every coordinate laid in its frame, stays where it was.
 # The -Y end is under the picking hand, which is why the board did not grow there before (above):
 # 5.5 of board and a lid ear is what the mount costs there (brenner: only the plinth is past it).
-MOUNT_EXT = 5.5                   # past each old end: a 3.00 hole with 1.25 of board either side
+MOUNT_EXT = 5.5                   # past the old -Y end: a 3.00 hole with 1.25 of board either side
+# THE +Y END IS 2.0 SHORTER (owner 2026-12-04: "for the screw that holds the comb we should move that to
+# the +y side so we can keep the -y side more clear for the picking hand"). The lid's one screw stands
+# outside the board at +Y and needs 8.2 mm of plastic there (branner: seat gap, wall, insert, wall)
+# where the deck had 6.25; so the board ends at instrument y 68.0, not 70.0, and the round hole moves
+# 2.0 toward the middle (instrument y 65.25, still 2.75 from the end). The -Y end carries the lid's
+# hook instead of a screw. The board's centre moves 1.0 toward -Y with it: every coordinate laid in
+# the board's frame (placement and pre-laid copper) was shifted +1.0 in y on the same day.
+MOUNT_EXT_PY = 3.5                # past the old +Y end
 MOUNT_HOLE_D = 3.00               # both drilled 3.00 for 2.80 printed pins (brenner)
 MOUNT_SLOT_L = 4.0                # the -Y slot along Y: +-0.5 for the pins' spacing over 119 mm
 OLD_Y = (-49.0, 64.5)
-BOARD_Y = (OLD_Y[0] - MOUNT_EXT, OLD_Y[1] + MOUNT_EXT)
+BOARD_Y = (OLD_Y[0] - MOUNT_EXT, OLD_Y[1] + MOUNT_EXT_PY)
 ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
 _HY = (BOARD_Y[1] - BOARD_Y[0]) / 2.0
-MOUNT_PIN_XY = (0.0, round(_HY - MOUNT_EXT / 2.0, 3))            # board frame: the round hole, +Y end
-MOUNT_SLOT_XY = (0.0, round(-_HY + MOUNT_EXT / 2.0, 3))         # ...and the slot's centre, -Y end
+MOUNT_PIN_XY = (0.0, round(_HY - 2.75, 3))            # board frame: the round hole, +Y end
+MOUNT_SLOT_XY = (0.0, round(-_HY + 2.75, 3))         # ...and the slot's centre, -Y end
 
 
 def _slot(cx, cy, d, length, n=8):
@@ -566,7 +574,7 @@ BOARD_NOTES = {
     # is as wide as the header, and every site beside way 1 is inside that outline
     "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
-    # the two locating holes, on the board's centre line, in the middle of each extension
+    # the two locating holes, on the board's centre line, 2.75 in from each end
     "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_HOLE_D}],
     "outline_slots": [MOUNT_SLOT],
     "mounting": {
@@ -580,8 +588,9 @@ BOARD_NOTES = {
             "z": {"by": "the plinth, its posts and the endplate's seat under the board; the comb "
                         "lid's feet on its top face"},
         },
-        "retain": [{"by": "part", "what": "the comb lid, an ear past each end of the board, each "
-                                          "with its own M3 into a heat-set insert in the plinth"}],
+        "retain": [{"by": "part", "what": "the comb lid: one M3 past the board's +Y end into a "
+                                          "heat-set insert in the plinth, and a tab under a printed "
+                                          "lip past the -Y end (branner 2026-12-04)"}],
         # across the strings each photodiode sits 3.05 from its string and the ray trace's best band
         # is 2.9-3.1; along them the photodiode is 4.8 long. Firmware calibrates per string, so above
         # all it must not move.
