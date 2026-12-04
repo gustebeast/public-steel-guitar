@@ -31,8 +31,11 @@ geometric centre (Infineon data sheet rev 2.0 figure 6-2: within +-0.2 in X and 
 1.22 +-0.18 above the seating plane), and it must sit on the axle axis. Everything else is
 placed around it.
 
-THE SENSOR IS A TLE5012B E1000 SINCE 2026-12-03 (user: a part we must wait on a restock for is
-not "well stocked"). The MA730GQ-Z that was here since 2026-11-03 -- itself the replacement
+THE SENSOR IS A TLE5012B E1000 SINCE 2026-12-03. WHO DECIDED: bronner, not the user. The user
+ruled only that a part we must wait on a restock for is not "well stocked" ("If we have to
+wait for a restock seems like it won't match the 'well stocked'"), and had said they could not
+answer questions overnight; the choice of THIS part is mine and is for the user to confirm
+or overturn at the 2026-12-04 review. The MA730GQ-Z that was here since 2026-11-03 -- itself the replacement
 for an MT6701 that ran out -- stood at 0 at JLCPCB and at Mouser with its pin-compatible
 siblings, restock about 2027-01-21. Read that day: TLE5012B E1000 (LCSC C123083) 16,663 at
 JLCPCB at about $2.5 (the MA730 was $4.08); 0 at Mouser with 7,495 on order. Why this one of
@@ -40,7 +43,10 @@ the stocked parts:
   * a GMR sensor reads the DIRECTION of the in-plane field and wants 30 to 70 mT of it (to
     85 C; 30 to 60 to 100 C). The dia 6 x 3 diametric magnet behind the 1.6 board, 0.3 off
     its back, is 3.12 from the chip: 51 mT (N35) to 58 mT (N42), calculated (surface-charge
-    integral, 2026-12-03), the middle of the window, and 43 to 75 mT over +-0.4 of gap.
+    integral, 2026-12-03), the middle of the window. The plastic lets the gap run 2.82 (magnet
+    against the board) to about 3.22: 51 to 61 mT with N35, 55 to 66 mT with N42. Inside
+    30..70; an N42 at the closest gap is over the 60 mT that a 100 C junction would allow,
+    so buy N35. OPEN: this is a calculation, nobody has measured the field at the chip.
     The AS5047P (the other stocked 14-bit part) reads the AXIAL field on a 1.1 mm circle
     and wants 35 to 70 mT of that: 36 to 41 mT there, the bottom edge of its window.
   * 15 bit, 1.0 degree maximum error over life and temperature with its auto-calibration,
