@@ -47,7 +47,15 @@ PIN_D, PIN_L = 4.0, 28.0
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
 BRG = (11.0, 4.0, 4.0)                       # 694ZZ: od, bore, width (the axle's)
 ROLL = (9.0, 4.0, 4.0)                       # 684ZZ: the rollers
-SPRING = (10.0, 5.0, 30.0)                   # uxcell die spring: od, id, free length
+SPRING = (10.0, 5.0, 30.0)                   # die spring: od, id, free length
+# BOTH SPRINGS = HEAVY CLASS, Misumi SWH10-30 (user, 2026-12-04: the lever that feels right holds an even 800 g
+# to the half stop and 1800 g after it; each spring is to be adjustable over about 500 -> 1000 g at the knee).
+# 40.8 N/mm, 235 N for a million cycles, 294 N for 300,000. Knee force = spring force * R_PIN cos(angle) / arm:
+# the pin's arc shortens the arm 13 % by 30 deg, which takes back part of the springs' rise. Drawn at that feel:
+# main preloaded 2.69 mm (110 N: 0.56 kg at rest, 0.80 at the half stop), half-stop spring preloaded 4.98 mm
+# (203 N: a 1.00 kg step, to 1.80); full press 2.05 kg, 212 N and 252 N in the springs. x40 would end at 1.94
+# and x50 at 1.87 (233 N), for 10 and 20 mm more housing. NOT YET CHECKED AT THESE LOADS: the tension inserts' wall
+SPRING_RATE = {"main": 40.8, "half": 40.8}   # N/mm
 WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
 
 CLR = 0.2
@@ -105,7 +113,7 @@ SEAT_D = 1.5
 RAIL_L, LUG_L = 28.5, 6.0
 START = {"main": 0.0, "half": 15.0}          # where each lane's force starts, deg (shown)
 SIDE = {"main": 1.0, "half": -1.0}           # its side in Y
-PRELOAD = {"main": 7.0, "half": 5.0}         # each spring's squeeze at rest, mm (shown)
+PRELOAD = {"main": 2.69, "half": 4.98}         # each spring's squeeze at rest, mm (shown)
 STOP_AT = THROW
 
 
