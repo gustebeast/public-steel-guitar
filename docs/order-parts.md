@@ -126,7 +126,6 @@ A part that is not in this file is not on a board, whatever another document say
 | `AP7361C-Y5-13` | C507885 | 1 | optical_board |
 | `APS1513M100F` | C49261410 | 1 | brain_board |
 | `B0509S-1WR3` | C5369463 | 1 | brain_board |
-| `B4B-PH-SM4-TB` | C160354 | 2 | connector_board |
 | `B4B-XH-A` | C144395 | 2 | optical |
 | `B5819W` | C8598 | 1 | connector_board |
 | `B5819WS` | C22624 | 11 | lever_sensor |
@@ -145,6 +144,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `CRCW251210R0FKEGHP` | C2073542 | 4 | connector_board |
 | `DB2ERC-2.54-2P-GN` | C2927503 | 1 | brain_board |
 | `DB2ERC-2.54-4P-GN` | C2927505 | 32 | lever_sensor, connector_board |
+| `DB2ERC-3.81-4P-BK` | C2938681 | 2 | connector_board |
 | `DF40C-100DS-0.4V(51)` | C597931 | 2 | brain_board |
 | `DMG1012T-7` | C20512 | 20 | optical_board |
 | `DMN2300UFB4-7B` | C154728 | 1 | optical_board |
@@ -466,7 +466,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | D8 | `BAT54A` | SOT-23 | C181199 |
 | 5 | D11-D15 | `BAV70` | SOT-23 | C68978 |
 | 1 | J1 | `A127M05-0B30P51-H10A40` | PinHeader_2x15_P1.27mm_Vertical_SMD | C41427104 |
-| 2 | J2, J3 | `B4B-PH-SM4-TB` | JST_PH_B4B-PH-SM4-TB_1x04-1MP_P2.00mm_Vertical | C160354 |
+| 2 | J2, J3 | `DB2ERC-3.81-4P-BK` | DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated | C2938681 |
 | 2 | J4, J5 | `MX15EDGRC-3.5-04P` | MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated | C5188297 |
 | 10 | J11-J20 | `DB2ERC-2.54-4P-GN` | DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated | C2927505 |
 | 1 | L1 | `FNR3015S470MT` | L_Taiyo-Yuden_NR-30xx | C167766 |

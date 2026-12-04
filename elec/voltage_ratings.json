@@ -3858,6 +3858,13 @@
    "mpn": "DB2ERC-2.54-4P-GN",
    "src": "DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, LCSC C2927505's PDF) technical data: UL group B 150 V / 5 A, withstanding 1300 V / 1 min; IEC 130 V / 5 A (pollution degree 2). Its plug DB2EK-2.54-XXP-C-S (C2927485, 2023.07.05): UL 150 V / 5 A, 26-20 AWG, M1.6 screw at 0.1 N.m. Read 2026-11-30"
   },
+  "C2938681": {
+   "kind": "conn",
+   "v": 300.0,
+   "i": 8.0,
+   "mpn": "DB2ERC-3.81-4P-BK",
+   "src": "JLCPCB parts API attributes for C2938681 (DORABO DB2ERC-3.81-4P-BK): 300 V, 8 A; its plug DB2EK-3.81-4P-BK-S (C2938680): 320 V, 8 A, 28-16 AWG, M2 screw at 0.2 N.m (DORABO drawing DB2EK-3.81-XXP). Read 2026-12-04"
+  },
   "C2927503": {
    "kind": "conn",
    "v": 150.0,

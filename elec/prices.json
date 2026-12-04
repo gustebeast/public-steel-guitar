@@ -3401,14 +3401,14 @@
       "what": "22uF/35V C778721 -- JLCPCB parts API at qty 20"
     },
     "connector_board:J2": {
-      "usd": 0.2801,
+      "usd": 0.248,
       "verified": "v",
-      "what": "B4B-PH-SM4-TB C160354 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-3.81-4P-BK C2938681 -- JLCPCB parts API at qty 20"
     },
     "connector_board:J3": {
-      "usd": 0.2801,
+      "usd": 0.248,
       "verified": "v",
-      "what": "B4B-PH-SM4-TB C160354 -- JLCPCB parts API at qty 20"
+      "what": "DB2ERC-3.81-4P-BK C2938681 -- JLCPCB parts API at qty 20"
     },
     "brain_board:C119": {
       "usd": 0.0168,

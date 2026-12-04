@@ -48,6 +48,7 @@ HEAD_D, HEAD_H, SLOT_W, SLOT_D = 3.0, 1.0, 0.5, 0.5     # estimated, M2 slotted
 FAMILY = {
     PREFIX: (PLUG_L, FACE_FROM_PINS, MATED_H, HOLE, HOLE_Z, WELL_D, WELL_BACK, HEAD_D, SLOT_W),
     "DORABO_DB2ERC-2.54-": (13.15, 16.2, 10.50, 1.6, 3.5, 2.3, 3.6, 2.1, 0.4),   # holes / wells / heads estimated
+    "DORABO_DB2ERC-3.81-": (16.20, 17.5, 11.20, 2.4, 4.0, 3.2, 4.5, 3.0, 0.5),   # connector board J2 / J3 (2026-12-04); holes / wells / heads as the 3.5 mm part's
 }
 
 
