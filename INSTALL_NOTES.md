@@ -3069,3 +3069,20 @@ This replaces the PH leads and the TERM switch in the lever sections above (KL-6
 - **No terminator switch.** The last board of each arm is terminated by firmware: the Pi learns
   the chain order as the boards power up one after another and tells the last one. Nothing to
   set on the bench, and nothing to forget.
+
+## Fret LED board v2 (2026-12-03): one board, slid in, no screws
+
+This replaces the two-board fret light (keyhead + mid, a seam of spring pins, two M4s each) in
+the sections above. One board, 459.1 x 80, lights frets 0 to 24.
+
+- **Before the nut endplate goes on**, slide the board into the deck from the nut end, LEDs up,
+  notched corners first, on the two rails' lips until the notches meet the deck's two corner
+  tabs at the bridge end. Nothing on top stands over 1.6 mm, so it passes under the comb walls.
+- **The supply is on the underside**, between fret 0 and fret 1: the harness socket J1 (mouth
+  toward -Y), the fuse, the regulator and its inductor, and three bare test pads (+24V, +14V5,
+  GND). Nothing there reaches past the lips.
+- **Plug J1 from below**, with the board in the deck: the 4-way lead from the connector board's
+  FRET LED plug (J4) rises to it. Push the housing in toward +Y until it latches.
+- **Fit the nut endplate.** Its face closes the end the board slid in from; that is what holds
+  the board along its length. There is no screw to fit and none to forget.
+- To take it out: nut endplate off, unplug J1, slide the board out toward the nut.

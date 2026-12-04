@@ -84,12 +84,12 @@ def _ends():
             "wire", {22: 2, 26: 2},
             "connector J%d plug (wires leave -Y) to motor_terminal_%d's middle: power and CAN "
             "blocks sit %.0f apart, in END_ALLOW's fan-out" % (11 + k, k, b.ymax - b.ymin))
-    # the fret light: connector J4 (MX15, LED_DROP) to fret_led_key J1 (horizontal XH at the
-    # board's -Y edge, -X end: the crimp housing goes in from -Y, its wires leave -Y)
+    # the fret light: connector J4 (MX15, LED_DROP) to fret_led J1 (horizontal XH on the board's
+    # UNDERSIDE between rows 0 and 1, mouth -Y: the crimp housing goes in from -Y, its wires leave -Y)
     jx, jy, jz = hdr("connector_board", "J4")
-    f1 = hdr("fret_led_key", "J1")
+    f1 = hdr("fret_led", "J1")
     runs["fret"] = ((jx, jy - 17.0, -94.5), (f1[0], f1[1] - 12.0, f1[2]), "wire", {22: 2, 26: 2},
-                    "connector J4 to fret_led_key J1 (wires leave -Y), as placed")
+                    "connector J4 to fret_led J1 (wires leave -Y), as placed")
     return runs
 
 

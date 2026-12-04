@@ -64,6 +64,10 @@ def _cad(board):
     if board == "optical":
         from src import optical_pickup as OP
         return OP.opt_pcb(), OP.opt_silk()
+    if board == "fret_led":
+        # the v2 deck's one fret board, as src/fret_light places the routed geom
+        from src import fret_light as FL
+        return FL.pcb("all"), FL.silk("all")
     if board in ("fret_led_mid", "fret_led_key"):
         # the two fret boards: the laminate with every routed body, and the LEDs, which
         # src/fret_light.py draws as their own part so they read as lit
@@ -98,7 +102,7 @@ def _cad(board):
 # 2026-11-17): both get redesigned for the direct body, and their CAD comes back with them.
 # foot_led_a / _b left with the v1 chassis they lit (round 3; the board was deferred).
 BOARDS = ("output_panel", "motor_ctrl", "optical", "can_tee",
-          "pi_cap", "ui_board", "fret_led_mid", "fret_led_key", "connector_board", "brain_board",
+          "pi_cap", "ui_board", "fret_led", "connector_board", "brain_board",
           "optical_board")
 
 

@@ -31,7 +31,8 @@ from cadkit.pcbflow import fab_package as _fab  # noqa: E402
 # the passive connector board. motor_ctrl, output_panel and pi_cap left the count here;
 # their generators and fab outputs stay as the locked R1 record (r1-boards-locked).
 BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
-          "optical", "optical_board", "ui_board", "fret_led_mid", "fret_led_key")
+          "optical", "optical_board", "ui_board", "fret_led")
+# fret_led is the v2 deck's one board (2026-12-03); fret_led_mid / _key were the v1 pair (git).
 # optical_board is the optical pickup's R2 (elec/optical_board.py, 2026-12-03); "optical" is R1, kept as the record.
 # foot_led_a / _b left with the v1 chassis they lit (main 246f34fe): a foot light for the
 # direct instrument is re-authored against its body when it is wanted; brain J4 keeps the

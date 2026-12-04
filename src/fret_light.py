@@ -563,13 +563,43 @@ def columns(x_lo=None, x_hi=None):
 #   key   the keyhead comb's end wall is at -591.98 and the endplate's +X face at -607.80.
 #         It stops 0.30 short of that face: J1 needs all of it.
 BOARD_BAY = {"mid": -360.50, "key": -607.50}
-BOARD_NAME = {"mid": "fret_led_mid", "key": "fret_led_key"}
+BOARD_NAME = {"mid": "fret_led_mid", "key": "fret_led_key", "all": "fret_led"}
+# "all" IS THE v2 DECK'S ONE BOARD (2026-12-03): nut block to the panels' +X end, every lit row
+# of src/deck_v2 on it, fret 0's included, held by the deck's rails and lips with no screw.
+# "mid" and "key" are the v1 pair it replaces (70.4 wide, an ear, two M4s, a seam of pogos).
+
+
+def rows_all():
+    """[(fret, x)] every lit row of the v2 deck, fret 0 first (ascending X)."""
+    from . import deck_v2 as D2                                  # lazy: deck_v2 imports this module
+    return list(enumerate(D2.lit_led_xs()))
+
+
+def half_w(panel):
+    """Half the board's width: the v2 board fills the deck's rails (deck_v2.BOARD_HW)."""
+    if panel == "all":
+        from . import deck_v2 as D2
+        return D2.BOARD_HW
+    return BOARD_HALF_W
+
+
+def stop_notches():
+    """[(x0, x1, y0, y1)] the v2 board's two +X corner notches, world: the deck's corner tabs
+    stand in them (deck_v2.STOP_L along X, STOP_W in from each Y edge)."""
+    from . import deck_v2 as D2
+    x1 = D2.board_x()[1]
+    hw = D2.BOARD_HW
+    return [(x1 - D2.STOP_L, x1, s * (hw - D2.STOP_W) if s > 0 else -hw,
+             hw if s > 0 else -(hw - D2.STOP_W)) for s in (-1, 1)]
 
 
 def panel_range(panel):
     """(x_lo, x_hi) of the run of deck a board serves. The mid board's +X limit is the DECK's
     board end (deck_v2.board_x: BOARD_END_PLAY short of the fret panels' +X face), since the
     panels were cut back to end on fret 24 (2026-12-03)."""
+    if panel == "all":
+        from . import deck_v2 as D2
+        return D2.board_x()
     if panel == "mid":
         from . import deck_v2 as D2
         return DL.MID_X1, D2.board_x()[1]
@@ -579,6 +609,8 @@ def panel_range(panel):
 def board_span(panel):
     """(x0, x1) of the PCB in world X: its comb's boundaries, plus the bay at the -X end."""
     lo, hi = panel_range(panel)
+    if panel == "all":
+        return lo, hi
     xs = [x for _n, x in fret_xs() if lo <= x <= hi]
     bnd = _boundaries(xs, lo, hi)
     # the mid board ends where the deck says, not at a comb wall: there is none past fret 24's
@@ -601,6 +633,10 @@ def _led_refs(panel):
 def _placed(panel, wp):
     # ⚠ THE ROUTED BOARD'S ORIGIN IS THE CENTRE OF ITS EDGE BOX, EAR INCLUDED
     # (elec/export_geom.py), so it sits half the ear's height +Y of the rectangle's centre.
+    if panel == "all":
+        # no ear: the edge box is the rectangle. At the v2 deck's board height.
+        from . import deck_v2 as D2
+        return wp.translate((board_cx(panel), 0.0, D2.BOARD_BOT))
     return wp.translate((board_cx(panel), ear_h() / 2.0, BOARD_BOT))
 
 
