@@ -141,7 +141,8 @@ def _mount_holes(g):
 # one screw. Both stand on the plane of the lid's foot (the board's top face), so the lid still prints
 # foot down. brenner draws the lip, the pins and the boss (its top 0.2 under the ear).
 TAB_W, TAB_T, TAB_REACH = 8.0, 1.6, 2.5          # the +Y tab: across X, thick, past the lid's end
-EAR_W, EAR_AXIS = 8.0, 3.25                      # the -Y ear: square, its screw this far past the board's end
+EAR_W, EAR_AXIS = 8.0, 4.25                      # the -Y ear: 8.0 wide, its M3 x 10 this far past the board's end
+                                                 # (4.25: the insert keeps 1.6 of plastic to the boss's step, brenner)
 EAR_HOLE_D, EAR_CBORE_D, EAR_CBORE = 3.4, 6.0, 1.5     # M3 clearance; the head's counterbore, 1.5 deep
 BLOCK_LEAD = 3.46                                # the cell block's run -Y of the last photodiode's cell
 PIN_ROOM = (2.80 / 2.0 + 0.30, 0.80 + 0.30)      # round a pin: brenner's 2.80, 0.8 over the board, 0.3 to spare
