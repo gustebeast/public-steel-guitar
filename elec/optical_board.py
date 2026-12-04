@@ -493,9 +493,40 @@ def optical_board():
 EXT_X = 1.6
 OVER_ENDPLATE = 3.25
 BOARD_X = (-32.16 - EXT_X, -20.75 + OVER_ENDPLATE)
-BOARD_Y = (-49.0, 64.5)
+# THE MOUNT (quality A35, owner 2026-12-03: "placement is critical ... if we can't get well defined
+# plastic retention we may need two screws"). A pocket round the outline cannot hold it: the routed
+# edge is +-0.2 and a printed sliding fit wants 0.20-0.35 a side (brenner). So the board is located by
+# TWO HOLES on printed pins in the plinth -- round at the +Y end (x and y), a slot long in Y at the -Y
+# end (rotation only) -- and held down by the comb lid, which takes a screw ear past each end
+# (src/optical_comb.py). No screw passes through the board. The routed board had no clear spot for a
+# hole on either face at either end, so it grows MOUNT_EXT past each old end (y -49.0 and +64.5); the
+# same at both, so the board's centre, and every coordinate laid in its frame, stays where it was.
+# The -Y end is under the picking hand, which is why the board did not grow there before (above):
+# 5.5 of board and a lid ear is what the mount costs there (brenner: only the plinth is past it).
+MOUNT_EXT = 5.5                   # past each old end: a 3.00 hole with 1.25 of board either side
+MOUNT_HOLE_D = 3.00               # both drilled 3.00 for 2.80 printed pins (brenner)
+MOUNT_SLOT_L = 4.0                # the -Y slot along Y: +-0.5 for the pins' spacing over 119 mm
+OLD_Y = (-49.0, 64.5)
+BOARD_Y = (OLD_Y[0] - MOUNT_EXT, OLD_Y[1] + MOUNT_EXT)
 ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
+_HY = (BOARD_Y[1] - BOARD_Y[0]) / 2.0
+MOUNT_PIN_XY = (0.0, round(_HY - MOUNT_EXT / 2.0, 3))            # board frame: the round hole, +Y end
+MOUNT_SLOT_XY = (0.0, round(-_HY + MOUNT_EXT / 2.0, 3))         # ...and the slot's centre, -Y end
+
+
+def _slot(cx, cy, d, length, n=8):
+    """An obround d wide and `length` long in Y as one closed outline, and its box for the router."""
+    import math
+    r, h = d / 2.0, (length - d) / 2.0
+    top = [(cx + r * math.cos(math.pi * k / n), cy + h + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    bot = [(cx - r * math.cos(math.pi * k / n), cy - h - r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    return {"poly": [[round(x, 4), round(y, 4)] for x, y in top + bot],
+            # grown 0.35: with layout's own 0.15 that keeps copper 0.5 back from the slot (brenner)
+            "rects": [[cx - r - 0.35, cy - length / 2.0 - 0.35, cx + r + 0.35, cy + length / 2.0 + 0.35]]}
+
+
+MOUNT_SLOT = _slot(MOUNT_SLOT_XY[0], MOUNT_SLOT_XY[1], MOUNT_HOLE_D, MOUNT_SLOT_L)
 STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9.3635 * k for k in range(5))
 # THE STRING IS 4.0 mm ABOVE THE BOARD TOP, AND THE PHOTODIODES 3.05 OUT (2026-12-01, 3-D ray trace,
 # scratchpad optray3d/). At 2.2 mm / 3.6 mm -- the first R2 geometry -- both signals pass through
@@ -535,6 +566,27 @@ BOARD_NOTES = {
     # is as wide as the header, and every site beside way 1 is inside that outline
     "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
+    # the two locating holes, on the board's centre line, in the middle of each extension
+    "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_HOLE_D}],
+    "outline_slots": [MOUNT_SLOT],
+    "mounting": {
+        "into": "the optical panel's plinth, flat, with its +X strip on the +X endplate's seat "
+                "(src/deck_v2_region.py); the comb lid on top (src/optical_comb.py)",
+        "locate": {
+            "x": {"by": "the +Y pin in its round hole and the -Y pin in its slot (2.80 printed "
+                        "pins in 3.00 holes)", "play": 0.10},
+            "y": {"by": "the +Y pin in its round hole alone; the -Y slot leaves y free",
+                  "play": 0.10},
+            "z": {"by": "the plinth, its posts and the endplate's seat under the board; the comb "
+                        "lid's feet on its top face"},
+        },
+        "retain": [{"by": "part", "what": "the comb lid, an ear past each end of the board, each "
+                                          "with its own M3 into a heat-set insert in the plinth"}],
+        # across the strings each photodiode sits 3.05 from its string and the ray trace's best band
+        # is 2.9-3.1; along them the photodiode is 4.8 long. Firmware calibrates per string, so above
+        # all it must not move.
+        "critical_mm": 0.15,
+    },
     "board_x_instrument": list(BOARD_X), "board_y_instrument": list(BOARD_Y),
     "origin_instrument": list(ORIGIN_INSTRUMENT),
     "sensor_x": round(SENSOR_X - ORIGIN_INSTRUMENT[0], 3),

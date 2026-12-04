@@ -2884,7 +2884,7 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
 - **Check:** with the endplate on, the board must not move along X by more than about half a
   millimetre and must not rattle sideways at the far end. The far end may lift about 1 mm
   before the deck panel's rib stops it; that is by design.
-- **To remove:** endplate off, unplug, pull the board straight out +X. Nothing to unscrew.
+- **To remove:** J5's panel nut off first (it clamps the endplate's boss to the jack: see the fit steps above), then the four M3 endplate screws and the endplate, unplug, and pull the board straight out +X. No screw holds the board itself.
 - The first board to go in should be pushed home by hand before anything is plugged: if it
   binds in the last 2 mm, the slot printed tight -- say so before forcing it.
 
@@ -2894,7 +2894,8 @@ The brain board has no mounting screw. It is held by the body and by the +X endp
   sits on five posts: the screw boss near its +X edge and four plain posts under its middle.
 - Fit the M4 insert into the boss first (heat-set, from above).
 - Tilt the board, -X edge down, and push that edge under the two hooks on the floor. Then
-  lower the +X end onto the boss and fit one M4 x 10 button screw through the board's hole.
+  lower the +X end onto the boss and fit one M4 x 6 button screw with an M4 washer through the board's hole
+  (the generator's `mount_screw`; an M4 x 10 bottoms in the insert).
 - **Check:** the -X edge must not lift more than about 0.3 mm under the hooks, and the board
   must not rock on the posts. If the edge will not go under a hook, say so before trimming.
 - Plug the motor leads after the board is screwed down. The front row's headers stand 1.9 mm
@@ -3042,3 +3043,8 @@ change to the board's layout or its -X edge redraws it.
 - **Do not fit this board to the new deck as it is.** The board is 70.4 wide with an ear off its +Y edge at the +X end (x -162.65 to -153.05, out to y +48.8) carrying the far M4 at (-157.85, +44.0). The new deck's rails have their inner faces at y +-40.3, so the ear and that screw would stand in the +Y rail. The deck draws an 80.0 wide stand-in instead of the real board.
 - **Fret 0 has no LEDs on any board.** The deck lights a row at x -608.9; the keyhead board ends at -607.5.
 - **Next:** both boards are respun to the screwless cradle: 80.0 wide (y +-40.0), no ear and no M4s, a 2.0 x 2.0 notch in each +X corner for the stop tabs, the first board starting at the nut block face (x -612.15) with fret 0's row, and the supply parts off the top face at that end. The quality items newer than these boards are closed in the same pass.
+
+### Optical board R2: pins, lid tab and one screw (2026-12-03, with bronner, quality A35)
+- **The board locates on two printed pins on the optical plinth.** The +Y pin goes through the round 3.00 hole at (-25.63, +67.25) and sets X and Y. The -Y pin goes through the 3.00 x 4.0 slot at (-25.63, -51.75) and sets rotation. The pins are 2.80, so there is 0.10 a side nominal. They are printed, so check that the board drops over them without forcing; shave a pin if it is tight. The plinth now runs out under both of the board's grown ends (y -54.5 / +70.0).
+- **The comb lid clamps the board.** Hook its +Y tab under the plinth's lip at the +Y end. Swing the -Y end down onto the board, then fit one M3 x 10 socket through the lid's -Y ear into the heat-set insert in the plinth's boss (axis -25.63, -58.75). Nothing screws through the board.
+- To remove it: undo the one screw, lift the -Y end, and slide the lid -Y off the lip.

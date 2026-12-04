@@ -171,7 +171,94 @@ def optical_panel() -> cq.Workplane:
                     .polyline([(x0, TZ - 0.01), (x0 + POST_PAD + h, TZ - 0.01),
                                (x0 + POST_PAD, PLINTH_TOP), (x0, PLINTH_TOP)]).close().extrude(yb_ - ya_))
     # the J4 slot's -X opening stays open (above)
-    return w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
+    w = w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
+    return r2_mount(w)
+
+
+# ── R2'S MOUNT (quality A35, with bronner, 2026-12-03) ────────────────────────────────────────────
+# Plastic against the board's routed outline cannot hold the 0.15 the optics need across the strings
+# (the outline itself is +-0.2), so the board LOCATES on two printed PINS through drilled holes: a round
+# hole at the +Y end (x and y), a slot long in Y at the -Y end (rotation). The comb's lid clamps it:
+# its +Y TAB hooks under a LIP on the plinth, and its -Y EAR takes one M3 x 10 into a heat-set insert
+# in a boss here. Nothing is screwed through the board. The board grew 5.5 past each end for the holes
+# (OPT_R2_Y), so the plinth runs out under both ends too.
+R2_HOLE = (-25.63, 67.25)       # the round NPTH 3.00 (bronner's geom), world
+R2_SLOT = (-25.63, -51.75)      # the 3.00 x 4.0 slot, long in Y
+PIN_D = 2.80                    # 0.10 a side in the 3.00 holes, nominal (a printed pin: coupon it)
+PIN_UP = D.BEAD                 # its top over the board's top
+PIN_CH = 0.4                    # the top's lead-in
+LIP_CLR = 0.2                   # round the lid's tab, and the boss's top under the ear
+LIP_IN = 0.6                    # the lip's -Y face past the lid's +Y end (room to swing the lid in)
+EAR_SCREW = 10.0                # M3 x 10 (m3_shcs_10)
+
+
+def _board_top() -> float:
+    return PLINTH_TOP + OP.PCB_T
+
+
+def _pin(x: float, y: float) -> cq.Workplane:
+    """A locating pin standing on the plinth's top through the board to PIN_UP over it. The panel
+    prints +X -> -X, so the pin's +X side would be a round overhang: that side is 45 degree flats
+    meeting a flat at r - 0.1, all inside the 3.00 hole (x is the loose axis, 0.30)."""
+    import math
+    r = PIN_D / 2
+    c = r / math.sqrt(2.0)
+    xf = r - 0.1
+    yf = c - (xf - c)
+    assert math.hypot(xf, yf) < 1.5 - 0.01, "the pin's flats reach the hole"
+    pts = [(xf, yf)] + [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+                        for a in range(45, 316, 15)] + [(xf, -yf)]
+    h = _board_top() + PIN_UP - PLINTH_TOP
+    body = (cq.Workplane("XY", origin=(x, y, PLINTH_TOP - 0.01)).polyline(pts).close().extrude(h + 0.01))
+    top = (cq.Workplane("XY", origin=(x, y, PLINTH_TOP + h - PIN_CH)).polyline(pts).close()
+           .workplane(offset=PIN_CH).polyline([(px * (r - PIN_CH) / r, py * (r - PIN_CH) / r) for px, py in pts])
+           .close().loft())
+    return body.cut(DK._box(x - 3, x + 3, y - 3, y + 3, PLINTH_TOP + h - PIN_CH, PLINTH_TOP + h + 1)).union(top)
+
+
+def r2_mount(w: cq.Workplane) -> cq.Workplane:
+    from cadkit.fasteners import HEAT_SET, cut_fitted_insert
+    from . import optical_comb as OC
+    x0, x1 = optical_x()
+    ya, yb = _db().ep_raised_y()
+    (by0, by1) = OPT_R2_Y
+    bt = _board_top()
+    cx, cy = (OPT_R2_X[0] + OPT_R2_X[1]) / 2.0, (OPT_R2_Y[0] + OPT_R2_Y[1]) / 2.0
+    # the plinth under the board's ends, past the raised band
+    if by0 < ya:
+        w = w.union(DK._box(x0, x1, by0, ya + 0.01, TZ - 0.01, PLINTH_TOP))
+    if by1 > yb:
+        w = w.union(DK._box(x0, x1, yb - 0.01, by1, TZ - 0.01, PLINTH_TOP))
+    # the pins
+    for x, y in (R2_HOLE, R2_SLOT):
+        assert x0 + 3.0 < x < x1 - 3.0 and by0 < y < by1, "an R2 pin is off the plinth"
+        w = w.union(_pin(x, y))
+    # the -Y BOSS under the lid's ear: LIP_CLR under it, stepping down SEAT_CLR past the board's end
+    ex, ey = OC.ear_axis()
+    ex, ey = ex + cx, ey + cy
+    btop = bt - LIP_CLR
+    ystep = by0 - SEAT_CLR
+    wall = ystep - (ey + DL.JACK.insert_od / 2)
+    assert wall >= D.MIN_WALL_2P - 1e-6, "the ear's insert stands %.2f off the boss's step" % wall
+    y_far = ey - DL.JACK.insert_od / 2 - D.MIN_WALL_2P - 1.0
+    w = w.union(DK._box(x0, x1, y_far, ystep, TZ - 0.01, btop))
+    w = cut_fitted_insert(DL.JACK, w, (ex, ey, btop), (0.0, 0.0, -1.0), HEAT_SET,
+                          print_up=(-1.0, 0.0, 0.0))
+    tip = bt + 1.55 - EAR_SCREW
+    w = w.cut(cyl(DL.JACK.shaft_clr_d, btop - DL.JACK.insert_depth - (tip - 1.0), z=tip - 1.0)
+              .translate((ex, ey, 0.0)))
+    # the +Y LIP over the lid's tab: a block from LIP_IN past the lid's end out to the tab's tip plus
+    # LIP_CLR and a two-bead wall, with the tab's slot through it, open to -Y
+    tx0, tx1, ty0, ty1, tz0, tz1 = OC.tab_box()
+    tx0, tx1, ty0, ty1 = tx0 + cx, tx1 + cx, ty0 + cy, ty1 + cy
+    tz0, tz1 = tz0 - OP.PCB_T + bt, tz1 - OP.PCB_T + bt
+    ly0, ly1 = ty0 + LIP_IN, ty1 + LIP_CLR + D.MIN_WALL_2P
+    lz1 = tz1 + LIP_CLR + D.MIN_WALL_2P
+    assert ly0 > by1 + SEAT_CLR - 1e-6, "the lip stands on the board's end"
+    assert ly1 <= DK.walls()["y1"] - 1e-6, "the lip runs past the deck's +Y face"
+    lip = DK._box(x0, x1, ly0, ly1, TZ - 0.01, lz1)
+    lip = lip.cut(DK._box(tx0 - LIP_CLR, tx1 + LIP_CLR, ly0 - 1.0, ty1 + LIP_CLR, tz0 - LIP_CLR, tz1 + LIP_CLR))
+    return w.union(lip)
 
 
 POCKET_CLR = 0.4
@@ -329,7 +416,8 @@ OPT_R2_EXT = 1.6                                # R2's reach -X over the neighbo
                                                 # 10.0 -> 1.6, the narrow board, bronner 2026-12-02)
 OPT_R2_EP = 3.25                                # ...and +X over the bridge endplate (r2_seat_cut)
 OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75 + OPT_R2_EP)   # R2's board: 16.26 wide
-OPT_R2_Y = (-49.0, 64.5)                        # the stand-in's -Y end; +Y past the raised part, for J4
+OPT_R2_Y = (-54.5, 70.0)                        # 5.5 past each old end (-49.0, +64.5) for the two locating
+                                                # holes (elec/optical_board.py MOUNT_EXT, bronner 2026-12-03)
 
 
 def j4_socket_len() -> float:
