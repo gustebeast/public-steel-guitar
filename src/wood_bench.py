@@ -401,25 +401,6 @@ def bench_string(t: float) -> cq.Workplane:
 SCALE_SPAN = DB.X_BEND - D.NUT_BLOCK_X           # crown to the bridge bearing's axle (x)
 
 
-# ── PRINTED STAND-INS FOR THE BOUGHT METAL (user, 2026-11-16: "swap in plastic versions of the
-# spacers and the keyplate") ───────────────────────────────────────────────────────────────────
-# THE TIE SPACERS: the instrument's are aluminium tube, 0.65 of wall -- a print needs more. Same 13
-# between lip and plate, Ø6.4 (the ear's boss is Ø5.8; 0.85 off collar B's swept Ø24.8 and 0.87 off
-# the guide rod on string 6). The M3's bore is the printed clearance every printed M3 hole takes
-# (m3_hardware.CLR_PRINTED_D, 3.7 round: they print STANDING, +X up), not a hand 4.0 (user,
-# 2026-11-17). PCTG (user, 2026-11-17: "prints a bit more accurately at small sizes").
-WB_SPACER = (6.4, M3H.CLR_PRINTED_D)
-
-
-def tie_spacers() -> list:
-    """The two printed spacers, one part each (the instrument's tie_spacer_<k>)."""
-    od, idd = WB_SPACER
-    L = DB.TIE_SPACER[2]
-    x1 = DB.ANCHOR[0]
-    return [cyl_x(od, L, x1 - L, y=Y5 + dy, z=Z5 + dz).cut(cyl_x(idd, L + 2, x1 - L - 1, y=Y5 + dy, z=Z5 + dz))
-            for dy, dz in DB.tie_offsets(I)]
-
-
 # THE KEYHOLE PLATE: the wood bench's OWN printed plate (user, 2026-11-24: the dual bench's, the steel
 # v4 proportions printed, "has no seat so the ball slips right out" -- v4's Ø5.4 entry at 3.84 runs
 # into the Ø5.0 seat, and the sheet pocket that stops a ball in steel cannot be printed to +-0.1).
@@ -428,26 +409,6 @@ def tie_spacers() -> list:
 # pocket under the entry, 1 shorter), so the stack, the screws and the travel are unchanged. The ball bears on ~4 mm^2 either side of the slit: ~40 MPa under the
 # string's 147 N, near what PETG-GF takes -- watch it for creep into the slit.
 WB_KEY = (7.0, D.STRING_NUT_D + 0.8, 5.0, D.STRING_NUT_L + 0.6)
-
-
-# THE THREADED PLATE (user, 2026-11-24: "The keyhole isn't holding, can you export a simple version
-# that requires threading the string through before assembly? Just the hole size for the string"):
-# no entry and no slit -- the string's free end goes through a round hole on the axis from -X before
-# the stack is screwed up, the ball pulled into the seat. The hole is the printed slit's width
-# (slit_w_printed: the string's swollen neck by the ball passes). Same 7 thick, seat, lobes and
-# holes as the keyhole plate, so the yoke (WB_KEY) is unchanged.
-def wb_keyplate_threaded() -> cq.Workplane:
-    roof = WB_KEY[0]
-    w = cyl_x(DB.YK_D, roof, -roof, y=0, z=0)
-    for a in DB.STACK_ANG:
-        dy, dz = DB.at_ang(a, DB.STACK_R)
-        w = w.union(cyl_x(2 * DB.STACK_LOBE_R, roof, -roof, y=dy, z=dz))
-    w = w.cut(cyl_x(DB.slit_w_printed(D.STRING_GAUGE[I]), roof + 2, -roof - 1, y=0, z=0))   # the string
-    w = w.cut(cyl_x(DB.KEY_SEAT[0], roof - DB.KEY_LOAD_T + 1, -roof - 1, y=0, z=0))         # the ball's seat
-    for a in DB.STACK_ANG:
-        dy, dz = DB.at_ang(a, DB.STACK_R)
-        w = w.cut(cyl_x(M3H.CLR_PRINTED_D, roof + 2, -roof - 1, y=dy, z=dz))
-    return w
 
 
 # ── THE R1 OPTICAL BOARD ON TWO 45 DEG BRACKETS OFF THE ENDPLATE (user, 2026-11-16: "two 45 angled
@@ -596,7 +557,7 @@ def assembly(t: float = DB.T_OPEN) -> list:
 
 
 MATERIAL = {"wb_motor_mount": "petg-gf", "wb_anchor": "petg-gf", "wb_endplate": "petg-gf",
-            "wb_tie_spacer": "pctg", "wb_keyplate": "petg-gf", "wb_motor_spacer": "petg-gf",
+            "wb_motor_spacer": "petg-gf",
 
             "wb_keyhead": "petg-gf", "wb_wrap_rod": "steel", "wb_hook_rod": "steel", "ghost_plank": "wood",
             "wb_string": "polished", "wb_nut_plate": "stainless", "wb_nut_side_insert": "brass",
@@ -625,10 +586,6 @@ PRINTS = ("wb_motor_mount", "wb_anchor", "wb_endplate", "wb_keyhead", "wb_nut_sh
 # each bench print's build direction (the comments at each part say why)
 WB_PRINT_UP = {"wb_motor_mount": MM_UP, "wb_anchor": A_UP, "wb_endplate": DB.EP_UP,
                "wb_keyhead": KH_PRINT_UP,
-               "wb_tie_spacer": (1.0, 0.0, 0.0),           # standing, +X up
-               "wb_keyplate": (-1.0, 0.0, 0.0),            # flat on its +X face: the ball's seat
-                                                           # (-X face) opens on top, no bridge
-                                                           # over it (user, 2026-11-18)
                "wb_motor_spacer": (1.0, 0.0, 0.0)}         # a ring, flat
 # the instrument's own string-6 prints the bench does NOT use: the motor mount replaces the plate
 WB_NOT_USED = ("mplate",)
