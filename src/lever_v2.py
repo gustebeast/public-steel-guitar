@@ -39,6 +39,7 @@ from cadkit.holes import teardrop_hole
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
+PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built -X -> +X (see PRINT_UP)
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
 
@@ -289,7 +290,8 @@ def _whole(tees: bool = True) -> cq.Workplane:
         h = h.cut(cyl_y(BRG[0] + 0.1, depth, BAY_HW if s > 0 else -BAY_HW - depth))
     # THE DOWEL GOES IN FROM -Y, through the -Y cheek; the +Y cheek is CLOSED by its own outer bead (SKIN), with
     # only the 2.5 key's hole in it: the dowel's way back out is that key, pushing on the magnet
-    h = h.cut(cyl_y(AXLE_D + 0.3, 2 * HOUS_HW + 2.0, -HOUS_HW - 1.0))
+    # .. a TEARDROP: it lies across the build (PRINT_UP +X)
+    h = h.cut(teardrop_hole(AXLE_D + 0.3, 2 * HOUS_HW + 2.0, (0.0, -HOUS_HW - 1.0, 0.0), (0.0, 1.0, 0.0), PRINT_UP_HOUSING))
     # the end stop: its insert in the web's front (pushed -X onto its floor), its way, its head's room
     p = (X_BAY, 0.0, LANE_Z)
     h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
@@ -483,7 +485,9 @@ def block(lane: str) -> cq.Workplane:
     h = BLOCK / 2
     w = box_at(BLOCK_BODY, BLOCK, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
     for k in (1, -1):                                  # the fork
-        w = w.union(box_at(BLOCK_BACK + FORK_FRONT + 0.01, h - 2.3, 8.6, x=(FORK_FRONT - BLOCK_BACK) / 2, y=k * (h + 2.3) / 2))
+        # THE TINES ARE THE BLOCK'S FULL HEIGHT (print check, 2026-12-05: at 8.6 they started 0.8 off the bed,
+        # PRINT_UP +Z, with nothing under them). self_check passes them at every angle
+        w = w.union(box_at(BLOCK_BACK + FORK_FRONT + 0.01, h - 2.3, BLOCK, x=(FORK_FRONT - BLOCK_BACK) / 2, y=k * (h + 2.3) / 2))
     x0, x1 = -BLOCK_BACK - RAIL_L, -BLOCK_BACK
     rw = ROD_W - 2 * CLR
     rail = box_at(x1 - x0, rw, BLOCK, x=(x0 + x1) / 2, y=s * (h + rw / 2 - 0.01))
@@ -679,7 +683,7 @@ PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half",
 #   cap      -X -> +X, the adjusters' face on the bed: every screw's way stands upright
 #   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
 #   ring     -Y -> +Y, its coned foot down
-PRINT_UP = {"lv_housing": (1.0, 0.0, 0.0), "lv_cap": (1.0, 0.0, 0.0), "lv_lever": LEVER_UP,
+PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_HOUSING, "lv_lever": LEVER_UP,
             "lv_block_main": (0.0, 0.0, 1.0), "lv_block_half": (0.0, 0.0, 1.0), "lv_ring": (0.0, 1.0, 0.0)}
 
 
