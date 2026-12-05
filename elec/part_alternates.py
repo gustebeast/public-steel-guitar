@@ -218,7 +218,7 @@ ALTERNATES = {
     'STUSB4500QTR':
         'no maker lifecycle read (STMicroelectronics; JLC buyable, 5,401, 2026-12-04); alternate: none on this land -- the STUSB4500LQTR is the same die without the dead-battery pins in a different package, and any other PD sink (HUSB238, CH224 family) means a new port block',
     'SMCJ22A':
-        'no maker lifecycle read (Littelfuse; JLC buyable, 2,478, 2026-12-04); alternate: the SMCJ22A of another maker (one industry part number, 1500 W, DO-214AB), none read at JLC that day -- NOT a 600 W SMBJ22A, which clamps over the 28 V the port chip stands',
+        'no maker lifecycle read (EIC Semicon; JLC buyable, 2,375, 2026-12-04); alternate: SMCJ22A BORN C383717 (3,299) or Liown C2990093 (2,717) -- one industry part number, the same 24.4-26.9 V / 35.5 V at 42.3 A on each sheet, and each has a footprint in the fab library. NOT a 600 W SMBJ22A, which clamps over the 28 V the port chip stands',
     'APS1513M100F':
         "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
     'B0509S-1WR3':

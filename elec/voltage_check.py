@@ -424,7 +424,7 @@ PD_VIN = dict(BRAIN_VIN, why="USB PD contract, 20 V +5 %% (USB PD 3.x 7.1.8; EPR
 # VBUS_VS_DISCH, DISCH and VBUS_EN_SNK (DS12499 table 20). Everything behind
 # a port -- VBUS, VOUT, VIN_BUS through the ideal diode, VIN_BRAIN through R112 -- is bounded
 # by that clamp; D19 (SMF24A, VBR from 26.7 V) at the leads conducts no earlier than it.
-_DP = PARTS["C2760752"]
+_DP = PARTS["C3015346"]
 PORT_VIN = dict(PD_VIN, vt=_DP["vbr_max"] + (_DP["vc"] - _DP["vbr_max"]) * min(1.0, 4.3 / _DP["ipp"]),
                 why="USB PD contract, 20 V +5 %% (USB PD 3.x 7.1.8; EPR not enabled); transient = the port "
                     "clamps D11 / D15 (%s) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses" % _DP["mpn"])

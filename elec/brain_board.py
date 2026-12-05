@@ -1202,7 +1202,7 @@ def brain_board():
         dgate += qo["G"]
         # ⚠ SMCJ22A SINCE THE STUSB4500 (2026-12-04): its VDD, VBUS_VS_DISCH, DISCH and
         # VBUS_EN_SNK are 28 V absolute (DS12499 table 20 p.27), where the HUSB238's were 30 V.
-        # Littelfuse SMCJ series p.2: SMCJ22A breaks down at 24.4-26.9 V and clamps 35.5 V at
+        # EIC Semicon SMCJ series p.2 (the same figures as Littelfuse's): SMCJ22A breaks down at 24.4-26.9 V and clamps 35.5 V at
         # 42.3 A (1.5 kW), so at the live plug's 4.3 A (voltage_check) it is at most
         # 26.9 + 4.3 x (35.5 - 26.9) / 42.3 = 27.8 V; the 600 W SMBJ22A that was here reaches
         # 29.1 V on the same sum. NOT a 20 V part (SMBJ20A, 26.3 V): its 20 V stand-off is under
@@ -1210,7 +1210,7 @@ def brain_board():
         # front of it: VDD 10 R and its cap, pin 18 470 R + 1 k and the hold cap, DISCH 4k7,
         # VBUS_EN_SNK 55 k with the switch off.
         d = _d(d_tvs, "SMCJ22A", "port %s VBUS clamp, 1.5 kW, 22 V stand-off over the 21 V "
-               "contract, 27.8 V at most at a live plug (LCSC C2760752, Littelfuse). DO NOT "
+               "contract, 27.8 V at most at a live plug (LCSC C3015346, EIC Semicon; Littelfuse's C2760752 has no footprint in the fab's library, so its placement could not be previewed). DO NOT "
                "SUBSTITUTE a 600 W part: the SMBJ22A reaches 29.1 V, over the STUSB4500's "
                "28 V" % side, "Diode_SMD:D_SMC")
         vbus_j += d[1]                         # at the connector, ahead of the choke
@@ -2866,16 +2866,6 @@ BOARD_NOTES = {
     # and the rest -- only the barrier parts' pads straddle it (cadkit A25 checks the result)
     "rule_areas": [{"poly": MOAT_POLY, "layers": "all",
                     "why": "the isolated audio corner's 1 mm moat (lead 2026-11-13)"}] if MERGED else [],
-    # A USB-C SOCKET'S VBUS LAND IS THE NECK (2026-12-04, 5 A ports). Port A's top pour runs unbroken
-    # from the land to the filter, so its neck is short and needs no declaration. Port B's top pour
-    # is crossed by the USB pair, so its supply drops to the bottom pour through plated holes at the
-    # land and comes back up into the filter's pad.
-    "declared_necks": [dict(
-        key="usbc-land-B", net="PB_VBUS_J", frm="J2.A4", to="FL2.1", min_w=0.6, max_len=5.5,
-        why="the USB-C socket's own 0.6 mm VBUS land (the receptacle's land pattern): 0.7 mm of it, 1.2 mm "
-            "copper into three plated holes, the bottom pour, seven holes into the filter's 2.7 mm pad. The "
-            "checker counts each hole field as 1.6 mm of neck. The socket's two VBUS lands share the 5 A, "
-            "2.5 A each")] if MERGED else [],
     "open_items": [
         "brain board: the 24 V boost and the power button move there (harness.BRAIN_POWER / BRAIN_SIGNAL); its VIN input soft-starts behind BRAIN_EN",
         "U13 / U14 are STUSB4500QTR (ST, C2678061; owner 2026-12-04, for 100 W, chosen from documents). FIRST-BOARD CHECKS: (1) a 100 W charger on a 5 A cable -- after firmware's PDO write and soft reset RDO_REG_STATUS reads object position of the 20 V / 5 A PDO and 500 in the current field; on a 3 A cable, and on a 65 W charger, 300; (2) a 5 V-only, a 9 V and a 15 V charger each end on the contract FIRMWARE_NOTES says; (3) with J1 (or J2) empty that port's chip still answers at 0x28 (VSYS on +3V3D) and the other bus is untouched; (4) before firmware acts the port sits at 20 V with the load under 1 A; (5) a soft reset sent outside sink-ready is reported ignored by users -- confirm the PE_FSM 0x18 gate; (6) a charger listing two 20 V PDOs (3 A and 5 A): confirm it lands on 5 A. docs/board-bringup-diagnostics.md, 'PD sinks first-board checks'",

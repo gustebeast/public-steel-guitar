@@ -166,7 +166,7 @@ LCSC = {
     "TPS2552DBVR": "C46506",        # TI current-limited switch, active-low EN; 9,800 on 2026-11-17
     "CH334P": "C5373042",           # WCH USB 2.0 4-port hub, QFN-16 3x3; 27,419 on 2026-11-17
     "STUSB4500QTR": "C2678061",     # ST USB PD sink, QFN-24 4x4: brain U13 / U14 since 2026-12-04 (owner: 100 W a port); 5,403 at JLC that day, extended
-    "SMCJ22A": "C2760752",          # Littelfuse SMC TVS, 1.5 kW, 24.4-26.9 V breakdown, 35.5 V at 42.3 A: brain D11 / D15 under the STUSB4500's 28 V; 2,478 at JLC 2026-12-04
+    "SMCJ22A": "C3015346",          # EIC Semicon SMC TVS, 1.5 kW, 24.4-26.9 V breakdown, 35.5 V at 42.3 A (its sheet p.2): brain D11 / D15 under the STUSB4500's 28 V; 2,375 at JLC 2026-12-04. NOT Littelfuse C2760752: the fab's library has no footprint for it, so the preview draws bare pads
     "HUSB238_002DD": "C7471904",    # Hynetek USB PD sink, DFN-10 3x3: brain U13 / U14 since 2026-11-30 (owner: a shelf part); 10,705 at JLC that day
     "DMP4015SPS-13": "C155290",     # Diodes -40 V P-FET, PowerDI5060-8: brain port switches Q4 / Q5 since 2026-11-30; 2,503 at JLC that day
     "74LVC1G17GV,125": "C6076",     # Nexperia Schmitt buffer, SOT753 / SC-74A on the SOT-23-5 land: brain U39 since 2026-11-30; 2,302 at JLC that day

@@ -142,7 +142,7 @@ MANUAL = {
     "M2": (
         'KiCad Diode_SMD / LED_SMD pad 1 = cathode, and CP_Elec pad 1 = +. Each polarised part was checked '
         'net by net in the gen6 netlist against its datasheet marking. '
-        'Cathode-band parts: SS34 C8678 (D14/D16/D24, K on VSTBY, OR-ing); SMCJ22A C2760752 (D11/D15, K on '
+        'Cathode-band parts: SS34 C8678 (D14/D16/D24, K on VSTBY, OR-ing); SMCJ22A C3015346 (D11/D15, K on '
         'VBUS); SMCJ26A C310042 (D203, K on +24V); SMF24A C169430 (D201, K on VIN_BRAIN); SMF6.0A C178260 '
         '(D25, K on SVC_VBUS); 1N4148WT C917006 (D217, K on BST_BST; D4, K on V5_PRE across the relay coil; D223 / D224, K on the VBUS monitor node P*_VS, A on P*_VBUS); '
         'BAT54WS C124205 (D213, K on SW_GATE from PWR_HOLD; D221, K on EN5 from FLASH_EN_D; D28, K on SVC_ID); '
@@ -872,6 +872,13 @@ MANUAL = {
         "The package now lists 0 uncorrected. QUOTE (Standard, 10 boards, without U13 / U14 and "
         "shipping): PCB $78.85, assembly $1083.52 (parts $874.11 for 145 lines, loading fee $132.33, "
         "setup $25.75, stencil $8.27), total $1162.37; build 7-8 days PCB + 4-5 days assembly."
+        " THIRD LOOK 2026-12-04, after the ports went to 100 W (STUSB4500QTR C2678061, SMCJ22A C3015346; this "
+        "package, up to the placement preview only, nothing saved to the cart or paid, the quote NOT re-read): BOM 144 "
+        "lines, all matched, D11 / D15 and U13 / U14 ticked with no shortfall; U39 again unticked. PREVIEW, 2D: U13 and "
+        "U14 show the pin-1 dot on our pad 1; D11 / D15 show the fab's + mark on our pad 2 (the anode, on the socket "
+        "ground), the same reading D14 / D16 / D24 give with their cathodes on VSTBY. Littelfuse's C2760752 was dropped "
+        "because the preview drew it as bare pads (no footprint in the fab's library). A full walk to the quote is "
+        "still owed before an order."
         " SECOND WALK, the same day, after the HUSB238 swap (this package; as far as the quote, nothing saved to the cart "
         "or paid): 6 layers detected at 167.73 x 100, 10 boards, ENIG, epoxy filled and capped, 0.3 mm via, Remove Mark, "
         "confirm production file and parts placement, Standard. BOM: 144 lines, all matched; U13 / U14 HUSB238_002DD "
