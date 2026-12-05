@@ -251,6 +251,12 @@ def _rails_vert(top: float) -> cq.Workplane:
 # bead left, and THE TAILS DO NOT FIT IT -- the board has to stand ~1.9 off this face, the magnet with it.
 # (2) the clamp's nut slot opens downward here: the nut drops out when the screw is out.
 VERT_GROOVE = B
+NUT_PINCH, NUT_PINCH_H = 0.25, 1.0           # the ridges at the nut slot's mouth: a side, high. NOT PRINT-TESTED
+REST_X, REST_KEY, REST_GAP = 6.6, 2.5, 0.05  # the rest stubs: from this x to the front (outside the hub's sweep,
+                                             # FACE_X 6.2); the key's way left open, |y|; off the arm at rest
+_az1 = Z_BOT + VERT_BODY_GAP + PEDAL_Z[1] - PEDAL_Z[0]        # the vertical arm's top face before it is turned (lever())
+REST_Z = _az1 * math.cos(math.radians(THROWS["vert"])) + X_FRONT * math.sin(math.radians(THROWS["vert"]))   # .. at
+                                             # rest, at the housing's front edge: where the stubs' undersides are
 VERT_APRON = Z_TOP + Z_BOT                   # -5.3: the mirrored housing's bottom (-Z_TOP) to the board's (Z_BOT)
 
 
@@ -336,6 +342,18 @@ def housing(vert: bool = False) -> cq.Workplane:
     d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
     h = h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
     if vert:
+        # THE NUT'S SLOT OPENS DOWNWARD ON THIS ONE (the lanes are over it, the stop's screw through the web): two
+        # RIDGES pinch its mouth, NUT_PINCH a side, so the nut is pressed in past them and stays with the screw out
+        for k in (1, -1):
+            h = h.union(box_at(L, NUT_PINCH + 0.01, NUT_PINCH_H, x=x_nut + L / 2, y=k * (d / 2 - NUT_PINCH / 2 + 0.005),
+                               z=Z_TOP - NUT_PINCH_H / 2))
+        # ITS REST STOP (lead, 2026-12-04): the arm hangs on gravity, so at rest its root lies on two STUBS that
+        # reach in from the cheeks across the bay's front, where the knee lever's roof is open for the fold (this
+        # one never folds). They leave the middle clear for the 2.5 key to the set screw
+        zr = REST_Z + REST_GAP
+        for k in (1, -1):
+            h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
+                               y=k * (BAY_HW + REST_KEY) / 2, z=(Z_TOP + zr) / 2))
         h = h.mirror("XY").union(_rails_vert(-Z_BOT)).union(_apron(X_LANE0, X_FRONT))
     add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X, VERT_GROOVE if vert else None)
     h = h.union(add).cut(cut)
@@ -654,11 +672,103 @@ def width_budget() -> str:
 
 
 PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half", "lv_ring")
+# WHICH WAY EACH IS BUILT (lead, 2026-12-04: declare it and run the print check). Only the lever's is the user's
+# (LEVER_UP); THE REST ARE MY CHOICES, for the check to have something to measure, and the model is still a layout:
+#   housing  -X -> +X, its lanes' open end on the bed: lanes, rods, rails and the board's groove are all prisms
+#            along the build; the axle's bore and the bearings' seats lie across it
+#   cap      -X -> +X, the adjusters' face on the bed: every screw's way stands upright
+#   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
+#   ring     -Y -> +Y, its coned foot down
+PRINT_UP = {"lv_housing": (1.0, 0.0, 0.0), "lv_cap": (1.0, 0.0, 0.0), "lv_lever": LEVER_UP,
+            "lv_block_main": (0.0, 0.0, 1.0), "lv_block_half": (0.0, 0.0, 1.0), "lv_ring": (0.0, 1.0, 0.0)}
+
+
+def print_poses(kinds=("knee", "vert", "pedal")) -> dict:
+    """name -> the part turned so its build direction is +Z, for tools/print_check.py --step. The lever of each
+    kind, and the vertical lever's own housing and cap, beside the standard ones."""
+    def up_z(w, up):
+        if up == (0.0, 0.0, 1.0):
+            return w
+        ax = (0.0, 1.0, 0.0) if up[0] else (1.0, 0.0, 0.0)
+        return w.rotate((0, 0, 0), ax, -90.0 if up[0] else 90.0)
+    out = {"lv_housing": housing(), "lv_cap": cap(), "lv_housing_vert": housing(vert=True), "lv_cap_vert": cap(vert=True),
+           "lv_block_main": block("main"), "lv_block_half": block("half"), "lv_ring": magnet_ring()}
+    for k in kinds:
+        out["lv_lever_" + k] = lever(k)
+    return {n: up_z(w, PRINT_UP[n.replace("_vert", "") if "lever" not in n else "lv_lever"]) for n, w in out.items()}
 
 
 def spring_force(knee_kg: float) -> float:
     """What a spring must push with for `knee_kg` at the arm's tip, N."""
     return knee_kg * 9.81 * ARM_LEN / R_PIN
+
+
+# ── STRENGTH AT THE HEAVY SPRINGS (lead, 2026-12-04) ──────────────────────────────────────────────────────────────
+# Hand sums from this file's own sizes, the knee lever (the worst: the longest stroke). THE ALLOWABLES ARE MY
+# ASSUMPTIONS, not measured on our PETG-GF: PLA_HELD for a load that is always there (creep), PLA_SHORT for one
+# that comes with a press. Bearing ratings are the makers' usual static figures for the size (NSK 684 / 694).
+PLA_SHORT, PLA_HELD = 40.0, 12.0             # MPa
+C0_ROLL, C0_AXLE = 225.0, 350.0              # N: 684ZZ, 694ZZ static
+ABUSE_KG = 5.0                               # a shove at the arm's tip with the lever on its end stop
+
+
+def lane_force(lane: str, deg: float, kind: str = "knee") -> float:
+    """The spring's push in `lane` at `deg`, N."""
+    return SPRING_RATE[lane] * (PRELOAD[lane] + contact_x(start_of(lane, kind)) - block_x(lane, deg, kind))
+
+
+def strength(kind: str = "knee") -> list:
+    """(what, load, stress or load, limit, ok) rows."""
+    t = THROWS[kind]
+    f = {ln: lane_force(ln, t, kind) for ln in ("main", "half")}
+    rest = {ln: SPRING_RATE[ln] * PRELOAD[ln] for ln in f}
+    rows = []
+
+    def row(what, got, limit, unit, note=""):
+        rows.append((what, got, limit, unit, got <= limit, note))
+    # a roller: the spring's push over the cosine of the pin's line off the lane's
+    px, pz = pin_xz(t)
+    cos = math.sqrt(1 - ((pz - LANE_Z) / ((PIN_D + ROLL[0]) / 2)) ** 2)
+    row("roller 684ZZ, half-stop lane, full press", f["half"] / cos, C0_ROLL, "N", "static rating")
+    row("roller 684ZZ, main lane, full press", f["main"] / cos, C0_ROLL, "N", "static rating")
+    # the axle's bearings: both lanes on the pin, the lanes either side of the middle, so half each
+    row("axle bearing 694ZZ, each, full press", (f["main"] + f["half"]) / cos / 2, C0_AXLE, "N", "static rating")
+    # the tension screw's insert, a nut, on the floor of its pocket in the cap: its rim on the print
+    rim = math.pi / 4 * (M4.insert_od ** 2 - M4.shaft_clr_d ** 2)
+    row("cap under the half-stop tension nut, at rest (always)", rest["half"] / rim, PLA_HELD, "MPa", "%.1f mm2 rim" % rim)
+    row("cap under the main tension nut, at rest (always)", rest["main"] / rim, PLA_HELD, "MPa")
+    row("cap under a tension nut, full press", f["half"] / rim, PLA_SHORT, "MPa")
+    wall = X_LANE0 - M4.insert_l - X_TENS_SEAT
+    row("that floor in shear round the recess, at rest (always)", rest["half"] / (math.pi * 8.4 * wall), PLA_HELD, "MPa",
+        "%.1f of floor" % wall)
+    # the clamp: at full press both blocks are off their rods and both springs push the cap off
+    pull = f["main"] + f["half"]
+    rim3 = math.pi / 4 * (M3.insert_od ** 2 - M3.shaft_clr_d ** 2)
+    row("housing under the clamp's M3 nut, full press", pull / rim3, PLA_SHORT, "MPa", "%.0f N on %.1f mm2" % (pull, rim3))
+    row("clamp wall in shear round the nut, full press", pull / (math.pi * M3.insert_od * CLAMP_WALL), PLA_SHORT, "MPa")
+    # the lever: the pin in its eyes (two eyes a roller), the fork's tines on the roller's pin
+    eye = sum(y1 - y0 for y0, y1 in EYES)
+    row("pin on its eyes, half-stop lane", f["half"] / (PIN_D * eye), PLA_SHORT, "MPa", "%.1f of eye" % eye)
+    row("eye wall in tension", f["half"] / (2 * EYE_WALL * eye), PLA_SHORT, "MPa")
+    tine = BLOCK / 2 - 2.3
+    row("roller's pin on the fork's tines", f["half"] / (2 * tine * ROLL[1]), PLA_SHORT, "MPa")
+    # a shove on the end stop: the knee's force times arm / R_PIN lands on the stop screw, the pin and the axle
+    shove = ABUSE_KG * 9.81 * ARM_LENS[kind] / R_PIN
+    rim4 = math.pi / 4 * (M4.insert_od ** 2 - M4.shaft_clr_d ** 2)
+    row("%.0f kg shove on the stop: web under the stop's nut" % ABUSE_KG, shove / rim4, PLA_SHORT, "MPa", "%.0f N" % shove)
+    row("%.0f kg shove on the stop: axle bearing, each" % ABUSE_KG, shove / 2, C0_AXLE, "N", "static rating")
+    span = 2 * (EYES[0][0] + EYES[0][1]) / 2
+    row("%.0f kg shove on the stop: the pin in bending" % ABUSE_KG, shove * span / 4 / (math.pi * PIN_D ** 3 / 32), 600.0, "MPa",
+        "span %.1f; 600 = a hardened dowel's yield, taken low" % span)
+    return rows
+
+
+def strength_report(kind: str = "knee") -> str:
+    out = ["strength, %s lever (allowables assumed: %.0f MPa with a press, %.0f MPa held):" % (kind, PLA_SHORT, PLA_HELD)]
+    for what, got, limit, unit, ok, note in strength(kind):
+        out.append("  %-4s %-58s %6.1f of %5.0f %s  %s" % ("ok" if ok else "OVER", what, got, limit, unit, note))
+    return chr(10).join(out)
+
 
 
 def report() -> str:
@@ -691,4 +801,5 @@ def self_check(kind: str = "knee") -> int:
 if __name__ == "__main__":
     print(report())
     print(width_budget())
+    print(strength_report())
     raise SystemExit(self_check())
