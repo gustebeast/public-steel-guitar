@@ -29,7 +29,7 @@ from . import drill_socket as S
 
 B, LAYER = P.B, P.LAYER
 JOURNAL_STEPS = tuple(S.BRG[1] + k / 10 for k in range(0, 5))        # 50.0 .. 50.4, top to bottom
-POCKET_STEPS = tuple(S.BRG[0] + (9 - k) / 10 for k in range(0, 5))   # 65.9 .. 65.5, top to bottom
+POCKET_STEPS = tuple(S.BRG[0] + (4 - k) / 10 for k in range(0, 5))   # 65.4 .. 65.0, top to bottom (65.9 .. 65.5 all loose)
 JOURNAL_STEP_L, POCKET_STEP_L = S.BRG[2], 5.0
 GAUGE_WALL = 4.4                              # the socket's own wall is 4.2 .. 4.8
 GAUGE_UP = (0.0, 0.0, 1.0)                    # both gauges are drawn as they print: the bed at z = 0
@@ -65,10 +65,8 @@ def pocket_gauge() -> cq.Workplane:
 
 def plate() -> list:
     """(name, solid, build direction, material) for the queue."""
-    return [("dp_fit_journal", journal_gauge(), GAUGE_UP, "petg-gf"),
-            ("dp_fit_pocket", pocket_gauge(), GAUGE_UP, "petg-gf"),
-            ("dp_socket", S.socket(0.0), S.UP, "petg-gf"),
-            ("dp_socket_ring", S.pinch_ring(0.0), S.UP, "petg-gf")]
+    return [("dp_fit_pocket", pocket_gauge(), GAUGE_UP, "petg-gf"),       # round 2 (12-05): the journal gauge and the
+            ("dp_socket", S.socket(0.0), S.SOCKET_UP, "petg-gf")]         # pinch ring are answered, not reprinted
 
 
 if __name__ == "__main__":
@@ -82,4 +80,4 @@ if __name__ == "__main__":
         from cadkit import print_queue as pq
         from cadkit.orientation import PrintOrientation as PO
         items = [(n, w, PO.from_build_dir(up, "src.drill_socket_fit / src.drill_socket.UP"), m) for n, w, up, m in plate()]
-        print("queued", pq.export_plate("dp_fit", items, note="drill socket: bearing and drill fit tests", by="branner"))
+        print("queued", pq.export_plate("dp_fit", items, note="drill socket fit, round 2: pocket gauge 65.4..65.0, the socket on its fingers with a 50.1 journal", by="branner"))

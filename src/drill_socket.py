@@ -29,7 +29,10 @@ from cadkit.bearings import PRINTED_PIN_OVER, ball_bearing
 from cadkit.fasteners import HEAT_SET, M4 as _M4, clearance_cutter, fitted_insert, fitted_insert_cutter
 
 B, LAYER, AXIS_Z = P.B, P.LAYER, P.AXIS_Z
-UP = P.UP_FRONT                              # the sled, the socket, the rings: all print on their +X face
+UP = P.UP_FRONT                              # the sled, the rings: print on their +X face
+SOCKET_UP = (1.0, 0.0, 0.0)                  # the socket stands on its FINGERS (builds -X -> +X): printed 12-05 on its
+                                             # +X face the shoulder was a flat 1.7 overhang and the journal's bed end
+                                             # would not enter a bearing; this way up the journal's entry is the top
 
 # ── the drill (user's calipers, 12-01) ──────────────────────────────────────────────────────
 SLEEVE = (42.5, 40.0, 35.0)                  # the sleeve: big end, small end, length
@@ -41,8 +44,10 @@ BODY_D, BODY_L = 55.0, 40.0                  # GUESSED, drawn only: the drill be
 BRG = (65.0, 50.0, 7.0)                      # 6810-2RS: od, bore, width (x2)
 RACE = 1.9                                   # a race's radial thickness (6810: about 1.9), what a face may bear on
 SPACER_L = 3.0                               # between the inner races
-JOURNAL_D = BRG[1] + PRINTED_PIN_OVER        # 50.2: the 608 pins' measured over-size, UNPROVEN at 50
-POCKET_D = BRG[0] + P.BORE_SHRINK            # 65.6 drawn: line to line as printed, UNPROVEN at 65
+JOURNAL_D = BRG[1] + 0.1                     # 50.1, GAUGED 12-05 (user): 50.1 an easy snug fit, 50.2 wants some force,
+                                             # and the socket's own 17 long journal at 50.2 would not go on at all
+POCKET_D = BRG[0] + P.BORE_SHRINK            # 65.6 drawn: TOO BIG. Gauged 12-05: 65.5 .. 65.9 all slide free (the
+                                             # bearing calipers 65.0); a second gauge, 65.4 .. 65.0, is out
 LIP = 4 * LAYER                              # 1.6: the plate's lip under the front bearing's outer race
 PLATE_T = LIP + 2 * BRG[2] + SPACER_L        # 18.6
 SEAT0 = 2.0                                  # the socket's rear end in front of the sleeve's big end: 0.1 of
@@ -91,10 +96,14 @@ def socket(f: float = 0.0) -> cq.Workplane:
     s = P._cyl_x(JOURNAL_D, xs, x1)
     s = s.union(P._cyl_x(SHOULDER_D, xs - SHOULDER_L, xs))
     s = s.union(P._cyl_x(FINGER_D, x0, xs - SHOULDER_L + 0.01))
+    rise = (SHOULDER_D - FINGER_D) / 2                # under the shoulder as it prints: 45 degrees, not a flat ledge
+    s = s.union(P._cone_x(FINGER_D / 2, SHOULDER_D / 2, xs - SHOULDER_L - rise, xs - SHOULDER_L + 0.01))
+    s = s.cut(P._cyl_x(JOURNAL_D + 2, x1 - 2 * LAYER, x1 + 1).cut(                    # the journal's entry: a lead-in
+        P._cone_x(JOURNAL_D / 2, JOURNAL_D / 2 - 2 * LAYER, x1 - 2 * LAYER, x1)))
     r = lambda x: (sleeve_d(x - xa) + BORE_FIT) / 2
     s = s.cut(P._cone_x(r(x0 - 1), r(x1 + 1), x0 - 1, x1 + 1))
     for k in range(FINGERS):                          # the slits: from the rear end to the shoulder
-        s = s.cut(P._about_axis(P._box(x0 - 1, xs - SHOULDER_L, FINGER_D / 2 - 6, FINGER_D / 2 + 1,
+        s = s.cut(P._about_axis(P._box(x0 - 1, xs - SHOULDER_L, FINGER_D / 2 - 6, SHOULDER_D / 2 + 1,
                                        AXIS_Z - FINGER_SLIT / 2, AXIS_Z + FINGER_SLIT / 2), 30.0 + k * 360.0 / FINGERS))
     return s
 
