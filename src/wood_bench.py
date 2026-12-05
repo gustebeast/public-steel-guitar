@@ -450,18 +450,6 @@ def wb_keyplate_threaded() -> cq.Workplane:
     return w
 
 
-def _swap(nm: str, w, t: float = DB.T_OPEN):
-    if nm.startswith("tie_spacer"):                # tie_spacer_<k>_<i>: piece k
-        k = int(nm.split("_")[2])
-        return f"wb_tie_spacer_{k}", kept(tie_spacers)[k]
-    if nm.startswith("keyplate"):              # PRINTED: the printed M3 clearance, not the laser's 3.4
-        p = wb_keyplate_threaded().translate((DB.x_yt(t), DB.y_of(I), DB.za(I)))
-        return "wb_keyplate", DB.yaw(p, I)
-    if nm.startswith("yoke"):                  # under the bench's own plate (WB_KEY)
-        return nm, kept(DB._yoke, I, t, False, WB_KEY)
-    return nm, w
-
-
 # ── THE R1 OPTICAL BOARD ON TWO 45 DEG BRACKETS OFF THE ENDPLATE (user, 2026-11-16: "two 45 angled
 # supports which hold up the R1 optical board and a single screw mount ... rotate the board 180 from
 # its original intended orientation so we can get the sensors close to where they need to go without
