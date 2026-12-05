@@ -119,7 +119,9 @@ X_LANE0 = -47.0                              # the lanes' -X end: the end block'
 TENS_L, ROD_L, STOP_L = 20.0, 40.0, 40.0
 HEAD_H = 2.2
 X_TENS_SEAT = X_LANE0 - 5.2 - 2 * B          # the tension screws' recess floor (insert, a wall)
-X_END = X_TENS_SEAT - 13.0                   # the end face: 13 of recess, the head never proud
+X_END = X_TENS_SEAT - 13.2                   # the end face: 13.2 of recess, the head never proud. 13.2, not 13: the cap
+                                             # is then 20.0 long, whole 0.4 layers in its build (it was 19.8, and the
+                                             # slicer laid a full layer over its half one)
 ROD_RECESS = 5.0
 
 ARM_T = 9.6                                  # the arm along X
@@ -376,7 +378,9 @@ def _whole(tees: bool = True) -> cq.Workplane:
     for s in (1, -1):
         # a lane and its rail's column, one cavity
         y0, y1 = s * WEB_HW, s * CAV_Y
-        h = h.cut(box_at(X_BAY - X_LANE0 + 0.01, abs(y1 - y0), LANE, x=(X_BAY + X_LANE0) / 2, y=(y0 + y1) / 2, z=LANE_Z))
+        # (it overlaps the bay by 0.01 and ends ON X_LANE0: centred, it ran 0.005 into the cap and left a 0.005 step
+        # on the cap's bed face)
+        h = h.cut(box_at(X_BAY - X_LANE0 + 0.01, abs(y1 - y0), LANE, x=(X_BAY + X_LANE0) / 2 + 0.005, y=(y0 + y1) / 2, z=LANE_Z))
         # the tension screw: its insert (a nut: pushed -X onto the pocket's floor), its way, its recess
         p = (X_LANE0, s * LANE_Y, LANE_Z)
         h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
@@ -471,8 +475,10 @@ def cap(vert: bool = False) -> cq.Workplane:
                                   z=(Z_TOP + Z_BOT) / 2))
     for s in (1, -1):
         y0, y1 = s * (TONGUE_GAP - CLR), s * (TONGUE_HW + CLR)
-        c = c.cut(box_at(TONGUE_L + CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
-                         x=X_LANE0 - (TONGUE_L + CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
+        # the pocket's end is a BRIDGE in the cap's build (PRINT_UP_CAP): 0.4 over the tongue's end, not 0.2 -- a
+        # bridged face wants the room, and 2.4 deep is whole layers (2.2 was not: the slicer laid it at 2.4 anyway)
+        c = c.cut(box_at(TONGUE_L + 2 * CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
+                         x=X_LANE0 - (TONGUE_L + 2 * CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
@@ -847,8 +853,9 @@ def print_poses(kinds=("knee", "vert", "pedal")) -> dict:
     def up_z(w, up):
         if up == (0.0, 0.0, 1.0):
             return w
-        ax = (0.0, 1.0, 0.0) if up[0] else (1.0, 0.0, 0.0)
-        return w.rotate((0, 0, 0), ax, -90.0 if up[0] else 90.0)
+        if up[0]:                                          # +X or -X up: a quarter turn about Y, by its sign
+            return w.rotate((0, 0, 0), (0.0, 1.0, 0.0), -90.0 * up[0])
+        return w.rotate((0, 0, 0), (1.0, 0.0, 0.0), 90.0 * up[1])
     out = {"lv_housing": housing(), "lv_cap": cap(), "lv_housing_vert": housing(vert=True), "lv_cap_vert": cap(vert=True),
            "lv_block_main": block("main"), "lv_block_half": block("half"), "lv_ring": magnet_ring()}
     for k in kinds:
