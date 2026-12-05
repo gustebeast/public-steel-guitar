@@ -39,6 +39,7 @@ from cadkit.holes import teardrop_hole
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
+PRINT_UP_BLOCK = (0.0, 0.0, 1.0)             # the blocks lie flat
 PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built -X -> +X (see PRINT_UP)
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
@@ -521,14 +522,36 @@ def block(lane: str) -> cq.Workplane:
     rail = box_at(x1 - x0, rw, BLOCK, x=(x0 + x1) / 2, y=s * (h + rw / 2 - 0.01))
     yr = s * (ROD_Y - LANE_Y)
     # the rod's channel, open on the rail's outer side: where the insert goes in
-    slot = box_at(x1 - x0 - LUG_L + 0.01, rw, 7.2, x=(x0 + LUG_L + x1) / 2 + 0.01, y=s * (h + RAIL_WALL + rw / 2))
+    # .. AND ON TOP (slicer, 2026-12-05: its 1.5 roof hung 5.2 off the inner wall with nothing at its free edge --
+    # 4.5 mm misplaced, 118 mm3). The rail is an L: floor and inner wall. An outer wall does not fit the width
+    zs = (-3.6, h + 0.5)
+    # (it starts 0.02 INSIDE the nut's pocket: it started 0.01 past it, and that left a 0.01 skin across the channel,
+    # which the slicer's check found as an outline with no bead near it)
+    slot = box_at(x1 - x0 - LUG_L + 0.03, rw, zs[1] - zs[0], x=(x0 + LUG_L + x1) / 2, y=s * (h + RAIL_WALL + rw / 2), z=sum(zs) / 2)
     rail = rail.cut(slot)
     w = w.union(rail)
     p = (x0 + LUG_L, yr, 0.0)                          # the rod's insert: pulled -X onto its floor
-    w = w.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, depth=LUG_L - 2 * B, roof=False))
-    w = w.cut(clearance_cutter(M4, p, (-1, 0, 0), LUG_L, overshoot=0.5))
+    up = PRINT_UP_BLOCK                                # both lie across the build: teardrops
+    w = w.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, depth=LUG_L - 2 * B, roof=False, print_up=up))
+    w = w.cut(clearance_cutter(M4, p, (-1, 0, 0), LUG_L, overshoot=0.5, print_up=up))
+    # THE NUT'S POCKET IS OPEN ON TOP TOO: it already broke out of the rail's outer side (6.9 in a 6.8 rail, the side
+    # the insert goes in by), so its roof hung off the inner wall like the channel's (slicer: 4.5 misplaced)
+    dn, ln = M4.insert_pocket_d(NUT, (-1, 0, 0), up), LUG_L - 2 * B
+    w = w.cut(box_at(ln, dn, h + 0.5, x=p[0] - ln / 2, y=yr, z=(h + 0.5) / 2))
+    # .. and where it breaks out of the outer side its lower lip feathers to nothing (slicer: 4.4): off, to a bead
+    yo = h + rw - 0.01                                 # the rail's outer face, off the lane's line
+    zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
+    w = w.cut(box_at(ln, B + 0.5, zl, x=p[0] - ln / 2, y=s * (yo - B / 2 + 0.25), z=-zl / 2))
     w = w.cut(cyl_y(ROLL[1], BLOCK + 1, -h - 0.5))                                   # the roller's pin
-    w = w.cut(cyl_x(SPRING[0] + 0.4, SEAT_D + 0.01, -BLOCK_BACK - BLOCK_BODY - 0.01))  # the spring's seat
+    xs = -BLOCK_BACK - BLOCK_BODY
+    w = w.cut(cyl_x(SPRING[0] + 0.4, SEAT_D + 0.01, xs - 0.01))                       # the spring's seat
+    # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is four corners, feathered to nothing at the middle
+    # of each side (slicer: 1.55 missing). The rim goes where it is under a bead; the corners centre the spring.
+    # Not on the rail's side, where the rail's wall stands behind it
+    r = (SPRING[0] + 0.4) / 2
+    t = math.sqrt(r * r - (h - B) ** 2)
+    w = w.cut(box_at(SEAT_D + 0.02, 2 * t, BLOCK + 1, x=xs + SEAT_D / 2))
+    w = w.cut(box_at(SEAT_D + 0.02, h + 1, 2 * t, x=xs + SEAT_D / 2, y=-s * (h + 1) / 2))
     return w
 
 
@@ -712,7 +735,7 @@ PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half",
 #   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
 #   ring     -Y -> +Y, its coned foot down
 PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_HOUSING, "lv_lever": LEVER_UP,
-            "lv_block_main": (0.0, 0.0, 1.0), "lv_block_half": (0.0, 0.0, 1.0), "lv_ring": (0.0, 1.0, 0.0)}
+            "lv_block_main": PRINT_UP_BLOCK, "lv_block_half": PRINT_UP_BLOCK, "lv_ring": (0.0, 1.0, 0.0)}
 
 
 def print_poses(kinds=("knee", "vert", "pedal")) -> dict:
@@ -770,6 +793,9 @@ def strength(kind: str = "knee") -> list:
     row("cap under the half-stop tension nut, at rest (always)", rest["half"] / rim, PLA_HELD, "MPa", "%.1f mm2 rim" % rim)
     row("cap under the main tension nut, at rest (always)", rest["main"] / rim, PLA_HELD, "MPa")
     row("cap under a tension nut, full press", f["half"] / rim, PLA_SHORT, "MPa")
+    row("rail's lug under the half-stop rod's nut, at rest (always)", rest["half"] / rim, PLA_HELD, "MPa",
+        "the rod holds the spring's preload; a 2 bead wall behind it")
+    row("rail's lug under the main rod's nut, at rest (always)", rest["main"] / rim, PLA_HELD, "MPa")
     wall = X_LANE0 - M4.insert_l - X_TENS_SEAT
     row("that floor in shear round the recess, at rest (always)", rest["half"] / (math.pi * 8.4 * wall), PLA_HELD, "MPa",
         "%.1f of floor" % wall)
