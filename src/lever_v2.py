@@ -40,6 +40,8 @@ from cadkit.mesh_parts import placed
 
 B = D.BEAD
 PRINT_UP_BLOCK = (0.0, 0.0, 1.0)             # the blocks lie flat
+PRINT_UP_CAP = (-1.0, 0.0, 0.0)              # the cap is built +X -> -X since it carries the jacks' tabs on its
+                                             # adjuster face: its +X face (pockets, the tongue's slot) is on the bed
 PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built -X -> +X (see PRINT_UP)
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
@@ -220,12 +222,12 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # SIDEWAYS -- its "arrow", a 45 deg ramp on the side printed first and one hook on the other, which is the user's
 # sketch. One joint for every lever, so the body's slots are one shape. The vertical housing is the half that needs
 # it (built along its own X, across its rails); the standard housings and the body are built ALONG the rails, where
-# any section prints. cadkit has no "side + axial" pairing yet, so the body is given as "up": the same section.
+# any section prints: the body half is declared "axial" (cadkit's side + axial pairing, 2026-12-05).
 # JOINT_W across: the least that gives a two-bead stem (W / 3). It stands JOINT.height into the body (4.95): THE
 # BODY'S ROOM FOR THAT IS NOT CHECKED -- body_slots() is a stand-in strip, not the chassis.
 from cadkit.joinery import PrintSpec, joint as _cadkit_joint
 JOINT_W = 6 * B                              # 4.8
-JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "up"))
+JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "axial"))
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
@@ -233,6 +235,56 @@ JOINT_VERT_X = (-40.0, -18.0)                # the vertical lever's two, ACROSS 
                                              # bay is open on top in front of them). The housing is built from its
                                              # lanes' open end toward the front (PRINT_UP), so the ramps face -X
 SLOT_WALL = 3 * B                            # the stand-in body strip round a slot: beside it and over it
+# WHAT HOLDS THE UNIT ALONG ITS RAILS (lead, 2026-12-05: the one 2.5 key, stock screws, no new tool). The body's slots
+# run the instrument's length and carry nothing for one station (user: levers install anywhere), so the lock is the
+# unit's own: a JACK -- an M4 x 8 button screw standing in a TAB of the unit, in an M4 insert used as a nut, its tip
+# on the body's underside. Turned in, it pushes the unit off the body and so pulls the hooks down hard on the slots'
+# lips: friction on the hooks and on the tip holds it, and the joint's play is gone. Reached with the 2.5 key
+# square-on from the open side under the instrument, the unit in place. A standard unit has two, on tabs off the
+# cap's adjuster face over the rod heads' row (the key still reaches every head under them); the vertical unit one,
+# on a tab off its housing's free side. NOT A POSITIVE STOP: nothing but friction -- ~0.6 x the jacks' push, by my
+# sum 180 N for two at 150 N each against the ~50 N a 5 kg shove puts along the rails. Not print- or bench-tested.
+JACK_L = 8.0                                 # the screw: M4 x 8 (stock, D.M4_BUTTON_STOCK_L)
+TAB = (9.6, 9.6)                             # the tab: out from the face it stands on, across
+TAB_T = Z_TOP - (LANE_Z + LANE / 2)          # 6.3: as thick as the band over the lanes
+JACK_Y = JOINT_Y                             # the standard unit's two, under its rails' lines
+VERT_JACK_X = sum(JOINT_VERT_X) / 2           # the vertical unit's: BETWEEN its two rails, so its tip is on solid body
+                                             # and not in a slot. Its tab runs from the bed (PRINT_UP: the lanes' open
+                                             # end) to just past the jack, so nothing of it starts in mid-air
+assert JACK_L in D.M4_BUTTON_STOCK_L
+
+
+def _jack_sites(vert: bool) -> list:
+    """(x, y, top z, the tab's box) for each jack."""
+    if vert:
+        yc = -HOUS_HW - TAB[0] / 2
+        x1 = VERT_JACK_X + TAB[1] / 2
+        return [(VERT_JACK_X, yc, -Z_BOT, box_at(x1 - X_LANE0, TAB[0] + 0.01, TAB_T, x=(x1 + X_LANE0) / 2, y=yc + 0.005,
+                                                 z=-Z_BOT - TAB_T / 2))]
+    xc = X_END - TAB[0] / 2
+    return [(xc, k * JACK_Y, Z_TOP, box_at(TAB[0] + 0.01, TAB[1], TAB_T, x=xc + 0.005, y=k * JACK_Y, z=Z_TOP - TAB_T / 2))
+            for k in (1, -1)]
+
+
+def _with_jacks(w: cq.Workplane, vert: bool) -> cq.Workplane:
+    """The tabs on, each with its nut's pocket (from the top: the jack's push seats the nut on the pocket's floor)
+    and the screw's way, as teardrops for the part's build direction."""
+    up = PRINT_UP_HOUSING if vert else PRINT_UP_CAP
+    for x, y, top, tab in _jack_sites(vert):
+        w = w.union(tab)
+        w = w.cut(fitted_insert_cutter(M4, (x, y, top), (0, 0, -1), NUT, overshoot=0.2, roof=False, print_up=up))
+        w = w.cut(clearance_cutter(M4, (x, y, top), (0, 0, -1), TAB_T + 0.5, overshoot=0.5, print_up=up))
+    return w
+
+
+def jack_parts(vert: bool = False) -> list:
+    """The jacks' screws (tips on the body's underside, heads down) and inserts, in the unit's frame as built."""
+    out = []
+    for i, (x, y, top, _tab) in enumerate(_jack_sites(vert)):
+        out.append((f"lv_jack_{i}", placed(m4_button_screw(JACK_L), lambda w, x=x, y=y, top=top:
+                                           w.rotate((0, 0, 0), (1, 0, 0), 180.0).translate((x, y, top - JACK_L - HEAD_H)))))
+        out.append((f"lv_jack_insert_{i}", fitted_insert(M4, (x, y, top), (0, 0, -1))))
+    return out
 
 
 def _joint_half(length: float, mortise: bool) -> cq.Workplane:
@@ -263,14 +315,16 @@ def _rails(vert: bool = False) -> cq.Workplane:
 
 def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     """THE BODY SIDE, A STAND-IN: a strip of body over each rail with cadkit's slot in it, open at both ends (the
-    unit slides on along the rails; what stops and locks it is not designed). `shift` moves the strips, for
-    joint_check()."""
+    unit slides on along the rails and is held by its jacks), and a block of plain body over each jack. `shift` moves
+    them, for joint_check()."""
     w = None
     for length, place in _joint_sites(vert):
         bb = _joint_half(length, False).val().BoundingBox()
         strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT.height + SLOT_WALL, x=length / 2, z=(JOINT.height + SLOT_WALL) / 2)
         r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
+    for x, y, top, _tab in _jack_sites(vert):              # .. and plain body over each jack
+        w = w.union(box_at(TAB[1], TAB[1], TAB_T, x=x, y=y, z=top + TAB_T / 2))
     return w.translate(shift)
 
 
@@ -402,7 +456,7 @@ def housing(vert: bool = False) -> cq.Workplane:
         for k in (1, -1):
             h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
                                y=k * (BAY_HW + REST_KEY) / 2, z=(Z_TOP + zr) / 2))
-        h = h.mirror("XY").union(_rails(True)).union(_apron(X_LANE0, X_FRONT))
+        h = _with_jacks(h.mirror("XY").union(_rails(True)).union(_apron(X_LANE0, X_FRONT)), True)
     add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X, VERT_GROOVE if vert else None)
     h = h.union(add).cut(cut)
     # the board's stop at its +X end: a bead on the face
@@ -424,6 +478,8 @@ def cap(vert: bool = False) -> cq.Workplane:
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
     if vert:
         c = c.mirror("XY").union(_apron(BOARD_X[0] - LIP[2], X_LANE0))
+    else:
+        c = _with_jacks(c, False)
     add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),),
                            VERT_GROOVE if vert else None)
     xt = BOARD_X[0] - LIP[2]
@@ -663,6 +719,8 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
                                    lambda w: _rot_z_onto(w, (-1, 0, 0)).translate((X_END - CLAMP_HEAD[1], 0.0, CLAMP_Z)))))
     out.append(("lv_clamp_insert", fitted_insert(M3, (X_LANE0 + CLAMP_WALL, 0.0, CLAMP_Z), (1, 0, 0))))
     out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
+    if kind != "vert":                                   # the vertical unit's are drawn by the view, with its housing
+        out += jack_parts(False)
     return out + sensor_refs()
 
 
@@ -776,10 +834,10 @@ PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half",
 # (LEVER_UP); THE REST ARE MY CHOICES, for the check to have something to measure, and the model is still a layout:
 #   housing  -X -> +X, its lanes' open end on the bed: lanes, rods, rails and the board's groove are all prisms
 #            along the build; the axle's bore and the bearings' seats lie across it
-#   cap      -X -> +X, the adjusters' face on the bed: every screw's way stands upright
+#   cap      +X -> -X, its +X face on the bed and the jacks' tabs last: every screw's way stands upright
 #   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
 #   ring     -Y -> +Y, its coned foot down
-PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_HOUSING, "lv_lever": LEVER_UP,
+PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_CAP, "lv_lever": LEVER_UP,
             "lv_block_main": PRINT_UP_BLOCK, "lv_block_half": PRINT_UP_BLOCK, "lv_ring": (0.0, 1.0, 0.0)}
 
 
