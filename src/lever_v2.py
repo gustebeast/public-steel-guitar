@@ -216,31 +216,76 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # along Y) the ramp is the side printed first and the undercut opens the way the layers go, so nothing hangs flat
 # (a tee would, on its first side). Every hook opens toward the player (instrument -Y), so the body's slots are
 # one shape. Sizes are the old tees' (2.8 high, a 1.6 lip 1.2 off the face); the real joint is not designed.
-JOINT_SEC = ((0.0, 0.0), (2.8, 2.8), (6.0, 2.8), (6.0, 1.2), (4.4, 1.2), (4.4, 0.0))   # (toward the hook, off the face)
+# THE REAL SECTION IS CADKIT'S (lead, 2026-12-05: draw the body side): cadkit.joinery.joint for a tenon built
+# SIDEWAYS -- its "arrow", a 45 deg ramp on the side printed first and one hook on the other, which is the user's
+# sketch. One joint for every lever, so the body's slots are one shape. The vertical housing is the half that needs
+# it (built along its own X, across its rails); the standard housings and the body are built ALONG the rails, where
+# any section prints. cadkit has no "side + axial" pairing yet, so the body is given as "up": the same section.
+# JOINT_W across: the least that gives a two-bead stem (W / 3). It stands JOINT.height into the body (4.95): THE
+# BODY'S ROOM FOR THAT IS NOT CHECKED -- body_slots() is a stand-in strip, not the chassis.
+from cadkit.joinery import PrintSpec, joint as _cadkit_joint
+JOINT_W = 6 * B                              # 4.8
+JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "up"))
+JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
+JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
 JOINT_VERT_X = (-40.0, -18.0)                # the vertical lever's two, ACROSS the unit, over its lanes' roof (the
-                                             # bay is open on top in front of them). ASSUMES the housing is built
-                                             # from its lanes' open end toward the front: the hooks open +X
+                                             # bay is open on top in front of them). The housing is built from its
+                                             # lanes' open end toward the front (PRINT_UP), so the ramps face -X
+SLOT_WALL = 3 * B                            # the stand-in body strip round a slot: beside it and over it
 
 
-def _rails(x0: float, x1: float, top: float) -> cq.Workplane:
-    """The standard levers' rails: along X from x0 to x1 on the face at z = top, hooks opening -Y."""
+def _joint_half(length: float, mortise: bool) -> cq.Workplane:
+    """A rail (or its slot's cutter) of `length`, in the joint's own frame, centred across: along +X from 0, the
+    mating plane z = 0, the ramp toward -Y and the hook toward +Y."""
+    w = JOINT.mortise(JOINT_ROOT + 1.0, length=length) if mortise else JOINT.tenon(JOINT_ROOT, length=length)
+    bb = JOINT.tenon(JOINT_ROOT, length=length).val().BoundingBox()
+    return w.translate((0, -(bb.ymin + bb.ymax) / 2, 0))
+
+
+def _joint_sites(vert: bool) -> list:
+    """(length, place) for each rail: `place` takes the joint's frame to the unit's. Hooks open toward the player:
+    the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player)."""
+    if vert:
+        return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
+                for xc in JOINT_VERT_X]
+    return [(JOINT_X1 - X_END, lambda w, yc=yc: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((JOINT_X1, yc, Z_TOP)))
+            for yc in (JOINT_Y, -JOINT_Y)]
+
+
+def _rails(vert: bool = False) -> cq.Workplane:
     w = None
-    for yc in (JOINT_Y, -JOINT_Y):
-        r = (cq.Workplane("YZ").polyline([(yc + 3.0 - u, top - 0.01 + z) for u, z in JOINT_SEC]).close()
-             .extrude(x1 - x0).translate((x0, 0, 0)))
+    for length, place in _joint_sites(vert):
+        r = place(_joint_half(length, False))
         w = r if w is None else w.union(r)
     return w
 
 
-def _rails_vert(top: float) -> cq.Workplane:
-    """The vertical lever's rails: across the housing (along the unit's Y) on the face at z = top, hooks opening +X."""
+def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
+    """THE BODY SIDE, A STAND-IN: a strip of body over each rail with cadkit's slot in it, open at both ends (the
+    unit slides on along the rails; what stops and locks it is not designed). `shift` moves the strips, for
+    joint_check()."""
     w = None
-    for xc in JOINT_VERT_X:
-        r = (cq.Workplane("XZ").polyline([(xc - 3.0 + u, top - 0.01 + z) for u, z in JOINT_SEC]).close()
-             .extrude(2 * HOUS_HW).translate((0, HOUS_HW, 0)))
+    for length, place in _joint_sites(vert):
+        bb = _joint_half(length, False).val().BoundingBox()
+        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT.height + SLOT_WALL, x=length / 2, z=(JOINT.height + SLOT_WALL) / 2)
+        r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
-    return w
+    return w.translate(shift)
+
+
+def joint_check(vert: bool = False) -> list:
+    """(what, mm3 shared, wanted) for the rails in their slots: free as drawn and slid along the rails; caught when
+    pulled off the body or pushed either way across."""
+    h = housing(vert)
+    along = (0.0, 5.0, 0.0) if vert else (5.0, 0.0, 0.0)
+    across = (1.0, 0.0, 0.0) if vert else (0.0, 1.0, 0.0)
+    vol = lambda sh: sum(x.Volume() for x in h.intersect(body_slots(vert, sh)).vals() if hasattr(x, "Volume"))
+    rows = [("as drawn", vol((0, 0, 0)), False), ("slid 5 along the rails", vol(along), False),
+            ("body lifted 1 off the unit", vol((0, 0, 1.0)), True),
+            ("body pushed 1 across, one way", vol(tuple(1.0 * a for a in across)), True),
+            ("body pushed 1 across, the other", vol(tuple(-1.0 * a for a in across)), True)]
+    return [(w, v, want, (v > 0.05) == want) for w, v, want in rows]
 
 
 # THE VERTICAL LEVER'S HOUSING AND CAP (vert=True) are the standard ones MIRRORED TOP TO BOTTOM inside -- lanes,
@@ -267,7 +312,7 @@ def _whole(tees: bool = True) -> cq.Workplane:
     L = X_FRONT - X_END
     h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + X_END) / 2, z=(Z_TOP + Z_BOT) / 2)
     if tees:
-        h = h.union(_rails(X_END, X_FRONT, Z_TOP))
+        h = h.union(_rails())
     # THE ROOF IS OPEN IN FRONT OF THE AXLE, the bay's whole width: folded, the arm's +X face lies FACE_X over
     # the axle, 0.4 under the body. The cheeks stay tied by the roof behind the axle and by the web
     h = h.cut(box_at(X_FRONT + FACE_X + 0.6 + 1, 2 * BAY_HW, 4.0, x=(X_FRONT + 1 - FACE_X - 0.6) / 2, z=Z_TOP + 0.5 - 2.0 + 0.5))
@@ -357,7 +402,7 @@ def housing(vert: bool = False) -> cq.Workplane:
         for k in (1, -1):
             h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
                                y=k * (BAY_HW + REST_KEY) / 2, z=(Z_TOP + zr) / 2))
-        h = h.mirror("XY").union(_rails_vert(-Z_BOT)).union(_apron(X_LANE0, X_FRONT))
+        h = h.mirror("XY").union(_rails(True)).union(_apron(X_LANE0, X_FRONT))
     add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X, VERT_GROOVE if vert else None)
     h = h.union(add).cut(cut)
     # the board's stop at its +X end: a bead on the face
@@ -860,4 +905,12 @@ if __name__ == "__main__":
     print(report())
     print(width_budget())
     print(strength_report())
+    bad_joint = 0
+    for v in (False, True):
+        for what, vol, want, ok in joint_check(v):
+            bad_joint += not ok
+            print("joint, %s lever, %-32s %7.2f mm3 shared (%s)  %s" % ("vertical" if v else "standard", what, vol,
+                  "caught" if want else "free", "ok" if ok else "BAD"))
+    if bad_joint:
+        raise SystemExit(bad_joint)
     raise SystemExit(self_check())

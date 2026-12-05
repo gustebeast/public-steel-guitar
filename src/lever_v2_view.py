@@ -48,8 +48,13 @@ def add(kind, deg, tag, dx, dy, turn=0.0, skip=()):
         shown = placed(wp, mv) if (dx or dy or turn) else wp
         # one underscore: "__" would make it a component of a parent part, not a part of its own
         parts.append((f"{name}_{tag}", made_of(shown, mat), rgb))
+    if kind == "knee" and tag.endswith("rest"):
+        # THE BODY SIDE OF THE JOINT, a stand-in strip over each rail with cadkit's slot in it (lead, 2026-12-05)
+        for i, sol in enumerate(mv(L.body_slots()).val().Solids()):      # one entry per solid (see the plugs above)
+            parts.append((f"lv_body_slot_{tag}_{i}", made_of(sol, "petg-gf"), BODY_RGB))
 
 
+BODY_RGB = (0.55, 0.57, 0.60)
 for i, (deg, tag) in enumerate(((0.0, "rest"), (15.0, "half"), (30.0, "full"), (-90.0, "fold"))):
     add("knee", deg, "knee_" + tag, 0.0, i * 70.0)
 # THE VERTICAL KNEE LEVER AS IT LIES IN THE INSTRUMENT (user, 2026-12-04: "align it along the Y axis"; "pointing the
@@ -92,6 +97,9 @@ def add_vert(deg, tag, dx, dy):
         else:
             shown = placed(wp, lambda w: lie(w.rotate((0, 0, 0), (1, 0, 0), 180.0)))
         parts.append((f"{name}_{tag}", made_of(shown, mat), rgb))
+    if tag.endswith("rest"):
+        for i, sol in enumerate(lie(L.body_slots(True)).val().Solids()):
+            parts.append((f"lv_body_slot_{tag}_{i}", made_of(sol, "petg-gf"), BODY_RGB))
     return min(w.val().BoundingBox().zmin for _n, w, _c in parts[n0:] if hasattr(w, "val"))
 
 
