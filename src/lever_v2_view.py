@@ -18,7 +18,8 @@ COL = {"lv_magnet": "#b03030", "lv_set": "#3c3c3c", "lv_key": "#f2b628", "lv_wav
        "lv_housing": "#3a7bd5", "lv_cap": "#7fb2f0", "lv_lever": "#f28c28", "lv_block": "#4caf7a", "lv_spring": "#2f6fd0",
        "lv_axle": "#d0d0d4", "lv_pin": "#d0d0d4", "lv_brg": "#d0d0d4", "lv_roller": "#d0d0d4", "lv_washer": "#b0b0b0",
        "lv_tension_insert": "#c9a13b", "lv_rod_insert": "#c9a13b", "lv_stop_insert": "#c9a13b",
-       "lv_tension": "#3c3c3c", "lv_rod": "#3c3c3c", "lv_stop": "#3c3c3c", "lv_clamp": "#3c3c3c", "lv_clamp_insert": "#c9a13b"}
+       "lv_tension": "#3c3c3c", "lv_rod": "#3c3c3c", "lv_stop": "#3c3c3c", "lv_clamp": "#3c3c3c", "lv_clamp_insert": "#c9a13b",
+       "lv_jack": "#3c3c3c", "lv_jack_insert": "#c9a13b"}
 parts = []
 
 
@@ -97,6 +98,9 @@ def add_vert(deg, tag, dx, dy):
         else:
             shown = placed(wp, lambda w: lie(w.rotate((0, 0, 0), (1, 0, 0), 180.0)))
         parts.append((f"{name}_{tag}", made_of(shown, mat), rgb))
+    for name, wp in L.jack_parts(True):                    # the vertical unit's own jack, as built (not flipped)
+        rgb = tuple(int(COL["lv_jack_insert" if "insert" in name else "lv_jack"][k:k + 2], 16) / 255 for k in (1, 3, 5))
+        parts.append((f"{name}_{tag}", made_of(placed(wp, lie), "brass" if "insert" in name else "steel"), rgb))
     if tag.endswith("rest"):
         for i, sol in enumerate(lie(L.body_slots(True)).val().Solids()):
             parts.append((f"lv_body_slot_{tag}_{i}", made_of(sol, "petg-gf"), BODY_RGB))
