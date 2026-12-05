@@ -188,12 +188,8 @@ for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,
         continue
     R.append(c)
 
-# HAND COPPER ON THE KEPT BOARD THAT IS NOT DECLARED HERE, ON PURPOSE (run cb21, 2026-12-04). The +24V
-# via pairs at C1.1, C5.1, C6.1, Q1.3 and U3 each stand in a 1.5 mm F.Cu patch laid by hand: the
-# router ends a 1.24 mm track on one via and sets the second beside it, where the power gate counts
-# only one barrel (0.67 mm against 0.78 / 1.24 asked -- 3 FAIL on run cb19). The patches sit on vias
-# the router places, so their coordinates mean nothing after a re-place and a "copper" rule here
-# would lay them in the wrong spot. A re-flow cannot lose them silently: the power gate fails the
-# three +24V paths until the pairs are patched again (addcu-style, one track across each pair).
+# No hand copper: the +24V via pairs at the bulk capacitors (C1.1, C5.1, C6.1, Q1.3, U3) are joined by
+# power_vias itself since cadkit b76f20f (2026-12-04); the five 1.5 mm patches drawn by hand on run cb21
+# are gone, and the power gate reads 0 FAIL without them.
 json.dump(R, open(os.path.join(HERE, "intent.json"), "w"), indent=1)
 print(len(R), "rules")
