@@ -689,6 +689,27 @@ _AMP = ["U%d" % (20 + i) for i in range(1, STRINGS + 1)]
 _ADC = ["U%d" % (14 + k) for k in range(5)]
 _CH = ["%d%s" % (i, sd) for i in range(1, STRINGS + 1) for sd in "AB"]
 QUALITY = {
+    # A36 (owner 2026-12-04: the board must make the best signal layout can give). The twenty
+    # photodiode summing nodes are the board's whole job: a few pF to a 48 kHz, 4.6 V edge is a
+    # visible tone in the output. Emitter drive, its rail and the audio clocks get NO track inside
+    # 0.6 mm on the node's layer. The enables are static while sampling and I2C only runs at set-up:
+    # those limits are bronner's judgement, not the owner's ruling.
+    "coupling": [{
+        "victims": "^TIA_IN",
+        "why": "photodiode summing nodes (high impedance, into the transimpedance stage)",
+        "band": 0.6, "max_len": 0.0, "min_gap": 0.15,
+        "aggressors": {
+            "emitter row drive (48 kHz, 0.64 A)": "LED_ROW$",
+            "emitter anode / cathode lines (48 kHz, 64 mA)": "LED_[KA]\\d+$",
+            "emitter gate (48 kHz edge)": "LED_GATE$|OPT_EMIT$",
+            "emitter rail (48 kHz ripple)": "V_LED$",
+            "audio clocks and data": "SAI_",
+            "I2C": {"nets": "I2C2_|ADC_S[CD][AL]\\d", "max_len": 5.0,
+                    "why": "runs at set-up only, idle while sampling"},
+            "static enables": {"nets": "EMIT_EN|SHDNZ|LED_EN$", "max_len": 40.0,
+                               "why": "set once and held while sampling: no edge to couple"},
+        },
+    }],
     # A1 / A26. +5 V arrives on two ribbon ways from the brain. The emitters are the big load: ten at
     # the rail's maximum are 10 x (4.62 - 1.35) / 51 = 0.64 A, all of it through U4, the ballasts,
     # the enable switches and the row switch. The analog side: ten dual op-amps (0.54 mA a channel,
