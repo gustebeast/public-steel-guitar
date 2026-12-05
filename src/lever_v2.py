@@ -225,10 +225,15 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # sketch. One joint for every lever, so the body's slots are one shape. The vertical housing is the half that needs
 # it (built along its own X, across its rails); the standard housings and the body are built ALONG the rails, where
 # any section prints: the body half is declared "axial" (cadkit's side + axial pairing, 2026-12-05).
-# JOINT_W across: the least that gives a two-bead stem (W / 3). It stands JOINT.height into the body (4.95): THE
-# BODY'S ROOM FOR THAT IS NOT CHECKED -- body_slots() is a stand-in strip, not the chassis.
+# JOINT_W: SIZED TO THE BODY'S FLOOR (lead, 2026-12-05). The floor is 4.8 thick everywhere (measured on the build's
+# body_0/1/2) with motors, drivers and the anchor 0.5-0.8 over it; no ribs under the body, no rails on it (the
+# user's rule: the chassis face flat, nothing for one station). A slot is JOINT_W + 0.3 deep. A two-bead stem
+# (4.8 across) goes through the floor by 0.3, and no whole-bead size gives both a two-bead stem and a two-bead
+# roof, so THE ROOF WINS: 2.4 across -- a slot 2.7 deep with 2.1 of floor over it, a ONE-BEAD STEM (0.8) and a
+# 0.8 hook. Given up: the stem's second bead (a broken stem is a lever part to reprint; a slot through the floor
+# is the body). Each standard rail is ~59 long: 47 mm2 of stem a rail.
 from cadkit.joinery import PrintSpec, joint as _cadkit_joint
-JOINT_W = 6 * B                              # 4.8
+JOINT_W = 3 * B                              # 2.4
 JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "axial"))
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
@@ -328,6 +333,21 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     for x, y, top, _tab in _jack_sites(vert):              # .. and plain body over each jack
         w = w.union(box_at(TAB[1], TAB[1], TAB_T, x=x, y=y, z=top + TAB_T / 2))
     return w.translate(shift)
+
+
+COUPON_L, COUPON_FLOOR = 40.0, 6 * B         # the fit coupon: its length; the body's floor, 4.8
+
+
+def joint_coupon() -> dict:
+    """THE FIT COUPON (lead, 2026-12-05; NOT QUEUED -- print STEPs go out only when the user asks): a strip of floor
+    as thick as the body's with the slot in it, built along the slot as the body is, and a strip with the rail on
+    it, built ACROSS the rail as the vertical housing is (the hard case; a standard housing's rail prints any way).
+    Each as it lies in the joint's frame, with the direction it is built in."""
+    w = _joint_half(COUPON_L, False).val().BoundingBox().ylen + 2 * SLOT_WALL
+    slot = box_at(COUPON_L, w, COUPON_FLOOR, x=COUPON_L / 2, z=COUPON_FLOOR / 2).cut(
+        _joint_half(COUPON_L + 2.0, True).translate((-1.0, 0, 0)))
+    rail = box_at(COUPON_L, w, 4 * B, x=COUPON_L / 2, z=-2 * B).union(_joint_half(COUPON_L, False))
+    return {"lv_joint_slot": (slot, (1.0, 0.0, 0.0)), "lv_joint_rail": (rail, (0.0, 1.0, 0.0))}
 
 
 def joint_check(vert: bool = False) -> list:
