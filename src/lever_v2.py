@@ -468,6 +468,34 @@ def lever(kind: str = "knee") -> cq.Workplane:
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
     w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=px0, z=pz0))   # .. and the pin's, under the boss
+    # FEATHERS THE SLICER DROPPED (cadkit.slicer_check on the knee lever, 2026-12-05; each ends in a flat a bead wide):
+    bw = B
+    # (1) the wall outside the nut, where the hub's round top thins it to nothing (3.5 missing): its top cut flat
+    zt = math.sqrt(FACE_X ** 2 - (SET_NUT_X + nt + bw) ** 2)
+    w = w.cut(box_at(FACE_X - x1 + 0.5, nw + nt + 0.2, FACE_X - zt + 0.5, x=(x1 + FACE_X + 0.5) / 2 - 0.01, y=nt / 4,
+                     z=(zt + FACE_X + 0.5) / 2))
+    # (2) between the axle's bore and the slit, which meet on a tangent (1.45 missing): gone where under a bead
+    zf = math.sqrt((AXLE_D / 2) ** 2 - (AXLE_D / 2 - bw) ** 2)
+    w = w.cut(box_at(1.0, nw, 2 * zf, x=SET_NUT_X - 0.5 + 0.01))
+    # (1b) what (1) leaves over the screw's hole is under a bead between the hole and the flat (3.8 missing): the
+    # hole is a SLOT open to the top through that wall. The nut still bears on the wall under the screw and on the
+    # strip on its -Y side. ONE 45 DEG GABLE CLOSES THE LOT at +Y (LEVER_UP): over the slit and the cut by the bore
+    # below the screw's line, and over those and the slot above it -- separate roofs left wedges between them
+    w = w.cut(box_at(FACE_X - x1 + 0.5, nw / 2 + SET_CLR / 2, FACE_X, x=(x1 + FACE_X + 0.5) / 2 - 0.01,
+                     y=(nw / 2 - SET_CLR / 2) / 2, z=FACE_X / 2))
+    xa, xb = SET_NUT_X - 1.0 + 0.01, FACE_X + 0.5
+
+    def gable(xr, z0, z1):
+        return (cq.Workplane("XY").polyline([(xa, nw / 2 - 0.01), (xr, nw / 2 - 0.01), ((xa + xr) / 2, nw / 2 + (xr - xa) / 2)])
+                .close().extrude(z1 - z0).translate((0, 0, z0)))
+    w = w.cut(gable(x1, -zf, 0.0)).cut(gable(xb, 0.0, FACE_X + 0.5))
+    # (3) outside the relief cone's rim, where it leaves the +X face (1.66) and the -Y eye's ring (1.19) at a
+    # shallow angle: those crescents, to where they are a bead thick
+    h3 = RELIEF_R - r1 + 0.2
+    out_r = lambda b: b.cut(cyl_y(2 * RELIEF_R, h3 + 1.0, y1 - 0.5))
+    zc = math.sqrt(RELIEF_R ** 2 - (FACE_X - bw) ** 2)
+    w = w.cut(out_r(box_at(1.5, h3, zc, x=FACE_X - 0.25, y=y1 + h3 / 2 - 0.01, z=-zc / 2)))
+    w = w.cut(out_r(box_at(1.0, h3, 2.2, x=px0 - PIN_D / 2 - EYE_WALL + 0.25, y=y1 + h3 / 2 - 0.01, z=pz0 - 1.1)))
     if kind == "pedal":                                                    # the 2.5 key's groove to the set screw
         gw, x0, x1 = 3.4, FACE_X - 0.5, ARM_LENS[kind] + 1
         w = w.cut(box_at(x1 - x0, gw, PEDAL_Z[1] + gw / 2 + 1, x=(x0 + x1) / 2, z=(PEDAL_Z[1] + 1 - gw / 2) / 2))
