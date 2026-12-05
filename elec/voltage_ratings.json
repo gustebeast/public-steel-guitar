@@ -5684,6 +5684,152 @@
    "c": "22uF",
    "case": "0603",
    "src": "JLCPCB parts API attributes for C86295 (CL10A226MP8NUNE, Samsung Electro-Mechanics), fetched 2026-12-01"
+  },
+  "C2678061": {
+   "mpn": "STUSB4500QTR",
+   "kind": "ic",
+   "supply": {
+    "VDD": "24",
+    "VSYS": "22"
+   },
+   "pins": {
+    "1": {
+     "n": "CC1DB",
+     "max": 22.0,
+     "rec": 5.5
+    },
+    "2": {
+     "n": "CC1",
+     "max": 22.0,
+     "rec": 5.5
+    },
+    "3": {
+     "n": "NC",
+     "nc": true
+    },
+    "4": {
+     "n": "CC2",
+     "max": 22.0,
+     "rec": 5.5
+    },
+    "5": {
+     "n": "CC2DB",
+     "max": 22.0,
+     "rec": 5.5
+    },
+    "6": {
+     "n": "RESET",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "7": {
+     "n": "SCL",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "8": {
+     "n": "SDA",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "9": {
+     "n": "DISCH",
+     "max": 28.0,
+     "rec": 22.0
+    },
+    "10": {
+     "n": "GND",
+     "gnd": true
+    },
+    "11": {
+     "n": "ATTACH",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "12": {
+     "n": "ADDR0",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "13": {
+     "n": "ADDR1",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "14": {
+     "n": "POWER_OK3",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "15": {
+     "n": "GPIO",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "16": {
+     "n": "VBUS_EN_SNK",
+     "max": 28.0,
+     "rec": 22.0
+    },
+    "17": {
+     "n": "A_B_SIDE",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "18": {
+     "n": "VBUS_VS_DISCH",
+     "max": 28.0,
+     "rec": 22.0
+    },
+    "19": {
+     "n": "ALERT",
+     "max": 6.0,
+     "rec": 4.5
+    },
+    "20": {
+     "n": "POWER_OK2",
+     "max": 28.0,
+     "rec": 22.0
+    },
+    "21": {
+     "n": "VREG_1V2",
+     "max": 6.0
+    },
+    "22": {
+     "n": "VSYS",
+     "max": 6.0,
+     "rec": 5.5
+    },
+    "23": {
+     "n": "VREG_2V7",
+     "max": 6.0
+    },
+    "24": {
+     "n": "VDD",
+     "max": 28.0,
+     "rec": 22.0
+    },
+    "25": {
+     "n": "EP",
+     "gnd": true
+    }
+   },
+   "src": "ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "C3015346": {
+   "kind": "tvs",
+   "vrwm": 22.0,
+   "vbr_min": 24.4,
+   "vbr_max": 26.9,
+   "vc": 35.5,
+   "ipp": 42.3,
+   "bidir": false,
+   "pins": {
+    "1": "K",
+    "2": "A"
+   },
+   "mpn": "SMCJ22A",
+   "src": "EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04"
   }
  }
 }

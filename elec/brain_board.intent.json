@@ -8543,5 +8543,121 @@
   ],
   "rot": 0.0,
   "why": "kept board v5 (bronner 2026-11-29): where the ordered board has it -- clear of Q217 for probe room (A33)"
+ },
+ {
+  "kind": "copper",
+  "net": "PB_VBUS_J",
+  "key": "eco PB_VBUS_J land to the bottom pour",
+  "frozen": true,
+  "src": "bronner 2026-12-04, brain_board 100 W ECO (k50)",
+  "why": "port B VBUS at 5 A: the top pour is crossed by the USB pair, so the land drops to the bottom pour through plated holes and comes back up in FL2.1's pad; gate WARN 0.69 / neck 5.13 under the declared neck (k50)",
+  "on": [
+   "J2.A4",
+   "J2.B9",
+   "J2.A9",
+   "J2.B4",
+   "FL2.1"
+  ],
+  "tracks": [
+   {
+    "layer": "F.Cu",
+    "width": 0.75,
+    "pts": [
+     [
+      -68.0,
+      -25.55
+     ],
+     [
+      -67.7,
+      -25.75
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.2,
+    "pts": [
+     [
+      -67.7,
+      -25.75
+     ],
+     [
+      -67.0,
+      -25.4
+     ]
+    ]
+   },
+   {
+    "layer": "F.Cu",
+    "width": 1.0,
+    "pts": [
+     [
+      -67.9,
+      -30.2
+     ],
+     [
+      -67.4,
+      -29.7
+     ]
+    ]
+   }
+  ],
+  "vias": [
+   [
+    -66.15,
+    -24.75,
+    0.3,
+    0.6
+   ],
+   [
+    -65.75,
+    -24.3,
+    0.3,
+    0.6
+   ],
+   [
+    -67.4,
+    -29.7,
+    0.3,
+    0.6
+   ],
+   [
+    -60.6,
+    -22.5,
+    0.3,
+    0.6
+   ],
+   [
+    -60.6,
+    -23.9,
+    0.3,
+    0.6
+   ],
+   [
+    -59.9,
+    -24.0,
+    0.3,
+    0.6
+   ],
+   [
+    -59.9,
+    -22.4,
+    0.3,
+    0.6
+   ],
+   [
+    -59.2,
+    -23.6,
+    0.3,
+    0.6
+   ]
+  ],
+  "neck": {
+   "from": "J2.A4",
+   "to": "FL2.1",
+   "min_w": 0.6,
+   "max_len": 5.5,
+   "why": "the USB-C socket's own 0.6 mm VBUS land (the receptacle's land pattern): 0.7 mm of it, 1.2 mm copper into plated holes (two at the land, two in the pour beside it), the bottom pour, seven holes into the filter's 2.7 mm pad. The checker counts each hole field as 1.6 mm of neck. The socket's two VBUS lands share the 5 A, 2.5 A each"
+  }
  }
 ]

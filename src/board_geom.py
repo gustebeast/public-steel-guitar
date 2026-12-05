@@ -93,6 +93,8 @@ _HEIGHT: dict = {
     "R_2512_6332Metric": 0.6,
     "SOT-223-3_TabPin2": 1.8,
     "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 0.8,
+    "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 1.0,          # STUSB4500QTR (brain U13 / U14): 1.00 max (ST DS12499 package drawing)
+    "D_SMC": 2.62,                                      # SMCJ22A (brain D11 / D15): DO-214AB, 2.62 max
     "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": 0.8,      # HUSB238 (brain U13 / U14): 0.75 nominal, 0.80 max
     "VSSOP-8_3x3mm_P0.65mm": 1.1,
     # optical_board R2 (elec/optical_board.py). D_0805 there is the TEMD7100X01 photodiode: 0.85
