@@ -41126,7 +41126,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "0978d270-7160-4e1c-ae3d-a8a8097104f1")
+		(uuid "515420dc-c7fd-4db4-a0c1-cf9f5721d0ea")
 	)
 	(gr_poly
 		(pts
@@ -41148,7 +41148,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "fe03605c-300c-4439-ba58-f87466a4afca")
+		(uuid "14653ac8-707d-4d4f-a9bd-a6a1f5583a26")
 	)
 	(gr_poly
 		(pts
@@ -41169,7 +41169,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "c0945bc8-40f4-4a2a-93fe-3ec9d460700f")
+		(uuid "4e70bfb6-744e-4ea7-b5b1-0047e11e8fa6")
 	)
 	(gr_poly
 		(pts
@@ -41190,7 +41190,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "171a8e88-ffd8-41f2-a315-41235b9d873e")
+		(uuid "8e1f0ef3-03c7-4fa4-ad44-632d401f642a")
 	)
 	(gr_poly
 		(pts
@@ -41212,7 +41212,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "69b9d28a-8368-40e9-abe5-320af6205bac")
+		(uuid "6fc7f849-7b72-4c3d-b595-f97e4cd92cc9")
 	)
 	(gr_poly
 		(pts
@@ -41234,7 +41234,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "1d285c8c-a4c4-43b8-9c3d-0566e208802d")
+		(uuid "585b2028-52be-4a4c-87e3-769948028aa7")
 	)
 	(gr_poly
 		(pts
@@ -41255,7 +41255,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "01b3c973-0d12-4919-ab41-032da90f5039")
+		(uuid "cfc5e756-6383-4297-b3e4-9d7bd680a363")
 	)
 	(gr_poly
 		(pts
@@ -41277,7 +41277,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "32db95da-f9cf-4cc7-b551-249cd377e0b7")
+		(uuid "6c24c9bc-1b89-4aac-8324-bbe626020d0d")
 	)
 	(gr_poly
 		(pts
@@ -41299,7 +41299,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "94c71e6d-269c-44a1-89d1-e76a9d21a3dd")
+		(uuid "4834cbdf-3f10-4d08-8cc9-094e08a1c2a2")
 	)
 	(gr_poly
 		(pts
@@ -41320,7 +41320,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "e84d69ea-3d4e-4053-ad21-c4bc03df7734")
+		(uuid "764ef666-450c-4310-9073-fcfd2ecc9958")
 	)
 	(gr_poly
 		(pts
@@ -41342,7 +41342,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "5d0a6a72-b2f0-4454-bd86-8837f8b49191")
+		(uuid "bda8cef9-ea8a-4173-90f7-836753875e6d")
 	)
 	(gr_poly
 		(pts
@@ -41364,7 +41364,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "9762c4aa-9db9-4a15-8872-c4eabc84d457")
+		(uuid "7b59e46d-38a5-4e6b-a320-1fadc5dde119")
 	)
 	(gr_poly
 		(pts
@@ -41386,7 +41386,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "4c9c1c2f-2a9c-4343-8647-890022279447")
+		(uuid "e535f1a1-3e45-488a-b008-2d0afdd651a0")
 	)
 	(gr_poly
 		(pts
@@ -41408,7 +41408,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "0e3dc1dd-f753-4a74-9b15-85a56cc4c760")
+		(uuid "4710524c-5a17-48d7-838d-da31d7922647")
 	)
 	(gr_poly
 		(pts
@@ -41430,7 +41430,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "891aca3e-44c9-4984-8ec2-19a0f5c8527d")
+		(uuid "7ce5a429-6a50-495b-b81a-7ed20cf3564f")
 	)
 	(gr_poly
 		(pts
@@ -41452,7 +41452,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "b923686b-5187-4ad6-be67-9968ac4aabbb")
+		(uuid "eacae43d-b7db-40bf-adc9-dbc49553eb2c")
 	)
 	(gr_poly
 		(pts
@@ -41480,7 +41480,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "fac5d468-ba74-4db5-8eb6-d50e5c7ca5c1")
+		(uuid "134a1515-58c4-4ebf-9864-0e04eb08096d")
 	)
 	(gr_poly
 		(pts
@@ -41508,7 +41508,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7e2d4dbe-a618-4d62-8547-959b7fd7fceb")
+		(uuid "f081b137-141f-4624-9c93-46aa6cd0fa7c")
 	)
 	(gr_poly
 		(pts
@@ -41551,7 +41551,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "fd98ad98-a63b-4954-aa9a-539907639f73")
+		(uuid "9c9e2769-b010-4d49-a870-671c2db24107")
 	)
 	(gr_poly
 		(pts
@@ -41608,7 +41608,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "21f269b9-a9fb-462b-89ee-0872c394789d")
+		(uuid "ccc4d99e-6cd4-4cfb-8f2e-6f8821984fa7")
 	)
 	(gr_poly
 		(pts
@@ -41665,7 +41665,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "d4bac055-cd15-4e14-ad95-84f03d57b70f")
+		(uuid "72d69bd5-42c1-4551-9baa-dd048e0210e6")
 	)
 	(gr_poly
 		(pts
@@ -41714,7 +41714,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "34330a05-73e0-4995-89cb-3ab9eaaf4a1b")
+		(uuid "b0c07055-6d45-45ac-94f5-065f73230f5a")
 	)
 	(gr_poly
 		(pts
@@ -41763,7 +41763,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "674fab02-31c2-4333-8dad-73052a3ddabb")
+		(uuid "1355be32-9504-4c29-a5ed-71ebb5623154")
 	)
 	(gr_poly
 		(pts
@@ -41812,7 +41812,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "503b6e5a-f9b8-4b49-8fbc-67f6f9d3f55e")
+		(uuid "e1533a40-e040-4aa5-aabc-e5569bbc0c28")
 	)
 	(gr_poly
 		(pts
@@ -41881,7 +41881,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "dcda0304-5647-4e0e-a202-3979cddd89c9")
+		(uuid "8a382ae0-da94-4edb-8abc-55e54030fe2e")
 	)
 	(gr_poly
 		(pts
@@ -41950,7 +41950,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "4b6a194a-75aa-44d8-b4a1-4a0f2ac82860")
+		(uuid "eff1a6e4-6913-452f-ae6b-ba740d002939")
 	)
 	(gr_poly
 		(pts
@@ -41999,7 +41999,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "92954a87-9faf-481c-a655-a949aa350e82")
+		(uuid "8de60d53-08d9-49d5-8b1b-33a30835609a")
 	)
 	(gr_poly
 		(pts
@@ -42048,7 +42048,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "e98fda01-87b8-4a33-878f-445c67cca794")
+		(uuid "f0fe4473-3a91-4021-815d-36e42d39a1f2")
 	)
 	(gr_poly
 		(pts
@@ -42096,7 +42096,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "38dfdc98-34bb-460d-9ad9-619fe7dc3073")
+		(uuid "ba1dd94a-399f-4e88-9915-5dc3a8e991fb")
 	)
 	(gr_poly
 		(pts
@@ -42116,7 +42116,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "8b873a9d-0edc-4a1a-9101-3c158a9e2523")
+		(uuid "22430fc9-2702-4607-b384-00fc5fda3eb0")
 	)
 	(gr_poly
 		(pts
@@ -42165,7 +42165,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "12686f23-aeeb-42b3-b622-4f5845ec999b")
+		(uuid "218edfee-872d-4565-9a90-7406e040d2f3")
 	)
 	(gr_poly
 		(pts
@@ -42214,7 +42214,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "8b730b09-6870-47e4-ade4-fa67dc43f669")
+		(uuid "d9068ea1-a61f-470f-87f1-d2261321fafc")
 	)
 	(gr_poly
 		(pts
@@ -42263,7 +42263,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "8aa47c18-9654-4f60-b1dc-0d4394ccd312")
+		(uuid "7acee0d1-113c-4eeb-8320-9c3b1c339031")
 	)
 	(gr_poly
 		(pts
@@ -42312,7 +42312,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "d7f9c804-67e3-4be0-8b2e-22fae187b7f9")
+		(uuid "fbba8259-f931-4737-a7f7-2676328e5a95")
 	)
 	(gr_poly
 		(pts
@@ -42334,7 +42334,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "ae1541de-10c3-465b-b468-0ef3ce28bd0e")
+		(uuid "ccc2fbfa-ec67-4d46-8dd2-bc6b643c4f3c")
 	)
 	(gr_poly
 		(pts
@@ -42383,7 +42383,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "0b9b1684-acc8-4145-acae-38a82d01e3f2")
+		(uuid "b5428399-8f70-461d-b424-63f7c3f064f9")
 	)
 	(gr_poly
 		(pts
@@ -42432,7 +42432,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "6d3d846f-a6dc-4bff-a73f-3c541a90928b")
+		(uuid "1eafd1cb-0528-4edd-89e8-241fb3f45cf2")
 	)
 	(gr_poly
 		(pts
@@ -42494,7 +42494,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "865f35dd-2bd0-4f8a-9e2e-3dc609375d8e")
+		(uuid "18d75cb1-35e9-4f44-85f2-146981b111fd")
 	)
 	(gr_poly
 		(pts
@@ -42543,7 +42543,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7aaf8af4-e088-426a-b2a2-2fc0eaab616e")
+		(uuid "a1f9be85-9163-4ee8-bdc7-9a54988a8dc8")
 	)
 	(gr_poly
 		(pts
@@ -42592,7 +42592,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "54f2a9b9-27a7-4bbd-ac75-0a82b0764ce2")
+		(uuid "25886d02-fc4b-49d8-b139-0bb000d6c304")
 	)
 	(gr_poly
 		(pts
@@ -42663,7 +42663,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7db23bbc-dbc7-4ebf-92d5-76f5733dc763")
+		(uuid "07374198-d9ef-4c1f-871f-1cc3b935bcaa")
 	)
 	(gr_poly
 		(pts
@@ -42683,7 +42683,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "d8d84806-f8e9-490a-baa6-14a10d201fda")
+		(uuid "09a0b7d5-7772-498a-a869-64a3abe87f9e")
 	)
 	(gr_poly
 		(pts
@@ -42741,7 +42741,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "f9b9ea0f-285a-42cb-9d90-2d09de822b16")
+		(uuid "3b4159a6-1c3e-4e73-ae98-12a0e182d35a")
 	)
 	(gr_poly
 		(pts
@@ -42765,7 +42765,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "c284daf5-60a3-48f6-b400-27fa6e9ee7f4")
+		(uuid "cab70a93-7840-43ea-9f53-f3f93d977a93")
 	)
 	(gr_poly
 		(pts
@@ -42836,7 +42836,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7b0dd987-570f-4726-9952-6c53fd4552fd")
+		(uuid "a251ed02-4d2e-415a-8489-76bebcdd7578")
 	)
 	(gr_poly
 		(pts
@@ -42907,7 +42907,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "6ad3b16e-95cb-4266-be17-027034498e76")
+		(uuid "410418f2-abef-4b66-a488-adf8d06d4943")
 	)
 	(gr_poly
 		(pts
@@ -42956,7 +42956,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "138d5c6b-e00f-4643-8ed7-4a12bbc561ad")
+		(uuid "9370d53f-c24d-46dc-a59b-d00e00f51b93")
 	)
 	(gr_poly
 		(pts
@@ -42980,7 +42980,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "ee1324d7-7dcc-4b16-b4e6-fe2723e0b812")
+		(uuid "b382859a-df26-4366-8604-8c6f9bd579ed")
 	)
 	(gr_poly
 		(pts
@@ -43003,7 +43003,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "f6767ca9-5872-4010-86f7-c1b578a893cf")
+		(uuid "2f392e13-43b9-497d-8409-148b6b5840a9")
 	)
 	(gr_poly
 		(pts
@@ -43074,7 +43074,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7c78bcb9-3fe3-4730-b19f-cbf9db88fd0d")
+		(uuid "caf5ac2b-4f81-416c-a3cb-876224fda29f")
 	)
 	(gr_poly
 		(pts
@@ -43145,7 +43145,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "5127d6e7-a6f1-47c4-95db-e843ea19cf3a")
+		(uuid "bc93fba5-bab9-4a97-8e68-bd64b3fd0f10")
 	)
 	(gr_poly
 		(pts
@@ -43216,7 +43216,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "7f70d9cb-ff9e-46a2-9657-e1fd241b3d33")
+		(uuid "166f0947-bbb0-49b3-b2c1-8bd97eaaeacc")
 	)
 	(gr_poly
 		(pts
@@ -43265,7 +43265,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "96972eb2-8229-4994-9089-92c190ec4387")
+		(uuid "acc64605-4b71-47fc-8cd8-492b8b77bf42")
 	)
 	(gr_poly
 		(pts
@@ -43336,7 +43336,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "8f194ba0-e58e-4394-8690-13554718eacc")
+		(uuid "a6a8ac76-3749-49a5-b359-3b692877fdd8")
 	)
 	(gr_poly
 		(pts
@@ -43407,7 +43407,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "aa707f9b-7c6d-4307-b45e-88193caa1241")
+		(uuid "e7864629-6db7-4834-b207-d641c9b799fc")
 	)
 	(gr_poly
 		(pts
@@ -43478,7 +43478,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "ccfbf9f5-83d8-4b0a-980a-e4fdce1ec208")
+		(uuid "f5ac8da9-d27f-442d-845a-0f6357731cdd")
 	)
 	(gr_poly
 		(pts
@@ -43549,7 +43549,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "9b1e8a59-edbe-4d68-b9eb-e4508a7bb7db")
+		(uuid "fb75e830-eafa-417f-bd69-30b287a0bce8")
 	)
 	(gr_poly
 		(pts
@@ -43620,7 +43620,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "67a03602-0bd9-4303-82d3-c8725b30b083")
+		(uuid "38b27b7e-0ed9-493e-ae34-b12d2b277532")
 	)
 	(gr_poly
 		(pts
@@ -43643,7 +43643,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "34d92402-5657-4f3a-9694-dad4b06e45ff")
+		(uuid "13c9fa9a-3136-4950-bbe5-f501fe3908f0")
 	)
 	(gr_poly
 		(pts
@@ -43657,7 +43657,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "c875d082-222e-4339-827e-4b4edb883f9a")
+		(uuid "a150778a-165e-4395-a5d5-538139849925")
 	)
 	(gr_poly
 		(pts
@@ -43681,7 +43681,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "78cc5457-5c6b-480d-ad2d-e1efe43b223c")
+		(uuid "1c6a21ea-233a-45ff-9435-449fa199a3a7")
 	)
 	(gr_poly
 		(pts
@@ -43743,7 +43743,7 @@
 		)
 		(fill yes)
 		(layer "F.SilkS")
-		(uuid "28d4f885-37bb-46cf-845c-dd05f8e5e67f")
+		(uuid "1c43932b-3236-4dc4-b896-6a271af888b0")
 	)
 	(gr_poly
 		(pts
@@ -43764,7 +43764,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "8ffa36b7-5ba8-4350-aad6-e6b36766478c")
+		(uuid "fdb9317d-d367-48b1-8664-b3d96368bfb3")
 	)
 	(gr_poly
 		(pts
@@ -43785,7 +43785,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "9924f703-249a-46f5-b1cb-303f27de89a7")
+		(uuid "17c1f012-23b0-4957-ba6b-4fbf4d72fe58")
 	)
 	(gr_poly
 		(pts
@@ -43806,7 +43806,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "fe52056f-2549-4049-b76f-73170ae16749")
+		(uuid "887755ff-ab4c-4689-8cb4-86894fd1a3e7")
 	)
 	(gr_poly
 		(pts
@@ -43827,7 +43827,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "979456cb-0abb-46eb-9e23-fe939008be99")
+		(uuid "33b3c9ea-d5ed-4996-b955-31baea456833")
 	)
 	(gr_poly
 		(pts
@@ -43848,7 +43848,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "8bbb3ef4-d8d5-4000-bffb-c24191b3bfe7")
+		(uuid "4319f0b6-6493-417c-a919-fc3fe7e46a22")
 	)
 	(gr_poly
 		(pts
@@ -43869,7 +43869,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "05f5fab7-f9d3-4083-bf93-dd078afbce65")
+		(uuid "33d3db05-37b8-47fd-9ba7-3d1fc22ad042")
 	)
 	(gr_poly
 		(pts
@@ -43890,7 +43890,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "d46de793-9719-4c55-a795-82a0d39a9b77")
+		(uuid "48350644-0f28-49e1-8bca-d9b23c58bb0a")
 	)
 	(gr_poly
 		(pts
@@ -43911,7 +43911,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "05ede458-7b4d-4135-a88f-fb09708bfa57")
+		(uuid "154772a1-2735-4d6a-bb13-a7faefa05818")
 	)
 	(gr_poly
 		(pts
@@ -43932,7 +43932,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "0469b005-b8df-44cf-9abd-764be791e6d0")
+		(uuid "71ee9c6c-fce5-467a-9b52-792c275093f8")
 	)
 	(gr_poly
 		(pts
@@ -43953,7 +43953,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "d127d57c-8cd7-48f6-b33a-476bd1489513")
+		(uuid "76d36135-ff8c-4900-9370-a8aafba34689")
 	)
 	(gr_poly
 		(pts
@@ -43974,7 +43974,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "360c49e7-fa50-4414-9275-d06d40765e6c")
+		(uuid "fdeccfce-1058-4a7f-86b4-21f034a99213")
 	)
 	(gr_poly
 		(pts
@@ -43995,7 +43995,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "95ece468-96a8-4b49-9b27-c5c702b38d88")
+		(uuid "b9fc31c5-4f22-4e8f-baee-f7f09f617060")
 	)
 	(gr_poly
 		(pts
@@ -44016,7 +44016,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "a3c5106d-2a2c-404d-827e-263214b8de3d")
+		(uuid "b477efa1-6c96-4439-898e-e449153b06c5")
 	)
 	(gr_poly
 		(pts
@@ -44037,7 +44037,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "b979e9f2-86b5-46a8-8161-3858c4f20dc8")
+		(uuid "08641e42-0d3a-47a3-8067-cbff0c0b127f")
 	)
 	(gr_poly
 		(pts
@@ -44055,7 +44055,7 @@
 		)
 		(fill yes)
 		(layer "B.SilkS")
-		(uuid "1cf90693-0d3e-4b37-b027-82afed3451eb")
+		(uuid "e46f3218-4d21-484e-943b-314036b6b8a8")
 	)
 	(gr_line
 		(start 50 50)
@@ -44111,7 +44111,7 @@
 	(gr_text "2"
 		(at 68.19 71.7 0)
 		(layer "F.SilkS")
-		(uuid "a7e30a75-44b8-443b-90df-2c7b3ddf9cc4")
+		(uuid "8ee95a98-4640-43e0-80e9-ddb7d7a1f91c")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44147,7 +44147,7 @@
 	(gr_text "3"
 		(at 70.73 71.7 0)
 		(layer "F.SilkS")
-		(uuid "672097da-8559-4f23-90ed-6dab96bd1f44")
+		(uuid "8d42ccbd-6540-4764-825b-3f714a3e055e")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44180,7 +44180,7 @@
 	(gr_text "4"
 		(at 73.27 71.7 0)
 		(layer "F.SilkS")
-		(uuid "3aa14d0f-c219-496b-875b-8b564372f2d3")
+		(uuid "560ea008-7534-4e25-88a6-b16f070f1c93")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44203,7 +44203,7 @@
 	(gr_text "1"
 		(at 89.84 63.5 0)
 		(layer "F.SilkS")
-		(uuid "0c2d9e47-bf39-4b4a-9417-58d955d22eca")
+		(uuid "d4b75e48-067f-4aa0-8303-3f7319be62d1")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44224,7 +44224,7 @@
 	(gr_text "2"
 		(at 92.38 63.5 0)
 		(layer "F.SilkS")
-		(uuid "a5d1134e-be8d-4508-b0d3-82d3fff61ece")
+		(uuid "067fba08-d692-47f7-b797-1693a0a5529d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44260,7 +44260,7 @@
 	(gr_text "3"
 		(at 94.92 63.5 0)
 		(layer "F.SilkS")
-		(uuid "941f66e0-7c80-4027-9ec0-c830bf835090")
+		(uuid "55f50839-fe98-4ffe-b30a-155ac7c9c43d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44293,7 +44293,7 @@
 	(gr_text "4"
 		(at 97.46 63.5 0)
 		(layer "F.SilkS")
-		(uuid "f2602817-48a3-4119-a28d-42ac523757eb")
+		(uuid "4cbd678f-2aa7-4f1e-9e06-b20f2e550ce0")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44316,7 +44316,7 @@
 	(gr_text "1"
 		(at 102.54 63.5 0)
 		(layer "F.SilkS")
-		(uuid "23a522b8-714e-4d31-ad38-39564b171e16")
+		(uuid "fba28a33-f093-4be2-9270-1894b8c7303c")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44337,7 +44337,7 @@
 	(gr_text "1"
 		(at 51.99 109 0)
 		(layer "F.SilkS")
-		(uuid "fc78c805-9de0-4475-ae34-95d73c2a017a")
+		(uuid "6d53e325-c969-4cc5-8a97-4b21605f4795")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44358,7 +44358,7 @@
 	(gr_text "1"
 		(at 51.99 142.95 0)
 		(layer "F.SilkS")
-		(uuid "aebcbcb4-10bb-4ab8-b5eb-5d8748010ea6")
+		(uuid "b46aa836-3838-4b50-9385-b0fc6c5e6b84")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44379,7 +44379,7 @@
 	(gr_text "1"
 		(at 52.2 71.5 0)
 		(layer "F.SilkS")
-		(uuid "ce818087-6c56-49d9-8735-9c662a00106a")
+		(uuid "539ed8e1-45ec-400f-bad8-8a975fad0081")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44400,7 +44400,7 @@
 	(gr_text "U16"
 		(at 54.3 99.4 0)
 		(layer "F.SilkS")
-		(uuid "7d3166b2-d0ac-4ad4-a5e3-19c7ef9e33ae")
+		(uuid "1d13fba3-a93f-4b68-a85b-99f7e78ab761")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44460,7 +44460,7 @@
 	(gr_text "U11"
 		(at 54.55 132.199999 0)
 		(layer "F.SilkS")
-		(uuid "a3cea9c4-5ec4-415c-8bd3-4742eca9ed8d")
+		(uuid "6ccb66b3-02b8-46bb-aa2d-5416681a589a")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44502,7 +44502,7 @@
 	(gr_text "FRET LED"
 		(at 56.8 67.5 0)
 		(layer "F.SilkS")
-		(uuid "5bb11d26-1896-4786-b499-105ed6d16b08")
+		(uuid "80feaf83-03f3-477c-9553-56710523e45d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44585,7 +44585,7 @@
 	(gr_text "1"
 		(at 64.9 71.5 0)
 		(layer "F.SilkS")
-		(uuid "55248c1c-f2de-4a4c-8bc5-cf3cc2927727")
+		(uuid "5456b372-6108-4dd6-a1c3-771c092fc843")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44606,7 +44606,7 @@
 	(gr_text "1"
 		(at 68.59 107.25 0)
 		(layer "F.SilkS")
-		(uuid "0b3d7335-acdb-4873-b19f-815d81a9ad45")
+		(uuid "21984b84-3af9-4dc3-89b2-e24647686b31")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44627,7 +44627,7 @@
 	(gr_text "1"
 		(at 68.59 140.7 0)
 		(layer "F.SilkS")
-		(uuid "bb396168-405f-46bf-914b-9c95e6be95d8")
+		(uuid "3d9b55ec-bca9-4419-af30-cdd13931f93b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44648,7 +44648,7 @@
 	(gr_text "FOOT"
 		(at 69.46 69 0)
 		(layer "F.SilkS")
-		(uuid "2c094f9e-d090-40dc-a164-15933e01f842")
+		(uuid "1d346e94-9c5a-4563-ae71-569444706bfd")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44730,7 +44730,7 @@
 	(gr_text "U17"
 		(at 70.9 99.4 0)
 		(layer "F.SilkS")
-		(uuid "9df8e595-5299-45ad-a213-7ff9882ccd17")
+		(uuid "9723e6ea-be66-4645-bd22-1e6445d85671")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44778,7 +44778,7 @@
 	(gr_text "U12"
 		(at 70.9 132.199999 0)
 		(layer "F.SilkS")
-		(uuid "bbe9ff5c-7255-4212-a4db-9e7b45a5e0d1")
+		(uuid "96d858b0-2df8-4af8-a917-f2ed01ef3272")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44836,7 +44836,7 @@
 	(gr_text "U2"
 		(at 79.45 71.35 0)
 		(layer "F.SilkS")
-		(uuid "7a902c3f-f44f-4380-9f13-f91ae9ebabca")
+		(uuid "0f9b7775-fd7c-40cb-8a73-7dc086e79237")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44888,7 +44888,7 @@
 	(gr_text "1"
 		(at 84.59 52.4 0)
 		(layer "F.SilkS")
-		(uuid "be7e38e0-59f0-4ba3-8de1-5fbd816822f9")
+		(uuid "21ebd1f4-d2d3-426b-8bf0-837503e32942")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44909,7 +44909,7 @@
 	(gr_text "1"
 		(at 85.19 107.25 0)
 		(layer "F.SilkS")
-		(uuid "4c95573f-7b8e-4c02-be7c-e804b0beef2d")
+		(uuid "8dda26fc-c01a-45c8-bc6c-66dc3cea50c4")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44930,7 +44930,7 @@
 	(gr_text "1"
 		(at 85.19 140.7 0)
 		(layer "F.SilkS")
-		(uuid "fd10654d-b150-4c86-8942-6a683c4b72f6")
+		(uuid "75146e5a-202c-49f6-96f8-ce3ff5434003")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -44951,7 +44951,7 @@
 	(gr_text "U13"
 		(at 87.5 132.199999 0)
 		(layer "F.SilkS")
-		(uuid "d6f23fb1-5be7-4902-a3f0-84b526035684")
+		(uuid "36095f6e-6f05-4613-80ea-1f87cbd72bbd")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45005,7 +45005,7 @@
 	(gr_text "U18"
 		(at 92 103.9 0)
 		(layer "F.SilkS")
-		(uuid "b50384c1-4a6a-48f6-82b2-c4d61f0051b5")
+		(uuid "90fae4ad-0b20-4b7c-b436-34f8ed4673df")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45076,7 +45076,7 @@
 	(gr_text "PEDAL"
 		(at 93.65 71.25 0)
 		(layer "F.SilkS")
-		(uuid "d8702a48-ac28-4ae7-949b-055fffa79349")
+		(uuid "762d1726-7eb7-4e96-9acd-82b378372ae8")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45148,7 +45148,7 @@
 	(gr_text "U3"
 		(at 98 72.3625 0)
 		(layer "F.SilkS")
-		(uuid "77e4414d-b1ad-4892-9133-572f00769929")
+		(uuid "54ad4512-fc5a-4707-8c3b-1194d5bf2f9b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45196,7 +45196,7 @@
 	(gr_text "1"
 		(at 101.79 107.25 0)
 		(layer "F.SilkS")
-		(uuid "eab48f2c-cba9-4126-b736-dc644b68a26c")
+		(uuid "46ea3b55-e950-4045-a3b6-654dbe2f3af4")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45217,7 +45217,7 @@
 	(gr_text "1"
 		(at 101.79 140.7 0)
 		(layer "F.SilkS")
-		(uuid "d99ed85a-5c6a-4ccd-9267-4a56d04752b8")
+		(uuid "2e15498e-4327-4f14-bb42-3afe2b2d8d1d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45238,7 +45238,7 @@
 	(gr_text "U19"
 		(at 104.1 99.4 0)
 		(layer "F.SilkS")
-		(uuid "519737ad-7b40-4de0-a4ae-bd052c37ce47")
+		(uuid "d79a9ac8-e55a-4f34-93bf-b3de93a71ed1")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45298,7 +45298,7 @@
 	(gr_text "U14"
 		(at 104.1 132.199999 0)
 		(layer "F.SilkS")
-		(uuid "f864cec0-dec7-47b0-bbf2-602b39fd3ea7")
+		(uuid "700a7fe0-3fd8-476f-9537-29629da02452")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45342,7 +45342,7 @@
 	(gr_text "LEVER"
 		(at 106.35 71.5 0)
 		(layer "F.SilkS")
-		(uuid "2cc5ab1f-b1d4-4d61-999a-c64cd5f87fa9")
+		(uuid "0a30ffbc-c8dc-4d98-b752-a84209542f0d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45399,7 +45399,7 @@
 	(gr_text "U4"
 		(at 111.7 71 0)
 		(layer "F.SilkS")
-		(uuid "e12501bd-009e-4ace-8ebe-cdc1cb5687a3")
+		(uuid "76afaa40-015f-44a9-ae8b-ea1bee37f380")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45437,7 +45437,7 @@
 	(gr_text "U1"
 		(at 111.7 86.2 0)
 		(layer "F.SilkS")
-		(uuid "bc6c08a0-1923-4bf4-99a5-7c39aec79759")
+		(uuid "4595ca9e-f32a-4b9a-b41e-3b99857428ca")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45473,7 +45473,7 @@
 	(gr_text "NRST"
 		(at 116.45 74.9 0)
 		(layer "F.SilkS")
-		(uuid "3658103f-e48a-4184-83d7-66bde6a94d3e")
+		(uuid "24f90efa-660a-4489-b7e3-e19c9042a565")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45539,7 +45539,7 @@
 	(gr_text "1"
 		(at 117.39 106.75 0)
 		(layer "F.SilkS")
-		(uuid "fffbb007-1009-463b-806d-5e8f1e7fc47e")
+		(uuid "5a3d8b9e-8c8f-4795-a9b3-118637848866")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45560,7 +45560,7 @@
 	(gr_text "1"
 		(at 118.39 140.7 0)
 		(layer "F.SilkS")
-		(uuid "12dc922d-45c6-464d-8a76-41bc45db11a3")
+		(uuid "6527714d-0c13-435b-b4f9-fe2a956708c1")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45581,7 +45581,7 @@
 	(gr_text "SWDIO"
 		(at 119.75 98.2 0)
 		(layer "F.SilkS")
-		(uuid "88f48fdd-12fa-4d94-924f-198cc26eb650")
+		(uuid "b6b50d6c-0906-4517-8468-8acfd2c0f439")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45678,7 +45678,7 @@
 	(gr_text "U6"
 		(at 121.7275 60.45 0)
 		(layer "F.SilkS")
-		(uuid "382084e4-7f60-4ed2-a57d-58a52bef628e")
+		(uuid "540a38dd-0b4f-47a9-8f73-a177291076d7")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45732,7 +45732,7 @@
 	(gr_text "U20"
 		(at 124.95 103.9 0)
 		(layer "F.SilkS")
-		(uuid "3a3101a7-dc4d-403a-811d-9583bfcaa229")
+		(uuid "dc795631-c739-4ac1-b377-9a8934f03eb0")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45816,7 +45816,7 @@
 	(gr_text "U15"
 		(at 125.2 136.699999 0)
 		(layer "F.SilkS")
-		(uuid "86b0ca01-76f7-4b17-8322-7e72ac92c0fa")
+		(uuid "d5e7ff1f-0d80-4cc6-b735-53318d2f463a")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45870,7 +45870,7 @@
 	(gr_text "U5"
 		(at 125.5 73.9 0)
 		(layer "F.SilkS")
-		(uuid "64efbab3-eb2d-4d90-9264-1ef1b4af5778")
+		(uuid "8944b333-b68b-4f1a-86a5-76ab270a8d83")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45918,7 +45918,7 @@
 	(gr_text "J1"
 		(at 126.05 66.5 0)
 		(layer "F.SilkS")
-		(uuid "2dcad129-846e-4b0b-92e3-c7f4a0173e75")
+		(uuid "10430133-5707-402e-93c1-e8c9e99acc3c")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -45952,7 +45952,7 @@
 	(gr_text "TP2"
 		(at 128.85 91.3 0)
 		(layer "F.SilkS")
-		(uuid "b6e6d0a1-3138-4961-8f81-bbba4c724a28")
+		(uuid "5021747c-7c68-4d0a-8884-02c79fefc273")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46011,7 +46011,7 @@
 	(gr_text "1"
 		(at 129.35 55.11 0)
 		(layer "F.SilkS")
-		(uuid "e2011487-0232-4c0a-a426-d59664aca90e")
+		(uuid "320f3700-f54e-499b-8c27-cf3ae5b3cb5c")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46032,7 +46032,7 @@
 	(gr_text "GND"
 		(at 130.1 86.2 0)
 		(layer "F.SilkS")
-		(uuid "ed6c08b4-2803-4c5e-bdc1-8454a7b137fa")
+		(uuid "dc978a68-3707-4db3-887e-40d6a3dbb033")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46092,7 +46092,7 @@
 	(gr_text "+3V3"
 		(at 132.25 88.8 0)
 		(layer "F.SilkS")
-		(uuid "4cf1b2c5-1933-41cc-90ba-f2d1532d1055")
+		(uuid "b3606a9c-fb1e-4403-9ef0-6333715fc7fc")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46156,7 +46156,7 @@
 	(gr_text "CONNECTOR BOARD r1"
 		(at 137.5 83.5 0)
 		(layer "F.SilkS")
-		(uuid "eec2127f-1ccc-42b5-8140-130c06b98083")
+		(uuid "99e7c913-75a7-43fd-a4a4-e76ef623d358")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46430,7 +46430,7 @@
 	(gr_text "MOTOR PLUG\n1 A+\n2 A-\n3 B+\n4 B-\nSTR: STRING"
 		(at 141 138 0)
 		(layer "F.SilkS")
-		(uuid "7b676de6-84af-4145-898a-3e760952728d")
+		(uuid "8765c2da-a059-4954-8eff-3016cb809278")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -46867,7 +46867,7 @@
 	(gr_text "LED PLUG\n1 24V\n2 GND\n3 CLOCK\n4 DATA"
 		(at 143.6 93 0)
 		(layer "F.SilkS")
-		(uuid "20b1e423-733e-4c11-bca4-6266db2491fd")
+		(uuid "19e2acfc-a693-404b-abe3-eb3226dc047b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47225,10 +47225,10 @@
 			)
 		)
 	)
-	(gr_text "ARM PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L"
+	(gr_text "PEDAL PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L"
 		(at 143.6 106.2 0)
 		(layer "F.SilkS")
-		(uuid "c827a92a-1428-4616-88ad-caab6b5c3311")
+		(uuid "d8207efc-eec6-4d8e-9e9a-ecfef27359e4")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47237,104 +47237,119 @@
 				(bold yes)
 			)
 		)
-		(render_cache "ARM PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L" 0
+		(render_cache "PEDAL PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L" 0
 			(polygon
 				(pts
-					(xy 140.982053 101.7825) (xy 140.811968 101.7825) (xy 140.772126 101.625512) (xy 140.295395 101.625512)
-					(xy 140.255461 101.7825) (xy 140.093803 101.7825) (xy 140.169573 101.49527) (xy 140.329009 101.49527)
-					(xy 140.740619 101.49527) (xy 140.719553 101.419066) (xy 140.347876 101.419066) (xy 140.329009 101.49527)
-					(xy 140.169573 101.49527) (xy 140.224008 101.288915) (xy 140.38149 101.288915) (xy 140.686031 101.288915)
-					(xy 140.534814 100.698702) (xy 140.38149 101.288915) (xy 140.224008 101.288915) (xy 140.463373 100.381523)
-					(xy 140.612483 100.381523)
+					(xy 139.838681 100.381907) (xy 139.97292 100.394311) (xy 140.068414 100.421133) (xy 140.136776 100.460366)
+					(xy 140.163302 100.484971) (xy 140.185237 100.51323) (xy 140.20336 100.546909) (xy 140.216533 100.584846)
+					(xy 140.225407 100.631955) (xy 140.22835 100.684597) (xy 140.222172 100.749592) (xy 140.211301 100.789224)
+					(xy 140.194958 100.826578) (xy 140.171648 100.863837) (xy 140.142081 100.898995) (xy 140.101401 100.936206)
+					(xy 140.052672 100.971392) (xy 139.984274 101.010967) (xy 139.904246 101.048692) (xy 139.781536 101.096223)
+					(xy 139.638229 101.142736) (xy 139.638229 101.7825) (xy 139.468144 101.7825) (xy 139.468144 100.979063)
+					(xy 139.638229 100.979063) (xy 139.696278 100.962569) (xy 139.848639 100.90805) (xy 139.945777 100.855564)
+					(xy 140.006066 100.802725) (xy 140.040171 100.746223) (xy 140.049008 100.714339) (xy 140.051946 100.680384)
+					(xy 140.051253 100.665541) (xy 140.035864 100.616488) (xy 140.019498 100.595309) (xy 139.997445 100.577452)
+					(xy 139.964967 100.56095) (xy 139.92493 100.548777) (xy 139.867715 100.539896) (xy 139.799887 100.536953)
+					(xy 139.638229 100.536953) (xy 139.638229 100.979063) (xy 139.468144 100.979063) (xy 139.468144 100.381523)
+					(xy 139.806207 100.381523)
 				)
 			)
 			(polygon
 				(pts
-					(xy 141.420999 100.382026) (xy 141.56967 100.393418) (xy 141.66894 100.417389) (xy 141.73728 100.452483)
-					(xy 141.784755 100.50028) (xy 141.80247 100.531242) (xy 141.815413 100.566702) (xy 141.824229 100.611807)
-					(xy 141.827164 100.663165) (xy 141.827032 100.673182) (xy 141.814712 100.752575) (xy 141.783063 100.816751)
-					(xy 141.75884 100.845022) (xy 141.729276 100.869861) (xy 141.690619 100.893271) (xy 141.645445 100.912723)
-					(xy 141.586185 100.930135) (xy 141.51841 100.942701) (xy 141.950995 101.7825) (xy 141.751509 101.7825)
-					(xy 141.337793 100.959462) (xy 141.237042 100.959462) (xy 141.237042 101.7825) (xy 141.066958 101.7825)
-					(xy 141.066958 100.797712) (xy 141.237042 100.797712) (xy 141.400807 100.797712) (xy 141.459205 100.795552)
-					(xy 141.549892 100.779363) (xy 141.606533 100.751802) (xy 141.639056 100.714391) (xy 141.647831 100.690261)
-					(xy 141.650759 100.663165) (xy 141.64169 100.614072) (xy 141.629398 100.593468) (xy 141.611815 100.576358)
-					(xy 141.58326 100.559976) (xy 141.546652 100.548028) (xy 141.481037 100.537959) (xy 141.398701 100.534846)
-					(xy 141.237042 100.534846) (xy 141.237042 100.797712) (xy 141.066958 100.797712) (xy 141.066958 100.381523)
-					(xy 141.373513 100.381523)
+					(xy 140.530692 100.797712) (xy 141.169082 100.797712) (xy 141.169082 100.64448) (xy 140.530692 100.64448)
+					(xy 140.530692 100.534846) (xy 140.986358 100.534846) (xy 140.986358 100.381523) (xy 140.360607 100.381523)
+					(xy 140.360607 101.7825) (xy 141.045159 101.7825) (xy 141.045159 101.629268) (xy 140.530692 101.629268)
 				)
 			)
 			(polygon
 				(pts
-					(xy 142.471415 100.767487) (xy 142.166966 100.381523) (xy 141.998988 100.381523) (xy 141.998988 101.7825)
-					(xy 142.17118 101.7825) (xy 142.17118 100.652174) (xy 142.467294 101.017073) (xy 142.763316 100.652174)
-					(xy 142.763316 101.7825) (xy 142.935599 101.7825) (xy 142.935599 100.381523) (xy 142.775955 100.381523)
+					(xy 141.695355 100.36263) (xy 141.823893 100.384903) (xy 141.926526 100.423272) (xy 142.008458 100.476723)
+					(xy 142.042968 100.509514) (xy 142.073173 100.546361) (xy 142.099883 100.588722) (xy 142.122032 100.635457)
+					(xy 142.14057 100.689861) (xy 142.154014 100.749237) (xy 142.16284 100.818995) (xy 142.165776 100.894616)
+					(xy 142.16555 100.918122) (xy 142.151445 101.075324) (xy 142.116652 101.216789) (xy 142.062314 101.343671)
+					(xy 141.988772 101.456897) (xy 141.944555 101.508703) (xy 141.895578 101.55694) (xy 141.841001 101.602212)
+					(xy 141.781611 101.643648) (xy 141.715919 101.681993) (xy 141.645294 101.71616) (xy 141.567616 101.746838)
+					(xy 141.484841 101.772925) (xy 141.394312 101.794899) (xy 141.2985 101.811809) (xy 141.2985 100.519825)
+					(xy 141.468585 100.519825) (xy 141.468585 101.614888) (xy 141.481388 101.610994) (xy 141.612864 101.558301)
+					(xy 141.724618 101.48962) (xy 141.817078 101.406331) (xy 141.856156 101.35947) (xy 141.890409 101.309275)
+					(xy 141.919882 101.255602) (xy 141.944289 101.198851) (xy 141.963727 101.138461) (xy 141.977785 101.075224)
+					(xy 141.986458 101.008214) (xy 141.989371 100.938579) (xy 141.985333 100.855259) (xy 141.964267 100.74845)
+					(xy 141.927535 100.665983) (xy 141.875349 100.602354) (xy 141.842295 100.576297) (xy 141.804938 100.554669)
+					(xy 141.760267 100.536434) (xy 141.710616 100.523182) (xy 141.650393 100.514337) (xy 141.584081 100.511399)
+					(xy 141.468585 100.519825) (xy 141.2985 100.519825) (xy 141.2985 100.383354) (xy 141.388341 100.369799)
+					(xy 141.487982 100.361006) (xy 141.592507 100.358075)
 				)
 			)
 			(polygon
 				(pts
-					(xy 142.381198 101.627161) (xy 142.381198 101.7825) (xy 142.551283 101.7825) (xy 142.551283 101.627161)
+					(xy 143.042485 101.7825) (xy 142.872401 101.7825) (xy 142.832559 101.625512) (xy 142.355827 101.625512)
+					(xy 142.315894 101.7825) (xy 142.154235 101.7825) (xy 142.230005 101.49527) (xy 142.389441 101.49527)
+					(xy 142.801051 101.49527) (xy 142.779985 101.419066) (xy 142.408309 101.419066) (xy 142.389441 101.49527)
+					(xy 142.230005 101.49527) (xy 142.28444 101.288915) (xy 142.441923 101.288915) (xy 142.746463 101.288915)
+					(xy 142.595246 100.698702) (xy 142.441923 101.288915) (xy 142.28444 101.288915) (xy 142.523805 100.381523)
+					(xy 142.672916 100.381523)
 				)
 			)
 			(polygon
 				(pts
-					(xy 142.381198 101.266659) (xy 142.381198 101.422089) (xy 142.551283 101.422089) (xy 142.551283 101.266659)
+					(xy 143.297475 101.629268) (xy 143.297475 100.381523) (xy 143.12739 100.381523) (xy 143.12739 101.7825)
+					(xy 143.761567 101.7825) (xy 143.761567 101.629268)
 				)
 			)
 			(polygon
 				(pts
-					(xy 143.98739 100.381907) (xy 144.121629 100.394311) (xy 144.217123 100.421133) (xy 144.285485 100.460366)
-					(xy 144.312011 100.484971) (xy 144.333946 100.51323) (xy 144.352069 100.546909) (xy 144.365242 100.584846)
-					(xy 144.374116 100.631955) (xy 144.377059 100.684597) (xy 144.370882 100.749592) (xy 144.36001 100.789224)
-					(xy 144.343667 100.826578) (xy 144.320357 100.863837) (xy 144.29079 100.898995) (xy 144.25011 100.936206)
-					(xy 144.201381 100.971392) (xy 144.132983 101.010967) (xy 144.052955 101.048692) (xy 143.930245 101.096223)
-					(xy 143.786938 101.142736) (xy 143.786938 101.7825) (xy 143.616853 101.7825) (xy 143.616853 100.979063)
-					(xy 143.786938 100.979063) (xy 143.844987 100.962569) (xy 143.997348 100.90805) (xy 144.094486 100.855564)
-					(xy 144.154775 100.802725) (xy 144.18888 100.746223) (xy 144.197717 100.714339) (xy 144.200655 100.680384)
-					(xy 144.199962 100.665541) (xy 144.184573 100.616488) (xy 144.168207 100.595309) (xy 144.146154 100.577452)
-					(xy 144.113676 100.56095) (xy 144.073639 100.548777) (xy 144.016424 100.539896) (xy 143.948596 100.536953)
-					(xy 143.786938 100.536953) (xy 143.786938 100.979063) (xy 143.616853 100.979063) (xy 143.616853 100.381523)
-					(xy 143.954916 100.381523)
+					(xy 144.705463 100.381907) (xy 144.839703 100.394311) (xy 144.935197 100.421133) (xy 145.003559 100.460366)
+					(xy 145.030085 100.484971) (xy 145.05202 100.51323) (xy 145.070143 100.546909) (xy 145.083316 100.584846)
+					(xy 145.09219 100.631955) (xy 145.095133 100.684597) (xy 145.088955 100.749592) (xy 145.078084 100.789224)
+					(xy 145.061741 100.826578) (xy 145.038431 100.863837) (xy 145.008864 100.898995) (xy 144.968184 100.936206)
+					(xy 144.919455 100.971392) (xy 144.851057 101.010967) (xy 144.771029 101.048692) (xy 144.648319 101.096223)
+					(xy 144.505012 101.142736) (xy 144.505012 101.7825) (xy 144.334927 101.7825) (xy 144.334927 100.979063)
+					(xy 144.505012 100.979063) (xy 144.563061 100.962569) (xy 144.715422 100.90805) (xy 144.81256 100.855564)
+					(xy 144.872849 100.802725) (xy 144.906954 100.746223) (xy 144.915791 100.714339) (xy 144.918728 100.680384)
+					(xy 144.918036 100.665541) (xy 144.902647 100.616488) (xy 144.886281 100.595309) (xy 144.864228 100.577452)
+					(xy 144.83175 100.56095) (xy 144.791713 100.548777) (xy 144.734498 100.539896) (xy 144.66667 100.536953)
+					(xy 144.505012 100.536953) (xy 144.505012 100.979063) (xy 144.334927 100.979063) (xy 144.334927 100.381523)
+					(xy 144.67299 100.381523)
 				)
 			)
 			(polygon
 				(pts
-					(xy 144.679401 101.629268) (xy 144.679401 100.381523) (xy 144.509316 100.381523) (xy 144.509316 101.7825)
-					(xy 145.143493 101.7825) (xy 145.143493 101.629268)
+					(xy 145.397475 101.629268) (xy 145.397475 100.381523) (xy 145.22739 100.381523) (xy 145.22739 101.7825)
+					(xy 145.861567 101.7825) (xy 145.861567 101.629268)
 				)
 			)
 			(polygon
 				(pts
-					(xy 145.306617 101.323079) (xy 145.306617 100.381523) (xy 145.136532 100.381523) (xy 145.136532 101.33984)
-					(xy 145.139458 101.414853) (xy 145.148216 101.483532) (xy 145.161507 101.54146) (xy 145.179753 101.593875)
-					(xy 145.201305 101.637919) (xy 145.227161 101.677069) (xy 145.255936 101.709946) (xy 145.288623 101.738282)
-					(xy 145.364744 101.780858) (xy 145.45825 101.805703) (xy 145.543929 101.811809) (xy 145.602114 101.808887)
-					(xy 145.655956 101.800156) (xy 145.702737 101.786636) (xy 145.745549 101.768035) (xy 145.782982 101.745358)
-					(xy 145.816646 101.718051) (xy 145.872094 101.650333) (xy 145.912927 101.56272) (xy 145.938084 101.451443)
-					(xy 145.945006 101.33984) (xy 145.945006 100.381523) (xy 145.774922 100.381523) (xy 145.774922 101.323079)
-					(xy 145.77191 101.404411) (xy 145.762551 101.47313) (xy 145.750106 101.519603) (xy 145.733 101.558636)
-					(xy 145.714128 101.586789) (xy 145.691371 101.609751) (xy 145.636488 101.639937) (xy 145.561224 101.653642)
-					(xy 145.535503 101.654364) (xy 145.489436 101.651405) (xy 145.44913 101.642416) (xy 145.418292 101.629409)
-					(xy 145.39157 101.611505) (xy 145.3513 101.563098) (xy 145.32346 101.491542) (xy 145.308323 101.384749)
+					(xy 146.024691 101.323079) (xy 146.024691 100.381523) (xy 145.854606 100.381523) (xy 145.854606 101.33984)
+					(xy 145.857532 101.414853) (xy 145.86629 101.483532) (xy 145.879581 101.54146) (xy 145.897827 101.593875)
+					(xy 145.919379 101.637919) (xy 145.945235 101.677069) (xy 145.97401 101.709946) (xy 146.006697 101.738282)
+					(xy 146.082818 101.780858) (xy 146.176324 101.805703) (xy 146.262003 101.811809) (xy 146.320188 101.808887)
+					(xy 146.374029 101.800156) (xy 146.420811 101.786636) (xy 146.463623 101.768035) (xy 146.501056 101.745358)
+					(xy 146.53472 101.718051) (xy 146.590168 101.650333) (xy 146.631001 101.56272) (xy 146.656158 101.451443)
+					(xy 146.66308 101.33984) (xy 146.66308 100.381523) (xy 146.492996 100.381523) (xy 146.492996 101.323079)
+					(xy 146.489984 101.404411) (xy 146.480624 101.47313) (xy 146.46818 101.519603) (xy 146.451074 101.558636)
+					(xy 146.432202 101.586789) (xy 146.409445 101.609751) (xy 146.354562 101.639937) (xy 146.279298 101.653642)
+					(xy 146.253577 101.654364) (xy 146.20751 101.651405) (xy 146.167204 101.642416) (xy 146.136366 101.629409)
+					(xy 146.109643 101.611505) (xy 146.069374 101.563098) (xy 146.041534 101.491542) (xy 146.026397 101.384749)
 				)
 			)
 			(polygon
 				(pts
-					(xy 146.876304 100.544921) (xy 146.905705 100.383354) (xy 146.82977 100.368938) (xy 146.753815 100.360521)
-					(xy 146.685245 100.358075) (xy 146.612212 100.360988) (xy 146.543628 100.369653) (xy 146.481971 100.383309)
-					(xy 146.424625 100.402085) (xy 146.37338 100.425011) (xy 146.326338 100.452542) (xy 146.284507 100.483816)
-					(xy 146.246854 100.519323) (xy 146.184798 100.602049) (xy 146.139823 100.701529) (xy 146.112857 100.819365)
-					(xy 146.105657 100.930245) (xy 146.108577 101.009047) (xy 146.117295 101.084832) (xy 146.131346 101.155849)
-					(xy 146.150805 101.223811) (xy 146.175143 101.287544) (xy 146.204592 101.34816) (xy 146.238765 101.405079)
-					(xy 146.277848 101.458776) (xy 146.370584 101.556237) (xy 146.483538 101.640592) (xy 146.617978 101.711248)
-					(xy 146.775459 101.766946) (xy 146.957571 101.805839) (xy 147.000227 101.811809) (xy 147.000227 100.676812)
-					(xy 146.830143 100.676812) (xy 146.830143 101.606553) (xy 146.749324 101.577402) (xy 146.674887 101.544186)
-					(xy 146.609854 101.508756) (xy 146.550656 101.4697) (xy 146.499258 101.428766) (xy 146.453279 101.384544)
-					(xy 146.413738 101.338368) (xy 146.379357 101.289135) (xy 146.326584 101.182835) (xy 146.294 101.064087)
-					(xy 146.282087 100.930665) (xy 146.282062 100.923925) (xy 146.284967 100.863919) (xy 146.293581 100.808108)
-					(xy 146.307105 100.75855) (xy 146.325628 100.713162) (xy 146.348189 100.673337) (xy 146.375183 100.63768)
-					(xy 146.405905 100.606828) (xy 146.440671 100.580247) (xy 146.52209 100.54031) (xy 146.620562 100.51878)
-					(xy 146.681032 100.515612) (xy 146.749317 100.518716) (xy 146.816099 100.528718)
+					(xy 147.594378 100.544921) (xy 147.623779 100.383354) (xy 147.547844 100.368938) (xy 147.471889 100.360521)
+					(xy 147.403319 100.358075) (xy 147.330286 100.360988) (xy 147.261702 100.369653) (xy 147.200045 100.383309)
+					(xy 147.142699 100.402085) (xy 147.091454 100.425011) (xy 147.044412 100.452542) (xy 147.002581 100.483816)
+					(xy 146.964928 100.519323) (xy 146.902872 100.602049) (xy 146.857897 100.701529) (xy 146.830931 100.819365)
+					(xy 146.823731 100.930245) (xy 146.826651 101.009047) (xy 146.835369 101.084832) (xy 146.849419 101.155849)
+					(xy 146.868879 101.223811) (xy 146.893217 101.287544) (xy 146.922666 101.34816) (xy 146.956839 101.405079)
+					(xy 146.995922 101.458776) (xy 147.088658 101.556237) (xy 147.201612 101.640592) (xy 147.336052 101.711248)
+					(xy 147.493533 101.766946) (xy 147.675645 101.805839) (xy 147.718301 101.811809) (xy 147.718301 100.676812)
+					(xy 147.548216 100.676812) (xy 147.548216 101.606553) (xy 147.467398 101.577402) (xy 147.392961 101.544186)
+					(xy 147.327928 101.508756) (xy 147.26873 101.4697) (xy 147.217332 101.428766) (xy 147.171353 101.384544)
+					(xy 147.131812 101.338368) (xy 147.097431 101.289135) (xy 147.044658 101.182835) (xy 147.012074 101.064087)
+					(xy 147.000161 100.930665) (xy 147.000136 100.923925) (xy 147.003041 100.863919) (xy 147.011655 100.808108)
+					(xy 147.025178 100.75855) (xy 147.043702 100.713162) (xy 147.066263 100.673337) (xy 147.093257 100.63768)
+					(xy 147.123979 100.606828) (xy 147.158745 100.580247) (xy 147.240164 100.54031) (xy 147.338636 100.51878)
+					(xy 147.399106 100.515612) (xy 147.467391 100.518716) (xy 147.534173 100.528718)
 				)
 			)
 			(polygon
@@ -47552,7 +47567,7 @@
 	(gr_text "STR1"
 		(at 58 139 0)
 		(layer "F.SilkS")
-		(uuid "70fa24d1-1d53-482a-94ca-a05614b34857")
+		(uuid "6a0ef63e-952f-4a66-a21e-e92a50d56a83")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47617,7 +47632,7 @@
 	(gr_text "STR6"
 		(at 58.25 105.25 0)
 		(layer "F.SilkS")
-		(uuid "5d49f4ba-ee87-4308-9d11-430d8530906f")
+		(uuid "e4efba3c-7661-4d25-b8ba-b9485d5911d6")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47700,7 +47715,7 @@
 	(gr_text "STR7"
 		(at 67.74 111.5 90)
 		(layer "F.SilkS")
-		(uuid "b062b7d3-2f32-430c-86c5-ae7e5739ab71")
+		(uuid "120f2193-c7a1-4511-817e-8707f53c2dc2")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47771,7 +47786,7 @@
 	(gr_text "STR2"
 		(at 67.74 145 90)
 		(layer "F.SilkS")
-		(uuid "dc4400f8-5e29-44a2-8dd1-1b148fd62820")
+		(uuid "4a7274f8-83da-48b7-b169-a6e39882a664")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47852,7 +47867,7 @@
 	(gr_text "STR8"
 		(at 84.34 111.5 90)
 		(layer "F.SilkS")
-		(uuid "ab5329e7-7fdf-4a82-abc3-0e902bdf904c")
+		(uuid "18b0b4ae-08f4-4cf2-9053-6a41074340e8")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -47946,7 +47961,7 @@
 	(gr_text "STR3"
 		(at 84.34 145 90)
 		(layer "F.SilkS")
-		(uuid "42e6ba6f-85c2-4de8-a54a-c6c4f0b21611")
+		(uuid "9f5b104c-a9d7-4418-9c1f-7b2ebfe6431d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48023,7 +48038,7 @@
 	(gr_text "STR9"
 		(at 100.94 111.5 90)
 		(layer "F.SilkS")
-		(uuid "48d724e4-9454-40e9-9cf6-942623fb682d")
+		(uuid "00a55169-f1a8-4a39-829a-2aaf02f5358b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48106,7 +48121,7 @@
 	(gr_text "STR4"
 		(at 100.94 145 90)
 		(layer "F.SilkS")
-		(uuid "8181f71a-b833-42bf-a77b-dc5a43df09b9")
+		(uuid "57f593ce-202f-402b-9535-ed903b88d8d9")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48173,7 +48188,7 @@
 	(gr_text "STR10"
 		(at 117.54 111.5 90)
 		(layer "F.SilkS")
-		(uuid "a00c5b26-2918-4b08-a72b-f95a1175279c")
+		(uuid "fb85982f-e67d-4513-942b-1a1b92d7c5d8")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48270,7 +48285,7 @@
 	(gr_text "STR5"
 		(at 117.54 145 90)
 		(layer "F.SilkS")
-		(uuid "55401095-cb1b-4989-85ce-2138bb646dbe")
+		(uuid "3450383f-854e-4515-adc8-bb3c20dfec69")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48347,7 +48362,7 @@
 	(gr_text "1"
 		(at 51.45 75 0)
 		(layer "B.SilkS")
-		(uuid "0abff87d-6592-4fc3-9d3e-bfd7de4bebbd")
+		(uuid "4c421c61-94f3-4584-8541-9f2663e796b3")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48369,7 +48384,7 @@
 	(gr_text "1"
 		(at 53.49 109 0)
 		(layer "B.SilkS")
-		(uuid "9e10648d-e051-4ed0-a191-7b0579999257")
+		(uuid "d75bf8b5-bf28-49a6-9c0c-802d6a0bc2a4")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48391,7 +48406,7 @@
 	(gr_text "1"
 		(at 53.49 142.95 0)
 		(layer "B.SilkS")
-		(uuid "3101ef12-aee1-4164-85a8-7e855eec6c75")
+		(uuid "6f1d8d9e-44b4-47bc-84a7-63f4e251104d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48413,7 +48428,7 @@
 	(gr_text "1"
 		(at 64.15 75 0)
 		(layer "B.SilkS")
-		(uuid "65633790-e498-48ae-ae81-17dd64d7cb44")
+		(uuid "3dc0a5f2-2581-4579-8b2b-f3bcf40292c1")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48435,7 +48450,7 @@
 	(gr_text "1"
 		(at 70.09 109 0)
 		(layer "B.SilkS")
-		(uuid "00c9ce85-c667-4047-bee2-87d0af56c303")
+		(uuid "6e1fe02e-a4b8-4122-889f-655473ad117b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48457,7 +48472,7 @@
 	(gr_text "1"
 		(at 70.09 142.95 0)
 		(layer "B.SilkS")
-		(uuid "fcda4ce8-aaf3-489e-b091-8756b660cccb")
+		(uuid "b46facc8-a1c1-4f16-aad9-23d845136a28")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48479,7 +48494,7 @@
 	(gr_text "1"
 		(at 86.69 109 0)
 		(layer "B.SilkS")
-		(uuid "e4ae104c-a236-4b22-8402-b912bf1ea391")
+		(uuid "1a1af190-19f2-42bd-9df0-9511081f0e65")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48501,7 +48516,7 @@
 	(gr_text "1"
 		(at 86.69 142.95 0)
 		(layer "B.SilkS")
-		(uuid "26b7c759-b61b-4cac-83c1-2977037d1758")
+		(uuid "bc89f6ef-ce40-4915-886c-36dcbd90912e")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48523,7 +48538,7 @@
 	(gr_text "1"
 		(at 88.34 52.4 0)
 		(layer "B.SilkS")
-		(uuid "3033d40c-ea94-49c0-ad21-c93d4564c92d")
+		(uuid "dc5f0a65-06d2-4685-b82e-e6179fc4085d")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48545,7 +48560,7 @@
 	(gr_text "1"
 		(at 101.04 52.4 0)
 		(layer "B.SilkS")
-		(uuid "f49de12c-d6dd-40a4-97cf-ac02b327c475")
+		(uuid "378dfe60-ccae-4dcb-aa98-3b209e2ea63b")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48567,7 +48582,7 @@
 	(gr_text "1"
 		(at 103.29 109 0)
 		(layer "B.SilkS")
-		(uuid "a2f4b0c4-9de7-4707-b56a-8da55ac453cb")
+		(uuid "9b5ff41b-8c3a-43c9-a089-4a0ac17299b2")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48589,7 +48604,7 @@
 	(gr_text "1"
 		(at 103.29 142.95 0)
 		(layer "B.SilkS")
-		(uuid "8ce33c8f-c102-4bc9-9b4d-bf94308af6a4")
+		(uuid "68627ce3-bd97-4fc6-a28d-acb1d0618756")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48611,7 +48626,7 @@
 	(gr_text "1"
 		(at 119.89 109 0)
 		(layer "B.SilkS")
-		(uuid "011ef63c-c652-4170-b447-8701d6835452")
+		(uuid "50c4ce19-8614-4126-9f3e-cde01dbba264")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48633,7 +48648,7 @@
 	(gr_text "1"
 		(at 119.89 142.95 0)
 		(layer "B.SilkS")
-		(uuid "bd9fad4e-a112-489c-bfb4-c6638da41ab2")
+		(uuid "99ea06ea-8907-4ad1-a772-85bcbe86e968")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -48655,7 +48670,7 @@
 	(gr_text "J1\n1 PED_H      2 PED_L\n3 CANA_H     4 CANA_L\n5 SCK        6 GND\n7 GND        8 +5V_PED\n9 +24V_LED   10 GND\n11 +24V_LED  12 GND\n13 GND       14 +24V\n15 +24V      16 +24V\n17 +24V      18 GND\n19 GND       20 +24V_LED\n21 GND       22 +24V_LED\n23 +5V_LEV   24 GND\n25 GND       26 SCK_FOOT\n27 SDT_FOOT  28 SDT\n29 LEV_H     30 LEV_L"
 		(at 131.3 70.5 0)
 		(layer "B.SilkS")
-		(uuid "4af2bc14-2044-4dd0-bf5a-fad72d0b0847")
+		(uuid "091727d0-ae2f-4b0d-8893-984618534bf4")
 		(effects
 			(font
 				(face "Rennie Mackintosh Public Steel Guitar")
@@ -117100,46 +117115,46 @@
 		)
 	)
 	(group "silk_ink_bleed 0.015"
-		(uuid "d3e6ccc0-5038-40d0-abe7-690fc86d5187")
-		(members "01b3c973-0d12-4919-ab41-032da90f5039" "0469b005-b8df-44cf-9abd-764be791e6d0"
-			"05ede458-7b4d-4135-a88f-fb09708bfa57" "05f5fab7-f9d3-4083-bf93-dd078afbce65"
-			"0978d270-7160-4e1c-ae3d-a8a8097104f1" "0b9b1684-acc8-4145-acae-38a82d01e3f2"
-			"0e3dc1dd-f753-4a74-9b15-85a56cc4c760" "12686f23-aeeb-42b3-b622-4f5845ec999b"
-			"138d5c6b-e00f-4643-8ed7-4a12bbc561ad" "171a8e88-ffd8-41f2-a315-41235b9d873e"
-			"1cf90693-0d3e-4b37-b027-82afed3451eb" "1d285c8c-a4c4-43b8-9c3d-0566e208802d"
-			"21f269b9-a9fb-462b-89ee-0872c394789d" "28d4f885-37bb-46cf-845c-dd05f8e5e67f"
-			"32db95da-f9cf-4cc7-b551-249cd377e0b7" "34330a05-73e0-4995-89cb-3ab9eaaf4a1b"
-			"34d92402-5657-4f3a-9694-dad4b06e45ff" "360c49e7-fa50-4414-9275-d06d40765e6c"
-			"38dfdc98-34bb-460d-9ad9-619fe7dc3073" "4b6a194a-75aa-44d8-b4a1-4a0f2ac82860"
-			"4c9c1c2f-2a9c-4343-8647-890022279447" "503b6e5a-f9b8-4b49-8fbc-67f6f9d3f55e"
-			"5127d6e7-a6f1-47c4-95db-e843ea19cf3a" "54f2a9b9-27a7-4bbd-ac75-0a82b0764ce2"
-			"5d0a6a72-b2f0-4454-bd86-8837f8b49191" "674fab02-31c2-4333-8dad-73052a3ddabb"
-			"67a03602-0bd9-4303-82d3-c8725b30b083" "69b9d28a-8368-40e9-abe5-320af6205bac"
-			"6ad3b16e-95cb-4266-be17-027034498e76" "6d3d846f-a6dc-4bff-a73f-3c541a90928b"
-			"78cc5457-5c6b-480d-ad2d-e1efe43b223c" "7aaf8af4-e088-426a-b2a2-2fc0eaab616e"
-			"7b0dd987-570f-4726-9952-6c53fd4552fd" "7c78bcb9-3fe3-4730-b19f-cbf9db88fd0d"
-			"7db23bbc-dbc7-4ebf-92d5-76f5733dc763" "7e2d4dbe-a618-4d62-8547-959b7fd7fceb"
-			"7f70d9cb-ff9e-46a2-9657-e1fd241b3d33" "865f35dd-2bd0-4f8a-9e2e-3dc609375d8e"
-			"891aca3e-44c9-4984-8ec2-19a0f5c8527d" "8aa47c18-9654-4f60-b1dc-0d4394ccd312"
-			"8b730b09-6870-47e4-ade4-fa67dc43f669" "8b873a9d-0edc-4a1a-9101-3c158a9e2523"
-			"8bbb3ef4-d8d5-4000-bffb-c24191b3bfe7" "8f194ba0-e58e-4394-8690-13554718eacc"
-			"8ffa36b7-5ba8-4350-aad6-e6b36766478c" "92954a87-9faf-481c-a655-a949aa350e82"
-			"94c71e6d-269c-44a1-89d1-e76a9d21a3dd" "95ece468-96a8-4b49-9b27-c5c702b38d88"
-			"96972eb2-8229-4994-9089-92c190ec4387" "9762c4aa-9db9-4a15-8872-c4eabc84d457"
-			"979456cb-0abb-46eb-9e23-fe939008be99" "9924f703-249a-46f5-b1cb-303f27de89a7"
-			"9b1e8a59-edbe-4d68-b9eb-e4508a7bb7db" "a3c5106d-2a2c-404d-827e-263214b8de3d"
-			"aa707f9b-7c6d-4307-b45e-88193caa1241" "ae1541de-10c3-465b-b468-0ef3ce28bd0e"
-			"b923686b-5187-4ad6-be67-9968ac4aabbb" "b979e9f2-86b5-46a8-8161-3858c4f20dc8"
-			"c0945bc8-40f4-4a2a-93fe-3ec9d460700f" "c284daf5-60a3-48f6-b400-27fa6e9ee7f4"
-			"c875d082-222e-4339-827e-4b4edb883f9a" "ccfbf9f5-83d8-4b0a-980a-e4fdce1ec208"
-			"d127d57c-8cd7-48f6-b33a-476bd1489513" "d46de793-9719-4c55-a795-82a0d39a9b77"
-			"d4bac055-cd15-4e14-ad95-84f03d57b70f" "d7f9c804-67e3-4be0-8b2e-22fae187b7f9"
-			"d8d84806-f8e9-490a-baa6-14a10d201fda" "dcda0304-5647-4e0e-a202-3979cddd89c9"
-			"e84d69ea-3d4e-4053-ad21-c4bc03df7734" "e98fda01-87b8-4a33-878f-445c67cca794"
-			"ee1324d7-7dcc-4b16-b4e6-fe2723e0b812" "f6767ca9-5872-4010-86f7-c1b578a893cf"
-			"f9b9ea0f-285a-42cb-9d90-2d09de822b16" "fac5d468-ba74-4db5-8eb6-d50e5c7ca5c1"
-			"fd98ad98-a63b-4954-aa9a-539907639f73" "fe03605c-300c-4439-ba58-f87466a4afca"
-			"fe52056f-2549-4049-b76f-73170ae16749"
+		(uuid "a82ec6fe-8acf-46ee-a81e-8b82c777c997")
+		(members "07374198-d9ef-4c1f-871f-1cc3b935bcaa" "08641e42-0d3a-47a3-8067-cbff0c0b127f"
+			"09a0b7d5-7772-498a-a869-64a3abe87f9e" "134a1515-58c4-4ebf-9864-0e04eb08096d"
+			"1355be32-9504-4c29-a5ed-71ebb5623154" "13c9fa9a-3136-4950-bbe5-f501fe3908f0"
+			"14653ac8-707d-4d4f-a9bd-a6a1f5583a26" "154772a1-2735-4d6a-bb13-a7faefa05818"
+			"166f0947-bbb0-49b3-b2c1-8bd97eaaeacc" "17c1f012-23b0-4957-ba6b-4fbf4d72fe58"
+			"18d75cb1-35e9-4f44-85f2-146981b111fd" "1c43932b-3236-4dc4-b896-6a271af888b0"
+			"1c6a21ea-233a-45ff-9435-449fa199a3a7" "1eafd1cb-0528-4edd-89e8-241fb3f45cf2"
+			"218edfee-872d-4565-9a90-7406e040d2f3" "22430fc9-2702-4607-b384-00fc5fda3eb0"
+			"25886d02-fc4b-49d8-b139-0bb000d6c304" "2f392e13-43b9-497d-8409-148b6b5840a9"
+			"33b3c9ea-d5ed-4996-b955-31baea456833" "33d3db05-37b8-47fd-9ba7-3d1fc22ad042"
+			"38b27b7e-0ed9-493e-ae34-b12d2b277532" "3b4159a6-1c3e-4e73-ae98-12a0e182d35a"
+			"410418f2-abef-4b66-a488-adf8d06d4943" "4319f0b6-6493-417c-a919-fc3fe7e46a22"
+			"4710524c-5a17-48d7-838d-da31d7922647" "4834cbdf-3f10-4d08-8cc9-094e08a1c2a2"
+			"48350644-0f28-49e1-8bca-d9b23c58bb0a" "4e70bfb6-744e-4ea7-b5b1-0047e11e8fa6"
+			"515420dc-c7fd-4db4-a0c1-cf9f5721d0ea" "585b2028-52be-4a4c-87e3-769948028aa7"
+			"6c24c9bc-1b89-4aac-8324-bbe626020d0d" "6fc7f849-7b72-4c3d-b595-f97e4cd92cc9"
+			"71ee9c6c-fce5-467a-9b52-792c275093f8" "72d69bd5-42c1-4551-9baa-dd048e0210e6"
+			"764ef666-450c-4310-9073-fcfd2ecc9958" "76d36135-ff8c-4900-9370-a8aafba34689"
+			"7acee0d1-113c-4eeb-8320-9c3b1c339031" "7b59e46d-38a5-4e6b-a320-1fadc5dde119"
+			"7ce5a429-6a50-495b-b81a-7ed20cf3564f" "887755ff-ab4c-4689-8cb4-86894fd1a3e7"
+			"8a382ae0-da94-4edb-8abc-55e54030fe2e" "8de60d53-08d9-49d5-8b1b-33a30835609a"
+			"8e1f0ef3-03c7-4fa4-ad44-632d401f642a" "9370d53f-c24d-46dc-a59b-d00e00f51b93"
+			"9c9e2769-b010-4d49-a870-671c2db24107" "a150778a-165e-4395-a5d5-538139849925"
+			"a1f9be85-9163-4ee8-bdc7-9a54988a8dc8" "a251ed02-4d2e-415a-8489-76bebcdd7578"
+			"a6a8ac76-3749-49a5-b359-3b692877fdd8" "acc64605-4b71-47fc-8cd8-492b8b77bf42"
+			"b0c07055-6d45-45ac-94f5-065f73230f5a" "b382859a-df26-4366-8604-8c6f9bd579ed"
+			"b477efa1-6c96-4439-898e-e449153b06c5" "b5428399-8f70-461d-b424-63f7c3f064f9"
+			"b9fc31c5-4f22-4e8f-baee-f7f09f617060" "ba1dd94a-399f-4e88-9915-5dc3a8e991fb"
+			"bc93fba5-bab9-4a97-8e68-bd64b3fd0f10" "bda8cef9-ea8a-4173-90f7-836753875e6d"
+			"cab70a93-7840-43ea-9f53-f3f93d977a93" "caf5ac2b-4f81-416c-a3cb-876224fda29f"
+			"ccc2fbfa-ec67-4d46-8dd2-bc6b643c4f3c" "ccc4d99e-6cd4-4cfb-8f2e-6f8821984fa7"
+			"cfc5e756-6383-4297-b3e4-9d7bd680a363" "d9068ea1-a61f-470f-87f1-d2261321fafc"
+			"e1533a40-e040-4aa5-aabc-e5569bbc0c28" "e46f3218-4d21-484e-943b-314036b6b8a8"
+			"e535f1a1-3e45-488a-b008-2d0afdd651a0" "e7864629-6db7-4834-b207-d641c9b799fc"
+			"eacae43d-b7db-40bf-adc9-dbc49553eb2c" "eff1a6e4-6913-452f-ae6b-ba740d002939"
+			"f081b137-141f-4624-9c93-46aa6cd0fa7c" "f0fe4473-3a91-4021-815d-36e42d39a1f2"
+			"f5ac8da9-d27f-442d-845a-0f6357731cdd" "fb75e830-eafa-417f-bd69-30b287a0bce8"
+			"fbba8259-f931-4737-a7f7-2676328e5a95" "fdb9317d-d367-48b1-8664-b3d96368bfb3"
+			"fdeccfce-1058-4a7f-86b4-21f034a99213"
 		)
 	)
 	(embedded_fonts no)

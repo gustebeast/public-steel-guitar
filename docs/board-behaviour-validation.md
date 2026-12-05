@@ -98,7 +98,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | C9 | Flashed over the ribbon from the brain | FIXED | Transceiver swap; reset timing checked |
 | C10 | Driver power pad soldered to ground, nothing under it | FIXED | Land now matches the part |
 | C11 | Pedal and knee arms plug in (J2 / J3) | FIXED | Were JST PH sockets left from v1. Now 3.81 mm pluggable screw terminals (DORABO DB2ERC-3.81-4P, plug DB2EK-3.81-4P) off the +X edge, marked PEDAL and LEVER with way numbers 1 to 4 at PEDAL and a key (1 5V, 2 GND, 3 CAN H, 4 CAN L) on both faces |
-| C12 | A motor lead in the wrong socket | RISK | The board end is now keyed by pitch: a 2.54 mm motor plug does not seat in the 3.81 mm arm header, and the arm plug does not start in a motor or LED header. Still open: the lever-board end of an arm lead is the same 2.54 mm plug as a motor lead, so a live motor lead can reach a lever board there (damage). Guard is the labels. BENCH: try the 3.5 mm LED plug in the 3.81 mm header |
+| C12 | A motor lead in the wrong socket | RISK | Since 2026-12-04 every field plug on the connector board is the same 2.54 mm four-way plug (owner: one plug size), so nothing is keyed by size any more: a motor plug seats in the PEDAL / LEVER or LED ports and the other way round. A live motor lead in a 5 V port, or the 24 V LED plug in one, can damage what is on that lead. The guard is the layout and the silk alone (STRn beside each motor plug, PEDAL / LEVER / FRET LED / FOOT at theirs, one key per plug kind). Accepted by the owner 2026-12-04 ('you could screw those wires in just as easily. The board layout makes it quite clear') |
 | C13 | Fret LED clock and data out | ACCEPT | Lines are not clamped; short internal run |
 
 ## Lever sensor board
