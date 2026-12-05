@@ -30,7 +30,7 @@ fix to one does not reach the other. What is new, and why:
     flash path are gone: the H743's ROM DFU loader lives on OTG_FS, so the CM5 flashes
     it over J9 (USB-only firmware rule); BOOT0 has a pad for recovery.
   * DUAL USB-C POWER + DATA (work item R2-6). J1 and J2 each sink USB PD (5-20 V; EPR is
-    not enabled) through a HUSB238 (the AP33772S until 2026-11-30), and LM74700 ideal diodes OR the two onto VIN_BUS,
+    not enabled) through an STUSB4500 (2026-12-04, for 100 W; the HUSB238 before it, the AP33772S until 2026-11-30), and LM74700 ideal diodes OR the two onto VIN_BUS,
     so a second charger can be plugged or pulled while playing. The OR-ed 5-20 V goes to
     the brain board on J10 + J12, two 4-way XH leads in parallel sized for the two-charger
     worst case (10 A, 22 AWG), measured by U16, with the logic on J11
@@ -217,11 +217,12 @@ PD_PINOUTS = {
                      "pin-1 dot (1-3 S, 4 G), drain the tab side. The sheet has no outline drawing; "
                      "the land is the common DFN5x6 one (NCE NCEP4090GU V4.0 p.5, the part it "
                      "replaced). KiCad TDSON-8-1: pads 1-4 the leads, pad 5 the tab spanning 5-8",
-    "HUSB238_002DD": "Hynetek HUSB238 datasheet (2023, LCSC C7471904) p.4 fig. 2 + table 1, DFN-10 "
-                     "top view: 1 VIN, 2 D+, 3 D-, 4 CC1, 5 CC2 down the left; 6 SDA, 7 SCL, 8 VSET, "
-                     "9 ISET, 10 GATE up the right; 11 GND, the pad. p.13 outline: 3 x 3, 0.5 pitch, "
-                     "pad 1.7 x 2.4 -- KiCad DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm, pads 1-10 "
-                     "counter-clockwise from the top left as the sheet, pad 11 the EP",
+    "STUSB4500QTR": "ST DS12499 (rev 5, LCSC C2678061's copy) p.3 fig. 2 QFN-24 top view + p.4 table 1: "
+                    "1 CC1DB, 2 CC1, 3 NC, 4 CC2, 5 CC2DB, 6 RESET, 7 SCL, 8 SDA, 9 DISCH, 10 GND, 11 ATTACH, "
+                    "12 ADDR0, 13 ADDR1, 14 POWER_OK3, 15 GPIO, 16 VBUS_EN_SNK, 17 A_B_SIDE, 18 VBUS_VS_DISCH, "
+                    "19 ALERT, 20 POWER_OK2, 21 VREG_1V2, 22 VSYS, 23 VREG_2V7, 24 VDD, EP ground. p.32 table "
+                    "23: 4 x 4, 0.5 pitch, pad 2.70 (2.55-2.80) -- KiCad QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm, "
+                    "pads 1-24 counter-clockwise from pin 1, pad 25 the EP. Read 2026-12-04",
     "DMP4015SPS-13": "Diodes DMP4015SPS datasheet (LCSC C155290) p.1 PowerDI5060-8 top view + "
                      "internal schematic: 1-3 S, 4 G, 5-8 D. KiCad TDSON-8-1: pads 1-4 the "
                      "leads, pad 5 the drain tab spanning 5-8 (as the WSD40120DN56G beside it)",
@@ -322,14 +323,14 @@ MCU_IO = {
     "I2S_MCK": "PF7",       # SAI4_MCLK_B
     "MCU_DM": "PA11",       # OTG_FS_DM -> J9, the brain board's CM5
     "MCU_DP": "PA12",       # OTG_FS_DP
-    # three I2C buses: the two HUSB238 share the fixed address 0x08, so each has its own
+    # three I2C buses: the two port chips keep a bus each (both STUSB4500 at 0x28), as the HUSB238s had
     "PDA_SCL": "PB6", "PDA_SDA": "PB7",          # I2C1 AF4 -> U13, port J1
     "PDB_SCL": "PH7", "PDB_SDA": "PH8",          # I2C3 AF4 -> U14, port J2
     "I2C2_SDA": "PF0", "I2C2_SCL": "PF1",        # I2C2 AF4 -> J4, the optical board's converters only
     # the gain pot on SPI4 (or bit-banged: three plain outputs)
     "POT_CS": "PE11", "POT_SCK": "PE12", "POT_SDI": "PE14",
     "RELAY": "PD8", "JACK_MODE": "PD9",
-    # (PD10 / PD11 were the AP33772S's INT lines; the HUSB238 has none and is polled -- free)
+    # (PD10 / PD11 were the AP33772S's INT lines; the STUSB4500's ALERT is left open and the chip polled -- free)
     "INA_ALERT_N": "PD12",
     "OPT_VBUS_EN": "PD13", "OPT_FAULT_N": "PG2",
     "DATA_SEL": "PG3",      # U17: low = J1's pair to the CM5, high = J2's
@@ -1019,17 +1020,16 @@ def brain_board():
 
     # ── J1/J2: THE PANEL USB-C PORTS -- each one power IN and data, either one alone runs it ──
     # Per port (owner 2026-11-30: a PD controller JLCPCB keeps on its shelf; the AP33772S it
-    # replaces had 21 pieces there). Hynetek HUSB238 application circuit (datasheet p.12), a
-    # P-channel switch on its open-drain GATE, then the ideal diode as before:
-    #   J VBUS --choke-- VBUS node --Q(P-FET switch, GATE via 5k1)-- VOUT node
+    # replaces had 21 pieces there). ST STUSB4500 figure 9 (DS12499 p.25) since 2026-12-04, a
+    # P-channel switch on its open-drain VBUS_EN_SNK, then the ideal diode as before:
+    #   J VBUS --choke-- VBUS node --Q(P-FET switch, EN_SNK via 5k1)-- VOUT node
     #          --Q(ideal diode, LM74700)-- VIN_BUS --> U16's shunt
     # and, off the VBUS node, a Schottky to VSTBY for the logic (see the module note).
     # NO PER-PORT CURRENT OR TEMPERATURE: the shunt, its Kelvin ties and the NTC went with the
     # AP33772S. U16 measures the two ports' sum on VIN_BUS; the owner (2026-11-30): tracking
     # the draw is "helpful but not strictly necessary".
-    # The pair's D+/D- go to U17, not to the HUSB238: its D+/D- are for Apple / BC1.2
-    # detection, which this instrument does not use, and they would hang on the data lines.
-    # Each HUSB238 has a bus to itself: the address is fixed at 0x08.
+    # The pair's D+/D- go to U17: the STUSB4500 has no data pins.
+    # Each port chip has a bus to itself, both at 0x28 (ADDR0 / ADDR1 grounded).
     usb_pair = {}
     for side, j_ref, u_ref, qs, qd, ui, rs, rt, refs_r, refs_c, d_tvs, d_stb, d_esd, clamp_refs, fl_p, fl_d in (
             ("A", "J1", "U13", "Q4", "Q6", "U18", "R70", "RT1",
@@ -1079,38 +1079,84 @@ def brain_board():
         cc1, cc2 = Net("P%s_CC1" % side), Net("P%s_CC2" % side)
         cc1 += j["A5"]
         cc2 += j["B5"]
-        # DFN-10 3 x 3 (HUSB238 datasheet p.4 fig. 2 / table 1; PD_PINOUTS)
-        u = _fix(u_ref, "HUSB238_002DD", "USB PD sink controller, port %s, I2C 0x08: Hynetek "
-                 "HUSB238_002DD (LCSC C7471904). DO NOT SUBSTITUTE: the _002DD (no SOP', next "
-                 "PDO on a mismatch, GATE on from power-up, 150 C OTP -- datasheet p.15); NOT "
-                 "the HUSB238A, whose stocked -BB001 is factory-set for 28 V and this board is "
-                 "built for 20" % side,
-                 "Package_DFN_QFN:DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm", range(1, 12))
-        pgnd += u[11]                          # GND is the land's pad
-        # VIN THROUGH 10 R, WITH THE 1 uF AT THE PIN. The sheet ties VIN to VBUS with 1 uF
-        # (p.4, pin 1); VIN and GATE are rated 30 V (p.7) and the port's SMBJ22A clamps a live
-        # plug at 29.1 V, so the pin gets an RC of its own: 10 R x 1 uF, 3.1 mA of supply
-        # current (p.5) = 31 mV, nothing to the OVP (120 %) or UVP (-2 V) it measures here.
+        # QFN-24 4 x 4, EP 2.7 (ST DS12499 table 1 p.4, the pin list; PD_PINOUTS). THE STUSB4500
+        # SINCE 2026-12-04 (owner: 100 W, 20 V / 5 A a port, decided from documents and not a
+        # bench test): its sink PDOs are settable to 20 V / 5 A (DS12499 3.3.1; UM2650 1.4), where
+        # the HUSB238's request tops at 3.25 A (its datasheet p.10) and its 5 A behaviour over
+        # I2C is not written down anywhere.
+        u = _fix(u_ref, "STUSB4500QTR", "USB PD sink controller, port %s, I2C 0x28: ST "
+                 "STUSB4500QTR (LCSC C2678061). Firmware writes the 20 V / 5 A and 20 V / 3 A "
+                 "sink PDOs at every attach (FIRMWARE_NOTES); with none it asks 20 V at 1 A" % side,
+                 "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm", range(1, 26))
+        pgnd += u[25], u[10]                   # EP and pin 10 GND
+        # VDD THROUGH 10 R, WITH ITS CAP AT THE PIN: VDD is rated 28 V absolute (table 20 p.27)
+        # and the port's SMCJ22A clamps a live plug at 27.8 V at most; the RC keeps the edge off the pin.
+        # ST's figure 9 ties VDD to VBUS with 1 uF.
         vin_pin = Net("P%s_VIN" % side)
-        vin_pin += u[1]
-        _res(refs_r[3], "10R", "port %s HUSB238 VIN series: with the pin's cap, an RC under "
-             "the 30 V rating at a 29.1 V clamp" % side, vbus, vin_pin)
-        cc1 += u[4]                            # Rd is inside, present unpowered (p.11)
-        cc2 += u[5]
-        io["PD%s_SDA" % side] += u[6]
+        vin_pin += u[24]
+        _res(refs_r[3], "10R", "port %s STUSB4500 VDD series: with the pin's cap, an RC under "
+             "the 28 V rating at a 27.8 V clamp" % side, vbus, vin_pin)
+        # DEAD BATTERY: CC1DB / CC2DB on CC1 / CC2 (2.2.2 p.5), so the 5k1 pull-downs are there
+        # with the chip unpowered and a charger turns its 5 V on into a dead instrument
+        cc1 += u[2], u[1]
+        cc2 += u[4], u[5]
+        Net("%s_NC_3" % u_ref).connect(u[3])   # pin 3: "NC ... Floating" (table 1)
         io["PD%s_SCL" % side] += u[7]
-        iset, gdrv = Net("P%s_ISET" % side), Net("P%s_GDRV" % side)
-        iset += u[9]
-        gdrv += u[10]
-        # D+, D- and VSET open: no legacy detection; VSET open = 20 V, the most it asks (p.9)
-        for k in (2, 3, 8):
+        io["PD%s_SDA" % side] += u[8]
+        # RESET (active high), ADDR0, ADDR1 to ground: address 0x28 on each port's own bus
+        # (4.1 p.17); a reset is the register's, never the pin's (it drops the port)
+        pgnd += u[6], u[12], u[13]
+        # ATTACH, POWER_OK3, GPIO, A_B_SIDE, ALERT, POWER_OK2: open drains, not used (figure 9
+        # leaves them open); the chip is polled, as the HUSB238 was
+        for k in (11, 14, 15, 17, 19, 20):
             Net("%s_NC_%d" % (u_ref, k)).connect(u[k])
-        # ISET 22k6 = 3 A (p.10 table 7). WITH NO FIRMWARE it asks for the highest voltage, up
-        # to 20 V, that the charger offers at 3 A or more, else the next one down (p.10, and
-        # _002DD's 'Next PDO'): 20 V from a 60 W charger, 15 V from 45 W, 9 V from 27 W.
-        # Firmware reads what was offered and picks over I2C, which outranks the pins (p.11).
-        _res(refs_r[2], "22k6", "port %s HUSB238 ISET: 3 A (datasheet table 7). DO NOT "
-             "SUBSTITUTE: the table's value, 1 %%" % side, iset, pgnd)
+        gdrv = Net("P%s_GDRV" % side)
+        gdrv += u[16]                          # VBUS_EN_SNK: HV open drain, low = switch on
+        # VBUS_VS_DISCH (pin 18): the chip's VBUS monitor and its receptacle-side discharge.
+        # ST's figure 9 network, value for value: 470 R from VBUS to a node held by a diode and
+        # 1 uF (a peak hold: a dip under load does not read as a detach), 1 k on to the pin --
+        # 1.47 k in the discharge path, 14 mA at 21 V against the pin's 50 mA (2.2.12 p.9)
+        vs_n, vs_p = Net("P%s_VS" % side), Net("P%s_VS_PIN" % side)
+        vs_p += u[18]
+        _res(refs_r[2], "470R", "port %s VBUS monitor / discharge series (ST DS12499 fig. 9 "
+             "R1)" % side, vbus, vs_n)
+        # THE DISCHARGE'S HEAT: on for 288 ms by default (table 18 TDISUSBPDO) with the source
+        # still at up to 21 V: 14.3 mA, 96 mW in the 470 R (0402, 62.5 mW) and 0.2 W in the 1 k
+        # (0603, 0.1 W) for that third of a second -- inside thick film's short-time overload
+        # (2.5 x rated voltage for 5 s, UniOhm's sheet), nothing on average.
+        _res(rs, "1k", "port %s VBUS monitor node to pin 18 (ST fig. 9 R4); 0603 for the "
+             "discharge pulse" % side, vs_n, vs_p, "Resistor_SMD:R_0603_1608Metric")
+        dv = _d("D223" if side == "A" else "D224", "1N4148WT", "port %s VBUS monitor peak hold, "
+                "anode on VBUS (ST fig. 9 D4; LCSC C917006)" % side)
+        vs_n += dv[1]                          # pad 1 = K
+        vbus += dv[2]
+        _cap("C334" if side == "A" else "C335", "2.2uF", "port %s VBUS monitor hold cap (ST "
+             "fig. 9 C4, 1 uF: 2.2 uF 50 V leaves that at 20 V)" % side, vs_n, pgnd, C0805)
+        # DISCH (pin 9): the switched side's discharge. ST's fig. 9 has 1 k (R2); 4k7 here, so
+        # the pulse is 94 mW in an 0402 and not 0.44 W: 4.5 mA at 21 V against the pin's 500 mA
+        # (2.2.5 p.6), and the 10 uF on VOUT still falls from 21 V to vSafe0V's 0.8 V in 155 ms
+        dis = Net("P%s_DISCH" % side)
+        dis += u[9]
+        _res("R335" if side == "A" else "R336", "4k7", "port %s switched-side discharge into "
+             "DISCH (ST fig. 9 R2's place; 4k7 for the pulse's heat)" % side, vout, dis)
+        # the two internal regulators' caps: "1 uF typ. (0.5 uF min., 10 uF max.)" (2.2.13 / 2.2.15)
+        for k, tag, nm in ((21, refs_c[1], "VREG_1V2"), (23, refs_c[2], "VREG_2V7")):
+            n = Net("P%s_%s" % (side, nm))
+            n += u[k]
+            _cap(tag, "1uF", "port %s STUSB4500 %s decoupling, at the pin (1 uF typ.)" % (side, nm),
+                 n, pgnd)
+        # VSYS ON +3V3D: an unplugged port's chip is then still powered, so it answers on its
+        # bus and does not load it (ST DS12499 rev 8 table 3 warning: SCL / SDA are pulled down
+        # with neither VDD nor VSYS present -- on I2C1 that would take U16 with it). 3.0-5.5 V
+        # (table 21); VDD stays on VBUS, which the voltage monitor needs (6.1.1 p.23).
+        # ...through 10 R, so pin 22 and its capacitor are a net of their own at signal width:
+        # +3V3D is drawn 0.55 mm wide and cannot enter a 0.5 mm-pitch row. 0.21 mA idle
+        # (table 22): 2 mV.
+        vsys = Net("P%s_VSYS" % side)
+        vsys += u[22]
+        _res("R337" if side == "A" else "R338", "10R", "port %s STUSB4500 VSYS feed from +3V3D "
+             "(its own RC; keeps the 0.55 mm rail out of the pin row)" % side, v3d, vsys)
+        _cap(refs_c[3], "100nF", "port %s STUSB4500 VSYS bypass, at pin 22" % side, vsys, pgnd)
         q = _pfet(qs, "port %s VBUS switch, P-channel, driven by %s GATE" % (side, u_ref))
         vbus += q["S1"], q["S2"], q["S3"]
         vout += q["D"]
@@ -1121,11 +1167,11 @@ def brain_board():
         # at the 25 V over-voltage trip, so a 12 V zener sits across gate-source: under
         # ~14 V in the divider sets VGS (-4.5 V at 5 V: the FET's 15 mR rating point), over it
         # the zener holds 12.7 V and 5k1 carries (21 - 12.7) / 5k1 = 1.6 mA into GATE (10 mA
-        # max, p.6).
-        _res(refs_r[0], "5k1", "port %s switch gate resistor, GATE to gate (HUSB238 "
-             "datasheet p.12)" % side, gdrv, gate)
+        # max on the HUSB238; the STUSB4500's VOL is given at 3 mA, DS12499 table 22).
+        _res(refs_r[0], "5k1", "port %s switch gate resistor, VBUS_EN_SNK to gate (1.6 mA "
+             "into the pin at 21 V; VOL is given at 3 mA, DS12499 table 22)" % side, gdrv, gate)
         _res(refs_r[1], "49k9", "port %s switch gate-source resistor: holds the P-FET off "
-             "(HUSB238 datasheet p.12)" % side, vbus, gate)
+             "(ST fig. 9 R10's place)" % side, vbus, gate)
         z = _fix(clamp_refs[0], "BZT52C12T-7", "port %s switch gate-source clamp, 12 V "
                  "(LCSC C507911): cathode on the source" % side, "Diode_SMD:D_SOD-523", (1, 2))
         vbus += z[1]                           # KiCad diode land: pad 1 = K
@@ -1134,10 +1180,10 @@ def brain_board():
                 (refs_c[0], "10uF/35V", vbus, "VBUS bulk -- USB-C's 10 uF limit for a sink", C1206),
                 (refs_c[4], "10uF/35V", vout, "switched VOUT bulk, at %s" % ui, C1206)):
             _cap(tag, val, "port %s %s" % (side, why), a, pgnd, fp)
-        # VIN's own cap, AT pin 1: "1 uF ... close to this pin" (HUSB238 datasheet p.4).
+        # VDD's own cap, at pin 24 (ST fig. 9 C3, 1 uF).
         # 2.2 uF 50 V X5R 0805: ~1 uF left at a 20 V contract's DC bias
-        _cap("C330" if side == "A" else "C331", "2.2uF", "port %s HUSB238 VIN (pin 1) bypass, at the "
-             "pin -- the 1 uF the sheet asks, after DC bias" % side,
+        _cap("C330" if side == "A" else "C331", "2.2uF", "port %s STUSB4500 VDD (pin 24) bypass, at the "
+             "pin -- ST's 1 uF, after DC bias" % side,
              vin_pin, pgnd, C0805)
         # the ideal diode: ANODE = this port's VOUT, CATHODE = the shared bus
         ui_p = _fix(ui, "LM74700QDBVRQ1", "port %s ideal-diode controller, SOT-23-6 "
@@ -1154,15 +1200,19 @@ def brain_board():
         vout += qo["S1"], qo["S2"], qo["S3"]
         vin += qo["D"]
         dgate += qo["G"]
-        # ⚠ SMB, NOT THE SOD-123FL SMF24A (voltage_check, 2026-11-13). The SMF24A clamps a
-        # live plug at 37.4 V and an SMF22A at 33.5 V; the SMBJ22A's 16.9 A IPP puts it at
-        # 29.1 V for the same surge (Littelfuse SMBJ datasheet p.2). Behind it now: the
-        # HUSB238's VIN and GATE, 30 V absolute (datasheet p.7) -- VIN behind its own 10 R /
-        # 1 uF, GATE behind 5k1 and the gate zener -- the P-FET's 40 V and L202's 30 V.
-        d = _d(d_tvs, "SMBJ22A", "port %s VBUS clamp, 600 W, 22 V standoff over the 21 V "
-               "contract, 29.1 V at a live plug (LCSC C224015). DO NOT SUBSTITUTE: the SMBJ22A's "
-               "29.1 V clamp stays under the HUSB238's 30 V and L202's 30 V; an SMF24A, "
-               "SMF22A or SMBJ24A does not" % side, "Diode_SMD:D_SMB")
+        # ⚠ SMCJ22A SINCE THE STUSB4500 (2026-12-04): its VDD, VBUS_VS_DISCH, DISCH and
+        # VBUS_EN_SNK are 28 V absolute (DS12499 table 20 p.27), where the HUSB238's were 30 V.
+        # EIC Semicon SMCJ series p.2 (the same figures as Littelfuse's): SMCJ22A breaks down at 24.4-26.9 V and clamps 35.5 V at
+        # 42.3 A (1.5 kW), so at the live plug's 4.3 A (voltage_check) it is at most
+        # 26.9 + 4.3 x (35.5 - 26.9) / 42.3 = 27.8 V; the 600 W SMBJ22A that was here reaches
+        # 29.1 V on the same sum. NOT a 20 V part (SMBJ20A, 26.3 V): its 20 V stand-off is under
+        # the contract's 21 V. On top of the clamp every one of those pins has resistance in
+        # front of it: VDD 10 R and its cap, pin 18 470 R + 1 k and the hold cap, DISCH 4k7,
+        # VBUS_EN_SNK 55 k with the switch off.
+        d = _d(d_tvs, "SMCJ22A", "port %s VBUS clamp, 1.5 kW, 22 V stand-off over the 21 V "
+               "contract, 27.8 V at most at a live plug (LCSC C3015346, EIC Semicon; Littelfuse's C2760752 has no footprint in the fab's library, so its placement could not be previewed). DO NOT "
+               "SUBSTITUTE a 600 W part: the SMBJ22A reaches 29.1 V, over the STUSB4500's "
+               "28 V" % side, "Diode_SMD:D_SMC")
         vbus_j += d[1]                         # at the connector, ahead of the choke
         gnd_j += d[2]
         if POWER_SIZING:
@@ -1198,8 +1248,8 @@ def brain_board():
     thru_dp, thru_dm = usb_pair["A"]
     for bus, refs in (("PDA", ("R80", "R81")), ("PDB", ("R82", "R83"))):
         for net, ref in zip((io[bus + "_SCL"], io[bus + "_SDA"]), refs):
-            _res(ref, "10k", "%s pull-up to +3V3D -- 10k, not 4k7: an unplugged port's "
-                 "HUSB238 is UNPOWERED and this is what it is back-fed through" % net.name,
+            _res(ref, "10k", "%s pull-up to +3V3D, 10k (the port chip is powered from VSYS "
+                 "whether or not its port is plugged)" % net.name,
                  net, v3d)
 
     # ── J3: the panel data to the CM5's gadget port; J9: this MCU to a CM5 host port ──
@@ -2325,10 +2375,10 @@ def brain_board():
     for k in range(2):
         # 35 V ON THE 21 V RAIL = 1.67x, UNDER THE RULE's 2x: ACCEPTED (manual review M4,
         # 2026-11-30). Bulk only -- no regulator's minimum capacitance depends on them -- and
-        # 35 V clears the 29.1 V the port clamps (D11 / D15) allow at a live plug.
+        # 35 V clears the 27.8 V the port clamps (D11 / D15) allow at a live plug.
         _cap("C%d" % (92 + k), "22uF/35V", "VIN_BUS bulk -- the brain board's boost carries "
              "its own input caps. 35 V on the 21 V rail (1.67x) accepted, M4 2026-11-30: bulk "
-             "only, no regulator minimum depends on it, 35 V clears the 29.1 V clamp peak",
+             "only, no regulator minimum depends on it, 35 V clears the 27.8 V clamp peak",
              vin, pgnd, C1210)
     _cap("C96", "100nF/50V", "VIN_BUS HF bypass", vin, pgnd)
     _cap("C97", "100nF/50V", "VIN_BRAIN HF bypass at J10", vin_brain, pgnd)
@@ -2342,10 +2392,10 @@ def brain_board():
     # (C882863 7.1): with +5V_OPT off (minimal mode, and through reset) their IOVDD is 0 V, and
     # this INA226 -- the minimal-mode power monitor -- sat on that bus with 4k7 pull-ups to +3V3D:
     # 3.3 V into five dead converters, and a clamped bus the monitor could not be read over. On
-    # I2C1 it shares the bus with U13 (0x08; 0x40 here), a HUSB238, whose SDA/SCL are rated -0.3 to 6 V
-    # absolute (datasheet p.7). ⚠ NOT STATED there: what an UNPOWERED HUSB238 does to the bus
-    # (an unplugged port's chip has no supply). First-board check: with J1 empty and J2
-    # powering the board, I2C1 idles high and U16 answers (open_items).
+    # I2C1 it shares the bus with U13 (0x28; 0x40 here), an STUSB4500, whose I/O pins are rated
+    # 6 V absolute (DS12499 table 20) and whose VSYS is on +3V3D, so the chip is powered and off
+    # the bus with its port empty. First-board check: with J1 empty and J2 powering the board,
+    # I2C1 idles high and both U13 and U16 answer (open_items).
     u16 = _fix("U16", "INA226AIDGSR", "brain-board volts and amps, I2C1 (PDA bus) at 0x40 (LCSC C49851)",
                "Steel:MSOP-10_3x3mm_P0.5mm_Tight", range(1, 11))
     gnd += u16[1], u16[2], u16[7]              # A1, A0 low: 0x40; GND
@@ -2662,25 +2712,41 @@ FIRMWARE_NOTES = [
     "reset (GPIO25 -> NRST low) before raising its own clocks or the eMMC writes, and release U1 "
     "only under SWD connect-under-reset, so U1's core stays halted at reset clocks while it is "
     "flashed. Peak CM5 and running U1 never overlap at the port.",
-    # U13 / U14 are Hynetek HUSB238_002DD since 2026-11-30 (owner: a part JLCPCB keeps on its
-    # shelf). The register map is NOT in the datasheet LCSC serves; it is taken from Adafruit's
-    # Adafruit_HUSB238 driver, which cites Hynetek's "HUSB238 Register Information".
-    "PD CONTROLLERS ARE HUSB238 (I2C 0x08, one per bus: U13 on I2C1, U14 on I2C3). NO INTERRUPT "
-    "PIN: poll PD_STATUS1 (0x01; bit 6 attached, bits 5:3 the last command's response) and "
-    "PD_STATUS0 (0x00; 7:4 contract volts 1=5 2=9 3=12 4=15 5=18 6=20, 3:0 amps code) every 10 ms. "
-    "WHAT THE CHARGER OFFERS: SRC_PDO_5V..20V at 0x02..0x07, bit 7 = offered, bits 3:0 amps code "
-    "(0 0.5, 1 0.7, 2 1.0, 3 1.25, 4 1.5, 5 1.75, 6 2.0, 7 2.25, 8 2.5, 9 2.75, 10 3.0, 11 3.25, "
-    "12 3.5, 13 4.0, 14 4.5, 15 5.0 A); the budget is volts x amps of the PDO in force. TO CHANGE: "
-    "write SRC_PDO (0x08) bits 7:4 (1 5 V, 2 9 V, 3 12 V, 8 15 V, 9 18 V, 10 20 V), then 0x01 to "
-    "GO_COMMAND (0x09); 0x04 there re-reads the offer, 0x10 is a hard reset. Register map from "
-    "Adafruit's driver, not Hynetek's own document: confirm each on the first board (open_items).",
-    "WITH NO FIRMWARE the HUSB238 negotiates by itself at attach: the highest voltage up to 20 V "
-    "(VSET open) offered at 3 A or more (ISET 22k6), else the next one down, and it turns the "
-    "port switch (Q4 / Q5) on from power-up (the _002DD option, datasheet p.15). It opens the "
-    "switch itself at 120 % of the contract voltage, at contract - 2 V, and at 150 C die.",
-    "A PORT CARRIES 3 A AT MOST from the pins' request (60 W at 20 V); never budget a port above "
-    "the PDO in force, nor above 3.25 A whatever the charger offers (J1 / J2, FL1 / FL2 and the "
-    "switch are sized for it). A CHARGER PULLED WHILE PLAYING: the other port carries the load at "
+    # U13 / U14 are ST STUSB4500 since 2026-12-04 (owner: 100 W a port, decided from documents).
+    # Registers from ST UM2650 rev 3 "The STUSB4500 software programming guide" (sections in
+    # brackets) and DS12499; the study with page numbers is quoted in docs/board-behaviour-validation.md.
+    "PD CONTROLLERS ARE STUSB4500 (I2C 0x28, one per bus: U13 on I2C1, U14 on I2C3; ALERT not "
+    "wired, poll every 10 ms). First access no sooner than 30 ms after the chip powers (DS12499 "
+    "TLOAD); wait 500 ms after an attach before trusting the status (UM2650 1.7). THE SINK PDOs "
+    "ARE WRITTEN BY FIRMWARE AT EVERY ATTACH, to the volatile registers, never to the NVM (1000 "
+    "write cycles, byte map not published): PDO count 3 to DPM_PDO_NUMB (0x70); PDO2 (0x89-0x8C, "
+    "little-endian) = 20 V / 3 A = 0x0006412C; PDO3 (0x8D-0x90) = 20 V / 5 A = 0x000641F4 (bits "
+    "19:10 volts in 50 mV, 9:0 amps in 10 mA; UM2650 1.4). Writing them negotiates nothing: when "
+    "PE_FSM (0x29) reads 0x18 (sink ready) send a PD soft reset -- 0x0D to TX_HEADER_LOW (0x51), "
+    "then 0x26 to PD_COMMAND_CTRL (0x1A) (UM2650 1.5) -- and read the result back from "
+    "RDO_REG_STATUS (0x91-0x94: object position 31:28, operating current 19:10, maximum 9:0, "
+    "10 mA units; UM2650 1.8). The chip matches its highest PDO first and only a source PDO of "
+    "the SAME voltage with AT LEAST the sink PDO's current (DS12499 3.3.2): 100 W charger on a "
+    "5 A cable -> PDO3, 5 A; 60 / 65 W charger or a 3 A cable -> PDO2, 3 A; a charger with no "
+    "20 V PDO matches neither and stays at 5 V with the mismatch flag (object position 1) -- "
+    "then rewrite PDO2 to the best the charger listed (15 V, then 9 V; its offer is in the RX "
+    "buffer 0x31-0x4E right after negotiation, UM2650 1.9) and soft-reset again. The chip "
+    "reloads its NVM defaults whenever it loses BOTH supplies; VSYS is on +3V3D, so that is "
+    "only a full power-down, but write the PDOs on every attach all the same. Never use "
+    "RESET_CTRL (0x23) on the port that is carrying the board: it drops VBUS for about a second.",
+    "WITH NO FIRMWARE the STUSB4500 negotiates by itself at attach from its factory NVM (5 V / "
+    "1.5 A, 15 V / 1.5 A, 20 V / 1.0 A; DS12499 table 18): 20 V from a 60 W or 100 W charger "
+    "with an operating current of 1.0 A, and it turns the port switch (Q4 / Q5) on at attach, "
+    "at 5 V, before any contract (POWER_ONLY_ABOVE_5V = 0). UNTIL THE RDO READS BACK, BUDGET "
+    "THE PORT AT 20 W: the boost and the motors stay off (BRAIN_EN low) until firmware has "
+    "written the PDOs, renegotiated and read the request. It opens the switch itself outside "
+    "its VBUS window (contract -20 % / +10 % by default).",
+    "A PORT CARRIES 5 A AT MOST (100 W at 20 V) and only on a contract whose RDO reads 5 A -- "
+    "the charger offers 5 A only on a 5 A-marked cable; never budget a port above the RDO in "
+    "force (J1 / J2 and FL1 / FL2 are rated 5 A, the switch and the copper are sized for it). "
+    "ONE PORT CARRIES: with two chargers keep the second on a lower voltage so its ideal diode "
+    "blocks; the trunk and the boost input stay capped at 6.5 A. A CHARGER PULLED WHILE PLAYING: "
+    "the other port carries the load at "
     "once (the ideal diodes); U16's ALERT (PD12) is the fast signal, the 10 ms poll the slow one "
     "-- shed the lights first, then act on the owner's order (motors and sensors, the service "
     "port's device, the UI, the lights).",
@@ -2802,13 +2868,13 @@ BOARD_NOTES = {
                     "why": "the isolated audio corner's 1 mm moat (lead 2026-11-13)"}] if MERGED else [],
     "open_items": [
         "brain board: the 24 V boost and the power button move there (harness.BRAIN_POWER / BRAIN_SIGNAL); its VIN input soft-starts behind BRAIN_EN",
-        "U13 / U14 are HUSB238_002DD (Hynetek, C7471904; owner 2026-11-30, a part JLCPCB keeps on its shelf). Three things its datasheet does not settle, to read on the first board: (1) the REGISTER MAP in FIRMWARE_NOTES is the Adafruit_HUSB238 driver's, not a Hynetek document -- read 0x00..0x09 against a charger of known PDOs before trusting it; (2) with J1 (or J2) empty its HUSB238 is unpowered on a pulled-up bus: confirm SDA / SCL sit at 3.3 V and the MCU's read just NACKs (the datasheet gives no unpowered-pin leakage; each chip has a bus to itself, so a stuck bus costs that port's readout only, never the power path); (3) ISET 22k6 asks for 3 A and VSET open for the highest PDO up to 20 V -- confirm the contract a 5 V-only, a 9 V and a 20 V charger each get. docs/board-bringup-diagnostics.md, 'PD sinks (HUSB238) first-board checks'",
+        "U13 / U14 are STUSB4500QTR (ST, C2678061; owner 2026-12-04, for 100 W, chosen from documents). FIRST-BOARD CHECKS: (1) a 100 W charger on a 5 A cable -- after firmware's PDO write and soft reset RDO_REG_STATUS reads object position of the 20 V / 5 A PDO and 500 in the current field; on a 3 A cable, and on a 65 W charger, 300; (2) a 5 V-only, a 9 V and a 15 V charger each end on the contract FIRMWARE_NOTES says; (3) with J1 (or J2) empty that port's chip still answers at 0x28 (VSYS on +3V3D) and the other bus is untouched; (4) before firmware acts the port sits at 20 V with the load under 1 A; (5) a soft reset sent outside sink-ready is reported ignored by users -- confirm the PE_FSM 0x18 gate; (6) a charger listing two 20 V PDOs (3 A and 5 A): confirm it lands on 5 A. docs/board-bringup-diagnostics.md, 'PD sinks first-board checks'",
         "J4 / J240 ribbon headers sourced 2026-11-17 (HX PZ1.27-2x10P TP C41376042, JXTCONN A127M05-0B30P51-H10A40 C41427104), both SMD as their lands, NOT shrouded (none stocked at 1.27 mm): J240's pinout is rotation-safe instead (harness.CONN_RIBBON -- a turned plug lands every rail on itself); keep the pin-1 silk. The optical board's end mirrors J4's pinout",
         "J4 ribbon: 12.288 MHz BCLK + five lanes over the ribbon -- keep it short (optical top panel to this board) and series-terminate the clock at its source (SAI1 SCK pin)",
         "the +X endplate pocket (branner) is cut from elec/brain_board.pocket.json: regenerate it whenever the parts within 19 mm of the panel edge move",
         "A16 voltage declarations: voltage_check has output_power / output_signal seeds; merge them into one brain_board entry",
         "F204 (2920L200/60GR, 2 A hold / 4 A trip, approved 2026-11-14): measure the motors' sub-second step peaks on the first board (output-side INA226 or a scope) -- the hold was chosen on the ~0.4 A ten motors draw moving",
-        "Q4 / Q5 gate drive (M19): the P-FET (DMP4015SPS-13) is pulled on by the HUSB238's open-drain GATE through 5k1 against 49k9 gate-source, clamped by a 12 V zener: Vgs is 0.91 x VBUS up to the clamp -- 4.5 V on a 5 V charger (15 mohm rated at -4.5 V; Vth -1.5..-2.5 V), 8.2 V at 9 V, 12 V from 15 V up. Measure PA_VBUS - PA_GATE (and PB) on a 5 V charger at the load firmware allows there, and on a 20 V one at 3 A: >= 4 V and 10..13 V pass",
+        "Q4 / Q5 gate drive (M19): the P-FET (DMP4015SPS-13) is pulled on by the STUSB4500's open-drain VBUS_EN_SNK through 5k1 against 49k9 gate-source, clamped by a 12 V zener: Vgs is 0.91 x VBUS up to the clamp -- 4.5 V on a 5 V charger (15 mohm rated at -4.5 V; Vth -1.5..-2.5 V), 8.2 V at 9 V, 12 V from 15 V up. Measure PA_VBUS - PA_GATE (and PB) on a 5 V charger at the load firmware allows there, and on a 20 V one at 5 A: >= 4 V and 10..13 V pass",
         "boost bulk counts (2 in, 5 out at 22uF/50V 2220) assume 50 % DC-bias retention at 24 V, 70 % at 20 V: PSA publishes no curve -- measure one part",
         "audio isolation: B0509S-1WR3 (YLPTEC) 11..111 mA: R60 (1k2) holds the 10 % minimum with the converters' clocks halted; measure the clock-halted audio-side draw on the first board (no maker publishes a MINIMUM for it), and the RUNNING draw: accepted at 88-89 mA of 111 mA on summed datasheet maxima, 44 % on typicals (M33, 2026-11-30)",
         "Q202 during a PD voltage step (M16, 2026-11-30): C249 (470 nF, gate-drain) and C248 (1 uF, gate-source) divide a VIN_BRAIN rise onto the gate (0.32 x dV, 147 ms decay), so a 5 -> 20 V step can turn Q202 partly on with BRAIN_EN low. Scope VIN_SW during the first 20 V request with BRAIN_EN low, and the port current at switch-on with the connector board attached (3.2 A nominal for 13 ms against a 3.25 A contract)",
@@ -2823,8 +2889,8 @@ BOARD_NOTES = {
 
 # (net, from-prefix or None, to-prefix or None) -> (amps or None = keep, source class, citation).
 # First match wins. Refs are the merged board's (brain.py's +200).
-_PD = ("PD request capped at 3.25 A a port (choice A, lead 2026-11-20): 65 W at 20 V; PD's 9 V and "
-       "15 V fixed PDOs are 3 A at most; the BOM charger is 65 W, so a 5 A contract is never met")
+_PD = ("PD request up to 5 A a port (owner 2026-12-04: 100 W, 20 V / 5 A; STUSB4500 sink PDO 20 V "
+       "/ 5 A, DS12499 3.3.1), PD's ceiling for a fixed 20 V PDO; 9 V and 15 V PDOs are 3 A at most")
 # +5V_CM5 AT THE MODULE'S CONNECTOR (manual review M32, 2026-11-30): the declared 4.0 A enters
 # the CM5 over six DF40 contacts, 0.67 A each, and the catalogue rates a DF40C contact at 0.3 A.
 # That is the module's own pin allocation, not a choice this board makes.
@@ -2835,17 +2901,17 @@ _CM5_5V_PINS = (
     "own pin allocation -- a carrier cannot add 5 V contacts to the module's connector -- not "
     "this board's choice (M32, 2026-11-30); the budgeted load is 3.2 A, 0.53 A a contact")
 _AMPS_AUDIT = [
-    ("PA_VBUS_J", None, None, (3.25, 1, _PD + "; the socket's four VBUS pins are one end")),
-    ("PB_VBUS_J", None, None, (3.25, 1, _PD + "; the socket's four VBUS pins are one end")),
-    ("PA_VBUS", None, None, (3.25, 1, _PD)), ("PB_VBUS", None, None, (3.25, 1, _PD)),
-    ("PA_VOUT", None, None, (3.25, 1, _PD)), ("PB_VOUT", None, None, (3.25, 1, _PD)),
-    ("VIN_BUS", "Q6.", None, (3.25, 1, _PD + ": port A's share into the OR")),
-    ("VIN_BUS", "Q7.", None, (3.25, 1, _PD + ": port B's share into the OR")),
+    ("PA_VBUS_J", None, None, (5.0, 1, _PD + "; the socket's four VBUS pins are one end")),
+    ("PB_VBUS_J", None, None, (5.0, 1, _PD + "; the socket's four VBUS pins are one end")),
+    ("PA_VBUS", None, None, (5.0, 1, _PD)), ("PB_VBUS", None, None, (5.0, 1, _PD)),
+    ("PA_VOUT", None, None, (5.0, 1, _PD)), ("PB_VOUT", None, None, (5.0, 1, _PD)),
+    ("VIN_BUS", "Q6.", None, (5.0, 1, _PD + ": port A's share into the OR")),
+    ("VIN_BUS", "Q7.", None, (5.0, 1, _PD + ": port B's share into the OR")),
     ("VIN_BUS", "Q8.", "R112", (1.5, 1, "the service port's PC 5 V: the Type-C 1.5 A Rp advertisement we accept")),
     ("VIN_BUS", "Q8.", "D24", (0.5, 3, "the standby feed's share: declared, unmeasured")),
     ("SVC_VBUS", "J7.", None, (1.5, 1, "Type-C 1.5 A Rp advertisement accepted from a PC")),
     ("SVC_VBUS", "U36.", None, (1.4, 1, "U36 TPS259470A ILM R43 2k74: ILIM max 1.39 A (SLVSFC9 p8, scaled)")),
-    ("VIN_BRAIN", None, None, (6.5, 1, "the two ports' 3.25 A contracts ORed (LM74700) -- " + _PD)),
+    ("VIN_BRAIN", None, None, (6.5, 1, "the boost's input cap (U220, VIN_SW): one port carries at a time (FIRMWARE_NOTES), 5 A at most, plus the service port's share -- " + _PD)),
     ("VIN_SW", None, "R309", (6.5, 1, "the boost's input: all of VIN_BRAIN")),
     ("VIN_SW", None, "R308", (None, 2, "LM5122 VIN filter: microamps")),
     ("+24V", None, "F204", (2.0, 1, "F204 2920L200/60GR PPTC: 2 A HOLD (it trips above; 4 A is the trip)")),
@@ -2909,7 +2975,7 @@ _L202 = ("U205 TPS552892 buck-boost, R313 13 mR limit 3.85 A; L202 4.7 uH at 400
          "both SW nodes")
 _L1 = ("U5 LMR33640 4 A rated output (TI SNVSB99C); L1 4.7 uH at 1 MHz: dI = 5 x (1 - 5/20) / "
        "(4.7 uH x 1 MHz) = 0.80 A at 20 V in; I_rms = sqrt(4^2 + 0.80^2/12) = 4.01 A")
-_L204 = ("U220 LM5122 boost, input capped at 6.5 A (VIN_SW: the two 3.25 A PD contracts); L204 "
+_L204 = ("U220 LM5122 boost, input capped at 6.5 A (VIN_SW; one 5 A PD contract is the most a port brings); L204 "
          "10 uH at 250 kHz (R300 36k5): dI = Vin D / (L f), worst at Vin = 12 V, D = 0.5: 2.4 A; "
          "I_rms = sqrt(6.5^2 + 2.4^2/12) = 6.54 A (TI SNVS954H 8.2.2)")
 _ISO = ("U30 B0509S-1WR3: 1 W at 9 V out = 0.111 A (Mornsun datasheet, rated output); the load is "
@@ -3645,17 +3711,17 @@ if __name__ == "__main__":
         **({"U221": {"5": "IN"}} if CM5_PROTECT == "efuse" else    # TPS25947 SLVSFC9C Table 5-1
            {"U221": {"1": "VIN", "2": "VIN", "4": "VBIAS"}}),
         "U220": {"5": "VIN", "17": "VCC"},
-        # batch 3 (2026-11-17) -- every IC on a rail is now declared. HUSB238 datasheet p.4
-        # table 1: 1 VIN is its only supply (through 10R, 2.2uF at the pin). PCM1808 SLES177B p.3: 3 VCC (5 V analog), 4 VDD
+        # batch 3 (2026-11-17) -- every IC on a rail is now declared. STUSB4500 DS12499 table 1:
+        # 24 VDD (through 10R, 2.2uF at the pin), 22 VSYS (+3V3D, 100 nF). PCM1808 SLES177B p.3: 3 VCC (5 V analog), 4 VDD
         # (3.3 V digital); 1 VREF is a reference decoupling node, not a supply. TPS552892-Q1
         # SLVSGT7 pp.3-4 Table 5-1: 7 VIN, 11 VOUT (the boost side's output caps close the
         # hot loop), 18 VCC ("more than 4.7 uF"); 12 ISP / 13 ISN are sense. AP2114H BCD Rev.
         # 2.2 p.3 (SOT-223 H): 3 VIN, 2 VOUT. B0509S-1WR3 YLPTEC B_S-1WR3 rev A2.1 p.4: 2 +Vin,
         # 4 +Vout. U5 LMR33640DDDAR (DDA) SNVSB99C p.4 Table 6-1: 2 VIN, 6 VCC (1 uF); 3 EN
         # on VSTBY is a strap.
-        # HUSB238 datasheet p.4 table 1: 1 VIN, "1 uF ... close to this pin"
-        "U13": {"1": "VIN"},
-        "U14": {"1": "VIN"},
+        # STUSB4500 DS12499 p.4 table 1: 24 VDD, 22 VSYS (fig. 9: 1 uF at VDD)
+        "U13": {"24": "VDD", "22": "VSYS"},
+        "U14": {"24": "VDD", "22": "VSYS"},
         "U2": {"3": "VCC", "4": "VDD"},
         "U205": {"7": "VIN", "11": "VOUT", "18": "VCC"},
         "U21": {"3": "VIN", "2": "VOUT"},

@@ -3429,3 +3429,22 @@ Nothing changes at assembly. The collars' and plugs' spring grooves, and the dra
 - The groove is the true round arc now (it was 32 flats). Each part's volume moved by under 0.6 mm3, so already-printed collars and plugs are the same parts.
 - The thread fits (groove diameters and clearances) are unchanged.
 - All ten collars and ten plugs build in about 70 s where they took about 20 minutes.
+
+## Optical comb: the screw moves to the +Y end (2026-12-04)
+
+Owner: the screw that holds the comb goes to the +Y side, so the -Y side stays clear for the picking hand.
+
+- The lid now hooks at -Y (a flat tab, 1.2 thick, under a printed lip on the plinth) and screws at +Y (one M3 x 10 into a heat-set insert in a boss, world (-25.63, 72.25)). Fit it: hook the -Y tab, swing the +Y end down, one screw.
+- The -Y lip reaches 4.2 past the board's end (the old boss reached 13.4) and tops out 3.0 over the board, under the lid's own top.
+- The board ends 2.0 earlier at +Y (world y 68.0) and its round locating hole is at world y 65.25 (bronner, agreed 12-04; in `elec/geom/optical_board.geom.json` since 86a083a4).
+- Checked on that board: no overlap between lid, deck piece and board; the insert keeps 1.6 of plastic on both sides.
+
+## Spring gauge: relieved ends, use it mouth down (2026-12-04)
+
+Found on the wood bench: with the screw tip set on the first gauge, the keyplate stopped about 10 mm from the endplate; it should reach 16.5.
+
+- **Cause:** the collar's grip wall has two bumps at its sides (the stack screws' channels), outside the gauge's bore. The gauge could not pass them and stopped on their ends, 9.6 mm short of the collar's stop flange.
+- **Fix:** over the last 10.6 mm at each end the gauge keeps only its crown (about 120 degrees of arc), which passes between the bumps and bears on the flange. Both ends are alike, so it cannot go on backwards.
+- **Use:** saddle it on the spring from above, mouth down, so the crown sits between the bumps. Both grip walls disappear inside it and each end touches a flange: flange face to flange face is 110.1 mm. The keyplate then stops 16.5 mm from the endplate (15.5 after the half-turn back-off).
+- **A gauge of the first kind** can be kept: saw it to 100.5 mm. Resting on the bumps' ends it then sets the same position.
+- **Checked:** `py -3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).

@@ -69,6 +69,9 @@ SPEEDS = ((300, 230), (600, 230), (1000, 230), (1500, 230), (600, 0), (1200, 0))
 TESTS = ("current", "lag", "speed")
 HOME_TOL_CENTS = 0.5                    # a home this close is home (lead, 11-25): in counts below
 WINDOW, SETTLE = 0.6, 0.4                # s: polled through a move, then left to settle
+STALL_FRAC = 0.5                        # a move that misses by over half its length stalled
+RUN_TOL = 4 * STEP                      # the shaft may shift this much when the loop closes
+RUN_WATCH = 0.5                         # s the encoder is watched after the loop closes
 
 
 class Abort(RuntimeError):
@@ -159,15 +162,18 @@ class Rig:
         return dict(target=rel, rpm=rpm, acc=acc, t90=t90, polls=len(enc),
                     arrived=(arr[0] - t0) if arr and t0 else None,
                     miss=miss, steps_lost=int(round(miss / STEP)),
-                    up=(span * self.sign) > 0)
+                    up=(span * self.sign) > 0,
+                    stalled=abs(span) > 4 * STEP and abs(miss) > STALL_FRAC * abs(span))
 
     def tone(self, rpm, acc, reps):
         """Whole tones out and straight back, raising then lowering: the nut never walks."""
         out = []
         for _ in range(reps):
             for d in (self.hi, self.lo):
-                out.append(dict(self.move(d, rpm, acc), leg="out"))
-                out.append(dict(self.move(0, rpm, acc), leg="back"))
+                for target, leg in ((d, "out"), (0, "back")):
+                    out.append(dict(self.move(target, rpm, acc), leg=leg))
+                    if out[-1]["stalled"]:      # the answer for this setting; a repeat only piles
+                        return out              # lost steps into the board's own position
         return out
 
     # ── the tests ──
@@ -183,6 +189,17 @@ class Rig:
             lost = sum(abs(x["steps_lost"]) for x in r)
             print("  %4d mA: %d step(s) lost over %d moves, worst miss %+.0f counts"
                   % (ma, lost, len(r), max((x["miss"] for x in r), key=abs)), flush=True)
+            if r[-1]["stalled"]:
+                # the first full stall ends the test: every lower current stalls too, and each
+                # stalled move is a whole tone the board believes it made (2026-12-04: twelve
+                # repeats at 500 / 300 / 200 mA, 1150 steps, then 11 mm of raise at restore)
+                print("  %4d mA: STALLED (a %s move ended %+.0f counts from its target); lower "
+                      "currents not run" % (ma, "raising" if r[-1]["up"] else "lowering",
+                                            r[-1]["miss"]), flush=True)
+                self.current(servo.DEFAULT_MA)
+                time.sleep(0.3)
+                self.move(0, LAG_RPM, LAG_ACC)
+                break
         self.current(servo.DEFAULT_MA)
         return rows
 
@@ -197,9 +214,10 @@ class Rig:
                 r = [dict(x, ma=ma) for x in self.tone(rpm, acc, reps)]
                 rows += r
                 t9 = [x["t90"] for x in r if x["t90"] is not None]
-                print("  %4d mA %4d rpm acc %3d: t90 %s ms, %d step(s) lost"
+                print("  %4d mA %4d rpm acc %3d: t90 %s ms, %d step(s) lost%s"
                       % (ma, rpm, acc, "%.1f" % (1e3 * st.mean(t9)) if t9 else "-",
-                         sum(abs(x["steps_lost"]) for x in r)), flush=True)
+                         sum(abs(x["steps_lost"]) for x in r),
+                         "  STALLED, not repeated" if r[-1]["stalled"] else ""), flush=True)
         self.current(servo.DEFAULT_MA)
         return rows
 
@@ -299,30 +317,74 @@ def home_closed(rig: Rig, tries: int = 4):
         raise Abort("home missed by %+d counts (%.2f cents)" % (e - rig.home, cents(e - rig.home)))
 
 
+def agree(rig: Rig):
+    """Make the board's own position agree with the encoder, where the shaft now stands, and keep
+    home. In SR_OPEN the board counts the steps it SENT; every lost step stays in that count, and
+    the moment the loop closes it drives the shaft there (2026-12-04, wood bench: 1150 lost steps,
+    then +92388 counts = 11.3 mm of raise at full current, and a broken string). SET_ZERO zeroes
+    the axis and the reading together (servo.SET_ZERO; run() relies on it in this same mode)."""
+    rel = rig.enc() - rig.home
+    rig.m.set_zero()
+    time.sleep(0.3)
+    e = rig.enc()
+    if abs(e) > RUN_TOL:
+        raise Abort("the zero did not take (the encoder reads %+d after it)" % e)
+    rig.home, rig.off = e - rel, 0.0
+
+
+def watch_closed(rig: Rig, e0: int):
+    """The loop has just closed: the shaft must stay where it was. If it runs, coils off at once."""
+    end = time.monotonic() + RUN_WATCH
+    while time.monotonic() < end:
+        e = rig.enc()
+        if abs(e - e0) > RUN_TOL:
+            rig.enable(False)
+            raise Abort("the shaft ran %+d counts when the loop closed: COILS SWITCHED OFF" % (e - e0))
+        time.sleep(0.02)
+
+
 def restore(rig: Rig):
-    """Back to how the motor is run everywhere else. Every step tried even if one fails, except
-    the zero: zeroing where the shaft is only makes sense AT home. After a failed homing the zero
-    is skipped and the shaft's place from home printed, so the start can still be found
-    (2026-11-25: a zero at -3724 lost it)."""
-    homed = []
-    steps = (("mode 5", lambda: rig.mode(servo.SR_VFOC)),
-             ("current", lambda: rig.current(servo.DEFAULT_MA)),
-             ("enable", lambda: rig.enable(True)),
-             ("home", lambda: rig.home is not None and (home_closed(rig), homed.append(1))),
-             ("zero", lambda: homed and rig.m.set_zero()))
-    bad = []
-    for name, fn in steps:
+    """Back to how the motor is run everywhere else -- but never by letting the board drive to a
+    position of its own. Before the loop closes the board's axis is made to agree with the encoder
+    (agree); if that cannot be done the coils go OFF and stay off, in SR_vFOC, for a person to zero.
+    After the loop closes the encoder is watched and the coils cut if the shaft runs. Then home by
+    the encoder and a zero AT home only: after a failed homing the zero is skipped and the shaft's
+    place from home printed, so the start can still be found (2026-11-25: a zero at -3724 lost it)."""
+    homed, bad, safe = [], [], [rig.home is None]     # no home: no move was made, nothing to undo
+
+    def step(name, fn):
         try:
             fn()
+            return True
         except BaseException as e:                     # a second Ctrl-C must not skip mode 5
             bad.append("%s: %r" % (name, e))
+            return False
+
+    if rig.home is not None:
+        safe[0] = step("axis to encoder", lambda: agree(rig))
+    if not safe[0]:
+        step("coils off", lambda: rig.enable(False))
+    e0 = []
+    step("read", lambda: e0.append(rig.enc()))
+    step("mode 5", lambda: rig.mode(servo.SR_VFOC))
+    step("current", lambda: rig.current(servo.DEFAULT_MA))
+    if safe[0]:
+        step("enable", lambda: rig.enable(True))
+        if e0 and rig.home is not None:
+            safe[0] = step("hold", lambda: watch_closed(rig, e0[0]))
+        if safe[0] and rig.home is not None:
+            step("home", lambda: (home_closed(rig), homed.append(1)))
+            if homed:
+                step("zero", lambda: rig.m.set_zero())
+    else:
+        bad.append("COILS LEFT OFF: zero the motor by hand before enabling it")
     if rig.home is not None and not homed:
         try:
             bad.append("NOT zeroed: the shaft is %+d counts from the start" % (rig.enc() - rig.home))
         except BaseException as e:
             bad.append("NOT zeroed; the encoder did not answer (%r)" % e)
-    print("motor restored: SR_vFOC, %d mA, enabled%s" % (servo.DEFAULT_MA,
-          "" if not bad else " -- BUT: " + "; ".join(bad)))
+    print("motor restored: SR_vFOC, %d mA, %s%s" % (servo.DEFAULT_MA,
+          "enabled" if safe[0] else "COILS OFF", "" if not bad else " -- BUT: " + "; ".join(bad)))
     return bad
 
 

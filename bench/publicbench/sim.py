@@ -35,6 +35,14 @@ class SimServo(threading.Thread):
         self.active = True                              # 0x8C's second byte: report arrival
         self.mode, self.ma, self.hold = S.SR_VFOC, S.DEFAULT_MA, None   # 0x82, 0x83, 0x9B as last set
         self.history: list[tuple[float, float]] = []    # (time.monotonic(), counts)
+        # open loop (SR_OPEN): the board counts the steps it SENT. Below stall_below_ma a move
+        # changes that count and not the shaft; the difference stays in axis_off until a zero,
+        # and closing the loop (SR_vFOC, coils on) drives the shaft by it -- as the real board
+        # did on 2026-12-04. `base` keeps the shaft's true place across zeroes (true = base + pos).
+        self.stall_below_ma = None
+        self.axis_off = 0.0                             # the board's axis - the encoder
+        self.base = 0.0
+        self.closed_run = 0.0                           # counts the shaft was driven on closing
         self._run = True
 
     def _reply(self, body: bytes):
@@ -47,12 +55,14 @@ class SimServo(threading.Thread):
         code = d[0]
         if code == S.ENABLE:
             self.enabled = bool(d[1])
+            self._close_loop()
             self._reply(bytes([code, 1]))
         elif code == S.SET_RESPOND:
             self.active = bool(d[2])
             self._reply(bytes([code, 1]))
         elif code == S.SET_MODE:
             self.mode = d[1]
+            self._close_loop()
             self._reply(bytes([code, 1]))
         elif code == S.SET_CURRENT:
             self.ma = int.from_bytes(d[1:3], "big")
@@ -61,7 +71,8 @@ class SimServo(threading.Thread):
             self.hold = d[1]
             self._reply(bytes([code, 1]))
         elif code == S.SET_ZERO:
-            self.pos, self.target = 0.0, None
+            self.base += self.pos
+            self.pos, self.target, self.axis_off = 0.0, None, 0.0
             self._reply(bytes([code, 1]))
         elif code == S.READ_ENCODER:
             self._reply(bytes([code]) + int(round(self.pos)).to_bytes(6, "big", signed=True))
@@ -71,10 +82,26 @@ class SimServo(threading.Thread):
             if not self.enabled or rpm == 0:
                 self._reply(bytes([code, 0]))
                 return
-            self.target = counts if code == S.MOVE_ABS else round(self.pos) + counts
-            self.vlim = rpm / 60.0 * S.COUNTS_PER_TURN
             self.code = code
+            if self.mode == S.SR_OPEN:
+                axis = self.pos + self.axis_off
+                want = counts if code == S.MOVE_ABS else round(axis) + counts
+                if self.stall_below_ma is not None and self.ma < self.stall_below_ma:
+                    self.axis_off += want - axis        # steps sent, shaft still
+                    self._reply(bytes([code, S.STARTED]))
+                    return
+                self.target = want - self.axis_off
+            else:
+                self.target = counts if code == S.MOVE_ABS else round(self.pos) + counts
+            self.vlim = rpm / 60.0 * S.COUNTS_PER_TURN
             self._reply(bytes([code, S.STARTED]))
+
+    def _close_loop(self):
+        """Closed loop with the coils on: the board goes to ITS position."""
+        if self.mode == S.SR_VFOC and self.enabled and self.axis_off:
+            self.closed_run += abs(self.axis_off)
+            self.pos += self.axis_off
+            self.axis_off = 0.0
 
     def run(self):
         dt = 0.0005

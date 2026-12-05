@@ -215,8 +215,10 @@ ALTERNATES = {
         "no maker lifecycle read (JXTCONN; JLC buyable, 875, 2026-11-30); alternate: HC-PZ127-7.2L-2x15PS Hong Cheng C42163015 (473) -- a 2x15 1.27 mm vertical SMD pin header; its land and pin length still to be checked against JXTCONN's drawing",
     'DMP4015SPS-13':
         'no maker lifecycle read (Diodes; JLC buyable, 2,503, 2026-11-30); alternate: DMP4015SPSQ-13 Diodes C384564 (259) -- the same die and PowerDI5060-8 land in the automotive grade, same ratings (-40 V, +-25 V gate, 15 mOhm at -4.5 V)',
-    'HUSB238_002DD':
-        'no maker lifecycle read (Hynetek; JLC buyable, 10,703, 2026-11-30); alternate: none on this land -- the HUSB238A (C24833806, QFN-16) is a different land and its factory setting asks for 28 V, which this board is not built for; a second source means a new port block (WCH CH224 family)',
+    'STUSB4500QTR':
+        'no maker lifecycle read (STMicroelectronics; JLC buyable, 5,401, 2026-12-04); alternate: none on this land -- the STUSB4500LQTR is the same die without the dead-battery pins in a different package, and any other PD sink (HUSB238, CH224 family) means a new port block',
+    'SMCJ22A':
+        'no maker lifecycle read (EIC Semicon; JLC buyable, 2,375, 2026-12-04); alternate: SMCJ22A BORN C383717 (3,299) or Liown C2990093 (2,717) -- one industry part number, the same 24.4-26.9 V / 35.5 V at 42.3 A on each sheet, and each has a footprint in the fab library. NOT a 600 W SMBJ22A, which clamps over the 28 V the port chip stands',
     'APS1513M100F':
         "no maker lifecycle read (Coilank; JLC buyable, 183, 2026-11-30); alternate: SRP1513CA-100M Bourns C17209948 -- the part the Coilank copies (10 uH, 16.5 x 15.5 mm moulded, same land), only 2 at JLC that day; Coilank's own automotive grade AAPS1513M100F C49261563 (173) is the stocked fallback",
     'B0509S-1WR3':

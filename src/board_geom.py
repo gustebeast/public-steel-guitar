@@ -93,6 +93,8 @@ _HEIGHT: dict = {
     "R_2512_6332Metric": 0.6,
     "SOT-223-3_TabPin2": 1.8,
     "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 0.8,
+    "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": 1.0,          # STUSB4500QTR (brain U13 / U14): 1.00 max (ST DS12499 package drawing)
+    "D_SMC": 2.62,                                      # SMCJ22A (brain D11 / D15): DO-214AB, 2.62 max
     "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": 0.8,      # HUSB238 (brain U13 / U14): 0.75 nominal, 0.80 max
     "VSSOP-8_3x3mm_P0.65mm": 1.1,
     # optical_board R2 (elec/optical_board.py). D_0805 there is the TEMD7100X01 photodiode: 0.85
@@ -122,7 +124,7 @@ _HEIGHT: dict = {
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads": 10.5,
     # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
     "D_SOD-323": 1.00,
-    # connector board J2 / J3 since 2026-12-04: DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
+    # connector board J2 / J3 for one day (2026-12-04, now the 2.54 mm part): DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
     # plug 11.20 -- the mated pair's height
     "DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated": 11.2,
     # output_panel U10, the AD8402 gain pot: 14-lead narrow SOIC, 1.75 max (JEDEC MS-012-AB)

@@ -49,7 +49,9 @@ FRONT_HANG = -1.1 + 3.0
 HEADER = {}
 for m in range(1, 11):
     HEADER["J%d" % (10 + m)] = (COLS[(m - 1) % 5], ROWS[(m - 1) // 5])
-for j, x in (("J4", -X1 + 8.8), ("J5", -X1 + 25.4)):
+# the two light plugs, touching at 12.7 pitch as the lever board's two are (owner 2026-12-04: one plug
+# size; the 3.5 mm ones stood at the motors' 16.6)
+for j, x in (("J4", -X1 + 6.76), ("J5", -X1 + 19.46)):
     HEADER[j] = (x, ROWS[2])
 for j, (x, y) in HEADER.items():
     if y == ROWS[0]:
@@ -126,8 +128,18 @@ r("in_region", "the clamp's load, spread out: 76 W for 25 ms at worst", GEN,
 r("in_region", "MCU, crystal, bus A, the buck and the arms: the +X column",
   "hand: the MCU midway between the two driver rows",
   refs=["U1", "Y1", "U4", "U5", "U6", "Q3"], region="logic")
-r("in_region", "the arms pass straight through: beside the ribbon", "hand",
-  refs=["J2", "J3"], region="ribbon")
+# the arms' plugs (owner 2026-12-04: "centered in X and at the +y edge facing -y. Their current spot gets
+# in the way of the ribbon cable and is under a motor so it's hard to access"): the pair touching, on the
+# board's centre line, pin rows 2.4 in from the +Y edge (the courtyard reaches 2.35 behind the row), plugs lying over the board
+for j, x in (("J2", -6.35), ("J3", 6.35)):
+    r("fixed", "arm plugs at the +Y edge, mouths -Y", "owner 2026-12-04", ref=j, xy=[x, Y1 - 2.4], rot=0.0,
+      hold="mechanical")
+# lettering strips the silk needs clear of parts (elec/connector_board.py _silk_fixed)
+for why, (xa, xb), (ya, yb) in (("arm plugs' names and way numbers, past the plugs' wire faces", (-12.5, 12.5), (27.6, 30.9)),
+                                ("FOOT and the light plugs' way numbers behind J5's pins", (-35.1, -26.0), (27.5, 31.1)),
+                                ("FRET LED behind J4's way 1", (-49.7, -46.9), (27.3, 34.5)),
+                                ("the three plug keys at the +X edge", (37.5, 49.7), (-46.0, 13.5))):
+    r("keepout", "silk: " + why, "bronner", poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])
 r("in_region", "the buck with the other switching and power parts, off the crystal", "TI SNVSA24 layout",
   refs=["U2"], region="back")
 # ---------------------------------------------------------------- electrical
@@ -176,5 +188,8 @@ for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,
         continue
     R.append(c)
 
+# No hand copper: the +24V via pairs at the bulk capacitors (C1.1, C5.1, C6.1, Q1.3, U3) are joined by
+# power_vias itself since cadkit b76f20f (2026-12-04); the five 1.5 mm patches drawn by hand on run cb21
+# are gone, and the power gate reads 0 FAIL without them.
 json.dump(R, open(os.path.join(HERE, "intent.json"), "w"), indent=1)
 print(len(R), "rules")

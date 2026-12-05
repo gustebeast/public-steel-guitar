@@ -19,8 +19,9 @@ THE TEN MOTOR TERMINALS carry the two coils (harness.MOTOR_PHASES) on a 2.54 mm 
 screw terminal (DORABO DB2ERC header + DB2EK plug, both stocked). Owner 2026-11-30: "smaller is
 better so long as it can handle the necessary gauge and current" -- the leads are 22 AWG at
 1.4 A RMS; the 3.5 mm part (28-16 AWG, 8 A) was sized for neither. The 2.54 mm one takes
-26-20 AWG at 5 A. The two LED leads (J4, J5) STAY on the 3.5 mm MAX part: they are behind a
-3 A fuse, and a different size means a 24 V light lead cannot go into a motor position.
+26-20 AWG at 5 A. ONE PLUG SIZE (owner 2026-12-04): the two LED leads (J4, J5) and the two arm
+ports (J2, J3) are the same 2.54 mm part -- the LED lead is 3 A fused on a 5 A contact, and the
+silk names every position.
 
 SERVO42D (owner, 2026-11-30): supported as a PLAIN MOTOR only. Its four coil wires leave its
 own blue terminal and go into a motor plug here; its driver board stays unpowered. No port
@@ -69,21 +70,10 @@ C0402, C0805, C1206 = ("Capacitor_SMD:C_0402_1005Metric", "Capacitor_SMD:C_0805_
 R0402, R0603 = "Resistor_SMD:R_0402_1005Metric", "Resistor_SMD:R_0603_1608Metric"
 R1210, R2512 = "Resistor_SMD:R_1210_3225Metric", "Resistor_SMD:R_2512_6332Metric"
 SOT23, SOT235 = "Package_TO_SOT_SMD:SOT-23", "Package_TO_SOT_SMD:SOT-23-5"
-# MAX MX15EDGRC-3.5 header + MX15EDGK plug (M2 slotted screws, 28-16 AWG), both halves stocked:
-# 4-way C5188297 / C5188251. The land is Phoenix MC 1,5/n-G-3,5's at
-# MAX's 1.40 mm hole; the courtyard carries the mated plug, 17 mm in front of the pin row
-TB4 = "Steel:MAX_MX15EDGRC-3.5-04P_1x04_P3.50mm_Horizontal_Mated"
-# the motor plugs: DORABO DB2ERC-2.54-4P-GN header (C2927505) + DB2EK-2.54-4P-GN-S plug (C2927485,
+# every field plug (motors, arms, lights): DORABO DB2ERC-2.54-4P-GN header (C2927505) + DB2EK-2.54-4P-GN-S plug (C2927485,
 # M1.6 slotted screws, 26-20 AWG, 5 A). The land is from DORABO's drawing (O1.40 holes, 2.54 pitch);
 # the courtyard carries the mated plug, 16.2 mm in front of the pin row
 TBM = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated"
-# the arm ports (owner 2026-12-04: pluggable screw terminals in place of v1's JST PH): DORABO
-# DB2ERC-3.81-4P-BK header (C2938681, black) + DB2EK-3.81-4P-BK-S plug (C2938680, M2 slotted, 28-16
-# AWG). 3.81 mm because neither plug already on this board can enter it: the motors' 2.54 mm one
-# lands its second pin on a partition, and this plug (16.1 wide) cannot start in the 3.5 mm LED
-# header (15.1). Black against the motors' green. Land: Phoenix MC 1,5/4-G-3,81 at a 1.40 mm hole;
-# the courtyard carries the mated plug, 18 mm in front of the pin row
-TBA = "Steel:DORABO_DB2ERC-3.81-04P_1x04_P3.81mm_Horizontal_Mated"
 RIBBON = "Connector_PinHeader_1.27mm:PinHeader_2x15_P1.27mm_Vertical_SMD"
 # THE TMC2209's SLUG IS 3.7 +-0.1 SQUARE, NOT THE TMC2208's (datasheet rev 1.03 p.81: "These
 # parameters differ to TMC2208 package!"). The board was first routed on KiCad's QFN-28 EP3.35:
@@ -500,13 +490,19 @@ def connector_board():
         diags[2 * i + 1] += d["A2"]
         diag_or += d["K"]
 
-    # ── J2 / J3: bus B, the pedal and lever arms (3.81 mm pluggable, 5 V), passed through ─
+    # ONE PLUG SIZE (owner 2026-12-04): "for the lever connectors on the connector board we should use the
+    # smallest connector we have, the same one on the lever boards. Yes you can plug a lever into a motor
+    # slot but you could screw those wires in just as easily. The board layout makes it quite clear", and
+    # of the lights, once 22 AWG at 1.70 A (3 A fuse) was shown to fit the 5 A, 26-20 AWG plug: "Let's go
+    # one plug size". So J2 - J5 are the motors' header. What that gives up: a 24 V light plug now fits a
+    # 5 V arm port and a motor port; only the silk and the layout say which is which.
+    # ── J2 / J3: bus B, the pedal and lever arms (5 V), passed through ─
     for tag, h, l, v5n, what, cbk, d_h, d_l in (
             ("J2", "PED_H", "PED_L", "+5V_PED", "PEDAL", "C2", "D2", "D3"),
             ("J3", "LEV_H", "LEV_L", "+5V_LEV", "LEVER", "C3", "D4", "D5")):
-        _ways(tag, "DB2ERC-3.81-4P-BK", "bus B, the %s arm -- 5 V, 3.81 mm pluggable header, mouth at the "
-              "+X edge; its DB2EK plug takes the wires on M2 slotted screws" % what,
-              TBA, harness.PH_PINOUT,
+        _ways(tag, "DB2ERC-2.54-4P-GN", "bus B, the %s arm -- 5 V, the motors' 2.54 mm pluggable header "
+              "at the +Y edge, mouth toward -Y; its DB2EK plug takes the wires on M1.6 slotted screws" % what,
+              TBM, harness.PH_PINOUT,
               {"V5": n[v5n], "GND": gnd, "CAN_H": n[h], "CAN_L": n[l]}, power=("V5",))
         _cap(cbk, "10uF/16V", "%s arm bulk at %s" % (what.lower(), tag), n[v5n], gnd, C0805)
         for dt, net in ((d_h, n[h]), (d_l, n[l])):
@@ -516,12 +512,12 @@ def connector_board():
             gnd += d[2]
 
     # ── J4 / J5: the lights (fused 24 V at the brain), the motors' pluggable terminal ────
-    _ways("J4", "MX15EDGRC-3.5-04P", "to fret_led J1 -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
-          "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws", TB4,
+    _ways("J4", "DB2ERC-2.54-4P-GN", "to fret_led J1 -- 24 V and SPI (harness.LED_DROP); the motors' 2.54 mm "
+          "pluggable header, its DB2EK plug takes the wires on M1.6 slotted screws", TBM,
           harness.LED_DROP, {"V24": v24l, "GND": gnd, "SCK": n["SCK"], "SDT": n["SDT"]},
           power=("V24",))
-    _ways("J5", "MX15EDGRC-3.5-04P", "foot light out -- 24 V and SPI (harness.LED_DROP); 3.5 mm "
-          "pluggable header, its MX15EDGK plug takes the wires on M2 slotted screws", TB4,
+    _ways("J5", "DB2ERC-2.54-4P-GN", "foot light out -- 24 V and SPI (harness.LED_DROP); the motors' 2.54 mm "
+          "pluggable header, its DB2EK plug takes the wires on M1.6 slotted screws", TBM,
           harness.LED_DROP, {"V24": v24l, "GND": gnd, "SCK": n["SCK_FOOT"], "SDT": n["SDT_FOOT"]},
           power=("V24",))
     _cap("C4", "10uF/50V", "lighting 24 V bulk at J4 / J5", v24l, gnd, C1206)
@@ -625,22 +621,12 @@ QUALITY = {
                                "they have no ground (harness.MOTOR_PHASES)" for m in _MOT}),
     # A4: each multi-pin part's pin order, against its maker's document
     "pinouts": {
-        "DB2ERC-3.81-4P-BK": "DORABO drawing DB2ERC-3.81-XXP (LCSC C395698 / C2938681) sheet 1/1, 'PCB Layout' view: 3.81 pitch, "
-                             "0.8 mm square pins in 1.40 holes, pin row 1.20 from the back face; the drawing numbers "
-                             "no way, so way 1 is the footprint's pad 1 -- the +Y-file end (toward the motors) with "
-                             "the mouth at +X -- and the silk numbers J2's four ways. Way names from "
-                             "harness.PH_PINOUT, the lever boards' order. Read 2026-12-04",
         "A127M05-0B30P51-H10A40": "JXTCONN A127M05-0B30P51-H10A40 drawing (sheet 1/1, revision block blank; LCSC "
                                   "C41427104), read 2026-11-18 for the brain's J240: a plain straight two-row "
                                   "header, the maker numbers nothing -- the numbering is the footprint's (KiCad "
                                   "PinHeader_2x15_P1.27mm_Vertical_SMD: odd pads one row, even the other, 1 / 2 "
                                   "at one end) and the way order is harness.CONN_RIBBON, which the brain's J240 "
                                   "is built from too (IDC ribbon: wire n = pin n)",
-        "MX15EDGRC-3.5-04P": "MAX drawing MX15EDGR(C)-3.5-XXP, 22.09.14, sheet 1/1, 'PCB Layout' view: 3.50 pitch, "
-                             "O1.40 holes in one row, no pin numbers; the way order is the board's, pad 1 at -X "
-                             "(pads at 0 / 3.5 / 7.0 / 10.5). J4 / "
-                             "J5: 1 +24V_LED, 2 GND, 3 SCK(_FOOT), 4 SDT(_FOOT) (harness.LED_DROP). Read "
-                             "2026-11-30 (the drawing is an image)",
         "DB2ERC-2.54-4P-GN": "DORABO drawing DB2ERC-2.54-XXP-C (2022.11.24, sheet 1/1), 'PCB Layout' view: 2.54 "
                              "pitch, O1.40 holes in one row 8.90 behind the open face, 2.20 from each end pin to "
                              "the body's end, no pin numbers; the way order is the board's, pad 1 at -X (pads at "
@@ -714,7 +700,7 @@ MANUAL = {
           "is a palindrome in kind (harness.py asserts it) -- 24 V meets 24 V, ground ground, the arms' 5 V swap, "
           "signals only meet signals -- so a turned plug does not work and does no damage. Pin 1 is on the silk at "
           "both ends and the cable has its red wire. The field plugs: J2 / J3 are harness.PH_PINOUT (5 V, GND, "
-          "CAN_H, CAN_L), the lever boards' order, a 3.81 mm screw plug (black) whose lead ends in the first lever board's 2.54 mm screw plug; J4 / J5 are harness.LED_DROP; "
+          "CAN_H, CAN_L), the lever boards' order, the same 2.54 mm screw plug at both ends of the lead; J4 / J5 are harness.LED_DROP on that plug too; "
           "J11-J20 are the motor's two coils, ways 1-2 one coil and 3-4 the other, and a coil pair swapped end "
           "for end only reverses the direction (firmware's sign).",
     "M4": "Buck U2: 4.7 uF 50 V at VIN and 22 uF at the output, the R1 lever board's values (TI SNVSA24 s9.2.2 "
@@ -809,7 +795,7 @@ MANUAL = {
            "for its 50 ms, which a PPTC rides and the bulk partly supplies -- measured on the first instrument "
            "(open item). The ribbon's four ways are 1 A contacts: 4 A, the PPTC's trip. 3V3: 0.15 A of the "
            "buck's 0.6 A. The arms and lights pass through at the brain's limits (0.565 A, 3 A) on contacts "
-           "rated 2 A (PH) and 8 A (MX15), the lights on four 1 A ribbon ways. A motor way is 1.4 A RMS on a "
+           "rated 5 A (DB2ERC / DB2EK, every field plug), the lights on four 1 A ribbon ways. A motor way is 1.4 A RMS on a "
            "contact rated 5 A (DB2ERC / DB2EK).",
     "M34": "All logic here is 3.3 V: VCC_IO is 3V3, so the drivers' inputs take the MCU's levels and DIAG / "
            "PDN_UART return them. ENN is active low (TMC2209 p.9: '0: motor enable'): DRV_ENN high = off, "
@@ -926,7 +912,7 @@ MANUAL.update({
            "and a letter at every way; 'FRET LED' beside J4's pins, 'FOOT' at J5's way 1 (the full name has no "
            "site within 14 mm of its pins; one name a plug, owner 2026-12-01); one LED PLUG key (1 24V, "
            "2 GND, 3 CLOCK, 4 DATA) for J4 / J5 "
-           "in place of their two pinout blocks; J1's pinout on the back and a way-1 mark at J1; PEDAL over J2 and LEVER under J3 with one ARM PLUG key "
+           "in place of their two pinout blocks; J1's pinout on the back and a way-1 mark at J1; PEDAL over J2 and LEVER under J3 with one PEDAL PLUG key "
            "(1 5V, 2 GND, 3 CAN H, 4 CAN L), 1 2 3 4 at J2's ways and 1 at J3's (owner 2026-12-04), and their names and ways on the back; "
            "the five test pads' signals (SWDIO, SWCLK, GND, NRST, +3V3); a designator beside 14 of the 16 ICs "
            "(U2 and U6 found no site). Polarity marks are the footprints' own silk: D1's cathode bar, the "
@@ -937,11 +923,10 @@ MANUAL.update({
            "the -X end looking down with the mouth toward the viewer, and the plug cannot be turned over, so "
            "the way order is fixed by which end the lead's first wire is screwed into -- the silk key (A A "
            "B B) are symmetric end for end on purpose: a lead built mirror-image swaps the two coils, which "
-           "reverses nothing a stepper cares about but direction, and direction is the firmware's. J4 / J5 MAX "
-           "MX15EDGRC-3.5-04P (22.09.14): as the brain's J8, numbering is the footprint's, way 1 marked. J2 / J3 "
-           "DORABO DB2ERC-3.81-4P (no way numbered on the drawing; pad 1 the footprint's, numbered on the silk): harness.PH_PINOUT, as the lever and pedal boards. J1 2x15 1.27 mm header: "
+           "reverses nothing a stepper cares about but direction, and direction is the firmware's. J2-J5 are the "
+           "same DORABO DB2ERC-2.54-4P, pad 1 the footprint's and numbered on the silk: J4 / J5 harness.LED_DROP, J2 / J3 harness.PH_PINOUT, as the lever and pedal boards. J1 2x15 1.27 mm header: "
            "pad-for-pad the brain's J240 through harness.CONN_RIBBON (30 of 30). Contact ratings against the "
-           "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 8 A, arm ways 0.565 A on 8 A, ribbon "
+           "declared currents: motor ways 1.4 A on 5 A, LED ways 3 A fused on 5 A, arm ways 0.565 A on 5 A, ribbon "
            "1 A a way. NOT DONE, and cannot be before parts exist: a 1:1 print offered to the real DORABO pair "
            "(open_items, with the 2.0 mm blade check).",
     "M38": "Measured on run cb16. One M4 holds the board on branner's boss, with two hook lips over the -X edge; "
@@ -952,7 +937,7 @@ MANUAL.update({
            "all fifteen connectors are worked from above with the board in the instrument (branner's envelope); "
            "the front row's screws face up past the board edge. The five test pads pass A33 (the tightest, TP1, "
            "0.87 mm from U1 against 0.75). No indicator on this board (owner: test pads or USB).",
-    "M30": "Walked again 2026-12-04 after the arm ports changed to DB2ERC-3.81-4P (C2938681), up to the placement preview, nothing saved to the cart: 4 layers, 100 x 100, Economic, top side; the BOM matched 46 of 46 rows, every row ticked, no shortfall. J2 / J3 sit with four legs on four pads and their mouths past the +X edge, the silk 1 to 4 beside the ways. The quote was not re-read (two parts changed). Before that: "
+    "M30": "Walked 2026-12-04 evening on JLCPCB's order page with THIS package (run cb21 with the key renamed PEDAL PLUG; every arm and LED port the 2.54 mm plug, J2 / J3 at the +Y edge), as far as the quote, nothing saved to the cart or paid. Form: 4 layers detected at 100 x 100, 10 boards, 1.6 mm, HASL with lead, 0.3 mm via, Remove Mark, confirm production file (not automatic) and confirm parts placement on, Economic, top side. BOM: 44 of 44 rows matched, every row ticked, no shortfall. PREVIEW: J2 / J3 and J4 / J5 sit as the motor sockets do (pin row toward +Y, mouths toward -Y), J2 / J3 against the +Y edge with 1 2 3 4 and 1 past their wire faces; C5 / C6 show the black (negative) half away from the silk +; the key reads PEDAL PLUG. QUOTE for 10 before shipping: PCB $15.05, assembly $396.67 (parts $289.22 for 44 lines, extended-part fees $71.07, SMT $12.75, setup $8.24, stencil $1.55, hand soldering $3.61, manual assembly $9.24, nitrogen reflow $0.99), total $411.72; build 3 days PCB + 3-4 days assembly. After that walk the five hand +24V patches were replaced by power_vias' own joins (39 short +24V tracks on F.Cu, same parts, same places, same BOM and placement file; the gerbers in this package are the re-finished board, not re-walked). EARLIER WALKS (previous boards): Walked again 2026-12-04 after the arm ports changed to DB2ERC-3.81-4P (C2938681), up to the placement preview, nothing saved to the cart: 4 layers, 100 x 100, Economic, top side; the BOM matched 46 of 46 rows, every row ticked, no shortfall. J2 / J3 sit with four legs on four pads and their mouths past the +X edge, the silk 1 to 4 beside the ways. The quote was not re-read (two parts changed). Before that: "
            "JLCPCB's order page walked 2026-12-01 with run cb15's package, up to the quote, nothing saved to the "
            "cart. Gerbers read as 4 layers, 100 x 100. Economic PCBA, top side, 10 boards: the BOM matched 45 of "
            "45 rows, every row ticked, none 'do not place', no shortfall; Economic accepted the board (its "
@@ -992,28 +977,30 @@ def _silk_fixed():
         # and coil A- and then in documentation we can explain which wire color is A+ and A-"):
         # the motor maker's own lead names, so the install notes map colours to them once
         ["MOTOR PLUG\n1 A+\n2 A-\n3 B+\n4 B-\nSTR: STRING", 141.0, 138.0, "front", 1.5, 0.0],
-        ["LED PLUG\n1 24V\n2 GND\n3 CLOCK\n4 DATA", 96.2, 63.0, "front", 1.5, 0.0],
-        ["FRET LED", 51.8, 69.2, "front", 1.5, 90.0],
-        # the full name has no site within 14 mm of J5's pins (probed 2026-12-01: regulator and
-        # bulk parts all round); the one word does, at its way 1, across from J4's FRET LED
-        ["FOOT", 66.71, 71.5, "front", 1.5, 0.0],
-        # which arm goes in which PH socket (owner 2026-12-04: the silk said only "5V" and the
-        # reference): PEDAL over J2, LEVER under J3, on clear mask at the +X edge
-        ["PEDAL", 143.0, 52.2, "front", 1.5, 0.0],
-        ["LEVER", 143.0, 98.7, "front", 1.5, 0.0],
-        ["ARM PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 143.6, 106.2, "front", 1.5, 0.0],
-        # owner 2026-12-04: "for a given rotation we should have at least one connector feature
-        # 1,2,3,4 labels to make it clear how the legend applies": J2 carries all four, J3 its 1
-        ["1", 138.2, 68.215, "front", 1.3, 0.0], ["2", 138.2, 64.405, "front", 1.3, 0.0],
-        ["3", 138.2, 60.595, "front", 1.3, 0.0], ["4", 138.2, 56.785, "front", 1.3, 0.0],
-        ["1", 138.2, 94.115, "front", 1.3, 0.0],
-        # the same rule for the other two plug kinds: the motor plugs (all one way round) show
-        # their four ways at STR3 (J13), behind its pin row, the one plug of the ten with clear
-        # mask there; the LED plugs show 2 3 4 at FOOT (J5) beside its way-1 mark
-        ["1", 88.19, 139.45, "front", 1.3, 0.0], ["2", 90.73, 139.45, "front", 1.3, 0.0],
-        ["3", 93.27, 139.45, "front", 1.3, 0.0], ["4", 95.81, 139.45, "front", 1.3, 0.0],
-        ["2", 73.65, 72.1, "front", 1.3, 0.0], ["3", 77.15, 72.1, "front", 1.3, 0.0],
-        ["4", 80.65, 72.1, "front", 1.3, 0.0],
+        # the three keys stand in one column at the +X edge (the intent keeps parts out of it): every
+        # field plug is the same 2.54 mm part since 2026-12-04, so a key and a name at each group is
+        # all that tells a light lead from an arm lead from a motor lead
+        ["LED PLUG\n1 24V\n2 GND\n3 CLOCK\n4 DATA", 143.6, 93.0, "front", 1.5, 0.0],
+        # over J4, clear of its bulk cap and pull-down
+        ["FRET LED", 56.8, 67.5, "front", 1.5, 0.0],
+        # behind J5's pins: its name, and the light plugs' way numbers (owner 2026-12-04: "for a given
+        # rotation we should have at least one connector feature 1,2,3,4 labels to make it clear how
+        # the legend applies")
+        ["FOOT", 69.46, 69.0, "front", 1.5, 0.0],
+        ["1", 65.65, 71.7, "front", 1.3, 0.0], ["2", 68.19, 71.7, "front", 1.3, 0.0],
+        ["3", 70.73, 71.7, "front", 1.3, 0.0], ["4", 73.27, 71.7, "front", 1.3, 0.0],
+        # the arms' plugs at the +Y edge: way numbers in front of the header, under the mated
+        # plug (read whenever it is out; 15 mm from the pins they were not taken as J3's
+        # way-1 mark, cb20), names past the plugs' wire faces
+        ["PEDAL", 93.65, 71.5, "front", 1.5, 0.0],
+        ["LEVER", 106.35, 71.5, "front", 1.5, 0.0],
+        ["1", 89.84, 63.5, "front", 1.3, 0.0], ["2", 92.38, 63.5, "front", 1.3, 0.0],
+        ["3", 94.92, 63.5, "front", 1.3, 0.0], ["4", 97.46, 63.5, "front", 1.3, 0.0],
+        ["1", 102.54, 63.5, "front", 1.3, 0.0],
+        ["PEDAL PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 143.6, 106.2, "front", 1.5, 0.0],
+        # every field plug is the same part the same way round, so J2's row of four numbers stands
+        # for all of them; each motor plug keeps its own "1" (the row that was at STR3 lost its 1
+        # and 4 to the plug's own mark and C130 on run cb19)
         # one name a plug (owner 2026-12-01: "I see two fret led labels, we only need one"): the
         # second pair, under the plugs' mouths, is gone
     ]
@@ -1042,9 +1029,8 @@ BOARD_NOTES = {
                     "holds the other and sets y"},
         ],
     },
-    # the mated MX15EDGRC + MX15EDGK pair (J4, J5), 11.10 tall (MAX drawings); the motor plugs,
-    # DB2EK in DB2ERC, 10.50 (DORABO drawings); the polymers are 10.0
-    "part_heights": dict({"J%d" % k: 10.5 for k in range(11, 21)}, J4=11.1, J5=11.1, C5=10.0, C6=10.0),
+    # every mated plug (DB2EK in DB2ERC) is 10.50 tall (DORABO drawings); the polymers are 10.0
+    "part_heights": dict({"J%d" % k: 10.5 for k in list(range(11, 21)) + [2, 3, 4, 5]}, C5=10.0, C6=10.0),
     # ONE-SIDED, THREE ROWS OF PLUGS INSIDE THE OUTLINE (branner, 2026-11-30, read off the cached
     # build): the cavity is free over x -627.3..-522 and y -88..+62 (3 off each wall), floor flat
     # at z -107.2, nothing over the board below z -80.2 (motor 4, x > -529.2) and z -41 elsewhere.
@@ -1118,11 +1104,11 @@ BOARD_NOTES = {
     "silk_pinout": ["J1"],
     "silk_bare": dict({"J%d" % (10 + m): {"name": "STR%d" % m, "key": "MOTOR PLUG"} for m in range(1, MOTORS + 1)},
                       J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT", "key": "LED PLUG"},
-                      J2={"name": "PEDAL", "key": "ARM PLUG"}, J3={"name": "LEVER", "key": "ARM PLUG"}),
+                      J2={"name": "PEDAL", "key": "PEDAL PLUG"}, J3={"name": "LEVER", "key": "PEDAL PLUG"}),
     "silk_fixed": SILK_FIXED,
     "silk_mark_in_body": {"J%d" % k: "mated plug: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"
-                          for k in list(range(11, 21)) + [4, 5]},
+                          for k in list(range(11, 21)) + [2, 3, 4, 5]},
     "firmware_notes": list(FIRMWARE_NOTES),
     "qty_per_instrument": 1,
     "open_items": [
@@ -1135,11 +1121,9 @@ BOARD_NOTES = {
         "FIRST-BOARD CHECK, the reset strobe: both LED clocks high 0.3 s resets U1; LED traffic at the fastest clock does not (scope RST_AND: under 0.6 V)",
         "FIRST-BOARD CHECK, the loader: lane on USB + strobe = the ROM loader enumerates on the CM5; lane on CAN + strobe = the application",
         "THE BRAIN'S F4 (2 A hold) against ten drivers: measured SERVO42D draw was the budget; a ten-string move at 1.4 A is over it for the move's 50 ms (a PPTC rides that) -- measure on the first instrument",
-        "MX15EDGRC tails: MAX's drawing (MX15EDGR-3.5-XXP, 22.09.14) gives 3.50 +/- 0.30 of pin below the housing, so 1.9 +/- 0.3 under a 1.6 board (2.2 at most; branner's lift is 5.0) -- measure one sample when the parts arrive",
-        "J11-J20 DB2ERC + DB2EK (2.54 mm): the mated depth (16.2 mm from the pin row), the 10.5 height and the pin tail (3.50 +/- 0.30 below the housing: 2.2 at most under a 1.6 board) are read off two drawings, not a sample -- check one pair, and that the instrument's 2.0 mm blade seats in the M1.6 slot",
-        "J4 / J5 MX15EDGRC + MX15EDGK: the mated depth (16.5 mm from the pin row, 17 courtyard) and 11.1 height are read off two drawings, not a sample -- check one pair",
+        "J2-J5, J11-J20 DB2ERC + DB2EK (2.54 mm): the mated depth (16.2 mm from the pin row), the 10.5 height and the pin tail (3.50 +/- 0.30 below the housing: 2.2 at most under a 1.6 board) are read off two drawings, not a sample -- check one pair, and that the instrument's 2.0 mm blade seats in the M1.6 slot",
         "J1 (JXTCONN A127M05-0B30P51-H10A40, C41427104): JLC publishes no drawing -- confirm the SMD land in the order preview; NOT shrouded, so pin 1 is marked on the silk and the cable stripe",
-        "J11-J20 (motors) and the LEVER BOARDS' J1 / J2 are one plug family (DB2ERC-2.54-4P): a lever bus lead pushed into a motor header puts chopped 24 V on the arm's 5 V and its pair. The arm ports here (J2 / J3) are JST PH and the motor headers are lettered STRING 1-10; label the arm leads",
+        "ONE PLUG SIZE: any 2.54 mm lead enters any of the fourteen headers. A lever bus lead in a motor header puts chopped 24 V on the arm's 5 V and its pair; an LED lead in an arm port puts 24 V on the 5 V arm rail. The owner accepts this (2026-12-04: the layout and the silk names make the position clear) -- label the leads at build",
         "42CM06 lead colours against A / A / B / B: not read; a swapped pair only reverses the direction, a split pair (one wire of each coil) does not turn -- meter the pairs (OPENLOOP_BENCH.md)",
     ],
     # A2: U4's two supply pins are on opposite rows of the SOIC-8; C28 is at pin 3

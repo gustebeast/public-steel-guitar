@@ -80,3 +80,47 @@ def test_speed_runs_at_each_asked_current_then_puts_it_back(sim):
     assert not rec.get("stopped"), rec.get("stopped")
     assert {r["ma"] for r in rec["speed"]} == {1400, 1000}
     assert s.ma == servo.DEFAULT_MA and s.mode == servo.SR_VFOC
+
+
+def test_heavy_stalling_does_not_move_the_shaft_at_restore(sim, monkeypatch):
+    """2026-12-04, wood bench: raises stalled at 500 / 300 / 200 mA, the board kept counting, and
+    closing the loop at restore ran the shaft 11 mm up a tensioned string. Now the level stops at
+    its first stall, lower levels are not run, and the loop closes with the shaft standing still."""
+    s, link, log = sim
+    monkeypatch.setattr(OL, "CURRENTS", (1600, 800, 500, 300, 200))
+    s.stall_below_ma = 600
+    rec = OL.run(opts(log, "--reps", "3", "--only", "current"), link)
+    rows = rec["current"]
+    assert {r["ma"] for r in rows} == {1600, 800, 500}          # 300 and 200 never run
+    assert [r["stalled"] for r in rows if r["ma"] == 500] == [True]   # one move, not twelve
+    assert s.closed_run == 0                                    # the board never drove to its count
+    assert abs(s.base + s.pos) <= OL.home_tol() + 1             # and the shaft is back at the start
+    assert s.mode == servo.SR_VFOC and s.ma == servo.DEFAULT_MA and s.enabled
+    assert not rec["restore_failed"]
+
+
+def test_restore_alone_takes_up_lost_steps(sim):
+    """restore() with the board's count already far from the shaft (whatever lost the steps):
+    rampsweep ends through the same call."""
+    s, link, log = sim
+    rig = OL.Rig(link)
+    rig.enable(False); rig.mode(servo.SR_OPEN); rig.enable(True)
+    rig.m.set_zero(); time.sleep(0.1)
+    rig.home = rig.enc()
+    s.axis_off = 92388.0                                        # the count of 2026-12-04
+    assert OL.restore(rig) == []
+    assert s.closed_run == 0 and abs(s.base + s.pos) <= OL.home_tol() + 1 and s.enabled
+
+
+def test_a_zero_that_does_not_take_leaves_the_coils_off(sim, monkeypatch):
+    s, link, log = sim
+    rig = OL.Rig(link)
+    rig.enable(False); rig.mode(servo.SR_OPEN); rig.enable(True)
+    rig.m.set_zero(); time.sleep(0.1)
+    rig.home = rig.enc()
+    s.axis_off = 5000.0
+    monkeypatch.setattr(servo.Servo, "set_zero", lambda self, at=None: 0)   # the command is lost
+    s.pos = 900.0                                               # so the reading is not near 0
+    bad = OL.restore(rig)
+    assert any("COILS LEFT OFF" in b for b in bad)
+    assert s.mode == servo.SR_VFOC and not s.enabled and s.closed_run == 0

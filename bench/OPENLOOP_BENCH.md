@@ -150,6 +150,15 @@ pull-out ratio between 1.4 A and that current (this table's model) is the measur
    20 whole tones each way per setting, encoder as truth (`publicbench.openloop`,
    `publicbench.rampsweep`):
    - Torque: 0 steps lost from 1600 down to 500 mA at 600 rpm; 300 mA lost 3, 200 mA stalled.
+   - 2026-12-04, wood bench, string 1 at open pitch with the new 53 N spring: 0 lost at 1600-1000 mA,
+     2 single steps at 800, raises stalled at 500 and below. The tool repeated the stalled levels,
+     the board kept counting (about 1150 steps), and closing the loop at the end drove the shaft
+     11.3 mm up the string, which broke. Since then `publicbench.openloop` stops the current test
+     at its first full stall, zeroes the board to the encoder before it closes the loop, watches the
+     encoder as it closes and cuts the coils if the shaft runs (`restore`, also used by rampsweep).
+     **NOT YET TRUSTED:** tested against the pretend motor only. Before any run on a tensioned string:
+     deploy main to the Pi, then one full `openloop` run on a SLACK string, watching that the shaft
+     stands still when the tool prints `motor restored`. Write the result here.
    - Open-loop lag: about +-0.3 cent at 1000-1400 mA, the same raising and lowering.
    - Ramp: its own `acc` setting (higher = steeper, 0 = none) gave t90 183 ms at 230, 89 ms at
      250 and **49 ms at 254 with 0 lost**; 255 lost steps. Raising and lowering within 1 ms.

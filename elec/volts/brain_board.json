@@ -90,12 +90,12 @@
    "why": "relay common: either source, 0 V referenced"
   },
   "BOOT": {
-   "peak": 34.588,
+   "peak": 33.274,
    "v": 26.5,
    "why": "bootstrap: SW + 5.5 V, held by U5"
   },
   "BOOT5_1": {
-   "peak": 34.588,
+   "peak": 33.274,
    "v": 26.5,
    "why": "bootstrap: SW1 plus VCC [= SW5_1+5.5]"
   },
@@ -127,22 +127,22 @@
    "why": "driven only by the LM5122's own low-voltage circuitry, pins rated 7 V; 5 V an assumed bound"
   },
   "BST_CSNF": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "current sense, R109's inductor side [= VIN_BRAIN+0]"
   },
   "BST_CSN_K": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "through NT208; through R311"
   },
   "BST_CSPF": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "current sense, R109's input side [= VIN_BRAIN+0]"
   },
   "BST_CSP_K": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "through NT207; through R310"
   },
@@ -162,7 +162,7 @@
    "why": "high-side gate drive: SW to BST [= BST_SW+8]"
   },
   "BST_LMID": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "the boost inductor's input side, behind R109 [= VIN_BRAIN+0]"
   },
@@ -193,7 +193,7 @@
    "why": "boost switch node: VOUT plus Q9's body diode while it commutates [= +24V+1]"
   },
   "BST_UVLO": {
-   "peak": 7.774,
+   "peak": 7.423,
    "v": 5.612,
    "why": "divider off VIN_SW: x 0.2673"
   },
@@ -203,7 +203,7 @@
    "why": "LM5122 VCC regulator, 7.6 V typical; taken +5 % (assumed, the maximum not looked up)"
   },
   "BST_VIN": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "the LM5122's VIN, filtered from VIN_SW [= VIN_BRAIN+0]"
   },
@@ -1299,120 +1299,168 @@
   "PA_CC1": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the STUSB4500): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the STUSB4500's CC pins are rated for (22 V, DS12499 table 20 and p.1)"
   },
   "PA_CC2": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the STUSB4500): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the STUSB4500's CC pins are rated for (22 V, DS12499 table 20 and p.1)"
+  },
+  "PA_DISCH": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "STUSB4500 DISCH behind 4k7 from the switched side: VOUT, VBUS at most [= PA_VBUS+0]"
   },
   "PA_GATE": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "the port P-FET's gate: at its source (VBUS) when off, below it when on [= PA_VBUS+0]"
   },
   "PA_GDRV": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "HUSB238 GATE, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PA_VBUS+0]"
+   "why": "STUSB4500 VBUS_EN_SNK, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PA_VBUS+0]"
   },
   "PA_GND_J": {
    "peak": 1.0,
    "v": 0.3,
    "why": "the USB-C ground return on the connector side of the CMC: GND plus the choke's IR drop at 5 A; 1 V a ground-bounce bound (assumed)"
   },
-  "PA_ISET": {
-   "v": 2.397,
-   "why": "HUSB238 ISET: its 100 uA source (95 / 100 / 105 uA, datasheet p.6 table 3) into 22k6 1 %"
-  },
   "PA_ORGATE": {
-   "peak": 42.988,
+   "peak": 41.674,
    "v": 34.9,
    "why": "LM74700 GATE: driven from VCAP, so at most VCAP (SNOSD17G s6.5; GATE-ANODE 15 V abs, s6.1) [= PA_VOUT+13.9]"
   },
   "PA_VBUS": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
+   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMCJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
   },
   "PA_VBUS_J": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "FL1's connector side of PA_VBUS [= PA_VBUS+0]"
   },
   "PA_VCAP": {
-   "peak": 42.988,
+   "peak": 41.674,
    "v": 34.9,
    "why": "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max (SNOSD17G s6.5) [= PA_VOUT+13.9]"
   },
   "PA_VIN": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "HUSB238 VIN behind its 10 R: VBUS [= PA_VBUS+0]"
+   "why": "STUSB4500 VDD behind its 10 R: VBUS [= PA_VBUS+0]"
   },
   "PA_VOUT": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "behind Q4, the port switch [= PA_VBUS+0]"
+  },
+  "PA_VREG_1V2": {
+   "v": 1.3,
+   "why": "STUSB4500's own 1.2 V regulator output (DS12499 2.2.13)"
+  },
+  "PA_VREG_2V7": {
+   "v": 2.9,
+   "why": "STUSB4500's own 2.7 V regulator output (DS12499 2.2.15)"
+  },
+  "PA_VS": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "the VBUS monitor's hold node: VBUS through D223 / D224 and 470 R [= PA_VBUS+0]"
+  },
+  "PA_VSYS": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "STUSB4500 VSYS behind its 10 R from +3V3D [= +3V3D+0]"
+  },
+  "PA_VS_PIN": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "STUSB4500 VBUS_VS_DISCH behind 1 k: VBUS [= PA_VBUS+0]"
   },
   "PB_CC1": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the STUSB4500): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the STUSB4500's CC pins are rated for (22 V, DS12499 table 20 and p.1)"
   },
   "PB_CC2": {
    "peak": 5.5,
    "v": 5.25,
-   "why": "USB-C CC behind the sink's 5k1 Rd (inside the HUSB238): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the HUSB238's CC pins are rated for (25 V, datasheet p.7 and p.9)"
+   "why": "USB-C CC behind the sink's 5k1 Rd (inside the STUSB4500): a source's Rp pull-up, or VCONN (5.5 V max) on the other CC; FAULT = VBUS (the contract) shorted onto it in the plug, the case the STUSB4500's CC pins are rated for (22 V, DS12499 table 20 and p.1)"
+  },
+  "PB_DISCH": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "STUSB4500 DISCH behind 4k7 from the switched side: VOUT, VBUS at most [= PB_VBUS+0]"
   },
   "PB_GATE": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "the port P-FET's gate: at its source (VBUS) when off, below it when on [= PB_VBUS+0]"
   },
   "PB_GDRV": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "HUSB238 GATE, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PB_VBUS+0]"
+   "why": "STUSB4500 VBUS_EN_SNK, open drain: released, it sits at VBUS through 49k9 + 5k1 [= PB_VBUS+0]"
   },
   "PB_GND_J": {
    "peak": 1.0,
    "v": 0.3,
    "why": "the USB-C ground return on the connector side of the CMC: GND plus the choke's IR drop at 5 A; 1 V a ground-bounce bound (assumed)"
   },
-  "PB_ISET": {
-   "v": 2.397,
-   "why": "HUSB238 ISET: its 100 uA source (95 / 100 / 105 uA, datasheet p.6 table 3) into 22k6 1 %"
-  },
   "PB_ORGATE": {
-   "peak": 42.988,
+   "peak": 41.674,
    "v": 34.9,
    "why": "LM74700 GATE: driven from VCAP, so at most VCAP (SNOSD17G s6.5; GATE-ANODE 15 V abs, s6.1) [= PB_VOUT+13.9]"
   },
   "PB_VBUS": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
+   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMCJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
   },
   "PB_VBUS_J": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "FL2's connector side of PB_VBUS [= PB_VBUS+0]"
   },
   "PB_VCAP": {
-   "peak": 42.988,
+   "peak": 41.674,
    "v": 34.9,
    "why": "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max (SNOSD17G s6.5) [= PB_VOUT+13.9]"
   },
   "PB_VIN": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "HUSB238 VIN behind its 10 R: VBUS [= PB_VBUS+0]"
+   "why": "STUSB4500 VDD behind its 10 R: VBUS [= PB_VBUS+0]"
   },
   "PB_VOUT": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "behind Q5, the port switch [= PB_VBUS+0]"
+  },
+  "PB_VREG_1V2": {
+   "v": 1.3,
+   "why": "STUSB4500's own 1.2 V regulator output (DS12499 2.2.13)"
+  },
+  "PB_VREG_2V7": {
+   "v": 2.9,
+   "why": "STUSB4500's own 2.7 V regulator output (DS12499 2.2.15)"
+  },
+  "PB_VS": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "the VBUS monitor's hold node: VBUS through D223 / D224 and 470 R [= PB_VBUS+0]"
+  },
+  "PB_VSYS": {
+   "peak": 3.45,
+   "v": 3.349,
+   "why": "STUSB4500 VSYS behind its 10 R from +3V3D [= +3V3D+0]"
+  },
+  "PB_VS_PIN": {
+   "peak": 27.774,
+   "v": 21.0,
+   "why": "STUSB4500 VBUS_VS_DISCH behind 1 k: VBUS [= PB_VBUS+0]"
   },
   "PDA_SCL": {
    "peak": 3.45,
@@ -1502,7 +1550,7 @@
    "why": "U1.69 (io) can reach its supply +3V3D; through R117"
   },
   "PWR_GATE": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "through R250; through R251"
   },
@@ -1522,7 +1570,7 @@
    "why": "U1.146 (io) can reach its supply +3V3D; through R122"
   },
   "PWR_PULL": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "Q3's drain, R50 from Q2's gate: at most VIN with Q3 off [= VIN_BRAIN+0]"
   },
@@ -1756,12 +1804,12 @@
    "why": "LM74700 charge pump: VCAP - ANODE turns off at 13.9 V max [= SVC_VBUS+13.9]"
   },
   "SW": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "buck switch node: VIN while the high side is on [= VSTBY+0]"
   },
   "SW5_1": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "buck-boost input switch node: VIN while its high side is on [= VIN_BRAIN+0]"
   },
@@ -1786,7 +1834,7 @@
    "why": "Q3's gate, R55 from SW_SENSE [= SW_SENSE+0]"
   },
   "SW_PU_MID": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "through R253; through R254"
   },
@@ -1810,7 +1858,27 @@
    "v": 3.465,
    "why": "U212.5 (ILIM) can reach its supply CM5_3V3"
   },
-  "U13_NC_2": {
+  "U13_NC_11": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U13_NC_14": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U13_NC_15": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U13_NC_17": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U13_NC_19": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U13_NC_20": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -1818,19 +1886,31 @@
    "v": 0.0,
    "why": "not connected"
   },
-  "U13_NC_8": {
+  "U14_NC_11": {
    "v": 0.0,
    "why": "not connected"
   },
-  "U14_NC_2": {
+  "U14_NC_14": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U14_NC_15": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U14_NC_17": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U14_NC_19": {
+   "v": 0.0,
+   "why": "not connected"
+  },
+  "U14_NC_20": {
    "v": 0.0,
    "why": "not connected"
   },
   "U14_NC_3": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U14_NC_8": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -2548,22 +2628,22 @@
    "why": "TPS552892 VCC: its internal LDO, ~5.2 V; 5.5 V an assumed bound, the pin is rated 6 V (SLVSGT7 s6.1)"
   },
   "VIN_BRAIN": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "R112 (4 mR) behind VIN_BUS: USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
+   "why": "R112 (4 mR) behind VIN_BUS: USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMCJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
   },
   "VIN_BUS": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
-   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMBJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
+   "why": "USB PD contract, 20 V +5 % (USB PD 3.x 7.1.8; EPR not enabled); transient = the port clamps D11 / D15 (SMCJ22A) at a live plug's 4.3 A, the inlet figure BRAIN_VIN uses"
   },
   "VIN_CM5": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "through F201"
   },
   "VIN_SW": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "behind Q2, the power switch [= VIN_BRAIN+0]"
   },
@@ -2573,7 +2653,7 @@
    "why": "R17/R18 mid-rail"
   },
   "VSTBY": {
-   "peak": 29.088,
+   "peak": 27.774,
    "v": 21.0,
    "why": "either port's VBUS through D14 / D16 (SS34): taken at VBUS, ignoring the drop [= PA_VBUS+0]"
   }
@@ -2674,72 +2754,158 @@
    "n": "IN"
   },
   "U13.1": {
-   "n": "VIN"
+   "n": "CC1DB"
   },
   "U13.10": {
-   "n": "GATE"
-  },
-  "U13.11": {
    "gnd": true,
    "n": "GND"
   },
+  "U13.11": {
+   "n": "ATTACH"
+  },
+  "U13.12": {
+   "n": "ADDR0"
+  },
+  "U13.13": {
+   "n": "ADDR1"
+  },
+  "U13.14": {
+   "n": "POWER_OK3"
+  },
+  "U13.15": {
+   "n": "GPIO"
+  },
+  "U13.16": {
+   "n": "VBUS_EN_SNK"
+  },
+  "U13.17": {
+   "n": "A_B_SIDE"
+  },
+  "U13.18": {
+   "n": "VBUS_VS_DISCH"
+  },
+  "U13.19": {
+   "n": "ALERT"
+  },
   "U13.2": {
-   "n": "D+"
-  },
-  "U13.3": {
-   "n": "D-"
-  },
-  "U13.4": {
    "n": "CC1"
   },
-  "U13.5": {
+  "U13.20": {
+   "n": "POWER_OK2"
+  },
+  "U13.21": {
+   "n": "VREG_1V2"
+  },
+  "U13.22": {
+   "n": "VSYS"
+  },
+  "U13.23": {
+   "n": "VREG_2V7"
+  },
+  "U13.24": {
+   "n": "VDD"
+  },
+  "U13.25": {
+   "gnd": true,
+   "n": "EP"
+  },
+  "U13.3": {
+   "n": "NC"
+  },
+  "U13.4": {
    "n": "CC2"
   },
+  "U13.5": {
+   "n": "CC2DB"
+  },
   "U13.6": {
-   "n": "SDA"
+   "n": "RESET"
   },
   "U13.7": {
    "n": "SCL"
   },
   "U13.8": {
-   "n": "VSET"
+   "n": "SDA"
   },
   "U13.9": {
-   "n": "ISET"
+   "n": "DISCH"
   },
   "U14.1": {
-   "n": "VIN"
+   "n": "CC1DB"
   },
   "U14.10": {
-   "n": "GATE"
-  },
-  "U14.11": {
    "gnd": true,
    "n": "GND"
   },
+  "U14.11": {
+   "n": "ATTACH"
+  },
+  "U14.12": {
+   "n": "ADDR0"
+  },
+  "U14.13": {
+   "n": "ADDR1"
+  },
+  "U14.14": {
+   "n": "POWER_OK3"
+  },
+  "U14.15": {
+   "n": "GPIO"
+  },
+  "U14.16": {
+   "n": "VBUS_EN_SNK"
+  },
+  "U14.17": {
+   "n": "A_B_SIDE"
+  },
+  "U14.18": {
+   "n": "VBUS_VS_DISCH"
+  },
+  "U14.19": {
+   "n": "ALERT"
+  },
   "U14.2": {
-   "n": "D+"
-  },
-  "U14.3": {
-   "n": "D-"
-  },
-  "U14.4": {
    "n": "CC1"
   },
-  "U14.5": {
+  "U14.20": {
+   "n": "POWER_OK2"
+  },
+  "U14.21": {
+   "n": "VREG_1V2"
+  },
+  "U14.22": {
+   "n": "VSYS"
+  },
+  "U14.23": {
+   "n": "VREG_2V7"
+  },
+  "U14.24": {
+   "n": "VDD"
+  },
+  "U14.25": {
+   "gnd": true,
+   "n": "EP"
+  },
+  "U14.3": {
+   "n": "NC"
+  },
+  "U14.4": {
    "n": "CC2"
   },
+  "U14.5": {
+   "n": "CC2DB"
+  },
   "U14.6": {
-   "n": "SDA"
+   "n": "RESET"
   },
   "U14.7": {
    "n": "SCL"
   },
   "U14.8": {
-   "n": "VSET"
+   "n": "SDA"
   },
   "U14.9": {
-   "n": "ISET"
+   "n": "DISCH"
   },
   "U15.1": {
    "n": "IN"
@@ -4558,6 +4724,14 @@
    "max": 50.0,
    "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C334.1": {
+   "max": 50.0,
+   "src": "rated V -- CL21A225KBQNNNE (C377773): JLCPCB parts API attributes for C377773 (CL21A225KBQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C335.1": {
+   "max": 50.0,
+   "src": "rated V -- CL21A225KBQNNNE (C377773): JLCPCB parts API attributes for C377773 (CL21A225KBQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
   "C34.1": {
    "max": 50.0,
    "src": "rated V -- GRM1555C1H222GA01D (C2987940): JLCPCB parts API attributes for C2987940 (GRM1555C1H222GA01D, Murata Electronics), fetched 2026-10-06"
@@ -4742,6 +4916,18 @@
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C81.1": {
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C82.1": {
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C83.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
   "C84.1": {
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
@@ -4757,6 +4943,18 @@
   "C86.1": {
    "max": 50.0,
    "src": "rated V -- CL31A106KBHNNNE (C13585): JLCPCB parts API attributes for C13585 (CL31A106KBHNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C87.1": {
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C88.1": {
+   "max": 25.0,
+   "src": "rated V -- CL05A105KA5NQNC (C52923): JLCPCB parts API attributes for C52923 (CL05A105KA5NQNC, Samsung Electro-Mechanics), fetched 2026-10-06"
+  },
+  "C89.1": {
+   "max": 50.0,
+   "src": "rated V -- CL05B104KB54PNC (C307331): JLCPCB parts API attributes for C307331 (CL05B104KB54PNC, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
   "C9.1": {
    "max": 25.0,
@@ -4813,13 +5011,13 @@
   "D11.1": {
    "max": 24.4,
    "peak": "none",
-   "src": "SMBJ22A (C224015): Littelfuse SMBJ Series datasheet (Revised JC.07/04/25 v4) p.2, electrical characteristics row SMBJ22A: VRWM 22 V, VBR 24.40-26.90 V @1 mA, VC 35.5 V @ IPP 16.9 A (10/1000 us), 600 W",
+   "src": "SMCJ22A (C3015346): EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04",
    "why": "this part IS the clamp on PA_VBUS_J: it stands 22 V (where its leakage is specified) and starts to conduct at 24.4 V, the figure a steady level must stay under"
   },
   "D11.2": {
    "max": 24.4,
    "peak": "none",
-   "src": "SMBJ22A (C224015): Littelfuse SMBJ Series datasheet (Revised JC.07/04/25 v4) p.2, electrical characteristics row SMBJ22A: VRWM 22 V, VBR 24.40-26.90 V @1 mA, VC 35.5 V @ IPP 16.9 A (10/1000 us), 600 W",
+   "src": "SMCJ22A (C3015346): EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04",
    "why": "this part IS the clamp on PA_GND_J: it stands 22 V (where its leakage is specified) and starts to conduct at 24.4 V, the figure a steady level must stay under"
   },
   "D12.1": {
@@ -4857,13 +5055,13 @@
   "D15.1": {
    "max": 24.4,
    "peak": "none",
-   "src": "SMBJ22A (C224015): Littelfuse SMBJ Series datasheet (Revised JC.07/04/25 v4) p.2, electrical characteristics row SMBJ22A: VRWM 22 V, VBR 24.40-26.90 V @1 mA, VC 35.5 V @ IPP 16.9 A (10/1000 us), 600 W",
+   "src": "SMCJ22A (C3015346): EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04",
    "why": "this part IS the clamp on PB_VBUS_J: it stands 22 V (where its leakage is specified) and starts to conduct at 24.4 V, the figure a steady level must stay under"
   },
   "D15.2": {
    "max": 24.4,
    "peak": "none",
-   "src": "SMBJ22A (C224015): Littelfuse SMBJ Series datasheet (Revised JC.07/04/25 v4) p.2, electrical characteristics row SMBJ22A: VRWM 22 V, VBR 24.40-26.90 V @1 mA, VC 35.5 V @ IPP 16.9 A (10/1000 us), 600 W",
+   "src": "SMCJ22A (C3015346): EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04",
    "why": "this part IS the clamp on PB_GND_J: it stands 22 V (where its leakage is specified) and starts to conduct at 24.4 V, the figure a steady level must stay under"
   },
   "D16.1": {
@@ -4889,12 +5087,12 @@
   "D20.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
+   "why": "24 mW steady, 41 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
   },
   "D20.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
+   "why": "24 mW steady, 41 mW at the transient, of 300 mW (fed from PA_VBUS through 5.1 k)"
   },
   "D201.1": {
    "max": 26.7,
@@ -4911,17 +5109,17 @@
   "D208.1": {
    "max": "none",
    "src": "BZT52C10T-7 (C248313): Diodes Inc BZT52C2V0T-BZT52C36T datasheet p.2: BZT52C10T VZ 9.4-10.6 V @5 mA, PD 300 mW",
-   "why": "13 mW steady, 22 mW at the transient, of 300 mW (fed from VIN_BRAIN through 9.4 k)"
+   "why": "13 mW steady, 21 mW at the transient, of 300 mW (fed from VIN_BRAIN through 9.4 k)"
   },
   "D212.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "6 mW steady, 10 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
+   "why": "6 mW steady, 9 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
   },
   "D212.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "6 mW steady, 10 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
+   "why": "6 mW steady, 9 mW at the transient, of 300 mW (fed from VIN_BRAIN through 22.0 k)"
   },
   "D213.1": {
    "max": 30.0,
@@ -4954,12 +5152,12 @@
   "D22.1": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
+   "why": "24 mW steady, 41 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
   },
   "D22.2": {
    "max": "none",
    "src": "BZT52C12T-7 (C507911): Diodes Inc BZT52C2V0T-BZT52C36T datasheet DS30502 Rev. 17-2 p.2: BZT52C12T VZ 11.4-12.7 V @5 mA, PD 300 mW",
-   "why": "24 mW steady, 44 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
+   "why": "24 mW steady, 41 mW at the transient, of 300 mW (fed from PB_VBUS through 5.1 k)"
   },
   "D220.1": {
    "max": 7.2,
@@ -4992,6 +5190,22 @@
    "peak": "none",
    "src": "PESD2USB5UX (C3709087): Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 7: VRWM 5 V, VBR 7.2 / 8.7 / 11 V at 1 mA (the snapback TRIGGER, not the clamp), IRM 50 nA max at 5 V, Cd 0.47 / 0.6 pF, VCL 3.3 V at IPP 8 A TLP; Fig. 10: +8 kV IEC 61000-4-2 clamped to 4.32 V at 30 ns (Fig. 11: -3.70 V); pins 1 K1 2 K2 3 common anode. Read 2026-11-14",
    "why": "this part IS the clamp on CANA_L: it stands 5 V (where its leakage is specified) and starts to conduct at 7.2 V, the figure a steady level must stay under"
+  },
+  "D223.1": {
+   "max": 75.0,
+   "src": "VRRM -- 1N4148WT (C917006): JSMSEMI 1N4148WT datasheet p.1 max ratings: VRRM 75 V, VRM 100 V, IO 150 mA"
+  },
+  "D223.2": {
+   "max": 75.0,
+   "src": "VRRM -- 1N4148WT (C917006): JSMSEMI 1N4148WT datasheet p.1 max ratings: VRRM 75 V, VRM 100 V, IO 150 mA"
+  },
+  "D224.1": {
+   "max": 75.0,
+   "src": "VRRM -- 1N4148WT (C917006): JSMSEMI 1N4148WT datasheet p.1 max ratings: VRRM 75 V, VRM 100 V, IO 150 mA"
+  },
+  "D224.2": {
+   "max": 75.0,
+   "src": "VRRM -- 1N4148WT (C917006): JSMSEMI 1N4148WT datasheet p.1 max ratings: VRRM 75 V, VRM 100 V, IO 150 mA"
   },
   "D24.1": {
    "max": 40.0,
@@ -6255,35 +6469,35 @@
   },
   "Q208.4": {
    "max": 20.0,
-   "src": "VGS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VGS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "Q208.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "Q209.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q209.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q209.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q209.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "its VGS limit (20 V) is not one to ground: it was judged on 15 V steady, 15 V transient -- boost high side: HO swings SW..BST, and BST-SW is held by the LM5122 (15 V abs max, VCC 7.6 V through D17 in use)"
   },
   "Q209.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "Q210.1": {
    "max": 20.0,
@@ -6393,7 +6607,7 @@
   "Q4.4": {
    "max": "none",
    "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
-   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it (HUSB238 datasheet p.12)"
+   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it"
   },
   "Q4.5": {
    "max": 40.0,
@@ -6417,7 +6631,7 @@
   "Q5.4": {
    "max": "none",
    "src": "DMP4015SPS-13 (C155290): Diodes DMP4015SPS datasheet (LCSC C155290) p.2 maximum ratings: VDSS -40 V, VGSS +/-25 V; p.1: ID -11 A at VGS -10 V, -10 A at -4.5 V (RDS(on) 11 / 15 mohm max). Pin map: p.1 PowerDI5060-8 (1-3 S, 4 G, 5-8 D), on the land's numbering (5 = the drain tab)",
-   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it (HUSB238 datasheet p.12)"
+   "why": "its VGS limit (25 V) is not one to ground: it was judged on 12.7 V steady, 12.7 V transient -- gate-source clamped by one BZT52C12T (VZ max 12.7 V), cathode on the source; under ~14 V of VBUS the 49k9 / 5k1 divider sets it"
   },
   "Q5.5": {
    "max": 40.0,
@@ -6425,75 +6639,75 @@
   },
   "Q6.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q6.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q6.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q6.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "its VGS limit (20 V) is not one to ground: it was judged on 13.9 V steady, 13.9 V transient -- LM74700 GATE swings from ANODE (its discharge switch) up to VCAP, which the charge pump stops at 13.9 V max over ANODE (SNOSD17G s6.5); the source is ANODE"
   },
   "Q6.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "Q7.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q7.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q7.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q7.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "its VGS limit (20 V) is not one to ground: it was judged on 13.9 V steady, 13.9 V transient -- LM74700 GATE swings from ANODE (its discharge switch) up to VCAP, which the charge pump stops at 13.9 V max over ANODE (SNOSD17G s6.5); the source is ANODE"
   },
   "Q7.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "Q8.1": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q8.2": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q8.3": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "reference terminal"
   },
   "Q8.4": {
    "max": "none",
-   "src": "NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read",
+   "src": "WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04",
    "why": "its VGS limit (20 V) is not one to ground: it was judged on 13.9 V steady, 13.9 V transient -- LM74700 GATE swings from ANODE (its discharge switch) up to VCAP, which the charge pump stops at 13.9 V max over ANODE (SNOSD17G s6.5); the source is ANODE"
   },
   "Q8.5": {
    "max": 40.0,
-   "src": "VDS -- NCEP4090GU (C502976): Wuxi NCE Power NCEP4090GU datasheet V4.0 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 90 A (TC 25 C; 63.6 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab); the datasheet's pin drawing is an image and was not read"
+   "src": "VDS -- WSD40120DN56G (C507088): Winsok WSD40120DN56G datasheet Dec.2014 p.1 absolute maximum ratings: VDS 40 V, VGS +/-20 V, ID 120 A (TC 25 C; 82 A at 100 C). Pin map is brain.py's footprint numbering (1-3 S, 4 G, 5 drain tab), read off the p.1 pin configuration photo (S S S G from the dot) on 2026-12-04"
   },
   "R10.1": {
    "max": 50.0,
@@ -6843,7 +7057,7 @@
   },
   "R25.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+   "src": "element V -- 0402WGF1004TCE (C26083): JLCPCB parts API attributes for C26083 (0402WGF1004TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R250.1": {
    "max": 50.0,
@@ -7161,6 +7375,38 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
+  "R335.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R335.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R336.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R336.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4701TCE (C25900): JLCPCB parts API attributes for C25900 (0402WGF4701TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R337.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "R337.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "R338.1": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "R338.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
   "R36.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF1003TCE (C25741): JLCPCB parts API attributes for C25741 (0402WGF1003TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7325,6 +7571,14 @@
    "max": 50.0,
    "src": "element V -- 0402WGF1002TCE (C25744): JLCPCB parts API attributes for C25744 (0402WGF1002TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
+  "R70.1": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF1001T5E (C21190): JLCPCB parts API attributes for C21190 (0603WAF1001T5E), read 2026-11-30"
+  },
+  "R70.2": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF1001T5E (C21190): JLCPCB parts API attributes for C21190 (0603WAF1001T5E), read 2026-11-30"
+  },
   "R71.1": {
    "max": 50.0,
    "src": "element V -- 0402WGF5101TCE (C25905): JLCPCB parts API attributes for C25905 (0402WGF5101TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
@@ -7343,7 +7597,11 @@
   },
   "R73.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2262TCE (C26960): JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+   "src": "element V -- 0402WGF4700TCE (C25117): JLCPCB parts API attributes for C25117 (0402WGF4700TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R73.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4700TCE (C25117): JLCPCB parts API attributes for C25117 (0402WGF4700TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R74.1": {
    "max": 50.0,
@@ -7352,6 +7610,14 @@
   "R74.2": {
    "max": 50.0,
    "src": "element V -- 0402WGF100JTCE (C25077): JLCPCB parts API attributes for C25077 (0402WGF100JTCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+  },
+  "R75.1": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF1001T5E (C21190): JLCPCB parts API attributes for C21190 (0603WAF1001T5E), read 2026-11-30"
+  },
+  "R75.2": {
+   "max": 75.0,
+   "src": "element V -- 0603WAF1001T5E (C21190): JLCPCB parts API attributes for C21190 (0603WAF1001T5E), read 2026-11-30"
   },
   "R76.1": {
    "max": 50.0,
@@ -7371,7 +7637,11 @@
   },
   "R78.1": {
    "max": 50.0,
-   "src": "element V -- 0402WGF2262TCE (C26960): JLCPCB parts API attributes for C26960 (0402WGF2262TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-11-30"
+   "src": "element V -- 0402WGF4700TCE (C25117): JLCPCB parts API attributes for C25117 (0402WGF4700TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
+  },
+  "R78.2": {
+   "max": 50.0,
+   "src": "element V -- 0402WGF4700TCE (C25117): JLCPCB parts API attributes for C25117 (0402WGF4700TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-10-06"
   },
   "R79.1": {
    "max": 50.0,
@@ -8239,84 +8509,166 @@
    "src": "abs max -- TS5A3159DCKR (C46388): TI TS5A3159 datasheet p.3 s6.1: V+ -0.5..6.5 V; VNO/VNC/VCOM -0.5..V+ +0.5 V; VIN -0.5..6.5 V"
   },
   "U13.1": {
-   "max": 30.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
-  "U13.10": {
-   "max": 30.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+  "U13.11": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.14": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.15": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.16": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.17": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.18": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.19": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.2": {
-   "max": 12.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.20": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.21": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.22": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.23": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U13.24": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.3": {
-   "max": 12.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": "none",
+   "src": "STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04",
+   "why": "not connected"
   },
   "U13.4": {
-   "max": 25.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.5": {
-   "max": 25.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
-  },
-  "U13.6": {
-   "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.7": {
    "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.8": {
    "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U13.9": {
-   "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.1": {
-   "max": 30.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
-  "U14.10": {
-   "max": 30.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+  "U14.11": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.14": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.15": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.16": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.17": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.18": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.19": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.2": {
-   "max": 12.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.20": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.21": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.22": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.23": {
+   "max": 6.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
+  },
+  "U14.24": {
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.3": {
-   "max": 12.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": "none",
+   "src": "STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04",
+   "why": "not connected"
   },
   "U14.4": {
-   "max": 25.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.5": {
-   "max": 25.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
-  },
-  "U14.6": {
-   "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 22.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.7": {
    "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.8": {
    "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U14.9": {
-   "max": 6.0,
-   "src": "abs max -- HUSB238_002DD (C7471904): Hynetek HUSB238 datasheet (2023; LCSC C7471904) p.7 table 4 absolute maximum: VIN, GATE -0.3..30 V; CC1, CC2 -0.3..25 V; D+, D- -0.3..12 V; VSET, ISET, SDA, SCL -0.3..6 V. p.5 table 3: supply 3..25 V (table 2's rated input: 3.24..21 V). Pins: p.4 table 1"
+   "max": 28.0,
+   "src": "abs max -- STUSB4500QTR (C2678061): ST DS12499 rev 5 (LCSC C2678061's copy) p.27 table 20 absolute maximum: VDD 28 V; VBUS_EN_SNK, VBUS_VS_DISCH, DISCH, POWER_OK2 28 V; CC1, CC2, CC1DB, CC2DB 22 V; VSYS 6 V; the I/O pins -0.3..6 V. p.28 table 21 operating: VDD 4.1..22 V, VSYS 3.0..5.5 V, high-voltage pins 0..22 V, CC 0..5.5 V, I/O 0..4.5 V. Pins: p.4 table 1. VREG_1V2 / VREG_2V7 are the chip's own regulator outputs (no rating given; taken as the I/O figure). Read 2026-12-04"
   },
   "U15.1": {
    "max": 7.0,
@@ -8403,7 +8755,7 @@
    "src": "abs max -- TS3USB221RSER (C130085): TI TS3USB221 datasheet p.4 absolute maximum: VCC 4.6, control input 7, switch I/O 7 V, on-state current 120 mA"
   },
   "U18.1": {
-   "max": 44.088,
+   "max": 42.774,
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U18.3": {
@@ -8415,7 +8767,7 @@
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U18.5": {
-   "max": 44.088,
+   "max": 42.774,
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U18.6": {
@@ -8423,7 +8775,7 @@
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U19.1": {
-   "max": 44.088,
+   "max": 42.774,
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U19.3": {
@@ -8435,7 +8787,7 @@
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U19.5": {
-   "max": 44.088,
+   "max": 42.774,
    "src": "abs max -- LM74700QDBVRQ1 (C2941042): TI LM74700-Q1 datasheet SNOSD17G (Dec 2020) s6.1 p.5: ANODE to GND -65..65 V, EN -0.3..65 V, GATE to ANODE -0.3..15 V, VCAP to ANODE -0.3..15 V, CATHODE to ANODE -5..75 V; s6.3 ANODE, CATHODE, EN to GND 60 V recommended; s6.5 p.7 charge pump turn-off VCAP-ANODE 11.6/13/13.9 V; p.3 Table 5-1 DBV pinout 1 VCAP 2 GND 3 EN 4 CATHODE 5 GATE 6 ANODE"
   },
   "U19.6": {
@@ -8575,7 +8927,7 @@
    "src": "abs max -- TPS552892QWRYQRQ1 (C22375748): TI TPS552892-Q1 SLVSGT7 (Apr 2023) s6.1: VIN, SW1 42 V; VOUT, SW2, ISP, ISN 25 V; EN 20 V; BOOTx SWx+6; VCC, EXTVCC 6 V; PG/CC/FSW/COMP/FB/MODE/CDC/DITH VCC+0.3; s6.3 VIN 2.7-36 V; s6.5 VREF 1.188/1.2/1.212 V"
   },
   "U205.20": {
-   "max": 35.088,
+   "max": 33.774,
    "src": "abs max -- TPS552892QWRYQRQ1 (C22375748): TI TPS552892-Q1 SLVSGT7 (Apr 2023) s6.1: VIN, SW1 42 V; VOUT, SW2, ISP, ISN 25 V; EN 20 V; BOOTx SWx+6; VCC, EXTVCC 6 V; PG/CC/FSW/COMP/FB/MODE/CDC/DITH VCC+0.3; s6.3 VIN 2.7-36 V; s6.5 VREF 1.188/1.2/1.212 V"
   },
   "U205.21": {
@@ -9501,7 +9853,7 @@
    "src": "abs max -- LMR33640DDDAR (C1852154): TI LMR33640 datasheet SNVSB99C p.5 s7.1: VIN 38 V; EN VIN+0.3; PG 22 (and VIN+0.3); FB 5.5; VCC 5.5; BOOT SW+5.5; SW VIN+0.3 (38 V <100 ns), -0.3 (-3.5 V <100 ns); s7.3 VIN 3.8-36 V; p.6 s7.5 VFB 0.985/1/1.015 V; DDA HSOIC-8 pinout p.4 table 6-1 (read 2026-11-18)"
   },
   "U5.3": {
-   "max": 29.388,
+   "max": 28.074,
    "src": "abs max -- LMR33640DDDAR (C1852154): TI LMR33640 datasheet SNVSB99C p.5 s7.1: VIN 38 V; EN VIN+0.3; PG 22 (and VIN+0.3); FB 5.5; VCC 5.5; BOOT SW+5.5; SW VIN+0.3 (38 V <100 ns), -0.3 (-3.5 V <100 ns); s7.3 VIN 3.8-36 V; p.6 s7.5 VFB 0.985/1/1.015 V; DDA HSOIC-8 pinout p.4 table 6-1 (read 2026-11-18)"
   },
   "U5.4": {
@@ -9522,7 +9874,7 @@
    "why": "bootstrap node, rated SW+5.5 and set by the IC itself"
   },
   "U5.8": {
-   "max": 29.388,
+   "max": 28.074,
    "src": "abs max -- LMR33640DDDAR (C1852154): TI LMR33640 datasheet SNVSB99C p.5 s7.1: VIN 38 V; EN VIN+0.3; PG 22 (and VIN+0.3); FB 5.5; VCC 5.5; BOOT SW+5.5; SW VIN+0.3 (38 V <100 ns), -0.3 (-3.5 V <100 ns); s7.3 VIN 3.8-36 V; p.6 s7.5 VFB 0.985/1/1.015 V; DDA HSOIC-8 pinout p.4 table 6-1 (read 2026-11-18)"
   },
   "U6.1": {

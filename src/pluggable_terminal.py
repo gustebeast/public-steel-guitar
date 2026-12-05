@@ -23,7 +23,7 @@ wire and the current): DORABO DB2ERC-2.54-04P header (C2927505) + DB2EK-2.54-04P
 M1.6 slotted screws. From DORABO's drawings: the plug 13.15 long, 5.85 of it inside the header;
 the header's open face 8.9 from the pin row, so the wire face is 16.2 from the pins; the plug
 10.50 tall. Its wire holes, wells and screw heads are estimated as the MX15's are. The two LED
-leads (J4, J5) keep the MX15. FAMILY below carries both.
+leads (J4, J5) and the arm ports (J2, J3) are this 2.54 mm part too since 2026-12-04. FAMILY below carries all.
 
 THE WIRE FACE is the side of the pin row the header's body runs to (its F.Fab), read per
 part, so it follows the placement (every J11-J20 faces -Y, the user's two rows).

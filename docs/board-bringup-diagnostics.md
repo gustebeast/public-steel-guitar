@@ -618,43 +618,46 @@ These are also in the generator's `open_items`.
   amplitude.
 - **VMID** settles about 1.5 s after power-on.
 
-### PD sinks (HUSB238) first-board checks
+### PD sinks first-board checks
 
-U13 / U14 are Hynetek HUSB238_002DD since 2026-11-30 (owner: a part JLCPCB keeps on its shelf;
-the AP33772S it replaces was a pre-order). Each port's switch is now a P-channel FET (Q4 / Q5,
-DMP4015SPS-13) that the chip's open-drain GATE pin turns on. The chip negotiates by itself:
-VSET open asks for the highest fixed voltage up to 20 V, ISET 22k6 for 3 A, and in this variant
-the switch closes at attach. Firmware only reads what was agreed; it can also ask for another
-voltage. There is no interrupt pin and no per-port current or temperature reading: the MCU
-polls each chip (every 10 ms in the firmware notes) and U16 measures the two ports' sum.
+U13 / U14 are ST STUSB4500QTR since 2026-12-04 (owner: 100 W, 20 V / 5 A a port, chosen from
+the documents rather than a bench test). The Hynetek HUSB238 before it could not be shown to
+ask for more than 3.25 A. Each port's switch is the same P-channel FET (Q4 / Q5,
+DMP4015SPS-13), now turned on by the chip's open-drain VBUS_EN_SNK pin.
 
-The register map in the generator's `FIRMWARE_NOTES` is taken from the Adafruit_HUSB238
-driver, not from a Hynetek document, so check 1 comes first.
+With no firmware the chip negotiates from its factory settings: 20 V at 1 A from a 60 W or
+100 W charger, and it closes the switch at attach, at 5 V. Firmware writes the 20 V / 3 A and
+20 V / 5 A requests into the chip at every attach, sends a soft reset and reads back what was
+agreed (the generator's `FIRMWARE_NOTES` has the registers, from ST's UM2650). Until that
+read-back the port is budgeted at 20 W. There is no interrupt wire and no per-port current
+reading: the MCU polls each chip and U16 measures the two ports' sum.
 
-1. **Register map.** With a charger of known label on J1, read 0x00..0x09 from U13 (address
-   0x08 on its own bus). PD_STATUS0 / PD_STATUS1 must show the attach and the agreed voltage
-   and current; SRC_PDO_5V..20V (0x02..0x07) must match the charger's label. Repeat on J2.
-2. **No firmware.** Hold the MCU in reset and plug a 20 V PD charger: P*_VBUS goes to 20 V and
-   P*_VOUT follows. Repeat with a 9 V-only charger (expect 9 V) and a plain 5 V source (5 V).
-3. **Empty socket on the bus.** With J1 empty and J2 powered, PDA_SDA / PDA_SCL sit at 3.3 V
-   and a read of U13 simply gets no answer. Then the other way round. The datasheet gives no
-   leakage figure for the unpowered chip; each chip has a bus to itself, so a held line can
-   only cost that empty port's readout.
-4. **Gate drive.** Measure P*_VBUS - P*_GATE: 4 V or more on a 5 V charger, 10 to 13 V on a
-   20 V one at 3 A (the 12 V zener D20 / D22 is the clamp). With the charger pulled, the gate
+1. **Answering.** With a charger on J1, U13 answers at 0x28 on its own bus. Repeat on J2.
+2. **No firmware.** Hold the MCU in reset and plug a 100 W charger: P*_VBUS goes to 20 V and
+   P*_VOUT follows. A 45 W charger with no 20 V gives 15 V; a plain 5 V source gives 5 V.
+3. **100 W.** With firmware, a 100 W charger on a 5 A cable: the read-back shows the 20 V /
+   5 A request (500 in the current field). The same charger on a 3 A cable, and a 65 W
+   charger, show 300.
+4. **Chargers without 20 V.** A 9 V-only and a 15 V-only charger each end on the contract
+   the firmware notes describe (it rewrites the request to the best voltage offered).
+5. **Empty socket on the bus.** With J1 empty and J2 powered, U13 still answers (its VSYS pin
+   is on 3.3 V) and U16 on the same bus reads normally. Then the other way round.
+6. **Gate drive.** Measure P*_VBUS - P*_GATE: 4 V or more on a 5 V charger, 10 to 13 V on a
+   20 V one at 5 A (the 12 V zener D20 / D22 is the clamp). With the charger pulled, the gate
    returns to the source within a millisecond.
-5. **Request by firmware.** Write SRC_PDO (0x08) for 9 V, then GO_COMMAND (0x09) = 0x01: VBUS
-   steps to 9 V and PD_STATUS0 agrees. Then back to 20 V. Watch Q202 during each step.
-6. **Overvoltage and undervoltage as shipped.** The chip opens the switch above about 120 %
-   of the agreed voltage and 2 V under it (datasheet p.6). Not to be forced on the bench above
-   21 V; note only that normal steps between contracts do not trip it.
-7. **Pulled charger.** Pull the only charger at full motor load: U16's ALERT (PD12) fires
-   before the poll notices, and the firmware's shed order runs (motors and sensors first,
-   then the service port's device, the UI, the LEDs).
-8. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
-   independent and the surviving contract is not reset.
-9. **Hard reset** (GO_COMMAND = 0x10): VBUS drops and returns. The MCU survives on the other
-   port or restarts cleanly.
+7. **Soft reset timing.** A soft reset sent while the chip is not in its ready state is
+   reported ignored by other users: confirm the firmware's wait for ready, then the request.
+8. **A charger listing two 20 V offers** (3 A and 5 A): confirm the contract lands on 5 A.
+9. **Voltage window as shipped.** The chip opens the switch outside 80 % to 110 % of the
+   agreed voltage. Not to be forced on the bench above 21 V; note only that normal steps
+   between contracts do not trip it. Watch Q202 during each step.
+10. **Pulled charger.** Pull the only charger at full motor load: U16's ALERT (PD12) fires
+    before the poll notices, and the firmware's shed order runs (lights first, then motors
+    and sensors, the service port's device, the UI).
+11. **Two chargers, hot plug and pull** of one port while the other holds 20 V: each chip is
+    independent and the surviving contract is not reset.
+12. **Heat at 5 A.** Hold a 100 W contract at full load for ten minutes: Q4 / Q5, FL1 / FL2
+    (run at their 5 A rating) and the socket stay touchable.
 
 ## Brain board connectors: five hand checks on the first board, before power (2026-11-30)
 
