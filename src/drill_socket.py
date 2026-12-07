@@ -62,7 +62,8 @@ RET_ID = SHOULDER_D + 2.4                    # 56.0
 RET_R = POCKET_D / 2 + 2 * B + _M4.insert_pilot_d / 2   # the three screws off the axis
 RET_DEG = (90.0, 210.0, 330.0)
 PLATE_R = RET_R + _M4.insert_pilot_d / 2 + 2 * B
-RET_OR = RET_R + (P.STOP_HEAD_D + 0.8) / 2 + 2 * B   # 43.0: two beads outside the heads' recesses (at the plate's 41.85 it was 0.45: user, 12-07)
+RET_OR = (BRG[0] + 0.6) / 2 + 2 * B          # 34.45: two beads outside the TPU's recess
+RET_BOSS_D = P.STOP_HEAD_D + 0.8 + 4 * B     # 11.6: a round boss at each screw, two beads outside its head's recess (user, 12-07)
 TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 1.6)         # the TPU ring: od, id, thick (eight 0.2 layers)
 TPU_SQUEEZE = 0.4                            # its recess in the retainer is 1.2, three layers. Was 0.6 in 0.4, squeezed
                                              # 0.2: a first layer 0.1 off halved or lost the squeeze (user, 12-07)
@@ -131,10 +132,11 @@ RET_UP = (1.0, 0.0, 0.0)     # the retainer prints on its REAR face, the heads' 
 
 def retainer(f: float = 0.0) -> cq.Workplane:
     xs = xf(f) - PLATE_T
-    r = P._cyl_x(2 * RET_OR, xs - RET_T, xs).cut(P._cyl_x(RET_ID, xs - RET_T - 1, xs + 1))
+    r = P._cyl_x(2 * RET_OR, xs - RET_T, xs)
+    for y, z in ret_sites(f):
+        r = r.union(P._cyl_x(RET_BOSS_D, xs - RET_T, xs, y, z))
+    r = r.cut(P._cyl_x(RET_ID, xs - RET_T - 1, xs + 1))
     r = r.cut(P._cyl_x(BRG[0] + 0.6, xs - (TPU[2] - TPU_SQUEEZE), xs + 1))          # the TPU ring's recess
-    yf = P.YR - P.HOUSE_D / 2 - 0.2                       # flats: the sled's rod housings stand 42.4 off the axis
-    r = r.intersect(P._box(xs - RET_T - 1, xs + 1, -yf, yf, AXIS_Z - 100, AXIS_Z + 100))
     for y, z in ret_sites(f):
         r = r.cut(counterbore_cutter(P.STOP_HEAD_D + 0.8, RET_CBORE, _M4.clr_d((1, 0, 0), RET_UP), RET_T,
                                      (xs - RET_T, y, z), (1, 0, 0), print_up=RET_UP, overshoot=1.0))
