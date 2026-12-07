@@ -26,7 +26,7 @@ import cadquery as cq
 from . import chuck as CH
 from . import drill_press as P
 from cadkit.bearings import PRINTED_PIN_OVER, ball_bearing
-from cadkit.fasteners import HEAT_SET, M4 as _M4, clearance_cutter, fitted_insert, fitted_insert_cutter
+from cadkit.fasteners import HEAT_SET, M4 as _M4, clearance_cutter, counterbore_cutter, fitted_insert, fitted_insert_cutter
 
 B, LAYER, AXIS_Z = P.B, P.LAYER, P.AXIS_Z
 UP = P.UP_FRONT                              # the sled, the rings: print on their +X face
@@ -62,7 +62,9 @@ RET_ID = SHOULDER_D + 2.4                    # 56.0
 RET_R = POCKET_D / 2 + 2 * B + _M4.insert_pilot_d / 2   # the three screws off the axis
 RET_DEG = (90.0, 210.0, 330.0)
 PLATE_R = RET_R + _M4.insert_pilot_d / 2 + 2 * B
-TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 2 * LAYER)   # the TPU ring: od, id, thick
+TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 0.6)         # the TPU ring: od, id, thick (three 0.2 layers). Its recess in the
+                                             # retainer is then 0.4, ONE LAYER: at 0.8 thick the recess was 0.6 and the
+                                             # slicer made it 0.4 anyway (slicer_check, 12-07)
 TPU_SQUEEZE = 0.2
 RING_T = P.REAR_T                            # 8.8, the rear clamp's
 RING_OD = FINGER_D + 2 * 5 * B               # 56
@@ -123,13 +125,17 @@ def ret_sites(f: float = 0.0) -> list:
     return [P._polar(RET_R, d) for d in RET_DEG]
 
 
+RET_UP = (1.0, 0.0, 0.0)     # the retainer prints on its REAR face, the heads' recesses on the bed (user, 12-07: on its
+                             # front face the TPU ring's recess left a 4.8 wide ring hanging one layer over the bed)
+
+
 def retainer(f: float = 0.0) -> cq.Workplane:
     xs = xf(f) - PLATE_T
     r = P._cyl_x(2 * PLATE_R, xs - RET_T, xs).cut(P._cyl_x(RET_ID, xs - RET_T - 1, xs + 1))
     r = r.cut(P._cyl_x(BRG[0] + 0.6, xs - (TPU[2] - TPU_SQUEEZE), xs + 1))          # the TPU ring's recess
     for y, z in ret_sites(f):
-        r = r.cut(clearance_cutter(_M4, (xs - RET_T, y, z), (1, 0, 0), RET_T, overshoot=1.0, print_up=UP))
-        r = r.cut(P._cyl_x(P.STOP_HEAD_D + 0.8, xs - RET_T - 1, xs - RET_T + RET_CBORE, y, z))
+        r = r.cut(counterbore_cutter(P.STOP_HEAD_D + 0.8, RET_CBORE, _M4.clr_d((1, 0, 0), RET_UP), RET_T,
+                                     (xs - RET_T, y, z), (1, 0, 0), print_up=RET_UP, overshoot=1.0))
     return r
 
 
@@ -205,7 +211,7 @@ def assembly(f: float = 0.0, setup: str = "end0") -> list:
 def print_plate(f: float = 0.0) -> list:
     """What is left to print in PETG-GF once the socket and its pinch ring are proven (user, 12-07): the sled, the
     retainer, the spacer. (name, solid, build direction, material). The base is the 608 build's, unchanged."""
-    return [("dp_sled", sled(f), UP, "petg-gf"), ("dp_retainer", retainer(f), UP, "petg-gf"),
+    return [("dp_sled", sled(f), UP, "petg-gf"), ("dp_retainer", retainer(f), RET_UP, "petg-gf"),
             ("dp_brg_spacer", spacer(f), UP, "petg-gf")]
 
 
