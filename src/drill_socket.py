@@ -202,7 +202,22 @@ def assembly(f: float = 0.0, setup: str = "end0") -> list:
     return out
 
 
+def print_plate(f: float = 0.0) -> list:
+    """What is left to print in PETG-GF once the socket and its pinch ring are proven (user, 12-07): the sled, the
+    retainer, the spacer. (name, solid, build direction, material). The base is the 608 build's, unchanged."""
+    return [("dp_sled", sled(f), UP, "petg-gf"), ("dp_retainer", retainer(f), UP, "petg-gf"),
+            ("dp_brg_spacer", spacer(f), UP, "petg-gf")]
+
+
 if __name__ == "__main__":
+    import sys
+    if "--queue" in sys.argv:
+        from cadkit import print_queue as pq
+        from cadkit.orientation import PrintOrientation as PO
+        items = [(n, w, PO.from_build_dir(up, "src.drill_socket.UP"), m) for n, w, up, m in print_plate()]
+        print("queued", pq.export_plate("dp_bearing_sled", items, by="branner",
+                                        note="drill press, 6810 bearing sled: sled + retainer + spacer (pocket 65.1, journal 50.1)"))
+        sys.exit(0)
     parts = dict(assembly(0.0))
     for n in PRINTED[:-1]:
         bb = parts[n].val().BoundingBox()
