@@ -62,10 +62,9 @@ RET_ID = SHOULDER_D + 2.4                    # 56.0
 RET_R = POCKET_D / 2 + 2 * B + _M4.insert_pilot_d / 2   # the three screws off the axis
 RET_DEG = (90.0, 210.0, 330.0)
 PLATE_R = RET_R + _M4.insert_pilot_d / 2 + 2 * B
-TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 0.6)         # the TPU ring: od, id, thick (three 0.2 layers). Its recess in the
-                                             # retainer is then 0.4, ONE LAYER: at 0.8 thick the recess was 0.6 and the
-                                             # slicer made it 0.4 anyway (slicer_check, 12-07)
-TPU_SQUEEZE = 0.2
+TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 1.6)         # the TPU ring: od, id, thick (eight 0.2 layers)
+TPU_SQUEEZE = 0.4                            # its recess in the retainer is 1.2, three layers. Was 0.6 in 0.4, squeezed
+                                             # 0.2: a first layer 0.1 off halved or lost the squeeze (user, 12-07)
 RING_T = P.REAR_T                            # 8.8, the rear clamp's
 RING_OD = FINGER_D + 2 * 5 * B               # 56
 RING_LUG = (RING_OD / 2 - 1.0, RING_OD / 2 + 11.0)      # the lug, off the axis (the screw midway)
