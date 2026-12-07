@@ -46,8 +46,8 @@ RACE = 1.9                                   # a race's radial thickness (6810: 
 SPACER_L = 3.0                               # between the inner races
 JOURNAL_D = BRG[1] + 0.1                     # 50.1, GAUGED 12-05 (user): 50.1 an easy snug fit, 50.2 wants some force,
                                              # and the socket's own 17 long journal at 50.2 would not go on at all
-POCKET_D = BRG[0] + P.BORE_SHRINK            # 65.6 drawn: TOO BIG. Gauged 12-05: 65.5 .. 65.9 all slide free (the
-                                             # bearing calipers 65.0); a second gauge, 65.4 .. 65.0, is out
+POCKET_D = BRG[0] + 0.1                      # 65.1, GAUGED 12-05/07 (user): of 65.4 .. 65.0, 65.1 fits best; 65.5 and
+                                             # up slide free. (An upright 65 hole prints near its drawn size, not 0.6 under)
 LIP = 4 * LAYER                              # 1.6: the plate's lip under the front bearing's outer race
 PLATE_T = LIP + 2 * BRG[2] + SPACER_L        # 18.6
 SEAT0 = 2.0                                  # the socket's rear end in front of the sleeve's big end: 0.1 of
