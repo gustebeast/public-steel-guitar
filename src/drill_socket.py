@@ -143,7 +143,7 @@ def tpu_ring(f: float = 0.0) -> cq.Workplane:
     return P._cyl_x(TPU[0], xs - (TPU[2] - TPU_SQUEEZE), xs).cut(P._cyl_x(TPU[1], xs - 2, xs + 1))
 
 
-TPU_PADS, TPU_PAD_L = 6, 3.0                 # the printed ring: a one-layer web carrying six short pads
+TPU_PADS, TPU_PAD_L, TPU_WEB = 6, 3.0, 0.8                 # the printed ring: a one-layer web carrying six short pads
 
 
 def tpu_print() -> cq.Workplane:
@@ -153,7 +153,7 @@ def tpu_print() -> cq.Workplane:
     import math
     ro, ri = TPU[0] / 2, TPU[1] / 2
     ring = lambda h: cq.Workplane("XY").circle(ro).circle(ri).extrude(h)
-    w, rm = ring(0.2), (ro + ri) / 2
+    w, rm = ring(TPU_WEB), (ro + ri) / 2
     for k in range(TPU_PADS):
         a = 360.0 * k / TPU_PADS
         pad = (cq.Workplane("XY").box(ro - ri + 2, TPU_PAD_L, TPU[2], centered=(True, True, False))
@@ -246,7 +246,7 @@ if __name__ == "__main__":
         from cadkit import print_queue as pq
         from cadkit.orientation import PrintOrientation as PO
         print("queued", pq.export_plate("dp_tpu_ring", [("dp_tpu_ring", tpu_print(), PO.from_build_dir((0, 0, 1), "src.drill_socket.tpu_print"), "tpu")],
-                                        by="branner", note="drill press: the bearing's TPU ring, 0.2 layers, pads UP: a one-layer web + six 0.6 pads"))
+                                        by="branner", note="drill press: the bearing's TPU ring, 0.2 layers, pads UP: a 0.8 web + six pads to 1.6"))
         sys.exit(0)
     parts = dict(assembly(0.0))
     for n in PRINTED[:-1]:
