@@ -1216,6 +1216,14 @@
    "v": 3.349,
    "why": "U1.111 (io) can reach its supply +3V3D; through R49"
   },
+  "MCU2_DM": {
+   "v": 3.6,
+   "why": "USB 2.0 full-speed data between U1 (OTG_HS's own transceiver) and the hub's DS3 (VOH 3.6 V max, USB 2.0 7.1.1); on-board only, no cable"
+  },
+  "MCU2_DP": {
+   "v": 3.6,
+   "why": "USB 2.0 full-speed data between U1 (OTG_HS's own transceiver) and the hub's DS3 (VOH 3.6 V max, USB 2.0 7.1.1); on-board only, no cable"
+  },
   "MCU_BOOT0": {
    "peak": 3.24,
    "v": 3.15,
@@ -2329,16 +2337,6 @@
    "v": 3.349,
    "why": "U1.9 (io) can reach its supply +3V3D"
   },
-  "U1_NC_94": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U1.94 (io) can reach its supply +3V3D"
-  },
-  "U1_NC_95": {
-   "peak": 3.45,
-   "v": 3.349,
-   "why": "U1.95 (io) can reach its supply +3V3D"
-  },
   "U1_NC_98": {
    "peak": 3.45,
    "v": 3.349,
@@ -2449,14 +2447,6 @@
    "why": "not connected"
   },
   "U37_NC_4": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U37_NC_5": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U37_NC_6": {
    "v": 0.0,
    "why": "not connected"
   },

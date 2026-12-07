@@ -19,7 +19,8 @@ pot (U10) passes A -> W, the relay (K1) and the switch (U12) pass it by their st
   3  both jack contacts are DC-blocked at 100 V and clamped inside the block (48 V phantom)
   4  the pickup sees ONE input (the buffer), whatever the state
   5  the processed path needs no Pi: the five optical lanes and the DAC's data line are all on
-     the MCU, and the pickup's converter is on it too
+     the MCU, and the pickup's converter is on it too; the MCU has its two USB links to the CM5
+     (one direct, one through the hub: ten strings at 24 bit need both)
 Exit 0 = PASS.
 """
 import os
@@ -172,6 +173,12 @@ dout = net("U2", 9)
 iso_out = [n for n in set(PIN.values()) if n + "_ISO" == dout]
 check(len(iso_out) == 1 and any(p.startswith("U1.") for p in on(iso_out[0])) and net("U2", 13) == net("U2", 14),
       "the pickup's converter reads the buffer and reports to U1 (%s)" % iso_out)
+
+links = [(net("U1", 123), net("U1", 122)), (net("U1", 95), net("U1", 94))]      # DP, DM: OTG_FS, OTG_HS (FS)
+check(links[0] == (net("J202", 34), net("J202", 36)), "link 1: U1 PA12 / PA11 -> the CM5 (%s, %s)" % links[0])
+check(links[1] == (net("U37", 6), net("U37", 5)) and "?" not in "".join(links[1]) and links[1][0] != links[1][1],
+      "link 2: U1 PB15 / PB14 -> the hub's DS3, DP to DP (%s, %s)" % links[1])
+check(net("U37", 12) == net("J202", 63) and net("U37", 11) == net("J202", 65), "the hub's upstream is the CM5")
 
 print("PASS" if not FAILS else "FAIL: %d" % len(FAILS))
 sys.exit(1 if FAILS else 0)

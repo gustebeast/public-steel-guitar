@@ -24,6 +24,7 @@ C12); both are written down with what guards them.
 | Connector | Bus transceiver to TCAN3413, R23 4k7 | Same flash-detector weakness as the lever board |
 | Brain | Q6-Q8, Q208, Q209 NCEP4090GU to WSD40120DN56G | 0 in stock at JLCPCB today; same land and pin order, lower resistance |
 | Brain | R25 10k to 1M | Right channel of the stereo output was 2.5 dB below the left |
+| Brain (2026-12-07) | Second USB link, U1 PB14 / PB15 to the hub's DS3 | Ten strings at 24 bit did not fit one full-speed link (B36) |
 | Connector | Arm ports J2 / J3: JST PH to 3.81 mm pluggable screw terminals, PEDAL / LEVER silk and key | Owner: v2 moves field wiring to pluggable screw terminals |
 
 JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all rows matched, U39 arrives unticked as before (tick it). Q6, Q7, Q8, Q208, Q209 (the new FET) each show the pin-1 dot on our pad 1.
@@ -84,7 +85,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | B33 | Regulators run cool enough | BENCH | U21 and U31 estimated +40 to +90 C rise at full load; measure |
 | B34 | Every jack mode with every source (2026-12-07) | PASS | Walked on the ordered board's own copper by `elec/test_brain_audio_modes.py`: relay released = magnetic pickup, pulled = DAC; JACK_MODE low = ring is the tip inverted (balanced), high = ring is the right-hand signal (stereo; with the pickup, the pickup in both ears). A TS plug changes nothing on the tip and loads the ring driver through 220 ohm. With the MCU in reset or erased the board stands at pickup + balanced (R36, R37, default-low isolator). The check fails on a swapped switch pin, a swapped relay contact or a missing pull-down (tried) |
 | B35 | Optical pickup to the jack without the CM5 | PASS on paper / firmware | The optical pickup has no analog direct path and cannot have one (ten strings, light-modulated, demodulated in the MCU). Its shortest path is MCU only: five converter lanes (J4) into U1, U1's own data line to the DAC, relay pulled. The CM5 is not in it, so it plays with the CM5 off, crashed or absent, in all three jack modes, at about 1 ms. It needs MCU firmware (the lock-in and a ten-string mix); none is written for this board yet |
-| B36 | Ten separate strings to the CM5 (per-string overdrive there) | RISK | The only audio link between U1 and the CM5 is full-speed USB (J202 ways 34 / 36) plus a serial port. Ten strings at 48 kHz, 16 bit are 960 bytes per 1 ms frame; a full-speed isochronous endpoint carries 1023 at most, so 24 bit does not fit at all. With a 16 bit stereo return to the DAC the two streams come to about 912 us of the 900 us a host may give to periodic traffic (USB 2.0 5.11.3 worst-case bit stuffing; formula from memory, not re-read): over by about 1 %. It fits with any one of: a mono return (837 us), the strings at 44.1 kHz, or the per-string effect run in the MCU, which already holds the ten strings and the DAC (then only settings cross the link, and B35's path is the playing path). A high-speed link would need a PHY chip and 12 MCU pins: a board change. No change made; the owner's or the lead's to choose |
+| B36 | Ten separate strings to the CM5 (per-string overdrive there) | FIXED | One full-speed USB link was the only audio path between U1 and the CM5: ten strings at 48 kHz, 16 bit plus a stereo return came to about 912 us of the 900 us a host may give periodic traffic (USB 2.0 5.11.3 worst case; formula from memory, not re-read), and 24 bit did not fit at all (1440 bytes a frame against 1023). Owner 2026-12-07: keep the H743 and add a second full-speed link. U1's other USB core has its own full-speed transceiver on PB14 / PB15 (datasheet Table 9), wired to the hub's spare port DS3 (U37.5 / .6); no new part. Firmware picks at start-up: one link, 44.1 kHz, 16 bit (about 839 us), or two links, 48 kHz, 24 bit (five strings + the return on one, five strings on the other: about 800 and 570 us). BENCH: steady audio through the hub's port, and the allowance itself, on the first board. A high-speed link on this MCU was ruled out: its 12 pins take both pins the lever / pedal CAN receive line can use (Table 9: PB5, PB12) |
 
 ## Connector board
 
@@ -122,7 +123,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 
 1. Lever: ROM loader over the chain (L4), then the terminator firmware (L3) on two and on eight boards.
 2. Connector: quiet-mode tuning (C2), hold current and temperature (C4), multi-string moves against the supply (C5), position save on power cut (C8).
-3. Brain: second charger attach (B7), flash from a PC alone (B14), hot plug at 20 V (B8), bus with one port empty (B11), relay thump (B30), regulator temperatures (B33), each jack mode by ear with a TS, a TRS and a headphone plug (B34).
+3. Brain: second charger attach (B7), flash from a PC alone (B14), hot plug at 20 V (B8), bus with one port empty (B11), relay thump (B30), regulator temperatures (B33), each jack mode by ear with a TS, a TRS and a headphone plug (B34), both audio links to the CM5 at once (B36).
 
 ## Proposed for the general list
 

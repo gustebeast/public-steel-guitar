@@ -115,7 +115,7 @@ MANUAL = {
         "analog mode, and firmware keeps them analog (ST AN4899's low-power treatment), as optical.py M39; no"
         ' spare brought out (SWD + USART1 + the CM5 reach the part); PC14/PC15 (LSE) open. U35 TUSB321: '
         'OUT1/OUT2/DIR/VCONN_FAULT are open-drain outputs, left open; PORT open = DRP by the pin table. U37 '
-        'CH334P: DS3/DS4 (pins 3-6) open, downstream ports with internal 15k pull-downs; RESET#/PGANG open on'
+        'CH334P: DS4 (pins 3-4) open, a downstream port with internal 15k pull-downs (DS3 is U1 second link, 2026-12-07); RESET#/PGANG open on'
         ' internal pull-ups. U39 pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3). U203 Vref is an output, open (SLOS346). U214 Y0 '
         'output open. U36/U221 TPS259470: FLT, AUXOFF open-drain outputs open, DVDT/ITIMER open = fastest / '
         'default (Table 6-1 permits). U33.7 / U34.7 are NC per SLLSEP4K / SLLSER9E. U13/U14 STUSB4500: pin 3 NC floating (table 1); ATTACH, POWER_OK2, '
@@ -483,7 +483,8 @@ MANUAL = {
         'through Q217 / Q214. Pairs: J202.5 USB_P -> SVC / panel D+ and J202.3 USB_N -> D- on every hop (U46 '
         'swaps both pairs onto the other-named channel consistently; CM5 s2.4 PDF p.9: USB 2.0 pairs cannot '
         'be P/N swapped, none is); HUBU_DP U37.12 -> J202.63 USB3-1-DP, MCU_DP U1.123 PA12 -> J202.34 '
-        'USB3-0-DP; CAN H carries D+ on all three flash lanes (U209.8, U213.8 straight, U210 both pairs '
+        'USB3-0-DP, MCU2_DP U1.95 PB15 -> U37.6 DP3 and MCU2_DM U1.94 PB14 -> U37.5 DM3 (the second '
+        'audio link, 2026-12-07); CAN H carries D+ on all three flash lanes (U209.8, U213.8 straight, U210 both pairs '
         'swapped). Open-drain lines have one pull-up each: SVC_ID R42 10k to V5_PRE (pin rated VDD + 0.3), '
         'I2C R80-R83 10k to +3V3D. STUSB4500 SDA/SCL at 3.3 V: VIH 1.2 V, VIL 0.35 V, VOL 0.4 V at 3 mA (0.33 mA here), I/O operating to 4.5 V, '
         'abs max 6 V (DS12499 table 22 p.30, tables 20 / 21). J4 far end is declared, not '
@@ -883,7 +884,7 @@ MANUAL = {
         "not automatic, Standard (the page adds two 5 mm edge rails: 167.73 x 110). BOM 144 of 144 matched, no shortfall; "
         "U39 (C6076) again arrived unticked at 0 and was ticked (14). QUOTE for 10 before shipping: PCB $78.85, assembly "
         "$1142.75 (parts $933.29 for 144 lines, loading fee $132.33, SMT $34.30, setup $25.75, stencil $8.27, hand "
-        "soldering $3.61, manual assembly $4.65, packaging $0.55), total $1221.60; build 7-8 days PCB + 4-5 days assembly."
+        "soldering $3.61, manual assembly $4.65, packaging $0.55), total $1221.60; build 7-8 days PCB + 4-5 days assembly. FILES REBUILT 2026-12-07, NOT RE-WALKED: the second USB link (MCU2_DP / MCU2_DM, U1.95 / .94 to U37.6 / .5), six short nets re-laid beside it and the power-via joins of cadkit b76f20f; no part added, moved or changed, so the rows, the placements and the quote of the fourth walk stand for the parts -- upload the new zip and look at the preview once more before paying."
         " SECOND WALK, the same day, after the HUSB238 swap (this package; as far as the quote, nothing saved to the cart "
         "or paid): 6 layers detected at 167.73 x 100, 10 boards, ENIG, epoxy filled and capped, 0.3 mm via, Remove Mark, "
         "confirm production file and parts placement, Standard. BOM: 144 lines, all matched; U13 / U14 HUSB238_002DD "
