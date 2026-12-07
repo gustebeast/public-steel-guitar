@@ -53,7 +53,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 
 | # | Required behaviour | Verdict | Note |
 |---|---|---|---|
-| B13 | Hold the button, plug a PC: the MCU appears as a USB loader, with no working firmware needed | PASS | Hardware only (U39 path); cannot be bricked |
+| B13 | Hold the button, plug a PC: the MCU appears as a USB loader, with no working firmware needed | PASS | Hardware only (U39 path); cannot be bricked. CORRECTED 2026-12-07 from the copper (B38): no button is involved and the PC does not see the MCU. A PC on the service socket puts the board in flash mode by itself; the PC then sees the CM5 (rpiboot), and the CM5 programs the MCU |
 | B14 | Flash from a PC with no charger plugged | BENCH | Thin margin: the port's own 5 V runs the path and one chip's supply can sit under 4.5 V. Use a charger on a front port as well if it fails |
 | B15 | PC cable choice | ACCEPT | Against a laptop USB-C port the role is a coin toss; an A-to-C cable always works |
 | B16 | CM5 can be reflashed (eMMC) over the service port | PASS | rpiboot path wired |
@@ -62,6 +62,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | B19 | A charger on the service port does no harm | PASS | Enters flash mode, locks out; no damage (accepted 11-30) |
 | B20 | An MCU firmware update does not crash the CM5 | RISK | An MCU reset drops BRAIN_EN and the CM5 loses power about 150 ms later. Routine updates must go through an application loader that holds the pin, or be done with the CM5 shut down. Firmware rule, no board change |
 | B21 | 5 V fed in at J7 with the CM5 running | ACCEPT | Hard-cuts the CM5. Do not do it; it is a bench header |
+| B38 | Each USB socket reaches the right thing in every state (2026-12-07) | PASS | Walked on the ordered board's copper by `elec/test_brain_data_paths.py`, D+ and D- followed separately. Normal: one front port (A with the MCU in reset, B when the MCU raises DATA_SEL) is the CM5's gadget port, the other reaches nothing, the service socket is a hub port. Flash mode: the service socket is the CM5's gadget port and both front ports reach nothing. No state joins two sockets or crosses a pair. FLASH_MODE has no MCU pin on it, so firmware can neither set nor block it. The hub is off while the CM5 is off. The CM5 can always reflash the MCU: BOOT0 and reset through 1k (ROM loader on the first USB link), debug pins as a second way; reset and SWDIO pass a FET gated by the CM5's 3.3 V, so a CM5 that is off cannot hold the MCU in reset. The UI ribbon's 16 ways and the optical ribbon's 20 ways match the harness table (B24). Not rechecked here: which CM5 pin is which (B22). Fails on seven broken board copies |
 
 ### Compute, buses, ribbons
 
