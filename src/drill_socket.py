@@ -144,6 +144,25 @@ def tpu_ring(f: float = 0.0) -> cq.Workplane:
     return P._cyl_x(TPU[0], xs - (TPU[2] - TPU_SQUEEZE), xs).cut(P._cyl_x(TPU[1], xs - 2, xs + 1))
 
 
+TPU_PADS, TPU_PAD_L = 6, 3.0                 # the printed ring: a one-layer web carrying six short pads
+
+
+def tpu_print() -> cq.Workplane:
+    """The TPU ring AS PRINTED (flat, the bed at z = 0, 0.2 layers): a full ring one layer thick with six pads
+    3 long standing to TPU[2] on it. A solid 0.6 ring squeezed 0.2 would take kilonewtons (356 mm2 at a third
+    strain); six pads are 32 mm2, a few hundred newtons, and a print 0.05 thick or thin changes that little."""
+    import math
+    ro, ri = TPU[0] / 2, TPU[1] / 2
+    ring = lambda h: cq.Workplane("XY").circle(ro).circle(ri).extrude(h)
+    w, rm = ring(0.2), (ro + ri) / 2
+    for k in range(TPU_PADS):
+        a = 360.0 * k / TPU_PADS
+        pad = (cq.Workplane("XY").box(ro - ri + 2, TPU_PAD_L, TPU[2], centered=(True, True, False))
+               .translate((rm, 0, 0)).rotate((0, 0, 0), (0, 0, 1), a))
+        w = w.union(pad.intersect(ring(TPU[2])))
+    return w
+
+
 def ring_pinch(f: float = 0.0) -> tuple:
     x0 = xf(f) - SLEEVE[2] + SEAT0
     return (x0 + RING_T / 2, 0.0, AXIS_Z + sum(RING_LUG) / 2), (0.0, -1.0, 0.0)
@@ -223,6 +242,12 @@ if __name__ == "__main__":
         items = [(n, w, PO.from_build_dir(up, "src.drill_socket.UP"), m) for n, w, up, m in print_plate()]
         print("queued", pq.export_plate("dp_bearing_sled", items, by="branner",
                                         note="drill press, 6810 bearing sled: sled + retainer + spacer (pocket 65.1, journal 50.1)"))
+        sys.exit(0)
+    if "--queue-tpu" in sys.argv:
+        from cadkit import print_queue as pq
+        from cadkit.orientation import PrintOrientation as PO
+        print("queued", pq.export_plate("dp_tpu_ring", [("dp_tpu_ring", tpu_print(), PO.from_build_dir((0, 0, 1), "src.drill_socket.tpu_print"), "tpu")],
+                                        by="branner", note="drill press: the bearing's TPU ring, 0.2 layers, pads UP: a one-layer web + six 0.6 pads"))
         sys.exit(0)
     parts = dict(assembly(0.0))
     for n in PRINTED[:-1]:

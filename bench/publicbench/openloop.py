@@ -105,6 +105,7 @@ class Rig:
         k = dl_open / DL_OPEN                       # throw_counts is pedaldrive's string; this one's stretch
         self.t_up, self.t_down = raise_sign * throw_counts(up) * k, raise_sign * throw_counts(-down) * k
         self.lo, self.hi = sorted((int(round(self.t_down)), int(round(self.t_up))))
+        self.t_up, self.t_down = (float(self.hi), float(self.lo)) if self.t_up > self.t_down else (float(self.lo), float(self.hi))
         self.home = None                # encoder counts at the start
         self.off = 0.0                  # encoder - axis, as last measured
         self.sent = []                  # every target sent, in encoder counts from home
