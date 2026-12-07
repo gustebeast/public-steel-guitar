@@ -82,6 +82,9 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | B31 | Sound with the instrument unpowered | ACCEPT | No. The relay is not a passive bypass |
 | B32 | Static on the isolated side | ACCEPT | No bleed between audio ground and ground; the plugged-in amp grounds it. 2 x 4.7M would cover the unplugged case (new parts) |
 | B33 | Regulators run cool enough | BENCH | U21 and U31 estimated +40 to +90 C rise at full load; measure |
+| B34 | Every jack mode with every source (2026-12-07) | PASS | Walked on the ordered board's own copper by `elec/test_brain_audio_modes.py`: relay released = magnetic pickup, pulled = DAC; JACK_MODE low = ring is the tip inverted (balanced), high = ring is the right-hand signal (stereo; with the pickup, the pickup in both ears). A TS plug changes nothing on the tip and loads the ring driver through 220 ohm. With the MCU in reset or erased the board stands at pickup + balanced (R36, R37, default-low isolator). The check fails on a swapped switch pin, a swapped relay contact or a missing pull-down (tried) |
+| B35 | Optical pickup to the jack without the CM5 | PASS on paper / firmware | The optical pickup has no analog direct path and cannot have one (ten strings, light-modulated, demodulated in the MCU). Its shortest path is MCU only: five converter lanes (J4) into U1, U1's own data line to the DAC, relay pulled. The CM5 is not in it, so it plays with the CM5 off, crashed or absent, in all three jack modes, at about 1 ms. It needs MCU firmware (the lock-in and a ten-string mix); none is written for this board yet |
+| B36 | Ten separate strings to the CM5 (per-string overdrive there) | RISK | The only audio link between U1 and the CM5 is full-speed USB (J202 ways 34 / 36) plus a serial port. Ten strings at 48 kHz, 16 bit are 960 bytes per 1 ms frame; a full-speed isochronous endpoint carries 1023 at most, so 24 bit does not fit at all. With a 16 bit stereo return to the DAC the two streams come to about 912 us of the 900 us a host may give to periodic traffic (USB 2.0 5.11.3 worst-case bit stuffing; formula from memory, not re-read): over by about 1 %. It fits with any one of: the return in mono-plus-nothing (837 us), the strings at 44.1 kHz, or the per-string effect run in the MCU, which already holds the ten strings and the DAC (then only settings cross the link, and B35's path is the playing path). A high-speed link would need a PHY chip and 12 MCU pins: a board change. No change made; the owner's or the lead's to choose |
 
 ## Connector board
 
@@ -119,7 +122,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 
 1. Lever: ROM loader over the chain (L4), then the terminator firmware (L3) on two and on eight boards.
 2. Connector: quiet-mode tuning (C2), hold current and temperature (C4), multi-string moves against the supply (C5), position save on power cut (C8).
-3. Brain: second charger attach (B7), flash from a PC alone (B14), hot plug at 20 V (B8), bus with one port empty (B11), relay thump (B30), regulator temperatures (B33).
+3. Brain: second charger attach (B7), flash from a PC alone (B14), hot plug at 20 V (B8), bus with one port empty (B11), relay thump (B30), regulator temperatures (B33), each jack mode by ear with a TS, a TRS and a headphone plug (B34).
 
 ## Proposed for the general list
 
