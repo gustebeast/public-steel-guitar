@@ -68,7 +68,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 |---|---|---|---|
 | B22 | CM5 boots, talks to the MCU, screen, audio | PASS | 100-way connectors checked pin for pin; stock Pi overlays claim some pins we use (software: own device tree) |
 | B23 | H743 supplies, clocks, every pin's alternate function | PASS | Checked against the datasheet table |
-| B24 | 30-way ribbon to the connector board, UI ribbon, optical ribbon | PASS | Way for way against the far boards |
+| B24 | 30-way ribbon to the connector board, UI ribbon, optical ribbon | PASS | Way for way against the far boards. The 30-way is now a test on both ordered boards (C14); the UI and optical ribbons were checked by hand against netlists (those boards are not ordered yet) |
 | B25 | Two CAN buses, terminated right | PASS | Bus A fixed 120 ohm each end. Bus B has the brain mid-bus and no fixed terminator: the last lever board each side terminates itself (now automatic) |
 | B26 | Debug access | ACCEPT | Test pads and USB; no CM5 serial console pad |
 | B27 | Factory ROM loader side effect | ACCEPT | In ROM loader mode the MCU drives the pedal-arm enable pin; arms may power up while flashing |
@@ -104,6 +104,8 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | C11 | Pedal and knee arms plug in (J2 / J3) | FIXED | Were JST PH sockets left from v1. Now 3.81 mm pluggable screw terminals (DORABO DB2ERC-3.81-4P, plug DB2EK-3.81-4P) off the +X edge, marked PEDAL and LEVER with way numbers 1 to 4 at PEDAL and a key (1 5V, 2 GND, 3 CAN H, 4 CAN L) on both faces |
 | C12 | A motor lead in the wrong socket | RISK | Since 2026-12-04 every field plug on the connector board is the same 2.54 mm four-way plug (owner: one plug size), so nothing is keyed by size any more: a motor plug seats in the PEDAL / LEVER or LED ports and the other way round. A live motor lead in a 5 V port, or the 24 V LED plug in one, can damage what is on that lead. The guard is the layout and the silk alone (STRn beside each motor plug, PEDAL / LEVER / FRET LED / FOOT at theirs, one key per plug kind). Accepted by the owner 2026-12-04 ('you could screw those wires in just as easily. The board layout makes it quite clear') |
 | C13 | Fret LED clock and data out | ACCEPT | Lines are not clamped; short internal run |
+| C14 | Ten motor channels wired alike (2026-12-07) | PASS | Read off the ordered board's copper by `elec/test_connector_board.py`: every driver pin on the same net channel for channel, twenty step / dir lines on twenty MCU pins, twenty sense resistors of one value, each plug with one coil on ways 1-2 and the other on 3-4, every driver on a UART line with its own address, the ten fault lines ORed onto one pin. The same run reads the 30 ribbon ways against the brain's ordered board and `CONN_RIBBON`. Fails on a board copy with two drivers on one address, a crossed coil, a crossed ribbon pair or the enable pulled the wrong way |
+| C15 | Starts its application at power-up, its loader only when asked (2026-12-07) | PASS / BENCH | `elec/test_flash_paths.py`, on the three ordered boards together. With the CM5 off or its two select pins floating the brain keeps all three arms on CAN with the transceivers in normal mode, so a board that resets sees a biased bus. One select pin = one arm on the hub's flashing port, both = the motors' arm; two arms cannot be selected at once. Hub D+ is the H wire through every switch to PB7 at the far MCU. BENCH: the bus B level a resetting lever board reads comes from the brain's SN65HVD230, which has a typical figure only (2.3 V, about 2.1 V under the detector's load) against a threshold of 1.01 V at worst |
 
 ## Lever sensor board
 
@@ -118,6 +120,7 @@ JLCPCB placement preview, brain board, 2026-12-04 (nothing saved to cart): all r
 | L7 | Fits the lever | PASS | Envelope, mount and plug access confirmed by the lever's designer |
 | L8 | Wired backwards | FIXED | Survives 5 V / ground swapped. The clamp runs hot (about +100 C at 0.55 A) until the fault is cleared |
 | L9 | Marking | ACCEPT | The silk text "J1" sits nearer J2; cosmetic |
+| L10 | Boards start one at a time down the chain (2026-12-07) | PASS | Same test: the next board's 5 V is behind a switch that stays off until this board's firmware raises it; pair and ground go straight through J1 to J2. In reset the board has its pair on the MCU's USB pins, transceiver unpowered, terminator off |
 
 ## For the first boards (bench list)
 
