@@ -3491,3 +3491,25 @@ Owner: 3 mm on the datum's top edges so it is comfortable under the hand, and th
 - **The instrument's floor bar is 12.8 mm thick** (was the stock's 12.7; 16 beads, owner). Its top is where it was; its underside, its pocket and the endplate's underside are 0.1 lower. Still 38.1 along X. The bench's floor stays the 12.7 stock bar (0.1 more room under it in the bench housing if that is printed again; the housing already exported fits it as before).
 - **The instrument's floor bar is 37.6 mm along X** (was the stock's 38.1; 47 beads, as the datum; owner). The 0.5 came off its +X end, so its pocket's stop and the endplate's lower +X face are 0.5 further -X. It needs 37.34 (1.0 past a shoe at its furthest). The bench's floor stays the 38.1 stock bar and the bench housing keeps the pocket for it.
 
+
+## Lever sensor boards from 2026-12-08 on: the two plugs lie along the board
+
+This replaces the mounting and wiring points of the 2026-12-03 section for the board as drawn now
+(62.0 x 16.9, was 67.0). The other points there still hold (IN and OUT differ, no terminator
+switch, do not mix lever and motor plugs).
+
+- **The terminals.** They lie back to back at the board's end away from the axle. **IN** (J1)
+  opens past that end of the board; **OUT** (J2) opens toward the axle and its plug lies on the
+  board. Both names are printed above the headers, a `1` marks way 1 at each (bottom at IN, top
+  at OUT, because the two are turned opposite ways), and one key between the sensor parts and
+  OUT reads `PLUG 1 5V 2 GND 3 H 4 L` for both.
+- **Nothing hangs below the board.** The leads leave along the board's length, so the same board
+  goes on the vertical lever's mirrored housing.
+- **Mounting.** Still bare-back on the housing's +Y face under the clips, flat on the face. The
+  housing and end cap are being redrawn for it (the cap can no longer close the end with a full
+  tab: IN's mouth is there). Until that lands, the printed housing of 2026-12-03 does not take
+  this board.
+- **Debug pads.** Four bare pads under OUT's plug: pull that plug to reach them. Top row, left to
+  right from the sensor side: `DIO`, `CLK` (lettered under each). Bottom row: GND under DIO, RST
+  under CLK (not lettered: no room for a second row of words). They are only for a probe on the
+  bench; the board is flashed over its bus wires.

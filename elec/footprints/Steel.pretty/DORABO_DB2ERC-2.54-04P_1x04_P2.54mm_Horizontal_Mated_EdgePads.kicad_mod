@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "DORABO DB2ERC-2.54-04P right-angle pluggable header (LCSC C2927505) with its DB2EK-2.54-04P plug (C2927485) mated. From DORABO drawings DB2ERC-2.54-XXP-C (2022.11.24) and DB2EK-2.54-XXP-C-S (2023.07.05), read 2026-11-30: pitch 2.54, O1.40 holes for 0.80 x 0.80 pins, body N x 2.54 + 1.86 wide (2.20 past each end pin), 10.10 deep with the pin row 8.90 behind the open face, 8.10 tall; the plug 13.15 long with 5.85 of it inside the header and 10.50 tall. F.Fab is the header body; the courtyard carries the mated plug, 16.2 in front of the pin row. The drawings number no pin: pad 1 is the -X end seen from above with the mouth toward the viewer")
+	(descr "DORABO DB2ERC-2.54-04P right-angle pluggable header (LCSC C2927505) with its DB2EK-2.54-04P plug (C2927485) mated. From DORABO drawings DB2ERC-2.54-XXP-C (2022.11.24) and DB2EK-2.54-XXP-C-S (2023.07.05), read 2026-11-30: pitch 2.54, O1.40 holes for 0.80 x 0.80 pins, body N x 2.54 + 1.86 wide (2.20 past each end pin), 10.10 deep with the pin row 8.90 behind the open face, 8.10 tall; the plug 13.15 long with 5.85 of it inside the header and 10.50 tall. F.Fab is the header body; the courtyard carries the mated plug, 16.2 in front of the pin row. The drawings number no pin: pad 1 is the -X end seen from above with the mouth toward the viewer. 2026-12-08 (lever board, the two back to back): the courtyard is the header's body alone (the plug's run is a keep-out in the board's intent) and the footprint carries no silk -- its outline and way-1 arrow fell on the other header's pads and on the board's edge")
 	(tags "pluggable terminal block 2.54mm 15EDGRC")
 	(property "Reference" "REF**"
 		(at 3.81 -3 0)
@@ -53,89 +53,9 @@
 	)
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
-	(fp_line
-		(start -2.31 -1.31)
-		(end -2.31 9.01)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "f5d6d548-48a9-443c-b633-43ccd4c3d600")
-	)
-	(fp_line
-		(start 9.93 -1.31)
-		(end 9.93 9.01)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "1de1a26d-3176-4f01-a912-b4b60c68a3b8")
-	)
-	(fp_line
-		(start -2.31 9.01)
-		(end 9.93 9.01)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "b6b53d60-9d44-4f9d-92d4-de81467cb491")
-	)
-	(fp_line
-		(start -2.31 -1.31)
-		(end -1.1 -1.31)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "7f5d2489-c795-4c7c-a7df-6fce36007264")
-	)
-	(fp_line
-		(start 8.72 -1.31)
-		(end 9.93 -1.31)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "33882e3e-ca7f-4f4a-9193-83cc9c2ecdd4")
-	)
-	(fp_line
-		(start -0.3 -2.6)
-		(end 0.3 -2.6)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "91c8b6dc-34a2-4474-b7b3-c7a23fbf9ba6")
-	)
-	(fp_line
-		(start 0 -2)
-		(end -0.3 -2.6)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "4295d1e7-3213-4e6c-a586-f8d3689b7adc")
-	)
-	(fp_line
-		(start 0.3 -2.6)
-		(end 0 -2)
-		(stroke
-			(width 0.12)
-			(type solid)
-		)
-		(layer "F.SilkS")
-		(uuid "384b644b-ae0d-4e23-a661-b33dba9da7d7")
-	)
 	(fp_rect
-		(start -2.45 -2.3)
-		(end 10.07 16.45)
+		(start -2.45 -1.35)
+		(end 10.07 9.05)
 		(stroke
 			(width 0.05)
 			(type default)
