@@ -636,6 +636,8 @@ _COLORS = {
     "brain_board_idc_ribbon": (0.62, 0.62, 0.64),    # grey ribbon
     "connector_board_idc": (0.12, 0.12, 0.13),
     "connector_board_idc_ribbon": (0.62, 0.62, 0.64),
+    "connector_board_tb_header": (0.13, 0.45, 0.24),  # the headers the plugs go into (src/pluggable_terminal.py)
+    "brain_board_tb_header": (0.13, 0.45, 0.24),
     "connector_board_tb_plug": (0.20, 0.55, 0.30),   # MX15EDGK plug housings
     "connector_board_tb_screws": (0.62, 0.64, 0.67),
     "brain_board_tb_plug": (0.20, 0.55, 0.30),       # J8's DB2EK plug housing
