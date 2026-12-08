@@ -3513,3 +3513,15 @@ switch, do not mix lever and motor plugs).
   right from the sensor side: `DIO`, `CLK` (lettered under each). Bottom row: GND under DIO, RST
   under CLK (not lettered: no room for a second row of words). They are only for a probe on the
   bench; the board is flashed over its bus wires.
+
+## Lever v2: the 62 mm sensor board, terminals back to back (2026-12-08)
+
+Owner: the board lies flat on the housing's face, no axle change, open pockets for the solder tails accepted, no solder may touch an adjustment rod.
+
+- **Board:** 62 x 16.9 (was 67), from x -55 to +7 in the lever's frame; its far end is 8 mm onto the cap's side. It still slides in along +X under the clips to the stop at the front.
+- **Terminals:** the input terminal's mouth is on the board's far end and its plug stands 7.3 mm past it, beside the cap; the output terminal's plug lies on the board toward the axle. Put the board in BEFORE the plugs.
+- **Solder tails:** both rows of four stand through one window in the housing's board-side wall, just ahead of the cap, into the main spring lane. Trim no tail longer than 2.2 mm behind the board. At the longest tail the adjustment rod is 0.7 mm away (0.3 with the rod pushed hard toward the wall).
+- **Main and half spring blocks:** the rail is 26.1 mm long (was 28.5). Blocks printed before this date are too long for this board: at full knee throw the old rail reached the solder tails.
+- **End cap:** two corner stops close the board's far end, above and below the input terminal (was a full tab). The cap goes on after the board, as before.
+- **Width:** unchanged, 59.7 of 62 mm; 2.3 mm between a plug and the next unit at 62 pitch, 2.7 at 62.4.
+
