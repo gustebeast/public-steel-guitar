@@ -280,7 +280,12 @@ X_HEAD = X_HEAD_BEAR - STACK_FLAT                                 # the head's s
 X_BACK_NEW = X_HEAD - HEAD_H
 _SCREW_NEED = (S_MAX + NUT_U + NUT_M + 0.6) - X_HEAD
 SCREW_L = min(l for l in (10, 12, 16, 20, 25, 30, 35, 40) if l >= _SCREW_NEED)
-SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + 0.5                     # the screw tip, deepest, in the shoe
+# THE SCREW MUST NOT BOTTOM NEAR THE THINNEST STRING'S CLAMP (user, 2026-12-08, on the bench coupon: bottomed,
+# the jaw was under the fingers' top; "bottoming out should be past where the smallest gauge gets clamped"):
+# SLOT_OVER of slot past the tip at S_MIN = SLOT_OVER x tan(ALPHA) of lift in hand (0.75 at 3.0; was 0.5 ->
+# 0.12, less than a hand-drilled counterbore's error). The ten shoes cut 2026-11-25 have the 0.5.
+SLOT_OVER = 3.0
+SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + SLOT_OVER               # the screw tip, deepest, in the shoe
 Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers GREEN's nub at every gauge
              else Z_SCREW + 4.5)
 
