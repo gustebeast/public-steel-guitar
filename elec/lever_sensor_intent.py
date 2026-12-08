@@ -3,11 +3,12 @@
     py -3.12 elec/lever_sensor_intent.py <dir>     # reads <dir>/lever_sensor.{parts,board}.json,
                                                    # writes <dir>/intent.json
 
-Frame: board centre origin, +Y up, 67.0 x 16.9. The sensor is on the axle (notes chip_on_axle_xy),
-the two terminals stand on the top edge with their mouths -Y and their plugs hanging to the bottom
-edge. x runs to the RIGHT seen from the part face, which is lever -X (the generator's HANDEDNESS
-note): the sensor is at the left end. Parts live in two fields: left of the terminals, round the
-sensor (the MCU and the flash circuit), and right of them (the supply and the transceiver).
+Frame: board centre origin, +Y up, 62.0 x 16.9. The sensor is on the axle (notes chip_on_axle_xy).
+x runs to the RIGHT seen from the part face, which is lever -X (the generator's HANDEDNESS note): the
+sensor is at the left end. The two terminals lie back to back at the right end (owner 2026-12-08):
+J1's mouth on the board's end, J2's toward the sensor with its plug lying on the board. Every part
+lives in one field between the sensor end and J2's plug; under that plug there is only flat copper,
+the four debug pads.
 """
 import json
 import os
@@ -22,6 +23,7 @@ stem = os.path.join(HERE, "lever_sensor")
 parts = json.load(open(stem + ".parts.json"))["parts"]
 notes = json.load(open(stem + ".board.json"))
 W, L = notes["outline_mm"]
+HAVE = {(q.get("ref") if isinstance(q, dict) else q) for q in parts}
 X1, Y1 = W / 2.0, L / 2.0
 GEN, BR = "elec/lever_sensor.py", "branner 2026-12-03 (src/lever_v2.py, agent/branner-lever)"
 R = []
@@ -31,10 +33,9 @@ def r(kind, why, src, hard=True, **kw):
     R.append(dict(kind=kind, why=why, src=src, hard=hard, **kw))
 
 
-# the terminals stand ON the top edge (body back 0.05 inside it) and their mated plugs end 0.55
-# past the bottom edge, inside the housing's face: their courtyards cross both edges by design
-r("outline", "every part on the laminate; the two terminals' courtyards cross the edges (header on "
-  "the top edge, mated plug past the bottom one)", BR, **{"except": ["J1", "J2"]})
+r("outline", "every part on the laminate; J1's mouth is ON the far end and its plug past it; the bottom row of "
+  "debug pads stands 0.9 from the edge, so their probe circles (not their copper) cross it", BR,
+  **{"except": ["J1", "J2", "TP3", "TP4"]})
 for xa, ya, xb, yb in notes["keep_clear"]:
     r("keepout", "a clip's lip or an end stop lands here: no part under it", BR,
       poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])
@@ -43,24 +44,30 @@ FX = notes["fixed_chip"]
 r("fixed", "the sensing point on the axle axis", "TLE5012B rev 2.0 figure 6-2", ref="U4", xy=FX["U4"][:2],
   rot=FX["U4"][2], hold="mechanical")
 for j in ("J1", "J2"):
-    r("fixed", "terminal on the top edge, mouth -Y, its tails in the housing's groove", BR,
+    r("fixed", "terminal, back to back with the other along the board's length, its tails in the housing's pockets", BR,
       ref=j, xy=FX[j][:2], rot=FX[j][2], hold="mechanical")
 
 # ---------------------------------------------------------------- floorplan
-JX0 = min(FX[j][0] for j in ("J1", "J2")) - 3.81 - 2.2      # the left header's body end
-JX1 = max(FX[j][0] for j in ("J1", "J2")) + 3.81 + 2.2      # the right header's body end
-REG = {     # named by what is in them; the clip strips are keepouts
-    "sensor": [[-X1 + 0.5, -Y1], [JX0 - 0.3, -Y1], [JX0 - 0.3, Y1], [-X1 + 0.5, Y1]],
-    "supply": [[JX1 + 0.6, -Y1], [X1 - 1.5, -Y1], [X1 - 1.5, Y1], [JX1 + 0.6, Y1]],
-}
-if notes.get("b2b_field_x1") is not None:      # TRIAL (LEVER_B2B): one field, from the axle end to the inner plug's run
-    _f = [[-X1 + 0.5, -Y1], [notes["b2b_field_x1"] - 0.3, -Y1], [notes["b2b_field_x1"] - 0.3, Y1], [-X1 + 0.5, Y1]]
-    REG = {"sensor": _f, "supply": _f}
+_f = [[-X1 + 0.5, -Y1], [notes["field_x1"] - 0.3, -Y1], [notes["field_x1"] - 0.3, Y1], [-X1 + 0.5, Y1]]
+REG = {"sensor": _f, "supply": _f}      # one field since 2026-12-08: the axle end to J2's plug run
+TPS = [x for x in ("TP1", "TP2", "TP3", "TP4") if x in HAVE]
+_r0, _r1 = notes["run_x"]
+RUN = [[_r0, -Y1], [_r1, -Y1], [_r1, Y1], [_r0, Y1]]
+# the terminals' courtyards are their bodies alone (the footprint's, since 2026-12-08); J2's mated plug lies on
+# the board in front of its mouth, so that strip takes no part -- but flat copper is fine under a plug, and the
+# debug pads go there (owner 2026-12-08: the pads are not to cost board length). Probed with J2's plug out.
+r("keepout", "J2's mated plug lies over this strip (7.3 past the open face): no part under it, bare pads only",
+  "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header)", poly=RUN, **{"except": TPS + ["J2"]})
+REG["run"] = [[_r0, -Y1], [_r1, -Y1], [_r1, -0.4], [_r0, -0.4]]      # the pads in its lower part: the plugs' key is lettered above
 for n, p in REG.items():
     r("region", "floorplan field", "hand", name=n, poly=p, exclusive=False)
 r("in_region", "the supply, the downstream switch and the transceiver, where J1 is: off the sensor, "
   "the linear regulator's heat with them", GEN,
-  refs=["U1", "R8", "C1", "Q1", "R9", "Q2", "R10", "C3", "D4", "U2", "U6", "TP1", "TP2", "TP3", "TP4"], region="supply")
+  refs=["U1", "R8", "C1", "Q1", "R9", "Q2", "R10", "C3", "D4", "U2", "U6"], region="supply")
+# two by two in the strip's lower half, a label's height between the rows (the placer seated three and shut the
+# fourth out, 2026-12-08)
+for _t in TPS:
+    r("fixed", "debug pad under J2's plug, 2 x 2, its word under it", GEN, ref=_t, xy=notes["tp_xy"][_t], rot=0.0, hold="physical")
 r("in_region", "the MCU, its crystal, the pair switch and the BOOT0 detector: round the sensor, on the far side of the plugs from the supply", GEN,
   refs=["U4", "U3", "Y1", "U5", "D2", "D3", "Q3", "C16"], region="sensor")
 
@@ -102,8 +109,8 @@ for ref, tgt, mm, why in (
         ("C2", "U1.5", 3.0, "regulator output"), ("U2", "J1", 14.0, "transceiver at the bus"), ("R9", "Q1", 4.0, ""), ("Q2", "Q1", 6.0, "gate level shift"),
         ("R10", "Q2", 4.0, ""), ("C3", "J1.1", 12.0, "bus bypass"), ("D4", "J1.1", 14.0, "reverse clamp at the plug"), ("C16", "J2.1", 9.0, "downstream bypass at the 5 V way of the plug it feeds (A2); that way is J2's sensor-side end since the board was mirrored")):
     r("near", why, GEN, ref=ref, target=tgt, max_mm=mm, hard=False)
-for t in ("TP1", "TP2", "TP3", "TP4"):
-    r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=3.2, side="top", hard=True)
+for t in TPS:
+    r("access", "probe pad: 0.75 clear all round (A33)", GEN, ref=t, tool_d=2.6, side="top", hard=True)
 r("thermal", "the regulator (0.1 W) off the sensor", GEN, ref="U1", others=["U4"], apart_mm=15.0, hard=False)
 r("tight", "crystal legs", "CH32V203 datasheet", hard=False, nets=["OSC_IN", "OSC_OUT"], max_mm=6.0, weight=5.0)
 for c in pi.auto_decaps(parts, notes, pi.read_values(stem + ".net"), cells=R,

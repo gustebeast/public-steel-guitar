@@ -23,8 +23,14 @@ THE BOARD LIES BARE-BACK ON THE LEVER HOUSING'S +Y FACE (branner, agent/branner-
 src/lever_v2.py, 2026-12-03). Every part is on the OUTER face; the sensor reads the axle's
 6 x 3 diametric magnet THROUGH the 1.6 mm board (magnet face 0.3 off the bare back, 2.35 to
 the sensing point). One-sided assembly, which is the point (user: "save money by making it
-single sided and extending the axel"). Outline 67.0 x 16.9, x -60.0..+7.0, z -11.1..+5.8 about
-the axle. Corner clips and the end cap's tab hold it: no screw, no hole.
+single sided and extending the axel"). Outline 62.0 x 16.9, x -55.0..+7.0, z -11.1..+5.8 about
+the axle. Printed clips hold it: no screw, no hole.
+
+THE TWO TERMINALS LIE BACK TO BACK ALONG THE BOARD'S LENGTH SINCE 2026-12-08 (owner), at the
+end away from the axle: J1 (in) opens past the board's far end, J2 (out) opens toward the axle
+and its plug lies on the board. Nothing hangs below the board, so the same board serves the
+vertical lever's mirrored housing. Before that both stood on the top edge with their plugs
+hanging down (67 long); in git.
 
 THE CHIP'S POSITION IS NOT NEGOTIABLE. The TLE5012B's sensitive area is at the package's
 geometric centre (Infineon data sheet rev 2.0 figure 6-2: within +-0.2 in X and Y, the chip
@@ -69,10 +75,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 OUT_DIR = os.environ.get("LEVER_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
-# TRIAL, NOT THE ORDERED BOARD (owner 2026-12-08: "I'd like to try the back to back option"): LEVER_B2B=1 turns
-# the two terminals to open along the board's length, back to back at the far end, every other part on
-# the axle's side of them. Run with LEVER_OUT set: without it this file writes over elec/out.
-B2B = bool(os.environ.get("LEVER_B2B"))
+# LEVER_OUT: write somewhere else (a trial run); LEVER_X0: a trial far end; LEVER_NO_TP=1: without the four
+# debug pads (owner 2026-12-08: size the board without them, then fit them where room is left)
+NO_TP = bool(os.environ.get("LEVER_NO_TP"))
 os.makedirs(OUT_DIR, exist_ok=True)
 os.chdir(OUT_DIR)
 
@@ -106,8 +111,12 @@ SENSOR_FP = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 # the +X end and 5.8 below the top edge. -X WAS -53.0: at 60 long the placer found no room
 # (the MCU and its crystal fill the 13.8 mm between J2 and the sensor, and the -X field stood
 # at 64 % courtyard); 67 places and routes. The real limit is x -65.0 (the end cap), by asking.
-# The last 13 mm lie on the end cap's side face.
-SPEC_X0, SPEC_X1 = float(os.environ.get("LEVER_B2B_X0", -60.0)), 7.0      # LEVER_B2B_X0: the trial's far end
+# 2026-12-08, TERMINALS BACK TO BACK: -X is -55.0, 62 long. Measured with the placer and router
+# (far end / length): without the debug pads 64 meets every rule, 62 and 60 route (60 with the
+# regulator further from the sensor than its rule), 58 has no room. With the pads under J2's
+# plug: 62 meets every rule and routes with 0 violations, 60 routes with the regulator rule
+# broken, 59 has no room. So the pads cost no length. LEVER_X0 is the switch those runs used.
+SPEC_X0, SPEC_X1 = float(os.environ.get("LEVER_X0", -55.0)), 7.0
 SPEC_Z0, SPEC_Z1 = -11.1, 5.8
 BOARD_W, BOARD_L = SPEC_X1 - SPEC_X0, SPEC_Z1 - SPEC_Z0
 # the axle axis in board-local mm -- half the board, less the chip's distance to the far
@@ -126,20 +135,40 @@ def BX(lever_x):
     """Board-local x of a lever-frame x."""
     return CHIP_XY[0] - lever_x
 
-# THE TERMINALS, chip frame. Mouths -Z (rot 0: the footprint's pins are its local y 0, its
-# open face 8.9 toward local +y, which is board-down). Pin row 1.25 below the top edge, so the
-# body's back (1.2 behind the pins) is 0.05 inside it and the tails are in branner's groove
-# (rows 0.7..4.4 below the top edge). Way 1 is at each header's board-LEFT end (the footprint's
-# own -x at rot 0), which is its lever +X end: the end nearer the sensor.
-TERM_ROW_Z = SPEC_Z1 - 1.25
-# 12.70 apart, five ways of pitch: the bodies are 12.02 long and their courtyards 12.52
-TERM_MID_X = {"J1": -34.89, "J2": -22.19}       # lever x; bodies x -40.9..-28.88 and -28.2..-16.18
+# THE TERMINALS, BACK TO BACK AT THE FAR END, OPENING ALONG THE BOARD'S LENGTH (owner 2026-12-08: "I'd like
+# to try the back to back option", then "Let's go flat, no axle change"; before that both stood on the top edge
+# with their mouths -Z, which tied the unit to one way up). Lever frame. Each header's pin row runs along Z,
+# centred on the board's height; its open face is 8.9 in front of the row and its body's back 1.2 behind it.
+#   J1 (in)  opens toward -X: its mouth is ON the board's far end and its plug hangs past it (rot 90)
+#   J2 (out) opens toward +X, at the axle: its plug lies over TERM_RUN of bare board, and its lead turns up or
+#            down off the board from there (rot 270)
+# The backs are TERM_BACKS apart, so the rows are 2.4 + TERM_BACKS apart. Turned opposite ways, way 1 is at the
+# BOTTOM of J1 and the TOP of J2 (seen from the part face): the lettering says so at each.
+# THE TAILS (branner's fit check, 2026-12-08, src/lever_v2.py, made on the 68 mm trial whose rows were over the
+# end cap; at 62 the rows are at x -43.4 and -46.1, over the housing just ahead of the cap, and the same rod runs
+# behind them -- branner to remodel and measure, M11): the rows are in front of the
+# +Y M4 rod (y 18.9, z -5); the board's back is at y 23.8. Board flat on the face, a 2.2 tail (the longest:
+# DORABO 3.50 +-0.30 less 1.6 of board) ends 0.9 from the rod's thread, 0.4 with the rod hard over in its bore;
+# round reliefs behind the tails, two of each row's four open into the rod's bore. The owner took that: no stand-off.
+TERM_BACKS, TERM_RUN = 0.3, 7.3
+TERM_MOUTH_X = SPEC_X0 + 2 * 10.1 + TERM_BACKS            # J2's open face
+TERM_ROW_X = {"J1": TERM_MOUTH_X - 8.9 - 2.4 - TERM_BACKS, "J2": TERM_MOUTH_X - 8.9}
+TERM_ROT = {"J1": 90.0, "J2": 270.0}
+TERM_Z = (SPEC_Z0 + SPEC_Z1) / 2.0
+# THE DEBUG PADS LIE UNDER J2'S PLUG (owner 2026-12-08: they are not to cost board length; a plug's body lies on
+# the board, so the strip takes no part, but flat copper is fine there). Two by two in the strip's lower half,
+# under the plugs' key; probed with J2's plug out. Board-local mm from the strip's sensor-side edge.
+# ONLY THE TOP ROW IS LETTERED (DIO, CLK, each word under its pad): lettering prints from 1.27 mm up, and the key
+# over them leaves 5.4 of height -- two rows of pads and one of words. The bottom row is GND (left, under DIO) and
+# RST (right, under CLK); the manual says so.
+TP_AT = {"TP1": (1.9, -3.90), "TP2": (5.4, -3.90), "TP3": (1.9, -7.52), "TP4": (5.4, -7.52)}
+TP_WORD = {"TP1": "DIO", "TP2": "CLK"}
 TERM_FP = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"
 # branner's clips, 0.8 onto the face at both long edges: the housing's at x +1..+7 and
-# x -47..-41.6, the end cap's at x -60..-54. Parts keep 1.0 off those edges there, 1.5 off the
+# x -47..-41.6, the end cap's over the board's last 6 mm. Parts keep 1.0 off those edges there, 1.5 off the
 # -X end, 0.5 off the +X end
-CLIP_X = ((1.0, SPEC_X1), (-47.0, -41.6), (SPEC_X0, -54.0))
-CLIP_KEEP, END_KEEP = 1.0, ((0.0 if os.environ.get("LEVER_B2B") else 1.5), 0.5)
+CLIP_X = ((1.0, SPEC_X1), (-47.0, -41.6), (SPEC_X0, SPEC_X0 + 6.0))
+CLIP_KEEP, END_KEEP = 1.0, (0.0, 0.5)      # nothing kept off the far end: J1's mouth is on it
 
 # ⚠ THE REF IS PINNED FROM THE TAG, AND IT HAS TO BE. Every call already passes a tag
 # that spells the intended ref ("R5", "C11"), and until 2026-09-18 that was a COINCIDENCE:
@@ -509,6 +538,8 @@ def lever_sensor():
     # because it is only needed for connect-under-reset recovery.
     for _ref, _net, _what in (("TP1", swdio, "SWDIO"), ("TP2", swclk, "SWCLK"),
                               ("TP3", gnd, "GND"), ("TP4", nrst, "NRST")):
+        if NO_TP:
+            continue
         _tp = Part(name="TestPoint", ref_prefix="TP", ref=_ref, dest="NETLIST",
                    tool="skidl", value="SWD",
                    description="SWD pad -- %s; bare copper, no component" % _what,
@@ -578,16 +609,7 @@ _SENSOR_QTY = _sensor_qty()
 # the sensor is turned 270 so its supply pins (6, 7) face -Z, where the board has room for
 # the bypass; its zero angle is firmware's
 _FIXED_CHIP = {"U4": (0.0, 0.0, 270.0),
-               **{j: (x, TERM_ROW_Z, 0.0) for j, x in TERM_MID_X.items()}}
-# B2B: pin rows along Z, centred on the board's height, 2.7 apart (each row 1.2 off its body's back, 0.3
-# between the backs). J2 (out) opens toward the axle, its mouth at lever x B2B_MOUTH; J1 (in) opens off the
-# far end, its mouth ON the end (x B2B_MOUTH - 20.5), its plug past it.
-B2B_MOUTH = SPEC_X0 + 22.5        # 22.5, not 20.5: the footprints' courtyards reach 2.3 behind the pin row, so the rows are 4.7 apart (2.0 of it is courtyard, not body: a paired footprint would give it back)
-B2B_ROW = {"J2": B2B_MOUTH - 8.9, "J1": B2B_MOUTH - 13.6}
-if B2B:
-    _zc = (SPEC_Z0 + SPEC_Z1) / 2.0
-    _FIXED_CHIP.update(J2=(B2B_ROW["J2"], _zc, float(os.environ.get("LEVER_B2B_ROT2", 270.0))),
-                       J1=(B2B_ROW["J1"], _zc, float(os.environ.get("LEVER_B2B_ROT1", 90.0))))
+               **{j: (x, TERM_Z, TERM_ROT[j]) for j, x in TERM_ROW_X.items()}}
 
 
 BOARD_NOTES = {
@@ -597,16 +619,17 @@ BOARD_NOTES = {
         "into": "the lever housing's +Y face (src/lever_v2.py, branner): the board lies bare-back "
                 "on the face and slides in +X from the housing's -X end",
         "locate": {
-            "x": {"by": "the +X stop on the housing ahead of the board, the end cap's tab behind it",
+            "x": {"by": "the +X stop on the housing ahead of the board, the end cap's corner stops behind it "
+                        "(J1's mouth is on that end, so a full tab would close it)",
                   "play": 0.2},
             "y": {"by": "the housing face under the bare back, the corner clips' 0.8 mm lips over "
                         "the top face", "play": 0.1},
-            "z": {"by": "the clips at both long edges (x +1..+7, x -47..-41.6 and the end cap's at x -60..-54)", "play": 0.2},
+            "z": {"by": "the clips at both long edges (x +1..+7, x -47..-41.6 and the end cap's over the last 6 mm)", "play": 0.2},
         },
         "retain": [
             {"by": "plastic", "what": "printed clips on the lever housing and its end cap, 0.8 onto the "
                                       "board's face at both long edges"},
-            {"by": "part", "what": "the lever's end cap: its tab closes the -X end, held by the cap's own M3"},
+            {"by": "part", "what": "the lever's end cap: its corner stops close the -X end either side of J1's mouth, held by the cap's own M3"},
         ],
         # the sensor's position on the axle: a GMR sensor reads the field's direction, which is
         # uniform near the axis of a 6 mm diametric magnet; 0.5 mm off axis is held as before
@@ -641,7 +664,7 @@ BOARD_NOTES = {
          for _e0, _e1 in ((BOARD_L / 2 - CLIP_KEEP, BOARD_L / 2), (-BOARD_L / 2, -BOARD_L / 2 + CLIP_KEEP))]
         # END_KEEP is (lever -X end, lever +X end) = (board right, board left)
         + [[-BOARD_W / 2, -BOARD_L / 2, -BOARD_W / 2 + END_KEEP[1], BOARD_L / 2],
-           [BOARD_W / 2 - END_KEEP[0], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]][:(1 if B2B else 2)]),
+           [BOARD_W / 2 - END_KEEP[0], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]][:1]),
     # FOUR LAYERS: an unbroken GND plane on In1 under a magnetic angle sensor, and the
     # layer set the 0.4 mm-pitch MCU's escape needs. (It was first argued against the 24 V
     # buck's switching loop; the buck is gone and the plane's other two jobs remain.)
@@ -752,8 +775,7 @@ BOARD_NOTES = {
     # the words the silkscreen uses. A legend is as wide as its longest line and this
     # board is 32 x 22: at the full net names the J1 legend and one SWD label only went
     # down at 0.8 mm, under the fab minimum of 1.0
-    "silk_labels": {"TP1": "DIO", "TP2": "CLK", "TP4": "RST",
-                    "CAN_H": "H", "CAN_L": "L", "+5V": "5V"},
+    "silk_labels": {"CAN_H": "H", "CAN_L": "L", "+5V": "5V"},
     # ⚠ THE VIA SIZE IS AN ORDER-FORM FIELD, NOT JUST A GERBER FACT. JLCPCB's own
     # capability page says "please select corresponding via size option when placing
     # order" for 0.2/0.25 mm hole sizes. The gerbers carry the geometry; the process is
@@ -783,13 +805,22 @@ BOARD_NOTES = {
     # THE WAYS ARE NAMED AT THE WAYS: one word in front of each contact, reading up the board, in
     # the band the mated plug covers (read with the plug out, which is when it is wired), and
     # IN / OUT under them. Board-file mm (origin top left, y down; the board centre is 100, 100).
-    "b2b_field_x1": (BX(B2B_MOUTH + 7.3) if B2B else None),   # trial: board x where the inner plug's run starts
-    "silk_fixed": [] if B2B else (
-        [[_w, 100.0 + BX(TERM_MID_X[_j]) - 3.81 + 2.54 * _i, 100.0 - (TERM_ROW_Z - 10.9 + CHIP_XY[1]),
-          "front", 1.4, 90.0]
-         for _j in ("J1", "J2") for _i, _w in enumerate(("5V", "GND", "H", "L"))]
-        + [[_n, 100.0 + BX(TERM_MID_X[_j]), 100.0 - (TERM_ROW_Z - 14.3 + CHIP_XY[1]),
-            "front", 1.2, 0.0] for _j, _n in (("J1", "IN"), ("J2", "OUT"))]),
+    "tp_xy": {_t: [BX(TERM_MOUTH_X + TERM_RUN) + _x, _y] for _t, (_x, _y) in TP_AT.items()},
+    "run_x": [BX(TERM_MOUTH_X + TERM_RUN), BX(TERM_MOUTH_X)],   # J2's plug lies over this strip: bare copper only (the debug pads)
+    "field_x1": BX(TERM_MOUTH_X + TERM_RUN),     # board x where J2's plug run starts: every other part is left of it
+    # LETTERING AT THE TERMINALS (board-file mm: centre 100, 100, y down). The two are turned opposite ways, so
+    # way 1 is at the TOP of J2 and the BOTTOM of J1: a "1" stands at each, in the 2.4 band between the body and
+    # the board's edge. OUT / IN over the bodies. ONE key for both (the connector board's way, owner 2026-12-01),
+    # in the strip J2's plug covers: read with the plug out, which is when a lead is wired.
+    "silk_fixed": [
+        ["OUT", 100.0 + BX(TERM_MOUTH_X) + 4.0, 100.0 - 7.05, "front", 1.27, 0.0],
+        ["1", 100.0 + BX(TERM_ROW_X["J2"]), 100.0 - 7.05, "front", 1.27, 0.0],
+        ["IN", 100.0 + BX(TERM_ROW_X["J1"]) + 5.0, 100.0 - 7.05, "front", 1.27, 0.0],
+        ["1", 100.0 + BX(TERM_ROW_X["J1"]), 100.0 + 7.05, "front", 1.27, 0.0],
+        *([[TP_WORD[_t], 100.0 + BX(TERM_MOUTH_X + TERM_RUN) + TP_AT[_t][0], 100.0 - (TP_AT[_t][1] - 1.82), "front", 1.32, 0.0]
+           for _t in TP_WORD] if not NO_TP else []),
+        ["PLUG\n1 5V\n2 GND\n3 H\n4 L", 100.0 + BX(TERM_MOUTH_X) - TERM_RUN / 2.0, 100.0 - 2.46, "front", 1.35, 0.0]],     # 1.35: the H inks 0.149 at 1.33
+    "silk_bare": {"J1": {"name": "IN", "key": "PLUG"}, "J2": {"name": "OUT", "key": "PLUG"}},
     "silk_mark_in_body": {_j: "mated plug: the pin-1 dot in front of the header, under the plug's "
                               "overhang -- read whenever the plug is out" for _j in ("J1", "J2")},
     "no_mounting_holes": True,
@@ -901,7 +932,7 @@ BOARD_NOTES = {
                                  "order is the board's, pad 1 at -X (pads at 0 / 2.54 / 5.08 / 7.62). "
                                  "J1 and J2 are each harness.PH_PINOUT (5 V, GND, CAN_H, CAN_L) on ways "
                                  "1-4. The land is the connector board's with 1.9 mm round pads "
-                                 "(_EdgePads: the 1.8 x 3.0 ovals would overhang the top edge). Read "
+                                 "(_EdgePads: 1.9 round, so the two rows stand 2.7 apart back to back). Read "
                                  "2026-11-30 (the drawing is an image)",
             "AP2112K-3.3TRG1": "Diodes DS39724 p.1-2, Pin Descriptions, SOT25 column: 1 VIN, "
                                "2 GND, 3 EN (high = on), 4 NC, 5 VOUT. Board: 1 +5V_LDO, 2 GND, "
@@ -956,11 +987,12 @@ BOARD_NOTES = {
         },
         # The manual review, 2026-10-04. Each entry is the evidence, not a tick. Left OPEN on
         # purpose: M35 (errata)
-        # and the order-time items M12, M37, M42 (M29, M30 written 2026-12-04).
+        # and the order-time items M12, M37, M42. M11 (the fit in the housing) and M30 (the order page walk)
+        # were of the 67 mm board with its terminals on the top edge; both are OPEN again for the back to back
+        # board of 2026-12-08: M11 until branner measures it in the remodelled housing, M30 until the page is
+        # walked with this package.
         "manual": {
-            "M11": "Measured by branner in the lever v2 model (agent/branner-lever e47f49bb, this board's geometry, all three lever kinds, at rest / half / full / folded), 2026-12-04. Board and mated plug envelopes against every other part: 0 overlap (threshold 0.05 mm3). Outline 67.0 x 16.9 asserted against the housing's seat; U4 on the axle, magnet face to sensing point 3.12 mm. Plugs: mouths face -Z on the outer face and go in from below with the board installed, nothing of the lever in that path; plug bottoms end 0.3 mm above the housing's bottom face. Width with board and plugs 59.7 of the 62 mm pitch: 2.3 mm to the next lever, and the wire screws face that gap, so a plug is wired before it is pushed on and cannot be re-wired in place between two levers. No screw: the board is held by plastic alone (lip, hooks, stop, the end cap's tab). Through-hole tails clipped to 2.5 mm in a groove 2.8 deep. Every part is one the fab places (M30). NOT measured: the cable's route away from the plugs, and the instrument below the lever.",
-            "M29": "A12 on the kept board (quality 2026-12-04, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table (the tool's table of 2026-10-04; re-read on order day): narrowest track 0.152 mm (minimum 0.09), smallest via 0.25 mm hole with a 0.125 mm ring (77 vias under 0.30 mm: the fab's surcharged size, select it on the order), plated-hole ring 0.25 mm, silk text 1.2 mm and lines 0.15 mm. Tombstoning: every part is on the front and F.Cu carries no pour (the GND pours are on In1.Cu and B.Cu), so no small two-pad part has one pad in a plane (read from the board with pcbnew 2026-12-04).",
-            "M30": "JLCPCB's order page walked 2026-12-04 with the kept board's package, up to the placement preview, nothing saved to the cart. Gerbers read as 4 layers. Economic PCBA, top side: the BOM matched every row (23), every row ticked, none 'do not place', no shortfall; Economic accepted the board. Placement preview against the board: U1 to U6, Q1 to Q3 and Y1 show their pin-1 mark where pad 1 is. D2, D3, D4 and U5 are too small in the preview to read a mark from: they rest on elec/fab.py's ROTATION-CHECK. The quote page itself was not read this time: read the price and the via option on order day.",
+            "M29": "A12 on the kept board (quality 2026-12-08, the 62 mm back to back board, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table (the tool's table of 2026-10-04; re-read on order day): narrowest track 0.152 mm (minimum 0.09), smallest via 0.25 mm hole with a 0.125 mm ring (73 vias under 0.30 mm: the fab's surcharged size, select it on the order), plated-hole ring 0.25 mm, silk text 1.27 mm at least with its thinnest ink 0.150 mm, lines 0.15 mm. Tombstoning: every part is on the front and F.Cu carries no pour (the GND pours are on In1.Cu and B.Cu), so no small two-pad part has one pad in a plane (read from the board with pcbnew 2026-12-04; the same stack and pours on 2026-12-08).",
             "M35": "read 2026-10-05. " + 'WCH publishes no errata sheet: its product page lists the datasheet and the reference manual (CH32FV2x_V3xRM) and nothing else, read 2026-10-05. ' + "(CH32V203: same "
                    "manual.) The other parts were not searched for errata sheets",
             "M1": "each hop is four wires between two DB2EK screw plugs, way n to way n: J1 the bus "
@@ -1132,13 +1164,16 @@ BOARD_NOTES = {
             "M36": "the downstream 5 V (J2.1) is the bus itself through Q1: limited "
                    "upstream to 0.52 A by motor_ctrl's U6, carried on 0.4 mm copper, 5 A "
                    "contacts and a 4 A FET. This board adds no source",
-            "M38": "the board lies bare-back on the lever housing and is held by four printed "
-                   "corner clips and the end cap's tab (mounting); no part stands within 1.0 mm "
+            "M38": "the board lies bare-back on the lever housing and is held by printed "
+                   "clips (mounting); no part stands within 1.0 mm "
                    "of an edge a clip covers (keep_clear). J1 and J2 take plug force on their "
                    "four through-hole joints each, with the header bodies backed by the board "
                    "and the board by the housing face. Every part is on the outer face "
-                   "(single_sided); the terminals' tails come through into the housing's groove "
-                   "(2.8 deep; tails 1.9 nominal, 2.36 at most: DORABO draws the pins 3.50 +-0.30 below the body, through a 1.6 -10 % board)",
+                   "(single_sided); the terminals' tails come through into pockets in the housing "
+                   "(tails 1.9 nominal, 2.2 at most behind the board: DORABO draws the pins 3.50 +-0.30 below the body). "
+                   "The M4 adjustment rod runs behind the rows; the owner's rule (2026-12-08) is that no solder may "
+                   "touch it. branner measured the flat board's longest tail 0.41 clear at worst on the 68 mm trial; "
+                   "to be measured again at this length (M11)",
             "M39": "MCU: unused GPIO are left open and set by firmware to pulled inputs; "
                    "PB8 is grounded with BOOT0. U4: IFA, IFB and IFC are outputs, "
                    "left open. U2: no unused pin. U1 pin 4: NC",
@@ -1158,7 +1193,8 @@ if __name__ == "__main__":
     ERC()
     generate_netlist(file_=os.path.join(OUT_DIR, "lever_sensor.net"))
     netcheck.grounds_meet(os.path.join(OUT_DIR, "lever_sensor.net"))
-    netcheck.no_orphan_pins(os.path.join(OUT_DIR, "lever_sensor.net"))
+    if not NO_TP:                       # a sizing run: SWDIO / SWCLK end on the MCU alone without their pads
+        netcheck.no_orphan_pins(os.path.join(OUT_DIR, "lever_sensor.net"))
     import volts_decl                   # A16: generated, see volts_decl.py
     volts_decl.into(BOARD_NOTES, "lever_sensor")
     # PA15 joined the pair switch's OE on 2026-12-03: rated as its neighbour PB3 is (the same
