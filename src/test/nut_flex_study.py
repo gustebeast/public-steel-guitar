@@ -70,7 +70,9 @@ POCKET_CLR_Y = N.PLATE_CLR_Y
 JAW_L = 30.0                         # pinch length (user: 30 for a 2x slip-to-crush window)
 RD = 1.5                             # datum's +X lower edge, ground round: the second bend
 STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the wood bench's hand-drilled datum
-DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, STOCK_H   # bars, X x Z. The datum is machined: 16 beads (see DATUM_W)
+DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
+                                     # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
+                                     # opens the ones before it)
 DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
                                      # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
 # STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
@@ -695,9 +697,12 @@ def datum(x_ties=None, top_r=None, stock=False):
     return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
 
 
-def floor_bar(x_ties=None):
+def floor_bar(x_ties=None, stock=False):
+    """stock: the bench's hand-drilled bar, STOCK_H thick (its top where the instrument's is)."""
     x_ties = X_TIES if x_ties is None else x_ties
     x0, x1, z0, z1 = _floor_sec()
+    if stock:
+        z0 = z1 - STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     if SPRING == "head":
         for y in (-Y_TIE, Y_TIE):                 # standoff counterbores

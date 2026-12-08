@@ -460,7 +460,7 @@ def nh_steel() -> list:
     Only string 6's GREEN, shoe, screw, nut and discs."""
     dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
     at = lambda w: w.translate(KH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
-    out = [("nut_datum", at(NF.datum(NH_X_TIES, 0.0, stock=True))), ("nut_floor", at(NF.floor_bar(NH_X_TIES))),
+    out = [("nut_datum", at(NF.datum(NH_X_TIES, 0.0, stock=True))), ("nut_floor", at(NF.floor_bar(NH_X_TIES, stock=True))),
            ("nut_head_plate", dn(kept(DB._nf_part, "head_plate")))]
     for s in (0, 1):
         for k, x in enumerate(NH_X_TIES):
