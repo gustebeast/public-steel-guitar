@@ -309,30 +309,30 @@
       "qty": 100,
       "vendor": "JLCCNC (sheet metal)",
       "sku": "nut_shoe (nut_flex_study.shoe)",
-      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
+      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering. 2026-12-08: the screw's slot is 2.5 longer (nut_flex_study.SLOT_OVER 3.0, was 0.5); the ten shoes cut 2026-11-25 have the short one. Re-quote from the STEP.",
       "what": "The nut end's SHOE, one per string: the 4 mm 304 wedge the clamp screw pulls under GREEN, its square nut in a window; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_datum": {
-      "usd": 23.24,
+      "usd": 26.745,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
       "vendor": "JLCCNC (CNC machining)",
-      "date": "2026-12-07",
-      "sku": "nut_datum (nut_flex_study.datum), 38.1 x 88.93 x 12.7",
-      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included: $232.40 on the Economic 11-day build (user's choice 2026-12-07; the 6-day build is $267.20), instant quote read in the cart 2026-12-07 from the current model's STEP (nothing ordered). Datum and floor together $464.80 per 10 instruments. Shipping on jlccnc_shipping. WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
-      "what": "The nut end's DATUM bar, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.datum); we drill nothing. The section stays 12.7 x 38.1."
+      "date": "2026-12-08",
+      "sku": "nut_datum (nut_flex_study.datum), 37.6 x 88.93 x 12.8",
+      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included. Instant quote read on the quote page 2026-12-08 from the current model's STEP, datum and floor together (nothing ordered, nothing put in the cart): $499.30 per 10 instruments on the Economic 11-day build (user's choice 2026-12-07), $575.00 on the 6-day build, where the datum is $308.00 and the floor $267.00; the Economic figure here is split in that ratio. WAS $232.40 each (2026-12-07, 38.1 x 12.7, square edges): the datum's rounded top adds about $35 per 10. Shipping on jlccnc_shipping (the 20 bars alone read $106.56, 9.05 kg, as before). WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
+      "what": "The nut end's DATUM bar, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.datum); we drill nothing. 37.6 x 12.8 (whole 0.8 beads, user 2026-12-08), its four top edges rounded 3 mm and its upright corners 2 mm, the tie holes 7.0 and 18.71 from its +X face so every counterbore is whole."
     },
     "nut_floor": {
-      "usd": 23.24,
+      "usd": 23.185,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
       "vendor": "JLCCNC (CNC machining)",
-      "date": "2026-12-07",
-      "sku": "nut_floor (nut_flex_study.floor_bar), 38.1 x 88.93 x 12.7",
-      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included: $232.40 on the Economic 11-day build (user's choice 2026-12-07; the 6-day build is $267.20), instant quote read in the cart 2026-12-07 from the current model's STEP (nothing ordered). Datum and floor together $464.80 per 10 instruments. Shipping on jlccnc_shipping. WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
-      "what": "The nut end's FLOOR block, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.floor_bar); we drill nothing. The section stays 12.7 x 38.1."
+      "date": "2026-12-08",
+      "sku": "nut_floor (nut_flex_study.floor_bar), 37.6 x 88.93 x 12.8",
+      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included. Instant quote read on the quote page 2026-12-08 from the current model's STEP, datum and floor together (nothing ordered, nothing put in the cart): $499.30 per 10 instruments on the Economic 11-day build (user's choice 2026-12-07), $575.00 on the 6-day build, where the datum is $308.00 and the floor $267.00; the Economic figure here is split in that ratio. WAS $232.40 each (2026-12-07, 38.1 x 12.7, square edges): the datum's rounded top adds about $35 per 10. Shipping on jlccnc_shipping (the 20 bars alone read $106.56, 9.05 kg, as before). WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
+      "what": "The nut end's FLOOR block, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.floor_bar); we drill nothing. 37.6 x 12.8 (whole 0.8 beads, user 2026-12-08), square edges, the tie holes 10.75 and 22.45 from its +X edge."
     },
     "nut_head_plate": {
       "usd": 1.85,
