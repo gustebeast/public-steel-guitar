@@ -268,9 +268,9 @@ assert JACK_L in D.M4_BUTTON_STOCK_L
 def _jack_sites(vert: bool) -> list:
     """(x, y, top z, the tab's box) for each jack."""
     if vert:
-        yc = -HOUS_HW - TAB[0] / 2
+        yc = HOUS_HW + TAB[0] / 2                      # on the face the board is NOT on (it is on -Y: _turned)
         x1 = VERT_JACK_X + TAB[1] / 2
-        return [(VERT_JACK_X, yc, -Z_BOT, box_at(x1 - X_LANE0, TAB[0] + 0.01, TAB_T, x=(x1 + X_LANE0) / 2, y=yc + 0.005,
+        return [(VERT_JACK_X, yc, -Z_BOT, box_at(x1 - X_LANE0, TAB[0] + 0.01, TAB_T, x=(x1 + X_LANE0) / 2, y=yc - 0.005,
                                                  z=-Z_BOT - TAB_T / 2))]
     xc = X_END - TAB[0] / 2
     return [(xc, k * JACK_Y, Z_TOP, box_at(TAB[0] + 0.01, TAB[1], TAB_T, x=xc + 0.005, y=k * JACK_Y, z=Z_TOP - TAB_T / 2))
@@ -377,7 +377,19 @@ def joint_check(vert: bool = False) -> list:
 # face at their height (in the standard housing it is solid roof there): the groove is drawn VERT_GROOVE deep, a
 # bead left, and THE TAILS DO NOT FIT IT -- the board has to stand ~1.9 off this face, the magnet with it.
 # (2) the clamp's nut slot opens downward here: the nut drops out when the screw is out.
-VERT_GROOVE = B
+# 2026-12-08 (user: "can we move the board to the opposite side of the LKV so it can rotate and stop upping the -z
+# extent" / "Yes draw it"): THE VERTICAL LEVER IS THE STANDARD UNIT TURNED HALF ROUND ITS OWN X, board and all, not
+# a mirrored one with the board left behind. The board is 5.8 over the axle and 11.1 under it; turned, that is 11.1
+# over and 5.8 under, inside this housing's 11.9 and 6.6 -- so NOTHING HANGS UNDER THE HOUSING, the apron is gone,
+# and (1) is closed: the tails stand into the same window as the standard housing's. The board, the magnet and the
+# dowel's way are on the -Y face; the jack moved to +Y. A turn, not a mirror: the same board, bearings and lever.
+
+
+def _turned(w):
+    """Half a turn about the unit's X: the standard unit as the vertical lever carries it."""
+    return w.rotate((0, 0, 0), (1, 0, 0), 180.0)
+
+
 NUT_PINCH, NUT_PINCH_H = 0.25, 1.0           # the ridges at the nut slot's mouth: a side, high. NOT PRINT-TESTED
 REST_X, REST_KEY, REST_GAP = 6.6, 2.5, 0.05  # the rest stubs: from this x to the front (outside the hub's sweep,
                                              # FACE_X 6.2); the key's way left open, |y|; off the arm at rest
@@ -486,12 +498,12 @@ def housing(vert: bool = False) -> cq.Workplane:
         for k in (1, -1):
             h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
                                y=k * (BAY_HW + REST_KEY) / 2, z=(Z_TOP + zr) / 2))
-        h = _with_jacks(h.mirror("XY").union(_rails(True)).union(_apron(X_LANE0, X_FRONT)), True)
     add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X)
     h = h.union(add).cut(cut)
     # the board's stop at its +X end: a bead on the face
-    return h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
-                          y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
+    h = h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
+                       y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
+    return _with_jacks(_turned(h).union(_rails(True)), True) if vert else h
 
 
 def cap(vert: bool = False) -> cq.Workplane:
@@ -508,9 +520,7 @@ def cap(vert: bool = False) -> cq.Workplane:
         c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
-    if vert:
-        c = c.mirror("XY").union(_apron(BOARD_X[0] - LIP[2], X_LANE0))
-    else:
+    if not vert:
         c = _with_jacks(c, False)
     add, _ = _board_hold(BOARD_X[0] - LIP[2], X_LANE0 - 2.0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),))
     # THE BOARD'S -X END: J1's mouth is ON it (its body HDR[0] along z about the rows' middle, its plug standing
@@ -524,8 +534,9 @@ def cap(vert: bool = False) -> cq.Workplane:
     # J1's row is 0.9 from the cap's face and its lands' solder reaches 0.05 past it: the tails' window runs
     # CAP_TAIL into the cap, three layers off its bed face (PRINT_UP_CAP)
     za, zb = TAIL_Z[0] - TAIL_SIDE, TAIL_Z[-1] + TAIL_SIDE
-    return c.cut(box_at(CAP_TAIL + 0.01, TAIL_DEPTH + 0.01, zb - za, x=X_LANE0 - CAP_TAIL / 2 + 0.005,
-                        y=HOUS_HW - TAIL_DEPTH / 2, z=(za + zb) / 2))
+    c = c.cut(box_at(CAP_TAIL + 0.01, TAIL_DEPTH + 0.01, zb - za, x=X_LANE0 - CAP_TAIL / 2 + 0.005,
+                     y=HOUS_HW - TAIL_DEPTH / 2, z=(za + zb) / 2))
+    return _turned(c) if vert else c
 
 
 # THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
@@ -765,6 +776,20 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
 
 
 # ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
+def vert_assembly(deg: float = 0.0) -> list:
+    """The vertical lever AS BUILT: the standard unit of kind "vert" turned half round X (_turned), with this kind's
+    own housing and cap (the joint on top, the jack) and its jack. The board, magnet, ring and dowel turn with it."""
+    out = []
+    for name, wp in assembly(deg, "vert"):
+        if name == "lv_housing":
+            out.append((name, housing(vert=True)))
+        elif name == "lv_cap":
+            out.append((name, cap(vert=True)))
+        else:
+            out.append((name, placed(wp, _turned)))
+    return out + jack_parts(True)
+
+
 PITCH_MAX = 62.0                             # user 12-01: the foot pedals' pitch is the width limit
 MAGNET = (6.0, 3.0)                          # diametric disc on the axle's +Y end (bronner 12-03: 6 x 3 for field margin)
 CHIP_H, PCB_T = 1.75, 1.6                    # the chip's package off the board's outer face (TLE5012B, SO-8), the board

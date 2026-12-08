@@ -67,18 +67,18 @@ for i, (deg, tag) in enumerate(((0.0, "rest"), (15.0, "half"), (30.0, "full"), (
 # -- upright on the same face, plugs opening down. Then the whole lever is turned to lie along Y, the arm toward
 # the player (-Y), the end cap and its adjusting screws away from them.
 VERT_TURN = -90.0                                        # unit +X (the arm) -> instrument -Y
-VERT_KEEP = ("lv_axle", "lv_magnet", "lv_ring", "lv_brg", "lv_wave", "lv_board")
-VERT_OWN = {"lv_housing": lambda: L.housing(vert=True), "lv_cap": lambda: L.cap(vert=True)}   # drawn as they are
+# 2026-12-08: the whole unit is the standard one turned half round its X, the BOARD WITH IT, on the other face
+# (lever_v2.vert_assembly / _turned): nothing hangs under the housing any more
 
 
 def add_vert(deg, tag, dx, dy):
     def lie(w):
         return w.rotate((0, 0, 0), (0, 0, 1), VERT_TURN).translate((dx, dy, 0))
     n0 = len(parts)
-    for name, wp in L.assembly(deg, "vert"):
+    for name, wp in L.vert_assembly(deg):
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
         if key == "lv_board":
-            solid, ink, plug, heads = (lie(q) for q in L.sensor_board(view=True))
+            solid, ink, plug, heads = (lie(L._turned(q)) for q in L.sensor_board(view=True))
             for nm, grp, mat, rgb in (("plug", plug, "nylon", (0.10, 0.45, 0.20)), ("screws", heads, "steel", (0.75, 0.75, 0.78))):
                 for i, sol in enumerate(grp.val().Solids() if hasattr(grp, "val") else grp.Solids()):
                     parts.append((f"lever_sensor_tb_{nm}_{tag}_{i}", made_of(sol, mat), rgb))
@@ -89,18 +89,7 @@ def add_vert(deg, tag, dx, dy):
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
         mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
-        if name in VERT_OWN:
-            shown = lie(VERT_OWN[name]())
-        elif name == "lv_lever":
-            shown = lie(wp.mirror("XY"))
-        elif any(name.startswith(k) for k in VERT_KEEP):
-            shown = placed(wp, lie)
-        else:
-            shown = placed(wp, lambda w: lie(w.rotate((0, 0, 0), (1, 0, 0), 180.0)))
-        parts.append((f"{name}_{tag}", made_of(shown, mat), rgb))
-    for name, wp in L.jack_parts(True):                    # the vertical unit's own jack, as built (not flipped)
-        rgb = tuple(int(COL["lv_jack_insert" if "insert" in name else "lv_jack"][k:k + 2], 16) / 255 for k in (1, 3, 5))
-        parts.append((f"{name}_{tag}", made_of(placed(wp, lie), "brass" if "insert" in name else "steel"), rgb))
+        parts.append((f"{name}_{tag}", made_of(placed(wp, lie), mat), rgb))
     if tag.endswith("rest"):
         for i, sol in enumerate(lie(L.body_slots(True)).val().Solids()):
             parts.append((f"lv_body_slot_{tag}_{i}", made_of(sol, "petg-gf"), BODY_RGB))
