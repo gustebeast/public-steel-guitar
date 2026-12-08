@@ -30,4 +30,4 @@ def _rgb(nm):
 
 
 parts = [(nm, w, _rgb(nm)) for nm, w in parts]
-print(show(parts, root=ROOT, title="Wood bench: the nut clamp housing"))
+print(show(parts, root=ROOT, title="Public Steel Guitar · branner"))
