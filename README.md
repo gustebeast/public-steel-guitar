@@ -264,6 +264,7 @@ py -3.12 -m tools.check_ceilings   # unsupported overhangs, per part, in its own
 py -3.12 -m tools.check_beads      # dimensions on the nozzle-width grid
 py -3.12 -m tools.check_part_specs # bought parts' drawings against the code's numbers
 py -3.12 -m tools.check_fasteners  # screw holes cut by hand instead of by cadkit
+py -3.12 -m tools.check_holes      # round holes cut as bare cylinders instead of by cadkit (fails on a new one)
 py -3.12 tools/check_annotations.py # numbers typed in comments against what they annotate
 py -3.12 -m tools.check_dead       # source drift: definitions nothing names any more
 py -3.12 -m tools.build_profile    # per-part build-cost + face-count regression gate
