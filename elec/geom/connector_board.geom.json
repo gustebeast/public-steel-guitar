@@ -12573,17 +12573,17 @@
    ]
   },
   {
-   "text": "PEDAL PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L",
+   "text": "PEDAL/LEVER PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L",
    "side": "F",
-   "x": 43.6,
+   "x": 42.0,
    "y": -6.2,
-   "size": 1.5,
+   "size": 1.55,
    "angle": 0.0,
    "box": [
-    39.359,
-    47.841,
-    -12.395,
-    -0.005
+    35.096,
+    48.904,
+    -12.601,
+    0.201
    ]
   },
   {

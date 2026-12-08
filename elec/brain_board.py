@@ -25,7 +25,8 @@ fix to one does not reach the other. What is new, and why:
     gate and 5 V. This board's MCU is the old optical board's STM32H743IIT6 on the SAME SAI
     map it used there (SAI1 A/B + SAI2 A/B + SAI3 A, all on SAI1's clocks), so the lock-in
     firmware carries over; no USB3300, no ULPI. It is a FULL-SPEED DEVICE to the brain board's
-    CM5 (J9, OTG_FS on PA11/PA12). It also REPLACES THE CH32V307: it clocks both audio
+    CM5 (J9, OTG_FS on PA11/PA12), and since 2026-12-07 a SECOND full-speed device through the
+    hub (OTG_HS's own transceiver, PB14/PB15 -> U37 DS3): ten strings at 24 bit need both. It also REPLACES THE CH32V307: it clocks both audio
     converters (SAI4, PF6-PF9 + PB2), drives the relay, the jack mode and the gain pot. The hub (CH334F) and the CH340
     flash path are gone: the H743's ROM DFU loader lives on OTG_FS, so the CM5 flashes
     it over J9 (USB-only firmware rule); BOOT0 has a pad for recovery.
@@ -323,6 +324,11 @@ MCU_IO = {
     "I2S_MCK": "PF7",       # SAI4_MCLK_B
     "MCU_DM": "PA11",       # OTG_FS_DM -> J9, the brain board's CM5
     "MCU_DP": "PA12",       # OTG_FS_DP
+    # THE SECOND LINK (owner 2026-12-07: keep the H743, two full-speed links). The H743's other USB
+    # core (OTG_HS) has its own on-chip FULL-SPEED transceiver on PB14 / PB15 (DS12110 Table 9, p.75:
+    # pin 94 PB14 OTG_HS_DM, pin 95 PB15 OTG_HS_DP), no ULPI and no part. It goes to the hub's DS3.
+    "MCU2_DM": "PB14",      # OTG_HS_DM (embedded FS PHY) -> U37 DS3
+    "MCU2_DP": "PB15",      # OTG_HS_DP
     # three I2C buses: the two port chips keep a bus each (both STUSB4500 at 0x28), as the HUSB238s had
     "PDA_SCL": "PB6", "PDA_SDA": "PB7",          # I2C1 AF4 -> U13, port J1
     "PDB_SCL": "PH7", "PDB_SDA": "PH8",          # I2C3 AF4 -> U14, port J2
@@ -920,11 +926,12 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     return {"hub2": (hub2_p, hub2_m), "svbus": svbus}
 
 
-def _hub(gnd, v3d, up, lane, svc):
+def _hub(gnd, v3d, up, lane, svc, link2):
     """U37, CH334P: a fixed-function USB 2.0 hub, no firmware and no EEPROM (WCH CH334/CH335
     datasheet V2.91, Table 1-1: CH334P MTT, custom config optional, crystal-free optional).
     On the CM5's USB3-1 pair (the lever-flash lane): DS1 -> the arms' flash switches
-    (U209 / U210, unchanged), DS2 -> the service port (U38). A lever's CH32 enumerates
+    (U209 / U210, unchanged), DS2 -> the service port (U38), DS3 -> the H743's SECOND USB device
+    (PB15 / PB14, full speed; owner 2026-12-07 -- see _match_groups). A lever's CH32 enumerates
     through it as before -- full speed behind an MTT hub; nothing in the path runs code.
     Pins (Figure 1-1, CH334P QFN16 3x3): 1 XO, 2 XI, 3 DM4, 4 DP4, 5 DM3, 6 DP3, 7 DM2,
     8 DP2, 9 DM1, 10 DP1, 11 DMU, 12 DPU, 13 RESET#/CDP (internal pull-up: float), 14 PGANG
@@ -937,9 +944,9 @@ def _hub(gnd, v3d, up, lane, svc):
     xo, xi = Net("HUB_XO"), Net("HUB_XI")
     xo += u37[1]
     xi += u37[2]
-    for k in (3, 4, 5, 6, 13, 14):
+    for k in (3, 4, 13, 14):
         Net("U37_NC_%d" % k).connect(u37[k])
-    for (dp, dm), (pp, pm) in ((svc, (8, 7)), (lane, (10, 9)), (up, (12, 11))):
+    for (dp, dm), (pp, pm) in ((link2, (6, 5)), (svc, (8, 7)), (lane, (10, 9)), (up, (12, 11))):
         dp += u37[pp]
         dm += u37[pm]
     # ⚠ THE HUB IS POWERED ONLY WHILE THE CM5 IS (brain manual review M18, 2026-11-29). Its upstream
@@ -2308,7 +2315,7 @@ def brain_board():
         gad_dm += bn["gadget"][1]
         io["MCU_DP"] += bn["oblink"][0]
         io["MCU_DM"] += bn["oblink"][1]
-        _hub(gnd, v3d, bn["hubu"], bn["flash_lane"], svc["hub2"])
+        _hub(gnd, v3d, bn["hubu"], bn["flash_lane"], svc["hub2"], (io["MCU2_DP"], io["MCU2_DM"]))
         for k, pu in (("PWR_LEAD1_N", "R120"), ("PWR_LEAD2_N", "R122")):
             _res(pu, "10k", "%s: no lead any more (merged) -- held HIGH, firmware ignores it" % k,
                  io[k], v3d)
@@ -2516,7 +2523,7 @@ def brain_board():
         # nets joined across the two circuits keep ONE stable name (skidl picks either side's,
         # and the A16 / quality declarations key on it)
         # (skidl's merge_names honours fixed_name)
-        for net in (gad_dp, gad_dm, io["MCU_DP"], io["MCU_DM"]) + (
+        for net in (gad_dp, gad_dm, io["MCU_DP"], io["MCU_DM"], io["MCU2_DP"], io["MCU2_DM"]) + (
                 tuple(io[k] for k in ("BRAIN_EN", "LOW_PWR", "PWR_BTN")) if FOLD else ()):
             net.fixed_name = True
     audio, moved = _move_audio_grounds(gnd, agnd)
@@ -2687,6 +2694,17 @@ FIRMWARE_NOTES = [
     "CM5_PWRBTN). An idle-high TX puts ~2.7 mA into a dead CM5 through R231's 1k; the sheet "
     "says the module 'might not power up again'.",
     "Measure the lock-in loop's cycles (DWT) at bring-up; the 10-17 % CPU estimate is paper.",
+    # owner 2026-12-07: keep the H743, two full-speed links
+    "TWO USB AUDIO LINKS TO THE CM5: OTG_FS (PA11 / PA12 -> J202, direct) and OTG_HS IN FULL-SPEED "
+    "MODE on its embedded transceiver (PB14 DM / PB15 DP -> hub U37 DS3; GUSBCFG.PHYSEL = 1, no "
+    "ULPI clock). Modes, chosen at start-up (re-enumerate to change): ONE LINK, 44.1 kHz, 16 bit -- "
+    "ten strings in + stereo out on OTG_FS, OTG_HS left soft-disconnected; TWO LINKS, 48 kHz, 24 "
+    "bit -- strings 1-5 in + stereo out on OTG_FS, strings 6-10 in on OTG_HS. Both links run from "
+    "the one audio clock, so they never drift; put the same running frame counter in both streams "
+    "so the CM5 lines them up. OTG_HS follows the OTG_FS rule above: soft-disconnected (no D+ "
+    "pull-up on PB15) and PB14 / PB15 analog until CM5_ON is high -- the hub is unpowered with the "
+    "CM5 off (U45) and its port must see no voltage. VBUS sensing off on both cores. The ROM "
+    "loader uses OTG_FS only (AN2606); the second link plays no part in flashing.",
     # M43 flash mode (lead 2026-11-17): a PC on the bottom service port (brain_board
     # _service_port). No boot timing is in the path any more: the hardware, not a timer,
     # decides, so a slow boot cannot land a healthy board in flash mode.
@@ -3309,7 +3327,7 @@ def quality_notes(net_path):
         unc["U36.4"] = "TPS259470 FLT: open drain, unused; the eFuse limits by itself"
         unc["U36.7"] = "TPS259470 DVDT open: fastest rise into C51 (SLVSFC9 Table 6-1)"
         unc["U36.10"] = "TPS259470 ITIMER open: default blanking (as U221)"
-        unc["U37.[3-6]"] = "CH334P DS3 / DS4 (DM4 DP4 DM3 DP3): two downstream ports unused"
+        unc["U37.[34]"] = "CH334P DS4 (DM4 DP4): one downstream port unused (DS3 is the H743's second link)"
         unc["U37.1[34]"] = "CH334P RESET#/CDP and PGANG: internal pull-ups, float (WCH V2.91 Fig 1-1)"
         unc["U39.1"] = "74LVC1G17GV pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3)"
         unc["U42.4"] = "TPS22918 CT floating: fastest rise"
@@ -3487,6 +3505,19 @@ def quality_notes(net_path):
                   why="J202 (the CM5's USB3-0 2.0 lane) -> U1 PA11 / PA12, OTG_FS: USB full speed "
                       "only (12 Mbps, 83 ns a bit) -- skew budgeted, not coupled, layer changes allowed")
              if m.get("name") == "MCU" else m for m in match]
+    # ⚠ THE SECOND LINK (owner 2026-12-07). One full-speed link cannot carry ten strings at 24 bit
+    # (1440 bytes a 1 ms frame; a full-speed isochronous endpoint tops out at 1023), and ten at
+    # 16 bit plus a stereo return is about 1 % over the periodic allowance. The H743's OTG_HS core
+    # in full-speed mode (PB14 / PB15, its own transceiver) is a second device on the hub's DS3:
+    # five strings + the return on MCU, five strings on MCU2 (about 800 and 570 us of 900). One
+    # link at 44.1 kHz, 16 bit still works alone; the choice is firmware's. Full speed, so the
+    # same budget as MCU.
+    _mcu = next((m for m in match if m.get("name") == "MCU"), None)
+    if _mcu is not None and MERGED:
+        match.append(dict(_mcu, name="MCU2", nets=["MCU2_DP", "MCU2_DM"],
+                          why="the hub's DS3 (U37.6 / .5) -> U1 PB15 / PB14, OTG_HS in full-speed "
+                              "mode on its own transceiver: the second audio link to the CM5 (12 Mbps, "
+                              "83 ns a bit) -- skew budgeted, not coupled, layer changes allowed"))
     return q, match
 
 
