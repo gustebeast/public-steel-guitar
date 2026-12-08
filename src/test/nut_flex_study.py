@@ -110,6 +110,8 @@ STANDOFFS = (40, 45, 50, 55, 60)     # M3 F-F steel hex standoffs, stock lengths
 SO_HEX, SO_THREAD = 5.5, 3.0         # across flats; the screws' thread engagement is the standoff's
 DATUM_CBORE = (6.5, 3.4)              # ISO 4762 M3 counterbore in the datum top: tie heads flush
 SO_DX = 10.0                         # two standoffs an end, this far apart in X, centred on the push point
+DATUM_TOP_R = 3.0                    # the datum's four top edges (see X_TIES)
+DATUM_SIDE_R = 2.0                   # its four upright corners
 Z_SCREW_L = 20                       # tie screw length, one into each standoff end (one stock SKU)
 # tie size: M4 (user 2026-11-20, JLCCNC cuts the holes) -- 7 hex standoffs are 1.6x the M3's area, and
 # M4 BUTTON heads take the same 2.5 key as the M3 SHCS
@@ -301,8 +303,18 @@ if SPRING == "head":       # spread the pair as wide as datum and floor allow, s
     _m = (LAYOUT_HEX / 2 if SPRING == "head" else LAYOUT_HEX / math.sqrt(3)) + 1.5   # hex half-extent in X + a margin
     _lo = max(LAY["DATUM_X"][0], X_WALL_IN) + _m
     _hi = min(LAY["DATUM_X"][1], max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0)) - _m
+    SO_DX_SHARP = 2 * min(X_L - _lo, _hi - X_L)
+    # THE DATUM'S TOP EDGES ARE ROUNDED DATUM_TOP_R (user, 2026-12-08: 3 mm, comfortable under the hand, and
+    # 0.88 more room for the bar at fret 0), AND EVERY TOP COUNTERBORE IS WHOLE ("could we move the screws
+    # slightly to give them a complete countersink"): the +X pair stands the radius + the counterbore's own
+    # off the datum's +X face, and the -X pair moves as far the other way (still centred on the push).
+    _hi = min(LAY["DATUM_X"][1] - DATUM_TOP_R - DATUM_CBORE[0] / 2, _hi)
     SO_DX = 2 * min(X_L - _lo, _hi - X_L)
 X_TIES = (X_L - SO_DX / 2, X_L + SO_DX / 2)
+# THE BENCH BARS (user, 2026-12-08: "bench keeps old holes"): the two hot-rolled bars drilled by hand on the
+# drill press keep the positions its cradles were printed for, and square edges. src.wood_bench, tools/dp_holes
+# and src.drill_press read these; the instrument's bars come machined (X_TIES).
+X_TIES_BENCH = (X_L - SO_DX_SHARP / 2, X_L + SO_DX_SHARP / 2)
 SPAN = 2 * Y_TIE if TIES == "z" else 2 * Y_OUT + END_T
 
 
@@ -656,27 +668,33 @@ def _floor_sec():
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
-def datum():
+def datum(x_ties=None, top_r=None):
+    """x_ties, top_r: the bench's hand-drilled bar (X_TIES_BENCH, 0: square edges)."""
+    x_ties = X_TIES if x_ties is None else x_ties
+    top_r = DATUM_TOP_R if top_r is None else top_r
     x0, x1, z0, z1 = _datum_sec()
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
+    if top_r:
+        b = b.edges("|Z").fillet(DATUM_SIDE_R).faces(">Z").edges().fillet(top_r)
     if TIES == "z" and DATUM_CBORE:
         for y in (-Y_TIE, Y_TIE):
-            for x in X_TIES:
+            for x in x_ties:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(DATUM_CBORE[0] / 2).extrude(DATUM_CBORE[1] + 1)
                           .translate((0, 0, z1 - DATUM_CBORE[1])))
-    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1))
+    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
 
 
-def floor_bar():
+def floor_bar(x_ties=None):
+    x_ties = X_TIES if x_ties is None else x_ties
     x0, x1, z0, z1 = _floor_sec()
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     if SPRING == "head":
         for y in (-Y_TIE, Y_TIE):                 # standoff counterbores
-            for x in X_TIES:
+            for x in x_ties:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(SO_CBORE_D / 2).extrude(SO_CBORE + 1)
                           .translate((0, 0, z1 - SO_CBORE)))
-    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1))
+    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
 
 
 def head_plate():
@@ -691,11 +709,11 @@ def head_plate():
     return b
 
 
-def _z_holes(z0, z1, d=TS["clr"]):
+def _z_holes(z0, z1, d=TS["clr"], x_ties=None):
     """Plain clearance holes, drilled through along Z (the threads are the standoffs')."""
     out = None
     for y in (-Y_TIE, Y_TIE):
-        for x in X_TIES:
+        for x in (X_TIES if x_ties is None else x_ties):
             h = cq.Workplane("XY").center(x, y).circle(d / 2).extrude(z1 - z0 + 2).translate((0, 0, z0 - 1))
             out = h if out is None else out.union(h)
     return out

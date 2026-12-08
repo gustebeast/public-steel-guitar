@@ -243,13 +243,13 @@ def bar_clamp_world():
     return out
 
 
-def endplate():
-    """World pose."""
+def endplate(x_ties=None):
+    """World pose. x_ties: the wood bench's hand-drilled bars (nut_flex_study.X_TIES_BENCH)."""
     cut = window().union(floor_pocket()).union(finger_heads()).union(nut_band())
     for i in range(D.N_STRINGS):
         cut = cut.union(slot(D.nut_y(i))).union(tail_channel(D.nut_y(i)))
     for y in (-S.Y_TIE, S.Y_TIE):
-        for x in S.X_TIES:
+        for x in (S.X_TIES if x_ties is None else x_ties):
             cut = cut.union(hex_pocket(x, y)).union(head_recess(x, y))
     w = thin_band_world().union(W(thick_band())).union(W(string_area_rise()))
     from src import body_adapter_v2 as BA                 # the -X leg adapters' sockets

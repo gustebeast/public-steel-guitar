@@ -3476,3 +3476,15 @@ Owner: a housing that puts the drilled datum and floor bars on the wood bench, a
   - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; green plates from the top.
   - **Discs:** two groups of three, back to back, under each screw head. Without them the screw bottoms 1.8 mm early and the clamp sits 0.45 mm low.
   - Steel: the shoe's slot runs 3.0 mm past the screw's tip at the thinnest string (was 0.5). The ten shoes on hand have 0.5.
+
+## Nut end: the datum's rounded top, the standoffs moved (2026-12-08)
+
+Owner: 3 mm on the datum's top edges so it is comfortable under the hand, and the screws moved so each counterbore is whole.
+
+- **Instrument (the JLCCNC bars):** the datum's four top edges are rounded 3 mm and its four upright corners 2 mm. The standoff pairs stand 11.7 mm apart along X (was 15.7), at 7.0 and 18.71 mm from the datum's +X face (was 5.0 and 20.71); on the floor bar 11.25 and 22.95 mm from its +X edge (was 9.25 and 24.95). Still centred on the clamp's push.
+- **The top counterbores:** whole on the +X side (the radius ends where the counterbore starts). At the bar's two ends the counterbore is 2.5 mm from the end, so the 3 mm radius lowers its rim there by 0.04 mm.
+- **The bar at fret 0** has 2.34 mm to the datum's top corner (was 1.46).
+- **Re-quote the datum and the floor at JLCCNC before ordering:** both changed after the 2026-12-07 quote.
+- **The wood bench is NOT changed:** its two hand-drilled bars keep the old hole positions and square edges, the cradles printed 12-07 and the bench housing fit them (`nut_flex_study.X_TIES_BENCH`). `tools/dp_holes.py` checks the press against those.
+- **Standoffs go in with a corner toward the bridge** (instrument and bench): the hex pockets were turned so they close as a peak in the print.
+

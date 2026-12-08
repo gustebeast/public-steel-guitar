@@ -393,6 +393,9 @@ def keyhead_hardware() -> list:
 # the base, so the steel is assembled in the housing before it is screwed to the plank.
 from .test import nut_endplate_study as NE
 from .test import nut_flex_study as NF
+NH_X_TIES = NF.X_TIES_BENCH                      # THE BENCH BARS' HOLES (user, 2026-12-08: "bench keeps old holes"):
+                                                 # hand-drilled on the cradles printed 12-07, square edges; the
+                                                 # instrument's standoffs moved for the datum's 3 mm radius
 NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
 NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
 NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
@@ -421,7 +424,7 @@ def _nh_cut():
     for i in range(D.N_STRINGS):
         cut = cut.union(NE.slot(D.nut_y(i))).union(NE.tail_channel(D.nut_y(i)))
     for y in (-NF.Y_TIE, NF.Y_TIE):
-        for x in NF.X_TIES:
+        for x in NH_X_TIES:
             cut = cut.union(NE.hex_pocket(x, y)).union(NE.head_recess(x, y))
             cut = cut.union(teardrop_hole(NE.HEAD_REC[0], NE.ZB - NH_Z0 + 2.0, axis_point=(x, y, NH_Z0 - 1.0),
                                           axis_dir=(0.0, 0.0, 1.0), print_up=NH_UP))
@@ -456,12 +459,14 @@ def nh_steel() -> list:
     """The clamp's steel on the bench: the instrument's parts (direct_bench._nf_part), down KH_DROP.
     Only string 6's GREEN, shoe, screw, nut and discs."""
     dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
-    out = [("nut_datum", dn(kept(DB._nf_part, "datum"))), ("nut_floor", dn(kept(DB._nf_part, "floor"))),
+    at = lambda w: w.translate(KH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
+    out = [("nut_datum", at(NF.datum(NH_X_TIES, 0.0))), ("nut_floor", at(NF.floor_bar(NH_X_TIES))),
            ("nut_head_plate", dn(kept(DB._nf_part, "head_plate")))]
     for s in (0, 1):
-        for k in range(len(NF.X_TIES)):
-            out.append((f"nut_standoff_{s}_{k}", dn(kept(DB._nf_part, "standoff", s, k))))
-            out += [(f"nut_tie_{s}_{k}_{top}", dn(kept(DB._nf_part, "tie", s, k, top))) for top in (0, 1)]
+        for k, x in enumerate(NH_X_TIES):
+            y = (2 * s - 1) * NF.Y_TIE
+            out.append((f"nut_standoff_{s}_{k}", at(NF.standoff(x, y))))
+            out += [(f"nut_tie_{s}_{k}_{top}", at(NF.z_screw(x, y, bool(top)))) for top in (0, 1)]
     out += [(f"nut_{kind}_{I}", dn(kept(DB._nf_part, kind, I))) for kind in ("green", "shoe", "screw", "sqnut")]
     out += [(f"nut_disc_{I}_{k}", dn(kept(DB._nf_part, "disc", I, k))) for k in range(len(NF.discs(D.nut_y(I))))]
     return out
@@ -497,7 +502,7 @@ def nh_check() -> list:
     rows = []
     mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
     box = NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
-    theirs = NE.endplate().val().intersect(box)
+    theirs = NE.endplate(NH_X_TIES).val().intersect(box)
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
     rows.append((d < 1.0, f"housing vs the instrument's endplate inside the thick band: {d:.2f} mm3 differ "
                           f"(of {mine.Volume():.0f})"))
