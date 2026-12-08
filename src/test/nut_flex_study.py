@@ -69,7 +69,10 @@ POCKET_CLR_Y = N.PLATE_CLR_Y
 # ── the knobs ───────────────────────────────────────────────────────────────────────────────
 JAW_L = 30.0                         # pinch length (user: 30 for a 2x slip-to-crush window)
 RD = 1.5                             # datum's +X lower edge, ground round: the second bend
-DATUM_H, FLOOR_W, FLOOR_H = 25.4 / 2, 20.0, 25.4 / 2   # bars, X x Z
+STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the wood bench's hand-drilled datum
+DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, STOCK_H   # bars, X x Z. The datum is machined: 16 beads (see DATUM_W)
+DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
+                                     # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
 # STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
 # only drill): the section is the stock's, never machined. Metals Depot F512112; their 304 at 1/2 thick has
 # no 1-1/4, so the datum runs the full 1-1/2 in X, +X face on the bar clearance, the extra out -X over the
@@ -178,7 +181,7 @@ def solve_layout():
     # 1 N"; thicker instead is out: "I would prioritize keeping the Z extent"). Under 1 N needs >= 37.3.
     L["DATUM_X_STOCK"] = (L["XD1"] - STOCK_W, L["XD1"])
     L["DATUM_X_JAW"] = (L["XJ0"] - 0.5, L["XD1"])                 # the 32 trim, for quotes only
-    L["DATUM_X"] = L["DATUM_X_STOCK"]
+    L["DATUM_X"] = (L["XD1"] - DATUM_W, L["XD1"])
     return L
 
 
@@ -679,7 +682,7 @@ def datum(x_ties=None, top_r=None, stock=False):
     top_r = DATUM_TOP_R if top_r is None else top_r
     x0, x1, z0, z1 = _datum_sec()
     if stock:
-        x0, x1 = LAY["DATUM_X_STOCK"]
+        (x0, x1), z1 = LAY["DATUM_X_STOCK"], z0 + STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
     if top_r:
