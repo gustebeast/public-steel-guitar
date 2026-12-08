@@ -3476,3 +3476,10 @@ Owner: a housing that puts the drilled datum and floor bars on the wood bench, a
   - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; green plates from the top.
   - **Discs:** two groups of three, back to back, under each screw head. Without them the screw bottoms 1.8 mm early and the clamp sits 0.45 mm low.
   - Steel: the shoe's slot runs 3.0 mm past the screw's tip at the thinnest string (was 0.5). The ten shoes on hand have 0.5.
+- **Later the same day (owner's calls):**
+  - The bench housing keeps a 1.6 mm wall at each end of the floor bar (a trim to the standoffs was tried and undone the same day): 93.5 mm wide, 5.1 mm over a 90 mm plank on +Y.
+  - Instrument and bench: past the floor bar's end each slot is closed up to 0.2 mm under the green plate, and below the green plates the +X face stands 2.7 mm back.
+  - Instrument and bench: the floor bar's pocket is 0.7 mm a side longer than the bar (was 0.2); the head plate keeps 0.2.
+  - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; green plates from the top.
+  - **Discs:** two groups of three, back to back, under each screw head. Without them the screw bottoms 1.8 mm early and the clamp sits 0.45 mm low.
+  - Steel: the shoe's slot runs 3.0 mm past the screw's tip at the thinnest string (was 0.5). The ten shoes on hand have 0.5.
