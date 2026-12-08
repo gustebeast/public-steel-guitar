@@ -3546,3 +3546,14 @@ Owner: the bearing holes were not cut with cadkit's hole cutter.
 - Every other hole in the lever runs along its part's build direction and is unchanged.
 - **Housings and spring blocks printed before this date** keep their round holes; they are not wrong to use if the bearings and pins fit.
 
+## Lever v2: the cap prints adjuster face down; tongue on the cap (2026-12-08)
+
+Owner: the alignment tongues on the housing's end stopped it sitting flat on the plate.
+
+- **Housing:** its cap end is now one flat face (the print's first layer). The two tongues are gone; in their place are two pockets 2.4 deep in that face.
+- **Cap (standard lever):** prints with its adjuster face on the plate. That face is flat: the block is 9.6 mm longer (29.6, was 20) and the two jacks stand inside it, where the tabs were. The unit's overall length is unchanged. The two tongues are on the cap's housing face, the last thing printed.
+- **Reaching the heads:** the tension, rod and clamp screw heads sit where they did, so they are 9.6 mm deeper from the face. The 2.5 key reaches them down the same bores; a short-arm key may not, use the long arm.
+- **Jacks:** each M4 x 8 goes in from below through an 8.4 bore under its nut, and is turned from below as before.
+- **Cap (vertical lever):** same tongue change and print direction; it has no jack, so it keeps its 20 mm length.
+- **Old and new parts do not mix:** a housing with tongues does not meet a cap with tongues.
+
