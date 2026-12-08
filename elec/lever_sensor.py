@@ -68,7 +68,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+OUT_DIR = os.environ.get("LEVER_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+# TRIAL, NOT THE ORDERED BOARD (owner 2026-12-08: "I'd like to try the back to back option"): LEVER_B2B=1 turns
+# the two terminals to open along the board's length, back to back at the far end, every other part on
+# the axle's side of them. Run with LEVER_OUT set: without it this file writes over elec/out.
+B2B = bool(os.environ.get("LEVER_B2B"))
 os.makedirs(OUT_DIR, exist_ok=True)
 os.chdir(OUT_DIR)
 
@@ -103,7 +107,7 @@ SENSOR_FP = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
 # (the MCU and its crystal fill the 13.8 mm between J2 and the sensor, and the -X field stood
 # at 64 % courtyard); 67 places and routes. The real limit is x -65.0 (the end cap), by asking.
 # The last 13 mm lie on the end cap's side face.
-SPEC_X0, SPEC_X1 = -60.0, 7.0
+SPEC_X0, SPEC_X1 = float(os.environ.get("LEVER_B2B_X0", -60.0)), 7.0      # LEVER_B2B_X0: the trial's far end
 SPEC_Z0, SPEC_Z1 = -11.1, 5.8
 BOARD_W, BOARD_L = SPEC_X1 - SPEC_X0, SPEC_Z1 - SPEC_Z0
 # the axle axis in board-local mm -- half the board, less the chip's distance to the far
@@ -135,7 +139,7 @@ TERM_FP = "Steel:DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"
 # x -47..-41.6, the end cap's at x -60..-54. Parts keep 1.0 off those edges there, 1.5 off the
 # -X end, 0.5 off the +X end
 CLIP_X = ((1.0, SPEC_X1), (-47.0, -41.6), (SPEC_X0, -54.0))
-CLIP_KEEP, END_KEEP = 1.0, (1.5, 0.5)
+CLIP_KEEP, END_KEEP = 1.0, ((0.0 if os.environ.get("LEVER_B2B") else 1.5), 0.5)
 
 # ⚠ THE REF IS PINNED FROM THE TAG, AND IT HAS TO BE. Every call already passes a tag
 # that spells the intended ref ("R5", "C11"), and until 2026-09-18 that was a COINCIDENCE:
@@ -575,6 +579,15 @@ _SENSOR_QTY = _sensor_qty()
 # the bypass; its zero angle is firmware's
 _FIXED_CHIP = {"U4": (0.0, 0.0, 270.0),
                **{j: (x, TERM_ROW_Z, 0.0) for j, x in TERM_MID_X.items()}}
+# B2B: pin rows along Z, centred on the board's height, 2.7 apart (each row 1.2 off its body's back, 0.3
+# between the backs). J2 (out) opens toward the axle, its mouth at lever x B2B_MOUTH; J1 (in) opens off the
+# far end, its mouth ON the end (x B2B_MOUTH - 20.5), its plug past it.
+B2B_MOUTH = SPEC_X0 + 22.5        # 22.5, not 20.5: the footprints' courtyards reach 2.3 behind the pin row, so the rows are 4.7 apart (2.0 of it is courtyard, not body: a paired footprint would give it back)
+B2B_ROW = {"J2": B2B_MOUTH - 8.9, "J1": B2B_MOUTH - 13.6}
+if B2B:
+    _zc = (SPEC_Z0 + SPEC_Z1) / 2.0
+    _FIXED_CHIP.update(J2=(B2B_ROW["J2"], _zc, float(os.environ.get("LEVER_B2B_ROT2", 270.0))),
+                       J1=(B2B_ROW["J1"], _zc, float(os.environ.get("LEVER_B2B_ROT1", 90.0))))
 
 
 BOARD_NOTES = {
@@ -628,7 +641,7 @@ BOARD_NOTES = {
          for _e0, _e1 in ((BOARD_L / 2 - CLIP_KEEP, BOARD_L / 2), (-BOARD_L / 2, -BOARD_L / 2 + CLIP_KEEP))]
         # END_KEEP is (lever -X end, lever +X end) = (board right, board left)
         + [[-BOARD_W / 2, -BOARD_L / 2, -BOARD_W / 2 + END_KEEP[1], BOARD_L / 2],
-           [BOARD_W / 2 - END_KEEP[0], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]]),
+           [BOARD_W / 2 - END_KEEP[0], -BOARD_L / 2, BOARD_W / 2, BOARD_L / 2]][:(1 if B2B else 2)]),
     # FOUR LAYERS: an unbroken GND plane on In1 under a magnetic angle sensor, and the
     # layer set the 0.4 mm-pitch MCU's escape needs. (It was first argued against the 24 V
     # buck's switching loop; the buck is gone and the plane's other two jobs remain.)
@@ -770,7 +783,8 @@ BOARD_NOTES = {
     # THE WAYS ARE NAMED AT THE WAYS: one word in front of each contact, reading up the board, in
     # the band the mated plug covers (read with the plug out, which is when it is wired), and
     # IN / OUT under them. Board-file mm (origin top left, y down; the board centre is 100, 100).
-    "silk_fixed": (
+    "b2b_field_x1": (BX(B2B_MOUTH + 7.3) if B2B else None),   # trial: board x where the inner plug's run starts
+    "silk_fixed": [] if B2B else (
         [[_w, 100.0 + BX(TERM_MID_X[_j]) - 3.81 + 2.54 * _i, 100.0 - (TERM_ROW_Z - 10.9 + CHIP_XY[1]),
           "front", 1.4, 90.0]
          for _j in ("J1", "J2") for _i, _w in enumerate(("5V", "GND", "H", "L"))]

@@ -981,6 +981,11 @@ SEEDS["brain_board"].update({
     "OVP_SENSE": ("ratio", "+24V", (10.0 * 1.001) / (649.0 * 0.999 + 10.0 * 1.001),
                   "R239 / R245 (649k / 10k, 0.1 %) into U215 INB-, at the divider's high-side worst case"),
     **{n: ("like", "+3V3D", 0.0, "the CH334P's crystal pins, on its +3V3D") for n in ("HUB_XI", "HUB_XO")},
+    # the H743's second link (2026-12-07): U1 PB14 / PB15 to the hub's DS3, board copper only -- no
+    # connector and no cable on it, so no VBUS fault reaches it
+    **{n: ("abs", dict(v=3.6, vt=3.6, why="USB 2.0 full-speed data between U1 (OTG_HS's own transceiver) and the "
+                                         "hub's DS3 (VOH 3.6 V max, USB 2.0 7.1.1); on-board only, no cable"))
+       for n in ("MCU2_DP", "MCU2_DM")},
     "V5_ISO": ("like", "V5_PRE", 0.0, "behind U42, the audio supply's switch"),
     "RELAY_COIL": ("like", "V5_PRE", 1.25, "coil turn-off: V5_PRE (the coil is on the charger side) plus "
                                            "D4's forward drop (1.25 V max)"),
