@@ -35,7 +35,8 @@ import cadquery as cq
 from . import dimensions as D
 from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
 from cadkit.fasteners import M3, M4, NUT, NUT_END_SLIP, headed_screw, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
-from cadkit.holes import teardrop_hole
+from cadkit.holes import shaft_hole, teardrop_hole
+from cadkit.supports import printable_bore
 from cadkit.mesh_parts import placed
 
 B = D.BEAD
@@ -421,13 +422,16 @@ def _whole(tees: bool = True) -> cq.Workplane:
         p = (X_LANE0, s * LANE_Y, LANE_Z)
         h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
         h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
-        h = h.cut(cyl_x(8.4, X_TENS_SEAT - X_END + 0.5, X_END - 0.5, y=s * LANE_Y, z=LANE_Z))
+        h = h.cut(printable_bore(8.4, X_TENS_SEAT - X_END + 0.5, (X_END - 0.5, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
         # the rod: clear through the end block, its head's recess
-        h = h.cut(cyl_x(5.0, X_LANE0 - X_END + 1, X_END - 0.5, y=s * ROD_Y, z=LANE_Z))
-        h = h.cut(cyl_x(8.4, ROD_RECESS + 0.5, X_END - 0.5, y=s * ROD_Y, z=LANE_Z))
+        h = h.cut(printable_bore(5.0, X_LANE0 - X_END + 1, (X_END - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
+        h = h.cut(printable_bore(8.4, ROD_RECESS + 0.5, (X_END - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
         # the bearing's seat, from the bay; the axle's way on through the +Y cheek only
         depth = BRG[2] + (0.0 if s > 0 else WAVE[2] - BRG_PROUD)   # +Y: hard on its shoulder; -Y: the washer behind
-        h = h.cut(cyl_y(BRG[0] + 0.1, depth, BAY_HW if s > 0 else -BAY_HW - depth))
+        # cadkit's seat cutter (user, 2026-12-08: "the bearing holes aren't using cadkit's hole cutter"): the housing
+        # is built along X, so the seat lies sideways -- a teardrop, at the size measured for a sideways seat
+        # (holes.SHAFT_FIT_TEARDROP). It was a round 11.1. NOT PRINT-TESTED on a bearing
+        h = h.cut(shaft_hole(BRG[0], depth, (0.0, BAY_HW if s > 0 else -BAY_HW - depth, 0.0), (0, 1, 0), PRINT_UP_HOUSING))
     # THE DOWEL GOES IN FROM -Y, through the -Y cheek; the +Y cheek is CLOSED by its own outer bead (SKIN), with
     # only the 2.5 key's hole in it: the dowel's way back out is that key, pushing on the magnet
     # .. a TEARDROP: it lies across the build (PRINT_UP +X)
@@ -437,8 +441,8 @@ def _whole(tees: bool = True) -> cq.Workplane:
     h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
     h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - X_END, overshoot=0.5))
     xt = contact_stop_tip(STOP_AT)
-    h = h.cut(cyl_x(8.4, 9.5, xt - STOP_L - HEAD_H - 4.0, z=LANE_Z))   # 9.5: to the vertical lever's stop (6.9 deg)
-    h = h.cut(cyl_y(RING[0] + 1.0, HOUS_HW - (BRG_Y0 + BRG[2]) + 1.0, BRG_Y0 + BRG[2] - 0.01))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
+    h = h.cut(printable_bore(8.4, 9.5, (xt - STOP_L - HEAD_H - 4.0, 0.0, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))   # 9.5: to the vertical lever's stop (6.9 deg)
+    h = h.cut(printable_bore(RING[0] + 1.0, HOUS_HW - (BRG_Y0 + BRG[2]) + 1.0, (0.0, BRG_Y0 + BRG[2] - 0.01, 0.0), (0, 1, 0), PRINT_UP_HOUSING))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
     return h
 
 
@@ -517,7 +521,7 @@ def cap(vert: bool = False) -> cq.Workplane:
         # bridged face wants the room, and 2.4 deep is whole layers (2.2 was not: the slicer laid it at 2.4 anyway)
         c = c.cut(box_at(TONGUE_L + 2 * CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
                          x=X_LANE0 - (TONGUE_L + 2 * CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
-        c = c.cut(cyl_x(WASHER[0] + 0.4, WASHER[1] + 0.1, X_LANE0 - WASHER[1] - 0.1, y=s * LANE_Y, z=LANE_Z))
+        c = c.cut(printable_bore(WASHER[0] + 0.4, WASHER[1] + 0.1, (X_LANE0 - WASHER[1] - 0.1, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_CAP))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
     if not vert:
@@ -596,7 +600,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
             arm = arm.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])           # the hub's plate is cut off on the arm's own
             keep = keep.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])         # face, so both come level together
         w = w.intersect(keep).union(arm)
-    w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))
+    w = w.cut(printable_bore(AXLE_D, 2 * BRG_Y0 + 4, (0.0, -BRG_Y0 - 2, 0.0), (0, 1, 0), LEVER_UP))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
     # the bay; the bay's walls then keep it from sliding out. Rollers and stop still meet the BARE pin between
@@ -608,8 +612,8 @@ def lever(kind: str = "knee") -> cq.Workplane:
     r1, y1 = LEAD_TIP_D / 2, -BRG_YM                                     # the relief (and lead-in) cone
     w = w.cut(cq.Workplane("XY").polyline([(r1, y1 - 0.01), (RELIEF_R, y1 - 0.01), (RELIEF_R, y1 + RELIEF_R - r1), (r1, y1)])
               .close().revolve(360, (0, 0, 0), (0, 1, 0)))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=px0, z=pz0))
-    w = w.cut(cyl_y(AXLE_D, 2 * BRG_Y0 + 4, -BRG_Y0 - 2))                # the eyes reach the axle's bore: cut it again
+    w = w.cut(printable_bore(PIN_D + 0.05, 2 * HUB_HW + 3, (px0, -HUB_HW - 2, pz0), (0, 1, 0), LEVER_UP))
+    w = w.cut(printable_bore(AXLE_D, 2 * BRG_Y0 + 4, (0.0, -BRG_Y0 - 2, 0.0), (0, 1, 0), LEVER_UP))                # the eyes reach the axle's bore: cut it again
     # .. and the set screw's hole: it lies across the build (LEVER_UP), so cadkit's teardrop
     w = w.cut(teardrop_hole(SET_CLR, FACE_X + 1.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), LEVER_UP))
     nw, nt = SET_NUT[0] + 0.4, SET_NUT[1] + 0.2                            # .. and its nut's slit, open at the top
@@ -620,7 +624,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
               .extrude(nw / 2 + FACE_X).translate((0, 0, -nw / 2)))
     # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
     w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
-    w = w.cut(cyl_y(PIN_D + 0.05, 2 * HUB_HW + 3, -HUB_HW - 2, x=px0, z=pz0))   # .. and the pin's, under the boss
+    w = w.cut(printable_bore(PIN_D + 0.05, 2 * HUB_HW + 3, (px0, -HUB_HW - 2, pz0), (0, 1, 0), LEVER_UP))   # .. and the pin's, under the boss
     # FEATHERS THE SLICER DROPPED (cadkit.slicer_check on the knee lever, 2026-12-05; each ends in a flat a bead wide):
     bw = B
     # (1) the wall outside the nut, where the hub's round top thins it to nothing (3.5 missing): its top cut flat
@@ -645,7 +649,7 @@ def lever(kind: str = "knee") -> cq.Workplane:
     # (3) outside the relief cone's rim, where it leaves the +X face (1.66) and the -Y eye's ring (1.19) at a
     # shallow angle: those crescents, to where they are a bead thick
     h3 = RELIEF_R - r1 + 0.2
-    out_r = lambda b: b.cut(cyl_y(2 * RELIEF_R, h3 + 1.0, y1 - 0.5))
+    out_r = lambda b: b.cut(printable_bore(2 * RELIEF_R, h3 + 1.0, (0.0, y1 - 0.5, 0.0), (0, 1, 0), LEVER_UP))
     zc = math.sqrt(RELIEF_R ** 2 - (FACE_X - bw) ** 2)
     w = w.cut(out_r(box_at(1.5, h3, zc, x=FACE_X - 0.25, y=y1 + h3 / 2 - 0.01, z=-zc / 2)))
     w = w.cut(out_r(box_at(1.0, h3, 2.2, x=px0 - PIN_D / 2 - EYE_WALL + 0.25, y=y1 + h3 / 2 - 0.01, z=pz0 - 1.1)))
@@ -694,9 +698,9 @@ def block(lane: str) -> cq.Workplane:
     yo = h + rw - 0.01                                 # the rail's outer face, off the lane's line
     zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
     w = w.cut(box_at(ln, B + 0.5, zl, x=p[0] - ln / 2, y=s * (yo - B / 2 + 0.25), z=-zl / 2))
-    w = w.cut(cyl_y(ROLL[1], BLOCK + 1, -h - 0.5))                                   # the roller's pin
+    w = w.cut(printable_bore(ROLL[1], BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                   # the roller's pin
     xs = -BLOCK_BACK - BLOCK_BODY
-    w = w.cut(cyl_x(SPRING[0] + 0.4, SEAT_D + 0.01, xs - 0.01))                       # the spring's seat
+    w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
     # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is four corners, feathered to nothing at the middle
     # of each side (slicer: 1.55 missing). The rim goes where it is under a bead; the corners centre the spring.
     # Not on the rail's side, where the rail's wall stands behind it

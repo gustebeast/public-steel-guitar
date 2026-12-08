@@ -3536,3 +3536,13 @@ Owner: move the board to the opposite side so it can turn over and stop adding d
 - **Assembly order is the standard lever's:** board in along the housing under its clips, then the cap, then the plugs.
 - **Housings and caps printed for the vertical lever before this date do not fit** (board clips on the wrong face).
 
+## Lever v2: bearing seats and sideways holes are teardrops (2026-12-08)
+
+Owner: the bearing holes were not cut with cadkit's hole cutter.
+
+- **Bearing seats (694ZZ, both cheeks of the housing):** were round holes 11.1 across lying sideways in the print. Now teardrops 11.3 across, the size measured for a shaft sitting in a sideways hole without play. Not yet printed against a bearing: check the first housing's seats by hand before pressing the dowel in, and report if a bearing is loose or will not go in.
+- **Magnet pocket** behind the +Y bearing: a teardrop now, same width.
+- **Spring blocks:** the roller pin's hole and the spring's seat are teardrops (the peak is on the block's upper face as printed). Same widths.
+- Every other hole in the lever runs along its part's build direction and is unchanged.
+- **Housings and spring blocks printed before this date** keep their round holes; they are not wrong to use if the bearings and pins fit.
+
