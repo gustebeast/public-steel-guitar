@@ -3455,3 +3455,17 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 - **What falls away:** the datum / floor drilling setup on the drill press and the two stencils (`dp_stencil_datum`, `dp_stencil_floor`). The wall bars are still drilled as before.
 - **Still by hand:** check the datum's R1.5 edge on arrival; file it if it came sharp.
 - **The two bench bars** already bought are crowned: use them for the bench only where the middle 25 mm of the face does the work.
+
+## Wood bench: the nut clamp housing (2026-12-08)
+
+Owner: a housing that puts the drilled datum and floor bars on the wood bench, as low as it goes, with the instrument's own geometry, for one string.
+
+- **What it is:** `wb_nut_housing` (`src/wood_bench.py`) is the instrument's nut endplate cut down to the block that holds the steel, cavity for cavity (`py -3.12 -m src.wood_bench --nut-check` compares the two: 0 mm3 apart). It replaces the plate holder (`wb_keyhead`) and the guitar tuner.
+- **Height:** the string stays 63.6 mm over the wood, level with the bridge bearing already printed. The steel reaches 56.2 mm under the string, so the block stands on 7.4 mm of solid plastic. The +X endplate cannot come lower, so neither can this.
+- **Steel in it:** datum, floor, head plate, four standoffs and their eight M4 button screws; for string 6 one GREEN, one shoe, one M3 with its square nut and six disc springs. All ten slots are there, so another string can be tried.
+- **Order of assembly:** all the steel goes into the housing ON THE TABLE first: the four bottom M4s go in from underneath, through holes in the base. Then the housing is screwed to the plank.
+- **On the plank:** six wood screws in one flange on the +X side (toward the bridge). The block is 92.5 mm wide, the bars' own length, so it overhangs a 90 mm plank by 4.6 mm on +Y; no screw is there. Crown to bridge axle is the bench's scale span, as before.
+- **Prints** -X face down (builds -X -> +X), 110 tall, about 194 cm3.
+- **Coupons first** (queued in `step_files/`, same clearances as the housing, nothing stepped):
+  - `petg-gf-wb-nut-coupon-frame`: the first 6 mm of the -X face, full width. Pass the floor bar and the head plate through its window: checks their length and the window's height.
+  - `petg-gf-wb-nut-coupon-end`: the +Y end with strings 1 and 2's slots and one pair of standoffs, open on its cut side. The floor bar's end and the head plate's end go in from the open side. Checks the crowned bar in its pocket, the drilled holes on the standoff pockets, a standoff in its pocket, a GREEN and shoe in a slot, the square nut, the screw and discs through the head plate. The datum sits on the two standoffs, so a string can be clamped in it.

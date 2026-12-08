@@ -372,6 +372,147 @@ def keyhead_hardware() -> list:
     return [("wb_nut_plate", NB2.plate(I).translate(KH_AT))]
 
 
+# ── THE NUT CLAMP HOUSING: THE INSTRUMENT'S FLEX CLAMP ON THE PLANK (user, 2026-12-08: "a housing
+# which attaches them to the wood bench as low z as possible but following the geometry of the real
+# instrument so it can be a valid test. I only need to be able to set up a single string") ────────
+# The steel is the instrument's, all of it (nut_flex_study): the datum and floor bars at their full
+# 3-1/2 in, the head plate, the four standoffs and their ties, and string 6's GREEN, shoe, screw, nut
+# and disc stack. THE HOUSING IS THE INSTRUMENT'S ENDPLATE'S THICK BAND, CAVITY FOR CAVITY: built
+# from nut_endplate_study's own block and cuts (all ten slots: the bars are full length anyway, and
+# any slot can be strung), so it cannot drift from the instrument; nh_check() compares the two.
+# HEIGHT: the string stays where the +X endplate (printed, KH_DROP) has it, 63.6 over the wood. The
+# steel's lowest point (the bottom ties' heads, flush in the skin) is 56.2 under the string, so the
+# band stands on NH_BASE = 7.4 of solid plastic: that is as low as this bench goes (KH_DROP is
+# already the +X endplate's limit).
+# ON THE PLANK: it prints as the instrument's does, -X face on the bed (+X up), so nothing can stand
+# out -X at the plank; and the block is the bars' length, 92.5 wide on a 90 plank, so nothing can
+# stand out +-Y either. It is held by ONE FLANGE out +X (a wall standing on the block in the print)
+# with two gussets up the +X face outside the slots. The string pulls the block +X, 63.6 up: it
+# rocks onto the flange's tip, and the row of screws at the block holds it down (NH_FLANGE of arm).
+# The bottom ties go in FROM UNDERNEATH (as in the instrument): their head holes run down through
+# the base, so the steel is assembled in the housing before it is screwed to the plank.
+from .test import nut_endplate_study as NE
+from .test import nut_flex_study as NF
+NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
+NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
+NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
+assert NH_BASE >= 0.0, "the steel would stand under the plank: the string must come up"
+NH_FLANGE = 50.0                                 # the flange's reach +X of the block
+NH_GUS_Y = 4.5 * NF.PITCH + NE.SLOT_W / 2 + NE.W2   # the gussets start here: outside string 1's and 10's slots
+NH_GUS_H = 40.0                                  # a gusset's height up the +X face (45 deg from NH_GUS_H out)
+# the screws stand between the gussets (a head's countersink clear of them), the middle one between
+# strings 4 and 5, off string 6's line so a driver reaches it with the string on
+NH_SCREW_Y = (-(NH_GUS_Y - 8.0), D.nut_y(I) + 1.5 * NF.PITCH, NH_GUS_Y - 8.0)
+assert Y_EDGE + TAB <= NH_SCREW_Y[0] and NH_SCREW_Y[-1] <= Y_EDGE + 90.0 - TAB, "a screw is off the plank"
+NH_SCREW_X = (NE.X_FRONT + TAB + 2.0, NE.X_FRONT + NH_FLANGE - TAB)
+
+
+def nh_screws():
+    """The wood screws (world x, y): a row at the block (the hold-down) and one at the flange's tip.
+    The middle one of the block's row stands clear of string 6's slot mouth."""
+    return [(x + KH_AT[0], y) for x in NH_SCREW_X for y in NH_SCREW_Y]
+
+
+def _nh_cut():
+    """The instrument's cavities (nut_endplate_study.endplate's own list), local; the bottom ties'
+    head holes carried down through the base to the plank."""
+    from cadkit.holes import teardrop_hole
+    cut = NE.window().union(NE.floor_pocket()).union(NE.finger_heads()).union(NE.nut_band())
+    for i in range(D.N_STRINGS):
+        cut = cut.union(NE.slot(D.nut_y(i))).union(NE.tail_channel(D.nut_y(i)))
+    for y in (-NF.Y_TIE, NF.Y_TIE):
+        for x in NF.X_TIES:
+            cut = cut.union(NE.hex_pocket(x, y)).union(NE.head_recess(x, y))
+            cut = cut.union(teardrop_hole(NE.HEAD_REC[0], NE.ZB - NH_Z0 + 2.0, axis_point=(x, y, NH_Z0 - 1.0),
+                                          axis_dir=(0.0, 0.0, 1.0), print_up=NH_UP))
+    return cut
+
+
+def _nh_band():
+    """The instrument's thick band and its rise to the datum, uncut (local)."""
+    return NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NE.ZT_STR))
+
+
+def nut_housing(base: bool = True) -> cq.Workplane:
+    """World pose. base=False: the instrument's band alone (the coupons, nh_check)."""
+    w = _nh_band()
+    if base:
+        zf = NH_Z0 + BASE_T
+        w = w.union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NH_Z0, NE.ZB + 0.01))
+        y0, y1 = Y_EDGE, Y_EDGE + 90.0           # the flange: the plank's width, no wider than the block
+        w = w.union(NE._box(NE.X_FRONT - 0.01, NE.X_FRONT + NH_FLANGE, max(y0, -NE.YB), min(y1, NE.YB), NH_Z0, zf))
+        for a, b in ((-NE.YB, -NH_GUS_Y), (NH_GUS_Y, NE.YB)):
+            a, b = max(a, y0), min(b, y1)
+            w = w.union(NE._xz_prism([(NE.X_FRONT - 0.01, zf - 0.01), (NE.X_FRONT + NH_GUS_H, zf - 0.01),
+                                      (NE.X_FRONT - 0.01, zf + NH_GUS_H)], a, b))
+    w = w.cut(_nh_cut()).translate(KH_AT)
+    if base:
+        for x, y in nh_screws():
+            w = w.cut(_screw(x, y, NH_UP))
+    return w
+
+
+def nh_steel() -> list:
+    """The clamp's steel on the bench: the instrument's parts (direct_bench._nf_part), down KH_DROP.
+    Only string 6's GREEN, shoe, screw, nut and discs."""
+    dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
+    out = [("nut_datum", dn(kept(DB._nf_part, "datum"))), ("nut_floor", dn(kept(DB._nf_part, "floor"))),
+           ("nut_head_plate", dn(kept(DB._nf_part, "head_plate")))]
+    for s in (0, 1):
+        for k in range(len(NF.X_TIES)):
+            out.append((f"nut_standoff_{s}_{k}", dn(kept(DB._nf_part, "standoff", s, k))))
+            out += [(f"nut_tie_{s}_{k}_{top}", dn(kept(DB._nf_part, "tie", s, k, top))) for top in (0, 1)]
+    out += [(f"nut_{kind}_{I}", dn(kept(DB._nf_part, kind, I))) for kind in ("green", "shoe", "screw", "sqnut")]
+    out += [(f"nut_disc_{I}_{k}", dn(kept(DB._nf_part, "disc", I, k))) for k in range(len(NF.discs(D.nut_y(I))))]
+    return out
+
+
+# THE COUPONS (user: "start with coupons to fit check the metal"): two cuts of the housing itself,
+# the instrument's clearances, nothing stepped.
+#   END    the +Y end, strings 1 and 2's slots and one pair of standoffs, OPEN on its cut face: the
+#          floor bar's and the head plate's ends go in from that side or through the window. Checks
+#          the bars' section in their pocket and window (the crowned stock), the drilled holes on the
+#          hex pockets and head holes, a standoff in its pocket, a GREEN and a shoe in a slot, the
+#          square nut's band, the screw and discs through the plate -- two strings can be clamped in it.
+#   FRAME  the first NH_FRAME_T of the -X face, full width: the window the floor bar and the head
+#          plate pass through. Checks their LENGTH (the cut-to-length bars) and the window's height.
+NH_END_Y = 2.5 * NF.PITCH                        # 16.25 + 3.25: mid-finger between strings 2 and 3
+NH_FRAME_T = 6.0
+
+
+def nh_coupon_end() -> cq.Workplane:
+    return nut_housing(base=False).intersect(
+        NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
+
+
+def nh_coupon_frame() -> cq.Workplane:
+    return nut_housing(base=False).intersect(
+        NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
+
+
+def nh_check() -> list:
+    """(ok, text) rows: the housing against the instrument's endplate and against its own steel."""
+    rows = []
+    mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
+    box = NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
+    theirs = NE.endplate().val().intersect(box)
+    d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
+    rows.append((d < 1.0, f"housing vs the instrument's endplate inside the thick band: {d:.2f} mm3 differ "
+                          f"(of {mine.Volume():.0f})"))
+    h = nut_housing().val()
+    bad = [(nm, round(v, 2)) for nm, w in nh_steel() if (v := h.intersect(w.val()).Volume()) > 1e-3]
+    rows.append((not bad, f"housing overlaps its steel: {bad or 'none'}"))
+    bb = h.BoundingBox()
+    rows.append((abs(bb.zmin - Z_PLANK) < 1e-6, f"stands on the plank; base {NH_BASE:.2f} under the skin; "
+                 f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}; overhangs the plank +Y by "
+                 f"{bb.ymax - (Y_EDGE + 90.0):.2f}"))
+    arm = NH_SCREW_X[1] + TAB - NH_SCREW_X[0]
+    hgt = D.STRING_Z + KH_DROP - Z_PLANK
+    rows.append((True, f"string {hgt:.1f} over the wood; at {NF.T:.0f} N the block's screw row holds "
+                       f"{NF.T * hgt / arm:.0f} N down ({len(NH_SCREW_Y)} screws, arm {arm:.1f})"))
+    return rows
+
+
 def bench_string(t: float) -> cq.Workplane:
     """String 6 as direct_bench draws it, the run from the crown over the bridge bearing brought
     down KH_DROP (the crown and the bridge bearing both came down)."""
@@ -395,7 +536,7 @@ def bench_string(t: float) -> cq.Workplane:
         if math.dist(a, b) > 1e-3:
             sg = DB._seg(a, b, g)
             out = sg if out is None else out.union(sg)
-    return DB.with_string_look(out, I, t, KH_DROP, nut="block")
+    return DB.with_string_look(out, I, t, KH_DROP)   # at the nut: the flex clamp's path
 
 
 SCALE_SPAN = DB.X_BEND - D.NUT_BLOCK_X           # crown to the bridge bearing's axle (x)
@@ -547,8 +688,8 @@ def assembly(t: float = DB.T_OPEN) -> list:
             for nm, w in DB._bend_parts() if nm.endswith(f"_{I}")]
     out += ep_axles()
     out += [("wb_motor_mount", kept(motor_mount)), ("wb_anchor", kept(anchor)),
-            ("wb_endplate", kept(endplate)), ("wb_keyhead", kept(keyhead))]
-    out += _motor_m3s() + keyhead_hardware()
+            ("wb_endplate", kept(endplate)), ("wb_nut_housing", kept(nut_housing))]
+    out += _motor_m3s() + nh_steel()             # the flex clamp replaced the plate holder (wb_keyhead)
     out += [("optical_r1", kept(opt_board))] + opt_hardware()   # its colour: direct_bench's table
     x0 = D.NUT_BLOCK_X - 60.0
     out.append(("ghost_plank", _box(x0, E["x_end"] + 40.0, Y_EDGE, Y_EDGE + 90.0,
@@ -559,7 +700,7 @@ def assembly(t: float = DB.T_OPEN) -> list:
 MATERIAL = {"wb_motor_mount": "petg-gf", "wb_anchor": "petg-gf", "wb_endplate": "petg-gf",
             "wb_motor_spacer": "petg-gf",
 
-            "wb_keyhead": "petg-gf", "wb_wrap_rod": "steel", "wb_hook_rod": "steel", "ghost_plank": "wood",
+            "wb_keyhead": "petg-gf", "wb_nut_housing": "petg-gf", "wb_wrap_rod": "steel", "wb_hook_rod": "steel", "ghost_plank": "wood",
             "wb_string": "polished", "wb_nut_plate": "stainless", "wb_nut_side_insert": "brass",
             "wb_nut_height_insert": "brass", "wb_nut_shoe": "petg-gf"}
 
@@ -580,12 +721,12 @@ def _made(nm, w):
     return made_of(w, m) if m else w
 
 
-PRINTS = ("wb_motor_mount", "wb_anchor", "wb_endplate", "wb_keyhead", "wb_nut_shoe", "wb_motor_spacer")
+PRINTS = ("wb_motor_mount", "wb_anchor", "wb_endplate", "wb_nut_housing", "wb_motor_spacer")
 
 
 # each bench print's build direction (the comments at each part say why)
 WB_PRINT_UP = {"wb_motor_mount": MM_UP, "wb_anchor": A_UP, "wb_endplate": DB.EP_UP,
-               "wb_keyhead": KH_PRINT_UP,
+               "wb_keyhead": KH_PRINT_UP, "wb_nut_housing": NH_UP,
                "wb_motor_spacer": (1.0, 0.0, 0.0)}         # a ring, flat
 # the instrument's own string-6 prints the bench does NOT use: the motor mount replaces the plate
 WB_NOT_USED = ("mplate",)
@@ -626,5 +767,21 @@ def main():
         print(f"  {k}  x{n}")
 
 
+def queue_nut_coupons():
+    """The housing's two fit coupons, one file each, in their print pose (+X up)."""
+    from cadkit import print_queue as pq
+    from cadkit.orientation import PrintOrientation as PO
+    po = PO.from_build_dir(NH_UP, "src.wood_bench.NH_UP")
+    for stem, f in (("nut_coupon_end", nh_coupon_end), ("nut_coupon_frame", nh_coupon_frame)):
+        print("queued", pq.export_part(f"wb_{stem}", f(), po, "petg-gf", note="wood bench: nut housing fit"))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--nut-check" in sys.argv:
+        for ok, txt in nh_check():
+            print("OK " if ok else "BAD", txt)
+    elif "--queue-nut-coupons" in sys.argv:
+        queue_nut_coupons()
+    else:
+        main()
