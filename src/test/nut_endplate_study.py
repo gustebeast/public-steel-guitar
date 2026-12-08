@@ -16,8 +16,8 @@ is 45 deg or a short bridge across one string slot (4.3):
     shoes and GREENs in Y); the square nuts run in a band cut across them, roofed 45 deg.
   * the standoffs stand in hex pockets, a flat facing +X (the bearing face; a short bridge in the print).
   * nothing +X of the crown: the +X face is GREEN's face (the crown's tangent) top to bottom, and the
-    slots run out through it. Past the floor block a slot's floor is the floor stop's lower 45 deg face
-    carried on, so it opens low in the face, under the deck stack.
+    slots run out through it only as deep as GREEN goes: past the floor block a slot is closed under
+    GREEN's underside (see slot), bridged finger to finger at the block's end.
 
 Frame: built in the nut block's local frame (nut_flex_study's), placed at AT. Run:
     PYTHONPATH=. py -3.12 src/test/nut_endplate_study.py        (checks, STEP for print_check)
@@ -140,14 +140,20 @@ def floor_pocket():
 
 def slot(y):
     """One string's slot (GREEN and SHOE, 4.0 + clearance), open at the top. Over the floor block it
-    runs down to the block. Past the block's end its floor is the floor-stop gable's LOWER face carried
-    on at 45 deg (the only plastic there grows up from the skin; the fingers each side keep the whole
-    gable), so it opens out through the +X face, under the deck stack, low down."""
+    runs down to the block. PAST THE BLOCK'S END IT IS CLOSED UNDER GREEN (user, 2026-12-08: "there is an
+    open comb at the +x side ... for the lower z section we could close it off ... fill in any open space
+    that isn't needed for the metal parts or their installation path"): only GREEN is there (the shoe
+    stops short of the block's end; GREEN goes in from the top), so the slot's floor follows GREEN's
+    inclined underside at its lowest -- the heaviest gauge, dropped open to thread -- CLR under it, out
+    to the +X face. The comb is open only from there up. In the print (+X up) the fill starts as a
+    BRIDGE ACROSS THE SLOT (4.3, finger to finger) at the block's end. It was open down to the floor
+    stop's lower 45 deg face carried on."""
     a, b = y - SLOT_W / 2, y + SLOT_W / 2
-    x1, z0 = FX1 + CLR, Z_FB - CLR
+    x1 = FX1 + CLR
     s = _box(S.X_WALL_IN - 1, x1, a, b, S.ZF, Z_CUT)
     xe = X_FRONT + 1.0
-    return s.union(_xz_prism([(x1 - 0.01, z0), (xe, z0 + xe - x1), (xe, Z_CUT), (x1 - 0.01, Z_CUT)], a, b))
+    zf = lambda x: ZS2 + (x - x1) * S.TAN - CLR              # noqa: E731  GREEN's underside there, less CLR
+    return s.union(_xz_prism([(x1 - 0.01, zf(x1)), (xe, zf(xe)), (xe, Z_CUT), (x1 - 0.01, Z_CUT)], a, b))
 
 
 def tail_channel(y):
@@ -192,8 +198,17 @@ def head_recess(x, y):
                          axis_dir=(0.0, 0.0, 1.0), print_up=PRINT_UP)
 
 
+# THE BAND IS FULL DEPTH ONLY WHERE GREEN IS (user, 2026-12-08: "not extending the comb all the way to the
+# +x extent of the inserts over the entire Z, we only need that for the upper Z, for the lower Z we could
+# set the cut off based on the roof +x of the floor bar"): under GREEN the +X face stands at X_LOW, W2 past
+# the floor stop's gable; from Z_STEP up (W2 under the slots' floor there) it runs out to GREEN's face.
+X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
+Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
+assert X_LOW < X_FRONT
+
+
 def thick_band():
-    return _box(X0, X_FRONT, -YB, YB, ZB, ZT)
+    return _box(X0, X_FRONT, -YB, YB, ZB, ZT).cut(_box(X_LOW, X_FRONT + 1, -YB - 1, YB + 1, ZB - 1, Z_STEP))
 
 
 def thin_band_world():
@@ -295,8 +310,8 @@ def report():
         f"outer slot to hex {S.Y_TIE - HEX_R - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
         f"skin {HEAD_REC[1]:.2f}, "
         f"window top to deck top {ZT - Z_WIN[1]:.2f}, floor gable to +X face "
-        f"{X_FRONT - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f}",
-        f"past the floor block GREEN reaches z {ZS2:.2f}; the slot floor there {Z_FB - CLR + X_FRONT - FX1 - CLR:.2f} "
+        f"{X_LOW - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f} (the face under GREEN, {X_FRONT - X_LOW:.2f} back, to z {Z_STEP:.2f})",
+        f"past the floor block GREEN reaches z {ZS2:.2f}; the slot floor there {ZS2 - CLR:.2f}, {ZS2 - CLR + (X_FRONT - FX1 - CLR) * S.TAN:.2f} "
         f"at the +X face (local)",
     ]
     return lines

@@ -404,7 +404,7 @@ NH_GUS_H = 40.0                                  # a gusset's height up the +X f
 # strings 4 and 5, off string 6's line so a driver reaches it with the string on
 NH_SCREW_Y = (-(NH_GUS_Y - 8.0), D.nut_y(I) + 1.5 * NF.PITCH, NH_GUS_Y - 8.0)
 assert Y_EDGE + TAB <= NH_SCREW_Y[0] and NH_SCREW_Y[-1] <= Y_EDGE + 90.0 - TAB, "a screw is off the plank"
-NH_SCREW_X = (NE.X_FRONT + TAB + 2.0, NE.X_FRONT + NH_FLANGE - TAB)
+NH_SCREW_X = (NE.X_LOW + TAB + 2.0, NE.X_LOW + NH_FLANGE - TAB)   # off the face under GREEN (X_LOW)
 
 
 def nh_screws():
@@ -438,13 +438,13 @@ def nut_housing(base: bool = True) -> cq.Workplane:
     w = _nh_band()
     if base:
         zf = NH_Z0 + BASE_T
-        w = w.union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NH_Z0, NE.ZB + 0.01))
+        w = w.union(NE._box(NE.X0, NE.X_LOW, -NE.YB, NE.YB, NH_Z0, NE.ZB + 0.01))
         y0, y1 = Y_EDGE, Y_EDGE + 90.0           # the flange: the plank's width, no wider than the block
-        w = w.union(NE._box(NE.X_FRONT - 0.01, NE.X_FRONT + NH_FLANGE, max(y0, -NE.YB), min(y1, NE.YB), NH_Z0, zf))
+        w = w.union(NE._box(NE.X_LOW - 0.01, NE.X_LOW + NH_FLANGE, max(y0, -NE.YB), min(y1, NE.YB), NH_Z0, zf))
         for a, b in ((-NE.YB, -NH_GUS_Y), (NH_GUS_Y, NE.YB)):
             a, b = max(a, y0), min(b, y1)
-            w = w.union(NE._xz_prism([(NE.X_FRONT - 0.01, zf - 0.01), (NE.X_FRONT + NH_GUS_H, zf - 0.01),
-                                      (NE.X_FRONT - 0.01, zf + NH_GUS_H)], a, b))
+            w = w.union(NE._xz_prism([(NE.X_LOW - 0.01, zf - 0.01), (NE.X_LOW + NH_GUS_H, zf - 0.01),
+                                      (NE.X_LOW - 0.01, zf + NH_GUS_H)], a, b))
     w = w.cut(_nh_cut()).translate(KH_AT)
     if base:
         for x, y in nh_screws():
