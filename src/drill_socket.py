@@ -144,8 +144,11 @@ def retainer(f: float = 0.0) -> cq.Workplane:
 
 
 def tpu_ring(f: float = 0.0) -> cq.Workplane:
-    xs = xf(f) - PLATE_T
-    return P._cyl_x(TPU[0], xs - (TPU[2] - TPU_SQUEEZE), xs).cut(P._cyl_x(TPU[1], xs - 2, xs + 1))
+    """The ring as it sits, squeezed: tpu_print() with its pads pressed down to the recess's depth, the web on the
+    bearing's race and the pads toward the retainer."""
+    xs, h = xf(f) - PLATE_T, TPU[2] - TPU_SQUEEZE
+    w = tpu_print().intersect(cq.Workplane("XY").circle(TPU[0]).extrude(h))
+    return w.rotate((0, 0, 0), (0, 1, 0), -90).translate((xs, 0, P.AXIS_Z))
 
 
 TPU_PADS, TPU_PAD_L, TPU_WEB = 6, 3.0, 0.8                 # the printed ring: a one-layer web carrying six short pads
