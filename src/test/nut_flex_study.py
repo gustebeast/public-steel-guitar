@@ -173,8 +173,11 @@ def solve_layout():
     L["XJ1"] = L["XD1"] - RD                       # flat of the datum starts here
     L["XJ0"] = L["XJ1"] - JAW_L
     L["XJC"] = 0.5 * (L["XJ0"] + L["XJ1"])
-    L["DATUM_X"] = (L["XD1"] - STOCK_W, L["XD1"])
-    assert L["DATUM_X"][0] <= L["XJ0"] - 0.5, "the stock datum is shorter than the jaw"
+    # THE DATUM IS THE JAW'S LENGTH (user, 2026-12-08: "we can trim to 32"; it is machined at JLCCNC now, not
+    # cut from 1-1/2 stock): the 6 the stock left over hung -X of the jaw, pressing on nothing, over the tails.
+    # The bench's hot-rolled bar keeps the stock's width (DATUM_X_STOCK).
+    L["DATUM_X_STOCK"] = (L["XD1"] - STOCK_W, L["XD1"])
+    L["DATUM_X"] = (L["XJ0"] - 0.5, L["XD1"])
     return L
 
 
@@ -668,11 +671,14 @@ def _floor_sec():
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
-def datum(x_ties=None, top_r=None):
-    """x_ties, top_r: the bench's hand-drilled bar (X_TIES_BENCH, 0: square edges)."""
+def datum(x_ties=None, top_r=None, stock=False):
+    """x_ties, top_r, stock: the bench's hand-drilled bar (X_TIES_BENCH, 0: square edges, True: the 1-1/2
+    stock's width)."""
     x_ties = X_TIES if x_ties is None else x_ties
     top_r = DATUM_TOP_R if top_r is None else top_r
     x0, x1, z0, z1 = _datum_sec()
+    if stock:
+        x0, x1 = LAY["DATUM_X_STOCK"]
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
     if top_r:
