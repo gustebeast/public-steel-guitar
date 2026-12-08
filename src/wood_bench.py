@@ -487,7 +487,9 @@ def nh_coupon_end() -> cq.Workplane:
 
 def nh_coupon_frame() -> cq.Workplane:
     return nut_housing(base=False).intersect(
-        NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
+        NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1,
+                NE.Z_WIN[1] + KH_WALL).translate(KH_AT))   # 4.8 over the window: the back wall and the tail
+                                                           # channels over that hold no metal (user, 2026-12-08)
 
 
 def nh_check() -> list:
