@@ -209,6 +209,17 @@ Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
 assert X_LOW < X_FRONT
 
 
+def set_floor_end(x1=None):
+    """Draw for a floor bar ending at x1 (None: the instrument's). The wood bench's hand-drilled floor is the
+    stock's width, 0.5 longer (src.wood_bench._stock_floor): everything that follows the bar's +X end moves."""
+    global FX1, ZS2, X_LOW, Z_STEP
+    FX1 = S._floor_sec()[1] if x1 is None else x1
+    ZS2 = green_floor_beyond(FX1 + CLR)
+    X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
+    Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
+    assert X_LOW < X_FRONT
+
+
 def thick_band():
     return _box(X0, X_FRONT, -YB, YB, ZB, ZT).cut(_box(X_LOW, X_FRONT + 1, -YB - 1, YB + 1, ZB - 1, Z_STEP))
 

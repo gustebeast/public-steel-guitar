@@ -73,6 +73,9 @@ STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the w
 DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
                                      # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
                                      # opens the ones before it)
+FLOOR_X = 37.6                       # the floor along X, machined: 47 beads, as the datum (user, 2026-12-08:
+                                     # "let's use 37.6 for the floor X"); it needs 37.34 (1.0 past a shoe at its
+                                     # furthest). The bench's hand-drilled floor keeps the stock's STOCK_W
 DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
                                      # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
 # STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
@@ -672,8 +675,8 @@ def floor_b():
 
 def _floor_sec():
     if SPRING == "head":   # a plain block from the head plate to past the shoes' furthest +X end
-        assert X_WALL_IN + STOCK_W >= max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), "stock floor too short"
-        return X_WALL_IN, X_WALL_IN + STOCK_W, ZF - FLOOR_H, ZF
+        assert X_WALL_IN + FLOOR_X >= max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), "the floor is too short"
+        return X_WALL_IN, X_WALL_IN + FLOOR_X, ZF - FLOOR_H, ZF
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
@@ -702,7 +705,7 @@ def floor_bar(x_ties=None, stock=False):
     x_ties = X_TIES if x_ties is None else x_ties
     x0, x1, z0, z1 = _floor_sec()
     if stock:
-        z0 = z1 - STOCK_H
+        x1, z0 = x0 + STOCK_W, z1 - STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     if SPRING == "head":
         for y in (-Y_TIE, Y_TIE):                 # standoff counterbores

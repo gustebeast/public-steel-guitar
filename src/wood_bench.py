@@ -407,7 +407,27 @@ NH_GUS_H = 40.0                                  # a gusset's height up the +X f
 # strings 4 and 5, off string 6's line so a driver reaches it with the string on
 NH_SCREW_Y = (-(NH_GUS_Y - 8.0), D.nut_y(I) + 1.5 * NF.PITCH, NH_GUS_Y - 8.0)
 assert Y_EDGE + TAB <= NH_SCREW_Y[0] and NH_SCREW_Y[-1] <= Y_EDGE + 90.0 - TAB, "a screw is off the plank"
-NH_SCREW_X = (NE.X_LOW + TAB + 2.0, NE.X_LOW + NH_FLANGE - TAB)   # off the face under GREEN (X_LOW)
+NH_FLOOR_X1 = NF.X_WALL_IN + NF.STOCK_W          # the bench's floor bar is the stock's width: its +X end
+NH_DX = NH_FLOOR_X1 - NF._floor_sec()[1]         # .. this far past the instrument's (0.5)
+
+
+def _stock_floor(f):
+    """Run f with the endplate study drawing for the bench's stock floor bar (NE.set_floor_end)."""
+    import functools
+
+    @functools.wraps(f)
+    def g(*a, **k):
+        if NE.FX1 == NH_FLOOR_X1:                 # already inside one (nh_check calls nut_housing)
+            return f(*a, **k)
+        NE.set_floor_end(NH_FLOOR_X1)
+        try:
+            return f(*a, **k)
+        finally:
+            NE.set_floor_end()
+    return g
+
+
+NH_SCREW_X = (NE.X_LOW + NH_DX + TAB + 2.0, NE.X_LOW + NH_DX + NH_FLANGE - TAB)   # off the face under GREEN (X_LOW)
 
 
 def nh_screws():
@@ -436,6 +456,7 @@ def _nh_band():
     return NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NE.ZT_STR))
 
 
+@_stock_floor
 def nut_housing(base: bool = True) -> cq.Workplane:
     """World pose. base=False: the instrument's band alone (the coupons, nh_check)."""
     w = _nh_band()
@@ -485,11 +506,13 @@ NH_END_Y = 2.5 * NF.PITCH                        # 16.25 + 3.25: mid-finger betw
 NH_FRAME_T = 6.0
 
 
+@_stock_floor
 def nh_coupon_end() -> cq.Workplane:
     return nut_housing(base=False).intersect(
         NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
 
 
+@_stock_floor
 def nh_coupon_frame() -> cq.Workplane:
     return nut_housing(base=False).intersect(
         NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1,
@@ -497,6 +520,7 @@ def nh_coupon_frame() -> cq.Workplane:
                                                            # channels over that hold no metal (user, 2026-12-08)
 
 
+@_stock_floor
 def nh_check() -> list:
     """(ok, text) rows: the housing against the instrument's endplate and against its own steel."""
     rows = []

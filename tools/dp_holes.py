@@ -15,7 +15,7 @@ if __name__ == "__main__":
         print(f"{'ok ' if ok else 'BAD'} {what}: press {tuple(mine)}  source {tuple(round(v, 3) for v in src)}")
 
     dsec = (*S.LAY["DATUM_X_STOCK"], S.LAY["ZD"], S.LAY["ZD"] + S.STOCK_H)               # the bench's datum: the stock's width
-    fsec = (*S._floor_sec()[:2], S.ZF - S.STOCK_H, S.ZF)                # the bench's floor: the stock's thickness
+    fsec = (S.X_WALL_IN, S.X_WALL_IN + S.STOCK_W, S.ZF - S.STOCK_H, S.ZF)                # the bench's floor: the stock's thickness
     for name, sec, mine in (("datum", dsec, P.DATUM_HOLES), ("floor", fsec, P.FLOOR_HOLES)):
         chk(f"{name} holes off the +X edge", mine, sorted(sec[1] - x for x in S.X_TIES_BENCH))   # the press drills
         # the BENCH bars; the instrument's come machined, on S.X_TIES
