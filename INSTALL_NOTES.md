@@ -3506,9 +3506,12 @@ switch, do not mix lever and motor plugs).
 - **Nothing hangs below the board.** The leads leave along the board's length, so the same board
   goes on the vertical lever's mirrored housing.
 - **Mounting.** Still bare-back on the housing's +Y face under the clips, flat on the face. The
-  housing and end cap are being redrawn for it (the cap can no longer close the end with a full
-  tab: IN's mouth is there). Until that lands, the printed housing of 2026-12-03 does not take
-  this board.
+  housing and end cap were redrawn for it the same day (a window in the wall for the solder
+  tails, two corner stops on the cap either side of IN's mouth, shorter rails on the spring
+  blocks). Housings, caps and spring blocks printed before 2026-12-08 do not go with this board:
+  the old block's rail reaches the tails at full throw.
+- **Solder tails.** Trim any tail that stands more than 2.2 mm behind the board (as supplied
+  they are 1.9 to 2.2). They pass 0.5 to 0.7 mm from the adjustment rod's thread.
 - **Debug pads.** Four bare pads under OUT's plug: pull that plug to reach them. Top row, left to
   right from the sensor side: `DIO`, `CLK` (lettered under each). Bottom row: GND under DIO, RST
   under CLK (not lettered: no room for a second row of words). They are only for a probe on the
