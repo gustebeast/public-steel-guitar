@@ -3528,3 +3528,14 @@ Owner: the board lies flat on the housing's face, no axle change, open pockets f
 - **End cap:** two corner stops close the board's far end, above and below the input terminal (was a full tab). The cap goes on after the board, as before.
 - **Width:** unchanged, 59.7 of 62 mm; 2.3 mm between a plug and the next unit at 62 pitch, 2.7 at 62.4.
 
+## Vertical knee lever: the board on the other face (2026-12-08)
+
+Owner: move the board to the opposite side so it can turn over and stop adding depth under the lever.
+
+- **The vertical lever is the standard unit turned half round its own length**, board, magnet, dowel and bearings with it. It was a mirrored housing with the board left on the old face, hanging 5.3 mm under the housing on an apron. The apron is gone: nothing but the lever arm is below the housing's underside.
+- **Board:** the same 62 mm board as every lever, on the face that is -Y in the unit's own frame, its long part upward. Its plugs and leads are on that side now.
+- **Dowel and magnet:** the magnet is at the board's end of the dowel, as always; on this lever that is the other end from before, so the dowel goes in from the opposite side.
+- **Jack:** its tab moved to the face the board left.
+- **Assembly order is the standard lever's:** board in along the housing under its clips, then the cap, then the plugs.
+- **Housings and caps printed for the vertical lever before this date do not fit** (board clips on the wrong face).
+
