@@ -120,6 +120,8 @@ _HEIGHT: dict = {
     # plug 10.50 (drawings 2022.11.24 / 2023.07.05) -- the mated pair's height
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": 10.5,
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
+    # lever_sensor J1 / J2 (2026-12-03): the same header on bronner's edge-pad land
+    "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads": 10.5,
     # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
     "D_SOD-323": 1.00,
     # connector board J2 / J3 for one day (2026-12-04, now the 2.54 mm part): DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
@@ -164,6 +166,9 @@ _TAIL: dict = {
     # as 3.40 +-0.25 under the insulator, so 1.8 shows under a 1.6 board. One drawing
     # covers every way count, so the 2x7 on the Pi cap takes the same figure.
     "PinHeader_2x08_P1.27mm_Horizontal": 1.8,
+    # lever_sensor J1 / J2: 2.5 under a 1.6 board at most, the figure src/lever_v2.py's tail groove is cut for
+    # (branner, 2026-12-03; CHECK against DORABO's drawing before the board is ordered)
+    "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads": 2.5,
     "PinHeader_2x07_P1.27mm_Horizontal": 1.8,
     "Legion_PB-22E85": 1.8,                      # 3.4 of terminal less a 1.6 board
     # the Pi cap's 2x20 socket. ESTIMATED: 2.54 mm sockets are sold with a 3.0 mm solder
@@ -230,6 +235,7 @@ BODY_MATERIAL = {
     # MX15 borrows Phoenix's MC 1,5 3.5 mm one), so the body is the footprint's box in the plug's green
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": ("nylon", (0.10, 0.45, 0.20)),   # brain_board J8
+    "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads": ("nylon", (0.10, 0.45, 0.20)),   # lever_sensor
     "Fuse_1812_4532Metric": ("epoxy", (0.78, 0.62, 0.25)),             # PPTC, tan coat
     "SOT-89-5": ("epoxy", BLACK),                                      # optical R2 U4 (AP7361C)
     "Vishay_VEMD8081_4.8x2.5mm": ("epoxy", BLACK),                    # optical R2 photodiode

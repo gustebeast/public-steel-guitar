@@ -26,10 +26,13 @@ import cadquery as cq
 from . import chuck as CH
 from . import drill_press as P
 from cadkit.bearings import PRINTED_PIN_OVER, ball_bearing
-from cadkit.fasteners import HEAT_SET, M4 as _M4, clearance_cutter, fitted_insert, fitted_insert_cutter
+from cadkit.fasteners import HEAT_SET, M4 as _M4, clearance_cutter, counterbore_cutter, fitted_insert, fitted_insert_cutter
 
 B, LAYER, AXIS_Z = P.B, P.LAYER, P.AXIS_Z
-UP = P.UP_FRONT                              # the sled, the socket, the rings: all print on their +X face
+UP = P.UP_FRONT                              # the sled, the rings: print on their +X face
+SOCKET_UP = (1.0, 0.0, 0.0)                  # the socket stands on its FINGERS (builds -X -> +X): printed 12-05 on its
+                                             # +X face the shoulder was a flat 1.7 overhang and the journal's bed end
+                                             # would not enter a bearing; this way up the journal's entry is the top
 
 # ── the drill (user's calipers, 12-01) ──────────────────────────────────────────────────────
 SLEEVE = (42.5, 40.0, 35.0)                  # the sleeve: big end, small end, length
@@ -41,8 +44,10 @@ BODY_D, BODY_L = 55.0, 40.0                  # GUESSED, drawn only: the drill be
 BRG = (65.0, 50.0, 7.0)                      # 6810-2RS: od, bore, width (x2)
 RACE = 1.9                                   # a race's radial thickness (6810: about 1.9), what a face may bear on
 SPACER_L = 3.0                               # between the inner races
-JOURNAL_D = BRG[1] + PRINTED_PIN_OVER        # 50.2: the 608 pins' measured over-size, UNPROVEN at 50
-POCKET_D = BRG[0] + P.BORE_SHRINK            # 65.6 drawn: line to line as printed, UNPROVEN at 65
+JOURNAL_D = BRG[1] + 0.1                     # 50.1, GAUGED 12-05 (user): 50.1 an easy snug fit, 50.2 wants some force,
+                                             # and the socket's own 17 long journal at 50.2 would not go on at all
+POCKET_D = BRG[0] + 0.1                      # 65.1, GAUGED 12-05/07 (user): of 65.4 .. 65.0, 65.1 fits best; 65.5 and
+                                             # up slide free. (An upright 65 hole prints near its drawn size, not 0.6 under)
 LIP = 4 * LAYER                              # 1.6: the plate's lip under the front bearing's outer race
 PLATE_T = LIP + 2 * BRG[2] + SPACER_L        # 18.6
 SEAT0 = 2.0                                  # the socket's rear end in front of the sleeve's big end: 0.1 of
@@ -57,8 +62,11 @@ RET_ID = SHOULDER_D + 2.4                    # 56.0
 RET_R = POCKET_D / 2 + 2 * B + _M4.insert_pilot_d / 2   # the three screws off the axis
 RET_DEG = (90.0, 210.0, 330.0)
 PLATE_R = RET_R + _M4.insert_pilot_d / 2 + 2 * B
-TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 2 * LAYER)   # the TPU ring: od, id, thick
-TPU_SQUEEZE = 0.2
+RET_OR = (BRG[0] + 0.6) / 2 + 2 * B          # 34.45: two beads outside the TPU's recess
+RET_BOSS_D = P.STOP_HEAD_D + 0.8 + 4 * B     # 11.6: a round boss at each screw, two beads outside its head's recess (user, 12-07)
+TPU = (BRG[0] - 0.2, BRG[0] - 2 * RACE, 1.6)         # the TPU ring: od, id, thick (eight 0.2 layers)
+TPU_SQUEEZE = 0.4                            # its recess in the retainer is 1.2, three layers. Was 0.6 in 0.4, squeezed
+                                             # 0.2: a first layer 0.1 off halved or lost the squeeze (user, 12-07)
 RING_T = P.REAR_T                            # 8.8, the rear clamp's
 RING_OD = FINGER_D + 2 * 5 * B               # 56
 RING_LUG = (RING_OD / 2 - 1.0, RING_OD / 2 + 11.0)      # the lug, off the axis (the screw midway)
@@ -91,10 +99,14 @@ def socket(f: float = 0.0) -> cq.Workplane:
     s = P._cyl_x(JOURNAL_D, xs, x1)
     s = s.union(P._cyl_x(SHOULDER_D, xs - SHOULDER_L, xs))
     s = s.union(P._cyl_x(FINGER_D, x0, xs - SHOULDER_L + 0.01))
+    rise = (SHOULDER_D - FINGER_D) / 2                # under the shoulder as it prints: 45 degrees, not a flat ledge
+    s = s.union(P._cone_x(FINGER_D / 2, SHOULDER_D / 2, xs - SHOULDER_L - rise, xs - SHOULDER_L + 0.01))
+    s = s.cut(P._cyl_x(JOURNAL_D + 2, x1 - 2 * LAYER, x1 + 1).cut(                    # the journal's entry: a lead-in
+        P._cone_x(JOURNAL_D / 2, JOURNAL_D / 2 - 2 * LAYER, x1 - 2 * LAYER, x1)))
     r = lambda x: (sleeve_d(x - xa) + BORE_FIT) / 2
     s = s.cut(P._cone_x(r(x0 - 1), r(x1 + 1), x0 - 1, x1 + 1))
     for k in range(FINGERS):                          # the slits: from the rear end to the shoulder
-        s = s.cut(P._about_axis(P._box(x0 - 1, xs - SHOULDER_L, FINGER_D / 2 - 6, FINGER_D / 2 + 1,
+        s = s.cut(P._about_axis(P._box(x0 - 1, xs - SHOULDER_L, FINGER_D / 2 - 6, SHOULDER_D / 2 + 1,
                                        AXIS_Z - FINGER_SLIT / 2, AXIS_Z + FINGER_SLIT / 2), 30.0 + k * 360.0 / FINGERS))
     return s
 
@@ -114,19 +126,48 @@ def ret_sites(f: float = 0.0) -> list:
     return [P._polar(RET_R, d) for d in RET_DEG]
 
 
+RET_UP = (1.0, 0.0, 0.0)     # the retainer prints on its REAR face, the heads' recesses on the bed (user, 12-07: on its
+                             # front face the TPU ring's recess left a 4.8 wide ring hanging one layer over the bed)
+
+
 def retainer(f: float = 0.0) -> cq.Workplane:
     xs = xf(f) - PLATE_T
-    r = P._cyl_x(2 * PLATE_R, xs - RET_T, xs).cut(P._cyl_x(RET_ID, xs - RET_T - 1, xs + 1))
+    r = P._cyl_x(2 * RET_OR, xs - RET_T, xs)
+    for y, z in ret_sites(f):
+        r = r.union(P._cyl_x(RET_BOSS_D, xs - RET_T, xs, y, z))
+    r = r.cut(P._cyl_x(RET_ID, xs - RET_T - 1, xs + 1))
     r = r.cut(P._cyl_x(BRG[0] + 0.6, xs - (TPU[2] - TPU_SQUEEZE), xs + 1))          # the TPU ring's recess
     for y, z in ret_sites(f):
-        r = r.cut(clearance_cutter(_M4, (xs - RET_T, y, z), (1, 0, 0), RET_T, overshoot=1.0, print_up=UP))
-        r = r.cut(P._cyl_x(P.STOP_HEAD_D + 0.8, xs - RET_T - 1, xs - RET_T + RET_CBORE, y, z))
+        r = r.cut(counterbore_cutter(P.STOP_HEAD_D + 0.8, RET_CBORE, _M4.clr_d((1, 0, 0), RET_UP), RET_T,
+                                     (xs - RET_T, y, z), (1, 0, 0), print_up=RET_UP, overshoot=1.0))
     return r
 
 
 def tpu_ring(f: float = 0.0) -> cq.Workplane:
-    xs = xf(f) - PLATE_T
-    return P._cyl_x(TPU[0], xs - (TPU[2] - TPU_SQUEEZE), xs).cut(P._cyl_x(TPU[1], xs - 2, xs + 1))
+    """The ring as it sits, squeezed: tpu_print() with its pads pressed down to the recess's depth, the web on the
+    bearing's race and the pads toward the retainer."""
+    xs, h = xf(f) - PLATE_T, TPU[2] - TPU_SQUEEZE
+    w = tpu_print().intersect(cq.Workplane("XY").circle(TPU[0]).extrude(h))
+    return w.rotate((0, 0, 0), (0, 1, 0), -90).translate((xs, 0, P.AXIS_Z))
+
+
+TPU_PADS, TPU_PAD_L, TPU_WEB = 6, 3.0, 0.8                 # the printed ring: a one-layer web carrying six short pads
+
+
+def tpu_print() -> cq.Workplane:
+    """The TPU ring AS PRINTED (flat, the bed at z = 0, 0.2 layers): a full ring one layer thick with six pads
+    3 long standing to TPU[2] on it. A solid 0.6 ring squeezed 0.2 would take kilonewtons (356 mm2 at a third
+    strain); six pads are 32 mm2, a few hundred newtons, and a print 0.05 thick or thin changes that little."""
+    import math
+    ro, ri = TPU[0] / 2, TPU[1] / 2
+    ring = lambda h: cq.Workplane("XY").circle(ro).circle(ri).extrude(h)
+    w, rm = ring(TPU_WEB), (ro + ri) / 2
+    for k in range(TPU_PADS):
+        a = 360.0 * k / TPU_PADS
+        pad = (cq.Workplane("XY").box(ro - ri + 2, TPU_PAD_L, TPU[2], centered=(True, True, False))
+               .translate((rm, 0, 0)).rotate((0, 0, 0), (0, 0, 1), a))
+        w = w.union(pad.intersect(ring(TPU[2])))
+    return w
 
 
 def ring_pinch(f: float = 0.0) -> tuple:
@@ -193,7 +234,28 @@ def assembly(f: float = 0.0, setup: str = "end0") -> list:
     return out
 
 
+def print_plate(f: float = 0.0) -> list:
+    """What is left to print in PETG-GF once the socket and its pinch ring are proven (user, 12-07): the sled, the
+    retainer, the spacer. (name, solid, build direction, material). The base is the 608 build's, unchanged."""
+    return [("dp_sled", sled(f), UP, "petg-gf"), ("dp_retainer", retainer(f), RET_UP, "petg-gf"),
+            ("dp_brg_spacer", spacer(f), UP, "petg-gf")]
+
+
 if __name__ == "__main__":
+    import sys
+    if "--queue" in sys.argv:
+        from cadkit import print_queue as pq
+        from cadkit.orientation import PrintOrientation as PO
+        items = [(n, w, PO.from_build_dir(up, "src.drill_socket.UP"), m) for n, w, up, m in print_plate()]
+        print("queued", pq.export_plate("dp_bearing_sled", items, by="branner",
+                                        note="drill press, 6810 bearing sled: sled + retainer + spacer (pocket 65.1, journal 50.1)"))
+        sys.exit(0)
+    if "--queue-tpu" in sys.argv:
+        from cadkit import print_queue as pq
+        from cadkit.orientation import PrintOrientation as PO
+        print("queued", pq.export_plate("dp_tpu_ring", [("dp_tpu_ring", tpu_print(), PO.from_build_dir((0, 0, 1), "src.drill_socket.tpu_print"), "tpu")],
+                                        by="branner", note="drill press: the bearing's TPU ring, 0.2 layers, pads UP: a 0.8 web + six pads to 1.6"))
+        sys.exit(0)
     parts = dict(assembly(0.0))
     for n in PRINTED[:-1]:
         bb = parts[n].val().BoundingBox()

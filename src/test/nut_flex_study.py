@@ -69,7 +69,15 @@ POCKET_CLR_Y = N.PLATE_CLR_Y
 # ── the knobs ───────────────────────────────────────────────────────────────────────────────
 JAW_L = 30.0                         # pinch length (user: 30 for a 2x slip-to-crush window)
 RD = 1.5                             # datum's +X lower edge, ground round: the second bend
-DATUM_H, FLOOR_W, FLOOR_H = 25.4 / 2, 20.0, 25.4 / 2   # bars, X x Z
+STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the wood bench's hand-drilled datum
+DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
+                                     # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
+                                     # opens the ones before it)
+FLOOR_X = 37.6                       # the floor along X, machined: 47 beads, as the datum (user, 2026-12-08:
+                                     # "let's use 37.6 for the floor X"); it needs 37.34 (1.0 past a shoe at its
+                                     # furthest). The bench's hand-drilled floor keeps the stock's STOCK_W
+DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
+                                     # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
 # STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
 # only drill): the section is the stock's, never machined. Metals Depot F512112; their 304 at 1/2 thick has
 # no 1-1/4, so the datum runs the full 1-1/2 in X, +X face on the bar clearance, the extra out -X over the
@@ -110,6 +118,8 @@ STANDOFFS = (40, 45, 50, 55, 60)     # M3 F-F steel hex standoffs, stock lengths
 SO_HEX, SO_THREAD = 5.5, 3.0         # across flats; the screws' thread engagement is the standoff's
 DATUM_CBORE = (6.5, 3.4)              # ISO 4762 M3 counterbore in the datum top: tie heads flush
 SO_DX = 10.0                         # two standoffs an end, this far apart in X, centred on the push point
+DATUM_TOP_R = 3.0                    # the datum's four top edges (see X_TIES)
+DATUM_SIDE_R = 2.0                   # its four upright corners
 Z_SCREW_L = 20                       # tie screw length, one into each standoff end (one stock SKU)
 # tie size: M4 (user 2026-11-20, JLCCNC cuts the holes) -- 7 hex standoffs are 1.6x the M3's area, and
 # M4 BUTTON heads take the same 2.5 key as the M3 SHCS
@@ -171,8 +181,12 @@ def solve_layout():
     L["XJ1"] = L["XD1"] - RD                       # flat of the datum starts here
     L["XJ0"] = L["XJ1"] - JAW_L
     L["XJC"] = 0.5 * (L["XJ0"] + L["XJ1"])
-    L["DATUM_X"] = (L["XD1"] - STOCK_W, L["XD1"])
-    assert L["DATUM_X"][0] <= L["XJ0"] - 0.5, "the stock datum is shorter than the jaw"
+    # THE DATUM KEEPS THE STOCK'S 1-1/2 ALONG X, machined or not (user, 2026-12-08: trimmed to the jaw's 32 it
+    # bowed more -- the bar's levelling force at fret 1 went 0.98 -> 1.17 N -- and "I prefer to keep it under
+    # 1 N"; thicker instead is out: "I would prioritize keeping the Z extent"). Under 1 N needs >= 37.3.
+    L["DATUM_X_STOCK"] = (L["XD1"] - STOCK_W, L["XD1"])
+    L["DATUM_X_JAW"] = (L["XJ0"] - 0.5, L["XD1"])                 # the 32 trim, for quotes only
+    L["DATUM_X"] = (L["XD1"] - DATUM_W, L["XD1"])
     return L
 
 
@@ -280,7 +294,12 @@ X_HEAD = X_HEAD_BEAR - STACK_FLAT                                 # the head's s
 X_BACK_NEW = X_HEAD - HEAD_H
 _SCREW_NEED = (S_MAX + NUT_U + NUT_M + 0.6) - X_HEAD
 SCREW_L = min(l for l in (10, 12, 16, 20, 25, 30, 35, 40) if l >= _SCREW_NEED)
-SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + 0.5                     # the screw tip, deepest, in the shoe
+# THE SCREW MUST NOT BOTTOM NEAR THE THINNEST STRING'S CLAMP (user, 2026-12-08, on the bench coupon: bottomed,
+# the jaw was under the fingers' top; "bottoming out should be past where the smallest gauge gets clamped"):
+# SLOT_OVER of slot past the tip at S_MIN = SLOT_OVER x tan(ALPHA) of lift in hand (0.75 at 3.0; was 0.5 ->
+# 0.12, less than a hand-drilled counterbore's error). The ten shoes cut 2026-11-25 have the 0.5.
+SLOT_OVER = 3.0
+SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + SLOT_OVER               # the screw tip, deepest, in the shoe
 Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers GREEN's nub at every gauge
              else Z_SCREW + 4.5)
 
@@ -296,8 +315,18 @@ if SPRING == "head":       # spread the pair as wide as datum and floor allow, s
     _m = (LAYOUT_HEX / 2 if SPRING == "head" else LAYOUT_HEX / math.sqrt(3)) + 1.5   # hex half-extent in X + a margin
     _lo = max(LAY["DATUM_X"][0], X_WALL_IN) + _m
     _hi = min(LAY["DATUM_X"][1], max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0)) - _m
+    SO_DX_SHARP = 2 * min(X_L - _lo, _hi - X_L)
+    # THE DATUM'S TOP EDGES ARE ROUNDED DATUM_TOP_R (user, 2026-12-08: 3 mm, comfortable under the hand, and
+    # 0.88 more room for the bar at fret 0), AND EVERY TOP COUNTERBORE IS WHOLE ("could we move the screws
+    # slightly to give them a complete countersink"): the +X pair stands the radius + the counterbore's own
+    # off the datum's +X face, and the -X pair moves as far the other way (still centred on the push).
+    _hi = min(LAY["DATUM_X"][1] - DATUM_TOP_R - DATUM_CBORE[0] / 2, _hi)
     SO_DX = 2 * min(X_L - _lo, _hi - X_L)
 X_TIES = (X_L - SO_DX / 2, X_L + SO_DX / 2)
+# THE BENCH BARS (user, 2026-12-08: "bench keeps old holes"): the two hot-rolled bars drilled by hand on the
+# drill press keep the positions its cradles were printed for, and square edges. src.wood_bench, tools/dp_holes
+# and src.drill_press read these; the instrument's bars come machined (X_TIES).
+X_TIES_BENCH = (X_L - SO_DX_SHARP / 2, X_L + SO_DX_SHARP / 2)
 SPAN = 2 * Y_TIE if TIES == "z" else 2 * Y_OUT + END_T
 
 
@@ -646,32 +675,44 @@ def floor_b():
 
 def _floor_sec():
     if SPRING == "head":   # a plain block from the head plate to past the shoes' furthest +X end
-        assert X_WALL_IN + STOCK_W >= max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), "stock floor too short"
-        return X_WALL_IN, X_WALL_IN + STOCK_W, ZF - FLOOR_H, ZF
+        assert X_WALL_IN + FLOOR_X >= max(X_L + FLOOR_W / 2, S_MAX + SHOE_L + 1.0), "the floor is too short"
+        return X_WALL_IN, X_WALL_IN + FLOOR_X, ZF - FLOOR_H, ZF
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
-def datum():
+def datum(x_ties=None, top_r=None, stock=False):
+    """x_ties, top_r, stock: the bench's hand-drilled bar (X_TIES_BENCH, 0: square edges, True: the 1-1/2
+    stock's width)."""
+    x_ties = X_TIES if x_ties is None else x_ties
+    top_r = DATUM_TOP_R if top_r is None else top_r
     x0, x1, z0, z1 = _datum_sec()
+    if stock:
+        (x0, x1), z1 = LAY["DATUM_X_STOCK"], z0 + STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
+    if top_r:
+        b = b.edges("|Z").fillet(DATUM_SIDE_R).faces(">Z").edges().fillet(top_r)
     if TIES == "z" and DATUM_CBORE:
         for y in (-Y_TIE, Y_TIE):
-            for x in X_TIES:
+            for x in x_ties:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(DATUM_CBORE[0] / 2).extrude(DATUM_CBORE[1] + 1)
                           .translate((0, 0, z1 - DATUM_CBORE[1])))
-    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1))
+    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
 
 
-def floor_bar():
+def floor_bar(x_ties=None, stock=False):
+    """stock: the bench's hand-drilled bar, STOCK_H thick (its top where the instrument's is)."""
+    x_ties = X_TIES if x_ties is None else x_ties
     x0, x1, z0, z1 = _floor_sec()
+    if stock:
+        x1, z0 = x0 + STOCK_W, z1 - STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     if SPRING == "head":
         for y in (-Y_TIE, Y_TIE):                 # standoff counterbores
-            for x in X_TIES:
+            for x in x_ties:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(SO_CBORE_D / 2).extrude(SO_CBORE + 1)
                           .translate((0, 0, z1 - SO_CBORE)))
-    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1))
+    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
 
 
 def head_plate():
@@ -686,11 +727,11 @@ def head_plate():
     return b
 
 
-def _z_holes(z0, z1, d=TS["clr"]):
+def _z_holes(z0, z1, d=TS["clr"], x_ties=None):
     """Plain clearance holes, drilled through along Z (the threads are the standoffs')."""
     out = None
     for y in (-Y_TIE, Y_TIE):
-        for x in X_TIES:
+        for x in (X_TIES if x_ties is None else x_ties):
             h = cq.Workplane("XY").center(x, y).circle(d / 2).extrude(z1 - z0 + 2).translate((0, 0, z0 - 1))
             out = h if out is None else out.union(h)
     return out
@@ -698,7 +739,7 @@ def _z_holes(z0, z1, d=TS["clr"]):
 
 def standoff(x, y):
     """M3 female-female steel hex standoff, SO_L long: datum underside to the floor (its counterbore)."""
-    rot = 30.0 if SPRING == "head" else 0.0              # head: a flat faces +X (its pocket's bearing face)
+    rot = 0.0                                            # a corner points +X, as its pocket's (nut_endplate_study.hex_pocket)
     return (cq.Workplane("XY").center(x, y).transformed(rotate=(0, 0, rot))
             .polygon(6, SO_HEX / math.cos(math.pi / 6)).extrude(SO_L)
             .cut(cq.Workplane("XY").center(x, y).circle(TS["tap"] / 2).extrude(SO_L))

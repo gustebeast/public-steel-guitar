@@ -3449,6 +3449,49 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 - **A gauge of the first kind** can be kept: saw it to 100.5 mm. Resting on the bumps' ends it then sets the same position.
 - **Checked:** `py -3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).
 
+### Nut end: datum and floor come machined and drilled (2026-12-07)
+- **Changed:** the datum bar and the floor block are ordered from JLCCNC, CNC-machined in 304 with every hole and counterbore in them (38.1 x 88.93 x 12.7 each). Nothing on them is drilled by us.
+- **Why:** the Metals Depot hot-rolled 304 flat arrived with its wide faces crowned, about 1 mm low over the outer 6 mm each side. The edge tie holes and the clamp faces are there.
+- **What falls away:** the datum / floor drilling setup on the drill press and the two stencils (`dp_stencil_datum`, `dp_stencil_floor`). The wall bars are still drilled as before.
+- **Still by hand:** check the datum's R1.5 edge on arrival; file it if it came sharp.
+- **The two bench bars** already bought are crowned: use them for the bench only where the middle 25 mm of the face does the work.
+
+## Wood bench: the nut clamp housing (2026-12-08)
+
+Owner: a housing that puts the drilled datum and floor bars on the wood bench, as low as it goes, with the instrument's own geometry, for one string.
+
+- **What it is:** `wb_nut_housing` (`src/wood_bench.py`) is the instrument's nut endplate cut down to the block that holds the steel, cavity for cavity (`py -3.12 -m src.wood_bench --nut-check` compares the two: 0 mm3 apart). It replaces the plate holder (`wb_keyhead`) and the guitar tuner.
+- **Height:** the string stays 63.6 mm over the wood, level with the bridge bearing already printed. The steel reaches 56.2 mm under the string, so the block stands on 7.4 mm of solid plastic. The +X endplate cannot come lower, so neither can this.
+- **Steel in it:** datum, floor, head plate, four standoffs and their eight M4 button screws; for string 6 one GREEN, one shoe, one M3 with its square nut and six disc springs. All ten slots are there, so another string can be tried.
+- **Order of assembly:** all the steel goes into the housing ON THE TABLE first: the four bottom M4s go in from underneath, through holes in the base. Then the housing is screwed to the plank.
+- **On the plank:** six wood screws in one flange on the +X side (toward the bridge). The block is 92.5 mm wide, the bars' own length, so it overhangs a 90 mm plank by 4.6 mm on +Y; no screw is there. Crown to bridge axle is the bench's scale span, as before.
+- **Prints** -X face down (builds -X -> +X), 110 tall, about 194 cm3.
+- **Coupons first** (queued in `step_files/`, same clearances as the housing, nothing stepped):
+  - `petg-gf-wb-nut-coupon-frame`: the first 6 mm of the -X face, full width. Pass the floor bar and the head plate through its window: checks their length and the window's height.
+  - `petg-gf-wb-nut-coupon-end`: the +Y end with strings 1 and 2's slots and one pair of standoffs, open on its cut side. The floor bar's end and the head plate's end go in from the open side. Checks the crowned bar in its pocket, the drilled holes on the standoff pockets, a standoff in its pocket, a GREEN and shoe in a slot, the square nut, the screw and discs through the head plate. The datum sits on the two standoffs, so a string can be clamped in it.
+- **Later the same day (owner's calls):**
+  - The bench housing keeps a 1.6 mm wall at each end of the floor bar (a trim to the standoffs was tried and undone the same day): 93.5 mm wide, 5.1 mm over a 90 mm plank on +Y.
+  - Instrument and bench: past the floor bar's end each slot is closed up to 0.2 mm under the green plate, and below the green plates the +X face stands 2.7 mm back.
+  - Instrument and bench: the floor bar's pocket is 0.7 mm a side longer than the bar (was 0.2); the head plate keeps 0.2.
+  - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; green plates from the top.
+  - **Discs:** two groups of three, back to back, under each screw head. Without them the screw bottoms 1.8 mm early and the clamp sits 0.45 mm low.
+  - Steel: the shoe's slot runs 3.0 mm past the screw's tip at the thinnest string (was 0.5). The ten shoes on hand have 0.5.
+
+## Nut end: the datum's rounded top, the standoffs moved (2026-12-08)
+
+Owner: 3 mm on the datum's top edges so it is comfortable under the hand, and the screws moved so each counterbore is whole.
+
+- **Instrument (the JLCCNC bars):** the datum's four top edges are rounded 3 mm and its four upright corners 2 mm. The standoff pairs stand 11.7 mm apart along X (was 15.7), at 7.0 and 18.71 mm from the datum's +X face (was 5.0 and 20.71); on the floor bar 11.25 and 22.95 mm from its +X edge (was 9.25 and 24.95). Still centred on the clamp's push.
+- **The top counterbores:** whole on the +X side (the radius ends where the counterbore starts). At the bar's two ends the counterbore is 2.5 mm from the end, so the 3 mm radius lowers its rim there by 0.04 mm.
+- **The bar at fret 0** has 2.34 mm to the datum's top corner (was 1.46).
+- **Re-quote the datum and the floor at JLCCNC before ordering:** both changed after the 2026-12-07 quote.
+- **The wood bench is NOT changed:** its two hand-drilled bars keep the old hole positions and square edges, the cradles printed 12-07 and the bench housing fit them (`nut_flex_study.X_TIES_BENCH`). `tools/dp_holes.py` checks the press against those.
+- **Standoffs go in with a corner toward the bridge** (instrument and bench): the hex pockets were turned so they close as a peak in the print.
+- **The instrument's datum is 37.6 mm along X and 12.8 thick** (was the stock's 38.1 x 12.7): whole 0.8 mm beads, 47 and 16 (owner). The 0.5 came off its -X end; its top is 0.1 higher. Tone bar levelling force at fret 1: 0.97 N (owner's limit 1 N). A trim to the jaw's 32 mm was tried the same day and undone (1.17 N). The floor bar and the bench's bars stay 38.1 x 12.7.
+- **The instrument's floor bar is 12.8 mm thick** (was the stock's 12.7; 16 beads, owner). Its top is where it was; its underside, its pocket and the endplate's underside are 0.1 lower. Still 38.1 along X. The bench's floor stays the 12.7 stock bar (0.1 more room under it in the bench housing if that is printed again; the housing already exported fits it as before).
+- **The instrument's floor bar is 37.6 mm along X** (was the stock's 38.1; 47 beads, as the datum; owner). The 0.5 came off its +X end, so its pocket's stop and the endplate's lower +X face are 0.5 further -X. It needs 37.34 (1.0 past a shoe at its furthest). The bench's floor stays the 38.1 stock bar and the bench housing keeps the pocket for it.
+
+
 ## Lever sensor boards from 2026-12-08 on: the two plugs lie along the board
 
 This replaces the mounting and wiring points of the 2026-12-03 section for the board as drawn now
@@ -3473,3 +3516,15 @@ switch, do not mix lever and motor plugs).
   right from the sensor side: `DIO`, `CLK` (lettered under each). Bottom row: GND under DIO, RST
   under CLK (not lettered: no room for a second row of words). They are only for a probe on the
   bench; the board is flashed over its bus wires.
+
+## Lever v2: the 62 mm sensor board, terminals back to back (2026-12-08)
+
+Owner: the board lies flat on the housing's face, no axle change, open pockets for the solder tails accepted, no solder may touch an adjustment rod.
+
+- **Board:** 62 x 16.9 (was 67), from x -55 to +7 in the lever's frame; its far end is 8 mm onto the cap's side. It still slides in along +X under the clips to the stop at the front.
+- **Terminals:** the input terminal's mouth is on the board's far end and its plug stands 7.3 mm past it, beside the cap; the output terminal's plug lies on the board toward the axle. Put the board in BEFORE the plugs.
+- **Solder tails:** both rows of four stand through one window in the housing's board-side wall, just ahead of the cap, into the main spring lane. Trim no tail longer than 2.2 mm behind the board. At the longest tail the adjustment rod is 0.7 mm away (0.3 with the rod pushed hard toward the wall).
+- **Main and half spring blocks:** the rail is 26.1 mm long (was 28.5). Blocks printed before this date are too long for this board: at full knee throw the old rail reached the solder tails.
+- **End cap:** two corner stops close the board's far end, above and below the input terminal (was a full tab). The cap goes on after the board, as before.
+- **Width:** unchanged, 59.7 of 62 mm; 2.3 mm between a plug and the next unit at 62 pitch, 2.7 at 62.4.
+

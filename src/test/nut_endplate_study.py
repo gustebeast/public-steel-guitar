@@ -14,10 +14,10 @@ is 45 deg or a short bridge across one string slot (4.3):
     with the standoffs), on a 2.6 skin that holds the bottom tie heads in through-recesses.
   * the fingers between the string slots start over the plate pocket at 45 deg (they guide the
     shoes and GREENs in Y); the square nuts run in a band cut across them, roofed 45 deg.
-  * the standoffs stand in hex pockets, a flat facing +X (the bearing face; a short bridge in the print).
+  * the standoffs stand in hex pockets, a corner pointing +X (a peak in the print, not a bridge).
   * nothing +X of the crown: the +X face is GREEN's face (the crown's tangent) top to bottom, and the
-    slots run out through it. Past the floor block a slot's floor is the floor stop's lower 45 deg face
-    carried on, so it opens low in the face, under the deck stack.
+    slots run out through it only as deep as GREEN goes: past the floor block a slot is closed under
+    GREEN's underside (see slot), bridged finger to finger at the block's end.
 
 Frame: built in the nut block's local frame (nut_flex_study's), placed at AT. Run:
     PYTHONPATH=. py -3.12 src/test/nut_endplate_study.py        (checks, STEP for print_check)
@@ -81,11 +81,18 @@ ZB = Z_FB - CLR - HEAD_REC[1]                    # the thick band's bottom: the 
 Z_WIN = (Z_FB - CLR, S.Z_LIP_TOP + CLR)
 
 # ── Y ────────────────────────────────────────────────────────────────────────────────────────
-Y_STEEL = S._bar_y() / 2 + CLR                   # floor, plate pockets' half width
+# ALONG THE BARS (user, 2026-12-08, the wood bench's frame coupon: "a bit too tight ... grow it 1mm along
+# Y"): 0.7 a side, was CLR. The standoffs in their hex pockets place the steel in X and Y; the bars' and
+# the plate's ends bear on nothing, and a saw-cut bar is not its drawn length.
+# THE HEAD PLATE KEEPS CLR (user, same day: "the fit for the head plate is perfect as is"): only the floor
+# bar's pocket, and the window where the bar passes through it, are longer.
+CLR_Y = CLR + 0.5
+Y_STEEL = S._bar_y() / 2 + CLR_Y                 # the floor's pocket's half width
+Y_PLATE = S._bar_y() / 2 + CLR                   # the head plate's
 YB = Y_STEEL + W2                                # the thick band's half width
 Y_NUTS = 4.5 * S.PITCH + S.NUT_S / 2 + SLOT_CLR  # the square nuts' band
-HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (in X: a flat faces +X)
-HEX_R = HEX_A / math.cos(math.pi / 6)            # and its corner (on Y)
+HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (on Y)
+HEX_R = HEX_A / math.cos(math.pi / 6)            # and its corner (on X: a corner points +X, see hex_pocket)
 
 
 def W(w):
@@ -118,7 +125,8 @@ ZS2 = green_floor_beyond(FX1 + CLR)              # GREEN's lowest past the floor
 # ── the cavities (local) ─────────────────────────────────────────────────────────────────────
 def window():
     """The head plate's pocket, open through the bed face: the floor block and plate go in here."""
-    return _box(X0 - 1, S.X_WALL_IN, -Y_STEEL, Y_STEEL, *Z_WIN)
+    w = _box(X0 - 1, S.X_WALL_IN, -Y_PLATE, Y_PLATE, *Z_WIN)
+    return w.union(_box(X0 - 1, S.X_WALL_IN, -Y_STEEL, Y_STEEL, Z_WIN[0], S.ZF + CLR))   # the floor bar's way in
 
 
 def floor_pocket():
@@ -132,14 +140,20 @@ def floor_pocket():
 
 def slot(y):
     """One string's slot (GREEN and SHOE, 4.0 + clearance), open at the top. Over the floor block it
-    runs down to the block. Past the block's end its floor is the floor-stop gable's LOWER face carried
-    on at 45 deg (the only plastic there grows up from the skin; the fingers each side keep the whole
-    gable), so it opens out through the +X face, under the deck stack, low down."""
+    runs down to the block. PAST THE BLOCK'S END IT IS CLOSED UNDER GREEN (user, 2026-12-08: "there is an
+    open comb at the +x side ... for the lower z section we could close it off ... fill in any open space
+    that isn't needed for the metal parts or their installation path"): only GREEN is there (the shoe
+    stops short of the block's end; GREEN goes in from the top), so the slot's floor follows GREEN's
+    inclined underside at its lowest -- the heaviest gauge, dropped open to thread -- CLR under it, out
+    to the +X face. The comb is open only from there up. In the print (+X up) the fill starts as a
+    BRIDGE ACROSS THE SLOT (4.3, finger to finger) at the block's end. It was open down to the floor
+    stop's lower 45 deg face carried on."""
     a, b = y - SLOT_W / 2, y + SLOT_W / 2
-    x1, z0 = FX1 + CLR, Z_FB - CLR
+    x1 = FX1 + CLR
     s = _box(S.X_WALL_IN - 1, x1, a, b, S.ZF, Z_CUT)
     xe = X_FRONT + 1.0
-    return s.union(_xz_prism([(x1 - 0.01, z0), (xe, z0 + xe - x1), (xe, Z_CUT), (x1 - 0.01, Z_CUT)], a, b))
+    zf = lambda x: ZS2 + (x - x1) * S.TAN - CLR              # noqa: E731  GREEN's underside there, less CLR
+    return s.union(_xz_prism([(x1 - 0.01, zf(x1)), (xe, zf(xe)), (xe, Z_CUT), (x1 - 0.01, Z_CUT)], a, b))
 
 
 def tail_channel(y):
@@ -154,7 +168,7 @@ def finger_heads():
     zt = Z_WIN[1]
     h = zt - (S.ZF + CLR) + 1
     return _xz_prism([(S.X_WALL_IN - 1, zt), (S.X_WALL_IN, zt), (S.X_WALL_IN + h, zt - h),
-                      (S.X_WALL_IN - 1, zt - h)], -Y_STEEL, Y_STEEL)
+                      (S.X_WALL_IN - 1, zt - h)], -Y_PLATE, Y_PLATE)
 
 
 def nut_band():
@@ -168,12 +182,14 @@ def nut_band():
 
 
 def hex_pocket(x, y):
-    """A standoff's pocket: A FLAT FACES +X (user, 2026-11-23), so the string load bears on a face the
-    width of the hex's side, not on two corner lines that sink into the plastic. Corners on +-Y. In
-    the print (+X up) that flat is a ceiling: a HEX_R-long bridge, which is short."""
+    """A standoff's pocket, A CORNER POINTING +X (user, 2026-12-08: "won't it print more accurately if we
+    align them pointing up rather than having a flat top? I know it's not 45 degrees"): in the print (+X
+    up) the pocket closes as a peak, two faces 30 deg off the layers and HEX_R long, where a flat facing
+    +X (user, 2026-11-23) was a bridge that sagged onto the standoff. The string load bears on those two
+    faces, the hex's full width (2 x HEX_A) in projection: faces, not corner lines, and it centres the
+    standoff in Y. Flats on +-Y."""
     r, a = HEX_R, HEX_A
-    pts = [(x + a, y - r / 2), (x + a, y + r / 2), (x, y + r), (x - a, y + r / 2),
-           (x - a, y - r / 2), (x, y - r)]
+    pts = [(x + r, y), (x + r / 2, y + a), (x - r / 2, y + a), (x - r, y), (x - r / 2, y - a), (x + r / 2, y - a)]
     return _xy_prism(pts, S.ZF - 0.01, Z_CUT)
 
 
@@ -184,8 +200,28 @@ def head_recess(x, y):
                          axis_dir=(0.0, 0.0, 1.0), print_up=PRINT_UP)
 
 
+# THE BAND IS FULL DEPTH ONLY WHERE GREEN IS (user, 2026-12-08: "not extending the comb all the way to the
+# +x extent of the inserts over the entire Z, we only need that for the upper Z, for the lower Z we could
+# set the cut off based on the roof +x of the floor bar"): under GREEN the +X face stands at X_LOW, W2 past
+# the floor stop's gable; from Z_STEP up (W2 under the slots' floor there) it runs out to GREEN's face.
+X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
+Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
+assert X_LOW < X_FRONT
+
+
+def set_floor_end(x1=None):
+    """Draw for a floor bar ending at x1 (None: the instrument's). The wood bench's hand-drilled floor is the
+    stock's width, 0.5 longer (src.wood_bench._stock_floor): everything that follows the bar's +X end moves."""
+    global FX1, ZS2, X_LOW, Z_STEP
+    FX1 = S._floor_sec()[1] if x1 is None else x1
+    ZS2 = green_floor_beyond(FX1 + CLR)
+    X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
+    Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
+    assert X_LOW < X_FRONT
+
+
 def thick_band():
-    return _box(X0, X_FRONT, -YB, YB, ZB, ZT)
+    return _box(X0, X_FRONT, -YB, YB, ZB, ZT).cut(_box(X_LOW, X_FRONT + 1, -YB - 1, YB + 1, ZB - 1, Z_STEP))
 
 
 def thin_band_world():
@@ -218,13 +254,13 @@ def bar_clamp_world():
     return out
 
 
-def endplate():
-    """World pose."""
+def endplate(x_ties=None):
+    """World pose. x_ties: the wood bench's hand-drilled bars (nut_flex_study.X_TIES_BENCH)."""
     cut = window().union(floor_pocket()).union(finger_heads()).union(nut_band())
     for i in range(D.N_STRINGS):
         cut = cut.union(slot(D.nut_y(i))).union(tail_channel(D.nut_y(i)))
     for y in (-S.Y_TIE, S.Y_TIE):
-        for x in S.X_TIES:
+        for x in (S.X_TIES if x_ties is None else x_ties):
             cut = cut.union(hex_pocket(x, y)).union(head_recess(x, y))
     w = thin_band_world().union(W(thick_band())).union(W(string_area_rise()))
     from src import body_adapter_v2 as BA                 # the -X leg adapters' sockets
@@ -283,12 +319,12 @@ def report():
         f"({S.X_WALL_IN - S.X_BACK_NEW:.1f} long, open through the bed face), floor {Z_TAIL + AT[2]:.2f} world "
         f"({S.LAY['ZD'] - Z_TAIL:.2f} under the datum)",
         f"plastic +X of the crown's tangent: {X_FRONT - (S.XC + S.RC):.2f} (the +X face is GREEN's)",
-        f"walls: fingers {S.PITCH - SLOT_W:.2f}, nut band to hex {S.Y_TIE - HEX_R - Y_NUTS:.2f}, "
-        f"outer slot to hex {S.Y_TIE - HEX_R - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
+        f"walls: fingers {S.PITCH - SLOT_W:.2f}, nut band to hex {S.Y_TIE - HEX_A - Y_NUTS:.2f}, "
+        f"outer slot to hex {S.Y_TIE - HEX_A - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
         f"skin {HEAD_REC[1]:.2f}, "
         f"window top to deck top {ZT - Z_WIN[1]:.2f}, floor gable to +X face "
-        f"{X_FRONT - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f}",
-        f"past the floor block GREEN reaches z {ZS2:.2f}; the slot floor there {Z_FB - CLR + X_FRONT - FX1 - CLR:.2f} "
+        f"{X_LOW - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f} (the face under GREEN, {X_FRONT - X_LOW:.2f} back, to z {Z_STEP:.2f})",
+        f"past the floor block GREEN reaches z {ZS2:.2f}; the slot floor there {ZS2 - CLR:.2f}, {ZS2 - CLR + (X_FRONT - FX1 - CLR) * S.TAN:.2f} "
         f"at the +X face (local)",
     ]
     return lines
