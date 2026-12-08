@@ -81,7 +81,11 @@ ZB = Z_FB - CLR - HEAD_REC[1]                    # the thick band's bottom: the 
 Z_WIN = (Z_FB - CLR, S.Z_LIP_TOP + CLR)
 
 # ── Y ────────────────────────────────────────────────────────────────────────────────────────
-Y_STEEL = S._bar_y() / 2 + CLR                   # floor, plate pockets' half width
+# ALONG THE BARS (user, 2026-12-08, the wood bench's frame coupon: "a bit too tight ... grow it 1mm along
+# Y"): 0.7 a side, was CLR. The standoffs in their hex pockets place the steel in X and Y; the bars' and
+# the plate's ends bear on nothing, and a saw-cut bar is not its drawn length.
+CLR_Y = CLR + 0.5
+Y_STEEL = S._bar_y() / 2 + CLR_Y                 # floor, plate pockets' half width
 YB = Y_STEEL + W2                                # the thick band's half width
 Y_NUTS = 4.5 * S.PITCH + S.NUT_S / 2 + SLOT_CLR  # the square nuts' band
 HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (in X: a flat faces +X)
