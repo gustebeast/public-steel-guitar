@@ -84,8 +84,11 @@ Z_WIN = (Z_FB - CLR, S.Z_LIP_TOP + CLR)
 # ALONG THE BARS (user, 2026-12-08, the wood bench's frame coupon: "a bit too tight ... grow it 1mm along
 # Y"): 0.7 a side, was CLR. The standoffs in their hex pockets place the steel in X and Y; the bars' and
 # the plate's ends bear on nothing, and a saw-cut bar is not its drawn length.
+# THE HEAD PLATE KEEPS CLR (user, same day: "the fit for the head plate is perfect as is"): only the floor
+# bar's pocket, and the window where the bar passes through it, are longer.
 CLR_Y = CLR + 0.5
-Y_STEEL = S._bar_y() / 2 + CLR_Y                 # floor, plate pockets' half width
+Y_STEEL = S._bar_y() / 2 + CLR_Y                 # the floor's pocket's half width
+Y_PLATE = S._bar_y() / 2 + CLR                   # the head plate's
 YB = Y_STEEL + W2                                # the thick band's half width
 Y_NUTS = 4.5 * S.PITCH + S.NUT_S / 2 + SLOT_CLR  # the square nuts' band
 HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (in X: a flat faces +X)
@@ -122,7 +125,8 @@ ZS2 = green_floor_beyond(FX1 + CLR)              # GREEN's lowest past the floor
 # ── the cavities (local) ─────────────────────────────────────────────────────────────────────
 def window():
     """The head plate's pocket, open through the bed face: the floor block and plate go in here."""
-    return _box(X0 - 1, S.X_WALL_IN, -Y_STEEL, Y_STEEL, *Z_WIN)
+    w = _box(X0 - 1, S.X_WALL_IN, -Y_PLATE, Y_PLATE, *Z_WIN)
+    return w.union(_box(X0 - 1, S.X_WALL_IN, -Y_STEEL, Y_STEEL, Z_WIN[0], S.ZF + CLR))   # the floor bar's way in
 
 
 def floor_pocket():
@@ -158,7 +162,7 @@ def finger_heads():
     zt = Z_WIN[1]
     h = zt - (S.ZF + CLR) + 1
     return _xz_prism([(S.X_WALL_IN - 1, zt), (S.X_WALL_IN, zt), (S.X_WALL_IN + h, zt - h),
-                      (S.X_WALL_IN - 1, zt - h)], -Y_STEEL, Y_STEEL)
+                      (S.X_WALL_IN - 1, zt - h)], -Y_PLATE, Y_PLATE)
 
 
 def nut_band():
