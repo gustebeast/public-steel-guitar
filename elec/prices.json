@@ -313,26 +313,26 @@
       "what": "The nut end's SHOE, one per string: the 4 mm 304 wedge the clamp screw pulls under GREEN, its square nut in a window; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_datum": {
-      "usd": 10.6,
+      "usd": 23.24,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
-      "vendor": "Metals Depot",
-      "date": "2026-11-24",
-      "sku": "F512112 (1/2 x 1-1/2 304, cut to 3-1/2 in)",
-      "order": "10 x F512112 304 stainless flat cut to 3-1/2 in (+-1/16) at $10.60 each, read in the cart 2026-11-24 (the datum and floor blanks are the same stock: 20 for 10 instruments, $212.00). Shipping on metals_depot_shipping. We drill the holes and counterbores (cobalt bits, cutting fluid); no sawing (user 2026-11-24). The bench order (2 pieces) was placed 2026-11-25; the user confirmed this stock for the build 2026-12-02.",
-      "what": "The nut end's DATUM bar, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), bought cut to length (nut_flex_study.datum). The model uses the stock section as bought, 12.7 x 38.1 (datum 38.1 in X, +X face on the bar clearance). Was JLCCNC machined 304."
+      "vendor": "JLCCNC (CNC machining)",
+      "date": "2026-12-07",
+      "sku": "nut_datum (nut_flex_study.datum), 38.1 x 88.93 x 12.7",
+      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included: $232.40 on the Economic 11-day build (user's choice 2026-12-07; the 6-day build is $267.20), instant quote read in the cart 2026-12-07 from the current model's STEP (nothing ordered). Datum and floor together $464.80 per 10 instruments. Shipping on jlccnc_shipping. WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
+      "what": "The nut end's DATUM bar, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.datum); we drill nothing. The section stays 12.7 x 38.1."
     },
     "nut_floor": {
-      "usd": 10.6,
+      "usd": 23.24,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
-      "vendor": "Metals Depot",
-      "date": "2026-11-24",
-      "sku": "F512112 (1/2 x 1-1/2 304, cut to 3-1/2 in)",
-      "order": "10 x F512112 304 stainless flat cut to 3-1/2 in (+-1/16) at $10.60 each, read in the cart 2026-11-24 (the datum and floor blanks are the same stock: 20 for 10 instruments, $212.00). Shipping on metals_depot_shipping. We drill the holes and counterbores (cobalt bits, cutting fluid); no sawing (user 2026-11-24). The bench order (2 pieces) was placed 2026-11-25; the user confirmed this stock for the build 2026-12-02.",
-      "what": "The nut end's FLOOR block, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), bought cut to length (nut_flex_study.floor_bar). The model uses the stock section as bought, 12.7 x 38.1 (datum 38.1 in X, +X face on the bar clearance). Was JLCCNC machined 304."
+      "vendor": "JLCCNC (CNC machining)",
+      "date": "2026-12-07",
+      "sku": "nut_floor (nut_flex_study.floor_bar), 38.1 x 88.93 x 12.7",
+      "order": "10 x CNC-machined SUS304, no surface finish, ISO 2768 medium, holes and counterbores included: $232.40 on the Economic 11-day build (user's choice 2026-12-07; the 6-day build is $267.20), instant quote read in the cart 2026-12-07 from the current model's STEP (nothing ordered). Datum and floor together $464.80 per 10 instruments. Shipping on jlccnc_shipping. WAS Metals Depot F512112 hot-rolled 304 flat cut to length at $10.60: the bench pieces came with the wide faces crowned, about 1 mm low over the outer 6 mm each side (user, 2026-12-07), where the edge tie holes and the clamp faces are.",
+      "what": "The nut end's FLOOR block, one per instrument: 304 (user 2026-11-24: all nut-block steel 304; it takes no coating where the strings or shoes bear), machined and drilled by JLCCNC (nut_flex_study.floor_bar); we drill nothing. The section stays 12.7 x 38.1."
     },
     "nut_head_plate": {
       "usd": 1.85,
@@ -346,26 +346,26 @@
       "what": "The nut end's HEAD PLATE, one per instrument: 6 mm 304, the ten clamp screws' disc stacks push on it, GREEN's X stop; no screws, the printed endplate locates it."
     },
     "jlccnc_shipping": {
-      "usd": 18.04,
+      "usd": 24.005,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
       "vendor": "JLCCNC",
-      "date": "2026-11-24",
+      "date": "2026-12-07",
       "sku": "(shipping)",
-      "order": "UPS Express Saver DDP for the JLCCNC order as it then stood -- the laser-cut plates (keyhole, seat, GREEN, shoe, head plate) and the anchor tray: $180.40 per 10 instruments, read in the cart 2026-11-24 (nothing ordered). The wall bars and the nut blocks left this order for Metals Depot.",
+      "order": "UPS Express Saver DDP for the whole JLCCNC metal order, read in the cart 2026-12-07 with every part in it (nothing ordered): the laser-cut plates (keyhole, seat, GREEN, shoe x 100 each; head plate x 10), the anchor tray x 10 and the 20 machined nut bars: $240.05 per 10 instruments, 27.98 kg. Without the nut bars the same cart is $174.07 (18.82 kg): the bars add $65.98. The 20 bars alone would be $106.56 (9.16 kg). Parts in that cart: plates + tray $210.70.",
       "what": "JLCCNC SHIPPING, the whole JLCCNC metal order on one line: the plates and the anchor above carry parts only."
     },
     "metals_depot_shipping": {
-      "usd": 11.723,
+      "usd": 12.794,
       "verified": "v",
       "per_instrument": 1,
       "qty": 10,
       "vendor": "Metals Depot",
-      "date": "2026-11-24",
+      "date": "2026-12-07",
       "sku": "(shipping)",
-      "order": "FedEx Home Delivery to 94702, read in the cart 2026-11-24 (nothing ordered), the cheapest split: box A = 10 wall bars + the 20 304 nut blanks (81 lb) $52.63, box B = 10 wall bars (66 lb) $64.60 = $117.23 per 10 instruments. One box of everything (144 lb) was $230.59; over 150 lb or 8 ft goes by truck (~$380+). Short pieces ship far cheaper than long ones. Sales tax (~10.25%) is charged at checkout and is not in these lines.",
-      "what": "METALS DEPOT SHIPPING, the wall bars and the nut blanks (datum, floor) on one line: they carry parts only."
+      "order": "FedEx Home Delivery, read in the cart 2026-12-07 as a guest to the zip the site offered (94119, San Francisco; nothing ordered): 10 wall bars (65 lb) $63.97 a box, two boxes = $127.94 per 10 instruments. All 20 in one box (128 lb) is $234.86. The 304 nut blanks left this order for JLCCNC 2026-12-07; with the 20 blanks in it one box (80 lb) was $52.01, CHEAPER than the 10 bars alone -- so the move costs $11.96 here. Sales tax (~10.25%) is charged at checkout and is not in these lines.",
+      "what": "METALS DEPOT SHIPPING, the wall bars on one line: they carry parts only."
     },
     "m3_shcs_30": {
       "usd": 0.1228,

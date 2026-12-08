@@ -3448,3 +3448,10 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 - **Use:** saddle it on the spring from above, mouth down, so the crown sits between the bumps. Both grip walls disappear inside it and each end touches a flange: flange face to flange face is 110.1 mm. The keyplate then stops 16.5 mm from the endplate (15.5 after the half-turn back-off).
 - **A gauge of the first kind** can be kept: saw it to 100.5 mm. Resting on the bumps' ends it then sets the same position.
 - **Checked:** `py -3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).
+
+### Nut end: datum and floor come machined and drilled (2026-12-07)
+- **Changed:** the datum bar and the floor block are ordered from JLCCNC, CNC-machined in 304 with every hole and counterbore in them (38.1 x 88.93 x 12.7 each). Nothing on them is drilled by us.
+- **Why:** the Metals Depot hot-rolled 304 flat arrived with its wide faces crowned, about 1 mm low over the outer 6 mm each side. The edge tie holes and the clamp faces are there.
+- **What falls away:** the datum / floor drilling setup on the drill press and the two stencils (`dp_stencil_datum`, `dp_stencil_floor`). The wall bars are still drilled as before.
+- **Still by hand:** check the datum's R1.5 edge on arrival; file it if it came sharp.
+- **The two bench bars** already bought are crowned: use them for the bench only where the middle 25 mm of the face does the work.
