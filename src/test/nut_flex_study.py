@@ -691,7 +691,17 @@ def datum(x_ties=None, top_r=None, stock=False):
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
     b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
     if top_r:
-        b = b.edges("|Z").fillet(DATUM_SIDE_R).faces(">Z").edges().fillet(top_r)
+        # THE FOUR UPRIGHT CORNERS ARE CUT IN PLAN, not filleted: OCCT carries a fillet along every tangent edge, and
+        # from an upright +X corner that is RD's end arc and then the underside's Y-end edge -- both of those came
+        # out rounded 2 mm (seen by the user, 2026-12-08). The underside keeps every edge sharp but the string's (RD)
+        plan = (cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0 + 2, centered=(False, True, False))
+                .translate((x0, 0, z0 - 1)).edges("|Z").fillet(DATUM_SIDE_R))
+        b = b.intersect(plan)
+        top = [e for e in b.edges().vals() if abs(e.BoundingBox().zmin - z1) < 1e-6]
+        b = b.newObject(top).fillet(top_r)
+        for y in (-_bar_y() / 2 + 0.15, _bar_y() / 2 - 0.15):
+            assert b.val().isInside(cq.Vector((x0 + x1) / 2, y, z0 + 0.15)), "the datum's underside lost an end edge"
+        assert b.val().isInside(cq.Vector(x0 + 0.15, 0.0, z0 + 0.15))
     if TIES == "z" and DATUM_CBORE:
         for y in (-Y_TIE, Y_TIE):
             for x in x_ties:
