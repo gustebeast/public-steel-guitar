@@ -118,7 +118,10 @@ def _build(board):
     solid (laminate + every part, BOARDS.solid) and its silkscreen (BOARDS.ink). The web
     export finds the board by its lettering and swaps the boxes for KiCad's coloured models
     (cadkit.web.boards), so the two must be posed alike and the parts must not be split off."""
-    solid = BOARDS.solid(board, skip=SKIP.get(board, ()), mated=board in MATED)
+    # the pluggable screw headers are drawn with their plugs by src/pluggable_terminal.py (2026-12-08: the
+    # board's own block for a header was a solid at the mated height, and the plug clipped into it)
+    from . import pluggable_terminal as PT
+    solid = BOARDS.solid(board, skip=tuple(SKIP.get(board, ())) + tuple(PT.refs(board)), mated=board in MATED)
     if board == "optical_board":
         # the ten emitters shine UP THROUGH the board: their 2.3 mm plated holes are open (the user,
         # 2026-12-02: "there still aren't holes for the emitters"). BOARDS.solid drills nothing.
@@ -370,6 +373,7 @@ def boards() -> list:
         from . import pluggable_terminal as PT
         if PT.refs(b):
             tb = PT.parts(b)
+            out.append(("%s_tb_header" % b, made_of(pose(tb["header"], *at), "nylon")))
             out.append(("%s_tb_plug" % b, made_of(pose(tb["housing"], *at), "nylon")))
             out.append(("%s_tb_screws" % b, made_of(pose(tb["metal"], *at), "steel")))
         if "J8" in SKIP.get(b, ()):

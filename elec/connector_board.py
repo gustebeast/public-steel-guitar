@@ -912,7 +912,7 @@ MANUAL.update({
            "and a letter at every way; 'FRET LED' beside J4's pins, 'FOOT' at J5's way 1 (the full name has no "
            "site within 14 mm of its pins; one name a plug, owner 2026-12-01); one LED PLUG key (1 24V, "
            "2 GND, 3 CLOCK, 4 DATA) for J4 / J5 "
-           "in place of their two pinout blocks; J1's pinout on the back and a way-1 mark at J1; PEDAL over J2 and LEVER under J3 with one PEDAL/LEVER PLUG key "
+           "in place of their two pinout blocks; J1's pinout on the back and a way-1 mark at J1; PEDAL over J2 and LEVER under J3 with one PEDAL / LEVER PLUG key "
            "(1 5V, 2 GND, 3 CAN H, 4 CAN L), 1 2 3 4 at J2's ways and 1 at J3's (owner 2026-12-04), and their names and ways on the back; "
            "the five test pads' signals (SWDIO, SWCLK, GND, NRST, +3V3); a designator beside 14 of the 16 ICs "
            "(U2 and U6 found no site). Polarity marks are the footprints' own silk: D1's cathode bar, the "
@@ -937,7 +937,7 @@ MANUAL.update({
            "all fifteen connectors are worked from above with the board in the instrument (branner's envelope); "
            "the front row's screws face up past the board edge. The five test pads pass A33 (the tightest, TP1, "
            "0.87 mm from U1 against 0.75). No indicator on this board (owner: test pads or USB).",
-    "M30": "Walked 2026-12-04 evening on JLCPCB's order page with THIS package (run cb21 with the key renamed PEDAL PLUG; every arm and LED port the 2.54 mm plug, J2 / J3 at the +Y edge), as far as the quote, nothing saved to the cart or paid. Form: 4 layers detected at 100 x 100, 10 boards, 1.6 mm, HASL with lead, 0.3 mm via, Remove Mark, confirm production file (not automatic) and confirm parts placement on, Economic, top side. BOM: 44 of 44 rows matched, every row ticked, no shortfall. PREVIEW: J2 / J3 and J4 / J5 sit as the motor sockets do (pin row toward +Y, mouths toward -Y), J2 / J3 against the +Y edge with 1 2 3 4 and 1 past their wire faces; C5 / C6 show the black (negative) half away from the silk +; the key reads PEDAL PLUG. QUOTE for 10 before shipping: PCB $15.05, assembly $396.67 (parts $289.22 for 44 lines, extended-part fees $71.07, SMT $12.75, setup $8.24, stencil $1.55, hand soldering $3.61, manual assembly $9.24, nitrogen reflow $0.99), total $411.72; build 3 days PCB + 3-4 days assembly. After that walk the five hand +24V patches were replaced by power_vias' own joins (39 short +24V tracks on F.Cu, same parts, same places, same BOM and placement file; the gerbers in this package are the re-finished board, not re-walked). On 2026-12-08 the key was reworded PEDAL/LEVER PLUG (owner: there is room), set 1.6 mm inboard at 1.55 mm letters, and the re-finish laid two more short +24V joins; parts, places, BOM and placement file as walked, this package again not re-walked. EARLIER WALKS (previous boards): Walked again 2026-12-04 after the arm ports changed to DB2ERC-3.81-4P (C2938681), up to the placement preview, nothing saved to the cart: 4 layers, 100 x 100, Economic, top side; the BOM matched 46 of 46 rows, every row ticked, no shortfall. J2 / J3 sit with four legs on four pads and their mouths past the +X edge, the silk 1 to 4 beside the ways. The quote was not re-read (two parts changed). Before that: "
+    "M30": "Walked 2026-12-04 evening on JLCPCB's order page with THIS package (run cb21 with the key renamed PEDAL PLUG; every arm and LED port the 2.54 mm plug, J2 / J3 at the +Y edge), as far as the quote, nothing saved to the cart or paid. Form: 4 layers detected at 100 x 100, 10 boards, 1.6 mm, HASL with lead, 0.3 mm via, Remove Mark, confirm production file (not automatic) and confirm parts placement on, Economic, top side. BOM: 44 of 44 rows matched, every row ticked, no shortfall. PREVIEW: J2 / J3 and J4 / J5 sit as the motor sockets do (pin row toward +Y, mouths toward -Y), J2 / J3 against the +Y edge with 1 2 3 4 and 1 past their wire faces; C5 / C6 show the black (negative) half away from the silk +; the key reads PEDAL PLUG. QUOTE for 10 before shipping: PCB $15.05, assembly $396.67 (parts $289.22 for 44 lines, extended-part fees $71.07, SMT $12.75, setup $8.24, stencil $1.55, hand soldering $3.61, manual assembly $9.24, nitrogen reflow $0.99), total $411.72; build 3 days PCB + 3-4 days assembly. After that walk the five hand +24V patches were replaced by power_vias' own joins (39 short +24V tracks on F.Cu, same parts, same places, same BOM and placement file; the gerbers in this package are the re-finished board, not re-walked). On 2026-12-08 the key was reworded PEDAL/LEVER PLUG (owner: there is room), then spaced PEDAL / LEVER PLUG the same day (owner: 'a bit too tight') and FOOT became FOOT LED, set 1.6 mm inboard at 1.55 mm letters, and the re-finish laid two more short +24V joins; parts, places, BOM and placement file as walked, this package again not re-walked. EARLIER WALKS (previous boards): Walked again 2026-12-04 after the arm ports changed to DB2ERC-3.81-4P (C2938681), up to the placement preview, nothing saved to the cart: 4 layers, 100 x 100, Economic, top side; the BOM matched 46 of 46 rows, every row ticked, no shortfall. J2 / J3 sit with four legs on four pads and their mouths past the +X edge, the silk 1 to 4 beside the ways. The quote was not re-read (two parts changed). Before that: "
            "JLCPCB's order page walked 2026-12-01 with run cb15's package, up to the quote, nothing saved to the "
            "cart. Gerbers read as 4 layers, 100 x 100. Economic PCBA, top side, 10 boards: the BOM matched 45 of "
            "45 rows, every row ticked, none 'do not place', no shortfall; Economic accepted the board (its "
@@ -986,7 +986,7 @@ def _silk_fixed():
         # behind J5's pins: its name, and the light plugs' way numbers (owner 2026-12-04: "for a given
         # rotation we should have at least one connector feature 1,2,3,4 labels to make it clear how
         # the legend applies")
-        ["FOOT", 69.46, 69.0, "front", 1.5, 0.0],
+        ["FOOT LED", 69.46, 69.0, "front", 1.5, 0.0],     # the full name (owner 2026-12-08), was FOOT
         ["1", 65.65, 71.7, "front", 1.3, 0.0], ["2", 68.19, 71.7, "front", 1.3, 0.0],
         ["3", 70.73, 71.7, "front", 1.3, 0.0], ["4", 73.27, 71.7, "front", 1.3, 0.0],
         # the arms' plugs at the +Y edge: way numbers in front of the header, under the mated
@@ -997,7 +997,7 @@ def _silk_fixed():
         ["1", 89.84, 63.5, "front", 1.3, 0.0], ["2", 92.38, 63.5, "front", 1.3, 0.0],
         ["3", 94.92, 63.5, "front", 1.3, 0.0], ["4", 97.46, 63.5, "front", 1.3, 0.0],
         ["1", 102.54, 63.5, "front", 1.3, 0.0],
-        ["PEDAL/LEVER PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 142.0, 106.2, "front", 1.55, 0.0],   # 1.55: the "/" inks 0.148 at 1.5, under the fab's 0.15
+        ["PEDAL / LEVER PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L", 141.2, 106.2, "front", 1.55, 0.0],   # 1.55: the "/" inks 0.148 at 1.5, under the fab's 0.15
         # every field plug is the same part the same way round, so J2's row of four numbers stands
         # for all of them; each motor plug keeps its own "1" (the row that was at STR3 lost its 1
         # and 4 to the plug's own mark and C130 on run cb19)
@@ -1103,8 +1103,8 @@ BOARD_NOTES = {
     # only their way-1 mark.
     "silk_pinout": ["J1"],
     "silk_bare": dict({"J%d" % (10 + m): {"name": "STR%d" % m, "key": "MOTOR PLUG"} for m in range(1, MOTORS + 1)},
-                      J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT", "key": "LED PLUG"},
-                      J2={"name": "PEDAL", "key": "PEDAL/LEVER PLUG"}, J3={"name": "LEVER", "key": "PEDAL/LEVER PLUG"}),
+                      J4={"name": "FRET LED", "key": "LED PLUG"}, J5={"name": "FOOT LED", "key": "LED PLUG"},
+                      J2={"name": "PEDAL", "key": "PEDAL / LEVER PLUG"}, J3={"name": "LEVER", "key": "PEDAL / LEVER PLUG"}),
     "silk_fixed": SILK_FIXED,
     "silk_mark_in_body": {"J%d" % k: "mated plug: the pin-1 dot in front of the header, "
                                       "under the plug's overhang -- read whenever the plug is out"

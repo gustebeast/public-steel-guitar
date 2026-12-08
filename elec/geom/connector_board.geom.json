@@ -12447,15 +12447,15 @@
    ]
   },
   {
-   "text": "FOOT",
+   "text": "FOOT LED",
    "side": "F",
    "x": -30.54,
    "y": 31.0,
    "size": 1.5,
    "angle": 0.0,
    "box": [
-    -32.392,
-    -28.688,
+    -33.957,
+    -27.123,
     29.845,
     32.155
    ]
@@ -12573,15 +12573,15 @@
    ]
   },
   {
-   "text": "PEDAL/LEVER PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L",
+   "text": "PEDAL / LEVER PLUG\n1 5V\n2 GND\n3 CAN H\n4 CAN L",
    "side": "F",
-   "x": 42.0,
+   "x": 41.2,
    "y": -6.2,
    "size": 1.55,
    "angle": 0.0,
    "box": [
-    35.096,
-    48.904,
+    33.818,
+    48.582,
     -12.601,
     0.201
    ]

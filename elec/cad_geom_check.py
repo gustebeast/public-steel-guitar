@@ -95,7 +95,9 @@ def _cad(board):
 # lever_sensor and the four leg_pogo boards left with the knee lever and the leg (lead,
 # 2026-11-17): both get redesigned for the direct body, and their CAD comes back with them.
 # foot_led_a / _b left with the v1 chassis they lit (round 3; the board was deferred).
-BOARDS = ("output_panel", "motor_ctrl", "optical", "can_tee",
+# "optical" (the wide board) left 2026-12-08 (lead): superseded by optical_board, the only one the instrument
+# draws; its cable hole was not drawn through the old plate. The flash bench still uses the R1.
+BOARDS = ("output_panel", "motor_ctrl", "can_tee",
           "pi_cap", "ui_board", "fret_led", "connector_board", "brain_board",
           "optical_board")
 
