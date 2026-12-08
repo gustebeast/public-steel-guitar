@@ -397,6 +397,13 @@ NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
 NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
 NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
 assert NH_BASE >= 0.0, "the steel would stand under the plank: the string must come up"
+# TRIMMED IN Y (user, 2026-12-08: "for the bench version can you trim off extra Y at either end"): the
+# bench housing ends W2 outside the standoffs' hex pockets. The floor bar's pocket and the head plate's
+# window are open at both ends and the bars stand out of them (0.7 a side): the standoffs place the steel,
+# and a saw-cut bar's length no longer matters. The instrument's endplate keeps its end walls.
+NH_Y = NF.Y_TIE + max(NE.HEX_R, NE.HEAD_REC[0] / 2) + NE.W2   # 43.76: W2 outside the bottom ties' head
+                                                 # holes (Ø8.4, wider than the hex pockets over them)
+assert NH_Y < NE.YB
 NH_FLANGE = 50.0                                 # the flange's reach +X of the block
 NH_GUS_Y = 4.5 * NF.PITCH + NE.SLOT_W / 2 + NE.W2   # the gussets start here: outside string 1's and 10's slots
 NH_GUS_H = 40.0                                  # a gusset's height up the +X face (45 deg from NH_GUS_H out)
@@ -429,8 +436,9 @@ def _nh_cut():
 
 
 def _nh_band():
-    """The instrument's thick band and its rise to the datum, uncut (local)."""
-    return NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NE.ZT_STR))
+    """The instrument's thick band and its rise to the datum, uncut (local), trimmed to +-NH_Y."""
+    w = NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NE.ZT_STR))
+    return w.intersect(NE._box(NE.X0 - 1, NE.X_FRONT + 1, -NH_Y, NH_Y, NE.ZB - 1, NE.ZT_STR + 1))
 
 
 def nut_housing(base: bool = True) -> cq.Workplane:
@@ -438,10 +446,10 @@ def nut_housing(base: bool = True) -> cq.Workplane:
     w = _nh_band()
     if base:
         zf = NH_Z0 + BASE_T
-        w = w.union(NE._box(NE.X0, NE.X_LOW, -NE.YB, NE.YB, NH_Z0, NE.ZB + 0.01))
+        w = w.union(NE._box(NE.X0, NE.X_LOW, -NH_Y, NH_Y, NH_Z0, NE.ZB + 0.01))
         y0, y1 = Y_EDGE, Y_EDGE + 90.0           # the flange: the plank's width, no wider than the block
-        w = w.union(NE._box(NE.X_LOW - 0.01, NE.X_LOW + NH_FLANGE, max(y0, -NE.YB), min(y1, NE.YB), NH_Z0, zf))
-        for a, b in ((-NE.YB, -NH_GUS_Y), (NH_GUS_Y, NE.YB)):
+        w = w.union(NE._box(NE.X_LOW - 0.01, NE.X_LOW + NH_FLANGE, max(y0, -NH_Y), min(y1, NH_Y), NH_Z0, zf))
+        for a, b in ((-NH_Y, -NH_GUS_Y), (NH_GUS_Y, NH_Y)):
             a, b = max(a, y0), min(b, y1)
             w = w.union(NE._xz_prism([(NE.X_LOW - 0.01, zf - 0.01), (NE.X_LOW + NH_GUS_H, zf - 0.01),
                                       (NE.X_LOW - 0.01, zf + NH_GUS_H)], a, b))
@@ -467,17 +475,16 @@ def nh_steel() -> list:
     return out
 
 
-# THE COUPONS (user: "start with coupons to fit check the metal"): two cuts of the housing itself,
+# THE COUPON (user: "start with coupons to fit check the metal"): a cut of the housing itself,
 # the instrument's clearances, nothing stepped.
 #   END    the +Y end, strings 1 and 2's slots and one pair of standoffs, OPEN on its cut face: the
 #          floor bar's and the head plate's ends go in from that side or through the window. Checks
 #          the bars' section in their pocket and window (the crowned stock), the drilled holes on the
 #          hex pockets and head holes, a standoff in its pocket, a GREEN and a shoe in a slot, the
 #          square nut's band, the screw and discs through the plate -- two strings can be clamped in it.
-#   FRAME  the first NH_FRAME_T of the -X face, full width: the window the floor bar and the head
-#          plate pass through. Checks their LENGTH (the cut-to-length bars) and the window's height.
+# (A FRAME coupon, the -X face's first 6 mm, checked the bars' length in the window: gone with the end
+# walls -- trimmed, the window is open at both ends.)
 NH_END_Y = 2.5 * NF.PITCH                        # 16.25 + 3.25: mid-finger between strings 2 and 3
-NH_FRAME_T = 6.0
 
 
 def nh_coupon_end() -> cq.Workplane:
@@ -485,21 +492,14 @@ def nh_coupon_end() -> cq.Workplane:
         NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
 
 
-def nh_coupon_frame() -> cq.Workplane:
-    return nut_housing(base=False).intersect(
-        NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1,
-                NE.Z_WIN[1] + KH_WALL).translate(KH_AT))   # 4.8 over the window: the back wall and the tail
-                                                           # channels over that hold no metal (user, 2026-12-08)
-
-
 def nh_check() -> list:
     """(ok, text) rows: the housing against the instrument's endplate and against its own steel."""
     rows = []
     mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
-    box = NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
+    box = NE._box(NE.X0, NE.X_FRONT, -NH_Y, NH_Y, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
     theirs = NE.endplate().val().intersect(box)
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
-    rows.append((d < 1.0, f"housing vs the instrument's endplate inside the thick band: {d:.2f} mm3 differ "
+    rows.append((d < 1.0, f"housing vs the instrument's endplate inside the thick band, between its trimmed ends: {d:.2f} mm3 differ "
                           f"(of {mine.Volume():.0f})"))
     h = nut_housing().val()
     bad = [(nm, round(v, 2)) for nm, w in nh_steel() if (v := h.intersect(w.val()).Volume()) > 1e-3]
@@ -774,7 +774,7 @@ def queue_nut_coupons():
     from cadkit import print_queue as pq
     from cadkit.orientation import PrintOrientation as PO
     po = PO.from_build_dir(NH_UP, "src.wood_bench.NH_UP")
-    for stem, f in (("nut_coupon_end", nh_coupon_end), ("nut_coupon_frame", nh_coupon_frame)):
+    for stem, f in (("nut_coupon_end", nh_coupon_end),):
         print("queued", pq.export_part(f"wb_{stem}", f(), po, "petg-gf", note="wood bench: nut housing fit"))
 
 
