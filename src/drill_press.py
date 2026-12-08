@@ -693,6 +693,30 @@ def spacer(name: str, order=(0, 1, 2), at=(0.0, 0.0, 0.0)) -> cq.Workplane:
     return w.translate(at)
 
 
+STENCIL_T, STENCIL_HOLE, STENCIL_LIP = LAYER, 3.0, (2 * B, 2.0)     # one layer; a hole a pencil goes through; the lips
+
+
+def stencil(bar: str) -> cq.Workplane:
+    """A one-layer sheet the size of a tie bar's drilled face, a hole at each of its four tie holes (user,
+    2026-12-07: "a stencil" to hold on the datum / floor bar and see where the holes go). Drawn flat as it prints:
+    the sheet on z 0, x across the bar from its +X edge at x = 0, y along it. A lip stands on the +X edge and on
+    one end, outside the sheet, so it seats on the bar from either face (the holes are the same from both ends).
+    Told apart like the cradles: one notch in the free long edge for the datum bar, three for the floor bar."""
+    rows = {"datum": DATUM_HOLES, "floor": FLOOR_HOLES}[bar]
+    lw, lh = STENCIL_LIP
+    s = cq.Workplane("XY").box(TIE_W, TIE_L, STENCIL_T, centered=False)
+    s = s.union(cq.Workplane("XY").box(lw, TIE_L + lw, lh, centered=False).translate((-lw, -lw, 0)))   # the +X edge's lip
+    s = s.union(cq.Workplane("XY").box(TIE_W + lw, lw, lh, centered=False).translate((-lw, -lw, 0)))   # one end's
+    for x in rows:
+        for y in (TIE_END, TIE_L - TIE_END):
+            s = s.cut(cq.Workplane("XY").circle(STENCIL_HOLE / 2).extrude(lh + 1).translate((x, y, -0.5)))
+    for k in range({"datum": 1, "floor": 3}[bar]):
+        y = TIE_L / 2 + (k - ({"datum": 1, "floor": 3}[bar] - 1) / 2) * 6.0
+        s = s.cut(cq.Workplane("XY").polyline([(TIE_W + 1, y - 3), (TIE_W - 2.5, y), (TIE_W + 1, y + 3)]).close()
+                  .extrude(lh + 1).translate((0, 0, -0.5)))
+    return s
+
+
 def fixture(setup: str) -> list:
     """A setup's work and the spacers that place it."""
     if setup in ("end0", "end1"):

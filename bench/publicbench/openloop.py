@@ -9,6 +9,9 @@ its open-loop bus mode (SR_OPEN, mode 3), on string 1 through motor_ctrl (user, 
     python3 -m publicbench.openloop --powercycle 5      + 5 power cycles: it asks you to switch the
                                                         motor's 24 V off and on, and waits
     python3 -m publicbench.openloop --listen            + a listening pass: it asks you each step
+    python3 -m publicbench.openloop --endure 300 --down 5 --up 3 --dl-open 1.5 --endure-ma 1400
+                                                        ONLY the endurance test: 300 lever presses,
+                                                        raise and lower in turn, nothing corrected
     python3 -m publicbench.openloop --report            the runs logged so far
     python3 -m publicbench.openloop --sim               the same code against publicbench.sim
 
@@ -29,6 +32,13 @@ an encoder we can still read, so it measures the MOTOR and STRING half of both, 
              motor's own driver pulls it back when the coils come on.      -> GATE 1 (analogue)
   powercycle 24 V off and on (prompted): the settle, and the jump when the driver starts at its
              own phase, which is what a phase restore has to undo.         -> GATE 1 (size)
+  endure     DOES OPEN TUNING HOLD OVER A GIG (user, 2026-12-07)? N presses, a raise to --up and
+             back, then a lower to --down and back, at one current, and NOTHING corrected from the
+             encoder: every target is sent on the board's own axis as an encoderless driver would
+             send it. The encoder only watches. Logged per press: where open came back to. A lost
+             step group (4 full steps, about 0.04 mm) never comes back, so the test STOPS at the
+             first one and says which press. --check holds at the top and the bottom first, for a
+             tuner. --dl-open is this string's stretch slack to open (mm), which sets the throws.
   listen     open-loop standstill noise at each current, by ear (prompted): the reason for the
              change (only coils OFF was quiet in closed loop, 2026-11-19).
 Every number is appended to ~/openloop.jsonl.
@@ -87,11 +97,15 @@ def cents(counts: float) -> float:
 class Rig:
     """String 1's motor in SR_OPEN, every move kept inside start +- a whole tone."""
 
-    def __init__(self, link, can_id=1, raise_sign=RAISE_SIGN, semitones=SEMITONES):
+    def __init__(self, link, can_id=1, raise_sign=RAISE_SIGN, semitones=SEMITONES, down=None, up=None,
+                 dl_open=DL_OPEN):
         self.link, self.m = link, servo.Servo(link, can_id)
         self.sign = raise_sign
-        self.lo, self.hi = sorted((raise_sign * throw_counts(-semitones),
-                                   raise_sign * throw_counts(semitones)))
+        down, up = (semitones if down is None else down), (semitones if up is None else up)
+        k = dl_open / DL_OPEN                       # throw_counts is pedaldrive's string; this one's stretch
+        self.t_up, self.t_down = raise_sign * throw_counts(up) * k, raise_sign * throw_counts(-down) * k
+        self.lo, self.hi = sorted((int(round(self.t_down)), int(round(self.t_up))))
+        self.t_up, self.t_down = (float(self.hi), float(self.lo)) if self.t_up > self.t_down else (float(self.lo), float(self.hi))
         self.home = None                # encoder counts at the start
         self.off = 0.0                  # encoder - axis, as last measured
         self.sent = []                  # every target sent, in encoder counts from home
@@ -136,11 +150,12 @@ class Rig:
                         % (rel, self.lo, self.hi))
         return rel
 
-    def move(self, rel: float, rpm: int, acc: int) -> dict:
-        """One absolute move to `rel` (encoder counts from home), polled the whole way."""
+    def move(self, rel: float, rpm: int, acc: int, blind: bool = False) -> dict:
+        """One absolute move to `rel` (encoder counts from home), polled the whole way. blind: the
+        target goes out on the offset as it was when the endurance test began, never re-measured."""
         self.check(rel)
         a = self.where()
-        axis = int(round(self.home + rel - self.off))
+        axis = int(round(self.home + rel - (self.off0 if blind else self.off)))
         self.sent.append(rel)
         n0 = len(self.link.rx)
         seq = self.m.move_abs(axis, rpm, acc)
@@ -151,7 +166,8 @@ class Rig:
         time.sleep(SETTLE)
         fin = [self.where() for _ in range(5)]
         got = st.mean(fin)
-        self.off = (self.home + got) - axis
+        if not blind:
+            self.off = (self.home + got) - axis
         frames = self.link.rx[n0:]
         t0 = self.link.sent.get(seq)
         enc = [(t, c - self.home) for t, c in self.m.positions(frames)]
@@ -218,6 +234,38 @@ class Rig:
                       % (ma, rpm, acc, "%.1f" % (1e3 * st.mean(t9)) if t9 else "-",
                          sum(abs(x["steps_lost"]) for x in r),
                          "  STALLED, not repeated" if r[-1]["stalled"] else ""), flush=True)
+        self.current(servo.DEFAULT_MA)
+        return rows
+
+    def t_endure(self, n, ma, rpm, acc, check=False):
+        """n presses, raise and lower in turn, blind (see the module's text). Stops at the first
+        lost step group: the shaft is then 4 full steps off for good."""
+        self.current(ma)
+        time.sleep(0.3)
+        self.move(0, LAG_RPM, LAG_ACC)
+        self.off0 = self.off
+        if check:
+            for t, name in ((self.t_up, "TOP of the raise"), (self.t_down, "BOTTOM of the lower")):
+                self.move(t, rpm, acc, blind=True)
+                input("  holding at the %s: check the pitch, then press Enter: " % name)
+                self.move(0, rpm, acc, blind=True)
+        rows = []
+        for k in range(n):
+            t = self.t_up if k % 2 == 0 else self.t_down
+            out = self.move(t, rpm, acc, blind=True)
+            back = self.move(0, rpm, acc, blind=True)
+            rows.append(dict(press=k + 1, raise_=k % 2 == 0, ma=ma, out=out["miss"], open=back["miss"],
+                             t90=out["t90"]))
+            if (k + 1) % 20 == 0:
+                last = [r["open"] for r in rows[-20:]]
+                print("  press %4d: open came back %+.0f..%+.0f counts (%+.2f..%+.2f model cents)"
+                      % (k + 1, min(last), max(last), cents(abs(min(last))) * (1 if min(last) >= 0 else -1),
+                         cents(abs(max(last))) * (1 if max(last) >= 0 else -1)), flush=True)
+            if max(abs(out["miss"]), abs(back["miss"])) > 3 * STEP:
+                rows[-1]["lost"] = True
+                print("  press %d (%s): LOST STEPS, the shaft is %+.0f counts (%.1f full steps) off; stopped"
+                      % (k + 1, "raise" if k % 2 == 0 else "lower", back["miss"], back["miss"] / STEP), flush=True)
+                break
         self.current(servo.DEFAULT_MA)
         return rows
 
@@ -393,7 +441,7 @@ def run(o, link=None) -> dict:
     if own:
         from .link import MotorCtrlLink
         link = MotorCtrlLink()
-    rig = Rig(link, o.id, o.raise_sign)
+    rig = Rig(link, o.id, o.raise_sign, down=o.down, up=o.up, dl_open=o.dl_open)
     was = None
     if hasattr(link, "ask"):
         try:
@@ -405,7 +453,7 @@ def run(o, link=None) -> dict:
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     rec = dict(label=o.label, when=time.strftime("%Y-%m-%d %H:%M:%S"), raise_sign=o.raise_sign,
                travel=(rig.lo, rig.hi))
-    only = set(o.only.split(",")) if o.only else set(TESTS)
+    only = set(o.only.split(",")) if o.only else (set() if o.endure else set(TESTS))
     try:
         rig.enable(False)
         rig.mode(servo.SR_OPEN)
@@ -416,7 +464,7 @@ def run(o, link=None) -> dict:
         time.sleep(0.3)
         rig.home = rig.enc()
         rig.off = 0.0
-        print("SR_OPEN, %d mA; start %d counts; travel %+d..%+d counts (a whole tone each way)"
+        print("SR_OPEN, %d mA; start %d counts; travel %+d..%+d counts"
               % (servo.DEFAULT_MA, rig.home, rig.lo, rig.hi), flush=True)
         # the encoder must still read in open loop, or nothing here means anything
         sanity = rig.move(rig.hi / 4, 300, 230)
@@ -430,6 +478,11 @@ def run(o, link=None) -> dict:
         if "speed" in only:
             print("speed: whole tones at %s mA" % ",".join(map(str, o.speed_ma)), flush=True)
             rec["speed"] = rig.t_speed(o.reps, o.speed_ma)
+        if o.endure:
+            print("endure: %d presses, %g down / %g up, %d mA, %d rpm acc %d, blind"
+                  % (o.endure, SEMITONES if o.down is None else o.down, SEMITONES if o.up is None else o.up, o.endure_ma, o.endure_rpm,
+                     o.endure_acc), flush=True)
+            rec["endure"] = rig.t_endure(o.endure, o.endure_ma, o.endure_rpm, o.endure_acc, o.check)
         if o.reenable:
             print("reenable: coils off/on, power on", flush=True)
             rec["reenable"] = rig.t_reenable(o.reenable)
@@ -482,6 +535,20 @@ def summary(rec):
             if rs:
                 print("  %4d %4d %3d   %s   %d" % (ma, rpm, acc, "%6.1f / %6.1f" % (1e3 * st.mean(t9), 1e3 * max(t9))
                                               if t9 else "     -        ", sum(abs(r["steps_lost"]) for r in rs)))
+    if rec.get("endure"):
+        rs = rec["endure"]
+        for name, sel in (("after a raise", True), ("after a lower", False)):
+            xs = [r["open"] for r in rs if r["raise_"] == sel]
+            if xs:
+                h = max(1, min(20, len(xs) // 2))
+                print("  endure, open %s: %d presses, mean %+.1f, range %+.0f..%+.0f counts; first %d mean %+.1f, "
+                      "last %d mean %+.1f (creep %+.1f counts = %+.2f model cents)"
+                      % (name, len(xs), st.mean(xs), min(xs), max(xs), h, st.mean(xs[:h]), h, st.mean(xs[-h:]),
+                         st.mean(xs[-h:]) - st.mean(xs[:h]),
+                         cents(abs(st.mean(xs[-h:]) - st.mean(xs[:h]))) * (1 if st.mean(xs[-h:]) >= st.mean(xs[:h]) else -1)))
+        lost = [r for r in rs if r.get("lost")]
+        print("  endure: %s" % ("LOST STEPS at press %d of %d" % (lost[0]["press"], len(rs)) if lost
+                                else "no lost steps in %d presses at %d mA" % (len(rs), rs[0]["ma"])))
     for k in ("reenable", "powercycle"):
         if rec.get(k):
             print("  %s: %s" % (k, ", ".join("%+.0f/%+.0f" % ((r.get("settle"), r.get("back")) if k == "reenable"
@@ -499,6 +566,15 @@ def parser():
     a.add_argument("--reps", type=int, default=3)
     a.add_argument("--speed-ma", type=lambda v: [int(x) for x in v.split(",")], default=[servo.DEFAULT_MA],
                    metavar="MA[,MA]", help="working current(s) for the speed test, e.g. 1400,1000")
+    a.add_argument("--endure", type=int, default=0, metavar="N", help="N lever presses, blind; runs alone "
+                   "unless --only is given too")
+    a.add_argument("--endure-ma", type=int, default=servo.DEFAULT_MA)
+    a.add_argument("--endure-rpm", type=int, default=LAG_RPM)
+    a.add_argument("--endure-acc", type=int, default=LAG_ACC)
+    a.add_argument("--check", action="store_true", help="endure: hold at the top and the bottom first")
+    a.add_argument("--down", type=float, default=None, help="semitones of lower (default: a whole tone)")
+    a.add_argument("--up", type=float, default=None, help="semitones of raise (default: a whole tone)")
+    a.add_argument("--dl-open", type=float, default=DL_OPEN, help="this string's stretch, slack to open, mm")
     a.add_argument("--reenable", type=int, default=0, metavar="N")
     a.add_argument("--powercycle", type=int, default=0, metavar="N")
     a.add_argument("--listen", action="store_true")
