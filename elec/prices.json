@@ -303,13 +303,14 @@
       "what": "The nut end's GREEN, one per string: the 4 mm 304 crown plate the string breaks over, rigid (no blade), its underside the 14 deg incline on the shoe; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_shoe": {
-      "usd": 0.42,
-      "verified": "m",
+      "usd": 0.34,
+      "verified": "v",
       "per_instrument": 10,
       "qty": 100,
       "vendor": "JLCCNC (sheet metal)",
+      "date": "2026-12-08",
       "sku": "nut_shoe (nut_flex_study.shoe)",
-      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering. 2026-12-08: the screw's slot is 2.5 longer (nut_flex_study.SLOT_OVER 3.0, was 0.5); the ten shoes cut 2026-11-25 have the short one. Re-quote from the STEP.",
+      "order": "100 x laser-cut 304, 4 mm, no finish: $34.00 (instant quote read on the sheet-metal quote page 2026-12-08 from the current model's STEP, the screw's slot 2.5 longer: nut_flex_study.SLOT_OVER 3.0, was 0.5; nothing ordered, nothing put in the cart). Shipping on jlccnc_shipping. WAS an estimate, $0.42, an even split of the 2026-11-20 cart's four plate kinds. The ten shoes cut 2026-11-25 have the short slot.",
       "what": "The nut end's SHOE, one per string: the 4 mm 304 wedge the clamp screw pulls under GREEN, its square nut in a window; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_datum": {
