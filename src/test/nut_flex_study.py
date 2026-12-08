@@ -173,11 +173,12 @@ def solve_layout():
     L["XJ1"] = L["XD1"] - RD                       # flat of the datum starts here
     L["XJ0"] = L["XJ1"] - JAW_L
     L["XJC"] = 0.5 * (L["XJ0"] + L["XJ1"])
-    # THE DATUM IS THE JAW'S LENGTH (user, 2026-12-08: "we can trim to 32"; it is machined at JLCCNC now, not
-    # cut from 1-1/2 stock): the 6 the stock left over hung -X of the jaw, pressing on nothing, over the tails.
-    # The bench's hot-rolled bar keeps the stock's width (DATUM_X_STOCK).
+    # THE DATUM KEEPS THE STOCK'S 1-1/2 ALONG X, machined or not (user, 2026-12-08: trimmed to the jaw's 32 it
+    # bowed more -- the bar's levelling force at fret 1 went 0.98 -> 1.17 N -- and "I prefer to keep it under
+    # 1 N"; thicker instead is out: "I would prioritize keeping the Z extent"). Under 1 N needs >= 37.3.
     L["DATUM_X_STOCK"] = (L["XD1"] - STOCK_W, L["XD1"])
-    L["DATUM_X"] = (L["XJ0"] - 0.5, L["XD1"])
+    L["DATUM_X_JAW"] = (L["XJ0"] - 0.5, L["XD1"])                 # the 32 trim, for quotes only
+    L["DATUM_X"] = L["DATUM_X_STOCK"]
     return L
 
 

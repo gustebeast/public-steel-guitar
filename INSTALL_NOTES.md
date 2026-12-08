@@ -3487,5 +3487,5 @@ Owner: 3 mm on the datum's top edges so it is comfortable under the hand, and th
 - **Re-quote the datum and the floor at JLCCNC before ordering:** both changed after the 2026-12-07 quote.
 - **The wood bench is NOT changed:** its two hand-drilled bars keep the old hole positions and square edges, the cradles printed 12-07 and the bench housing fit them (`nut_flex_study.X_TIES_BENCH`). `tools/dp_holes.py` checks the press against those.
 - **Standoffs go in with a corner toward the bridge** (instrument and bench): the hex pockets were turned so they close as a peak in the print.
-- **The instrument's datum is 32.0 mm along X** (was the stock's 38.1): the jaw's length. The 6 mm left over hung behind the jaw over the string tails and pressed on nothing. Narrower, it bows more under all ten clamps: the tone bar's extra force to level the strings at fret 1 is 1.17 N (was 0.98; the limit set is 1.5), its stress 131 MPa (was 110; 164 allowed). The bench datum stays 38.1.
+- **The instrument's datum stays 38.1 mm along X and 12.7 thick.** A trim to the jaw's 32 mm was tried the same day and undone: it raised the tone bar's levelling force at fret 1 from 0.98 to 1.17 N, and the owner wants it under 1 N without a thicker bar.
 
