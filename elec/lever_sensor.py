@@ -987,11 +987,11 @@ BOARD_NOTES = {
         },
         # The manual review, 2026-10-04. Each entry is the evidence, not a tick. Left OPEN on
         # purpose: M35 (errata)
-        # and the order-time items M12, M37, M42. M11 (the fit in the housing) and M30 (the order page walk)
-        # were of the 67 mm board with its terminals on the top edge; both are OPEN again for the back to back
-        # board of 2026-12-08: M11 until branner measures it in the remodelled housing, M30 until the page is
-        # walked with this package.
+        # and the order-time items M12, M37, M42. M30 (the order page walk) was of the 67 mm board with its terminals
+        # on the top edge: OPEN again until the page is walked with the back to back board's package. M11 was
+        # measured again by branner on 2026-12-08.
         "manual": {
+            "M11": "Measured by branner in the remodelled lever v2 housing (agent/branner-bodyx 68a8135e, this board's geometry, 2026-12-08), solder taken as a 0.7 radius cylinder to the full 2.2 behind the board at both rows. Overlap: lever_v2 self check at rest, quarter, half, three-quarter and full throw and folded, 0 bad for knee, pedal and vertical; housing x board and cap x board 0.000 mm3, standard and mirrored housings. Tails: one window through the +Y wall for both rows; to the adjustment rod's thread 0.73 mm with the rod centred, 0.53 at the block's real play (0.33 with the rod 0.4 toward the wall); to the main spring block's lug 1.86 at the knee's worst throw (pedal 2.58, vertical 3.66) after the rail was shortened 28.5 -> 26.1. No contact at any throw. Plugs: J1's stands past the far end to x -62.35 beside the cap, between the cap's two corner stops (0.4 clear of J1's body each side); J2's lies on the board. Order: board in under the clips, then the cap, then the plugs. Next unit: plug top 2.3 mm from the next housing at the 62 pitch, 2.7 at 62.4; width 59.7 of 62. Vertical lever: the same board and window. Limits: no tail longer than 2.2 behind the board; spring blocks printed before 2026-12-08 have the long rail and must not be used with this board (INSTALL_NOTES)",
             "M29": "A12 on the kept board (quality 2026-12-08, the 62 mm back to back board, 0 FAIL) against JLCPCB's standard 4-layer 1 oz table (the tool's table of 2026-10-04; re-read on order day): narrowest track 0.152 mm (minimum 0.09), smallest via 0.25 mm hole with a 0.125 mm ring (73 vias under 0.30 mm: the fab's surcharged size, select it on the order), plated-hole ring 0.25 mm, silk text 1.27 mm at least with its thinnest ink 0.150 mm, lines 0.15 mm. Tombstoning: every part is on the front and F.Cu carries no pour (the GND pours are on In1.Cu and B.Cu), so no small two-pad part has one pad in a plane (read from the board with pcbnew 2026-12-04; the same stack and pours on 2026-12-08).",
             "M35": "read 2026-10-05. " + 'WCH publishes no errata sheet: its product page lists the datasheet and the reference manual (CH32FV2x_V3xRM) and nothing else, read 2026-10-05. ' + "(CH32V203: same "
                    "manual.) The other parts were not searched for errata sheets",
