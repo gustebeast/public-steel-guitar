@@ -3491,3 +3491,14 @@ Owner: 3 mm on the datum's top edges so it is comfortable under the hand, and th
 - **The instrument's floor bar is 12.8 mm thick** (was the stock's 12.7; 16 beads, owner). Its top is where it was; its underside, its pocket and the endplate's underside are 0.1 lower. Still 38.1 along X. The bench's floor stays the 12.7 stock bar (0.1 more room under it in the bench housing if that is printed again; the housing already exported fits it as before).
 - **The instrument's floor bar is 37.6 mm along X** (was the stock's 38.1; 47 beads, as the datum; owner). The 0.5 came off its +X end, so its pocket's stop and the endplate's lower +X face are 0.5 further -X. It needs 37.34 (1.0 past a shoe at its furthest). The bench's floor stays the 38.1 stock bar and the bench housing keeps the pocket for it.
 
+## Lever v2: the 62 mm sensor board, terminals back to back (2026-12-08)
+
+Owner: the board lies flat on the housing's face, no axle change, open pockets for the solder tails accepted, no solder may touch an adjustment rod.
+
+- **Board:** 62 x 16.9 (was 67), from x -55 to +7 in the lever's frame; its far end is 8 mm onto the cap's side. It still slides in along +X under the clips to the stop at the front.
+- **Terminals:** the input terminal's mouth is on the board's far end and its plug stands 7.3 mm past it, beside the cap; the output terminal's plug lies on the board toward the axle. Put the board in BEFORE the plugs.
+- **Solder tails:** both rows of four stand through one window in the housing's board-side wall, just ahead of the cap, into the main spring lane. Trim no tail longer than 2.2 mm behind the board. At the longest tail the adjustment rod is 0.7 mm away (0.3 with the rod pushed hard toward the wall).
+- **Main and half spring blocks:** the rail is 26.1 mm long (was 28.5). Blocks printed before this date are too long for this board: at full knee throw the old rail reached the solder tails.
+- **End cap:** two corner stops close the board's far end, above and below the input terminal (was a full tab). The cap goes on after the board, as before.
+- **Width:** unchanged, 59.7 of 62 mm; 2.3 mm between a plug and the next unit at 62 pitch, 2.7 at 62.4.
+

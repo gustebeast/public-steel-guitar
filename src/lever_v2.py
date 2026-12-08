@@ -130,7 +130,11 @@ ARM_FULL_Z = -17.0                           # from here down the arm is its who
 
 BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
 SEAT_D = 1.5
-RAIL_L, LUG_L = 28.5, 6.0
+RAIL_L, LUG_L = 26.1, 6.0                    # RAIL_L was 28.5 until 2026-12-08: the 62 mm board's J2 solder tails stand
+                                             # through the +Y wall at x -43.4 (TAIL_ROWS), where the main block's lug
+                                             # arrived at the knee's full throw (its -X end at x -43.24). Three beads
+                                             # shorter it stops at x -40.84, 1.8 clear of a tail's solder. The rod runs
+                                             # 13 past its insert either way
 START = {"main": 0.0, "half": 15.0}          # where each lane's force starts, deg (shown)
 SIDE = {"main": 1.0, "half": -1.0}           # its side in Y
 PRELOAD = {"main": 2.85, "half": 5.16}         # each spring's squeeze at rest, mm (shown)
@@ -431,9 +435,9 @@ def _apron(x0: float, x1: float) -> cq.Workplane:
     return box_at(x1 - x0, 2 * B, -Z_TOP - Z_BOT + 0.01, x=(x0 + x1) / 2, y=HOUS_HW - B, z=(Z_BOT - Z_TOP) / 2)
 
 
-def _board_hold(x0: float, x1: float, hooks, groove_d=None) -> tuple:
+def _board_hold(x0: float, x1: float, hooks) -> tuple:
     """(what to add, what to cut) on the +Y face from x0 to x1: the clips over the board's top and bottom edges
-    in the x spans `hooks`, the tails' groove."""
+    in the x spans `hooks`, the tails' window (TAIL_ROWS) where it falls between x0 and x1."""
     t, reach, c = LIP
     y0, y1 = HOUS_HW, HOUS_HW + PCB_T + c + t                  # the face; the lip's outside
 
@@ -447,11 +451,13 @@ def _board_hold(x0: float, x1: float, hooks, groove_d=None) -> tuple:
         for top in (True, False):                              # body and its plug fill the face's whole height
             e = ell(xa, xb, top)                               # (10.1 + 7.3 of 16.9 + a bead), so no lip passes them
             add = e if add is None else add.union(e)
-    g0, g1, gd = TAIL_GROOVE
-    gd = gd if groove_d is None else groove_d
-    xg = min(x1, -RING[0] / 2 - 1.5)
-    cut = box_at(xg - x0 + 0.02, gd + 0.01, g1 - g0, x=(x0 + xg) / 2 - 0.01, y=HOUS_HW - gd / 2, z=(g0 + g1) / 2)
-    return add, cut
+    za, zb = TAIL_Z[0] - TAIL_SIDE, TAIL_Z[-1] + TAIL_SIDE
+    xa, xb = max(x0, TAIL_ROWS[0] - TAIL_SIDE) - 0.01, TAIL_ROWS[1] + TAIL_SIDE
+    zm, hz = (za + zb) / 2, (zb - za) / 2
+    # a pentagon in XZ: square to xb, then the gable (it closes over the build, +X)
+    cut = (cq.Workplane("XZ").polyline([(xa, za), (xb, za), (xb + hz, zm), (xb, zb), (xa, zb)]).close()
+           .extrude(-(TAIL_DEPTH + 0.01)).translate((0, HOUS_HW - TAIL_DEPTH, 0)))
+    return add, (cut if x1 > xa else None)
 
 
 def housing(vert: bool = False) -> cq.Workplane:
@@ -481,7 +487,7 @@ def housing(vert: bool = False) -> cq.Workplane:
             h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
                                y=k * (BAY_HW + REST_KEY) / 2, z=(Z_TOP + zr) / 2))
         h = _with_jacks(h.mirror("XY").union(_rails(True)).union(_apron(X_LANE0, X_FRONT)), True)
-    add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X, VERT_GROOVE if vert else None)
+    add, cut = _board_hold(X_LANE0, BOARD_X[1] + LIP[2], HOOKS_X)
     h = h.union(add).cut(cut)
     # the board's stop at its +X end: a bead on the face
     return h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
@@ -506,12 +512,20 @@ def cap(vert: bool = False) -> cq.Workplane:
         c = c.mirror("XY").union(_apron(BOARD_X[0] - LIP[2], X_LANE0))
     else:
         c = _with_jacks(c, False)
-    add, cut = _board_hold(BOARD_X[0] - LIP[2], X_LANE0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),),
-                           VERT_GROOVE if vert else None)
+    add, _ = _board_hold(BOARD_X[0] - LIP[2], X_LANE0 - 2.0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),))
+    # THE BOARD'S -X END: J1's mouth is ON it (its body HDR[0] along z about the rows' middle, its plug standing
+    # PLUG[0] past the end), so the end is closed by two CORNER STOPS, above and below the terminal, not a full tab
     xt = BOARD_X[0] - LIP[2]
-    tab = box_at(B, PCB_T + LIP[2] + B + 0.01, Z_TOP - Z_BOT, x=xt - B / 2, y=HOUS_HW + (PCB_T + LIP[2] + B) / 2 - 0.005,
-                 z=(Z_TOP + Z_BOT) / 2)
-    return c.union(add).union(tab).cut(cut)
+    zc = (TAIL_Z[0] + TAIL_Z[-1]) / 2
+    c = c.union(add)
+    for za, zb in ((Z_BOT, zc - HDR[0] / 2 - END_STOP_CLR), (zc + HDR[0] / 2 + END_STOP_CLR, Z_TOP)):
+        c = c.union(box_at(B, PCB_T + LIP[2] + B + 0.01, zb - za, x=xt - B / 2, y=HOUS_HW + (PCB_T + LIP[2] + B) / 2 - 0.005,
+                           z=(za + zb) / 2))
+    # J1's row is 0.9 from the cap's face and its lands' solder reaches 0.05 past it: the tails' window runs
+    # CAP_TAIL into the cap, three layers off its bed face (PRINT_UP_CAP)
+    za, zb = TAIL_Z[0] - TAIL_SIDE, TAIL_Z[-1] + TAIL_SIDE
+    return c.cut(box_at(CAP_TAIL + 0.01, TAIL_DEPTH + 0.01, zb - za, x=X_LANE0 - CAP_TAIL / 2 + 0.005,
+                        y=HOUS_HW - TAIL_DEPTH / 2, z=(za + zb) / 2))
 
 
 # THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
@@ -783,16 +797,26 @@ MAG_BACK = 0.3
 MAG_Y0 = HOUS_HW + BOARD_GAP - MAG_BACK - MAGNET[1]       # 20.5: the magnet's inner face = the dowel's end
 RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stands this far out of the +Y bearing
 BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
+CAP_TAIL = 0.6                               # the tails' window, on into the cap
+END_STOP_CLR = 0.4                           # the corner stops off J1's body, in z
 CAP_CLIP = 6.0                               # the cap's clips: this much of the board's -X end, top and bottom
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
-TAIL_GROOVE = (1.1, Z_TOP - B, 2.8)                # the groove: z from, z to, deep. Tails: 2.5 at most, rows 0.7..4.4 under
-                                             # the board's top edge. z 1.1 keeps a bead over the rail's cavity
+# THE TAILS' WINDOW (2026-12-08, bronner's 62 x 16.9 board, owner: "Let's go flat, no axle change", open pockets
+# accepted, no solder on the adjustment rod, plastic may be removed). The two terminals lie back to back along the
+# board; their pin rows are at TAIL_ROWS, four pins each at TAIL_Z, tails 1.9 nominal and 2.2 at most behind the
+# board's back. Both rows are over the HOUSING's last 4.6 before the cap, so ONE window through the +Y wall takes
+# them: open at the housing's -X end (its bed, PRINT_UP +X), closed by a 45 degree gable at +X. Under z 0.3 it
+# opens into the main lane's cavity (the wall is 1.6); above, it is a pocket TAIL_DEPTH deep in the band.
+TAIL_ROWS = (-46.1, -43.4)                   # J1 (in, mouth on the board's -X end), J2 (out, mouth +X)
+TAIL_Z = (-6.46, -3.92, -1.38, 1.16)
+TAIL_DEPTH = 2.6                             # the longest tail + 0.4
+TAIL_SIDE = 1.2                              # the window past a pin's axis: a 1.4 hole's 2.0 land and its fillet + 0.2
 HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 3.12: magnet face to the sensing point
 HDR_X0, HDR_GAP = -16.18, 0.68                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
-BOARD_X = (-60.0, 7.0)                       # 67 long (bronner 12-03: it would not place at 60): 13 onto the cap's side, its +X end
-                                             # on the stop a bead short of the housing's front
+BOARD_X = (-55.0, 7.0)                       # 62 long (bronner 2026-12-08, the terminals back to back; was 67): 8 onto
+                                             # the cap's side, its +X end on the stop a bead short of the housing's front
 
 
 RING_SEAT_D = 5.4                            # the ring's foot: on the 694's INNER race only (it turns with the axle)
@@ -840,7 +864,7 @@ def sensor_board(view: bool = False):
     tail = BG.BOARDS.TAIL["DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads"]
     w = w.cut(box_at(200.0, 10.0, 200.0, y=BOARD_Y - tail - 5.0))
     bb = w.val().BoundingBox()
-    assert bb.ymin > BOARD_Y - TAIL_GROOVE[2] and bb.ymax < BOARD_Y + PCB_T + PLUG[1] + 0.05, "parts off the board's outer face: y %.2f..%.2f" % (bb.ymin, bb.ymax)
+    assert bb.ymin > BOARD_Y - TAIL_DEPTH and bb.ymax < BOARD_Y + PCB_T + PLUG[1] + 0.05, "parts off the board's outer face: y %.2f..%.2f" % (bb.ymin, bb.ymax)
     return w
 
 
