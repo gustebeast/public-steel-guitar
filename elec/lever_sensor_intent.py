@@ -53,6 +53,9 @@ REG = {     # named by what is in them; the clip strips are keepouts
     "sensor": [[-X1 + 0.5, -Y1], [JX0 - 0.3, -Y1], [JX0 - 0.3, Y1], [-X1 + 0.5, Y1]],
     "supply": [[JX1 + 0.6, -Y1], [X1 - 1.5, -Y1], [X1 - 1.5, Y1], [JX1 + 0.6, Y1]],
 }
+if notes.get("b2b_field_x1") is not None:      # TRIAL (LEVER_B2B): one field, from the axle end to the inner plug's run
+    _f = [[-X1 + 0.5, -Y1], [notes["b2b_field_x1"] - 0.3, -Y1], [notes["b2b_field_x1"] - 0.3, Y1], [-X1 + 0.5, Y1]]
+    REG = {"sensor": _f, "supply": _f}
 for n, p in REG.items():
     r("region", "floorplan field", "hand", name=n, poly=p, exclusive=False)
 r("in_region", "the supply, the downstream switch and the transceiver, where J1 is: off the sensor, "
