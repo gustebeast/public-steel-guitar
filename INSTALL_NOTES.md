@@ -3448,3 +3448,25 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 - **Use:** saddle it on the spring from above, mouth down, so the crown sits between the bumps. Both grip walls disappear inside it and each end touches a flange: flange face to flange face is 110.1 mm. The keyplate then stops 16.5 mm from the endplate (15.5 after the half-turn back-off).
 - **A gauge of the first kind** can be kept: saw it to 100.5 mm. Resting on the bumps' ends it then sets the same position.
 - **Checked:** `py -3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).
+
+## Lever sensor boards from 2026-12-08 on: the two plugs lie along the board
+
+This replaces the mounting and wiring points of the 2026-12-03 section for the board as drawn now
+(62.0 x 16.9, was 67.0). The other points there still hold (IN and OUT differ, no terminator
+switch, do not mix lever and motor plugs).
+
+- **The terminals.** They lie back to back at the board's end away from the axle. **IN** (J1)
+  opens past that end of the board; **OUT** (J2) opens toward the axle and its plug lies on the
+  board. Both names are printed above the headers, a `1` marks way 1 at each (bottom at IN, top
+  at OUT, because the two are turned opposite ways), and one key between the sensor parts and
+  OUT reads `PLUG 1 5V 2 GND 3 H 4 L` for both.
+- **Nothing hangs below the board.** The leads leave along the board's length, so the same board
+  goes on the vertical lever's mirrored housing.
+- **Mounting.** Still bare-back on the housing's +Y face under the clips, flat on the face. The
+  housing and end cap are being redrawn for it (the cap can no longer close the end with a full
+  tab: IN's mouth is there). Until that lands, the printed housing of 2026-12-03 does not take
+  this board.
+- **Debug pads.** Four bare pads under OUT's plug: pull that plug to reach them. Top row, left to
+  right from the sensor side: `DIO`, `CLK` (lettered under each). Bottom row: GND under DIO, RST
+  under CLK (not lettered: no room for a second row of words). They are only for a probe on the
+  bench; the board is flashed over its bus wires.
