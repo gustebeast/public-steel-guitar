@@ -41,8 +41,10 @@ from cadkit.mesh_parts import placed
 
 B = D.BEAD
 PRINT_UP_BLOCK = (0.0, 0.0, 1.0)             # the blocks lie flat
-PRINT_UP_CAP = (-1.0, 0.0, 0.0)              # the cap is built +X -> -X since it carries the jacks' tabs on its
-                                             # adjuster face: its +X face (pockets, the tongue's slot) is on the bed
+PRINT_UP_CAP = (1.0, 0.0, 0.0)               # the cap is built -X -> +X, ITS ADJUSTER FACE ON THE BED (user,
+                                             # 2026-12-08: both parts want a clear plate): that face is one plane
+                                             # (X_CAP_FACE, the jacks inside the block) and the tongue is the cap's,
+                                             # the last thing built. It was +X -> -X, the housing standing on its tongue
 PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built -X -> +X (see PRINT_UP)
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
@@ -264,6 +266,11 @@ VERT_JACK_X = sum(JOINT_VERT_X) / 2           # the vertical unit's: BETWEEN its
                                              # and not in a slot. Its tab runs from the bed (PRINT_UP: the lanes' open
                                              # end) to just past the jack, so nothing of it starts in mid-air
 assert JACK_L in D.M4_BUTTON_STOCK_L
+X_CAP_FACE = X_END - TAB[0]                  # the standard cap's adjuster face: the block runs out to where the tabs
+                                             # ended, so the jacks stand IN it and the face is flat for the bed. Every
+                                             # head's recess runs on through it (the heads sit where they did, TAB[0]
+                                             # deeper from the face). The vertical unit's cap has no jack: it ends at X_END
+JACK_HEAD_D = 8.4                            # the jack's head goes in from below, and the key after it: as the recesses
 
 
 def _jack_sites(vert: bool) -> list:
@@ -284,6 +291,8 @@ def _with_jacks(w: cq.Workplane, vert: bool) -> cq.Workplane:
     up = PRINT_UP_HOUSING if vert else PRINT_UP_CAP
     for x, y, top, tab in _jack_sites(vert):
         w = w.union(tab)
+        if not vert:                                       # in the block: the head's and the key's way up from below
+            w = w.cut(printable_bore(JACK_HEAD_D, top - TAB_T - Z_BOT + 0.5, (x, y, Z_BOT - 0.5), (0, 0, 1), up))
         w = w.cut(fitted_insert_cutter(M4, (x, y, top), (0, 0, -1), NUT, overshoot=0.2, roof=False, print_up=up))
         w = w.cut(clearance_cutter(M4, (x, y, top), (0, 0, -1), TAB_T + 0.5, overshoot=0.5, print_up=up))
     return w
@@ -400,10 +409,11 @@ REST_Z = _az1 * math.cos(math.radians(THROWS["vert"])) + X_FRONT * math.sin(math
 VERT_APRON = Z_TOP + Z_BOT                   # -5.3: the mirrored housing's bottom (-Z_TOP) to the board's (Z_BOT)
 
 
-def _whole(tees: bool = True) -> cq.Workplane:
-    """The housing as one block with every bore in it: housing() and cap() are its two halves."""
-    L = X_FRONT - X_END
-    h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + X_END) / 2, z=(Z_TOP + Z_BOT) / 2)
+def _whole(tees: bool = True, x_face: float = X_END) -> cq.Workplane:
+    """The housing as one block with every bore in it: housing() and cap() are its two halves. `x_face`: where the
+    block's -X face is (the standard cap's is X_CAP_FACE); the recesses run out to it."""
+    L = X_FRONT - x_face
+    h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + x_face) / 2, z=(Z_TOP + Z_BOT) / 2)
     if tees:
         h = h.union(_rails())
     # THE ROOF IS OPEN IN FRONT OF THE AXLE, the bay's whole width: folded, the arm's +X face lies FACE_X over
@@ -421,11 +431,11 @@ def _whole(tees: bool = True) -> cq.Workplane:
         # the tension screw: its insert (a nut: pushed -X onto the pocket's floor), its way, its recess
         p = (X_LANE0, s * LANE_Y, LANE_Z)
         h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
-        h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
-        h = h.cut(printable_bore(8.4, X_TENS_SEAT - X_END + 0.5, (X_END - 0.5, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
+        h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_LANE0 - x_face, overshoot=0.5))
+        h = h.cut(printable_bore(8.4, X_TENS_SEAT - x_face + 0.5, (x_face - 0.5, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
         # the rod: clear through the end block, its head's recess
-        h = h.cut(printable_bore(5.0, X_LANE0 - X_END + 1, (X_END - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
-        h = h.cut(printable_bore(8.4, ROD_RECESS + 0.5, (X_END - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
+        h = h.cut(printable_bore(5.0, X_LANE0 - x_face + 1, (x_face - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
+        h = h.cut(printable_bore(8.4, X_END + ROD_RECESS - x_face + 0.5, (x_face - 0.5, s * ROD_Y, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))
         # the bearing's seat, from the bay; the axle's way on through the +Y cheek only
         depth = BRG[2] + (0.0 if s > 0 else WAVE[2] - BRG_PROUD)   # +Y: hard on its shoulder; -Y: the washer behind
         # cadkit's seat cutter (user, 2026-12-08: "the bearing holes aren't using cadkit's hole cutter"): the housing
@@ -439,7 +449,7 @@ def _whole(tees: bool = True) -> cq.Workplane:
     # the end stop: its insert in the web's front (pushed -X onto its floor), its way, its head's room
     p = (X_BAY, 0.0, LANE_Z)
     h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
-    h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - X_END, overshoot=0.5))
+    h = h.cut(clearance_cutter(M4, p, (-1, 0, 0), X_BAY - x_face, overshoot=0.5))
     xt = contact_stop_tip(STOP_AT)
     h = h.cut(printable_bore(8.4, 9.5, (xt - STOP_L - HEAD_H - 4.0, 0.0, LANE_Z), (1, 0, 0), PRINT_UP_HOUSING))   # 9.5: to the vertical lever's stop (6.9 deg)
     h = h.cut(printable_bore(RING[0] + 1.0, HOUS_HW - (BRG_Y0 + BRG[2]) + 1.0, (0.0, BRG_Y0 + BRG[2] - 0.01, 0.0), (0, 1, 0), PRINT_UP_HOUSING))   # the magnet's and its ring's pocket: from the bearing's seat to the skin
@@ -481,11 +491,13 @@ def housing(vert: bool = False) -> cq.Workplane:
     big = 4 * HOUS_HW
     h = _whole(not vert).intersect(box_at(X_FRONT - X_LANE0 + 2, big, big, x=(X_FRONT + X_LANE0) / 2 + 1))
     for s in (1, -1):
-        y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
-        h = h.union(box_at(TONGUE_L + 0.01, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0], x=X_LANE0 - TONGUE_L / 2 + 0.005,
-                           y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
+        # THE TONGUE IS THE CAP'S (2026-12-08); here its pocket, open on this part's bed face. Its end is a BRIDGE
+        # in the build: 0.4 over the tongue's end, and 2.4 deep is whole layers
+        y0, y1 = s * (TONGUE_GAP - CLR), s * (TONGUE_HW + CLR)
+        h = h.cut(box_at(TONGUE_L + 2 * CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
+                         x=X_LANE0 + (TONGUE_L + 2 * CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
     x_nut = X_LANE0 + CLAMP_WALL
-    h = h.cut(clearance_cutter(M3, (X_LANE0 - TONGUE_L - 1, 0.0, CLAMP_Z), (1, 0, 0), X_END + CLAMP_L - X_LANE0 + TONGUE_L + 2.5))
+    h = h.cut(clearance_cutter(M3, (X_LANE0 - 1, 0.0, CLAMP_Z), (1, 0, 0), X_END + CLAMP_L - X_LANE0 + 2.5))
     nut = fitted_insert_cutter(M3, (x_nut, 0.0, CLAMP_Z), (1, 0, 0), NUT, roof=False)
     d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
     h = h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
@@ -513,16 +525,18 @@ def housing(vert: bool = False) -> cq.Workplane:
 def cap(vert: bool = False) -> cq.Workplane:
     """The end block: the five adjusters' heads and the clamp's in its -X face, the tension nuts in its +X face,
     the tongue's pocket."""
-    c = _whole().intersect(box_at(X_LANE0 - X_END + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + X_END) / 2 - 1,
-                                  z=(Z_TOP + Z_BOT) / 2))
+    xf = X_END if vert else X_CAP_FACE
+    c = _whole(x_face=xf).intersect(box_at(X_LANE0 - xf + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + xf) / 2 - 1,
+                                           z=(Z_TOP + Z_BOT) / 2))
     for s in (1, -1):
-        y0, y1 = s * (TONGUE_GAP - CLR), s * (TONGUE_HW + CLR)
-        # the pocket's end is a BRIDGE in the cap's build (PRINT_UP_CAP): 0.4 over the tongue's end, not 0.2 -- a
-        # bridged face wants the room, and 2.4 deep is whole layers (2.2 was not: the slicer laid it at 2.4 anyway)
-        c = c.cut(box_at(TONGUE_L + 2 * CLR + 0.5, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0] + 2 * CLR,
-                         x=X_LANE0 - (TONGUE_L + 2 * CLR - 0.5) / 2, y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
+        # the tongue, into the housing's pocket: the last thing built (PRINT_UP_CAP)
+        y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
+        c = c.union(box_at(TONGUE_L + 0.01, abs(y1 - y0), TONGUE_Z[1] - TONGUE_Z[0], x=X_LANE0 + TONGUE_L / 2 - 0.005,
+                           y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(printable_bore(WASHER[0] + 0.4, WASHER[1] + 0.1, (X_LANE0 - WASHER[1] - 0.1, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_CAP))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
+    if xf < X_END:                                         # the clamp's head sits where it did, on X_END: its way in
+        c = c.cut(printable_bore(CLAMP_HEAD[0] + 0.6, X_END - xf + 0.5, (xf - 0.5, 0.0, CLAMP_Z), (1, 0, 0), PRINT_UP_CAP))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
     if not vert:
         c = _with_jacks(c, False)
@@ -913,7 +927,7 @@ PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half",
 # (LEVER_UP); THE REST ARE MY CHOICES, for the check to have something to measure, and the model is still a layout:
 #   housing  -X -> +X, its lanes' open end on the bed: lanes, rods, rails and the board's groove are all prisms
 #            along the build; the axle's bore and the bearings' seats lie across it
-#   cap      +X -> -X, its +X face on the bed and the jacks' tabs last: every screw's way stands upright
+#   cap      -X -> +X, its adjuster face on the bed, the tongue last: every screw's way stands upright; the jacks' lie across
 #   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
 #   ring     -Y -> +Y, its coned foot down
 PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_CAP, "lv_lever": LEVER_UP,
