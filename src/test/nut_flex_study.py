@@ -703,7 +703,7 @@ def _z_holes(z0, z1, d=TS["clr"]):
 
 def standoff(x, y):
     """M3 female-female steel hex standoff, SO_L long: datum underside to the floor (its counterbore)."""
-    rot = 30.0 if SPRING == "head" else 0.0              # head: a flat faces +X (its pocket's bearing face)
+    rot = 0.0                                            # a corner points +X, as its pocket's (nut_endplate_study.hex_pocket)
     return (cq.Workplane("XY").center(x, y).transformed(rotate=(0, 0, rot))
             .polygon(6, SO_HEX / math.cos(math.pi / 6)).extrude(SO_L)
             .cut(cq.Workplane("XY").center(x, y).circle(TS["tap"] / 2).extrude(SO_L))

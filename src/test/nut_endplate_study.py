@@ -14,7 +14,7 @@ is 45 deg or a short bridge across one string slot (4.3):
     with the standoffs), on a 2.6 skin that holds the bottom tie heads in through-recesses.
   * the fingers between the string slots start over the plate pocket at 45 deg (they guide the
     shoes and GREENs in Y); the square nuts run in a band cut across them, roofed 45 deg.
-  * the standoffs stand in hex pockets, a flat facing +X (the bearing face; a short bridge in the print).
+  * the standoffs stand in hex pockets, a corner pointing +X (a peak in the print, not a bridge).
   * nothing +X of the crown: the +X face is GREEN's face (the crown's tangent) top to bottom, and the
     slots run out through it only as deep as GREEN goes: past the floor block a slot is closed under
     GREEN's underside (see slot), bridged finger to finger at the block's end.
@@ -91,8 +91,8 @@ Y_STEEL = S._bar_y() / 2 + CLR_Y                 # the floor's pocket's half wid
 Y_PLATE = S._bar_y() / 2 + CLR                   # the head plate's
 YB = Y_STEEL + W2                                # the thick band's half width
 Y_NUTS = 4.5 * S.PITCH + S.NUT_S / 2 + SLOT_CLR  # the square nuts' band
-HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (in X: a flat faces +X)
-HEX_R = HEX_A / math.cos(math.pi / 6)            # and its corner (on Y)
+HEX_A = S.SO_HEX / 2 + HEX_CLR                   # hex pocket: half across flats (on Y)
+HEX_R = HEX_A / math.cos(math.pi / 6)            # and its corner (on X: a corner points +X, see hex_pocket)
 
 
 def W(w):
@@ -182,12 +182,14 @@ def nut_band():
 
 
 def hex_pocket(x, y):
-    """A standoff's pocket: A FLAT FACES +X (user, 2026-11-23), so the string load bears on a face the
-    width of the hex's side, not on two corner lines that sink into the plastic. Corners on +-Y. In
-    the print (+X up) that flat is a ceiling: a HEX_R-long bridge, which is short."""
+    """A standoff's pocket, A CORNER POINTING +X (user, 2026-12-08: "won't it print more accurately if we
+    align them pointing up rather than having a flat top? I know it's not 45 degrees"): in the print (+X
+    up) the pocket closes as a peak, two faces 30 deg off the layers and HEX_R long, where a flat facing
+    +X (user, 2026-11-23) was a bridge that sagged onto the standoff. The string load bears on those two
+    faces, the hex's full width (2 x HEX_A) in projection: faces, not corner lines, and it centres the
+    standoff in Y. Flats on +-Y."""
     r, a = HEX_R, HEX_A
-    pts = [(x + a, y - r / 2), (x + a, y + r / 2), (x, y + r), (x - a, y + r / 2),
-           (x - a, y - r / 2), (x, y - r)]
+    pts = [(x + r, y), (x + r / 2, y + a), (x - r / 2, y + a), (x - r, y), (x - r / 2, y - a), (x + r / 2, y - a)]
     return _xy_prism(pts, S.ZF - 0.01, Z_CUT)
 
 
@@ -306,8 +308,8 @@ def report():
         f"({S.X_WALL_IN - S.X_BACK_NEW:.1f} long, open through the bed face), floor {Z_TAIL + AT[2]:.2f} world "
         f"({S.LAY['ZD'] - Z_TAIL:.2f} under the datum)",
         f"plastic +X of the crown's tangent: {X_FRONT - (S.XC + S.RC):.2f} (the +X face is GREEN's)",
-        f"walls: fingers {S.PITCH - SLOT_W:.2f}, nut band to hex {S.Y_TIE - HEX_R - Y_NUTS:.2f}, "
-        f"outer slot to hex {S.Y_TIE - HEX_R - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
+        f"walls: fingers {S.PITCH - SLOT_W:.2f}, nut band to hex {S.Y_TIE - HEX_A - Y_NUTS:.2f}, "
+        f"outer slot to hex {S.Y_TIE - HEX_A - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
         f"skin {HEAD_REC[1]:.2f}, "
         f"window top to deck top {ZT - Z_WIN[1]:.2f}, floor gable to +X face "
         f"{X_LOW - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f} (the face under GREEN, {X_FRONT - X_LOW:.2f} back, to z {Z_STEP:.2f})",
