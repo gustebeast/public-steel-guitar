@@ -87,8 +87,15 @@ def _cad(board):
     if board == "brain_board":
         # the brain board as src/new_boards_view.py draws it from the routed geom (the CM5, its
         # plugs and the endplate-reaching courtyards are separate parts and not judged here)
+        # J8 with its seated plug is drawn as its own part (src/pluggable_terminal.py), so it is added
+        # here as the connector board's are. Until 2026-12-08 the check passed without it only because
+        # J8's probe landed on U2's body, which then stood in the plug's way; U2 moved and it showed.
         from src import new_boards_view as NB
-        return NB._parts(board)
+        from src import pluggable_terminal as PT
+        sol, ink = NB._parts(board)
+        for v in PT.parts(board).values():
+            sol = sol.union(v)
+        return sol, ink
     raise KeyError(board)
 
 

@@ -45,13 +45,22 @@ for hp in notes.get("hook_patches", ()):
 # the edge): to keep the front pin row where the drivers were designed round it, the header's
 # mouth stands 1.9 past the board edge. Its body rests on the board for 8.2 of its 10.1, and the
 # plug hangs past the edge either way
+# THE PLUGS' WAY IN (owner 2026-12-08, on the lever board: "the male connector would be blocked by a component";
+# then "Yes, tall parts only"). A DB2EK plug is 13.15 long with 5.85 of it in the header and its body at board
+# level, so it starts 13.15 in front of the mouth and can tilt only a few degrees once its nose is in. In the 5.85
+# behind the seated plug, under the plug's width (4 x 2.54 + 0.6, and 0.3 a side), only 0402 parts (0.55 tall)
+# stay, and the drivers of the row in front (QFN, 0.85 tall, 11.7 from the mouth: the nose is barely in when the
+# plug is over them). The 0402s wait on a sample pair (owner: the plug's tilt is likely to clear them).
+PLUG_IN = []
 FRONT_HANG = -1.1 + 3.0
 HEADER = {}
 for m in range(1, 11):
     HEADER["J%d" % (10 + m)] = (COLS[(m - 1) % 5], ROWS[(m - 1) // 5])
 # the two light plugs, touching at 12.7 pitch as the lever board's two are (owner 2026-12-04: one plug
 # size; the 3.5 mm ones stood at the motors' 16.6)
-for j, x in (("J4", -X1 + 6.76), ("J5", -X1 + 19.46)):
+# J5 STANDS 5.2 OFF J4 SINCE 2026-12-08 (it touched): the aisle between their plugs is where motor 6's VS bulk
+# capacitor stands, out from under both plugs' way in (see PLUG_IN below)
+for j, x in (("J4", -X1 + 6.76), ("J5", -X1 + 19.46 + 5.2)):
     HEADER[j] = (x, ROWS[2])
 for j, (x, y) in HEADER.items():
     if y == ROWS[0]:
@@ -60,6 +69,7 @@ for j, (x, y) in HEADER.items():
           ref=j, edge="-Y", face=Y1, overhang=FRONT_HANG, at=x)
         continue
     r("fixed", "plug rows: mouths -Y", BR, ref=j, xy=[x, y], rot=0.0, hold="mechanical")
+    PLUG_IN.append((j, x, y, 13.15))
 
 
 # ---------------------------------------------------------------- the drivers, behind their headers
@@ -70,7 +80,9 @@ for j, (x, y) in HEADER.items():
 #   pins 4-6 (CPO-CPI across pins 4 and 5, VCP's pad straight out of pin 6, its VS pad up to a
 #   via: cb4 had VCP walled in behind pin 7's ground stub); 5VOUT's capacitor on pin 8; VCC_IO's on pin 15.
 # every chip stands 1.0 mm or more off the QFN's lands (JLC's recommended chip-QFN spacing, A34)
-CELL = {0: (2.0, -4.75, 270.0), 1: (4.7, 4.9, 0.0), 2: (4.25, -0.05, 90.0), 3: (4.25, 1.85, 90.0),
+# the VS bulk (1) stood at (4.7, 4.9) turned 0: a 1206, 1.6 tall, 8.5 from the mouth of the plug behind it and 2.3
+# under that plug's width. Turned 90 at x 8.3 it is midway between two columns, in the 3.9 mm aisle between the headers' courtyards
+CELL = {0: (2.0, -4.75, 270.0), 1: (8.3, 4.9, 90.0), 2: (4.25, -0.05, 90.0), 3: (4.25, 1.85, 90.0),
         4: (1.5, 4.7, 90.0), 5: (-4.35, 3.0, 180.0)}
 CELL_R = {0: (-5.0, -5.0, 180.0), 1: (5.0, -5.0, 0.0)}
 for m in range(1, 11):
@@ -134,9 +146,16 @@ r("in_region", "MCU, crystal, bus A, the buck and the arms: the +X column",
 for j, x in (("J2", -6.35), ("J3", 6.35)):
     r("fixed", "arm plugs at the +Y edge, mouths -Y", "owner 2026-12-04", ref=j, xy=[x, Y1 - 2.4], rot=0.0,
       hold="mechanical")
+    PLUG_IN.append((j, x, Y1 - 2.4, 12.0))        # the clamp's parts start 12.1 from these two mouths
+LOW = sorted(k for k, q in parts.items() if "0402" in q["fpid"]) + ["U%d" % k for k in range(11, 21)]
+for j, x, y, reach in PLUG_IN:
+    r("keepout", "%s's plug comes in over this strip (to %.2f in front of the mouth, its body at board level): "
+      "only 0402 parts and the drivers" % (j, reach), "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header)",
+      poly=[[x - 5.68, y - 8.9 - reach], [x + 5.68, y - 8.9 - reach], [x + 5.68, y - 8.9 - 7.3], [x - 5.68, y - 8.9 - 7.3]],
+      **{"except": LOW + [j]})
 # lettering strips the silk needs clear of parts (elec/connector_board.py _silk_fixed)
 for why, (xa, xb), (ya, yb) in (("arm plugs' names and way numbers, past the plugs' wire faces", (-12.5, 12.5), (27.6, 30.9)),
-                                ("FOOT and the light plugs' way numbers behind J5's pins", (-35.1, -26.0), (27.5, 31.1)),
+                                ("FOOT LED and the light plugs' way numbers behind J5's pins", (-28.2, -20.6), (27.0, 31.75)),
                                 ("FRET LED behind J4's way 1", (-49.7, -46.9), (27.3, 34.5)),
                                 ("the three plug keys at the +X edge", (37.5, 49.7), (-46.0, 13.5))):
     r("keepout", "silk: " + why, "bronner", poly=[[xa, ya], [xb, ya], [xb, yb], [xa, yb]])

@@ -796,6 +796,7 @@ MANUAL = {
     ),
     # fit group (2026-11-30, after the slide-in fit: src/direct_bench._ob_channel)
     "M11": (
+        "J8'S PLUG HAS A WAY IN (owner 2026-12-08: a plug must be able to come in, tall parts first). The pickup plug comes in from the +Y edge over the board: 13.15 long, 5.85 inside the header, 5.68 wide with margin. U2 (PCM1808, TSSOP-14, 1.2 tall) stood under its width 2.1 mm past the seated plug; U2 with C13 / C22 / C19 is moved 4.7 mm to +X and C21 to beside C23, so U2's body is 1.0 mm outside the plug's side (only its lead feet reach the edge of the strip) and the strip from the seated plug to the board edge holds two 0402 capacitors (C13, C22, 0.5 tall) and nothing else. The eight nets were re-routed on the kept board (0 unconnected, 0 violations). "
         "Fit, 2026-11-30. NO SCREW, by the owner's decision that day: the board slides -X along the body "
         "floor's groove with the +X endplate off, into a U off the -Y wall (a stop 0.4 mm past its -X end, "
         "0.4 mm off each face over the last 2.4 mm, floor to z -17); the endplate's pocket holds the +X end "
@@ -855,7 +856,8 @@ MANUAL = {
         "each ribbon rung 1-to-1, the jack with a plug in, J8's plug over the silk '1', the USB-C pegs)."
     ),
     "M30": (
-        "IN THE CART 2026-12-08 (owner's request; saved to the cart, not checked out, not paid), 5 boards, this "
+        "IN THE CART 2026-12-08 night as brain_board_Y37 (saved to the cart, not checked out, not paid; the older line Y34 deleted), 5 boards, THIS package: U2, C13, C19, C21, C22 moved so J8's plug has a way in, nothing else changed. Form as before: 6 layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side, edge rails by JLCPCB. BOM 144 of 144 matched, every row ticked, no shortfall. PREVIEW: opened, the moved parts NOT read one by one (the viewer would not hold a plan view); none of them was turned, only shifted, so their frames are the ones read before. QUOTE for 5: PCB $64.75, assembly $702.96, total $767.71 before shipping. Before that: "
+        "in the cart 2026-12-08 (owner's request; saved to the cart, not checked out, not paid), 5 boards, this "
         "package's files after U39 became 74LVC1G17W5-7 (C151394; C6076 was at 4 in stock for 5 needed). Form: 6 "
         "layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, "
         "Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side "
