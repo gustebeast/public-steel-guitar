@@ -3,7 +3,7 @@
     py -3.12 elec/lever_sensor_intent.py <dir>     # reads <dir>/lever_sensor.{parts,board}.json,
                                                    # writes <dir>/intent.json
 
-Frame: board centre origin, +Y up, 62.0 x 16.9. The sensor is on the axle (notes chip_on_axle_xy).
+Frame: board centre origin, +Y up, 66.0 x 16.9. The sensor is on the axle (notes chip_on_axle_xy).
 x runs to the RIGHT seen from the part face, which is lever -X (the generator's HANDEDNESS note): the
 sensor is at the left end. The two terminals lie back to back at the right end (owner 2026-12-08):
 J1's mouth on the board's end, J2's toward the sensor with its plug lying on the board. Every part
@@ -65,9 +65,11 @@ r("keepout", "J2's mated plug lies over this strip (7.3 past the open face): no 
 # the low parts stay: 0402 (0.55 at most) and the UQFN (0.55). The first board had U2, an SO-8 1.75 tall, 0.5
 # behind the seated plug and under its middle.
 STROKE, _PW = 5.85, 10.76 / 2.0 + 0.3
-LOW = sorted(x for x in HAVE if x[0] in "RC" or x == "U5")
-r("keepout", "J2's plug comes in over this strip (5.85 behind the seated plug, under its width): low parts only, "
-  "0402 and the UQFN", "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header; 10.5 tall against the "
+# 2026-12-08 night (owner: go to 66 mm): NOTHING stays. Three 0402 parts stood right behind the seated plug, where a
+# plug can tilt least (0.36 mm of socket play to clear them, against 0.2 or less anywhere else); the board is 66 long
+# so the strip is empty.
+LOW = []
+r("keepout", "J2's plug comes in over this strip (5.85 behind the seated plug, under its width): no part at all", "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header; 10.5 tall against the "
   "header's 8.1, so its body is at board level)",
   poly=[[_r0 - STROKE, -_PW], [_r0, -_PW], [_r0, _PW], [_r0 - STROKE, _PW]], **{"except": LOW + TPS + ["J2"]})
 REG["run"] =[[_r0, -Y1], [_r1, -Y1], [_r1, -0.4], [_r0, -0.4]]      # the pads in its lower part: the plugs' key is lettered above
