@@ -3598,30 +3598,27 @@ files queued.
   the endplate, light ones further along. The software is to park each keyplate from the copedent
   before the string is locked (not written yet). Until then: a string locked with its keyplate on
   the endplate gets the full 115 N.
-- **The yoke is 15 mm longer** (37.5 from the nut flange to the plate; owner 2026-12-08: "Go with
-  M3 x 50"), so the leadscrew keeps 13.5 of the nut's 15 mm of thread when the keyplate is on the
-  endplate, and all 15 from 1.5 mm into the travel. (A 5 mm longer yoke was drawn first: it left
-  3.5 mm, the spring's 115 N on under two turns.)
-- **Stack screws are M3 x 50 now** (were M3 x 35): two per string through the keyplate, yoke, nut
-  flange and collar lip. A new length to buy, 20 an instrument; part number and price not read yet.
-  The anchor ties stay M3 x 40.
-- **Everything behind the nut sits 15 mm further from the endplate**: springs, plugs, anchor plate
-  (web at x -209.7..-205.7), thrust housings and all four motor rows. The body's anchor ribs, screw
+- **The yoke is 5 mm longer** (27.5 from the nut flange to the plate), so the nut is still 3.5 mm
+  (1.75 turns) on the screw when the keyplate is on the endplate.
+- **Stack screws are M3 x 40 now** (were M3 x 35): two per string through the keyplate, yoke, nut
+  flange and collar lip. Same screw as the anchor ties, so 40 M3 x 40 an instrument and no M3 x 35.
+- **Everything behind the nut sits 5 mm further from the endplate**: springs, plugs, anchor plate
+  (web at x -199.7..-195.7), thrust housings and all four motor rows. The body's anchor ribs, screw
   bosses and motor seats move with them; the body is no longer. The last motor's driver ends at
-  x -544.2, the nut block starts past -607.
-- **Guide rods are 217.5 mm** (were 202.5): TWO from each 2 ft length of 89535K84, with ~173 left
-  over, so 7 lengths an instrument (were 5). Anything from 216 to 219 fits. The saw jig's stop moves
-  with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are too short.
-- **Leadscrews are 1 mm LONGER** at every station than the old cut lengths (the tip stands 14 back
-  for the travel, the motor end moves 15), so screws already cut to the old lengths cannot be reused.
-  Cut lengths: `py -3.12 -m src.direct_bench`.
+  x -534.2, the nut block starts past -607.
+- **Guide rods are 207.5 mm** (were 202.5): TWO from each 2 ft length of 89535K84, with ~193 left
+  over, so 7 lengths an instrument (were 5). Anything from 206 to 209 fits. The saw jig's stop moves
+  with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are 5 short of the cap's
+  lip: they still seat in the endplate but can slide back 5 mm.
+- **Leadscrews are 9 mm shorter** at every station (the tip stands back for the longer travel, the
+  motor end moves 5). Cut lengths: `py -3.12 -m src.direct_bench`. Screws already cut can be recut.
 - **Setting the screw tip:** unchanged method, with a NEW spring gauge (its length follows the new
   plug and collar): reprint it. The tip is set with the nut 0.5 mm past the end of the travel.
 - **Spring-to-spring scatter** (stock rate about +-10 %): find each string's balance point with the
   motor instead of a pull test -- pluck continuously while the motor steps the nut back and forth
   at a few positions; where reversing no longer moves the pitch, spring and string are even (owner's
   idea, 2026-12-08; not written yet).
-- **Checked 2026-12-08 (the 15 mm yoke):** see the commit; print check: yoke and plug no new
-  findings; the collar's post edge beside each insert channel is 0.56 wide over the 12 mm grip (was
-  0.81): it prints as one bead, slightly fatter than drawn, so the collar thread may run tight --
-  part of the grip trial.
+- **Checked 2026-12-08:** scoped overlap gate at the drawn pose 0 overlaps, sweep clean; both ends of
+  the travel show only the reference ghosts. Print check: yoke and plug no new findings; the collar's
+  post edge beside each insert channel is 0.56 wide over the 12 mm grip (was 0.81): it prints as one
+  bead, slightly fatter than drawn, so the collar thread may run tight -- part of the grip trial.
