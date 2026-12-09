@@ -78,8 +78,15 @@ N = D.N_STRINGS
 # to spare (E9's G#4: ~0.0-5 + 6.3 + 2.6 = ~14). It stops 1 mm short of the tightest spring's
 # coils closing (string 10, 16.6 from the slack end), where that string's screw tip meets the
 # keyplate (screw_tip: the tip is set there, 2026-11-18).
-T_TRAVEL = 15.6
-T_OPEN = D.DL_OPEN / T_TRAVEL                       # open pitch, from the slack end
+# 30 (user, 2026-12-08: "Go ahead with 30mm and assume it can handle 115N"; the 2026-12-07 spring plan): ONE
+# STIFF SPRING for every slot, and WHERE a string sits in the travel is what sets its help -- a heavy string
+# starts at the endplate, where the spring pulls hardest, a light one further along; the software parks the
+# keyplate there from the copedent before the string is locked. 15.6 could not hold both ends of the supported
+# envelope (docs/supported-strings.md). The 30 came from CALCULATED stretch (~60 % over the one string measured
+# on the bench) with 2 of winding settle and 2 of scatter allowed: the worst case for room; it may shrink.
+T_TRAVEL = 30.0
+T_OPEN = D.DL_OPEN / T_TRAVEL                       # the pose drawn as "open": DL_OPEN from the slack end (a string's
+                                                    # own open pitch is anywhere from ~4 to ~23 along the travel)
 
 # ── rows ────────────────────────────────────────────────────────────────────────────────────
 R = D.BRG688_OD / 2                                 # 8, every bend
@@ -130,6 +137,13 @@ def y_of(i: int) -> float:
 # a different SKU from the bar clamp's (two SKUs, user 2026-11-12); the spacer is shortened so
 # it bites KEY_M3_ENGAGE into the insert (user, 2026-11-12: shorten the yoke slightly).
 KEY_M3_L = 30.0
+# THE YOKE GROWS YOKE_GROW (2026-12-08, the 30 mm travel): the leadscrew's tip stands a travel and the steel
+# stack behind the yoke's +X face (screw_tip), and at slack the nut must still be on it. The old yoke left the
+# nut 1.5 OFF the screw there. +5 leaves 3.5 of thread in the nut at slack (1.75 turns under the spring's 115 N,
+# ~3 MPa on the brass) and makes the stack's screw M3 x 40 -- TIE_L's SKU, already bought; +10 would leave 8.5
+# and want M3 x 45, a new length. Everything behind the nut (springs, plugs, anchor, housings, motors) follows
+# YOKE_GROW further -X (DRIVE_DX), and the guide rods grow by it.
+YOKE_GROW = 5.0
 # THE BRASS M3 INSERT (McMaster 94459A130) IS cadkit.fasteners.M3 (user, 2026-11-17: "fitted inserts
 # should be done via cadkit and have a parameter for whether they are acting as nuts or heat set"):
 # every pocket is fitted_insert_cutter(INS, ..., HEAT_SET or NUT) and every drawn insert
@@ -145,7 +159,7 @@ PLUG_EAR_HW = INS_HEAT_D / 2 + D.BEAD               # 3.2: their bosses, ONE bea
                                                     # plugs (probe 2026-11-17), so the drop-in pocket
                                                     # takes the wall down to the least we print
 KEY_M3_ENGAGE = COL_INS[1] - 0.3                    # 4.0 of thread in the insert
-YK_H = KEY_M3_L - D.NUT_FLANGE_T - KEY_M3_ENGAGE    # 22.5: flange face -> plate's +X face
+YK_H = KEY_M3_L - D.NUT_FLANGE_T - KEY_M3_ENGAGE + YOKE_GROW   # 27.5: flange face -> plate's +X face
 # THE KEYHOLE PLATE (user, 2026-11-12: a ball end on a 2.4 printed roof is ~8 mm^2 of plastic
 # under the whole string, and the yoke's M3s threaded into plastic -- neither holds for years).
 # The roof is now a LASER-CUT 304 PLATE, 4 mm, the nut plates' sheet (one JLCCNC order): the
@@ -354,10 +368,18 @@ WIN_Z = (min(KEY_Z - KEY_D / 2, -3.2), max(KEY_Z + KEY_D / 2, 3.2))
 # less where a lowered string is lightest. The rate from the wire (music wire G 79.3 GPa; the formula
 # gives both old springs' catalogue rates to under 1 %). Peak ~56 N: ~580 MPa in the wire (Wahl, C 8.9),
 # about two thirds of music wire's extension-spring allowable at this size. Rust: a PTFE dry film.
-SPRING_OD, SPRING_WIRE = 15.875, 1.6002             # 0.625 / 0.063 in
-SPRING_ID = SPRING_OD - 2 * SPRING_WIRE             # 12.67: the seats' diameter
-SPRING_ACTIVE = 29                                  # working coils between the grips (whole turns)
-SPRING_IT = 2.32 * 4.448222                         # 10.3 N initial tension (9664K27)
+# THE STIFF SPRING (user, 2026-12-07 / 12-08: "moving the anchor and changing to a thicker spring"): McMaster
+# 9664K28, the same stock family and outside diameter one wire size up -- 0.625 in OD, 0.080 in wire, 36 in,
+# 6.45 lbf (28.7 N) initial tension, $11.29 a stick (read off their table 2026-12-07), 11 pieces a stick. 28
+# working coils: 2.28 N/mm, SPRING_F0 (115 N) with the keyplate on the endplate falling to 47 N at the end of
+# the 30 mm travel, still 18 N over the coils closing. ~590 MPa in the wire at 115 N (Wahl, C 6.8), about two
+# thirds of the allowable taken for this wire (an estimate, not McMaster's). 0.092 wire (9664K61) closes at
+# 47 N, inside the travel. THE GRIP FITS BELOW ARE THE 1.6 WIRE'S, CARRIED OVER UNTESTED (user, 2026-12-08:
+# "the exact spring grip that's not too important just try your best for now"): coupons before real parts.
+SPRING_OD, SPRING_WIRE = 15.875, 2.032              # 0.625 / 0.080 in
+SPRING_ID = SPRING_OD - 2 * SPRING_WIRE             # 11.81: the seats' diameter
+SPRING_ACTIVE = 28                                  # working coils between the grips (whole turns)
+SPRING_IT = 6.45 * 4.448222                         # 28.7 N initial tension (9664K28)
 SPRING_G = 79300.0                                  # music wire, MPa
 SPRING_K = (SPRING_G * SPRING_WIRE ** 4 / (8 * (SPRING_OD - SPRING_WIRE) ** 3)) / SPRING_ACTIVE   # 0.77 N/mm
 # THE FORCE PER STRING (user, 2026-11-11: per-position lengths). Each string's spring is set at
@@ -374,7 +396,10 @@ SPRING_K = (SPRING_G * SPRING_WIRE ** 4 / (8 * (SPRING_OD - SPRING_WIRE) ** 3)) 
 # motors and it seems very unlikely it would ever lead to a force flip"): 7.5 N under that string at
 # -3 st; only a strong-tolerance spring on a ~19 lbf wound string lowered a full 3 st comes close
 # (traditional copedents lower those 2 st at most). One plug; screws cut one length per station.
-SPRING_F = (53.0,) * 10
+# ...SUPERSEDED 2026-12-08: ONE PULL AT THE ENDPLATE, SPRING_F0, the same plug in every slot. A string's help is
+# set by where the software starts it along the travel (its lowest played note 5 % + 6 N over the spring there),
+# not by its plug's neck.
+SPRING_F0 = 115.0
 # HOW AN END HOLDS (user, 2026-11-09: "wrap the wire at the end around something"). Each seat is a
 # THREADED POST: a helical groove the spring's last GRIP_TURNS coils are screwed into (the wire
 # wraps the post, the load spread round the whole thread; its crests show between the coils).
@@ -535,10 +560,10 @@ def x_collar(t: float):
     return pb, (f0, f1), (f0 - SEAT_L, f0)
 
 
-def spring_len_open(i: int) -> float:
-    """String i's spring, end coil centre to end coil centre, at open pitch: the grips plus the
-    working coils close-wound and stretched to SPRING_F[i]."""
-    return 2 * SEAT_GRIP + SPRING_ACTIVE * SPRING_WIRE + (SPRING_F[i] - SPRING_IT) / SPRING_K
+def spring_len_slack() -> float:
+    """The spring, end coil centre to end coil centre, with the keyplate on the endplate: the grips plus the
+    working coils close-wound and stretched to SPRING_F0."""
+    return 2 * SEAT_GRIP + SPRING_ACTIVE * SPRING_WIRE + (SPRING_F0 - SPRING_IT) / SPRING_K
 
 
 def _plug_x0(i=None) -> float:
@@ -547,8 +572,8 @@ def _plug_x0(i=None) -> float:
     f0 = ANCHOR[1] + PLUG_GAP
     if i is None:
         return f0
-    free = x_collar(T_OPEN)[1][0] - SPRING_WIRE / 2 - (f0 + STOP_T + SPRING_WIRE / 2)
-    d = free - spring_len_open(i)
+    free = x_collar(0.0)[1][0] - SPRING_WIRE / 2 - (f0 + STOP_T + SPRING_WIRE / 2)
+    d = free - spring_len_slack()
     assert d >= 0, f"string {i + 1}: its spring wants {-d:.1f} more than the plain plug leaves"
     return f0 + d
 
@@ -602,7 +627,8 @@ BALL_PROUD = KEY_LOAD_T + D.STRING_NUT_D - YK_ROOF  # 1.0: a seated ball past th
 # from the plug's stop flange to the collar's, its length the span there. Assembled with no string,
 # the spring pulls the collar onto the gauge; the screw is threaded in until its tip touches the
 # keyplate's back face, backed off, the collars clamped, the gauge pulled off sideways.
-T_TIP = 1.0603                                      # where the 0.091 stainless's coils closed
+T_TIP = 1.0 + 0.5 / T_TRAVEL                        # 0.5 past the travel's end (was 1.0603, where the 0.091
+                                                    # stainless's coils closed, when the travel was 15.6)
 
 
 def screw_tip(i: int) -> float:
@@ -648,8 +674,11 @@ SLOT_APEX_X = min(X_DROP + g / 2 - math.sqrt(2) * (g / 2 + SLOT_ROOF_CLR)
 # 2026-11-13: "use the entire thing ... saves another cut"; the rod may be -5/+10 of 193.3).
 # 609.6 / 3, less the two cuts' kerf (~1 each); the stock is cut long (+ tolerance), so a piece
 # lands ROD_L .. a third (rod_l_max). Pushed home in its seat, the rest is -X: the housing's cap
-ROD_STOCK, ROD_PIECES, ROD_KERF = 609.6, 3, 1.0
-ROD_L = round((ROD_STOCK - (ROD_PIECES - 1) * ROD_KERF) / ROD_PIECES, 1)   # 202.5
+# 2026-12-08 (the 30 mm travel): the anchor stands YOKE_GROW further -X, so a third of a 2 ft length no longer
+# reaches the cap. 207.5 = the old third + the 5: TWO a 2 ft length with ~193 left over, or eight from a 6 ft
+# length (stock and price not read yet: BOM).
+ROD_STOCK, ROD_PIECES, ROD_KERF = 609.6, 2, 1.0
+ROD_L = 202.5 + YOKE_GROW                           # 207.5
 ROD_END = ROD_TIP - ROD_L                           # every string the same
 ROD_GRIP, ROD_RIB = 4.0, 0.15                       # the ribs: length at the seat's bottom, bite
 
@@ -1410,9 +1439,9 @@ assert COLLAR_SLIT_W < COL_INS[0] - 1.0, "the slot lets the insert out"
 NUT_CLOCK = 45.0                                    # the nut's holes at 0/90/180/270 (from 45/135/...)
 STACK_ANG = (0.0, 180.0)                            # the two used
 STACK_R = NUT_PCD / 2                               # 8.0: the flange's own holes
-STACK_M3_L = 35.0                                   # M3 x 35: through the whole insert. NOT 40 (tried
-                                                    # 2026-11-25 to share TIE_L's SKU): its tip reaches 5 into the
-                                                    # grip and hits the spring's coil (gate: 20 m3 <-> spring)
+STACK_M3_L = 35.0 + YOKE_GROW                       # M3 x 40 since the yoke grew 5 (2026-12-08): TIE_L's SKU.
+                                                    # (x 35 on the old yoke; 40 there reached 5 into the grip
+                                                    # and hit the spring's coil)
 CH_SKIN = D.MIN_WALL_2P                             # the sleeve's bump outside each channel
 CH_DIR = (1.0, 0.0, 0.0)                            # the insert slides +X, onto the lip
 CH_D = INS.insert_pocket_d(NUT, CH_DIR, COLLAR_UP)  # 5.5: the channel = the NUT pocket
@@ -2014,9 +2043,9 @@ def rod_cap_x() -> tuple:
 
 
 def rod_l_max() -> float:
-    """The longest rod the cap takes, pushed home in its seat: a stock third has to fit."""
+    """The longest rod the cap takes, pushed home in its seat: a cut piece (ROD_L, a little long) has to fit."""
     m = ROD_TIP - rod_cap_x()[1] - 0.3
-    assert m >= ROD_STOCK / ROD_PIECES - 0.01, (m, "a third of the stock no longer fits the cap")
+    assert m >= ROD_L + 1.0, (m, "a cut rod no longer fits the cap")
     return m
 
 

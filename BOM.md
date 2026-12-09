@@ -495,9 +495,9 @@ four legs. Cost is per instrument on a **ten-instrument order with whole packs b
 | `washer_m4_7089` | 11 | McMaster-Carr | - | $0.55 | [m] | ISO 7089 / DIN 125 M4 washer O9 x 0.8, O4.3 hole -- under the axle's end screw, 1 per sensed control x 11. Price carried at a guess; pick the SKU at purchase. |
 | `break_dowel` | 10 | McMaster-Carr | 91595A119 | $13.90 | [v] | 20 x $6.95 (pack of 5) = $139.00 for 100 needed — O4 x 4 dowel pin, 4140, round/chamfer ends -- the crowns of the printed nut-plate STAND-INS (nut_block.standin), for the bench until the steel plates arrive; the steel plate's own crown replaces it (was O2 x 4 91595A018) |
 | `nut_plate` | 10 | JLCCNC (sheet metal) | steel/nut_plate.step | $8.02 | [v] | 100 x laser-cut 304 stainless, 4 mm, no finish: parts $34.00 (material $16 + cutting $18) + UPS Express Saver DDP $46.15 = $80.15, instant quote read 2026-11-03 (final price subject to their review) — the keyhead nut plate (nut_block.plate), one per string |
-| `guide_rod_3_16` | 13 | McMaster-Carr | 89535K84 (2 ft) | $16.15 | [v] | 5 x $3.23 (2 ft length) = $16.15 for 15 rods, 13 needed — 3/16" 304 stainless rod, the direct drive's guide rods (10 own + 3 shared new rods, all the same): each 2 ft length cut into three equal pieces (~202.5), no offcut |
+| `guide_rod_3_16` | 13 | McMaster-Carr | 89535K84 (2 ft) | $22.61 | [v] | 7 x $3.23 (2 ft length) = $22.61 for 14 rods, 13 needed — 3/16" 304 stainless rod, the direct drive's guide rods (10 own + 3 shared new rods, all the same): 207.5 each since 2026-12-08 (the anchor stands 5 further -X for the 30 mm travel), two a 2 ft length with ~193 left over (was three at 202.5) |
 | `shaft_o8` | 5 | McMaster-Carr | 1272T38 (1 ft) | $30.92 | [v] | 2 x $15.46 (1 ft length) = $30.92 for 6 axles, 5 needed — O8 304 stainless rod cut into three 100 mm axles per foot: the three bend rows, the bridge axle, the nut-end wrap rod. Chamfer the ends |
-| `drive_spring_9664k27` | 10 | McMaster-Carr | 9664K27 | $6.99 | [v] | 8 x $8.74 (36" stick) = $69.92 for 100 pieces (10 instruments) — music-wire extension spring stock, 0.625" OD x 0.063" wire, cut into 41-coil pieces (29 working), the direct drive's assist springs (2026-11-24, frugal; replaces 9665K36 stainless at $63.84) |
+| `drive_spring_9664k28` | 10 | McMaster-Carr | 9664K28 | $11.29 | [v] | 10 x $11.29 (36" stick) = $112.90 for 100 pieces (10 instruments) — spring-steel extension spring stock, 0.625" OD x 0.080" wire, cut into 40-coil pieces (28 working), the direct drive's assist springs: 115 N with the keyplate on the endplate, 47 N at the end of the 30 mm travel (2026-12-08; replaces 9664K27 at $6.99, 53 N over 15.6 mm). Grip fit on the 2.03 wire not yet tested |
 | `die_spring` | 22 | — | — | $24.20 | [m] | uxcell O10x30 blue die spring, the control feel cartridge |
 | `latch_spring` | 6 | Amazon (uxcell) | B0GCZVQFWN | $4.19 | [m] | 6 x $6.99 (pack of 10) = $41.94 for 60 needed — O5 x 0.6 x 15 compression spring -- 4 leg + 2 bar latches (BOM.md). The model draws one leg, so two. |
 | `magnet_o6` | 11 | DigiKey | Radial Magnets 8995 | $3.65 | [m] | O6 x 2.5 diametric N35, $0.332 at 10+ per BOM.md -- not re-read today. Was $1.00 here. |
@@ -505,7 +505,7 @@ four legs. Cost is per instrument on a **ten-instrument order with whole packs b
 | `leadscrew_nut_h` | 10 | AliExpress | 3256804704147842 | $9.20 | [m] | Tr8x2 single-start H-flange brass nut, ~$11 per 3 x 4-pack per BOM.md. Not re-read today; was folded into the screw line before. |
 | `belt_gt2` | 8 | — | — | $6.40 | [v] | GT2 open belt, USD per metre; ~7.74 m per instrument |
 | `strings` | 1 | — | — | $25.00 | [m] | one 10-string pedal steel set |
-| **Total** | | | | **$754.66** | | |
+| **Total** | | | | **$765.42** | | |
 
 **Open, and they are design questions rather than prices:**
 
