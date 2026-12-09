@@ -1080,10 +1080,12 @@ def brain_board():
         dp_j += j["A6"], j["B6"]
         dm_j += j["A7"], j["B7"]
         for tag, value, fp, (a1, a2), (b1, b2), why in (
-                # 744273501, NOT 744273102 (2026-11-14): the 102 is the same body rated 2.5 A
-                # (Wurth's sheet); the 501 is 5 A, 80 V, 5.5 mOhm -- windings 1-4 / 2-3, read
-                (fl_p, "744273501", "Inductor_SMD:L_CommonModeChoke_Wuerth_WE-SL5-HC",
-                 (vbus_j, vbus), (gnd_j, pgnd), "power pair: WE-SL5 HC 744273501, 5 A / 80 V"),
+                # ACM90V-701 (owner 2026-12-09: swap if the board stays high quality): TDK, 8 A to
+                # 85 C against the 5 A port (the Wurth stood AT its 5 A rating), 80 V, 10 mOhm max
+                # (the Wurth 5.5: 0.11 W more a winding at 5 A), 500 ohm min at 100 MHz as before,
+                # AEC-Q200; the same terminal numbering and windings, a smaller and lower body
+                (fl_p, "ACM90V-701-2PL-TL00", "Steel:L_CommonModeChoke_TDK_ACM90V",
+                 (vbus_j, vbus), (gnd_j, pgnd), "power pair: TDK ACM90V-701, 8 A / 80 V"),
                 (fl_d, "ACM2012-900-2P-T002", "Inductor_SMD:L_CommonModeChoke_Coilank_ACM2012",
                  (dp_j, dp), (dm_j, dm), "USB 2.0 data pair: 90 ohm common mode, passes HS")):
             fl = Part(name="CMC", ref_prefix="FL", ref=tag, tag=tag, dest="NETLIST", tool="skidl",
@@ -2782,7 +2784,7 @@ FIRMWARE_NOTES = [
     "its VBUS window (contract -20 % / +10 % by default).",
     "A PORT CARRIES 5 A AT MOST (100 W at 20 V) and only on a contract whose RDO reads 5 A -- "
     "the charger offers 5 A only on a 5 A-marked cable; never budget a port above the RDO in "
-    "force (J1 / J2 and FL1 / FL2 are rated 5 A, the switch and the copper are sized for it). "
+    "force (J1 / J2 are rated 5 A, FL1 / FL2 8 A, the switch and the copper are sized for 5 A). "
     "ONE PORT CARRIES: with two chargers keep the second on a lower voltage so its ideal diode "
     "blocks; the trunk and the boost input stay capped at 6.5 A. A CHARGER PULLED WHILE PLAYING: "
     "the other port carries the load at "
@@ -3162,10 +3164,11 @@ def _merged_quality(paths, q):
         "Nexperia PESD2USB5UX datasheet (LCSC C3709087's PDF) Table 2 pinning: 1 K1, 2 K2 "
         "(cathodes, the two lines), 3 CA common anode (GND); SOT23 pads 1 / 2 / 3 as KiCad's -- "
         "D219 / D220: 1 = bus B H, 2 = bus B L, 3 = GND (read 2026-11-14)")
-    q["pinouts"]["744273501"] = (
-        "Wurth Elektronik 744273501 (WE-SL5 HC) datasheet p.1 schematic: windings 1-4 and 2-3, "
-        "pads numbered as KiCad's L_CommonModeChoke_Wuerth_WE-SL5-HC -- FL1 / FL2: 1-4 VBUS "
-        "connector -> board, 2-3 GND connector -> board (read 2026-11-14, we-online.com)")
+    q["pinouts"]["ACM90V-701-2PL-TL00"] = (
+        "TDK ACM90V datasheet (cmf_automotive_power_acm90v_en, 20241101; LCSC C87510's PDF) p.3 "
+        "Shape & Dimensions and Circuit Diagram: terminals 1 / 2 on one end, 4 / 3 on the other, "
+        "windings 1-4 and 2-3, no polarity; Steel:L_CommonModeChoke_TDK_ACM90V numbers its pads the "
+        "same way -- FL1 / FL2: 1-4 VBUS connector -> board, 2-3 GND connector -> board (read 2026-12-09)")
     # the merged board's own ICs, each read against its TI sheet 2026-11-18 (pads from the mV55
     # netlist; KiCad / Steel footprint pad positions checked against the package drawing)
     q["pinouts"].update(IC_PINOUTS)

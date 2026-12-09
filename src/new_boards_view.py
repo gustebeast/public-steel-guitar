@@ -63,6 +63,7 @@ VIEW_HEIGHT = {
     "SSOP-8_2.95x2.8mm_P0.65mm": 1.3,        # U214 SN74LVC1G139DCT: DCT0008A, "SSOP - 1.3 mm max height"
     "TSOT-23-6": 1.1,                        # TLV6700DDC: DDC0006A, "SOT-23 - 1.1 max height"
     "Converter_DCDC_Murata_MEE1SxxxxSC_THT": 10.0,   # U30 B0509S-1WR3: 11.50 x 6.0 x 10.0 (Mornsun)
+    "L_CommonModeChoke_TDK_ACM90V": 4.5,          # brain FL1 / FL2: 4.5 max (TDK ACM90V datasheet p.3)
     "L_CommonModeChoke_Wuerth_WE-SL5-HC": 5.0,    # ESTIMATED: Wurth's PDF refused the fetch -- read it
     "Fuse_2920_7451Metric": 2.0,             # F204 2920L200/60GR: ESTIMATED (conservative) -- read Littelfuse's drawing
     "L_Changjiang_FXL0630": 3.0,             # L1: the series' 0630 = 6.6 x 7.0 x 3.0

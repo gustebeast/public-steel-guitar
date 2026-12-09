@@ -2551,14 +2551,14 @@
       "what": "TPS552892QWRYQRQ1 C22375748 -- JLCPCB parts API at qty 10"
     },
     "brain_board:FL1": {
-      "usd": 2.5615,
+      "usd": 1.4691,
       "verified": "v",
-      "what": "744273501 C2651123 -- JLCPCB parts API at qty 20"
+      "what": "ACM90V-701-2PL-TL00 C87510 -- JLCPCB parts API at qty 20"
     },
     "brain_board:FL2": {
-      "usd": 2.5615,
+      "usd": 1.4691,
       "verified": "v",
-      "what": "744273501 C2651123 -- JLCPCB parts API at qty 20"
+      "what": "ACM90V-701-2PL-TL00 C87510 -- JLCPCB parts API at qty 20"
     },
     "brain_board:U203": {
       "usd": 0.4737,

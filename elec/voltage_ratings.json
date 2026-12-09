@@ -3838,6 +3838,13 @@
    },
    "src": "YLPTEC B_S-1WR3 datasheet rev A2.1 (2024-07-19), the LCSC record's PDF: 5 V-input models input range 4.5-5.5 V, input surge -0.7..9 V; B0509S 9 V / 111 mA; load regulation (10-100 % load) 8 % typ 10 % max, line +-1.2 %; isolation 1500 VDC / 1 min; pins 1 GND 2 Vin 3 0V 4 +Vo as the drawing (the B_S-1WR3 / MEE1 pattern). Read 2026-11-14"
   },
+  "C87510": {
+   "mpn": "ACM90V-701-2PL-TL00",
+   "kind": "cmc",
+   "v": 80.0,
+   "i": 8.0,
+   "src": "TDK ACM90V datasheet (cmf_automotive_power_acm90v_en, 20241101; LCSC C87510's PDF) p.1 Characteristics Specification Table, ACM90V-701-2PL-TL00: rated voltage 80 V max, rated current 8.0 A max at -40..85 C, 7.0 A at 105 C, 5.0 A at 125 C, DC resistance 10 mOhm max, common-mode impedance 500 Ohm min / 700 typ at 100 MHz, insulation resistance 10 MOhm min; windings 1-4 and 2-3 (p.3 Circuit Diagram). Read 2026-12-09"
+  },
   "C2651123": {
    "mpn": "744273501",
    "kind": "cmc",

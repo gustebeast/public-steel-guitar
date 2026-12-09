@@ -253,7 +253,7 @@ LCSC = {
     "B0509S-1WR3": "C5369463",      # YLPTEC 1 W 5 -> 9 V isolated module, SIP-4; 1,575 stock (Mornsun's own not stocked)
     "2920L200/60GR": "C49326266",   # LUTE PPTC 2920, 2 A hold / 4 A trip, 60 V; 19,696 stock (brain board F204)
     "PESD2USB5UX": "C3709087",      # Nexperia 2-line deep-snapback ESD, SOT-23, 5 V, 0.47 pF; 16,970 stock (bus B at U209 / U210)
-    "744273501": "C2651123",        # Wurth WE-SL5 HC 5 A / 80 V common-mode choke; 2,113 stock
+    "ACM90V-701-2PL-TL00": "C87510",    # TDK ACM90V-701 8 A / 80 V common-mode choke; 3,404 stock 2026-12-09 (was Wurth 744273501 C2651123)
     "ACM2012-900-2P-T002": "C55213549",  # T-CND, TDK ACM2012-900 pattern, 50 V 0.4 A; 5,094 stock (TDK's C19972: 0)
     "MX15EDGRC-3.5-04P": "C5188297",  # MAX 3.5 mm pluggable header, right angle, 4-way, 300 V 8 A; 8,523 stock (connector board J11-J20)
     "MX15EDGRC-3.5-02P": "C5188295",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-11-14)
