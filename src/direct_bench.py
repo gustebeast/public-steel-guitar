@@ -139,11 +139,12 @@ def y_of(i: int) -> float:
 KEY_M3_L = 30.0
 # THE YOKE GROWS YOKE_GROW (2026-12-08, the 30 mm travel): the leadscrew's tip stands a travel and the steel
 # stack behind the yoke's +X face (screw_tip), and at slack the nut must still be on it. The old yoke left the
-# nut 1.5 OFF the screw there. +5 leaves 3.5 of thread in the nut at slack (1.75 turns under the spring's 115 N,
-# ~3 MPa on the brass) and makes the stack's screw M3 x 40 -- TIE_L's SKU, already bought; +10 would leave 8.5
-# and want M3 x 45, a new length. Everything behind the nut (springs, plugs, anchor, housings, motors) follows
-# YOKE_GROW further -X (DRIVE_DX), and the guide rods grow by it.
-YOKE_GROW = 5.0
+# nut 1.5 OFF the screw there. +15 (user, 2026-12-08: "Go with M3 x 50" -- +5 left 3.5 of thread, the spring's
+# 115 N on under two turns: "that seems like it would concentrate the force onto a smaller area") leaves 13.5 of
+# the nut's 15 on the screw at slack, all 15 from 1.5 into the travel. The stack's screw is M3 x 50. Everything
+# behind the nut (springs, plugs, anchor, housings, motors) follows YOKE_GROW further -X (DRIVE_DX), and the
+# guide rods grow by it.
+YOKE_GROW = 15.0
 # THE BRASS M3 INSERT (McMaster 94459A130) IS cadkit.fasteners.M3 (user, 2026-11-17: "fitted inserts
 # should be done via cadkit and have a parameter for whether they are acting as nuts or heat set"):
 # every pocket is fitted_insert_cutter(INS, ..., HEAT_SET or NUT) and every drawn insert
@@ -159,7 +160,7 @@ PLUG_EAR_HW = INS_HEAT_D / 2 + D.BEAD               # 3.2: their bosses, ONE bea
                                                     # plugs (probe 2026-11-17), so the drop-in pocket
                                                     # takes the wall down to the least we print
 KEY_M3_ENGAGE = COL_INS[1] - 0.3                    # 4.0 of thread in the insert
-YK_H = KEY_M3_L - D.NUT_FLANGE_T - KEY_M3_ENGAGE + YOKE_GROW   # 27.5: flange face -> plate's +X face
+YK_H = KEY_M3_L - D.NUT_FLANGE_T - KEY_M3_ENGAGE + YOKE_GROW   # 37.5: flange face -> plate's +X face
 # THE KEYHOLE PLATE (user, 2026-11-12: a ball end on a 2.4 printed roof is ~8 mm^2 of plastic
 # under the whole string, and the yoke's M3s threaded into plastic -- neither holds for years).
 # The roof is now a LASER-CUT 304 PLATE, 4 mm, the nut plates' sheet (one JLCCNC order): the
@@ -675,10 +676,10 @@ SLOT_APEX_X = min(X_DROP + g / 2 - math.sqrt(2) * (g / 2 + SLOT_ROOF_CLR)
 # 609.6 / 3, less the two cuts' kerf (~1 each); the stock is cut long (+ tolerance), so a piece
 # lands ROD_L .. a third (rod_l_max). Pushed home in its seat, the rest is -X: the housing's cap
 # 2026-12-08 (the 30 mm travel): the anchor stands YOKE_GROW further -X, so a third of a 2 ft length no longer
-# reaches the cap. 207.5 = the old third + the 5: TWO a 2 ft length with ~193 left over, or eight from a 6 ft
+# reaches the cap. 217.5 = the old third + the 15: TWO a 2 ft length with ~173 left over, or eight from a 6 ft
 # length (stock and price not read yet: BOM).
 ROD_STOCK, ROD_PIECES, ROD_KERF = 609.6, 2, 1.0
-ROD_L = 202.5 + YOKE_GROW                           # 207.5
+ROD_L = 202.5 + YOKE_GROW                           # 217.5
 ROD_END = ROD_TIP - ROD_L                           # every string the same
 ROD_GRIP, ROD_RIB = 4.0, 0.15                       # the ribs: length at the seat's bottom, bite
 
@@ -1439,7 +1440,7 @@ assert COLLAR_SLIT_W < COL_INS[0] - 1.0, "the slot lets the insert out"
 NUT_CLOCK = 45.0                                    # the nut's holes at 0/90/180/270 (from 45/135/...)
 STACK_ANG = (0.0, 180.0)                            # the two used
 STACK_R = NUT_PCD / 2                               # 8.0: the flange's own holes
-STACK_M3_L = 35.0 + YOKE_GROW                       # M3 x 40 since the yoke grew 5 (2026-12-08): TIE_L's SKU.
+STACK_M3_L = 35.0 + YOKE_GROW                       # M3 x 50 since the yoke grew 15 (user, 2026-12-08).
                                                     # (x 35 on the old yoke; 40 there reached 5 into the grip
                                                     # and hit the spring's coil)
 CH_SKIN = D.MIN_WALL_2P                             # the sleeve's bump outside each channel
