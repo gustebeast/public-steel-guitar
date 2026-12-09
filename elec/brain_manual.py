@@ -103,9 +103,9 @@ MANUAL = {
         '124 PA13, 137 PA14, 128/129 PH13/14, 166 BOOT0, 171 PDR_ON). TS3USB221RSER C130085 (SCDS220I p.3) '
         'and TS3USB221ARSER C128396 (SCDS277 p.3): 1 1D+ 2 1D- 3 2D+ 4 2D- 5 GND 6 OE 7 D- 8 D+ 9 S 10 VCC; '
         "U17/U38/U209/U213 straight, U210 both pairs on the '-'/'+' swap consistently (LEV_H = D- carries "
-        'FLASH_DP and CANB_H). TUSB321RWBR C139392 p.3. U39 74LVC1G17GV,125 C6076 (Nexperia 74LVC1G17 Rev. '
-        '16 p.3 Table 3, SOT753 / SC-74A: 1 n.c. 2 A 3 GND 4 Y 5 VCC, read 2026-11-30; the TI alternate '
-        'SN74LVC1G17DBVT C2862344 has the same five pins, SCES351V p.3). SN74LVC06APWR C7807 (SCAS596N p.1 PW). SN74LVC2G06DBVR C402162 (SCES307J p.3). TCAN3413 '
+        'FLASH_DP and CANB_H). TUSB321RWBR C139392 p.3. U39 74LVC1G17W5-7 C151394 (Diodes DS35124 Rev. '
+        '8-2 p.1 Pin Assignments, SOT25: 1 NC 2 A 3 GND 4 Y 5 Vcc, read as an image 2026-12-08; the Nexperia alternate '
+        '74LVC1G17GV,125 C6076 has the same five pins, Rev. 16 p.3 Table 3). SN74LVC06APWR C7807 (SCAS596N p.1 PW). SN74LVC2G06DBVR C402162 (SCES307J p.3). TCAN3413 '
         '(SLLSFS8 p.3: 1 TXD 2 GND 3 VCC 4 RXD 5 VIO 6 CANL 7 CANH 8 STB). SN74LVC1G139DCTR C2653260 p.3 (Y0 '
         '= 7 open). CH334P C5373042, SN65HVD230DR, USBLC6-2SC6 C7519: as quality A4 (read 2026-11-18/26).'
     ),
@@ -789,9 +789,9 @@ MANUAL = {
         "alternates carry 'still to be checked' against the fitted part's drawing: they are leads, not "
         "approved swaps. FL3 / FL4 ACM2012-900-2P-T002 are ordered as CND-tek's C55213549 (23 k); TDK marks "
         "its own -T002 not for new design (open_items), TDK's -T001 C307642 (8.5 k) fits the same land. "
-        'Q4 / Q5 DMP4015SPS-13 C155290 (2,503 at JLC, 2026-11-30); the automotive DMP4015SPSQ-13 C384564 (259) is the named alternate. U39 is the Nexperia '
-        '74LVC1G17GV,125 C6076 (2,302 at the fab, 2026-11-30); the TI SN74LVC1G17DBVT C2862344 (16 that day) '
-        'is the named alternate. Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
+        'Q4 / Q5 DMP4015SPS-13 C155290 (2,503 at JLC, 2026-11-30); the automotive DMP4015SPSQ-13 C384564 (259) is the named alternate. U39 is the Diodes '
+        '74LVC1G17W5-7 C151394 since 2026-12-08 (10,538 at the fab that day; the Nexperia 74LVC1G17GV,125 C6076 it replaced was down to 4) '
+        'and the Nexperia part is the named alternate. Part count: six codes serve two or more value spellings (C25741, C307331, C15850, '
         'C13585, C52923, C1779); no odd value beside a common one.'
     ),
     # fit group (2026-11-30, after the slide-in fit: src/direct_bench._ob_channel)
@@ -855,6 +855,16 @@ MANUAL = {
         "each ribbon rung 1-to-1, the jack with a plug in, J8's plug over the silk '1', the USB-C pegs)."
     ),
     "M30": (
+        "IN THE CART 2026-12-08 (owner's request; saved to the cart, not checked out, not paid), 5 boards, this "
+        "package's files after U39 became 74LVC1G17W5-7 (C151394; C6076 was at 4 in stock for 5 needed). Form: 6 "
+        "layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, "
+        "Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side "
+        "(every part is on top), edge rails by JLCPCB. BOM 144 of 144 matched, every row ticked on arrival (U39 "
+        "included, 9 to be bought), no shortfall. PREVIEW, 3D: U39's body dot is on our pad 1 (the silk triangle's "
+        "corner). QUOTE for 5 before shipping: PCB $64.75 (engineering $33.00, ENIG $18.70, board $12.00, confirm "
+        "$1.05), assembly $703.42 (parts $511.41 for 144 lines, loading fee $132.33, SMT $19.19, setup $25.75, "
+        "stencil $8.27, hand soldering $3.61, manual assembly $2.34, packaging $0.52), total $768.17; build 7-8 days "
+        "PCB + 4-5 days assembly. Product description DIY - HS Code 902300. EARLIER WALKS: "
         "Walked on JLCPCB's order page 2026-11-30 as far as the quote, nothing saved to the cart or paid "
         "(10 boards, this package's files). Form: 6 layers, 1.6 mm, ENIG, epoxy filled and capped vias, "
         "0.3 mm via, Remove Mark, confirm production file and confirm parts placement both on and NOT "
