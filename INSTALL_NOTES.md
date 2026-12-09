@@ -3644,3 +3644,33 @@ Owner: the board goes to 66 mm so nothing stands in the way of the output plug g
 - **Reprint the caps** (standard and vertical): a cap printed for the 62 mm board has the short pocket and its clips 4 mm too near.
 - **Housings printed for the 62 mm board still fit** the 66 mm board (their longer window covers the tails' new place). Spring blocks are unchanged.
 - **Checks:** no overlaps on the knee, vertical and pedal levers at every throw; width unchanged, 59.7 of 62 mm.
+
+## Nut clamp: 3.0 mm of room for the shoe (2026-12-09)
+
+Owner, from the wood bench: the shoe reached the head plate before the green plate reached the datum; go to 3.0 mm.
+
+- **What changed:** at the thinnest string and full clamp the shoe now stops 3.0 mm short of the head plate (was 1.0). That is 0.75 mm of spare lift for height errors between the floor bar and the datum (was 0.25). The slot in the shoe already ran 3.0 mm past the screw's tip, so the two stops now come together.
+- **The instrument is 2.0 mm longer** at the nut end: head plate, clamp screw heads and the endplate's back face are 2.0 mm further -X.
+- **Floor bar: 40.0 mm along X** (was 37.6; 50 beads): 2.0 more at its -X end, 0.4 at +X. Its tie holes stay under the datum's, so they are now 10.66 and 23.34 mm from its +X edge. **Re-quote the floor at JLCCNC before ordering** (priced at 37.6). The datum is unchanged.
+- **Clamp screw: M3 x 30** (was M3 x 25), one per string, same McMaster part as the bench yoke's (91292A022).
+- **Shoe:** its slot is 22.2 mm long from the -X end (was 19.2); 2.8 mm of the shoe is left past it. The ten shoes cut 2026-11-25 are the old pattern (0.5 mm past the tip).
+- **Endplate (printed):** 2.0 mm longer in its thick band; reprint with this change.
+- **Checks:** clamp study 0 FAIL; endplate overlaps steel: none.
+- **Wood bench as built is NOT changed by this:** its printed housing and hand-drilled bars keep 1.0 mm of room. For the bench, lay a 0.3 to 0.5 mm feeler blade under the shoe, or cut the datum's standoff seats deeper (0.1 mm deeper gives the shoe 0.4 mm back).
+- **The bench housing's drawing follows the instrument**, so it is no longer the housing on the bench. Printed again with the hand-drilled bars it would give the 3.0 mm room, but the bars sit 2.0 mm further -X in it (the datum's edge 0.3 mm inside the jaw's +X end) and the 38.1 floor bar ends 1.2 mm short under the shoe at the thickest strings. Nothing exported.
+- **Still open:** the wedge locked dry on the bench (the screw only pulls). Lithium grease on the ramp, the green plate's foot and the shoe's underside is the bench trial; a lip over the screw heads is the fallback.
+
+## Wood bench: the nut housing printed again (2026-12-09)
+
+Owner, from the bench: the datum's seats are about 5.5 mm deep, so let the plastic set its height; the floor bar had to be hammered in; one size of opening.
+
+- **Reprint `petg-gf-wb-nut-housing.step`** (queued 2026-12-09, replaces the 12-08 file). Prints as before, -X face down.
+- **The datum lies on the housing's top**, which is now at the datum's drawn underside (was 0.2 mm under it). The standoffs do not reach the bottom of the 5.5 mm seats; the two tie screws pull the floor bar up to the roof of its pocket and squeeze the plastic between the bars. Tighten both ties firmly before clamping a string.
+- **Floor bar:** 0.5 mm more room under it, in the pocket and in the window. None above: the pocket's roof sets its height.
+- **One window:** the opening in the -X face is the floor bar's length over its whole height (the head plate now has 0.7 mm a side along Y; its screws place it).
+- **3.0 mm of room for the shoe** (the instrument's change of the same day). With the hand-drilled bars this puts both bars 2.0 mm further -X than in the 12-08 housing; the string leaves the datum 2 mm further from the crown.
+- **Use the M3 x 25 clamp screw with the shoes cut 2026-11-25**, six discs, nothing else under the head. A longer screw bottoms in the old shoe's slot. The M3 x 25 leaves 2.5 mm of slot and 3.0 mm to the head plate at the thinnest string; it is short of the nut only at the heaviest strings.
+- **Not for the heaviest strings as built:** the 38.1 mm floor bar ends 1.2 mm short under the shoe there.
+- **The drawing shows the standoff seats in the floor bar, 3.76 deep; on the bench they are in the datum's underside, about 5.5 deep.**
+- Checks: housing against the instrument's endplate over the comb 0 mm3 apart (but for the three changes above), no overlap with its steel, print check: one new 0.5 mm ledge at the end of the room under the floor bar.
+

@@ -77,9 +77,10 @@ STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the w
 DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
                                      # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
                                      # opens the ones before it)
-FLOOR_X = 37.6                       # the floor along X, machined: 47 beads, as the datum (user, 2026-12-08:
-                                     # "let's use 37.6 for the floor X"); it needs 37.34 (1.0 past a shoe at its
-                                     # furthest). The bench's hand-drilled floor keeps the stock's STOCK_W
+FLOOR_X = 40.0                       # the floor along X, machined: 50 beads (was 37.6, 47 beads, user 2026-12-08;
+                                     # the 2.0 more is SHOE_ROOM's, 2026-12-09, all at its -X end and 0.4 at +X); it
+                                     # needs 39.34 (1.0 past a shoe at its furthest). The bench's hand-drilled floor
+                                     # keeps the stock's STOCK_W
 DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
                                      # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
 # STOCK 1/2 x 1-1/2 304 FLAT, both bars (user 2026-11-24: all nut-block steel 304, bought cut to length, we
@@ -289,7 +290,12 @@ if SPRING == "head":       # now that Z is laid out: the wall couple moves the p
     Z_FOOT_EST, Z_NUB_EST = Z_FOOT, Z_SCREW + NUB_DZ
     X_L -= (_n_hi + LD["v"]) * (math.tan(math.radians(ALPHA)) + MU_RAMP[1]) * (Z_FOOT_EST - Z_NUB_EST) / _n_hi
 S_MIN, S_MAX = shoe_x(Z_HIGH), shoe_x(Z_LOW)
-X_WALL_IN = S_MIN - 1.0                                           # printed wall's +X face
+# THE SHOE'S ROOM PAST THE THINNEST STRING'S FULL CLAMP (user, 2026-12-09, on the bench: "the shoe bottomed out on
+# the front plate before it could raise the insert enough to contact the datum ... the margins are too thin";
+# "Go with 3.0 mm"). It was 1.0 = 0.25 of lift for every height error between floor and datum; 3.0 = 0.75, and
+# the same as SLOT_OVER, so shoe-on-plate and tip-in-slot stop together. The -X face is 2.0 further out.
+SHOE_ROOM = 3.0
+X_WALL_IN = S_MIN - SHOE_ROOM                                     # printed wall's +X face
 X_HEAD_BEAR = X_WALL_IN - (LIP_T if SPRING == "head" else 4.0)   # bearing face: floor lip / printed wall
 X_HEAD = X_HEAD_BEAR - STACK_FLAT                                 # the head's seat, stack flat
 # the -X face: FLUSH WITH THE HEADS FULLY INSTALLED, the stack flat (user, 2026-11-22: "It's fine if loose
