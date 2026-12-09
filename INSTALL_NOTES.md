@@ -3579,3 +3579,46 @@ Owner: the alignment tongues on the housing's end stopped it sitting flat on the
 - **Floor bar:** turned over end for end from the photo (photographed face down, left edge still toward the bridge). Its D goes under the datum's C, its A under the datum's B.
 - The datum sits 0.3 mm further -X and 0.3 mm toward +Y of its drawn place; the other four holes stay empty.
 
+
+## Drivetrain: 30 mm travel and the stiff spring (2026-12-08)
+
+Owner's decision 2026-12-08: go to 30 mm of keyplate travel with the thicker spring, and assume the
+motor handles 115 N. Drawn in `src/direct_bench.py`; NOT yet built or bench tested, and no print
+files queued.
+
+- **Spring stock is McMaster 9664K28** (0.625 in OD, 0.080 in / 2.03 mm wire, 36 in sticks, $11.29,
+  11 pieces a stick). Cut every piece to **40 coils** (~81 mm closed): 28 working + 6 turns screwed
+  into each end. One spring, one plug, the same in all ten slots. It pulls **115 N with the keyplate
+  on the endplate, 47 N at the end of the travel** (2.28 N/mm). The 9664K27 pieces (1.6 mm wire) do
+  not fit the new plugs and collars: the posts are smaller (seat 11.8, was 12.7).
+- **The grip threads are a first guess.** The clearances are the 1.6 mm wire's bench-proven ones
+  carried over to the 2.03 wire. Print the plug and collar as a pair and screw a cut piece on before
+  printing ten; expect one round of adjustment.
+- **Where a string sits in the travel sets how much the spring helps it.** Heavy strings start near
+  the endplate, light ones further along. The software is to park each keyplate from the copedent
+  before the string is locked (not written yet). Until then: a string locked with its keyplate on
+  the endplate gets the full 115 N.
+- **The yoke is 5 mm longer** (27.5 from the nut flange to the plate), so the nut is still 3.5 mm
+  (1.75 turns) on the screw when the keyplate is on the endplate.
+- **Stack screws are M3 x 40 now** (were M3 x 35): two per string through the keyplate, yoke, nut
+  flange and collar lip. Same screw as the anchor ties, so 40 M3 x 40 an instrument and no M3 x 35.
+- **Everything behind the nut sits 5 mm further from the endplate**: springs, plugs, anchor plate
+  (web at x -199.7..-195.7), thrust housings and all four motor rows. The body's anchor ribs, screw
+  bosses and motor seats move with them; the body is no longer. The last motor's driver ends at
+  x -534.2, the nut block starts past -607.
+- **Guide rods are 207.5 mm** (were 202.5): TWO from each 2 ft length of 89535K84, with ~193 left
+  over, so 7 lengths an instrument (were 5). Anything from 206 to 209 fits. The saw jig's stop moves
+  with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are 5 short of the cap's
+  lip: they still seat in the endplate but can slide back 5 mm.
+- **Leadscrews are 9 mm shorter** at every station (the tip stands back for the longer travel, the
+  motor end moves 5). Cut lengths: `py -3.12 -m src.direct_bench`. Screws already cut can be recut.
+- **Setting the screw tip:** unchanged method, with a NEW spring gauge (its length follows the new
+  plug and collar): reprint it. The tip is set with the nut 0.5 mm past the end of the travel.
+- **Spring-to-spring scatter** (stock rate about +-10 %): find each string's balance point with the
+  motor instead of a pull test -- pluck continuously while the motor steps the nut back and forth
+  at a few positions; where reversing no longer moves the pitch, spring and string are even (owner's
+  idea, 2026-12-08; not written yet).
+- **Checked 2026-12-08:** scoped overlap gate at the drawn pose 0 overlaps, sweep clean; both ends of
+  the travel show only the reference ghosts. Print check: yoke and plug no new findings; the collar's
+  post edge beside each insert channel is 0.56 wide over the 12 mm grip (was 0.81): it prints as one
+  bead, slightly fatter than drawn, so the collar thread may run tight -- part of the grip trial.
