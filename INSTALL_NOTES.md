@@ -3609,8 +3609,9 @@ files queued.
   (web at x -209.7..-205.7), thrust housings and all four motor rows. The body's anchor ribs, screw
   bosses and motor seats move with them; the body is no longer. The last motor's driver ends at
   x -544.2, the nut block starts past -607.
-- **Guide rods are 217.5 mm** (were 202.5): TWO from each 2 ft length of 89535K84, with ~173 left
-  over, so 7 lengths an instrument (were 5). Anything from 216 to 219 fits. The saw jig's stop moves
+- **Guide rods are 217.5 mm** (were 202.5): buy **3 ft lengths** of 89535K84 (owner 2026-12-08) and
+  cut FOUR from each -- three cuts, the last piece comes out ~41 long and is trimmed in the jig like
+  the others. 4 lengths an instrument (16 rods, 13 needed). Anything from 216 to 219 fits. The saw jig's stop moves
   with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are too short.
 - **Leadscrews are 1 mm LONGER** at every station than the old cut lengths (the tip stands 14 back
   for the travel, the motor end moves 15), so screws already cut to the old lengths cannot be reused.
