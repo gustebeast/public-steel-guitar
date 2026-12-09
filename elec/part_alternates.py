@@ -167,9 +167,9 @@ ALTERNATES = {
     'SQD50P06-15L':
         'Production (Octopart, 2026-11-10); alternate: SUD50P06-15L-E3 Vishay C3290999 -- the industrial grade of the same -60 V P-channel in DPAK',
     'STM32H753IIT6':
-        'Active (st.com); alternate: STM32H743IIT6 ST C89597 -- the same LQFP-176 pinout and firmware without crypto/hash (0 at JLCPCB on 2026-12-08, 319 earlier that day)',
+        'Active (st.com); alternate: STM32H743IIT6 ST C89597 -- the same LQFP-176 pinout and firmware without crypto/hash (0 at JLCPCB on 2026-12-08, 319 earlier that day, 1,281 on 2026-12-09)',
     'STM32H743IIT6':
-        'Active (st.com, 2026-11-10); alternate: STM32H753IIT6 ST C146558 -- the same LQFP-176 pinout and firmware, plus crypto/hash (only 26 at LCSC that day)',
+        'Active (st.com, 2026-11-10); alternate: STM32H753IIT6 ST C146558 -- the same LQFP-176 pinout and firmware, plus crypto/hash (only 26 at LCSC that day; 82 at JLCPCB on 2026-12-09)',
     'SWPA5040S4R7MT':
         'not confirmed (DigiKey lists only the +-30 % SWPA5040S4R7NT, Active; JLC buyable, 3983, 2026-11-10); alternate: FNR5040S4R7MT cjiang C167963 -- 5x5 shielded 4.7 uH +-20 %, Isat 3.8 A (over our 3.5 A minimum), Irms 3.3 A',
     'TAXM12M4RFBCCT2T':
@@ -182,6 +182,8 @@ ALTERNATES = {
         "Active (ti.com, 2026-11-10); alternate: TCAN3403DRQ1 TI C31086109 -- TI's automotive twin, same SOIC-8 pinout with VIO on pin 5, +-58 V bus (0 at JLC on 2026-11-10). NOT TCAN3414: its pin 5 is SHDN, and tied to VIO it sits in shutdown",
     'TLC5971RGER':
         'Active (ti.com, 2026-11-10); alternate: none -- TI is the only source, and the sibling TLC59711 is HTSSOP-20, not VQFN-24',
+    'TLV320ADC5140IRTWR':
+        'Active (ti.com family table in the datasheet, read 2026-12-09); alternate: TLV320ADC3140IRTWT TI C1852021 -- pin, package and register compatible (TI device comparison table), 106 dB against 108',
     'TLV320ADC3140IRTWT':
         'Active (ti.com, 2026-11-10); alternate: TLV320ADC5140IRTWR TI C2876368 -- pin-compatible family member in the same WQFN-24 4x4',
     'TLV9061IDBVR':

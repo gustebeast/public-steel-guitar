@@ -878,102 +878,102 @@
   "TIA_OUT_10A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U30.1 (OUTA) can reach its supply +3V3A; through Rf10A; through Rg10A"
+   "why": "U30.7 (OUTB) can reach its supply +3V3A; through Rf10A; through Rg10A"
   },
   "TIA_OUT_10B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U30.7 (OUTB) can reach its supply +3V3A; through Rf10B; through Rg10B"
+   "why": "U30.1 (OUTA) can reach its supply +3V3A; through Rf10B; through Rg10B"
   },
   "TIA_OUT_1A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U21.1 (OUTA) can reach its supply +3V3A; through Rf1A; through Rg1A"
+   "why": "U21.7 (OUTB) can reach its supply +3V3A; through Rf1A; through Rg1A"
   },
   "TIA_OUT_1B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U21.7 (OUTB) can reach its supply +3V3A; through Rf1B; through Rg1B"
+   "why": "U21.1 (OUTA) can reach its supply +3V3A; through Rf1B; through Rg1B"
   },
   "TIA_OUT_2A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U22.1 (OUTA) can reach its supply +3V3A; through Rf2A; through Rg2A"
+   "why": "U22.7 (OUTB) can reach its supply +3V3A; through Rf2A; through Rg2A"
   },
   "TIA_OUT_2B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U22.7 (OUTB) can reach its supply +3V3A; through Rf2B; through Rg2B"
+   "why": "U22.1 (OUTA) can reach its supply +3V3A; through Rf2B; through Rg2B"
   },
   "TIA_OUT_3A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U23.1 (OUTA) can reach its supply +3V3A; through Rf3A; through Rg3A"
+   "why": "U23.7 (OUTB) can reach its supply +3V3A; through Rf3A; through Rg3A"
   },
   "TIA_OUT_3B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U23.7 (OUTB) can reach its supply +3V3A; through Rf3B; through Rg3B"
+   "why": "U23.1 (OUTA) can reach its supply +3V3A; through Rf3B; through Rg3B"
   },
   "TIA_OUT_4A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U24.1 (OUTA) can reach its supply +3V3A; through Rf4A; through Rg4A"
+   "why": "U24.7 (OUTB) can reach its supply +3V3A; through Rf4A; through Rg4A"
   },
   "TIA_OUT_4B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U24.7 (OUTB) can reach its supply +3V3A; through Rf4B; through Rg4B"
+   "why": "U24.1 (OUTA) can reach its supply +3V3A; through Rf4B; through Rg4B"
   },
   "TIA_OUT_5A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U25.1 (OUTA) can reach its supply +3V3A; through Rf5A; through Rg5A"
+   "why": "U25.7 (OUTB) can reach its supply +3V3A; through Rf5A; through Rg5A"
   },
   "TIA_OUT_5B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U25.7 (OUTB) can reach its supply +3V3A; through Rf5B; through Rg5B"
+   "why": "U25.1 (OUTA) can reach its supply +3V3A; through Rf5B; through Rg5B"
   },
   "TIA_OUT_6A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U26.1 (OUTA) can reach its supply +3V3A; through Rf6A; through Rg6A"
+   "why": "U26.7 (OUTB) can reach its supply +3V3A; through Rf6A; through Rg6A"
   },
   "TIA_OUT_6B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U26.7 (OUTB) can reach its supply +3V3A; through Rf6B; through Rg6B"
+   "why": "U26.1 (OUTA) can reach its supply +3V3A; through Rf6B; through Rg6B"
   },
   "TIA_OUT_7A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U27.1 (OUTA) can reach its supply +3V3A; through Rf7A; through Rg7A"
+   "why": "U27.7 (OUTB) can reach its supply +3V3A; through Rf7A; through Rg7A"
   },
   "TIA_OUT_7B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U27.7 (OUTB) can reach its supply +3V3A; through Rf7B; through Rg7B"
+   "why": "U27.1 (OUTA) can reach its supply +3V3A; through Rf7B; through Rg7B"
   },
   "TIA_OUT_8A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U28.1 (OUTA) can reach its supply +3V3A; through Rf8A; through Rg8A"
+   "why": "U28.7 (OUTB) can reach its supply +3V3A; through Rf8A; through Rg8A"
   },
   "TIA_OUT_8B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U28.7 (OUTB) can reach its supply +3V3A; through Rf8B; through Rg8B"
+   "why": "U28.1 (OUTA) can reach its supply +3V3A; through Rf8B; through Rg8B"
   },
   "TIA_OUT_9A": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U29.1 (OUTA) can reach its supply +3V3A; through Rf9A; through Rg9A"
+   "why": "U29.7 (OUTB) can reach its supply +3V3A; through Rf9A; through Rg9A"
   },
   "TIA_OUT_9B": {
    "peak": 3.45,
    "v": 3.349,
-   "why": "U29.7 (OUTB) can reach its supply +3V3A; through Rf9B; through Rg9B"
+   "why": "U29.1 (OUTA) can reach its supply +3V3A; through Rf9B; through Rg9B"
   },
   "U3_INT_NC": {
    "v": 0.0,
@@ -988,10 +988,6 @@
    "why": "not connected"
   },
   "U3_P10_NC": {
-   "v": 0.0,
-   "why": "not connected"
-  },
-  "U3_P15_NC": {
    "v": 0.0,
    "why": "not connected"
   },
@@ -3810,11 +3806,11 @@
   },
   "R34.1": {
    "max": 50.0,
-   "src": "element V -- RC0402FR-079K09L (C274897): JLCPCB parts API attributes for C274897 (RC0402FR-079K09L, YAGEO), fetched 2026-10-06"
+   "src": "element V -- 0402WGF9091TCE (C11549): JLCPCB parts API attributes for C11549 (0402WGF9091TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-12-09: 62.5 mW, 50 V, the series' figures as C25741's"
   },
   "R34.2": {
    "max": 50.0,
-   "src": "element V -- RC0402FR-079K09L (C274897): JLCPCB parts API attributes for C274897 (RC0402FR-079K09L, YAGEO), fetched 2026-10-06"
+   "src": "element V -- 0402WGF9091TCE (C11549): JLCPCB parts API attributes for C11549 (0402WGF9091TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-12-09: 62.5 mW, 50 V, the series' figures as C25741's"
   },
   "R35.1": {
    "max": 50.0,
@@ -4574,444 +4570,444 @@
   },
   "U14.1": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.10": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.11": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.12": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.13": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.14": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.17": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.18": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.19": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.2": {
    "max": 2.0,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.20": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.21": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.22": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.23": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.24": {
    "max": "none",
-   "src": "TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "src": "TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "why": "generated inside the IC"
   },
   "U14.3": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.5": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.6": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.7": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.8": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U14.9": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.1": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.10": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.11": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.12": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.13": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.14": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
-  },
-  "U15.16": {
-   "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.17": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.18": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.19": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.2": {
    "max": 2.0,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.20": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.21": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.22": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.23": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.24": {
    "max": "none",
-   "src": "TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "src": "TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "why": "generated inside the IC"
   },
   "U15.3": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.5": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.6": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.7": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.8": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U15.9": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.1": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.10": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.11": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.12": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.13": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.14": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
-  "U16.15": {
+  "U16.16": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.17": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.18": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.19": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.2": {
    "max": 2.0,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.20": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.21": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.22": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.23": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.24": {
    "max": "none",
-   "src": "TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "src": "TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "why": "generated inside the IC"
   },
   "U16.3": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.5": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.6": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.7": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.8": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U16.9": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.1": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.10": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.11": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.12": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.13": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.14": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.15": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
-  },
-  "U17.16": {
-   "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.17": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.18": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.19": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.2": {
    "max": 2.0,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.20": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.21": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.22": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.23": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.24": {
    "max": "none",
-   "src": "TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "src": "TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "why": "generated inside the IC"
   },
   "U17.3": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.5": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.6": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.7": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.8": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U17.9": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.1": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.10": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.11": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.12": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.13": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.14": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+  },
+  "U18.15": {
+   "max": 3.75,
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+  },
+  "U18.16": {
+   "max": 3.75,
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.17": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.18": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.19": {
    "max": 3.9,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.2": {
    "max": 2.0,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.20": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.21": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.22": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.23": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.24": {
    "max": "none",
-   "src": "TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "src": "TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "why": "generated inside the IC"
   },
   "U18.3": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.5": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.6": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.7": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.8": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U18.9": {
    "max": 3.75,
-   "src": "abs max -- TLV320ADC3140IRTWT (C1852021): TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
+   "src": "abs max -- TLV320ADC5140IRTWR (C2876368): TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4"
   },
   "U21.1": {
    "max": 3.95,
@@ -5286,10 +5282,6 @@
    "src": "abs max -- XL9535QF24 (C5444301): XINLUDA XL9535 datasheet rev 2.4 p.4 s6.1 absolute maximum ratings: VCC -0.5..+6 V, output pin voltage -0.5..+6 V (taken for every pin: the text names no separate input figure); p.5 VCC 2.3-5.5 V; QFN pin table p.3. Read 2026-12-01"
   },
   "U3.14": {
-   "max": 6.0,
-   "src": "abs max -- XL9535QF24 (C5444301): XINLUDA XL9535 datasheet rev 2.4 p.4 s6.1 absolute maximum ratings: VCC -0.5..+6 V, output pin voltage -0.5..+6 V (taken for every pin: the text names no separate input figure); p.5 VCC 2.3-5.5 V; QFN pin table p.3. Read 2026-12-01"
-  },
-  "U3.15": {
    "max": 6.0,
    "src": "abs max -- XL9535QF24 (C5444301): XINLUDA XL9535 datasheet rev 2.4 p.4 s6.1 absolute maximum ratings: VCC -0.5..+6 V, output pin voltage -0.5..+6 V (taken for every pin: the text names no separate input figure); p.5 VCC 2.3-5.5 V; QFN pin table p.3. Read 2026-12-01"
   },

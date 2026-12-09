@@ -4,7 +4,7 @@ jobs: [{"net": N, "a": [x, y, layer], "b": [x, y, layer] | "plane", "w": 0.15}]
 Foreign PADS and LOCKED nets' copper are hard; other nets' tracks and vias may be crossed at a
 price: what the new copper then conflicts with is taken up chain by chain (junction to junction)
 and its ends queued as new jobs. out: {"tracks", "vias", "remove_tracks", "remove_vias", "left"}."""
-import heapq, json, math, sys
+import heapq, json, math, re, sys
 import numpy as np
 from scipy.ndimage import distance_transform_edt as edt
 
@@ -26,6 +26,8 @@ EDGE = float(os.environ.get("MAZE_EDGE", "0.305"))
 PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
 LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_") + tuple(x for x in os.environ.get("MAZE_LOCK_PREFIX", "").split(",") if x)
+# MAZE_XBIAS="x0:c:regex": a net matching regex pays c more a step where x < x0 (long buses go to the +X strip)
+XBIAS = os.environ.get("MAZE_XBIAS", "").split(":", 2) if os.environ.get("MAZE_XBIAS") else None
 HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 
@@ -127,6 +129,9 @@ class Board:
         tt = w / 2 + CS
         ok = [((dH[k] >= tt) | (O[k] & (dH[k] >= w / 2 + 0.13))) & inner for k in range(len(LAYERS))]
         pen = [np.where(dS[k] < tt, PEN, 0.0) + np.where(dM[k] < tt, PEN_M, 0.0) for k in range(len(LAYERS))]
+        if XBIAS and re.search(XBIAS[2], net):
+            xb = np.where((np.arange(NX) * P - HX) < float(XBIAS[0]), float(XBIAS[1]), 0.0)[None, :]
+            pen = [pk + xb for pk in pen]
         for k in range(len(LAYERS)):
             pen[k][O[k]] = 0.0
         ev = int(round((EDGE + VIA_R) / P))

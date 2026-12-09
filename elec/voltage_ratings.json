@@ -450,6 +450,15 @@
    "case": "0805",
    "src": "JLCPCB parts API attributes for C1779 (CL21A475KAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C11549": {
+   "mpn": "0402WGF9091TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 9090.0,
+   "case": "0402",
+   "src": "JLCPCB parts API attributes for C11549 (0402WGF9091TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-12-09: 62.5 mW, 50 V, the series' figures as C25741's"
+  },
   "C274897": {
    "mpn": "RC0402FR-079K09L",
    "kind": "res",
@@ -1767,6 +1776,131 @@
    },
    "src": "TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "mpn": "TLV320ADC3140IRTWT"
+  },
+  "C2876368": {
+   "kind": "ic",
+   "supply": {
+    "AVDD": "1",
+    "IOVDD": "19"
+   },
+   "pins": {
+    "1": {
+     "n": "AVDD",
+     "max": 3.9,
+     "rec": 3.6
+    },
+    "2": {
+     "n": "AREG",
+     "max": 2.0,
+     "internal": 1.8
+    },
+    "3": {
+     "n": "VREF",
+     "max": "AVDD+0.3",
+     "internal": 2.75
+    },
+    "4": {
+     "n": "AVSS",
+     "gnd": true
+    },
+    "5": {
+     "n": "MICBIAS",
+     "max": "AVDD+0.3",
+     "internal": 3.3
+    },
+    "14": {
+     "n": "SHDNZ",
+     "max": "IOVDD+0.3"
+    },
+    "15": {
+     "n": "ADDR1_MISO",
+     "max": "IOVDD+0.3"
+    },
+    "16": {
+     "n": "ADDR0_SCLK",
+     "max": "IOVDD+0.3"
+    },
+    "17": {
+     "n": "SCL_SSZ",
+     "max": "IOVDD+0.3"
+    },
+    "18": {
+     "n": "SDA_MOSI",
+     "max": "IOVDD+0.3"
+    },
+    "19": {
+     "n": "IOVDD",
+     "max": 3.9,
+     "rec": 3.6
+    },
+    "20": {
+     "n": "GPIO1",
+     "max": "IOVDD+0.3"
+    },
+    "21": {
+     "n": "SDOUT",
+     "max": "IOVDD+0.3",
+     "drv": "IOVDD"
+    },
+    "22": {
+     "n": "BCLK",
+     "max": "IOVDD+0.3"
+    },
+    "23": {
+     "n": "FSYNC",
+     "max": "IOVDD+0.3"
+    },
+    "24": {
+     "n": "DREG",
+     "internal": 1.5
+    },
+    "25": {
+     "n": "VSS(pad)",
+     "gnd": true
+    },
+    "6": {
+     "n": "IN1P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "7": {
+     "n": "IN1M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "8": {
+     "n": "IN2P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "9": {
+     "n": "IN2M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "10": {
+     "n": "IN3P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "11": {
+     "n": "IN3M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "12": {
+     "n": "IN4P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "13": {
+     "n": "IN4M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    }
+   },
+   "src": "TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "mpn": "TLV320ADC5140IRTWR"
   },
   "C108383": {
    "kind": "ic",
@@ -3703,6 +3837,13 @@
     }
    },
    "src": "YLPTEC B_S-1WR3 datasheet rev A2.1 (2024-07-19), the LCSC record's PDF: 5 V-input models input range 4.5-5.5 V, input surge -0.7..9 V; B0509S 9 V / 111 mA; load regulation (10-100 % load) 8 % typ 10 % max, line +-1.2 %; isolation 1500 VDC / 1 min; pins 1 GND 2 Vin 3 0V 4 +Vo as the drawing (the B_S-1WR3 / MEE1 pattern). Read 2026-11-14"
+  },
+  "C87510": {
+   "mpn": "ACM90V-701-2PL-TL00",
+   "kind": "cmc",
+   "v": 80.0,
+   "i": 8.0,
+   "src": "TDK ACM90V datasheet (cmf_automotive_power_acm90v_en, 20241101; LCSC C87510's PDF) p.1 Characteristics Specification Table, ACM90V-701-2PL-TL00: rated voltage 80 V max, rated current 8.0 A max at -40..85 C, 7.0 A at 105 C, 5.0 A at 125 C, DC resistance 10 mOhm max, common-mode impedance 500 Ohm min / 700 typ at 100 MHz, insulation resistance 10 MOhm min; windings 1-4 and 2-3 (p.3 Circuit Diagram). Read 2026-12-09"
   },
   "C2651123": {
    "mpn": "744273501",

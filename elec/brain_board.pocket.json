@@ -68,38 +68,38 @@
   },
   {
    "ref": "FL2",
-   "footprint": "L_CommonModeChoke_Wuerth_WE-SL5-HC",
+   "footprint": "L_CommonModeChoke_TDK_ACM90V",
    "side": "front (+Y)",
    "x": [
-    -24.27,
-    -13.47
+    -24.57,
+    -13.17
    ],
    "z": [
-    -89.23,
-    -79.84
+    -88.44,
+    -80.64
    ],
-   "h": 5.0,
+   "h": 4.5,
    "y": [
     -85.9,
-    -80.9
+    -81.4
    ]
   },
   {
    "ref": "FL1",
-   "footprint": "L_CommonModeChoke_Wuerth_WE-SL5-HC",
+   "footprint": "L_CommonModeChoke_TDK_ACM90V",
    "side": "front (+Y)",
    "x": [
-    -20.56,
-    -11.17
+    -21.57,
+    -10.17
    ],
    "z": [
-    -69.23,
-    -58.45
+    -67.24,
+    -59.44
    ],
-   "h": 5.0,
+   "h": 4.5,
    "y": [
     -85.9,
-    -80.9
+    -81.4
    ]
   },
   {
