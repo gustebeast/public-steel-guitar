@@ -2499,9 +2499,9 @@
       "what": "APS1513M100F C49261410 -- JLCPCB parts API at qty 10"
     },
     "brain_board:U1": {
-      "usd": 8.9035,
+      "usd": 15.8311,
       "verified": "v",
-      "what": "STM32H743IIT6 C89597 -- JLCPCB parts API at qty 30"
+      "what": "STM32H753IIT6 C146558 -- JLCPCB parts page 2026-12-08, 1+ price (40+ is $14.06); replaced STM32H743IIT6 C89597 ($8.90), out of stock that night"
     },
     "brain_board:U18": {
       "usd": 2.1682,
@@ -3869,9 +3869,9 @@
       "what": "74LVC1G17W5-7 C151394 -- JLCPCB parts API at qty 10"
     },
     "brain_board:D208": {
-      "usd": 0.1908,
+      "usd": 0.1061,
       "verified": "v",
-      "what": "BZT52C10T-7 C248313 -- JLCPCB parts API at qty 10"
+      "what": "MM5Z10VT1G C242279 -- JLCPCB order page 2026-12-08: $0.9549 for the 9 the fab loads for 5 boards; replaced BZT52C10T-7 C248313"
     },
     "brain_board:D203": {
       "usd": 0.1642,

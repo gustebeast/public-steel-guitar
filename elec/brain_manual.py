@@ -97,7 +97,7 @@ MANUAL = {
     # digital group
     "M28": (
         "Read against the maker's sheet for the LCSC code in fab.py, pad by pad against the netlist: "
-        'STM32H743IIT6 C89597 (DS12110 Rev 10 Fig 9 p.59 + Table 9 LQFP176 column: 6 VBAT, '
+        'STM32H753IIT6 C146558 since 2026-12-08 night, pin for pin the STM32H743IIT6 C89597 it replaces (H753 datasheet Fig 7 p.52 = DS12110 Fig 9 p.59; KiCad 10 symbols equal on 176 pins and 1,141 alternate functions) (DS12110 Rev 10 Fig 9 p.59 + Table 9 LQFP176 column: 6 VBAT, '
         '14/22/48/61/71/90/102/113/126/135/148/158 VSS, 15/23/36/49/62/72/82/91/ 103/127/136/149/159/172 VDD,'
         ' 29/30 PH0/PH1, 31 NRST, 37 VSSA, 38 VREF+, 39 VDDA, 81/125 VCAP, 114 VDD33USB, 120-123 PA9-PA12, '
         '124 PA13, 137 PA14, 128/129 PH13/14, 166 BOOT0, 171 PDR_ON). TS3USB221RSER C130085 (SCDS220I p.3) '
@@ -146,7 +146,7 @@ MANUAL = {
         'VBUS); SMCJ26A C310042 (D203, K on +24V); SMF24A C169430 (D201, K on VIN_BRAIN); SMF6.0A C178260 '
         '(D25, K on SVC_VBUS); 1N4148WT C917006 (D217, K on BST_BST; D4, K on V5_PRE across the relay coil; D223 / D224, K on the VBUS monitor node P*_VS, A on P*_VBUS); '
         'BAT54WS C124205 (D213, K on SW_GATE from PWR_HOLD; D221, K on EN5 from FLASH_EN_D; D28, K on SVC_ID); '
-        'BZT52C10T C248313 (D208, K on SW_SENSE); BZT52C12T C507911 (D212, K on VIN_BRAIN over the PFET '
+        'MM5Z10VT1G onsemi C242279 since 2026-12-08 night (was Diodes BZT52C10T C248313; same SOD-523, pin 1 cathode p.4, VZ 9.4-10.6 V p.3) (D208, K on SW_SENSE); BZT52C12T C507911 (D212, K on VIN_BRAIN over the PFET '
         'gate; D20/D21 and D22/D23 anti-series, common anode on P*_GCLAMP). '
         'Numbered pins: PESD2USB5UX C3709087 (D219/D220/D222: pins 1/2 = K1/K2 on the lines, pin 3 = common '
         'anode on GND, sheet p.2). No LED is on this board since 2026-11-30 (owner: debug by test pads or '
@@ -856,7 +856,8 @@ MANUAL = {
         "each ribbon rung 1-to-1, the jack with a plug in, J8's plug over the silk '1', the USB-C pegs)."
     ),
     "M30": (
-        "IN THE CART 2026-12-08 night as brain_board_Y37 (saved to the cart, not checked out, not paid; the older line Y34 deleted), 5 boards, THIS package: U2, C13, C19, C21, C22 moved so J8's plug has a way in, nothing else changed. Form as before: 6 layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side, edge rails by JLCPCB. BOM 144 of 144 matched, every row ticked, no shortfall. PREVIEW: opened, the moved parts NOT read one by one (the viewer would not hold a plan view); none of them was turned, only shifted, so their frames are the ones read before. QUOTE for 5: PCB $64.75, assembly $702.96, total $767.71 before shipping. Before that: "
+        "IN THE CART 2026-12-08 late night as brain_board_Y39 (saved to the cart, not checked out, not paid; the older line Y37 deleted), 5 boards, THIS package: U1 is the STM32H753IIT6 C146558 (the H743 C89597 went from 319 to 0 at the fab that evening; owner: swap to the H753) and D208 the onsemi MM5Z10VT1G C242279 (the Diodes part was down to 9). Value-only on the kept board, no copper or placement changed. Form as before: 6 layers at 100 x 167.73, ENIG 1 U, epoxy filled and capped, 0.3 mm via, Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side, 5. BOM 144 of 144 matched, every row ticked, no shortfall. PREVIEW, 2D plan view: every part on its lands; U1 is drawn WITHOUT a body (the fab has no picture of the H753), so its pin 1 could not be read there -- its placement frame was measured on all 176 pads by number and is the H743's (rot 270), and the placement file row for U1 is unchanged. D208's frame is the old diode's (rot 0, pin 1 cathode on both). QUOTE for 5: PCB $64.75, assembly $730.76 (components $538.75, feeders $132.33), total $795.51 before shipping. BEFORE THAT: "
+        "in the cart 2026-12-08 night as brain_board_Y37 (saved to the cart, not checked out, not paid; the older line Y34 deleted), 5 boards, THIS package: U2, C13, C19, C21, C22 moved so J8's plug has a way in, nothing else changed. Form as before: 6 layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, Remove Mark, confirm production file and parts placement both on and NOT automatic, Standard, top side, edge rails by JLCPCB. BOM 144 of 144 matched, every row ticked, no shortfall. PREVIEW: opened, the moved parts NOT read one by one (the viewer would not hold a plan view); none of them was turned, only shifted, so their frames are the ones read before. QUOTE for 5: PCB $64.75, assembly $702.96, total $767.71 before shipping. Before that: "
         "in the cart 2026-12-08 (owner's request; saved to the cart, not checked out, not paid), 5 boards, this "
         "package's files after U39 became 74LVC1G17W5-7 (C151394; C6076 was at 4 in stock for 5 needed). Form: 6 "
         "layers detected at 100 x 167.73, FR4 TG135, 1.6 mm, green, ENIG 1 U, epoxy filled and capped, 0.3 mm via, "

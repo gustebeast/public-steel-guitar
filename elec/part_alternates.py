@@ -60,6 +60,8 @@ ALTERNATES = {
         'Production (Octopart, 2026-11-10); alternate: XH-6A BOOMELE C5663 -- XH-compatible 2.5 mm top-entry header, same footprint, takes XHP housings',
     'BLM18KG601SN1D':
         'Active (DigiKey, 2026-11-10); alternate: UPZ1608U601-1R3TF Sunlord C97000 -- 0603 600 Ohm at 100 MHz, 1.3 A, 150 mOhm',
+    'MM5Z10VT1G':
+        'in production (onsemi MM5Z2V4T1 series Rev. 18, 2020); alternate: BZT52C10T-7 Diodes C248313 -- 10 V SOD-523 zener, same pin 1 cathode (9 at JLCPCB on 2026-12-08)',
     'BZT52C10T-7':
         'Active (DigiKey, 2026-11-10); alternate: BZT52C10T MDD C2993010 -- same-MPN 10 V SOD-523 zener from a second maker',
     'CH32V203C8T6':
@@ -164,6 +166,8 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-10); alternate: SN65HVD230DR-JSM JSMSEMI C46596299 -- same-MPN SOP-8 second source of the 3.3 V transceiver, same pinout',
     'SQD50P06-15L':
         'Production (Octopart, 2026-11-10); alternate: SUD50P06-15L-E3 Vishay C3290999 -- the industrial grade of the same -60 V P-channel in DPAK',
+    'STM32H753IIT6':
+        'Active (st.com); alternate: STM32H743IIT6 ST C89597 -- the same LQFP-176 pinout and firmware without crypto/hash (0 at JLCPCB on 2026-12-08, 319 earlier that day)',
     'STM32H743IIT6':
         'Active (st.com, 2026-11-10); alternate: STM32H753IIT6 ST C146558 -- the same LQFP-176 pinout and firmware, plus crypto/hash (only 26 at LCSC that day)',
     'SWPA5040S4R7MT':

@@ -390,7 +390,7 @@ SEEDS["brain"] = {
     "PWR_PULL": ("like", "VIN_BRAIN", 0.0, "Q3's drain, R50 from Q2's gate: at most VIN with Q3 off"),
     "PWR_Q3_SRC": ("like", "SW_GATE", 0.0, "between Q3 and Q10: R63 ties it to Q3's gate with both off; "
                                          "Q3 on, it follows PWR_PULL only while Q10 holds it at GND"),
-    "SW_SENSE": ("abs", dict(v=PARTS["C248313"]["vz_max"], vt=PARTS["C248313"]["vz_max"] + 0.2,
+    "SW_SENSE": ("abs", dict(v=PARTS["C242279"]["vz_max"], vt=PARTS["C242279"]["vz_max"] + 0.2,
                              why="clamped by D8 (BZT52C10T, VZ max 10.6 V) behind R53 + R54 = 9.4 k; "
                                  "+0.2 V for its 20 ohm at the transient current (as output_panel)")),
     "SW_GATE": ("like", "SW_SENSE", 0.0, "Q3's gate, R55 from SW_SENSE"),
@@ -398,7 +398,7 @@ SEEDS["brain"] = {
     # the power button's throws: on this instrument they come from the UI ribbon, and the
     # button's far side is the brain's own 3V3 logic -- taken at output_panel's clamped figure
     # (D8, BZT52C10T) so the bound does not need that board's netlist
-    **{n: ("abs", dict(v=PARTS["C248313"]["vz_max"], vt=PARTS["C248313"]["vz_max"] + 0.2,
+    **{n: ("abs", dict(v=PARTS["C242279"]["vz_max"], vt=PARTS["C242279"]["vz_max"] + 0.2,
                        why="the power button's throw, bounded as output_panel's SW_SENSE (D8 clamp)"))
        for n in ("PWR_SW_UP", "PWR_SW_DN")},
 }
@@ -662,7 +662,7 @@ FET_VGS = {
     "output_panel": {"Q2": ("div", "+24V_IN", "R32", "R31", "gate divider: Vgs = -Vin x R32/(R31+R32)")},
     "brain": {"Q2": ("zener", "D12", "D12 (12 V zener) gate to source: the gate can sit no further "
                                      "than its VZ max from VIN"),
-              "Q3": ("fixed", PARTS["C248313"]["vz_max"] + 0.2,
+              "Q3": ("fixed", PARTS["C242279"]["vz_max"] + 0.2,
                      "R63 (1M) ties the source to the gate whenever Q10 is off, and Q10 on puts it at GND: "
                      "Vgs is at most SW_GATE, which D8 clamps"),
               "Q9": ("fixed", 15.0, "boost high side: HO swings SW..BST, and BST-SW is held by the LM5122 "

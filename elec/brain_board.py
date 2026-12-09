@@ -1503,10 +1503,17 @@ def brain_board():
     # HSE crystal, the 2.2 uF VCAPs, the SAI map to the five converters. What is new: the
     # converters are at the far end of a ribbon, and USB is full speed only (to the CM5).
     mcu_pins = range(1, 177)
-    u1 = Part(name="STM32H743IIT6", ref_prefix="U", ref="U1", tag="U1", dest="NETLIST",
-              tool="skidl", value="STM32H743IIT6",
+    # STM32H753IIT6 SINCE 2026-12-08 night (owner: swap to the H753): the H743 (C89597) went from 319 to 0 at JLCPCB
+    # within hours of the cart line being saved. The H753 is the H743 with the CRYP / HASH block added: same
+    # LQFP-176, the same 176 pin names in the same order (ST H753 datasheet Fig 7 p.52 against DS12110 Rev 10 Fig 9
+    # p.59; only VCAP1 / VCAP2 are lettered VCAP on the newer sheet) and the same 1,141 alternate functions pin for
+    # pin (KiCad 10 MCU_ST_STM32H7.kicad_sym, STM32H743IITx against STM32H753IITx, compared by script that night).
+    # Absolute maximum ratings the same (H753 Table 20 p.97: supplies 4.0 V, BOOT0 9.0 V, other pins 4.0 V).
+    # "H743" in the notes below is this part.
+    u1 = Part(name="STM32H753IIT6", ref_prefix="U", ref="U1", tag="U1", dest="NETLIST",
+              tool="skidl", value="STM32H753IIT6",
               description="MCU, LQFP-176: SAI1-3 TDM from the optical board's five converters, "
-              "OTG_FS device to the CM5, SAI4 to the audio converters (LCSC C89597)",
+              "OTG_FS device to the CM5, SAI4 to the audio converters (LCSC C146558; the H743 C89597 is the same pinout)",
               footprint="Package_QFP:LQFP-176_24x24mm_P0.5mm",
               pins=[Pin(num=n, func=P) for n in mcu_pins])
     for n in MCU_VDD:
@@ -3160,6 +3167,11 @@ def _merged_quality(paths, q):
     # the merged board's own ICs, each read against its TI sheet 2026-11-18 (pads from the mV55
     # netlist; KiCad / Steel footprint pad positions checked against the package drawing)
     q["pinouts"].update(IC_PINOUTS)
+    q["pinouts"]["STM32H753IIT6"] = (
+        "ST STM32H753xI datasheet Fig 7 p.52 (LQFP176 pinout): the 176 pin names in the same order as the STM32H743IIT6's "
+        "(DS12110 Rev 10 Fig 9 p.59, the sheet this board's map was read from pin by pin; only VCAP1 / VCAP2 are lettered "
+        "VCAP there), and KiCad 10 MCU_ST_STM32H7.kicad_sym STM32H753IITx equal to STM32H743IITx on all 176 pins and "
+        "1,141 alternate functions -- both compared by script 2026-12-08")
     if FOLD:
         # the manual checks that hold, with their evidence (brain_manual.py, reviewed 2026-11-29 on
         # the fold's netlist); the rest stay OPEN until the board or the record changes

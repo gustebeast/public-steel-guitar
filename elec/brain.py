@@ -470,7 +470,7 @@ def brain(merged=None):
     _res("R54", "4k7", "button pull-up, bottom half", sw_mid, sw_sense)
     _res("R55", "10k", "Q3 gate filter, 1 ms with C50", sw_sense, sw_gate)
     _cap("C50", "100nF", "Q3 gate filter", sw_gate, gnd)
-    _diode("D8", "BZT52C10T-7", "10 V zener: the button never sees more (LCSC C248313)",
+    _diode("D8", "MM5Z10VT1G", "10 V zener: the button never sees more (LCSC C242279, onsemi; the Diodes BZT52C10T-7 C248313 was down to 9 at JLCPCB on 2026-12-08)",
            sw_sense, gnd)
     jp1 = _part("JP1", "SolderJumper_3_Bridged12", "THROW",
                 "which throw of the power button means OFF: bridged 1-2 = UP (as made), "
