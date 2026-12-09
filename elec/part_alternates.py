@@ -265,6 +265,8 @@ ALTERNATES = {
         'Active (ti.com, 2026-11-30); alternate: 74LVC06APW,118 Nexperia C131311 -- the same hex open-drain inverter on the standard TSSOP-14 pinout (only 2 at JLC that day; SN74LVC06APWR-TP TECH PUBLIC C55807806, 2500, is the stocked same-MPN second source)',
     'SN74LVC1G139DCTR':
         "Active (ti.com, 2026-11-30); alternate: none -- no other maker's 1G139 in SM8 at JLC (SN74LVC1G139DCTT C2869544 is the same TI part on the small reel, 0 in stock); buy spares",
+    '74LVC1G17W5-7':
+        'no maker lifecycle read (Diodes Incorporated; DS35124 Rev. 8-2, April 2021; JLC 10,538, 2026-12-08); alternate: 74LVC1G17GV,125 Nexperia C6076 (4 that day) -- the same Schmitt buffer, same five pins, on the same land, the part fitted until 2026-12-08 (VT+ 1.26-1.71 V at 3.0 V against 1.50-2.00 V here: both hold FLASH_SNS). In stock the same day on the same land: Tech Public C19829593 (903), GTIC GT74LVC1G17S5 C22356925 (2,891), datasheets not read',
     '74LVC1G17GV,125':
         'no maker lifecycle read (Nexperia; product data sheet Rev. 16, 12 July 2024; JLC 2,302, LCSC 2,300, 2026-11-30); alternate: SN74LVC1G17DBVT TI C2862344 (16) / DBVR C7836 -- the same Schmitt buffer, same five pins, SOT-23-5 on the same land, the part fitted until 2026-11-30 (VT+ 1.48-1.92 V at 3.0 V against 1.26-1.71 V here: both hold FLASH_SNS). Deep stock if both run out: UMW C7394021 or Tech Public C19829662, clone datasheets, still to be checked',
     'SN74LVC1G17DBVT':

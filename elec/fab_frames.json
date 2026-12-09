@@ -265,6 +265,16 @@
    "read": "2026-11-10",
    "rot": 180
   },
+  "C151394|SOT-23-5": {
+   "dx": 0.0519,
+   "dy": -0.0,
+   "err": 0.311,
+   "fit": true,
+   "pads": 5,
+   "pads_fp": "1:-1.14,0.95;2:-1.14,0.00;3:-1.14,-0.95;4:1.14,-0.95;5:1.14,0.95",
+   "read": "2026-12-08",
+   "rot": 270
+  },
   "C154728|Diodes_DFN1006-3": {
    "by": "hand: the fab's footprint numbers the two small lands 1 and 3 and the long land 2 (1 at -0.22,-0.35; 3 at 0.22,-0.35; 2 at 0.00,0.35), ours numbers the small lands 1 (gate) and 2 (source) and the long one 3 (drain), so a fit by number misses by 0.65 mm. The LANDS are the same pattern a quarter turn apart: turned 270 their 2 lands on our 3 and their 1 / 3 on our 1 / 2 within 0.005 mm. The long land fixes the turn; there is no second way to seat the part",
    "dx": 0.0,
