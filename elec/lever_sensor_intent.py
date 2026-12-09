@@ -58,7 +58,19 @@ RUN = [[_r0, -Y1], [_r1, -Y1], [_r1, Y1], [_r0, Y1]]
 # debug pads go there (owner 2026-12-08: the pads are not to cost board length). Probed with J2's plug out.
 r("keepout", "J2's mated plug lies over this strip (7.3 past the open face): no part under it, bare pads only",
   "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header)", poly=RUN, **{"except": TPS + ["J2"]})
-REG["run"] = [[_r0, -Y1], [_r1, -Y1], [_r1, -0.4], [_r0, -0.4]]      # the pads in its lower part: the plugs' key is lettered above
+# THE WAY IN (owner 2026-12-08: "One of them it seems like the male connector would be blocked by a component").
+# The strip above is the plug SEATED. Going in, the plug starts 5.85 further back (the length of its nose) with its
+# body at board level, and its nose lets it tilt only a few degrees once it has entered: about 1 mm of lift at the
+# back. So for 5.85 behind the seated plug, under the plug's width (4 x 2.54 + 0.6 = 10.76, and 0.3 a side), only
+# the low parts stay: 0402 (0.55 at most) and the UQFN (0.55). The first board had U2, an SO-8 1.75 tall, 0.5
+# behind the seated plug and under its middle.
+STROKE, _PW = 5.85, 10.76 / 2.0 + 0.3
+LOW = sorted(x for x in HAVE if x[0] in "RC" or x == "U5")
+r("keepout", "J2's plug comes in over this strip (5.85 behind the seated plug, under its width): low parts only, "
+  "0402 and the UQFN", "DORABO DB2EK drawing 2023.07.05 (13.15 long, 5.85 of it in the header; 10.5 tall against the "
+  "header's 8.1, so its body is at board level)",
+  poly=[[_r0 - STROKE, -_PW], [_r0, -_PW], [_r0, _PW], [_r0 - STROKE, _PW]], **{"except": LOW + TPS + ["J2"]})
+REG["run"] =[[_r0, -Y1], [_r1, -Y1], [_r1, -0.4], [_r0, -0.4]]      # the pads in its lower part: the plugs' key is lettered above
 for n, p in REG.items():
     r("region", "floorplan field", "hand", name=n, poly=p, exclusive=False)
 r("in_region", "the supply, the downstream switch and the transceiver, where J1 is: off the sensor, "
