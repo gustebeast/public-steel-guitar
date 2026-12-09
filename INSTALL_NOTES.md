@@ -3572,7 +3572,7 @@ Owner: the alignment tongues on the housing's end stopped it sitting flat on the
 ## Bench nut housing: two diagonal standoffs, placed from the bars as drilled (2026-12-08)
 
 - **Why:** the hand-drilled bars' holes are up to 3.5 mm off their drawn places and the floor bar's rows stand about 1.4 mm further apart than the datum's, so four standoffs cannot go in straight. One string needs two (owner).
-- **Reprint the bench nut housing** (`petg-gf-wb-nut-housing.step`). It has two standoff pockets, on a diagonal, where the measured holes are. `petg-gf-wb-nut-housing-datum-flipped.step` is the same part mirrored: use it only if the datum's ground string edge forces its photographed face DOWN.
+- **Reprint the bench nut housing** (`petg-gf-wb-nut-housing.step`). It has two standoff pockets, on a diagonal, where the measured holes are. The bars get no work but their holes (owner): no ground string edge, so the datum goes in photographed face up and the string bends over the bar's as-rolled corner.
 - **Hole names** (the photo of 2026-12-08, bars with their long axis up the page): A top right, B bottom right, C top left, D bottom left. The datum is the bar whose holes stand 3.5 / 4.3 mm off its left edge.
 - **Drill four holes out to 5.5 mm (7/32 in):** datum C and B, floor D and A. Each stands 0.5 mm off its standoff; at 5.5 the M4 screw has 0.25 mm to spare.
 - **Datum:** photographed face up, its left edge toward the bridge (+X), its top end at -Y. Ties through C and B.
