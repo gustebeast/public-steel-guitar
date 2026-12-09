@@ -3625,3 +3625,6 @@ files queued.
   findings; the collar's post edge beside each insert channel is 0.56 wide over the 12 mm grip (was
   0.81): it prints as one bead, slightly fatter than drawn, so the collar thread may run tight --
   part of the grip trial.
+- **The Wi-Fi antenna sits 15 mm further from the endplate too** (base at x -253, was -238): it
+  follows the anchor and motors so it keeps its 15 mm from metal (15.2 to the steel wall bar). Its
+  tab and saddle clip in the body's middle section move with it.
