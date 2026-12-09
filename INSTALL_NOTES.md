@@ -3560,3 +3560,11 @@ Owner: the alignment tongues on the housing's end stopped it sitting flat on the
 - **Cap (vertical lever):** same tongue change and print direction; it has no jack, so it keeps its 20 mm length.
 - **Old and new parts do not mix:** a housing with tongues does not meet a cap with tongues.
 
+## Datum: string edge 2.0 mm over the strings only, upright corners 3 mm (2026-12-08)
+
+- **The string's edge on the datum (+X, underside) is rounded 2.0 mm** (was 1.5, owner). At about 130 N and this break the .010 settles to a 1.9 mm bend of its own and every heavier string to a wider one, so no string is bent tighter than it bends by itself.
+- **The round runs over the strings only:** 33.25 mm each side of the middle (4 mm past the outer strings), then about 3.2 mm of cutter run-out, then a square edge for the last 8 mm at each end, so the bar's end shows a square corner against the plastic (owner).
+- **The datum's four upright corners are 3 mm**, as its top edges (were 2 mm, owner).
+- **What moved with the 2.0 edge:** the datum's underside and the whole clamp stack under it sit 0.13 mm lower; the jaw and the clamp's push point are 0.5 mm further -X; the -X tie pair moved 1.0 mm -X. Tie holes: 7.0 and 19.67 mm from the datum's +X face, 10.26 and 22.94 mm from the floor bar's +X edge, 12.7 mm apart.
+- **The bench's hand-made bars and printed housing are as they were made** (1.5 mm edge ground end to end, the old stack height); the drawing of the bench now follows the 2.0 layout, 0.13 mm off the parts on the bench.
+- **JLCCNC quote re-read from this shape:** datum $308.00 and floor $267.00 per 10 on the 6-day build, $499.30 together on the 11-day build; the round end to end reads the same price. Nothing ordered.

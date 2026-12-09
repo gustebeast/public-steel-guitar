@@ -894,8 +894,10 @@ def sensor_board(view: bool = False):
     if view:            # for the viewer: the board UNTOUCHED and its lettering, posed alike (cadkit/PCB_README.md 6)
         from . import pluggable_terminal as PT       # the mated screw plugs in J1 / J2, as the other boards draw theirs
         tb = PT.parts("lever_sensor")
-        return (pose(BG.BOARDS.solid("lever_sensor")), pose(BG.BOARDS.ink("lever_sensor")),
-                pose(tb["housing"]), pose(tb["metal"]))
+        # as the instrument draws them (bronner, 2026-12-08, main f4510e75): the board without its header blocks,
+        # then each header (open at its mouth), its plug and the metal as parts of their own
+        return (pose(BG.BOARDS.solid("lever_sensor", skip=PT.refs("lever_sensor"))), pose(BG.BOARDS.ink("lever_sensor")),
+                pose(tb["header"]), pose(tb["housing"]), pose(tb["metal"]))
     w = pose(BG.BOARDS.solid("lever_sensor", mated=True))
     x0, x1 = u4["x"] - g["outline_mm"][0] / 2, u4["x"] + g["outline_mm"][0] / 2
     z0, z1 = -u4["y"] - g["outline_mm"][1] / 2, -u4["y"] + g["outline_mm"][1] / 2

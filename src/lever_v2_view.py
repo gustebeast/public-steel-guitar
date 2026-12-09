@@ -33,9 +33,9 @@ def add(kind, deg, tag, dx, dy, turn=0.0, skip=()):
         if name == "lv_board":
             # THE ROUTED BOARD WITH ITS REAL PARTS (user, 2026-12-04): the solid and its lettering, moved together
             # and otherwise untouched, so the web export finds the board and swaps its boxes for component models
-            solid, ink, plug, heads = (mv(q) for q in L.sensor_board(view=True))
+            solid, ink, hdr, plug, heads = (mv(q) for q in L.sensor_board(view=True))
             # one entry per solid: the export splits a multi-solid part, and a split piece no longer matches made_of
-            for nm, grp, mat, rgb in (("plug", plug, "nylon", (0.10, 0.45, 0.20)), ("screws", heads, "steel", (0.75, 0.75, 0.78))):
+            for nm, grp, mat, rgb in (("header", hdr, "nylon", (0.13, 0.45, 0.24)), ("plug", plug, "nylon", (0.20, 0.55, 0.30)), ("screws", heads, "steel", (0.62, 0.64, 0.67))):
                 for i, sol in enumerate(grp.val().Solids() if hasattr(grp, "val") else grp.Solids()):
                     parts.append((f"lever_sensor_tb_{nm}_{tag}_{i}", made_of(sol, mat), rgb))
             parts.append((f"lever_sensor_pcb_{tag}", made_of(solid, "board"), mask_rgb("green")))
@@ -78,8 +78,8 @@ def add_vert(deg, tag, dx, dy):
     for name, wp in L.vert_assembly(deg):
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
         if key == "lv_board":
-            solid, ink, plug, heads = (lie(L._turned(q)) for q in L.sensor_board(view=True))
-            for nm, grp, mat, rgb in (("plug", plug, "nylon", (0.10, 0.45, 0.20)), ("screws", heads, "steel", (0.75, 0.75, 0.78))):
+            solid, ink, hdr, plug, heads = (lie(L._turned(q)) for q in L.sensor_board(view=True))
+            for nm, grp, mat, rgb in (("header", hdr, "nylon", (0.13, 0.45, 0.24)), ("plug", plug, "nylon", (0.20, 0.55, 0.30)), ("screws", heads, "steel", (0.62, 0.64, 0.67))):
                 for i, sol in enumerate(grp.val().Solids() if hasattr(grp, "val") else grp.Solids()):
                     parts.append((f"lever_sensor_tb_{nm}_{tag}_{i}", made_of(sol, mat), rgb))
             parts.append((f"lever_sensor_pcb_{tag}", made_of(solid, "board"), mask_rgb("green")))

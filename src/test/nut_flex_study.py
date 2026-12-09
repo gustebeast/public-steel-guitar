@@ -68,7 +68,11 @@ POCKET_CLR_Y = N.PLATE_CLR_Y
 
 # ── the knobs ───────────────────────────────────────────────────────────────────────────────
 JAW_L = 30.0                         # pinch length (user: 30 for a 2x slip-to-crush window)
-RD = 1.5                             # datum's +X lower edge, ground round: the second bend
+RD = 2.0                             # datum's +X lower edge, machined round: the second bend. 2.0 (user, 2026-12-08,
+                                     # was a picked 1.5): at 130 N and this break the .010 settles to a 1.9 bend of
+                                     # its own and every heavier string to a wider one, so at 2.0 no string is bent
+                                     # tighter than it bends by itself; a wider edge changes nothing (they bridge it)
+RD_TIP = 1.5                         # the corner-rounding cutter's tip radius: how the round runs out at each end
 STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the wood bench's hand-drilled datum
 DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
                                      # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
@@ -119,7 +123,7 @@ SO_HEX, SO_THREAD = 5.5, 3.0         # across flats; the screws' thread engageme
 DATUM_CBORE = (6.5, 3.4)              # ISO 4762 M3 counterbore in the datum top: tie heads flush
 SO_DX = 10.0                         # two standoffs an end, this far apart in X, centred on the push point
 DATUM_TOP_R = 3.0                    # the datum's four top edges (see X_TIES)
-DATUM_SIDE_R = 2.0                   # its four upright corners
+DATUM_SIDE_R = 3.0                   # its four upright corners, as the top edges (user, 2026-12-08; was 2.0)
 Z_SCREW_L = 20                       # tie screw length, one into each standoff end (one stock SKU)
 # tie size: M4 (user 2026-11-20, JLCCNC cuts the holes) -- 7 hex standoffs are 1.6x the M3's area, and
 # M4 BUTTON heads take the same 2.5 key as the M3 SHCS
@@ -305,6 +309,10 @@ Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers G
 
 # ── bars ────────────────────────────────────────────────────────────────────────────────────
 Y_OUT = 4.5 * PITCH + T_PL / 2 + 2.0                              # end plates' inner faces
+# THE STRING EDGE IS ROUND OVER THE STRINGS ONLY (user, 2026-12-08: "only round over the comb area and not the
+# area past it. That way looking from + or - Y you see clean contact with the plastic"): full RD to RD_Y each
+# side of the middle (4.0 past the outer strings' centres), then the cutter's run-out, then a square edge
+RD_Y = 4.5 * PITCH + 4.0
 # Z ties: standoff centres clear the outer shoes' square nuts (they stick out of the plate)
 Y_TIE = 4.5 * PITCH + NUT_S / 2 + 1.0 + LAYOUT_HEX / math.sqrt(3)
 if SPRING == "head":       # the printed endplate (nut_endplate_study): a 1.6 wall between the square nuts'
@@ -689,7 +697,13 @@ def datum(x_ties=None, top_r=None, stock=False):
     if stock:
         (x0, x1), z1 = LAY["DATUM_X_STOCK"], z0 + STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
-    b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
+    if stock:                                    # the bench's bar: ground by hand, end to end
+        b = b.edges("|Y").edges(cq.selectors.NearestToPointSelector((x1, 0, z0))).fillet(RD)
+    else:
+        b = b.cut(_string_round(x1, z0))
+        for y in (-_bar_y() / 2 + 0.15, _bar_y() / 2 - 0.15):
+            assert b.val().isInside(cq.Vector(x1 - 0.15, y, z0 + 0.15)), "the string edge is not square at the bar's end"
+        assert not b.val().isInside(cq.Vector(x1 - 0.15, RD_Y, z0 + 0.15)), "the string edge is not round at RD_Y"
     if top_r:
         # THE FOUR UPRIGHT CORNERS ARE CUT IN PLAN, not filleted: OCCT carries a fillet along every tangent edge, and
         # from an upright +X corner that is RD's end arc and then the underside's Y-end edge -- both of those came
@@ -708,6 +722,20 @@ def datum(x_ties=None, top_r=None, stock=False):
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(DATUM_CBORE[0] / 2).extrude(DATUM_CBORE[1] + 1)
                           .translate((0, 0, z1 - DATUM_CBORE[1])))
     return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
+
+
+def _string_round(x1, z0):
+    """What a corner-rounding cutter takes off the datum's +X lower edge: RD, full over |y| <= RD_Y, and at
+    each end the cutter's own run-out (its axis upright, RD_TIP off the +X face)."""
+    c = (x1 - RD, z0 + RD)
+    k = RD * math.sqrt(0.5)
+    ax = x1 + RD_TIP
+    pr = lambda: (cq.Workplane("XZ").moveTo(x1 - RD, z0 - 0.5).lineTo(ax, z0 - 0.5).lineTo(ax, z0 + RD)   # noqa: E731
+                  .lineTo(x1, z0 + RD).threePointArc((c[0] + k, c[1] - k), (x1 - RD, z0)).close())
+    out = pr().extrude(RD_Y, both=True)
+    for y in (-RD_Y, RD_Y):
+        out = out.union(pr().revolve(360, (ax, 0, 0), (ax, 1, 0)).translate((0, y, 0)))
+    return out
 
 
 def floor_bar(x_ties=None, stock=False):
