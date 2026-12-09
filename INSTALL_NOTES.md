@@ -3568,3 +3568,14 @@ Owner: the alignment tongues on the housing's end stopped it sitting flat on the
 - **What moved with the 2.0 edge:** the datum's underside and the whole clamp stack under it sit 0.13 mm lower; the jaw and the clamp's push point are 0.5 mm further -X; the -X tie pair moved 1.0 mm -X. Tie holes: 7.0 and 19.67 mm from the datum's +X face, 10.26 and 22.94 mm from the floor bar's +X edge, 12.7 mm apart.
 - **The bench's hand-made bars and printed housing are as they were made** (1.5 mm edge ground end to end, the old stack height); the drawing of the bench now follows the 2.0 layout, 0.13 mm off the parts on the bench.
 - **JLCCNC quote re-read from this shape:** datum $308.00 and floor $267.00 per 10 on the 6-day build, $499.30 together on the 11-day build; the round end to end reads the same price. Nothing ordered.
+
+## Bench nut housing: two diagonal standoffs, placed from the bars as drilled (2026-12-08)
+
+- **Why:** the hand-drilled bars' holes are up to 3.5 mm off their drawn places and the floor bar's rows stand about 1.4 mm further apart than the datum's, so four standoffs cannot go in straight. One string needs two (owner).
+- **Reprint the bench nut housing** (`petg-gf-wb-nut-housing.step`). It has two standoff pockets, on a diagonal, where the measured holes are. `petg-gf-wb-nut-housing-datum-flipped.step` is the same part mirrored: use it only if the datum's ground string edge forces its photographed face DOWN.
+- **Hole names** (the photo of 2026-12-08, bars with their long axis up the page): A top right, B bottom right, C top left, D bottom left. The datum is the bar whose holes stand 3.5 / 4.3 mm off its left edge.
+- **Drill four holes out to 5.5 mm (7/32 in):** datum C and B, floor D and A. Each stands 0.5 mm off its standoff; at 5.5 the M4 screw has 0.25 mm to spare.
+- **Datum:** photographed face up, its left edge toward the bridge (+X), its top end at -Y. Ties through C and B.
+- **Floor bar:** turned over end for end from the photo (photographed face down, left edge still toward the bridge). Its D goes under the datum's C, its A under the datum's B.
+- The datum sits 0.3 mm further -X and 0.3 mm toward +Y of its drawn place; the other four holes stay empty.
+
