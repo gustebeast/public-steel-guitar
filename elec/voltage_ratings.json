@@ -5830,6 +5830,40 @@
    },
    "mpn": "SMCJ22A",
    "src": "EIC Semicon SMCJ series datasheet (LCSC C3015346's copy) p.2, row SMCJ22A: VBR 24.4-26.9 V @1 mA, VRWM 22 V, IPP 42.3 A, VC 35.5 V (10/1000 us), 1500 W -- the same figures as Littelfuse's sheet. Read 2026-12-04"
+  },
+  "C151394": {
+   "mpn": "74LVC1G17W5-7",
+   "kind": "ic",
+   "supply": {
+    "VCC": "5"
+   },
+   "supply_max": 6.5,
+   "supply_rec": 5.5,
+   "pins": {
+    "1": {
+     "n": "NC"
+    },
+    "2": {
+     "n": "A",
+     "max": 6.5,
+     "rec": 5.5,
+     "note": "VI 0..5.5 V at any VCC (p.3 recommended); IOFF +-10 uA at VCC = 0 (p.4)"
+    },
+    "3": {
+     "n": "GND",
+     "gnd": true
+    },
+    "4": {
+     "n": "Y",
+     "max": "VCC+0.5"
+    },
+    "5": {
+     "n": "VCC",
+     "max": 6.5,
+     "rec": 5.5
+    }
+   },
+   "src": "Diodes 74LVC1G17 DS35124 Rev. 8-2 (April 2021) p.2 Absolute Maximum Ratings: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO high or low -0.5..VCC+0.5, VO in the IOFF state -0.5..6.5 V; p.3 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.4 VT+ / VT- / II / IOFF"
   }
  }
 }

@@ -647,6 +647,10 @@ SERVICE_PINOUTS = {
         'drawing + Table 3 Pin description, GV = SOT753 (SC-74A): 1 n.c., 2 A, 3 GND, 4 Y, 5 VCC; '
         'p.11 Fig. 11 outline (5 leads, e 0.95, HE 2.5-3.0, D 2.7-3.1, E 1.3-1.7) on KiCad SOT-23-5 '
         'as numbered -- U39: 1 open (U39_NC), 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-30)'),
+    '74LVC1G17W5-7': (
+        'Diodes 74LVC1G17 DS35124 Rev. 8-2 (April 2021; LCSC C151394) p.1 Pin Assignments drawing, '
+        'SOT25 top view: 1 NC, 2 A, 3 GND, 4 Y, 5 Vcc (read as an image 2026-12-08); SOT25 on KiCad '
+        'SOT-23-5 as numbered -- U39: 1 open (U39_NC), 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D'),
     'SN74LVC1G17DBVR': (
         'TI SCES351Y p.3 s4 Pin Functions, DBV SOT-23-5: 1 NC, 2 A, 3 GND, 4 Y, 5 VCC; KiCad '
         'SOT-23-5 as numbered -- U39: 2 FLASH_SNS, 4 FLASH_MODE, 5 +3V3D (read 2026-11-18)'),
@@ -873,6 +877,14 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
            "(LCSC C124205)", "Diode_SMD:D_SOD-323")
     sid += d[1]                                # pad 1 = K
     sns += d[2]
+    # Diodes 74LVC1G17W5-7 C151394 since 2026-12-08 (the Nexperia part was down to 4 at the fab, the TI
+    # ones to 1 and 0; 10,538 of this one). DS35124 Rev. 8-2 p.4-5 at VCC 3.0 V, -40..125 C: VT+ 1.50-2.00 V,
+    # VT- 0.80-1.30 V, hysteresis 0.35-1.00 V -- the 3.0 V high clears VT+ max (about 2.30 V at 3.6 V,
+    # interpolated to the 4.5 V row's 2.74 V); the 0.3 V low sits under VT- min 0.80 V and the 0.7 V detach
+    # bump under VT+ min 1.50 V. Input 0-5.5 V at any VCC, IOFF +-10 uA at VCC = 0 (p.3, p.4; abs max
+    # -0.5..6.5 V, p.2). II +-5 uA is the 125 C limit: 0.30 V across the 60 k divider at the very worst,
+    # which still leaves high 2.7 V over 2.30 V, low 0.6 V under 0.80 V and the bump 1.0 V under 1.50 V.
+    # SOT25 on the SOT-23-5 land, same pin numbers (p.1). BEFORE THAT:
     # Nexperia 74LVC1G17GV,125 since 2026-11-30 (the TI part was down to 16 at the fab; 2,302 of
     # this one). Rev. 16 p.6 Table 8 at VCC 3.0 V, -40..125 C: VT+ 1.26-1.71 V, VT- 0.88-1.27 V,
     # VH 0.25-0.64 V -- the 3.0 V high clears VT+ max (about 1.97 V at 3.6 V, interpolated to the
@@ -880,9 +892,9 @@ def _service_port(gnd, pgnd, v3d, v5_pre, vstby, vin, io, gad_dp, gad_dm, flash_
     # VT+ min 1.26 V. Input 0-5.5 V at any VCC, IOFF +-2 uA at VCC = 0 (p.5 Tables 6 / 7; abs
     # max -0.5..6.5 V, p.4 Table 5): a PC's VBUS may arrive before +3V3D. II +-1 uA = 0.06 V
     # across the 60 k divider. SOT753 (SC-74A) on the SOT-23-5 land, same pin numbers (p.3, p.11).
-    u39 = _fix("U39", "74LVC1G17GV,125", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
-               "tolerant input (LCSC C6076, Nexperia, SC-74A on the SOT-23-5 land; alternate TI "
-               "SN74LVC1G17DBVT C2862344, same pinout and land)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
+    u39 = _fix("U39", "74LVC1G17W5-7", "FLASH_MODE buffer, Schmitt, push-pull 3.3 V; 5.5 V-"
+               "tolerant input (LCSC C151394, Diodes, SOT25 on the SOT-23-5 land; alternate Nexperia "
+               "74LVC1G17GV,125 C6076, same pinout and land)", "Package_TO_SOT_SMD:SOT-23-5", range(1, 6))
     Net("U39_NC").connect(u39[1])
     sns += u39[2]
     gnd += u39[3]
@@ -3329,7 +3341,7 @@ def quality_notes(net_path):
         unc["U36.10"] = "TPS259470 ITIMER open: default blanking (as U221)"
         unc["U37.[34]"] = "CH334P DS4 (DM4 DP4): one downstream port unused (DS3 is the H743's second link)"
         unc["U37.1[34]"] = "CH334P RESET#/CDP and PGANG: internal pull-ups, float (WCH V2.91 Fig 1-1)"
-        unc["U39.1"] = "74LVC1G17GV pin 1 is n.c. (Nexperia 74LVC1G17 Rev. 16 p.3 Table 3)"
+        unc["U39.1"] = "74LVC1G17W5-7 pin 1 is NC (Diodes DS35124 Rev. 8-2 p.1 Pin Assignments)"
         unc["U42.4"] = "TPS22918 CT floating: fastest rise"
         unc["U45.4"] = "TPS22918 CT floating: fastest rise (U37's hub rail, C52 / C53 only)"
         unc["U42.5"] = "TPS22918 QOD floating: no output discharge needed on U30's input"

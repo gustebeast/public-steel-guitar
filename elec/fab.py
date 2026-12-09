@@ -169,7 +169,8 @@ LCSC = {
     "SMCJ22A": "C3015346",          # EIC Semicon SMC TVS, 1.5 kW, 24.4-26.9 V breakdown, 35.5 V at 42.3 A (its sheet p.2): brain D11 / D15 under the STUSB4500's 28 V; 2,375 at JLC 2026-12-04. NOT Littelfuse C2760752: the fab's library has no footprint for it, so the preview draws bare pads
     "HUSB238_002DD": "C7471904",    # Hynetek USB PD sink, DFN-10 3x3: brain U13 / U14 since 2026-11-30 (owner: a shelf part); 10,705 at JLC that day
     "DMP4015SPS-13": "C155290",     # Diodes -40 V P-FET, PowerDI5060-8: brain port switches Q4 / Q5 since 2026-11-30; 2,503 at JLC that day
-    "74LVC1G17GV,125": "C6076",     # Nexperia Schmitt buffer, SOT753 / SC-74A on the SOT-23-5 land: brain U39 since 2026-11-30; 2,302 at JLC that day
+    "74LVC1G17W5-7": "C151394",     # Diodes Schmitt buffer, SOT25 on the SOT-23-5 land: brain U39 since 2026-12-08 (C6076 was down to 4); 10,538 at JLC that day
+    "74LVC1G17GV,125": "C6076",     # (U39 until 2026-12-08, now its named alternate) Nexperia Schmitt buffer, SOT753 / SC-74A on the SOT-23-5 land: brain U39 since 2026-11-30; 2,302 at JLC that day
     "SN74LVC1G17DBVT": "C2862344",  # TI, the same function and pinout on the small reel: U39's named alternate since 2026-11-30 (16 in stock that day; C7836 read 4)
     "SN74LVC1G17DBVR": "C7836",     # TI Schmitt buffer, SOT-23-5; 613 on 2026-11-17 -- THIN (UMW C7394021 7,026)
     "SN74LVC06APWR": "C7807",       # TI hex inverter, open drain, TSSOP-14; 6,879 on 2026-11-17
@@ -531,10 +532,10 @@ PART_NOTES = {
                "WSD40120DN56G beside them (Q6-Q8). Two part numbers on one land: check each row's "
                "designators against the BOM, and in the preview that the three joined leads "
                "(source) of Q4 / Q5 face the socket side and the lone gate lead our pad 4.",
-    "C6076": "U39, 74LVC1G17GV,125. The fab lists it as 'TSOP-5' and our land is named SOT-23-5 "
-             "(the same SC-74A outline), so the row ARRIVES UNTICKED at quantity 0 with a footprint "
-             "warning (order page 2026-11-30). Tick it; never accept 'do not place': U39 makes "
-             "FLASH_MODE, the service port's flashing path.",
+    "C151394": "U39, 74LVC1G17W5-7 (since 2026-12-08). The fab lists it as 'SOT-25-5' and our land is named "
+               "SOT-23-5 (the same outline): if the row arrives unticked at quantity 0 with a footprint warning, as "
+               "the Nexperia part it replaced did, tick it. Never accept 'do not place': U39 makes FLASH_MODE, the "
+               "service port's flashing path.",
     "C507088": "Q6-Q8, Q208, Q209, WSD40120DN56G. Placed from a hand-entered frame (fab_frames.json): "
                "the fab's footprint numbers eight leads and a pad, ours one drain land. In the "
                "preview the four separate leads (source, source, source, gate) belong on the four "

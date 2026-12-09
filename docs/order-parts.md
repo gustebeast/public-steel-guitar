@@ -108,7 +108,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `68k1 1%` | C11537 | 1 | brain_board |
 | `68R` | C163455 | 4 | brain_board |
 | `744273501` | C2651123 | 2 | brain_board |
-| `74LVC1G17GV,125` | C6076 | 1 | brain_board |
+| `74LVC1G17W5-7` | C151394 | 1 | brain_board |
 | `750R` | C25132 | 1 | brain_board |
 | `7k68 1%` | C25919 | 1 | fret_led |
 | `825R 1%` | C270580 | 1 | brain_board |
@@ -424,7 +424,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | U35 | `TUSB321RWBR` | Texas_RWB0012A_X2QFN-12_1.6x1.6mm_P0.4mm | C139392 |
 | 2 | U36, U221 | `TPS259470ARPWR` | Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm | C3662799 |
 | 1 | U37 | `CH334P` | WCH_QFN-16-1EP_3x3mm_P0.5mm_EP1.8x1.8mm | C5373042 |
-| 1 | U39 | `74LVC1G17GV,125` | SOT-23-5 | C6076 |
+| 1 | U39 | `74LVC1G17W5-7` | SOT-23-5 | C151394 |
 | 1 | U40 | `SN74LVC06APWR` | TSSOP-14_4.4x5mm_P0.65mm | C7807 |
 | 1 | U41 | `SN74LVC2G06DBVR` | SOT-23-6 | C402162 |
 | 2 | U42, U45 | `TPS22918DBVR` | SOT-23-6 | C131941 |
