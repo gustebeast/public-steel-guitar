@@ -443,6 +443,28 @@ def _nh_layout(face_up: bool = True) -> dict:
     return dict(ties=ties, datum=hole(dat, (d0, d1)), floor=hole(flo, (f0, f1)), shift=shift, off=off)
 
 
+# THE BENCH'S OWN FIT, OFF THE INSTRUMENT'S (user, 2026-12-09, the housing printed 12-08 on the bench):
+#   NH_TOP_GAP   "we should use the plastic instead to set the position": the hot-rolled datum's seats were cut
+#                5.5 deep by hand (drawn 3.76, in the floor), so the standoffs cannot carry it; it LIES ON THE
+#                FINGERS' TOP, which is therefore the datum's drawn underside (the instrument's stands 0.2 under
+#                its ground datum). The ties pull the floor bar up to its pocket's roof and squeeze the plastic
+#                between the two bars.
+#   NH_FLOOR_SAG "the floor bar was very hard to get slotted in ... require hammering ... widen the pocket":
+#                this much more under the bar, pocket and window (the roof is the bar's height, so none there).
+#   ONE WINDOW   "drop the two sized opening approach": the window is the floor bar's length at its full height
+#                (the instrument's is the head plate's length above the bar: its plate "fit is perfect").
+NH_TOP_GAP = 0.0
+NH_FLOOR_SAG = 0.5
+NH_ZT_STR = NF.LAY["ZD"] - NH_TOP_GAP
+
+
+def _nh_own_cut():
+    """What the bench's housing cuts beyond the instrument's cavities (local): see NH_FLOOR_SAG, ONE WINDOW."""
+    z0 = NE.Z_WIN[0]
+    w = NE._box(NE.X0 - 1, NF.X_WALL_IN, -NE.Y_STEEL, NE.Y_STEEL, z0 - NH_FLOOR_SAG, NE.Z_WIN[1])
+    return w.union(NE._box(NE.X0 - 1, NE.FX1 + NE.CLR, -NE.Y_STEEL, NE.Y_STEEL, z0 - NH_FLOOR_SAG, z0 + 0.01))
+
+
 NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
 NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
 NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
@@ -486,7 +508,7 @@ def _nh_cut(face_up: bool = NH_FACE_UP):
     """The instrument's cavities (nut_endplate_study.endplate's own list), local; the bottom ties'
     head holes carried down through the base to the plank. The standoffs' pockets: _nh_layout's two."""
     from cadkit.holes import teardrop_hole
-    cut = NE.window().union(NE.floor_pocket()).union(NE.finger_heads()).union(NE.nut_band())
+    cut = NE.window().union(NE.floor_pocket()).union(NE.finger_heads()).union(NE.nut_band()).union(_nh_own_cut())
     for i in range(D.N_STRINGS):
         cut = cut.union(NE.slot(D.nut_y(i))).union(NE.tail_channel(D.nut_y(i)))
     for x, y in _nh_layout(face_up)["ties"]:
@@ -499,7 +521,7 @@ def _nh_cut(face_up: bool = NH_FACE_UP):
 
 def _nh_band():
     """The instrument's thick band and its rise to the datum, uncut (local)."""
-    return NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NE.ZT_STR))
+    return NE.thick_band().union(NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZT - 0.01, NH_ZT_STR))
 
 
 @_stock_floor
@@ -556,7 +578,7 @@ NH_FRAME_T = 6.0
 @_stock_floor
 def nh_coupon_end() -> cq.Workplane:
     return nut_housing(base=False).intersect(
-        NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NE.ZT_STR + 1).translate(KH_AT))
+        NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NH_ZT_STR + 1).translate(KH_AT))
 
 
 @_stock_floor
@@ -575,7 +597,7 @@ def nh_check() -> list:
     yc = 4.5 * NF.PITCH + NE.SLOT_W / 2                      # the comb: the bench's standoffs are its own
     box = NE._box(NE.X0, NE.X_FRONT, -yc, yc, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
     mine = mine.intersect(box)
-    theirs = NE.endplate(NH_X_TIES).val().intersect(box)
+    theirs = NE.endplate(NH_X_TIES).cut(_nh_own_cut().translate(NE.AT)).val().intersect(box)   # but for the bench's own fit
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
     rows.append((d < 1.0, f"housing vs the instrument's endplate over the comb: {d:.2f} mm3 differ "
                           f"(of {mine.Volume():.0f})"))
