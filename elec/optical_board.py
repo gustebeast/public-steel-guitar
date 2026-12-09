@@ -694,6 +694,10 @@ QUALITY = {
     # visible tone in the output. Emitter drive, its rail and the audio clocks get NO track inside
     # 0.6 mm on the node's layer. The enables are static while sampling and I2C only runs at set-up:
     # those limits are bronner's judgement, not the owner's ruling.
+    # Met since 2026-12-08 (owner: "go, do the re-place"): tools/prelay/eco/emit_rework.py took the
+    # row current's second loop out of the analog side and moved the even strings' cathode links off
+    # the top face between the photodiode rows (cathode via in the converter's corner pocket, bias
+    # via 1.3 mm toward -X, link on In2 under the In1 ground plane). No part moved.
     "coupling": [{
         "victims": "^TIA_IN",
         "why": "photodiode summing nodes (high impedance, into the transimpedance stage)",
