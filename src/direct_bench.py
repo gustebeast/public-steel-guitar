@@ -676,9 +676,10 @@ SLOT_APEX_X = min(X_DROP + g / 2 - math.sqrt(2) * (g / 2 + SLOT_ROOF_CLR)
 # 609.6 / 3, less the two cuts' kerf (~1 each); the stock is cut long (+ tolerance), so a piece
 # lands ROD_L .. a third (rod_l_max). Pushed home in its seat, the rest is -X: the housing's cap
 # 2026-12-08 (the 30 mm travel): the anchor stands YOKE_GROW further -X, so a third of a 2 ft length no longer
-# reaches the cap. 217.5 = the old third + the 15: TWO a 2 ft length with ~173 left over, or eight from a 6 ft
-# length (stock and price not read yet: BOM).
-ROD_STOCK, ROD_PIECES, ROD_KERF = 609.6, 2, 1.0
+# reaches the cap. 217.5 = the old third + the 15. FOUR FROM A 3 ft LENGTH (user, 2026-12-08: "Go with 3 ft
+# lengths"; $4.32, read off McMaster that day): three cuts, ~41 left on the last piece, trimmed like the others
+# (a 2 ft length gave two and 173 of waste).
+ROD_STOCK, ROD_PIECES, ROD_KERF = 914.4, 4, 1.0
 ROD_L = 202.5 + YOKE_GROW                           # 217.5
 ROD_END = ROD_TIP - ROD_L                           # every string the same
 ROD_GRIP, ROD_RIB = 4.0, 0.15                       # the ribs: length at the seat's bottom, bite

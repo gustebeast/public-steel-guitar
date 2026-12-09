@@ -26,8 +26,9 @@ Rod axis along +X, the saw line at x = 0, the piece +X of it:
           axis at the rib's top, so a cut piece lifts straight out.
   STOP    at ROD_L from the slot's +X face.
 
-2026-12-08: ROD_L IS 217.5 (the 30 mm travel moved the anchor 15 further -X), so a 2 ft length gives TWO rods
-and ~173 of offcut, not three; the numbers below are the old 202.5's.
+2026-12-08: ROD_L IS 217.5 (the 30 mm travel moved the anchor 15 further -X) and the stock is a 3 ft length
+(user): FOUR rods a length, three cuts, the last piece ~41 long and trimmed in the jig like the others. The
+numbers below are the old 202.5's from a 2 ft length.
 
 THE CUT. The blade's +X edge lands anywhere from the slot's +X face to SLOT_W - kerf short of it,
 so a piece comes out ROD_L .. ROD_L + (SLOT_W - kerf), ~202.5 .. 202.8. File the burr square and
