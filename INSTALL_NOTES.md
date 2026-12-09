@@ -3632,3 +3632,15 @@ files queued.
 - **The Wi-Fi antenna sits 15 mm further from the endplate too** (base at x -253, was -238): it
   follows the anchor and motors so it keeps its 15 mm from metal (15.2 to the steel wall bar). Its
   tab and saddle clip in the body's middle section move with it.
+
+## Lever v2: the 66 mm sensor board (2026-12-08, night)
+
+Owner: the board goes to 66 mm so nothing stands in the way of the output plug going in.
+
+- **Board:** 66 x 16.9 (was 62), from x -59 to +7 in the lever's frame; 12 mm of it lies on the cap's side (was 8). The sensor end and the front stop did not move. It still slides in along +X under the clips.
+- **Terminals:** both moved 4 mm toward the cap with the board's end. The input plug stands to 66.4 mm behind the axle, beside the cap (the vertical lever's cap ends at 67).
+- **Solder tails:** both rows are now behind the CAP, not the housing. The pocket for them is 4.3 mm long in the cap's board-side wall (was 0.6) and 0.8 mm in the housing (was 4.6). Trim no tail longer than 2.2 mm behind the board, as before.
+- **Adjustment rod:** the pocket opens 0.2 mm into the main rod's bore in the cap, along 4.3 mm. The rod is 0.7 mm from the longest tail, and held by its bore it cannot reach one (0.14 mm left with the rod forced against the bore's side). The edges of that opening are feather thin as drawn; expect the slicer to leave it about 3 mm wide.
+- **Reprint the caps** (standard and vertical): a cap printed for the 62 mm board has the short pocket and its clips 4 mm too near.
+- **Housings printed for the 62 mm board still fit** the 66 mm board (their longer window covers the tails' new place). Spring blocks are unchanged.
+- **Checks:** no overlaps on the knee, vertical and pedal levers at every throw; width unchanged, 59.7 of 62 mm.

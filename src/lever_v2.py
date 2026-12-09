@@ -840,7 +840,6 @@ MAG_BACK = 0.3
 MAG_Y0 = HOUS_HW + BOARD_GAP - MAG_BACK - MAGNET[1]       # 20.5: the magnet's inner face = the dowel's end
 RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stands this far out of the +Y bearing
 BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
-CAP_TAIL = 0.6                               # the tails' window, on into the cap
 END_STOP_CLR = 0.4                           # the corner stops off J1's body, in z
 CAP_CLIP = 6.0                               # the cap's clips: this much of the board's -X end, top and bottom
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
@@ -850,15 +849,20 @@ LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over
 # board's back. Both rows are over the HOUSING's last 4.6 before the cap, so ONE window through the +Y wall takes
 # them: open at the housing's -X end (its bed, PRINT_UP +X), closed by a 45 degree gable at +X. Under z 0.3 it
 # opens into the main lane's cavity (the wall is 1.6); above, it is a pocket TAIL_DEPTH deep in the band.
-TAIL_ROWS = (-46.1, -43.4)                   # J1 (in, mouth on the board's -X end), J2 (out, mouth +X)
+TAIL_ROWS = (-50.1, -47.4)                   # J1 (in, mouth on the board's -X end), J2 (out, mouth +X). 4.0 further -X
+                                             # since the 66 mm board (bronner fee0bf39, owner 2026-12-08 night: J2's
+                                             # plug path empty): BOTH ROWS ARE NOW ON THE CAP'S SIDE of X_LANE0, so
+                                             # the window is mostly the cap's (CAP_TAIL) and the housing keeps its
+                                             # last 0.8 and the gable
 TAIL_Z = (-6.46, -3.92, -1.38, 1.16)
 TAIL_DEPTH = 2.6                             # the longest tail + 0.4
 TAIL_SIDE = 1.2                              # the window past a pin's axis: a 1.4 hole's 2.0 land and its fillet + 0.2
+CAP_TAIL = X_LANE0 - (TAIL_ROWS[0] - TAIL_SIDE)   # 4.3 (was 0.6): the tails' window, on into the cap
 HOOKS_X = ((1.0, 7.0), (-47.0, -41.6))       # the housing's clips (the cap carries the last 6): the terminals go between
 SENSE_GAP = BOARD_Y + PCB_T + CHIP_SENSE - (MAG_Y0 + MAGNET[1])   # 3.12: magnet face to the sensing point
 HDR_X0, HDR_GAP = -16.18, 0.68                  # the terminals: on the board's BACK, running -X from the chip along the
                                              # housing (user 12-01: the board goes -X, not +X), mouths -Z
-BOARD_X = (-55.0, 7.0)                       # 62 long (bronner 2026-12-08, the terminals back to back; was 67): 8 onto
+BOARD_X = (-59.0, 7.0)                       # 66 long (bronner 2026-12-08 night, was 62 that day and 67 before): 12 onto
                                              # the cap's side, its +X end on the stop a bead short of the housing's front
 
 
