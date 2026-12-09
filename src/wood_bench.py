@@ -50,6 +50,7 @@ bearing's axle, SCALE_SPAN, is the one measurement to make on the plank.
 
 from __future__ import annotations
 
+import math
 import pathlib
 
 import cadquery as cq
@@ -393,9 +394,55 @@ def keyhead_hardware() -> list:
 # the base, so the steel is assembled in the housing before it is screwed to the plank.
 from .test import nut_endplate_study as NE
 from .test import nut_flex_study as NF
+NH_FLOOR_X1 = NF.X_WALL_IN + NF.STOCK_W          # the bench's floor bar is the stock's width: its +X end
 NH_X_TIES = NF.X_TIES_BENCH                      # THE BENCH BARS' HOLES (user, 2026-12-08: "bench keeps old holes"):
                                                  # hand-drilled on the cradles printed 12-07, square edges; the
                                                  # instrument's standoffs moved for the datum's 3 mm radius
+# THE BARS AS THEY CAME OFF THE DRILL (user, 2026-12-08: "the holes came out quite uneven so they don't line up
+# with the standoffs in the bench part ... make a new bench part that has the standoffs moved"; then "could we
+# just use two diagonal screws instead of all four since we are only testing one string?"). Calipers, each
+# hole's EDGE to the bar's end and to its nearer long edge, the bars as photographed (long axis up the page):
+# A top right, B bottom right, C top left, D bottom left. The DATUM is the bar with holes 3.5 / 4.3 off its left
+# edge (its +X, the string's edge); the other is the FLOOR. Holes are up to 3.5 off their drawn places and the
+# floor's rows stand ~1.4 further apart than the datum's, so no pocket serves four: TWO DIAGONAL TIES, datum C
+# on floor D and datum B on floor A, THE FLOOR TURNED OVER END FOR END (the only pairing within 2: the two
+# pairs' spans differ by 0.1 across the bar and 2.0 along it). The pockets stand on the mean span, the floor's
+# pair centred on them, so each of the four holes is 0.5 off its standoff: DRILL THOSE FOUR OUT TO NH_TIE_D.
+NH_DRILLED = {                                   # (to the end, to the long edge)
+    "datum": dict(A=(3.0, 13.9), B=(4.5, 18.4), C=(3.2, 3.5), D=(4.0, 4.3)),
+    "floor": dict(A=(3.2, 14.3), B=(3.2, 7.5), C=(3.1, 7.0), D=(2.5, 7.5)),
+}
+NH_PAIR = (("C", "D"), ("B", "A"))               # (datum's hole, floor's hole) on each standoff
+NH_TIE_D = 5.5                                   # the four tied holes, drilled out (7/32 in does: 5.56)
+NH_FACE_UP = True                                # the datum's photographed face is its TOP. False: its underside
+                                                 # (the string's ground edge decides) -- the same part, mirrored in Y
+
+
+def _nh_layout(face_up: bool = True) -> dict:
+    """The bench's ties (local): pockets [(x, y)], each bar's holes [(x, y, d)] and the datum's shift from its
+    drawn place (it hangs on the standoffs; the floor sits in its pocket)."""
+    w, ln, r = NF.STOCK_W, NF._bar_y(), NF.TS["clr"] / 2
+    sy = 1.0 if face_up else -1.0
+
+    def uv(bar):                                 # centres: u from the left edge (+X), v from the top end
+        return {k: ((w - e[1] - r) if k in "AB" else (e[1] + r), (ln - e[0] - r) if k in "BD" else (e[0] + r))
+                for k, e in NH_DRILLED[bar].items()}
+    xd1, xf1 = NF.LAY["DATUM_X_STOCK"][1], NH_FLOOR_X1
+    dat = {k: (xd1 - u, sy * (v - ln / 2)) for k, (u, v) in uv("datum").items()}     # top face up: top end at -Y
+    flo = {k: (xf1 - u, sy * (ln / 2 - v)) for k, (u, v) in uv("floor").items()}     # turned over end for end
+    (d0, f0), (d1, f1) = NH_PAIR
+    span = tuple(((dat[d1][i] - dat[d0][i]) + (flo[f1][i] - flo[f0][i])) / 2 for i in (0, 1))
+    mid = tuple((flo[f0][i] + flo[f1][i]) / 2 for i in (0, 1))
+    ties = [(mid[0] - span[0] / 2, mid[1] - span[1] / 2), (mid[0] + span[0] / 2, mid[1] + span[1] / 2)]
+    shift = tuple(mid[i] - (dat[d0][i] + dat[d1][i]) / 2 for i in (0, 1))
+    dat = {k: (x + shift[0], y + shift[1]) for k, (x, y) in dat.items()}
+    off = max(math.hypot(b[k][0] - t[0], b[k][1] - t[1]) for b, ks in ((dat, (d0, d1)), (flo, (f0, f1)))
+              for k, t in zip(ks, ties))
+    assert off <= (NH_TIE_D - NF.TS["d"]) / 2 - 0.2, f"a tied hole is {off:.2f} off its standoff"
+    hole = lambda b, tied: [(x, y, NH_TIE_D if k in tied else NF.TS["clr"]) for k, (x, y) in b.items()]   # noqa: E731
+    return dict(ties=ties, datum=hole(dat, (d0, d1)), floor=hole(flo, (f0, f1)), shift=shift, off=off)
+
+
 NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
 NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
 NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
@@ -407,7 +454,6 @@ NH_GUS_H = 40.0                                  # a gusset's height up the +X f
 # strings 4 and 5, off string 6's line so a driver reaches it with the string on
 NH_SCREW_Y = (-(NH_GUS_Y - 8.0), D.nut_y(I) + 1.5 * NF.PITCH, NH_GUS_Y - 8.0)
 assert Y_EDGE + TAB <= NH_SCREW_Y[0] and NH_SCREW_Y[-1] <= Y_EDGE + 90.0 - TAB, "a screw is off the plank"
-NH_FLOOR_X1 = NF.X_WALL_IN + NF.STOCK_W          # the bench's floor bar is the stock's width: its +X end
 NH_DX = NH_FLOOR_X1 - NF._floor_sec()[1]         # .. this far past the instrument's (0.5)
 
 
@@ -436,15 +482,15 @@ def nh_screws():
     return [(x + KH_AT[0], y) for x in NH_SCREW_X for y in NH_SCREW_Y]
 
 
-def _nh_cut():
+def _nh_cut(face_up: bool = NH_FACE_UP):
     """The instrument's cavities (nut_endplate_study.endplate's own list), local; the bottom ties'
-    head holes carried down through the base to the plank."""
+    head holes carried down through the base to the plank. The standoffs' pockets: _nh_layout's two."""
     from cadkit.holes import teardrop_hole
     cut = NE.window().union(NE.floor_pocket()).union(NE.finger_heads()).union(NE.nut_band())
     for i in range(D.N_STRINGS):
         cut = cut.union(NE.slot(D.nut_y(i))).union(NE.tail_channel(D.nut_y(i)))
-    for y in (-NF.Y_TIE, NF.Y_TIE):
-        for x in NH_X_TIES:
+    for x, y in _nh_layout(face_up)["ties"]:
+        if True:
             cut = cut.union(NE.hex_pocket(x, y)).union(NE.head_recess(x, y))
             cut = cut.union(teardrop_hole(NE.HEAD_REC[0], NE.ZB - NH_Z0 + 2.0, axis_point=(x, y, NH_Z0 - 1.0),
                                           axis_dir=(0.0, 0.0, 1.0), print_up=NH_UP))
@@ -457,8 +503,8 @@ def _nh_band():
 
 
 @_stock_floor
-def nut_housing(base: bool = True) -> cq.Workplane:
-    """World pose. base=False: the instrument's band alone (the coupons, nh_check)."""
+def nut_housing(base: bool = True, face_up: bool = NH_FACE_UP) -> cq.Workplane:
+    """World pose. base=False: the instrument's band alone (the coupons, nh_check). face_up: NH_FACE_UP."""
     w = _nh_band()
     if base:
         zf = NH_Z0 + BASE_T
@@ -469,7 +515,7 @@ def nut_housing(base: bool = True) -> cq.Workplane:
             a, b = max(a, y0), min(b, y1)
             w = w.union(NE._xz_prism([(NE.X_LOW - 0.01, zf - 0.01), (NE.X_LOW + NH_GUS_H, zf - 0.01),
                                       (NE.X_LOW - 0.01, zf + NH_GUS_H)], a, b))
-    w = w.cut(_nh_cut()).translate(KH_AT)
+    w = w.cut(_nh_cut(face_up)).translate(KH_AT)
     if base:
         for x, y in nh_screws():
             w = w.cut(_screw(x, y, NH_UP))
@@ -481,11 +527,12 @@ def nh_steel() -> list:
     Only string 6's GREEN, shoe, screw, nut and discs."""
     dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
     at = lambda w: w.translate(KH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
-    out = [("nut_datum", at(NF.datum(NH_X_TIES, 0.0, stock=True))), ("nut_floor", at(NF.floor_bar(NH_X_TIES, stock=True))),
+    lay = _nh_layout(NH_FACE_UP)
+    out = [("nut_datum", at(NF.datum(None, 0.0, stock=True, holes=lay["datum"]).translate((*lay["shift"], 0.0)))),
+           ("nut_floor", at(NF.floor_bar(stock=True, holes=lay["floor"]))),
            ("nut_head_plate", dn(kept(DB._nf_part, "head_plate")))]
-    for s in (0, 1):
-        for k, x in enumerate(NH_X_TIES):
-            y = (2 * s - 1) * NF.Y_TIE
+    for s, (x, y) in enumerate(lay["ties"]):
+        for k in (0,):
             out.append((f"nut_standoff_{s}_{k}", at(NF.standoff(x, y))))
             out += [(f"nut_tie_{s}_{k}_{top}", at(NF.z_screw(x, y, bool(top)))) for top in (0, 1)]
     out += [(f"nut_{kind}_{I}", dn(kept(DB._nf_part, kind, I))) for kind in ("green", "shoe", "screw", "sqnut")]
@@ -525,10 +572,12 @@ def nh_check() -> list:
     """(ok, text) rows: the housing against the instrument's endplate and against its own steel."""
     rows = []
     mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
-    box = NE._box(NE.X0, NE.X_FRONT, -NE.YB, NE.YB, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
+    yc = 4.5 * NF.PITCH + NE.SLOT_W / 2                      # the comb: the bench's standoffs are its own
+    box = NE._box(NE.X0, NE.X_FRONT, -yc, yc, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
+    mine = mine.intersect(box)
     theirs = NE.endplate(NH_X_TIES).val().intersect(box)
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
-    rows.append((d < 1.0, f"housing vs the instrument's endplate inside the thick band: {d:.2f} mm3 differ "
+    rows.append((d < 1.0, f"housing vs the instrument's endplate over the comb: {d:.2f} mm3 differ "
                           f"(of {mine.Volume():.0f})"))
     h = nut_housing().val()
     bad = [(nm, round(v, 2)) for nm, w in nh_steel() if (v := h.intersect(w.val()).Volume()) > 1e-3]

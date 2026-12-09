@@ -688,9 +688,9 @@ def _floor_sec():
     return X_L - FLOOR_W / 2, X_L + FLOOR_W / 2, ZF - FLOOR_H, ZF
 
 
-def datum(x_ties=None, top_r=None, stock=False):
+def datum(x_ties=None, top_r=None, stock=False, holes=None):
     """x_ties, top_r, stock: the bench's hand-drilled bar (X_TIES_BENCH, 0: square edges, True: the 1-1/2
-    stock's width)."""
+    stock's width). holes: the bar AS DRILLED, [(x, y, d)], in place of the x_ties pattern."""
     x_ties = X_TIES if x_ties is None else x_ties
     top_r = DATUM_TOP_R if top_r is None else top_r
     x0, x1, z0, z1 = _datum_sec()
@@ -717,11 +717,11 @@ def datum(x_ties=None, top_r=None, stock=False):
             assert b.val().isInside(cq.Vector((x0 + x1) / 2, y, z0 + 0.15)), "the datum's underside lost an end edge"
         assert b.val().isInside(cq.Vector(x0 + 0.15, 0.0, z0 + 0.15))
     if TIES == "z" and DATUM_CBORE:
-        for y in (-Y_TIE, Y_TIE):
-            for x in x_ties:
+        for x, y in ([(h[0], h[1]) for h in holes] if holes else [(x, y) for y in (-Y_TIE, Y_TIE) for x in x_ties]):
+            if True:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(DATUM_CBORE[0] / 2).extrude(DATUM_CBORE[1] + 1)
                           .translate((0, 0, z1 - DATUM_CBORE[1])))
-    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
+    return b.cut(_tie_holes(_datum_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties, holes=holes))
 
 
 def _string_round(x1, z0):
@@ -738,19 +738,19 @@ def _string_round(x1, z0):
     return out
 
 
-def floor_bar(x_ties=None, stock=False):
-    """stock: the bench's hand-drilled bar, STOCK_H thick (its top where the instrument's is)."""
+def floor_bar(x_ties=None, stock=False, holes=None):
+    """stock: the bench's hand-drilled bar, STOCK_H thick (its top where the instrument's is). holes: as datum's."""
     x_ties = X_TIES if x_ties is None else x_ties
     x0, x1, z0, z1 = _floor_sec()
     if stock:
         x1, z0 = x0 + STOCK_W, z1 - STOCK_H
     b = cq.Workplane("XY").box(x1 - x0, _bar_y(), z1 - z0, centered=(False, True, False)).translate((x0, 0, z0))
-    if SPRING == "head":
-        for y in (-Y_TIE, Y_TIE):                 # standoff counterbores
-            for x in x_ties:
+    if SPRING == "head":                          # standoff counterbores
+        for x, y in ([(h[0], h[1]) for h in holes] if holes else [(x, y) for y in (-Y_TIE, Y_TIE) for x in x_ties]):
+            if True:
                 b = b.cut(cq.Workplane("XY").center(x, y).circle(SO_CBORE_D / 2).extrude(SO_CBORE + 1)
                           .translate((0, 0, z1 - SO_CBORE)))
-    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties))
+    return b.cut(_tie_holes(_floor_sec())) if TIES != "z" else b.cut(_z_holes(z0, z1, x_ties=x_ties, holes=holes))
 
 
 def head_plate():
@@ -765,11 +765,11 @@ def head_plate():
     return b
 
 
-def _z_holes(z0, z1, d=TS["clr"], x_ties=None):
-    """Plain clearance holes, drilled through along Z (the threads are the standoffs')."""
+def _z_holes(z0, z1, d=TS["clr"], x_ties=None, holes=None):
+    """Plain clearance holes, drilled through along Z (the threads are the standoffs'). holes: [(x, y, d)]."""
     out = None
-    for y in (-Y_TIE, Y_TIE):
-        for x in (X_TIES if x_ties is None else x_ties):
+    for x, y, d in (holes or [(x, y, d) for y in (-Y_TIE, Y_TIE) for x in (X_TIES if x_ties is None else x_ties)]):
+        if True:
             h = cq.Workplane("XY").center(x, y).circle(d / 2).extrude(z1 - z0 + 2).translate((0, 0, z0 - 1))
             out = h if out is None else out.union(h)
     return out
