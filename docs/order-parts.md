@@ -133,7 +133,6 @@ A part that is not in this file is not on a board, whatever another document say
 | `BAV70` | C68978 | 5 | connector_board |
 | `BLM18KG601SN1D` | C85833 | 2 | optical |
 | `BSS138-7-F` | C40912 | 3 | brain_board |
-| `BZT52C10T-7` | C248313 | 1 | brain_board |
 | `BZT52C12T-7` | C507911 | 3 | brain_board |
 | `CH32V203C8T6` | C3001172 | 12 | lever_sensor, connector_board |
 | `CH334F` | C5187527 | 2 | optical |
@@ -174,6 +173,7 @@ A part that is not in this file is not on a board, whatever another document say
 | `MA50V220M10x10` | C46550473 | 2 | connector_board |
 | `MA50V330M10X12` | C53120968 | 2 | brain_board |
 | `MCP4725A0T-E/CH` | C144198 | 1 | optical_board |
+| `MM5Z10VT1G` | C242279 | 1 | brain_board |
 | `NMJ6HCD2` | C368502 | 1 | brain_board |
 | `PB-22E85-S-5.7C-C-W` | C22462024 | 1 | ui_board |
 | `PCM1808PWR` | C55513 | 1 | brain_board |
@@ -199,7 +199,8 @@ A part that is not in this file is not on a board, whatever another document say
 | `SN74LVC2G06DBVR` | C402162 | 1 | brain_board |
 | `SQD50P06-15L` | C3281500 | 2 | brain_board, connector_board |
 | `SS34` | C8678 | 3 | brain_board |
-| `STM32H743IIT6` | C89597 | 3 | brain_board, optical |
+| `STM32H743IIT6` | C89597 | 2 | optical |
+| `STM32H753IIT6` | C146558 | 1 | brain_board |
 | `STUSB4500QTR` | C2678061 | 2 | brain_board |
 | `SWPA5040S4R7MT` | C48496 | 1 | fret_led |
 | `TAXM12M4RFBCCT2T` | C133337 | 2 | optical |
@@ -332,7 +333,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 3 | D28, D213, D221 | `BAT54WS` | D_SOD-323 | C124205 |
 | 1 | D201 | `SMF24A` | D_SOD-123F | C169430 |
 | 1 | D203 | `SMCJ26A` | D_SMC | C310042 |
-| 1 | D208 | `BZT52C10T-7` | D_SOD-523 | C248313 |
+| 1 | D208 | `MM5Z10VT1G` | D_SOD-523 | C242279 |
 | 3 | D219, D220, D222 | `PESD2USB5UX` | SOT-23 | C3709087 |
 | 1 | F201 | `JFC1206-1400FS` | Fuse_1206_3216Metric | C136349 |
 | 1 | F203 | `JFC1206-1300FS` | Fuse_1206_3216Metric | C136347 |
@@ -402,7 +403,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 1 | R321 | `750R` | R_0402_1005Metric | C25132 |
 | 1 | R322 | `220R` | R_0805_2012Metric | C17557 |
 | 4 | R325, R326, R332, R333 | `33R` | R_0402_1005Metric | C25105 |
-| 1 | U1 | `STM32H743IIT6` | LQFP-176_24x24mm_P0.5mm | C89597 |
+| 1 | U1 | `STM32H753IIT6` | LQFP-176_24x24mm_P0.5mm | C146558 |
 | 1 | U2 | `PCM1808PWR` | TSSOP-14_4.4x5mm_P0.65mm | C55513 |
 | 1 | U3 | `PCM5102APWR` | TSSOP-20_4.4x6.5mm_P0.65mm | C107671 |
 | 1 | U5 | `LMR33640DDDAR` | Texas_DDA0008_HSOP-8-1EP_3.9x4.9mm_P1.27mm | C1852154 |

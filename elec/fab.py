@@ -78,6 +78,7 @@ LCSC = {
     "AO3400A": "C20917",            # logic-level N-ch FET; the optical board's Q1 too
     # ── the optical board, every line checked against the manufacturer's datasheet on
     # 2026-09-17 (pinout verified pin by pin, not just the package) ──────────────────
+    "STM32H753IIT6": "C146558",     # the brain board's since 2026-12-08: the H743 with CRYP / HASH, same LQFP176 pinout; 82 that night
     "STM32H743IIT6": "C89597",      # LQFP176; pins re-derived from ST's CubeMX symbol
     "USB3300-EZK-TR": "C108383",    # ULPI PHY, QFN-32 5x5; 17,431 in stock 2026-10-05
     "USBLC6-2SC6": "C7519",         # ESD array, SOT23-6L: 1 IO1 2 GND 3 IO2 4 IO2 5 VBUS 6 IO1
@@ -190,6 +191,8 @@ LCSC = {
                                     # switch. Same pinout: NCE60P50K (28 mOhm), AOD409 (40)
     "2N7002": "C8545",              # CJ 2N7002 SOT-23, JLC basic part, 1.6 M in stock
     "BSS138-7-F": "C40912",         # Diodes BSS138-7-F SOT-23, Vth 0.5-1.5 V; 398,850 on 2026-11-29 (brain Q230/Q231 CM5 pass gates)
+    "MM5Z10VT1G": "C242279",        # onsemi 10 V zener, SOD-523, VZ 9.4-10.6 V, pin 1 cathode; 3,192 on 2026-12-08 (the brain board's D208).
+                                    # MDD BZT52C10T C2993010 was tried first: the fab's library has no footprint for it, so no rotation to check
     "BZT52C10T-7": "C248313",       # Diodes Inc 10 V zener, SOD-523; 3,376 in stock
                                     # 2026-10-04. Alternates in the footprint: BZX584C10,
                                     # MM5Z10VT1G

@@ -5864,6 +5864,58 @@
     }
    },
    "src": "Diodes 74LVC1G17 DS35124 Rev. 8-2 (April 2021) p.2 Absolute Maximum Ratings: VCC -0.5..6.5 V, VI -0.5..6.5 V, VO high or low -0.5..VCC+0.5, VO in the IOFF state -0.5..6.5 V; p.3 Recommended: VCC 1.65-5.5 V, VI 0-5.5 V; p.4 VT+ / VT- / II / IOFF"
+  },
+  "C146558": {
+   "kind": "ic",
+   "supply": {
+    "VDD": "6"
+   },
+   "supply_max": 4.0,
+   "supply_rec": 3.6,
+   "default": {
+    "n": "io",
+    "max": 4.0,
+    "drv": "VDD",
+    "weak": true
+   },
+   "pins": {
+    "38": {
+     "n": "VREF+",
+     "max": 4.0,
+     "rec": 3.6
+    },
+    "39": {
+     "n": "VDDA",
+     "max": 4.0,
+     "rec": 3.6
+    },
+    "81": {
+     "n": "VCAP1",
+     "internal": 1.2
+    },
+    "125": {
+     "n": "VCAP2",
+     "internal": 1.2
+    },
+    "166": {
+     "n": "BOOT0",
+     "max": 9.0
+    }
+   },
+   "src": "ST STM32H753xI datasheet p.97 table 20: VDDx -0.3..4.0 V; TT and other pins 4.0 V; BOOT0 9.0 V; FT pins higher (not credited). Pin names as the H743 (C89597), compared 2026-12-08",
+   "mpn": "STM32H753IIT6"
+  },
+  "C242279": {
+   "kind": "zener",
+   "vz_min": 9.4,
+   "vz_max": 10.6,
+   "p": 0.5,
+   "pins": {
+    "1": "K",
+    "2": "A"
+   },
+   "src": "onsemi MM5Z2V4T1 series Rev. 18 p.3: MM5Z10VT1G VZ 9.4-10.6 V; p.1 500 mW; p.4 pin 1 cathode",
+   "mpn": "MM5Z10VT1G"
   }
  }
 }
