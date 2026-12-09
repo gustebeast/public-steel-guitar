@@ -843,11 +843,6 @@
           "usd": 24.72,
           "verified": "v",
           "what": "extended-part fee, 3.09 per extended SMT part type (preferred and through-hole are exempt): 8 types"
-        },
-        {
-          "usd": 36.52,
-          "verified": "v",
-          "what": "0.25 mm via: 16.60, plus the 4-wire Kelvin test 16.59 and TG155 material 3.33 the form adds with it"
         }
       ],
       "pi_cap": [
