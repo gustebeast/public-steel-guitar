@@ -79,7 +79,7 @@ LCSC = {
     # ── the optical board, every line checked against the manufacturer's datasheet on
     # 2026-09-17 (pinout verified pin by pin, not just the package) ──────────────────
     "STM32H753IIT6": "C146558",     # the brain board's since 2026-12-08: the H743 with CRYP / HASH, same LQFP176 pinout; 82 that night
-    "STM32H743IIT6": "C89597",      # LQFP176; pins re-derived from ST's CubeMX symbol
+    "STM32H743IIT6": "C89597",      # LQFP176; pins re-derived from ST's CubeMX symbol. The brain board's again since 2026-12-09 (1,281 in stock)
     "USB3300-EZK-TR": "C108383",    # ULPI PHY, QFN-32 5x5; 17,431 in stock 2026-10-05
     "USBLC6-2SC6": "C7519",         # ESD array, SOT23-6L: 1 IO1 2 GND 3 IO2 4 IO2 5 VBUS 6 IO1
     "TLV9062IDGKR": "C398356",      # dual TIA, VSSOP-8 -- same die as the TLV9064 it
@@ -92,6 +92,7 @@ LCSC = {
     "LTE-C9901": "C2683614",        # 940 nm emitter, 0603, Lite-On DS50-2017-0074:
                                     # 8 mW/sr typ @20 mA, 65 deg FULL, 0.98 tall, 60 mA DC
     "PD15-22B/TR8": "C161211",      # Everlight PIN photodiode, 940 nm peak, 11k stock (2026-09-21)
+    "TLV320ADC5140IRTWR": "C2876368",  # TI 4-ch audio ADC, WQFN-24 RTW, pin and register twin of the ADC3140; 1,299 stock (2026-12-09)
     "TLV320ADC3140IRTWT": "C1852021",  # TI 4-ch audio ADC, WQFN-24 RTW, 306 stock (2026-09-21)
     "S4B-XH-SM4-TB": "C161861",     # the (LF)(SN) form, 20,992; the bare listing is 0
     # Crystals are specified by PART, not by frequency -- see the note beside Y1.

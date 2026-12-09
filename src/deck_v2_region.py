@@ -179,11 +179,11 @@ def optical_panel() -> cq.Workplane:
 # Plastic against the board's routed outline cannot hold the 0.15 the optics need across the strings
 # (the outline itself is +-0.2), so the board LOCATES on two printed PINS through drilled holes: a round
 # hole at the +Y end (x and y), a slot long in Y at the -Y end (rotation). The comb's lid clamps it:
-# its -Y TAB hooks under a LIP on the plinth, and its +Y EAR takes one M3 x 10 into a heat-set insert
-# in a boss here (owner, 2026-12-04: the screw at +Y, the -Y side clear for the picking hand; bronner ended
-# the board 2.0 earlier at +Y to make the room). Nothing is screwed through the board. The board grew 5.5 past each end for the holes
+# its -Y TAB hooks under a LIP on the plinth, and at +Y one M3 x 10 goes through the lid AND THE BOARD's round
+# hole into a heat-set insert in the plinth (owner, 2026-12-09: "just have the M3 go through the board directly";
+# before that the screw stood in an ear past the board's end and a second printed pin took the round hole). The board grew 5.5 past each end for the holes
 # (OPT_R2_Y), so the plinth runs out under both ends too.
-R2_HOLE = (-25.63, 65.25)       # the round NPTH 3.00 (bronner's geom), world
+R2_HOLE = (-25.63, 67.25)       # the round NPTH 3.10 (bronner's geom), world: the lid's M3 passes through it
 R2_SLOT = (-25.63, -51.75)      # the 3.00 x 4.0 slot, long in Y
 PIN_D = 2.80                    # 0.10 a side in the 3.00 holes, nominal (a printed pin: coupon it)
 PIN_UP = D.BEAD                 # its top over the board's top
@@ -230,24 +230,47 @@ def r2_mount(w: cq.Workplane) -> cq.Workplane:
         w = w.union(DK._box(x0, x1, by0, ya + 0.01, TZ - 0.01, PLINTH_TOP))
     if by1 > yb:
         w = w.union(DK._box(x0, x1, yb - 0.01, by1, TZ - 0.01, PLINTH_TOP))
-    # the pins
-    for x, y in (R2_HOLE, R2_SLOT):
+    # the pin: at the -Y slot only. The +Y hole takes the lid's M3 (owner 2026-12-09, src/optical_comb.py)
+    for x, y in (R2_SLOT,):
         assert x0 + 3.0 < x < x1 - 3.0 and by0 < y < by1, "an R2 pin is off the plinth"
         w = w.union(_pin(x, y))
-    # the +Y BOSS under the lid's ear: LIP_CLR under it, stepping down SEAT_CLR past the board's end,
-    # out to the deck's +Y face
+    # the +Y END STOP: the plinth carried on past the board's end, SEAT_CLR off it, out to the deck's +Y face,
+    # LIP_CLR under the board's top (it was the boss under the lid's ear until the screw moved onto the board)
     ex, ey = OC.ear_axis()
     ex, ey = ex + cx, ey + cy
+    assert abs(ex - R2_HOLE[0]) < 0.01 and abs(ey - R2_HOLE[1]) < 0.01, "the lid's screw (%.2f, %.2f) is not on R2_HOLE" % (ex, ey)
     btop = bt - LIP_CLR
     ystep = by1 + SEAT_CLR
     y_far = DK.walls()["y1"]
-    wall = min(ey - DL.JACK.insert_od / 2 - ystep, y_far - (ey + DL.JACK.insert_od / 2))
-    assert wall >= D.MIN_WALL_2P - 1e-6, "the ear's insert keeps %.2f of plastic in the +Y boss" % wall
     w = w.union(DK._box(x0, x1, ystep, y_far, TZ - 0.01, btop))
-    w = cut_fitted_insert(DL.JACK, w, (ex, ey, btop), (0.0, 0.0, -1.0), HEAT_SET,
+    # THE LID'S M3 x 10 comes down through the lid's column and the board's 3.10 hole into an insert under it.
+    # The insert's pocket reaches -Y into the pocket under the board's parts (the nearest, R1, ends 2.4 from the
+    # hole), so a BOSS stands on the pocket's floor round it, boss_wall of plastic all round, its top SUNK under
+    # the parts over it (+ POCKET_CLR), and the insert is set flush with that top: wholly in plastic, the screw
+    # still through all 4.3 of it. The panel prints +X -> -X, so the boss's +X face is a 45 degree ramp off the
+    # floor, like the posts'.
+    rb = DL.JACK.insert_pilot_d / 2.0 + DL.JACK.boss_wall
+    _, _, py1 = r2_pocket()
+    over = [b for b in _r2_boxes(heights=True)
+            if b[3] + POCKET_CLR > ey - rb and b[1] + POCKET_CLR > ex - rb and b[0] - POCKET_CLR < ex + rb]
+    sink = max([b[4] for b in over] + [0.0]) + POCKET_CLR if ey - rb < py1 - 0.05 else 0.0
+    assert sink <= 1.5, "the lid screw's insert would sit %.2f under the board" % sink
+    itop = PLINTH_TOP - sink
+    if sink:
+        hb = itop - TZ
+        w = w.union(cq.Workplane("XZ", origin=(0, py1 + 0.01, 0))
+                    .polyline([(ex - rb, TZ - 0.01), (ex + rb + hb, TZ - 0.01), (ex + rb, itop), (ex - rb, itop)])
+                    .close().extrude(py1 + 0.01 - (ey - rb)))
+        for b in _r2_boxes(heights=True):       # nothing under the board stands in the boss or its ramp
+            if b[3] + POCKET_CLR > ey - rb and b[1] + POCKET_CLR > ex - rb and b[0] - POCKET_CLR < ex + rb + hb:
+                zt = itop - max(0.0, b[0] - POCKET_CLR - (ex + rb))
+                assert PLINTH_TOP - b[4] - POCKET_CLR >= zt - 1e-6, "an underside part stands in the lid screw's boss: %s" % (b,)
+        w = w.cut(cyl(DL.JACK.insert_pilot_d, sink + 0.01, z=itop).translate((ex, ey, 0.0)))
+    w = cut_fitted_insert(DL.JACK, w, (ex, ey, itop), (0.0, 0.0, -1.0), HEAT_SET,
                           print_up=(-1.0, 0.0, 0.0))
     tip = bt + 1.55 - EAR_SCREW
-    w = w.cut(cyl(DL.JACK.shaft_clr_d, btop - DL.JACK.insert_depth - (tip - 1.0), z=tip - 1.0)
+    assert itop - DL.JACK.insert_depth - tip >= 0.5, "the M3 x %g ends inside the insert" % EAR_SCREW
+    w = w.cut(cyl(DL.JACK.shaft_clr_d, itop - DL.JACK.insert_depth - (tip - 1.0), z=tip - 1.0)
               .translate((ex, ey, 0.0)))
     # the -Y LIP over the lid's tab: a block from the tab's tip less LIP_CLR and a two-bead wall up to
     # LIP_IN short of the lid's end, with the tab's slot through it, open to +Y
@@ -417,7 +440,7 @@ OPT_R2_EXT = 1.6                                # R2's reach -X over the neighbo
                                                 # 10.0 -> 1.6, the narrow board, bronner 2026-12-02)
 OPT_R2_EP = 3.25                                # ...and +X over the bridge endplate (r2_seat_cut)
 OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75 + OPT_R2_EP)   # R2's board: 16.26 wide
-OPT_R2_Y = (-54.5, 68.0)                        # 5.5 / 3.5 past the old ends (-49.0, +64.5) for the two locating
+OPT_R2_Y = (-54.5, 70.0)                        # 5.5 / 3.5 past the old ends (-49.0, +64.5) for the two locating
                                                 # holes (elec/optical_board.py MOUNT_EXT, bronner 2026-12-03)
 
 

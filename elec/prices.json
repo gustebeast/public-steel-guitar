@@ -71,12 +71,12 @@
       "usd": 1.71,
       "qty": 100,
       "verified": "v",
-      "per_instrument": 10,
+      "per_instrument": 0,
       "vendor": "JLCPCB parts",
       "sku": "TMC2209 C2150710",
       "date": "2026-11-24",
       "order": "100 at $1.71 (JLCPCB parts, qty 100, read 2026-11-24).",
-      "what": "PLACEHOLDER until the connector board carries them: one TMC2209 per motor (the open-loop drivers that replace the SERVO42D's own board). They are not on any routed board yet, so the board line does not count them; their passives, the CH32V203 that steps them, the board area and assembly, and the 30.5% PCB tariff are NOT in this line. Move into the board count once placed."
+      "what": "COUNT 0 SINCE 2026-12-09: the connector board R1 carries all ten (U11-U20 class, priced in the board line), so this line counted them twice, $17.10 an instrument. Was: PLACEHOLDER until the connector board carries them: one TMC2209 per motor (the open-loop drivers that replace the SERVO42D's own board). They are not on any routed board yet, so the board line does not count them; their passives, the CH32V203 that steps them, the board area and assembly, and the 30.5% PCB tariff are NOT in this line. Move into the board count once placed."
     },
     "psu_usbc_65w": {
       "usd": 29.99,
@@ -2476,9 +2476,9 @@
       "what": "APS1513M100F C49261410 -- JLCPCB parts API at qty 10"
     },
     "brain_board:U1": {
-      "usd": 15.8311,
+      "usd": 10.102,
       "verified": "v",
-      "what": "STM32H753IIT6 C146558 -- JLCPCB parts page 2026-12-08, 1+ price (40+ is $14.06); replaced STM32H743IIT6 C89597 ($8.90), out of stock that night"
+      "what": "STM32H743IIT6 C89597 -- JLCPCB parts API 2026-12-09, 1+ price (10+ is $8.89), 1,281 in stock; the STM32H753IIT6 C146558 ($15.83, 82 in stock) stood in for one night while this was at 0"
     },
     "brain_board:U18": {
       "usd": 2.1682,
@@ -5761,29 +5761,29 @@
       "what": "36k 1% C43676 -- JLCPCB parts API at qty 10"
     },
     "optical_board:U14": {
-      "usd": 3.4611,
+      "usd": 3.3194,
       "verified": "v",
-      "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
+      "what": "TLV320ADC5140IRTWR C2876368 -- JLCPCB parts API 2026-12-09 at qty 30-99 (was TLV320ADC3140IRTWT C1852021, 3.4552)"
     },
     "optical_board:U15": {
-      "usd": 3.4611,
+      "usd": 3.3194,
       "verified": "v",
-      "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
+      "what": "TLV320ADC5140IRTWR C2876368 -- JLCPCB parts API 2026-12-09 at qty 30-99 (was TLV320ADC3140IRTWT C1852021, 3.4552)"
     },
     "optical_board:U16": {
-      "usd": 3.4611,
+      "usd": 3.3194,
       "verified": "v",
-      "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
+      "what": "TLV320ADC5140IRTWR C2876368 -- JLCPCB parts API 2026-12-09 at qty 30-99 (was TLV320ADC3140IRTWT C1852021, 3.4552)"
     },
     "optical_board:U17": {
-      "usd": 3.4611,
+      "usd": 3.3194,
       "verified": "v",
-      "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
+      "what": "TLV320ADC5140IRTWR C2876368 -- JLCPCB parts API 2026-12-09 at qty 30-99 (was TLV320ADC3140IRTWT C1852021, 3.4552)"
     },
     "optical_board:U18": {
-      "usd": 3.4611,
+      "usd": 3.3194,
       "verified": "v",
-      "what": "TLV320ADC3140IRTWT C1852021 -- JLCPCB parts API at qty 150"
+      "what": "TLV320ADC5140IRTWR C2876368 -- JLCPCB parts API 2026-12-09 at qty 30-99 (was TLV320ADC3140IRTWT C1852021, 3.4552)"
     },
     "fret_led:U1": {
       "usd": 1.4864,

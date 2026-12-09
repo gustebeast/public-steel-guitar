@@ -450,6 +450,15 @@
    "case": "0805",
    "src": "JLCPCB parts API attributes for C1779 (CL21A475KAQNNNE, Samsung Electro-Mechanics), fetched 2026-10-06"
   },
+  "C11549": {
+   "mpn": "0402WGF9091TCE",
+   "kind": "res",
+   "p": 0.0625,
+   "v": 50.0,
+   "ohm": 9090.0,
+   "case": "0402",
+   "src": "JLCPCB parts API attributes for C11549 (0402WGF9091TCE, UNI-ROYAL(Uniroyal Elec)), fetched 2026-12-09: 62.5 mW, 50 V, the series' figures as C25741's"
+  },
   "C274897": {
    "mpn": "RC0402FR-079K09L",
    "kind": "res",
@@ -1767,6 +1776,131 @@
    },
    "src": "TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
    "mpn": "TLV320ADC3140IRTWT"
+  },
+  "C2876368": {
+   "kind": "ic",
+   "supply": {
+    "AVDD": "1",
+    "IOVDD": "19"
+   },
+   "pins": {
+    "1": {
+     "n": "AVDD",
+     "max": 3.9,
+     "rec": 3.6
+    },
+    "2": {
+     "n": "AREG",
+     "max": 2.0,
+     "internal": 1.8
+    },
+    "3": {
+     "n": "VREF",
+     "max": "AVDD+0.3",
+     "internal": 2.75
+    },
+    "4": {
+     "n": "AVSS",
+     "gnd": true
+    },
+    "5": {
+     "n": "MICBIAS",
+     "max": "AVDD+0.3",
+     "internal": 3.3
+    },
+    "14": {
+     "n": "SHDNZ",
+     "max": "IOVDD+0.3"
+    },
+    "15": {
+     "n": "ADDR1_MISO",
+     "max": "IOVDD+0.3"
+    },
+    "16": {
+     "n": "ADDR0_SCLK",
+     "max": "IOVDD+0.3"
+    },
+    "17": {
+     "n": "SCL_SSZ",
+     "max": "IOVDD+0.3"
+    },
+    "18": {
+     "n": "SDA_MOSI",
+     "max": "IOVDD+0.3"
+    },
+    "19": {
+     "n": "IOVDD",
+     "max": 3.9,
+     "rec": 3.6
+    },
+    "20": {
+     "n": "GPIO1",
+     "max": "IOVDD+0.3"
+    },
+    "21": {
+     "n": "SDOUT",
+     "max": "IOVDD+0.3",
+     "drv": "IOVDD"
+    },
+    "22": {
+     "n": "BCLK",
+     "max": "IOVDD+0.3"
+    },
+    "23": {
+     "n": "FSYNC",
+     "max": "IOVDD+0.3"
+    },
+    "24": {
+     "n": "DREG",
+     "internal": 1.5
+    },
+    "25": {
+     "n": "VSS(pad)",
+     "gnd": true
+    },
+    "6": {
+     "n": "IN1P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "7": {
+     "n": "IN1M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "8": {
+     "n": "IN2P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "9": {
+     "n": "IN2M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "10": {
+     "n": "IN3P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "11": {
+     "n": "IN3M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "12": {
+     "n": "IN4P",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    },
+    "13": {
+     "n": "IN4M",
+     "max": "AVDD+0.3",
+     "ac_in": true
+    }
+   },
+   "src": "TI TLV320ADC5140 datasheet p.6 s7.1, the same table as the ADC3140 (read side by side 2026-12-09) -- TI TLV320ADC3140 datasheet p.6 s7.1: AVDD, IOVDD -0.3..3.9 V; AREG 2.0 V; analog inputs AVDD+0.3; digital inputs IOVDD+0.3; s7.3 3.0-3.6 V; pin functions p.4",
+   "mpn": "TLV320ADC5140IRTWR"
   },
   "C108383": {
    "kind": "ic",

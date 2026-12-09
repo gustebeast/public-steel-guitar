@@ -1509,11 +1509,13 @@ def brain_board():
     # p.59; only VCAP1 / VCAP2 are lettered VCAP on the newer sheet) and the same 1,141 alternate functions pin for
     # pin (KiCad 10 MCU_ST_STM32H7.kicad_sym, STM32H743IITx against STM32H753IITx, compared by script that night).
     # Absolute maximum ratings the same (H753 Table 20 p.97: supplies 4.0 V, BOOT0 9.0 V, other pins 4.0 V).
-    # "H743" in the notes below is this part.
-    u1 = Part(name="STM32H753IIT6", ref_prefix="U", ref="U1", tag="U1", dest="NETLIST",
-              tool="skidl", value="STM32H753IIT6",
+    # BACK TO THE STM32H743IIT6 2026-12-09 (owner that evening: cheaper parts are welcome if well stocked and as
+    # good): the fab restocked it within a day, 1,281 at 10.10 each against 82 of the H753 at 15.83. Nothing on
+    # this board uses CRYP / HASH. The H753 C146558 stays the named alternate: the same land, pins and firmware.
+    u1 = Part(name="STM32H743IIT6", ref_prefix="U", ref="U1", tag="U1", dest="NETLIST",
+              tool="skidl", value="STM32H743IIT6",
               description="MCU, LQFP-176: SAI1-3 TDM from the optical board's five converters, "
-              "OTG_FS device to the CM5, SAI4 to the audio converters (LCSC C146558; the H743 C89597 is the same pinout)",
+              "OTG_FS device to the CM5, SAI4 to the audio converters (LCSC C89597; the H753 C146558 is the same pinout)",
               footprint="Package_QFP:LQFP-176_24x24mm_P0.5mm",
               pins=[Pin(num=n, func=P) for n in mcu_pins])
     for n in MCU_VDD:

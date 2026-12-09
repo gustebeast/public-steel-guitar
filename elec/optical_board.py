@@ -419,8 +419,13 @@ def optical_board():
     adcs = []
     for kk in range(5):
         tag = kk + 1
-        u = _named("U%d" % (14 + kk), "TLV320ADC3140IRTWT", "4-channel audio converter: strings %d and "
-                   "%d (LCSC C1852021)" % (2 * kk + 1, 2 * kk + 2), ADC_FP, ADC_PINS)
+        # TLV320ADC5140 since 2026-12-09 (owner: cheaper parts are welcome if well stocked and as good). The ADC3140
+        # C1852021 had 235 at the fab against the 25 an order of five boards takes; the ADC5140 has 1,299 and costs a
+        # little less. TI's device comparison table (ADC5140 datasheet p.3) calls the ADC3140 / 5140 / 6140 pin, package
+        # and control-register compatible, direct replacements for each other; dynamic range 108 dB against 106.
+        # Same pin table and absolute maximum ratings, read side by side. No copper or firmware change.
+        u = _named("U%d" % (14 + kk), "TLV320ADC5140IRTWR", "4-channel audio converter: strings %d and "
+                   "%d (LCSC C2876368; the ADC3140 C1852021 is the same pinout)" % (2 * kk + 1, 2 * kk + 2), ADC_FP, ADC_PINS)
         adcs.append(u)
         areg, vref, dreg = Net("ADC%d_AREG" % tag), Net("ADC%d_VREF" % tag), Net("ADC%d_DREG" % tag)
         v3a += u["AVDD"]
@@ -511,8 +516,21 @@ MOUNT_EXT = 5.5                   # past the old -Y end: a 3.00 hole with 1.25 o
 # 2.0 toward the middle (instrument y 65.25, still 2.75 from the end). The -Y end carries the lid's
 # hook instead of a screw. The board's centre moves 1.0 toward -Y with it: every coordinate laid in
 # the board's frame (placement and pre-laid copper) was shifted +1.0 in y on the same day.
-MOUNT_EXT_PY = 3.5                # past the old +Y end
-MOUNT_HOLE_D = 3.00               # both drilled 3.00 for 2.80 printed pins (brenner)
+# THE 2.0 CAME BACK 2026-12-09 (owner: "instead of a plastic nub and then an M3 further +y ... just have the M3 go
+# through the board directly"): the lid's screw now passes through the board's round hole, so the ear and its
+# 8.2 mm of plastic past the board are gone, and the hole has to stand clear of J4's ribbon socket underneath
+# (Samtec FFSD, 2.05 longer than the header at each end): at instrument y 65.25 the screw's insert would have
+# opened into the socket's end. The board ends at instrument y 70.0 again and the hole is at 67.25, 2.75 from
+# the end. The board's centre moves 1.0 back toward +Y: placement and pre-laid copper shifted -1.0 in y that day.
+MOUNT_EXT_PY = 5.5                # past the old +Y end
+MOUNT_HOLE_D = 3.00               # the -Y slot's width: 3.00 for a 2.80 printed pin (brenner)
+# THE +Y HOLE TAKES THE LID'S M3 (owner 2026-12-09: "instead of a plastic nub and then an M3 further +y ... just have
+# the M3 go through the board directly"). One screw through the lid's ear, this hole and into the insert in the
+# plinth under it: it holds the lid, clamps the board and is the board's x / y locator in place of the +Y pin.
+# 3.10: an M3 thread is 2.87-2.98 over its crests and the fab drills an unplated hole to +-0.05, so the screw
+# always passes and the board has at most 0.14 of play a side on it (the printed pin had 0.10 plus its print error).
+# Nothing but ground pour within 3.2 mm of its centre on any layer (read from run ob198 before the move).
+MOUNT_SCREW_D = 3.10
 MOUNT_SLOT_L = 4.0                # the -Y slot along Y: +-0.5 for the pins' spacing over 119 mm
 OLD_Y = (-49.0, 64.5)
 BOARD_Y = (OLD_Y[0] - MOUNT_EXT, OLD_Y[1] + MOUNT_EXT_PY)
@@ -575,22 +593,22 @@ BOARD_NOTES = {
     "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
     # the two locating holes, on the board's centre line, 2.75 in from each end
-    "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_HOLE_D}],
+    "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_SCREW_D}],
     "outline_slots": [MOUNT_SLOT],
     "mounting": {
         "into": "the optical panel's plinth, flat, with its +X strip on the +X endplate's seat "
                 "(src/deck_v2_region.py); the comb lid on top (src/optical_comb.py)",
         "locate": {
-            "x": {"by": "the +Y pin in its round hole and the -Y pin in its slot (2.80 printed "
-                        "pins in 3.00 holes)", "play": 0.10},
-            "y": {"by": "the +Y pin in its round hole alone; the -Y slot leaves y free",
-                  "play": 0.10},
+            "x": {"by": "the lid's M3 in the round hole at +Y (3.10 hole, thread 2.87-2.98 over its crests) "
+                        "and the -Y printed pin in its slot (2.80 pin, 3.00 slot)", "play": 0.14},
+            "y": {"by": "the lid's M3 in the round hole alone; the -Y slot leaves y free",
+                  "play": 0.14},
             "z": {"by": "the plinth, its posts and the endplate's seat under the board; the comb "
                         "lid's feet on its top face"},
         },
-        "retain": [{"by": "part", "what": "the comb lid: one M3 past the board's +Y end into a "
-                                          "heat-set insert in the plinth, and a tab under a printed "
-                                          "lip past the -Y end (branner 2026-12-04)"}],
+        "retain": [{"by": "part", "what": "the comb lid: one M3 through the lid and the board's round hole "
+                                          "at +Y into a heat-set insert in the plinth, and a tab under a "
+                                          "printed lip past the -Y end (owner 2026-12-09)"}],
         # across the strings each photodiode sits 3.05 from its string and the ray trace's best band
         # is 2.9-3.1; along them the photodiode is 4.8 long. Firmware calibrates per string, so above
         # all it must not move.
@@ -827,7 +845,7 @@ QUALITY = {
         "TLV9061IDBVR": "TI SBOS839N p.5 Figure 5-1 + Table 5-1, DBV: 1 OUT, 2 V-, 3 IN+, 4 IN-, 5 V+ (read 2026-11-18)",
         "TLV9062IDGKR": "TI SBOS839N p.6 Figure 5-6 + Table 5-3, DGK: 1 OUT1, 2 IN1-, 3 IN1+, 4 V-, 5 IN2+, 6 IN2-, "
                         "7 OUT2, 8 V+ (read 2026-11-18)",
-        "TLV320ADC3140IRTWT": "TI SBAS993B pp.4-5 RTW pinout + Pin Functions: 1 AVDD, 2 AREG, 3 VREF, 4 AVSS, 5 MICBIAS, "
+        "TLV320ADC5140IRTWR": "TI TLV320ADC5140 datasheet p.4 RTW pinout + Pin Functions, the same table as the ADC3140's SBAS993B pp.4-5 (read side by side 2026-12-09): 1 AVDD, 2 AREG, 3 VREF, 4 AVSS, 5 MICBIAS, "
                               "6-13 IN1P..IN4M, 14 SHDNZ, 15 ADDR1, 16 ADDR0, 17 SCL, 18 SDA, 19 IOVDD, 20 GPIO1, "
                               "21 SDOUT, 22 BCLK, 23 FSYNC, 24 DREG, pad VSS (read 2026-11-18)",
         "XL9535QF24": "XINLUDA XL9535 datasheet rev 2.4 Table 2, QFN column: 1-8 P00-P07, 9 GND, 10-17 P10-P17, 18 A0, "

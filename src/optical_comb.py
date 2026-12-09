@@ -145,16 +145,23 @@ def _mount_holes(g):
 TAB_W, TAB_T, TAB_REACH = 8.0, 1.2, 2.5          # the -Y tab: across X, thick, past the lid's end. 1.2 thick (was
                                                  # 1.6): the lip over it then tops out 3.0 over the board, under
                                                  # the lid's own top -- nothing new stands up at the picking hand
-EAR_W, EAR_AXIS = 8.0, 4.25                      # the +Y ear: 8.0 wide, its M3 x 10 this far past the board's end
-                                                 # (4.25: the insert keeps 1.6 of plastic to the boss's step)
+# THE SCREW GOES THROUGH THE BOARD (owner, 2026-12-09: "instead of a plastic nub and then an M3 further +y ...
+# just have the M3 go through the board directly"). The ear is now a solid column INSIDE the lid's +Y end, on the
+# board's top over its round hole (3.10, elec/optical_board.py MOUNT_SCREW_D): one M3 x 10 through the column and
+# the board into the insert in the plinth below. It clamps the lid, the board under it, and locates the board
+# in x and y where the +Y pin did. Nothing stands past the board's +Y end any more.
+EAR_W, EAR_BACK = 8.0, 3.8                       # the column: 8.0 wide, this far either side of the screw along Y
+                                                 # (3.8: the head's 6.0 counterbore keeps 0.8 of wall; the hole is
+                                                 # 2.75 from the board's end, so the column stands 1.05 past it,
+                                                 # over the plinth's end stop, which is LIP_CLR under the board's top)
 EAR_HOLE_D, EAR_CBORE_D, EAR_CBORE = 3.4, 6.0, 1.5     # M3 clearance; the head's counterbore, 1.5 deep
 BLOCK_LEAD = 3.46                                # the cell block's run -Y of the last photodiode's cell
 PIN_ROOM = (2.80 / 2.0 + 0.30, 0.80 + 0.30)      # round a pin: brenner's 2.80, 0.8 over the board, 0.3 to spare
 
 
 def ear_axis() -> tuple:
-    """Board-frame (x, y) of the +Y ear's screw."""
-    return 0.0, dims()["hy"] + EAR_AXIS
+    """Board-frame (x, y) of the lid's screw: the board's round hole at its +Y end."""
+    return dims()["holes"][1]
 
 
 def tab_box() -> tuple:
@@ -207,14 +214,19 @@ def parts() -> dict:
     comb = comb.union(cq.Workplane("XY").box(tb[1] - tb[0], tb[3] - tb[2] + 0.1, tb[5] - tb[4], centered=False)
                       .translate((tb[0], tb[2], tb[4])))
     ex, ey = ear_axis()
-    ear = (cq.Workplane("XY").box(EAR_W, ey + EAR_W / 2.0 - (hl - 0.1), H, centered=False)
-           .translate((ex - EAR_W / 2.0, hl - 0.1, t)))
+    ear_box = (ex - EAR_W / 2.0, ex + EAR_W / 2.0, ey - EAR_BACK, ey + EAR_BACK)
+    ear = (cq.Workplane("XY").box(EAR_W, 2 * EAR_BACK, H, centered=False)
+           .translate((ex - EAR_W / 2.0, ey - EAR_BACK, t)))
     ear = ear.cut(cq.Workplane("XY").circle(EAR_HOLE_D / 2.0).extrude(H + 0.02).translate((ex, ey, t - 0.01)))
     ear = ear.cut(cq.Workplane("XY").circle(EAR_CBORE_D / 2.0).extrude(EAR_CBORE + 0.01)
                   .translate((ex, ey, t + H - EAR_CBORE)))
     comb = comb.union(ear)
-    # the two pins stand in the lid's room, clear of every wall and of the block
-    for hx, hyy in d["holes"]:
+    for ref, fab, lands in d["top"]:
+        assert not _hits(ear_box, fab), "%s stands under the lid's screw column" % ref
+        for l in lands:
+            assert not _hits(ear_box, l), "%s has a land under the lid's screw column" % ref
+    # the -Y pin stands in the lid's room, clear of every wall and of the block (the +Y hole takes the screw)
+    for hx, hyy in d["holes"][:1]:
         pin = (hx - PIN_ROOM[0], hx + PIN_ROOM[0], hyy - PIN_ROOM[0], hyy + PIN_ROOM[0])
         for w in walls + (block,):
             assert not _hits(w, pin), "a locating pin at (%.2f, %.2f) stands in the lid's wall or block %s" % (hx, hyy, w)

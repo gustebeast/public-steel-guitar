@@ -3528,3 +3528,13 @@ Owner: the board lies flat on the housing's face, no axle change, open pockets f
 - **End cap:** two corner stops close the board's far end, above and below the input terminal (was a full tab). The cap goes on after the board, as before.
 - **Width:** unchanged, 59.7 of 62 mm; 2.3 mm between a plug and the next unit at 62 pitch, 2.7 at 62.4.
 
+
+## Optical pickup R2: the lid's screw goes through the board (2026-12-09)
+
+Owner: instead of a printed pin and a screw further +Y, the M3 goes through the board.
+
+- **One screw, three jobs.** The comb lid's single M3 x 10 at the +Y end passes through the lid, through the board's round hole (3.10 mm) and into the heat-set insert in the plinth under it. It holds the lid, clamps the board, and locates the board in x and y. The printed pin at the -Y end (in the board's slot) still stops the board turning.
+- **The insert sets where the board sits.** Press the plinth's insert in square and to depth: the board has 0.14 mm of play a side on the screw, so an insert 0.2 mm off puts the photodiodes 0.2 mm off their strings (firmware calibrates per string, but keep it square).
+- **Order.** Board onto the -Y pin and flat on the plinth; ribbon plugged in underneath first; lid's tab under the lip at -Y; then the screw. Snug only: the screw clamps on the board.
+- **Board length.** 124.5 mm again (instrument y -54.5 to +70.0); boards made before this date (122.5 long, 3.00 hole 2 mm nearer the middle) do not fit this plinth and lid.
+- **Nothing stands past the board's +Y end** any more (the old ear and its 8 mm of plastic are gone).
