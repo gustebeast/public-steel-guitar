@@ -3603,7 +3603,7 @@ files queued.
   endplate, and all 15 from 1.5 mm into the travel. (A 5 mm longer yoke was drawn first: it left
   3.5 mm, the spring's 115 N on under two turns.)
 - **Stack screws are M3 x 50 now** (were M3 x 35): two per string through the keyplate, yoke, nut
-  flange and collar lip. A new length to buy, 20 an instrument; part number and price not read yet.
+  flange and collar lip. A new length to buy, 20 an instrument: McMaster 91292A026, $5.65 a pack of 25.
   The anchor ties stay M3 x 40.
 - **Everything behind the nut sits 15 mm further from the endplate**: springs, plugs, anchor plate
   (web at x -209.7..-205.7), thrust housings and all four motor rows. The body's anchor ribs, screw
@@ -3611,7 +3611,10 @@ files queued.
   x -544.2, the nut block starts past -607.
 - **Guide rods are 217.5 mm** (were 202.5): buy **3 ft lengths** of 89535K84 (owner 2026-12-08) and
   cut FOUR from each -- three cuts, the last piece comes out ~41 long and is trimmed in the jig like
-  the others. 4 lengths an instrument (16 rods, 13 needed). Anything from 216 to 219 fits. The saw jig's stop moves
+  the others. 4 lengths an instrument (16 rods, 13 needed). Anything from 216 to 219 fits.
+  **Old 202.5 rods still work for a bench test:** push them fully home in the endplate (onto the
+  crush ribs). The far end then stops level with the anchor plate's near face, held by the plug
+  only and not reaching the plate's hole or the housing's lip. Do not seat them shallower. The saw jig's stop moves
   with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are too short.
 - **Leadscrews are 1 mm LONGER** at every station than the old cut lengths (the tip stands 14 back
   for the travel, the motor end moves 15), so screws already cut to the old lengths cannot be reused.

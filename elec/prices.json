@@ -475,12 +475,12 @@
       "what": "RECOUNT 2026-11-25: 4 -> 8: the nut end's four are also M3 x 20 now (bar_screw_len(-1) = 20). RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 8 -> 4: bar_m3: the +X endplate's four (bar_screw_len(1) = 20); the nut end's four are M3 x 16 (m3_shcs_16). M3x20 socket head cap screw (18-8, ISO 4762) -- the direct-drive endplates' bar clamp, four per endplate into the tapped wall-bar ends. $9.69 per pack of 100, read off McMaster 2026-11-12."
     },
     "m3_shcs_50": {
-      "usd": 0.25,
-      "verified": "m",
+      "usd": 0.226,
+      "verified": "v",
       "per_instrument": 20,
       "vendor": "McMaster-Carr",
-      "sku": "M3 x 50 socket head cap screw, 18-8 (McMaster part number and price NOT READ)",
-      "order": "ESTIMATE from the M3 x 40's $0.22; read the page before ordering.",
+      "sku": "91292A026 (18-8, partially threaded, pack of 25)",
+      "order": "1 x $5.65 (pack of 25), 20 needed; price read off mcmaster.com and the cart 2026-12-08.",
       "what": "2026-12-08 (user: \"Go with M3 x 50\"): the STACK screws, two per string (direct_bench.STACK_M3_L): keyhole plate -> seat plate -> yoke -> nut flange -> collar lip into an insert used as a nut. The yoke grew 15 for the 30 mm travel so the leadscrew keeps 13.5 of the nut's 15 mm of thread with the keyplate on the endplate. Replaces the M3 x 35 (m3_shcs_35)."
     },
     "guide_rod_3_16": {
