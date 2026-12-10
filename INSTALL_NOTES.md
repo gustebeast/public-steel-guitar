@@ -3704,3 +3704,14 @@ Owner, after the laser-cut shoes and inserts on the bench measured about 0.5 mm 
 - **Floor bar: 40.8 mm along X** (51 beads; was 40.0). Its +X end is 0.2 mm further -X than at 40.0. Re-quote at JLCCNC before ordering.
 - **Datum and head plate: unchanged.** The nut end's -X face is 1.0 mm further out (bed face, world x -675.6).
 - **Wood bench drawing follows** (its bars 1.0 mm further -X again); the printed bench housing is not changed.
+
+## Nut steel: the files in the JLCCNC cart (2026-12-10)
+
+The four STEP files put in the JLCCNC cart on 2026-12-10 (not paid) are in the branner worktree's `steel/ordered_2026-12-10/` (STEP files are git-ignored, so they are not committed). They are `nut_flex_study`'s `datum()`, `floor_bar()`, `insert()` and `shoe(0.0)` at this commit (SHOE_ROOM 4.0), exported unchanged. The old nut_floor / nut_datum cart lines were deleted first.
+
+| File | Process | Size | Qty | Cart price |
+|---|---|---|---|---|
+| nut_datum.step | CNC, SUS304, no finish, ISO 2768 medium | 37.6 x 88.93 x 12.8 | 1 | $43.63 (6 days) |
+| nut_floor.step | CNC, SUS304, no finish, ISO 2768 medium | 40.8 x 88.93 x 12.8 | 1 | $38.66 (6 days) |
+| nut_shoe.step | laser-cut 304, 4 mm, no finish | 25 x 15.23 | 10 | $5.60 (2 days) |
+| nut_insert.step | laser-cut 304, 4 mm, no finish | 52.64 x 31.05 | 10 | $7.70 (2 days) |
