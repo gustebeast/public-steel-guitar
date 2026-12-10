@@ -453,7 +453,15 @@ def _nh_layout(face_up: bool = True) -> dict:
 #                15.05 at the drawn height). The ties pull the floor bar up to its pocket's roof and squeeze the plastic
 #                between the two bars.
 #   NH_FLOOR_SAG "the floor bar was very hard to get slotted in ... require hammering ... widen the pocket":
-#                this much more under the bar, pocket and window (the roof is the bar's height, so none there).
+#                this much more OVER the bar, pocket and window. It was under it in the first file of 12-09;
+#                then the bar, lying on the pocket's bottom with the ties out, stood 0.8 low and the bottomed
+#                shoe left the jaw "flush if not slightly below the plastic" (user). Over it, the bar LIES ON
+#                THE BOTTOM at its drawn height less 0.3 (CLR + the 12.7 stock), and the ties can only lift it.
+#   MARGIN       (user: "lots of margin, the insert clearly above the plastic line ... well overlapping the
+#                datum if the shoe were to be bottomed out"): shoe on the head plate, no string, the jaw stands
+#                1.0 over the fingers' top with the bar on the bottom, 2.0 with the ties lifting it to the roof.
+#                (User, same day: in the first 12-09 print "the standoffs are about 1mm less proud than they used
+#                to be": the bar 0.5 lower and the top 0.2 higher. Here they stand 0.6 prouder than on 12-08.)
 #   ONE WINDOW   "drop the two sized opening approach": the window is the floor bar's length at its full height
 #                (the instrument's is the head plate's length above the bar: its plate "fit is perfect").
 NH_TOP_GAP = 0.8
@@ -463,9 +471,9 @@ NH_ZT_STR = NF.LAY["ZD"] - NH_TOP_GAP
 
 def _nh_own_cut():
     """What the bench's housing cuts beyond the instrument's cavities (local): see NH_FLOOR_SAG, ONE WINDOW."""
-    z0 = NE.Z_WIN[0]
-    w = NE._box(NE.X0 - 1, NF.X_WALL_IN, -NE.Y_STEEL, NE.Y_STEEL, z0 - NH_FLOOR_SAG, NE.Z_WIN[1])
-    return w.union(NE._box(NE.X0 - 1, NE.FX1 + NE.CLR, -NE.Y_STEEL, NE.Y_STEEL, z0 - NH_FLOOR_SAG, z0 + 0.01))
+    z1 = NF.ZF + NE.CLR
+    w = NE._box(NE.X0 - 1, NF.X_WALL_IN, -NE.Y_STEEL, NE.Y_STEEL, *NE.Z_WIN)
+    return w.union(NE._box(NE.X0 - 1, NE.FX1 + NE.CLR, -NE.Y_STEEL, NE.Y_STEEL, z1 - 0.01, z1 + NH_FLOOR_SAG))
 
 
 NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
