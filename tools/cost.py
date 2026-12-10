@@ -387,6 +387,13 @@ def main(argv=None):
     stencil = float(prices["boards"]["assembly_stencil_usd"])
     designs = 0
     for board, geom in sorted(geoms.items()):
+        if board in ("optical", "can_tee"):
+            # NOT IN THE BOM'S INSTRUMENT (bronner 2026-12-09, cost pass). "optical" is the pickup's R1,
+            # superseded by optical_board (fab.BOARDS keeps it "as the record"); both were being priced,
+            # about $73 an instrument twice over. can_tee is the SERVO42D bench's bus tee: the BOM's
+            # motors are open-loop 42CM06 on the connector board's own drivers and the lever boards
+            # daisy-chain (J1 in, J2 out), so no tee is fitted; ten were priced, about $15.
+            continue
         if board in ("optalt", "led_strip"):
             # optalt is an alternative, not fitted. led_strip is SUPERSEDED (brenner,
             # 2026-10-01): one instrument carries the two foot boards + the two fret boards and

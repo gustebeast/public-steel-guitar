@@ -86,6 +86,7 @@ def mask(board: str):
 # Laid OVER cadkit's tables (project wins).
 _HEIGHT: dict = {
     "Hanxia_HX-TYPE-C-16P-180-LC-B-H10.0_Vertical": 10.0,     # motor_ctrl R2 J4, drawing L
+    "L_CommonModeChoke_TDK_ACM90V": 4.5,                      # brain FL1 / FL2: 4.5 max (TDK ACM90V datasheet p.3)
     # optical's R1, drawn from its geometry only on the first-flash bench (src/flash_bench.py);
     # the instrument's optical board is drawn by src/optical_pickup.py
     "Everlight_PD15-22B": 1.10,
@@ -248,6 +249,7 @@ BODY_MATERIAL = {
     "L_Bourns_SRP1770TA_16.9x16.9mm": ("ferrite", (0.22, 0.22, 0.23)),  # moulded composite
     "L_Bourns_SRP1513CA_15.5x16.5mm": ("ferrite", (0.22, 0.22, 0.23)),  # brain L4, metal alloy powder
     "L_CommonModeChoke_Wuerth_WE-SL5-HC": ("ferrite", (0.10, 0.10, 0.10)),
+    "L_CommonModeChoke_TDK_ACM90V": ("ferrite", (0.10, 0.10, 0.10)),     # brain FL1 / FL2 since 2026-12-09
     "MaiXu_MX128-5.0-02P_1x02_P5.00mm": ("nylon", (0.10, 0.45, 0.20)),  # green terminal block
     "Molex_52271-2079_1x20-1MP_P1.0mm_Horizontal": ("nylon", CREAM_LCP),
     "Texas_RNX0012_VQFN-HR-12_2x3mm_P0.5mm": ("epoxy", BLACK),

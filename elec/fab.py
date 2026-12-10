@@ -79,7 +79,7 @@ LCSC = {
     # ── the optical board, every line checked against the manufacturer's datasheet on
     # 2026-09-17 (pinout verified pin by pin, not just the package) ──────────────────
     "STM32H753IIT6": "C146558",     # the brain board's since 2026-12-08: the H743 with CRYP / HASH, same LQFP176 pinout; 82 that night
-    "STM32H743IIT6": "C89597",      # LQFP176; pins re-derived from ST's CubeMX symbol
+    "STM32H743IIT6": "C89597",      # LQFP176; pins re-derived from ST's CubeMX symbol. The brain board's again since 2026-12-09 (1,281 in stock)
     "USB3300-EZK-TR": "C108383",    # ULPI PHY, QFN-32 5x5; 17,431 in stock 2026-10-05
     "USBLC6-2SC6": "C7519",         # ESD array, SOT23-6L: 1 IO1 2 GND 3 IO2 4 IO2 5 VBUS 6 IO1
     "TLV9062IDGKR": "C398356",      # dual TIA, VSSOP-8 -- same die as the TLV9064 it
@@ -92,6 +92,7 @@ LCSC = {
     "LTE-C9901": "C2683614",        # 940 nm emitter, 0603, Lite-On DS50-2017-0074:
                                     # 8 mW/sr typ @20 mA, 65 deg FULL, 0.98 tall, 60 mA DC
     "PD15-22B/TR8": "C161211",      # Everlight PIN photodiode, 940 nm peak, 11k stock (2026-09-21)
+    "TLV320ADC5140IRTWR": "C2876368",  # TI 4-ch audio ADC, WQFN-24 RTW, pin and register twin of the ADC3140; 1,299 stock (2026-12-09)
     "TLV320ADC3140IRTWT": "C1852021",  # TI 4-ch audio ADC, WQFN-24 RTW, 306 stock (2026-09-21)
     "S4B-XH-SM4-TB": "C161861",     # the (LF)(SN) form, 20,992; the bare listing is 0
     # Crystals are specified by PART, not by frequency -- see the note beside Y1.
@@ -252,7 +253,7 @@ LCSC = {
     "B0509S-1WR3": "C5369463",      # YLPTEC 1 W 5 -> 9 V isolated module, SIP-4; 1,575 stock (Mornsun's own not stocked)
     "2920L200/60GR": "C49326266",   # LUTE PPTC 2920, 2 A hold / 4 A trip, 60 V; 19,696 stock (brain board F204)
     "PESD2USB5UX": "C3709087",      # Nexperia 2-line deep-snapback ESD, SOT-23, 5 V, 0.47 pF; 16,970 stock (bus B at U209 / U210)
-    "744273501": "C2651123",        # Wurth WE-SL5 HC 5 A / 80 V common-mode choke; 2,113 stock
+    "ACM90V-701-2PL-TL00": "C87510",    # TDK ACM90V-701 8 A / 80 V common-mode choke; 3,404 stock 2026-12-09 (was Wurth 744273501 C2651123)
     "ACM2012-900-2P-T002": "C55213549",  # T-CND, TDK ACM2012-900 pattern, 50 V 0.4 A; 5,094 stock (TDK's C19972: 0)
     "MX15EDGRC-3.5-04P": "C5188297",  # MAX 3.5 mm pluggable header, right angle, 4-way, 300 V 8 A; 8,523 stock (connector board J11-J20)
     "MX15EDGRC-3.5-02P": "C5188295",  # its 2-way: brain_board J8, the magnetic pickup (user 2026-11-14)
