@@ -620,7 +620,7 @@ _COLORS = {
     # round 3 and needed by bronner's tab (a board must be a solder-mask colour)
     "brain_board_pcb": _BG.mask("brain_board"),
     "connector_board_pcb": _BG.mask("connector_board"),
-    "optical_board_pcb": _BG.mask("optical_board"),
+    "optical_board_pcb": _BG.mask("optical_board"),   # GREEN since 2026-12-10 (board_geom.MASK). The viewer only re-reads colours when THIS file changes, so a mask change in board_geom needs a touch here
     "brain_board_cm5": _BG.mask_rgb("green"),        # the CM5's own board, as Raspberry Pi make it
     "brain_board_pcb_silk": (0.95, 0.95, 0.93),      # silk ink, as ui_pcb_silk
     "connector_board_pcb_silk": (0.95, 0.95, 0.93),
