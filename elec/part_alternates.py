@@ -100,6 +100,8 @@ ALTERNATES = {
         'no maker lifecycle published (JDT; JLC buyable, 36147, 2026-11-10); alternate: 0466004.NRHF Littelfuse C187596 -- 1206 fast 4 A, 50 A interrupt, rated 32 V (enough on a 24 V rail)',
     'KPJX-4S-S':
         "Production (Octopart, 2026-11-10); alternate: none -- Kycon's own 4-pin power DIN footprint and shell",
+    '1N5819WS':
+        'no maker lifecycle read (Hottech; JLC basic part, 4813613, 2026-12-10); alternate: B5819WS JCET C22624 (439982) -- the part this board carried until 2026-12-10: SOD-323, 40 V, 1 A, 0.60 V at 1 A, cathode on the same land',
     'B5819WS':
         'no maker lifecycle read (JCET; JLC buyable, 519314, 2026-12-04); alternate: B5819WS MDD C64886 (428700) -- the same-MPN SOD-323 1 A 40 V Schottky from a second maker',
     'LESD5L5.0CT1G':

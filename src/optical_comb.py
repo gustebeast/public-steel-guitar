@@ -78,10 +78,26 @@ TOE_CLR = 0.10           # the wall's foot round a land that reaches under it
 TOE_H = 0.40             # ...and over it: copper, solder, no lead
 ROOF_T = 0.80            # the lid's bridged roof: four 0.2 layers
 EDGE_IN = 0.10           # the foot stops this far inside the board's edge
-MOUTH_END = 1.00         # the mouth's -Y end past the outermost photodiode
+MOUTH_END = 0.40         # the mouth's -Y end past the outermost photodiode
 LIP = 0.35               # the rims' lips over the strip's edges: X_TAPER wide, so none overhangs a cell's opening
 SEAT_CLR = 0.05          # strip to lip
 STACK_TOP = COMB_H + STRIP_T
+SEAT_SIDE = 0.10         # the seat is this much wider than the cells each side: 5.2 for a 5.0 strip, the supplier's
+                         # narrowest cut (owner 2026-12-09)
+# THE LID'S TWO SCREWS COME UP FROM UNDERNEATH (owner 2026-12-09: no head shows on top, no hole in the acrylic):
+# M3 x 8 through the plinth and the board into a THIN SQUARE NUT (DIN 562, 5.5 x 1.8, prices.json m3_square_nut)
+# that slides into a slot in a solid column of the lid from the lid's end. The nut lies on NUT_FLOOR of the lid's
+# own plastic, so the screw clamps lid and board to the plinth, and a skin of the lid covers it. At -Y the slot
+# is in the strip's line: the strip goes in first, then the nut, and the nut's face is what stops the strip
+# sliding back out (it stands 0.7 into the strip's level). Comb, strip, board and panel are assembled off the
+# instrument, so the heads under the plinth are easy to reach.
+NUT_S, NUT_T = 5.5, 1.8  # the nut: across flats, thick
+NUT_CLR = 0.20           # round it in its slot
+NUT_FLOOR = 0.60         # the lid's plastic under the nut: three 0.2 layers
+NUT_WALL = 0.80          # the column's wall round the slot
+STRIP_GAP = 0.20         # the strip's -Y end to the nut's face
+SCREW_L, SCREW_TIP = 8.0, 2.26     # M3 x 8; its tip over the board's top (src/deck_v2_region.py r2_mount checks it)
+SCREW_HEAD = (5.5, 3.0)            # the socket head: across, tall
 
 
 def _load():
@@ -167,7 +183,11 @@ def ear_axis() -> tuple:
 def tab_box() -> tuple:
     """Board-frame (x0, x1, y0, y1, z0, z1) of the -Y tab; z from the board's underside."""
     d = dims()
-    return -TAB_W / 2.0, TAB_W / 2.0, d["lo"] - TAB_REACH, d["lo"], d["t"], d["t"] + TAB_T
+    # TRIAL 2026-12-09 (owner: "could we hold the comb down with a lip into the endplate at +x"): the tab stands
+    # off the lid's +X long side, past the last bridge bearing, level with the +Y pin, under a lip of the endplate.
+    # Nothing stands past the board's +Y end.
+    hy = d["holes"][1][1]
+    return d["hw"], d["hw"] + TAB_REACH, hy - 4.5, hy + 0.5, d["t"], d["t"] + TAB_T
 
 
 def _hits(box, r):
@@ -179,7 +199,7 @@ def parts() -> dict:
     d = dims()
     t, hw = d["t"], d["hw"]
     (px0, px1), (py0, py1) = d["x"], d["y"]
-    bx0, bx1 = px0 - RIM, px1 + RIM
+    bx0, bx1 = px0 - RIM - SEAT_SIDE, px1 + RIM + SEAT_SIDE
     by0, by1 = d["blk0"], py1 + END_PLUS        # the cell block
     ly0, hl = d["lo"], d["hl"]                  # the lid: the board's own ends
     H = STACK_TOP + LIP
@@ -209,28 +229,32 @@ def parts() -> dict:
     lid = lid.cut(cq.Workplane("XY").box(2 * hw - 2 * RIM, hl - ly0 - 2 * RIM, H - ROOF_T + 0.01, centered=False)
                   .translate((-hw + RIM, ly0 + RIM, t - 0.01)))
     comb = comb.union(lid)
-    # the -Y tab and the +Y ear (see TAB_W): on the foot's plane, fused into the end walls
+    # the two NUT COLUMNS (see NUT_S): solid from the board to the top round each of the board's two holes; the
+    # nut's slot and the screw's hole are cut last, below
+    hs = NUT_S / 2.0 + NUT_CLR
+    cols = []
+    # ONE screw, at -Y (owner 2026-12-09: "go back to the printed pin and a single screw"): the +Y hole is on a
+    # printed pin again and the lid's +Y end hooks under a plinth lip by its TAB
     tb = tab_box()
-    comb = comb.union(cq.Workplane("XY").box(tb[1] - tb[0], tb[3] - tb[2] + 0.1, tb[5] - tb[4], centered=False)
-                      .translate((tb[0], tb[2], tb[4])))
-    ex, ey = ear_axis()
-    ear_box = (ex - EAR_W / 2.0, ex + EAR_W / 2.0, ey - EAR_BACK, ey + EAR_BACK)
-    ear = (cq.Workplane("XY").box(EAR_W, 2 * EAR_BACK, H, centered=False)
-           .translate((ex - EAR_W / 2.0, ey - EAR_BACK, t)))
-    ear = ear.cut(cq.Workplane("XY").circle(EAR_HOLE_D / 2.0).extrude(H + 0.02).translate((ex, ey, t - 0.01)))
-    ear = ear.cut(cq.Workplane("XY").circle(EAR_CBORE_D / 2.0).extrude(EAR_CBORE + 0.01)
-                  .translate((ex, ey, t + H - EAR_CBORE)))
-    comb = comb.union(ear)
+    comb = comb.union(cq.Workplane("XY").box(tb[1] - tb[0] + 0.3, tb[3] - tb[2], tb[5] - tb[4], centered=False)
+                      .translate((tb[0] - 0.3, tb[2], tb[4])))
+    hx, hyy = d["holes"][1]
+    pin = (hx - PIN_ROOM[0], hx + PIN_ROOM[0], hyy - PIN_ROOM[0], hyy + PIN_ROOM[0])
+    for w in walls + (block,):
+        assert not _hits(w, pin), "the locating pin at (%.2f, %.2f) stands in the lid's wall or block %s" % (hx, hyy, w)
     for ref, fab, lands in d["top"]:
-        assert not _hits(ear_box, fab), "%s stands under the lid's screw column" % ref
-        for l in lands:
-            assert not _hits(ear_box, l), "%s has a land under the lid's screw column" % ref
-    # the -Y pin stands in the lid's room, clear of every wall and of the block (the +Y hole takes the screw)
-    for hx, hyy in d["holes"][:1]:
-        pin = (hx - PIN_ROOM[0], hx + PIN_ROOM[0], hyy - PIN_ROOM[0], hyy + PIN_ROOM[0])
-        for w in walls + (block,):
-            assert not _hits(w, pin), "a locating pin at (%.2f, %.2f) stands in the lid's wall or block %s" % (hx, hyy, w)
-        assert H - ROOF_T >= PIN_ROOM[1], "the roof is under a pin's top"
+        assert not _hits(pin, fab), "%s stands on the locating pin" % ref
+    assert H - ROOF_T >= PIN_ROOM[1], "the roof is under the pin's top"
+    for (ex, ey), sg in zip(d["holes"][:1], (-1.0,)):       # sg: which Y end the slot opens to
+        ya, yb = (ey - hs - NUT_WALL, hl) if sg > 0 else (ly0, ey + hs + NUT_WALL)
+        ear_box = (ex - hs - NUT_WALL, ex + hs + NUT_WALL, ya, yb)
+        cols.append((ex, ey, sg, ear_box))
+        comb = comb.union(cq.Workplane("XY").box(ear_box[1] - ear_box[0], yb - ya, H, centered=False)
+                          .translate((ear_box[0], ya, t)))
+        for ref, fab, lands in d["top"]:
+            assert not _hits(ear_box, fab), "%s stands under a nut column" % ref
+            for l in lands:
+                assert not _hits(ear_box, l), "%s has a land under a nut column" % ref
     # nothing but a photodiode stands under the block, and no body in a wall or a foot; a LAND that reaches
     # under one is relieved TOE_H high (copper and solder, no lead), from the inner face only
     for ref, fab, lands in d["top"]:
@@ -256,14 +280,11 @@ def parts() -> dict:
     # ...open at the -Y end: the strip slides in from there through a hole in the lid's end wall, under the
     # two long rims' LIPS and up to the +Y end's (45 degrees, so they print without support; they start at
     # the strip's top edge and stop over the walls' tops, short of every cell's opening)
-    seat = (cq.Workplane("XY").box(sx1 - sx0, sy1 - by0 + 1.0, STRIP_T + SEAT_CLR, centered=False)
-            .translate((sx0, by0 - 1.0, t + COMB_H)))
+    # ...and it runs straight out through the lid's -Y end, under a skin of the lid: the strip slides in from
+    # there, the -Y nut after it
+    seat = (cq.Workplane("XY").box(sx1 - sx0, sy1 - ly0 + 1.0, STRIP_T + SEAT_CLR, centered=False)
+            .translate((sx0, ly0 - 1.0, t + COMB_H)))
     comb = comb.cut(seat)
-    # ...and between the block and the lid's -Y end the roof is OPEN over the strip's line, down to the
-    # seat's floor: the strip is laid in there and pushed +Y under the lips (the lid's end wall is 4.4
-    # past the block now, and a roof left over the seat's cut would be 0.3 thick)
-    comb = comb.cut(cq.Workplane("XY").box(sx1 - sx0, by0 - ly0 - RIM, H, centered=False)
-                    .translate((sx0, ly0 + RIM, t + COMB_H)))
     z0 = t + COMB_H + STRIP_T + SEAT_CLR
     my0 = py0 - MOUTH_END
     mouth = (cq.Workplane("XY").workplane(offset=z0)
@@ -272,8 +293,26 @@ def parts() -> dict:
              .polyline([(sx0 + LIP, my0 + LIP), (sx1 - LIP, my0 + LIP), (sx1 - LIP, sy1 - LIP), (sx0 + LIP, sy1 - LIP)]).close()
              .loft(combine=True))
     comb = comb.cut(mouth)
-    strip = (cq.Workplane("XY").box(sx1 - sx0 - 0.2, sy1 - sy0 - 0.2, STRIP_T, centered=False)
-             .translate((sx0 + 0.1, sy0 + 0.1, t + COMB_H)))
+    nut_face = cols[0][1] + NUT_S / 2.0                     # the -Y nut's +Y face: the strip's stop
+    st0 = nut_face + STRIP_GAP
+    assert st0 < py0 - MOUTH_END, "the -Y nut stands under the cells"
+    assert NUT_FLOOR + NUT_T - COMB_H >= 0.5, "the nut stands under 0.5 into the strip's level"
+    strip = (cq.Workplane("XY").box(sx1 - sx0 - 0.2, sy1 - 0.1 - st0, STRIP_T, centered=False)
+             .translate((sx0 + 0.1, st0, t + COMB_H)))
+    nuts = []
+    for ex, ey, sg, eb in cols:
+        ya, yb = (ey - hs, eb[3] + 1.0) if sg > 0 else (eb[2] - 1.0, ey + hs)
+        # ONE FLAT CEILING over the nut's slot and the strip's way in (owner 2026-12-09: "needs to be a constant Z
+        # height to form a bridge"): the seat's own, COMB_H + STRIP_T + SEAT_CLR over the board, from the lid's end
+        # to the nut's inner face and across both openings; the floors under it step (nut's, then the strip's)
+        ztop = COMB_H + STRIP_T + SEAT_CLR
+        assert ztop >= NUT_FLOOR + NUT_T + 0.1 and H - ztop >= 0.29, "the nut does not fit under the seat's ceiling"
+        comb = comb.cut(cq.Workplane("XY").box(2 * hs, yb - ya, ztop - NUT_FLOOR, centered=False).translate((ex - hs, ya, t + NUT_FLOOR)))
+        cx0, cx1 = min(sx0, ex - hs), max(sx1, ex + hs)
+        comb = comb.cut(cq.Workplane("XY").box(cx1 - cx0, yb - ya, ztop - COMB_H, centered=False).translate((cx0, ya, t + COMB_H)))
+        comb = comb.cut(cq.Workplane("XY").circle(EAR_HOLE_D / 2.0).extrude(NUT_FLOOR + 0.02).translate((ex, ey, t - 0.01)))
+        nuts.append(cq.Workplane("XY").box(NUT_S, NUT_S, NUT_T, centered=(True, True, False)).translate((ex, ey, t + NUT_FLOOR))
+                    .cut(cq.Workplane("XY").circle(1.5).extrude(NUT_T + 0.02).translate((ex, ey, t + NUT_FLOOR - 0.01))))
     for ex, eyy in d["ems"]:
         comb = comb.cut(cq.Workplane("XY").circle(CHIMNEY_D / 2.0).extrude(COMB_H + 0.02)
                         .translate((ex, eyy, t - 0.01)))
@@ -299,7 +338,15 @@ def parts() -> dict:
                   .center((tx0 + tx1) / 2.0 - (x0 + x1) / 2.0, (ty0 + ty1) / 2.0 - (y0 + y1) / 2.0)
                   .rect(tx1 - tx0, ty1 - ty0).loft(combine=True))
         comb = comb.cut(funnel)
-    return {"comb": comb, "filter": strip}
+    screws = []
+    for ex, ey, sg, eb in cols:
+        z1 = t + SCREW_TIP
+        sc = (cq.Workplane("XY").circle(1.5).extrude(SCREW_L).translate((ex, ey, z1 - SCREW_L))
+              .union(cq.Workplane("XY").circle(SCREW_HEAD[0] / 2.0).extrude(SCREW_HEAD[1])
+                     .translate((ex, ey, z1 - SCREW_L - SCREW_HEAD[1]))))
+        screws.append(sc.cut(cq.Workplane("XY").polygon(6, 2.5 / 0.866).extrude(1.8)
+                             .translate((ex, ey, z1 - SCREW_L - SCREW_HEAD[1] - 0.01))))
+    return {"comb": comb, "filter": strip, "nuts": nuts, "screws": screws}
 
 
 if __name__ == "__main__":

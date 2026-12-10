@@ -74,7 +74,6 @@ def _with_revs(boards):
 # keep the two in step.
 MASK: dict = {
     "optical": "black",      # functional, not taste: the sensor cavity is a light trap
-    "optical_board": "black",   # R2, the same reason: less of the emitter's light comes back off the board
 }
 
 
@@ -123,7 +122,7 @@ _HEIGHT: dict = {
     "DORABO_DB2ERC-2.54-02P_1x02_P2.54mm_Horizontal_Mated": 10.5,   # brain_board J8 (2026-12-01), as the 04P
     # lever_sensor J1 / J2 (2026-12-03): the same header on bronner's edge-pad land
     "DORABO_DB2ERC-2.54-04P_1x04_P2.54mm_Horizontal_Mated_EdgePads": 10.5,
-    # lever_sensor D4 (2026-12-04), B5819WS: SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015)
+    # lever_sensor D4 (2026-12-04), SOD-323 dim A 1.00 max (JCET B5819WS sheet p.3, E Mar 2015; 1N5819WS since 2026-12-10, the same case)
     "D_SOD-323": 1.00,
     # connector board J2 / J3 for one day (2026-12-04, now the 2.54 mm part): DORABO DB2ERC-3.81-4P header 7.30 tall, its DB2EK
     # plug 11.20 -- the mated pair's height

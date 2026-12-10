@@ -43,6 +43,20 @@ BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
 # carries it. Nothing is inferred: an entry here means a human wrote that number
 # down somewhere in elec/ or BOM.md, and a blank means the decision has not been
 # made. See the module docstring on why blank beats a guess.
+#
+# HOW A PART IS CHOSEN, AND WHEN ONE MAY BE SWAPPED (owner, 2026-12-10). In this order:
+#   1. QUALITY: the part does its job in the circuit with the margin the board's notes ask for.
+#   2. STOCK, at JLCPCB only (they solder it; no consignment). A part with NO drop-in must be deep in
+#      stock and restocked: a wait for a restock fails. A part WITH a one-for-one replacement -- same
+#      land, same pins, every rating equal or better, nothing firmware can see -- may sit on thinner
+#      stock, because the next order takes its replacement and the board does not change. Record that
+#      replacement in elec/part_alternates.py.
+#   3. FEES: a basic part over an extended one (about 3 USD a type on Economic assembly, a loading fee a
+#      type on Standard), and ONE value where two near-duplicates would both do -- a resistor that only
+#      needs AT LEAST X may be the cheaper or commoner X + Y when that is only more headroom.
+# A REVISION IS ONE BOARD TO FIRMWARE. Boards are ordered through the year; every board of a revision
+# runs the same firmware build. A swap that firmware could notice (an address, a pin, a threshold, a
+# gain or divider ratio it relies on, an ID it reads) is not a swap: it is a new revision.
 LCSC = {
     # the brain board's PD power half (brain_board.py / output_split.py, 2026-11-13)
     "AP33772SDKZ-13": "C24374260",  # Diodes USB PD sink, W-QFN4040-24: the -FA01 (owner 2026-11-30). 0 on JLC's shelf: a Pre-order part there (est. $3.72, 2026-11-30), bought ahead. -FA02 is C50341643
@@ -281,6 +295,7 @@ LCSC = {
     # (three codes quoted in brain.py's descriptions were NOT these parts: C191023 is a
     # 1N5819WS, C72043 an Everlight LED, C2848476 is not in the catalogue)
     "BZT52C12T-7": "C507911",       # Diodes Inc BZT52C12T-7, SOD-523; 5,736 on 2026-11-13 (brain D12)
+    "1N5819WS": "C191023",          # Hottech, SOD-323, 1 A 40 V Schottky, JLCPCB basic: the lever board's reverse clamp D4 since 2026-12-10; 4,813,613
     "B5819WS": "C22624",            # JCET, SOD-323, 1 A 40 V Schottky: the lever board's reverse clamp D4; 519,314 on 2026-12-04
     "BAT54WS": "C124205",           # Diodes Inc BAT54WS-7-F, SOD-323; 64,872 on 2026-11-13 (brain D13)
     "KT-0603G": "C12624",           # Hubei KENTO KT-0603G, 0603 green; 267,918 on 2026-11-13 (brain D18)
@@ -347,8 +362,8 @@ PASSIVES = {
     ("2k2", "R_0402_1005Metric"):            "C25879",   # UniOhm 0402WGF2201TCE; basic
     ("887k 1%", "R_0402_1005Metric"):        "C423127",  # UniOhm 0402WGF8873TCE; 7,119 in stock
     ("900k 0.1%", "R_1206_3216Metric"):      "C871499",  # RT1206BRE07900KL, thin film 0.1 % 50 ppm 200 V; 4,031 in stock (brain R41, 2026-11-29)
-    ("4u7/10V", "C_0603_1608Metric"):        "C1705",    # Samsung CL10A475KP8NNNC, 10 V X5R; basic
-    ("4.7uF/10V", "C_0603_1608Metric"):      "C1705",
+    ("4u7/10V", "C_0603_1608Metric"):        "C19666",   # Samsung CL10A475KO8NNNC, 16 V X5R 10 %; BASIC, 3,997,476 on 2026-12-10. Was the 10 V CL10A475KP8NNNC C1705 (extended): same series and size, more voltage rating
+    ("4.7uF/10V", "C_0603_1608Metric"):      "C19666",
     # the brain board's PD half: each ordered as a part fab already buys, rated at least as asked
     ("10uF/35V", "C_1206_3216Metric"):       "C13585",   # the 10uF/50V 1206 below (CL31A106KBHNNNE, 50 V X5R)
     ("1uF/10V", "C_0402_1005Metric"):        "C52923",   # CL05A105KA5NQNC, 25 V X5R
@@ -437,7 +452,7 @@ PASSIVES = {
     ("330k", "R_0402_1005Metric"):           "C25778",   # UniOhm 0402WGF3303TCE, 1 %; preferred extended
     ("3k3", "R_0402_1005Metric"):            "C25890",   # UniOhm 0402WGF3301TCE, 1 %; basic
     ("470R", "R_0402_1005Metric"):           "C25117",   # UniOhm 0402WGF4700TCE, 1 %; basic
-    ("49k9 1%", "R_0402_1005Metric"):        "C137969",   # Yageo RC0402FR-0749K9L, 1 %; 1,258,075 in stock 2026-11-01 (C25897, UniOhm, down to 11; boards already ordered carry it, this is for the next order)
+    ("49k9 1%", "R_0402_1005Metric"):        "C25897",   # the same UniOhm part as "49k9" above since 2026-12-10, so a board carries ONE 49k9 line (683,732 that day; preferred extended). Drop-in if it runs out: Yageo RC0402FR-0749K9L C137969 (763,708), 1 %, same ratings
     ("4k7", "R_0402_1005Metric"):            "C25900",   # UniOhm 0402WGF4701TCE, 1 %; basic
     ("56k", "R_0402_1005Metric"):            "C25796",   # UniOhm 0402WGF5602TCE, 1 %; preferred extended
     ("5k1", "R_0402_1005Metric"):            "C25905",   # UniOhm 0402WGF5101TCE, 1 %; basic
