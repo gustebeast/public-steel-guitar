@@ -2563,7 +2563,7 @@ def _anchor_screws() -> list:
 
 def string_pieces(i: int, t: float, drop: float = 0.0, nut: str = "flex") -> list:
     """String i's path for cadkit.mesh_parts.tube_path_mesh, as it runs: from its tail in the nut
-    flex-clamp (_flex_pieces: under the datum, round its edge, over GREEN's crown), over
+    flex-clamp (_flex_pieces: under the datum, round its edge, over the insert's crown), over
     the bridge bearing (90 -> 0 deg), along to the bend axle and round it (0 -> -90 deg), out to the
     ball. Straight runs and true arcs, so the desktop tracer draws it exact (user, 2026-11-16:
     "infinitely smooth rather than segmented"). `drop` lowers the crown and the bridge, and
@@ -2606,7 +2606,7 @@ S_TAIL_WALL = 0.0                                   # the tail channels run out 
 
 def _flex_pieces(i: int, top, drop: float = 0.0) -> list:
     """The string at the NUT FLEX-CLAMP (nut_flex_study), exact, in from the bridge's `top`: OVER
-    GREEN'S CROWN (its top at z = 0, every gauge), the crossing tangent down to the datum's ground
+    THE INSERT'S CROWN (its top at z = 0, every gauge), the crossing tangent down to the datum's ground
     +X edge (RD), round under it, and along the datum's underside, pinched by the jaw, out -X to the
     tail, cut to lie in its TAIL CHANNEL (nut_endplate_study) 0.3 short of the channel's end wall."""
     from . import nut_block_v2 as NB2
@@ -2864,7 +2864,7 @@ def ui_parts() -> tuple:
 # body holds the scale length and the nut. Its walls stand to the deck's top.
 # The -X end is THE NUT FLEX-CLAMP ENDPLATE (user, 2026-11-22: "consider the new nut endplate as a
 # pass ... promote it"; the v2 keyhead is gone, git history has it): src/test/nut_endplate_study.py
-# round the steel of nut_flex_study.py (datum, floor, head plate, GREENs, shoes, disc stacks,
+# round the steel of nut_flex_study.py (datum, floor, head plate, inserts, shoes, disc stacks,
 # standoffs). Its bed face is nut_flex_study.X_BACK_NEW, read live.
 from .test import nut_flex_study as _NF
 NUT_BLOCK_X0 = D.NUT_BLOCK_X + _NF.X_BACK_NEW
@@ -3969,8 +3969,8 @@ def _nf_part(kind: str, *a) -> cq.Workplane:
     else:
         i = a[0]
         y, g = D.nut_y(i), D.STRING_GAUGE[i]
-        if kind == "green":
-            w = S.green(-g, y)
+        if kind == "insert":
+            w = S.insert(-g, y)
         elif kind == "shoe":
             w = S.shoe(S.shoe_x(S.contact_z(g, "op")), y)
         elif kind == "screw":
@@ -4009,7 +4009,7 @@ def nut_end_parts() -> list:
             out.append((f"nut_standoff_{s}_{k}", kept(_nf_part, "standoff", s, k)))
             out += [(f"nut_tie_{s}_{k}_{top}", kept(_nf_part, "tie", s, k, top)) for top in (0, 1)]
     for i in range(D.N_STRINGS):
-        for kind in ("green", "shoe", "screw", "sqnut"):
+        for kind in ("insert", "shoe", "screw", "sqnut"):
             out.append((f"nut_{kind}_{i}", kept(_nf_part, kind, i)))
         n = len(S.discs(D.nut_y(i)))
         out += [(f"nut_disc_{i}_{k}", kept(_nf_part, "disc", i, k)) for k in range(n)]
@@ -4026,7 +4026,7 @@ MATERIAL = {
     "body": "petg-gf", "adapter": "petg-gf", "wall_bar": "steel", "ob_board": "board",
     "antenna_dipole": "pvc", "antenna_bulkhead": "brass",
     "nut_endplate": "petg-gf", "nut_datum": "stainless", "nut_floor": "stainless", "nut_head_plate": "stainless",
-    "nut_standoff": "steel", "nut_tie": "steel", "nut_green": "stainless", "nut_shoe": "stainless",
+    "nut_standoff": "steel", "nut_tie": "steel", "nut_insert": "stainless", "nut_shoe": "stainless",
     "nut_screw": "steel", "nut_sqnut": "steel", "nut_disc": "steel", "nut_bar_m3": "steel",
     "nut_bar_washer": "steel",
     "nut": "brass", "ball": "brass", "screw": "steel", "rod": "steel", "string": "polished",
@@ -4099,7 +4099,7 @@ COLORS = {
     "bridge_brg": "bridge_bearings", "anchor": "nut_plate", "anchor_m4": "set_screw",
     "nut_endplate": (0.36, 0.30, 0.42), "nut_datum": "nut_plate", "nut_floor": "nut_plate",
     "nut_head_plate": "nut_plate", "nut_standoff": "set_screw", "nut_tie": "set_screw",
-    "nut_green": "nut_plate", "nut_shoe": "nut_plate", "nut_screw": "set_screw", "nut_sqnut": "set_screw",
+    "nut_insert": "nut_plate", "nut_shoe": "nut_plate", "nut_screw": "set_screw", "nut_sqnut": "set_screw",
     "nut_disc": "leg_latch_spring", "nut_bar_m3": "set_screw", "nut_bar_washer": "set_screw",
     "antenna_dipole": (0.10, 0.10, 0.12), "antenna_bulkhead": "nut",
     "body": "chassis", "wall_bar": "nut_plate", "keyplate": "nut_plate", "keyseat": "nut_plate", "ob_board": _mask_rgb("green"),
@@ -4173,7 +4173,7 @@ def is_intended(a: str, b: str) -> bool:
         ka = [int(v) for v in _re.findall(r"\d+", a)[:2]]
         kb = [int(v) for v in _re.findall(r"\d+", b)[:2]]
         return ka == kb
-    if "string" in pair and pair & {"nut_datum", "nut_green"}:      # pinched between them
+    if "string" in pair and pair & {"nut_datum", "nut_insert"}:      # pinched between them
         return True
     if pair & {"bar_m3", "nut_bar_m3"} and "wall_bar" in pair:   # threaded into the bar ends
         return True

@@ -3462,18 +3462,18 @@ Owner: a housing that puts the drilled datum and floor bars on the wood bench, a
 
 - **What it is:** `wb_nut_housing` (`src/wood_bench.py`) is the instrument's nut endplate cut down to the block that holds the steel, cavity for cavity (`py -3.12 -m src.wood_bench --nut-check` compares the two: 0 mm3 apart). It replaces the plate holder (`wb_keyhead`) and the guitar tuner.
 - **Height:** the string stays 63.6 mm over the wood, level with the bridge bearing already printed. The steel reaches 56.2 mm under the string, so the block stands on 7.4 mm of solid plastic. The +X endplate cannot come lower, so neither can this.
-- **Steel in it:** datum, floor, head plate, four standoffs and their eight M4 button screws; for string 6 one GREEN, one shoe, one M3 with its square nut and six disc springs. All ten slots are there, so another string can be tried.
+- **Steel in it:** datum, floor, head plate, four standoffs and their eight M4 button screws; for string 6 one the insert, one shoe, one M3 with its square nut and six disc springs. All ten slots are there, so another string can be tried.
 - **Order of assembly:** all the steel goes into the housing ON THE TABLE first: the four bottom M4s go in from underneath, through holes in the base. Then the housing is screwed to the plank.
 - **On the plank:** six wood screws in one flange on the +X side (toward the bridge). The block is 92.5 mm wide, the bars' own length, so it overhangs a 90 mm plank by 4.6 mm on +Y; no screw is there. Crown to bridge axle is the bench's scale span, as before.
 - **Prints** -X face down (builds -X -> +X), 110 tall, about 194 cm3.
 - **Coupons first** (queued in `step_files/`, same clearances as the housing, nothing stepped):
   - `petg-gf-wb-nut-coupon-frame`: the first 6 mm of the -X face, full width. Pass the floor bar and the head plate through its window: checks their length and the window's height.
-  - `petg-gf-wb-nut-coupon-end`: the +Y end with strings 1 and 2's slots and one pair of standoffs, open on its cut side. The floor bar's end and the head plate's end go in from the open side. Checks the crowned bar in its pocket, the drilled holes on the standoff pockets, a standoff in its pocket, a GREEN and shoe in a slot, the square nut, the screw and discs through the head plate. The datum sits on the two standoffs, so a string can be clamped in it.
+  - `petg-gf-wb-nut-coupon-end`: the +Y end with strings 1 and 2's slots and one pair of standoffs, open on its cut side. The floor bar's end and the head plate's end go in from the open side. Checks the crowned bar in its pocket, the drilled holes on the standoff pockets, a standoff in its pocket, a the insert and shoe in a slot, the square nut, the screw and discs through the head plate. The datum sits on the two standoffs, so a string can be clamped in it.
 - **Later the same day (owner's calls):**
   - The bench housing keeps a 1.6 mm wall at each end of the floor bar (a trim to the standoffs was tried and undone the same day): 93.5 mm wide, 5.1 mm over a 90 mm plank on +Y.
-  - Instrument and bench: past the floor bar's end each slot is closed up to 0.2 mm under the green plate, and below the green plates the +X face stands 2.7 mm back.
+  - Instrument and bench: past the floor bar's end each slot is closed up to 0.2 mm under the insert, and below the inserts the +X face stands 2.7 mm back.
   - Instrument and bench: the floor bar's pocket is 0.7 mm a side longer than the bar (was 0.2); the head plate keeps 0.2.
-  - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; green plates from the top.
+  - **Order:** floor bar in, then each shoe WITH ITS NUT from -X through the window (slight tilt), then the head plate, screws and discs; inserts from the top.
   - **Discs:** two groups of three, back to back, under each screw head. Without them the screw bottoms 1.8 mm early and the clamp sits 0.45 mm low.
   - Steel: the shoe's slot runs 3.0 mm past the screw's tip at the thinnest string (was 0.5). The ten shoes on hand have 0.5.
 
@@ -3647,7 +3647,7 @@ Owner: the board goes to 66 mm so nothing stands in the way of the output plug g
 
 ## Nut clamp: 3.0 mm of room for the shoe (2026-12-09)
 
-Owner, from the wood bench: the shoe reached the head plate before the green plate reached the datum; go to 3.0 mm.
+Owner, from the wood bench: the shoe reached the head plate before the insert reached the datum; go to 3.0 mm.
 
 - **What changed:** at the thinnest string and full clamp the shoe now stops 3.0 mm short of the head plate (was 1.0). That is 0.75 mm of spare lift for height errors between the floor bar and the datum (was 0.25). The slot in the shoe already ran 3.0 mm past the screw's tip, so the two stops now come together.
 - **The instrument is 2.0 mm longer** at the nut end: head plate, clamp screw heads and the endplate's back face are 2.0 mm further -X.
@@ -3658,7 +3658,7 @@ Owner, from the wood bench: the shoe reached the head plate before the green pla
 - **Checks:** clamp study 0 FAIL; endplate overlaps steel: none.
 - **Wood bench as built is NOT changed by this:** its printed housing and hand-drilled bars keep 1.0 mm of room. For the bench, lay a 0.3 to 0.5 mm feeler blade under the shoe, or cut the datum's standoff seats deeper (0.1 mm deeper gives the shoe 0.4 mm back).
 - **The bench housing's drawing follows the instrument**, so it is no longer the housing on the bench. Printed again with the hand-drilled bars it would give the 3.0 mm room, but the bars sit 2.0 mm further -X in it (the datum's edge 0.3 mm inside the jaw's +X end) and the 38.1 floor bar ends 1.2 mm short under the shoe at the thickest strings. Nothing exported.
-- **Still open:** the wedge locked dry on the bench (the screw only pulls). Lithium grease on the ramp, the green plate's foot and the shoe's underside is the bench trial; a lip over the screw heads is the fallback.
+- **Still open:** the wedge locked dry on the bench (the screw only pulls). Lithium grease on the ramp, the insert's foot and the shoe's underside is the bench trial; a lip over the screw heads is the fallback.
 
 ## Wood bench: the nut housing printed again (2026-12-09)
 
@@ -3667,7 +3667,7 @@ Owner, from the bench: the datum's seats are about 5.5 mm deep, so let the plast
 - **Reprint `petg-gf-wb-nut-housing.step`** (queued 2026-12-09, replaces the 12-08 file). Prints as before, -X face down.
 - **The datum lies on the housing's top, 0.8 mm lower than the instrument's datum** (re-queued later the same day; the first file of 12-09 had it at the drawn height). The housing is 0.6 mm lower than the 12-08 print. That is 3.2 mm more shoe travel in hand, and string 3 bends 17.6 deg over the crown (17.35 on the instrument). The heaviest string (.080) no longer threads under the datum. The standoffs do not reach the bottom of the 5.5 mm seats (0.9 mm short with the bar on the pocket's bottom). Tighten both ties firmly before clamping a string.
 - **Floor bar:** 0.5 mm more room OVER it, in the pocket and in the window (third file of 12-09; the first two had it under the bar, so the bar lay 0.8 mm low with the ties out and the standoffs stood about 1 mm less proud). The bar lies on the pocket's bottom; the ties can lift it up to 0.7 mm.
-- **Margin to look for:** shoe against the head plate, no string, the green plate's jaw stands about 1.0 mm over the housing's top with the bar lying on the bottom (2.0 mm if the ties lift it). The standoffs stand 0.6 mm prouder than in the 12-08 housing.
+- **Margin to look for:** shoe against the head plate, no string, the insert's jaw stands about 1.0 mm over the housing's top with the bar lying on the bottom (2.0 mm if the ties lift it). The standoffs stand 0.6 mm prouder than in the 12-08 housing.
 - **One window:** the opening in the -X face is the floor bar's length over its whole height (the head plate now has 0.7 mm a side along Y; its screws place it).
 - **3.0 mm of room for the shoe** (the instrument's change of the same day). With the hand-drilled bars this puts both bars 2.0 mm further -X than in the 12-08 housing; the string leaves the datum 2 mm further from the crown.
 - **Use the M3 x 25 clamp screw with the shoes cut 2026-11-25**, six discs, nothing else under the head. A longer screw bottoms in the old shoe's slot. The M3 x 25 leaves 2.5 mm of slot and 3.0 mm to the head plate at the thinnest string; it is short of the nut only at the heaviest strings.

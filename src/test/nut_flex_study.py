@@ -3,31 +3,31 @@ r"""NUT FLEX-CLAMP STUDY (user, 2026-11-20) -- a long, light, gauge-reading clam
 The idea (user's sketch): ONE screw per string both clamps the string and sets its height, for
 ANY gauge, so a C6 set can come off and an E9 set go on and still play flat.
 
-    bridge ----------------.  crown (top of GREEN)
+    bridge ----------------.  crown (top of the insert)
                             \   break 15-20 deg
      ====== DATUM bar ======.\=================   <- ground underside, common to all ten strings
             (rolled/ground)  '---- string -----     <- straight run along X, pinched 30 mm
-     ##### GREEN jaw arm (rigid, deep) ########     <- jaw = up-facing cut edge of GREEN
+     ##### the insert jaw arm (rigid, deep) ########     <- jaw = up-facing cut edge of the insert
      ===== flexure blade (slot above) =====|        <- root at +X, under the tower
                                (foot)               <- crowned 12.5 deg facet, under the jaw centre
                         /// SHOE (wedge) ///        <- pulled -X by an M3 from the -X face
      ======================= FLOOR bar ========
 
-  * The screw pulls the SHOE -X; its ramp lifts GREEN's foot; the BLADE bends and pushes GREEN's
+  * The screw pulls the SHOE -X; its ramp lifts the insert's foot; the BLADE bends and pushes the insert's
     jaw up, pinning the string against the DATUM's underside. The jaw then sits at datum - gauge,
     and the crown, a fixed height above the jaw on the same rigid body, puts every string's top
     at the same Z whatever its gauge.
-  * SPRING = "head" (user 2026-11-20, the default): GREEN is rigid 304 (no blade, no slot). The
+  * SPRING = "head" (user 2026-11-20, the default): the insert is rigid 304 (no blade, no slot). The
     force is set at the screw head by a disc-spring stack: 2 groups of 3 nested McMaster
     96445K101 (3.2 x 6 x 0.3, 151 N flat each), back to back. Tighten until the stack is flat and
     the torque climbs. The head bears on a lip machined on the FLOOR bar, so the screw's reaction
     stays in steel. SPRING = "blade" keeps the 301 full-hard flexure version below.
   * The blade is the flexure: it makes each string's clamp soft (force ~ turns past contact), so
     one string's tightening barely unloads its neighbours and creep in the print barely matters.
-  * GREEN rocks on its crowned foot (a line contact on the shoe), so the jaw lies flat on the
+  * the insert rocks on its crowned foot (a line contact on the shoe), so the jaw lies flat on the
     string over the full 30 mm.
   * DATUM and FLOOR are full-Y steel bars tied only past string 1 and string 10: two steel standoffs an end along Z (TIES="z"), M3 12.9 both ends.
-  * Clamp loop: datum -> string -> green -> foot -> shoe -> floor -> standoffs -> datum, all steel.
+  * Clamp loop: datum -> string -> insert -> foot -> shoe -> floor -> standoffs -> datum, all steel.
     The print only holds the screw's axial pull (lowers the clamp by tan(alpha) of its creep).
 
 Frame: nut_block_v2's local frame (X = 0 at the old break edge, +X toward the bridge, Z = 0 the
@@ -60,10 +60,10 @@ THREAD_CLR = D.MIN_WALL              # opened: room to thread the heaviest strin
 
 # ── fixed by today's keyhead ────────────────────────────────────────────────────────────────
 XC, RC = N.DOWEL_X, 2.0              # crown centre X (scale length unchanged) and laser-cut radius
-X_FRONT = N.PLATE_X1                 # GREEN's +X face, as v2's plate
+X_FRONT = N.PLATE_X1                 # the insert's +X face, as v2's plate
 BAR_R, BAR_CLR = N.BAR_R, N.BAR_CLR_MIN
 PITCH = D.NUT_PITCH                  # 6.5
-T_PL = 4.0                           # GREEN and SHOE: 4 mm sheet, profile in XZ
+T_PL = 4.0                           # the insert and SHOE: 4 mm sheet, profile in XZ
 POCKET_CLR_Y = N.PLATE_CLR_Y
 
 # ── the knobs ───────────────────────────────────────────────────────────────────────────────
@@ -90,13 +90,13 @@ DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-1
 STOCK_W = 25.4 * 1.5
 # DATUM_H 12 (user 2026-11-22, was 19): sized by the bar, not by a bow figure -- the extra force a bar at
 # fret 1 needs to press every string level (bar_level_force) stays under a bar's own ~2 N weight
-JAW_D = 20.0                         # GREEN's rigid jaw arm depth: carries the blade's root moment
-ROOT_W = 2.0                         # blade root block, at GREEN's +X face
+JAW_D = 20.0                         # the insert's rigid jaw arm depth: carries the blade's root moment
+ROOT_W = 2.0                         # blade root block, at the insert's +X face
 ALPHA = 14.0                         # the shoe's ramp: the steepest that keeps the weakest clamp >= 1.2 x slip
-                                     #   with 3 nested discs AND the wall's friction on GREEN (16 without it)
+                                     #   with 3 nested discs AND the wall's friction on Insert (16 without it)
 RF = 100.0                           # the foot's crown radius (line contact, rocks)
 FOOT_W, FOOT_H = 8.0, 2.0
-SPRING = "head"                      # "head": disc stack under the screw head, rigid GREEN; "blade": 301 flexure
+SPRING = "head"                      # "head": disc stack under the screw head, rigid the insert; "blade": 301 flexure
 DISC = dict(sku="McMaster 96445K101", d=3.2, D=6.0, t=0.3, h=0.45, f=151.0)   # 34 lbf flat, chrome-vanadium
 DISC_PAR, DISC_SER = 3, 2            # nested per group, groups back to back
 DISC_TOL = (-0.075, 0.25)            # DIN 2093 load tolerance at this size
@@ -104,10 +104,10 @@ MU_RAMP = (0.10, 0.20)               # the shoe ramp's friction, unmeasured: the
 K_LIFT_LOOP = 15000.0                # N/mm, the steel clamp loop seen at the foot (assumed; bench it)
 N_CEIL = 1300.0                      # clamp ceiling, OPEN: crown rise <= 0.03 at this, per the bench test
 LIP_T = 6.0                          # head plate: 304 laser-cut, stands on the floor bar's -X end face;
-                                     #   it is also GREEN's X stop (a nub on GREEN's -X face bears on it)
-NUB_DZ, NUB_H = 7.0, 3.0             # GREEN's stop nub: centre this far above the screw axis, this tall
+                                     #   it is also the insert's X stop (a nub on the insert's -X face bears on it)
+NUB_DZ, NUB_H = 7.0, 3.0             # the insert's stop nub: centre this far above the screw axis, this tall
 WALL_MU = 0.15                       # nub on plate, steel on steel dry (PTFE film ~0.08)
-PAD_RELIEF = 0.3                     # GREEN's incline sits this far off the shoe ramp, except at the pad
+PAD_RELIEF = 0.3                     # the insert's incline sits this far off the shoe ramp, except at the pad
 SO_CBORE_D = 6.6                     # standoff counterbore in the floor top (hex 5.5 F-F, 6.35 corners)
 SHOE_H0_MIN = 9.0                    # shoe's thin (-X) end: screw slot + square-nut window (grown to fit a stock standoff)
 SCREW_D, HEAD_D, HEAD_H = 3.0, 5.5, 3.0                # ISO 4762 M3 (2.5 key)
@@ -199,7 +199,7 @@ LAY = solve_layout()
 
 
 def loads(g=None):
-    """Window, operating point and the lift GREEN needs, for the mid break."""
+    """Window, operating point and the lift the insert needs, for the mid break."""
     th = math.radians(tangent(0.5 * (G_LO + G_HI) if g is None else g, LAY["XD1"], LAY["ZD"])[0])
     t_c = T * math.exp(-MU * 2 * th)               # crown bend + datum bend
     n_slip = t_c / (2 * MU)                        # just holds
@@ -212,7 +212,7 @@ def loads(g=None):
 
 
 LD = loads()
-# Z only (independent of X_L): GREEN's pad and the screw axis, for the wall couple; checked after layout
+# Z only (independent of X_L): the insert's pad and the screw axis, for the wall couple; checked after layout
 Z_FOOT_EST = None
 Z_NUB_EST = None
 # push point: under the jaw centre, nudged +X so the crown's load leaves the jaw pressure even
@@ -220,7 +220,7 @@ X_L = LAY["XJC"] + LD["v"] * (XC - LAY["XJC"]) / LD["lift_op"]
 
 
 def jaw_resultant(x_l, n, mu=0.2):
-    """Where the string's reaction on the jaw lands: GREEN balances lift at x_l, crown v at XC, jaw n,
+    """Where the string's reaction on the jaw lands: the insert balances lift at x_l, crown v at XC, jaw n,
     and (head) the couple of the ramp's -X thrust at the pad against the wall's +X push at the nub."""
     x = x_l + LD["v"] * (x_l - XC) / n
     if SPRING == "head":
@@ -229,7 +229,7 @@ def jaw_resultant(x_l, n, mu=0.2):
 
 
 if SPRING == "head":
-    # rigid GREEN: push as far +X as keeps the jaw's reaction in its middle third (full-length contact,
+    # rigid the insert: push as far +X as keeps the jaw's reaction in its middle third (full-length contact,
     # pressure never reaching zero at the -X end), 1 mm in from the third, at the strongest clamp
     _rf = lambda mu: math.tan(math.radians(ALPHA) + math.atan(mu)) + mu
     _n_hi = DISC_PAR * DISC["f"] * (1 + DISC_TOL[1]) / _rf(MU_RAMP[0]) - LD["v"]
@@ -242,12 +242,12 @@ TB = math.sqrt(6 * LD["lift_max"] * LF / (T_PL * SIG))          # blade depth (Z
 K_BLADE = E * T_PL * TB ** 3 / (4 * LF ** 3)
 DELTA_MAX = LD["lift_max"] / K_BLADE
 SLOT = round(DELTA_MAX + 0.3, 1)                                 # closes = overload stop
-if SPRING == "head":                                             # rigid GREEN: no blade, no slot
+if SPRING == "head":                                             # rigid the insert: no blade, no slot
     TB, SLOT, K_BLADE, DELTA_MAX = 0.0, 0.0, math.inf, 0.0
 STACK_FLAT = DISC_SER * DISC_PAR * DISC["t"] if SPRING == "head" else 0.0
 STACK_FREE = DISC_SER * (DISC_PAR * DISC["t"] + DISC["h"] - DISC["t"]) if SPRING == "head" else 0.0
 
-# GREEN's nominal frame (gauge 0, blade unloaded): crown top z 0, jaw top z ZD
+# the insert's nominal frame (gauge 0, blade unloaded): crown top z 0, jaw top z ZD
 Z_BODY_BOT = LAY["ZD"] - JAW_D
 Z_BLADE_TOP = Z_BODY_BOT - SLOT
 Z_BLADE_BOT = Z_BLADE_TOP - TB
@@ -310,7 +310,7 @@ SCREW_L = min(l for l in (10, 12, 16, 20, 25, 30, 35, 40) if l >= _SCREW_NEED)
 # 0.12, less than a hand-drilled counterbore's error). The ten shoes cut 2026-11-25 have the 0.5.
 SLOT_OVER = 3.0
 SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + SLOT_OVER               # the screw tip, deepest, in the shoe
-Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers GREEN's nub at every gauge
+Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers the insert's nub at every gauge
              else Z_SCREW + 4.5)
 
 # ── bars ────────────────────────────────────────────────────────────────────────────────────
@@ -425,7 +425,7 @@ def head_checks():
     lo = pull * (1 + DISC_TOL[0]) / ramp_factor(MU_RAMP[1]) - LD["v"]
     hi = pull * (1 + DISC_TOL[1]) / ramp_factor(MU_RAMP[0]) - LD["v"]
     th_lo = (lo + LD["v"]) * (math.tan(math.radians(ALPHA)) + MU_RAMP[1])
-    lo_raw, lo = lo, lo - WALL_MU * th_lo          # the nub drags on the plate as GREEN rises
+    lo_raw, lo = lo, lo - WALL_MU * th_lo          # the nub drags on the plate as the insert rises
     out.append(("head stack: weakest clamp >= 1.2 x slip", lo >= 1.2 * LD["n_slip"],
                 f"{DISC_SER} x {DISC_PAR} nested {DISC['sku']} ({DISC['D']:.0f} OD, {DISC['f']:.0f} N flat): "
                 f"pull {pull:.0f} N -> clamp {lo:.0f}..{hi:.0f} N over disc tol "
@@ -450,7 +450,7 @@ def head_checks():
                 f"push x {X_L:.1f}; reaction x {xs[0]:.1f}..{xs[1]:.1f} for {lo:.0f}..{hi:.0f} N "
                 f"(jaw centre {LAY['XJC']:.1f}, third +-{JAW_L / 6:.1f})"))
     th = (hi + LD["v"]) * (math.tan(math.radians(ALPHA)) + MU_RAMP[1])
-    out.append(("GREEN's X stop: nub on the head plate", True,
+    out.append(("the insert's X stop: nub on the head plate", True,
                 f"up to ~{th:.0f} N -X from the ramp at the strongest clamp, taken {NUB_DZ} above the screw "
                 f"axis; couple vs the pad shifts the jaw reaction {th * (Z_FOOT - Z_SCREW - NUB_DZ) / hi:+.1f} mm"))
     sig_n = 6 * th / PITCH * NUB_DZ / LIP_T ** 2
@@ -596,7 +596,7 @@ def _box(x0, x1, z0, z1, y0=0.0, t=T_PL):
     return cq.Workplane("XY").box(x1 - x0, t, z1 - z0, centered=(False, True, False)).translate((x0, y0, z0))
 
 
-def green(dz=0.0, y0=0.0):
+def insert(dz=0.0, y0=0.0):
     xj0 = LAY["XJ0"] - 0.5
     body = _box(xj0, X_FRONT, Z_BODY_BOT, LAY["ZD"])                       # jaw arm
     body = body.union(_box(XC - RC, X_FRONT, Z_BODY_BOT, -RC))             # tower
@@ -612,10 +612,10 @@ def green(dz=0.0, y0=0.0):
         body = body.cut(_xz([(xj0 - 1, zr(xj0 - 1)), (X_FRONT + 1, zr(X_FRONT + 1)),
                              (X_FRONT + 1, z_lo - 5), (xj0 - 1, z_lo - 5)], 0.0, T_PL + 1))
         # -X end: the jaw arm overhangs the head plate; below it only a nub reaches the plate (X stop).
-        # GREEN sits g lower for gauge g (and THREAD_CLR more when open): the overhang clears the plate
+        # the insert sits g lower for gauge g (and THREAD_CLR more when open): the overhang clears the plate
         # top at the lowest, the nub is centred for the mid gauge
         drop = G_HI + THREAD_CLR
-        if X_WALL_IN + PAD_RELIEF > xj0 - 1:     # plate face inside GREEN's -X end: overhang the plate
+        if X_WALL_IN + PAD_RELIEF > xj0 - 1:     # plate face inside the insert's -X end: overhang the plate
             body = body.cut(_box(xj0 - 1, X_WALL_IN + PAD_RELIEF, z_lo - 5, Z_LIP_TOP + drop + 0.5, 0.0, T_PL + 1))
         zn = Z_SCREW + NUB_DZ + 0.5 * (G_LO + G_HI)
         body = body.union(_box(X_WALL_IN, max(xj0, X_WALL_IN + PAD_RELIEF) + 1.0, zn - NUB_H / 2, zn + NUB_H / 2))
@@ -876,7 +876,7 @@ def assembly():
     for i in range(D.N_STRINGS):
         y, g = D.nut_y(i), D.STRING_GAUGE[i]
         s = shoe_x(contact_z(g, "op"))
-        parts += [(f"nf_green_{i}", green(-g + 0.0, y)), (f"nf_shoe_{i}", shoe(s, y)),
+        parts += [(f"nf_insert_{i}", insert(-g + 0.0, y)), (f"nf_shoe_{i}", shoe(s, y)),
                   (f"nf_screw_{i}", screw(y)), (f"nf_nut_{i}", nut(s, y)), (f"nf_string_{i}", string(g, y))]
         if SPRING == "head":
             parts += [(f"nf_disc_{i}_{k}", d) for k, d in enumerate(discs(y))]
@@ -890,7 +890,7 @@ def draw(path):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Circle
     BG = "#36383d"
-    COL = {"green": "#39ff14", "datum": "#00b4d8", "shoe": "#ff6b00", "floor": "#9a9a9a",
+    COL = {"insert": "#39ff14", "datum": "#00b4d8", "shoe": "#ff6b00", "floor": "#9a9a9a",
            "screw": "#c8c8c8", "end": "#555b66"}
 
     def outline(ax, wp, col, lw=1.8, y=0.0):
@@ -909,7 +909,7 @@ def draw(path):
     ax = axs[0]
     for g, state, ls in ((G_HI, "op", "-"), (G_LO, "op", "--")):
         s = shoe_x(contact_z(g, state))
-        outline(ax, green(-g), COL["green"], 2.0 if ls == "-" else 0.9)
+        outline(ax, insert(-g), COL["insert"], 2.0 if ls == "-" else 0.9)
         if ls == "-":
             outline(ax, shoe(s), COL["shoe"])
             outline(ax, nut(s, 0), COL["screw"], 1.0)
@@ -932,17 +932,17 @@ def draw(path):
     ax.text(LAY["XJ0"], LAY["ZD"] + DATUM_H + 1.2, f"DATUM bar {LAY['DATUM_X'][1] - LAY['DATUM_X'][0]:.1f} x {DATUM_H:.1f}, ground underside",
             color=COL["datum"], fontsize=9)
     if SPRING == "blade":
-        ax.text(LAY["XJ0"] + 1, Z_BODY_BOT + 3, f"GREEN ({BLADE_MAT}, 4 mm): jaw {JAW_L:.0f} long, crown, blade", color=COL["green"], fontsize=9)
-        ax.text(LAY["XJ0"] + 1, Z_BLADE_BOT - 1.6, f"blade {LF:.0f} x {TB:.1f}, slot {SLOT}", color=COL["green"], fontsize=8)
+        ax.text(LAY["XJ0"] + 1, Z_BODY_BOT + 3, f"Insert ({BLADE_MAT}, 4 mm): jaw {JAW_L:.0f} long, crown, blade", color=COL["insert"], fontsize=9)
+        ax.text(LAY["XJ0"] + 1, Z_BLADE_BOT - 1.6, f"blade {LF:.0f} x {TB:.1f}, slot {SLOT}", color=COL["insert"], fontsize=8)
     else:
-        ax.text(LAY["XJ0"] + 1, Z_BODY_BOT + 3, f"GREEN (304, 4 mm, rigid): jaw {JAW_L:.0f} long, crown", color=COL["green"], fontsize=9)
+        ax.text(LAY["XJ0"] + 1, Z_BODY_BOT + 3, f"Insert (304, 4 mm, rigid): jaw {JAW_L:.0f} long, crown", color=COL["insert"], fontsize=9)
         for d in discs(0):
             outline(ax, d, "#e0c060", 1.0)
     ax.text(S_MIN - 2, ZF + SHOE_H0 + SHOE_L * TAN + 1.5, f"SHOE {ALPHA} deg", color=COL["shoe"], fontsize=9)
     ax.text(X_L - FLOOR_W / 2, ZF - FLOOR_H - 3, f"FLOOR bar {floor_b():.1f} x {FLOOR_H:.1f}", color=COL["floor"], fontsize=9)
     ax.text(X_HEAD_BEAR - 12, Z_SCREW - 6, f"M3x{SCREW_L} SHCS,\nhead held in the print" if SPRING == "blade" else f"M3x{SCREW_L} SHCS,\n{DISC_SER}x{DISC_PAR} discs on the floor lip", color=COL["screw"], fontsize=8)
     ax.text(XC - 9, BAR_R + 4, "Ø25 bar at fret 0", color="#888", fontsize=8)
-    ax.text(X_BACK_NEW, ZF - FLOOR_H - 9, ".080 at its operating clamp (solid), .010 green dashed",
+    ax.text(X_BACK_NEW, ZF - FLOOR_H - 9, ".080 at its operating clamp (solid), .010 insert dashed",
             color="#ddd", fontsize=8)
     ax.set_xlim(X_BACK_NEW - 6, XC + 24); ax.set_ylim(ZF - FLOOR_H - 11, BAR_R * 2 + 2)
     ax.set_title("Nut flex-clamp, side section (XZ), to scale, mm", color="w")
@@ -954,7 +954,7 @@ def draw(path):
         zc = LAY["ZD"] - g / 2
         ax.add_patch(Circle((y, zc), g / 2, fc="#ffffff", ec="none"))
         top = LAY["ZD"] - g
-        ax.add_patch(plt.Rectangle((y - T_PL / 2, Z_BODY_BOT - g), T_PL, top - (Z_BODY_BOT - g), fc="none", ec=COL["green"], lw=1.2))
+        ax.add_patch(plt.Rectangle((y - T_PL / 2, Z_BODY_BOT - g), T_PL, top - (Z_BODY_BOT - g), fc="none", ec=COL["insert"], lw=1.2))
         ax.text(y, Z_BODY_BOT - g - 2.5, f"{g / 25.4 * 1000:.0f}", color="#ddd", fontsize=7, ha="center")
     ax.add_patch(plt.Rectangle((-Y_OUT, LAY["ZD"]), 2 * Y_OUT, DATUM_H, fc="none", ec=COL["datum"], lw=2))
     for sd in (-1, 1):
@@ -981,6 +981,6 @@ if __name__ == "__main__":
     if "--queue" in sys.argv:          # STEPs only into step_files/, on request (user, 2026-12-03)
         from cadkit import print_queue as _pq
         from cadkit.orientation import PrintOrientation as _PO
-        for nm, wp in (("nut_flex_green", green()), ("nut_flex_shoe", shoe(0.0))):
+        for nm, wp in (("nut_flex_insert", insert()), ("nut_flex_shoe", shoe(0.0))):
             print("queued", _pq.export_part(nm, wp, _PO(None, "as drawn"), "steel", note="nut flex study"))
     print(f"  wrote {out}/nut_flex_study.png  ({bad} FAIL)")

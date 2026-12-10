@@ -4,9 +4,9 @@ string, standing in the string's own plane -- the same pocket-per-string layout 
 Per string, in the string's plane (XZ), at nut_block_v2's frame (X = 0 old break, +X to bridge,
 Z = 0 string top):
 
-  GREEN   crown plate. Moves only in Z. Crown r2 at x 0.85; runs straight down to a ledge at the
+  the insert   crown plate. Moves only in Z. Crown r2 at x 0.85; runs straight down to a ledge at the
           endplate bottom, where a U-bent snippet of the string pinches under a common DATUM edge
-          (green sits at datum - gauge). Height screw from -X under the anchor plate (v2 wedge).
+          (insert sits at datum - gauge). Height screw from -X under the anchor plate (v2 wedge).
   ANCHOR  the U plate. Fixed: hangs on the Ø8 axle shaft (the bridge axle SKU) through every plate,
           the axle in the printed fingers as in v2. Its +X leg is BLUE: the string turns down over
           a laser-cut r1.5 corner and runs down its -X edge. Its -X leg holds an M3 square nut in a
@@ -34,7 +34,7 @@ S.XB_FACE, S.ZB_TOP, S.RB = -11.0, -7.0, 1.5     # blue's string edge, top, corn
 X_BACK = N.X_BACK                # -31.5, today's -X face
 G_LO, G_HI = 0.010 * 25.4, D.STRING_GAUGE_MAX
 
-BLUE_X1 = -3.3                   # blue's +X edge; green starts at -2.7 (0.6 air)
+BLUE_X1 = -3.3                   # blue's +X edge; insert starts at -2.7 (0.6 air)
 PAD_D, PAD_H = 5.25, 10.0        # orange: chosen with the screw length so ONE screw fits every gauge
 WEB_TOP = -20.5                  # window floor; orange stands on it
 SCREW_Z = WEB_TOP + PAD_H / 2    # -15.5
@@ -131,15 +131,15 @@ def draw(path="nut_inplane_study.png"):
     ax.add_patch(Rectangle((NUT_X0 + 0.05, SCREW_Z - NUT_S / 2), NUT_M, NUT_S, fc="#777", ec="#ccc", lw=0.8))
     # rod
     ax.add_patch(Circle(ROD_C, D.BRIDGE_AXLE_D / 2, fc="#666", ec="#ccc"))
-    # green (schematic): crown arm, body down to the datum ledge
+    # insert (schematic): crown arm, body down to the datum ledge
     gx0, gx1 = BLUE_X1 + 0.6, N.PLATE_X1
     zl = -66.0                                   # the ledge, near the endplate bottom (~-73.5)
     arc = [(N.DOWEL_X + 2 * math.cos(math.radians(a)), -G_LO - 2 + 2 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
-    green = [(gx1, zl - 8), (gx1, -2 - G_LO)] + arc + [(N.DOWEL_X - 2, -9.0), (gx0, -9.0), (gx0, zl + 3), (gx0 - 6, zl + 3),
+    insert = [(gx1, zl - 8), (gx1, -2 - G_LO)] + arc + [(N.DOWEL_X - 2, -9.0), (gx0, -9.0), (gx0, zl + 3), (gx0 - 6, zl + 3),
                                                        (gx0 - 6, zl), (gx0 - 1, zl), (gx0 - 1, zl - 8)]
-    ax.add_patch(Polygon(green, closed=True, fc="none", ec=Gc, lw=2.2))
+    ax.add_patch(Polygon(insert, closed=True, fc="none", ec=Gc, lw=2.2))
     ax.add_patch(Rectangle((gx0 - 8, zl + 0.5), 7.5, 4.0, fc="none", ec=Dc, lw=2.0))
-    ax.text(gx0 - 8, zl + 5.2, "DATUM edge (common, down-facing)\nU snippet on green's ledge", color=Dc, fontsize=8)
+    ax.text(gx0 - 8, zl + 5.2, "DATUM edge (common, down-facing)\nU snippet on insert's ledge", color=Dc, fontsize=8)
     # strings
     for g, col in ((G_LO, W), (G_HI, "#bbbbbb")):
         p1, p2 = S.tangent_points(g)
@@ -157,7 +157,7 @@ def draw(path="nut_inplane_study.png"):
     ax.text(pd[0], WEB_TOP + PAD_H + 0.6, "ORANGE pad", color=O, fontsize=8)
     ax.text(-34, SCREW_Z + 4, "M3x10 + square nut", color=S_, fontsize=8)
     ax.text(ROD_C[0] - 5, ROD_C[1] - 7, "Ø8 axle shaft (v2's rod)", color="#ccc", fontsize=8)
-    ax.text(gx1 + 0.5, -25, "GREEN crown plate\nmoves in Z only", color=Gc, fontsize=8)
+    ax.text(gx1 + 0.5, -25, "the insert crown plate\nmoves in Z only", color=Gc, fontsize=8)
     ax.set_xlim(-37, 30); ax.set_ylim(-80, 27); ax.set_aspect("equal")
     ax.tick_params(colors="#999"); [s.set_color("#666") for s in ax.spines.values()]
     ax.set_title("Nut clamp proposal: per-string laser plates, to scale (mm)", color="w")

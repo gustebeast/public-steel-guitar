@@ -13,11 +13,11 @@ is 45 deg or a short bridge across one string slot (4.3):
   * the FLOOR POCKET: the floor block's +X end stops on a 45 deg gable (the string tension's stop,
     with the standoffs), on a 2.6 skin that holds the bottom tie heads in through-recesses.
   * the fingers between the string slots start over the plate pocket at 45 deg (they guide the
-    shoes and GREENs in Y); the square nuts run in a band cut across them, roofed 45 deg.
+    shoes and inserts in Y); the square nuts run in a band cut across them, roofed 45 deg.
   * the standoffs stand in hex pockets, a corner pointing +X (a peak in the print, not a bridge).
-  * nothing +X of the crown: the +X face is GREEN's face (the crown's tangent) top to bottom, and the
-    slots run out through it only as deep as GREEN goes: past the floor block a slot is closed under
-    GREEN's underside (see slot), bridged finger to finger at the block's end.
+  * nothing +X of the crown: the +X face is the insert's face (the crown's tangent) top to bottom, and the
+    slots run out through it only as deep as the insert goes: past the floor block a slot is closed under
+    the insert's underside (see slot), bridged finger to finger at the block's end.
 
 Frame: built in the nut block's local frame (nut_flex_study's), placed at AT. Run:
     PYTHONPATH=. py -3.12 src/test/nut_endplate_study.py        (checks, STEP for print_check)
@@ -43,7 +43,7 @@ PRINT_UP = (1.0, 0.0, 0.0)
 AT = (D.NUT_BLOCK_X, 0.0, D.STRING_Z)            # local -> world
 W2 = D.MIN_WALL_2P                               # 1.6: every printed wall (user)
 CLR = 0.2                                        # steel blocks in their pockets, a side
-SLOT_CLR = 0.15                                  # GREEN / SHOE (4.0) in their slots, a side
+SLOT_CLR = 0.15                                  # the insert / SHOE (4.0) in their slots, a side
 HEX_CLR = 0.15
 HEAD_REC = (S.TS["head_d"] + 0.8, S.TS["head_h"] + 0.4)   # bottom tie heads' through-recess in the skin
 
@@ -55,7 +55,7 @@ _K = DB.kh_x()
 BAR_X0 = WALL0 + (_K["bar_x0"] - _K["wall0"])    # the gap (the cut length's +-1/16 in it), the pocket,
 X_KJ = BAR_X0 + DB.EP_POCKET                     # and the joint, where the walls and floor end
 FX1 = S._floor_sec()[1]                          # the floor block's +X end
-X_FRONT = S.X_FRONT                              # GREEN's +X face: the crown's tangent
+X_FRONT = S.X_FRONT                              # the insert's +X face: the crown's tangent
 SLOT_W = S.T_PL + 2 * SLOT_CLR
 
 # ── Z (local) ────────────────────────────────────────────────────────────────────────────────
@@ -112,14 +112,14 @@ def _xy_prism(pts, z0, z1):
     return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
 
 
-def green_floor_beyond(x):
-    """Lowest any GREEN reaches +X of x (the heaviest gauge, dropped open to thread)."""
-    g = S.green(dz=-(S.G_HI + S.THREAD_CLR)).val()
+def insert_floor_beyond(x):
+    """Lowest any the insert reaches +X of x (the heaviest gauge, dropped open to thread)."""
+    g = S.insert(dz=-(S.G_HI + S.THREAD_CLR)).val()
     cut = g.intersect(cq.Solid.makeBox(50, 20, 200, cq.Vector(x, -10, -100)))
     return cut.BoundingBox().zmin
 
 
-ZS2 = green_floor_beyond(FX1 + CLR)              # GREEN's lowest past the floor block's end
+ZS2 = insert_floor_beyond(FX1 + CLR)              # the insert's lowest past the floor block's end
 
 
 # ── the cavities (local) ─────────────────────────────────────────────────────────────────────
@@ -139,11 +139,11 @@ def floor_pocket():
 
 
 def slot(y):
-    """One string's slot (GREEN and SHOE, 4.0 + clearance), open at the top. Over the floor block it
-    runs down to the block. PAST THE BLOCK'S END IT IS CLOSED UNDER GREEN (user, 2026-12-08: "there is an
+    """One string's slot (the insert and SHOE, 4.0 + clearance), open at the top. Over the floor block it
+    runs down to the block. PAST THE BLOCK'S END IT IS CLOSED UNDER Insert (user, 2026-12-08: "there is an
     open comb at the +x side ... for the lower z section we could close it off ... fill in any open space
-    that isn't needed for the metal parts or their installation path"): only GREEN is there (the shoe
-    stops short of the block's end; GREEN goes in from the top), so the slot's floor follows GREEN's
+    that isn't needed for the metal parts or their installation path"): only the insert is there (the shoe
+    stops short of the block's end; the insert goes in from the top), so the slot's floor follows the insert's
     inclined underside at its lowest -- the heaviest gauge, dropped open to thread -- CLR under it, out
     to the +X face. The comb is open only from there up. In the print (+X up) the fill starts as a
     BRIDGE ACROSS THE SLOT (4.3, finger to finger) at the block's end. It was open down to the floor
@@ -152,7 +152,7 @@ def slot(y):
     x1 = FX1 + CLR
     s = _box(S.X_WALL_IN - 1, x1, a, b, S.ZF, Z_CUT)
     xe = X_FRONT + 1.0
-    zf = lambda x: ZS2 + (x - x1) * S.TAN - CLR              # noqa: E731  GREEN's underside there, less CLR
+    zf = lambda x: ZS2 + (x - x1) * S.TAN - CLR              # noqa: E731  the insert's underside there, less CLR
     return s.union(_xz_prism([(x1 - 0.01, zf(x1)), (xe, zf(xe)), (xe, Z_CUT), (x1 - 0.01, Z_CUT)], a, b))
 
 
@@ -200,10 +200,10 @@ def head_recess(x, y):
                          axis_dir=(0.0, 0.0, 1.0), print_up=PRINT_UP)
 
 
-# THE BAND IS FULL DEPTH ONLY WHERE GREEN IS (user, 2026-12-08: "not extending the comb all the way to the
+# THE BAND IS FULL DEPTH ONLY WHERE the insert IS (user, 2026-12-08: "not extending the comb all the way to the
 # +x extent of the inserts over the entire Z, we only need that for the upper Z, for the lower Z we could
-# set the cut off based on the roof +x of the floor bar"): under GREEN the +X face stands at X_LOW, W2 past
-# the floor stop's gable; from Z_STEP up (W2 under the slots' floor there) it runs out to GREEN's face.
+# set the cut off based on the roof +x of the floor bar"): under the insert the +X face stands at X_LOW, W2 past
+# the floor stop's gable; from Z_STEP up (W2 under the slots' floor there) it runs out to the insert's face.
 X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
 Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
 assert X_LOW < X_FRONT
@@ -214,7 +214,7 @@ def set_floor_end(x1=None):
     stock's width, 0.5 longer (src.wood_bench._stock_floor): everything that follows the bar's +X end moves."""
     global FX1, ZS2, X_LOW, Z_STEP
     FX1 = S._floor_sec()[1] if x1 is None else x1
-    ZS2 = green_floor_beyond(FX1 + CLR)
+    ZS2 = insert_floor_beyond(FX1 + CLR)
     X_LOW = FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2 + W2
     Z_STEP = ZS2 - CLR + (X_LOW - FX1 - CLR) * S.TAN - W2
     assert X_LOW < X_FRONT
@@ -318,13 +318,13 @@ def report():
         f"tail channels {SLOT_W:.2f} wide, x {X_TAIL_END + AT[0]:.2f}..{S.X_WALL_IN + AT[0]:.2f} world "
         f"({S.X_WALL_IN - S.X_BACK_NEW:.1f} long, open through the bed face), floor {Z_TAIL + AT[2]:.2f} world "
         f"({S.LAY['ZD'] - Z_TAIL:.2f} under the datum)",
-        f"plastic +X of the crown's tangent: {X_FRONT - (S.XC + S.RC):.2f} (the +X face is GREEN's)",
+        f"plastic +X of the crown's tangent: {X_FRONT - (S.XC + S.RC):.2f} (the +X face is the insert's)",
         f"walls: fingers {S.PITCH - SLOT_W:.2f}, nut band to hex {S.Y_TIE - HEX_A - Y_NUTS:.2f}, "
         f"outer slot to hex {S.Y_TIE - HEX_A - (4.5 * S.PITCH + SLOT_W / 2):.2f}, side walls {YB - Y_STEEL:.2f}, "
         f"skin {HEAD_REC[1]:.2f}, "
         f"window top to deck top {ZT - Z_WIN[1]:.2f}, floor gable to +X face "
-        f"{X_LOW - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f} (the face under GREEN, {X_FRONT - X_LOW:.2f} back, to z {Z_STEP:.2f})",
-        f"past the floor block GREEN reaches z {ZS2:.2f}; the slot floor there {ZS2 - CLR:.2f}, {ZS2 - CLR + (X_FRONT - FX1 - CLR) * S.TAN:.2f} "
+        f"{X_LOW - (FX1 + CLR + (S.FLOOR_H + 2 * CLR) / 2):.2f} (the face under the insert, {X_FRONT - X_LOW:.2f} back, to z {Z_STEP:.2f})",
+        f"past the floor block the insert reaches z {ZS2:.2f}; the slot floor there {ZS2 - CLR:.2f}, {ZS2 - CLR + (X_FRONT - FX1 - CLR) * S.TAN:.2f} "
         f"at the +X face (local)",
     ]
     return lines

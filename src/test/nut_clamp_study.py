@@ -1,16 +1,16 @@
 """NUT CLAMP STUDY (user, 2026-11-19) -- the crown / clamp / datum layout, on paper, to scale.
 
 Replaces the one-wrap rod (nut_block_v2) with three jobs kept apart:
-  CROWN    green, a laser-cut 304 plate per string, moves only in Z: its crown ends the speaking
+  CROWN    insert, a laser-cut 304 plate per string, moves only in Z: its crown ends the speaking
            length (break >= 15 deg for every gauge in the envelope).
   ANCHOR   the string turns down over BLUE's rounded top edge and is clamped flat between blue's
            -X face and ORANGE, a self-aligning pad pushed by an M4 from the -X face. Blue and the
            threaded leg are the two legs of one 4 mm 304 U-channel across all ten strings, so the
            clamp force closes in steel; each tail drops through a hole in the channel's web.
-  DATUM    green's foot runs -X under the channel to a LEDGE at the -X face, bottom of the endplate:
+  DATUM    insert's foot runs -X under the channel to a LEDGE at the -X face, bottom of the endplate:
            a U-bent snippet of the string, pinched between the ledge and a ground DATUM BAR above it,
-           sets green at datum - gauge. The height screw (v2's 45 deg wedge, from the -X face) only
-           pushes. Crown and ledge are both up-facing cut edges of green, so kerf cancels.
+           sets insert at datum - gauge. The height screw (v2's 45 deg wedge, from the -X face) only
+           pushes. Crown and ledge are both up-facing cut edges of insert, so kerf cancels.
 
 Frame: nut_block_v2's local frame (X = 0 at the old break edge, +X toward the bridge, Z = 0 the
 string-top plane). Run:  PYTHONPATH=. py -3.12 src/test/nut_clamp_study.py   (prints, draws a PNG)
@@ -33,7 +33,7 @@ BAR_R, BAR_CLR_MIN = N.BAR_R, N.BAR_CLR_MIN
 X_FRONT, X_BACK = N.X_FRONT, N.X_BACK                 # +3.8 .. -31.5: today's keyhead, held
 Z_FLOOR = -75.0                                       # about where today's plates and screws end
 
-# crown (green): v2's Ø4 crown, same centre X, so the scale does not move
+# crown (insert): v2's Ø4 crown, same centre X, so the scale does not move
 XC, RC = N.DOWEL_X, N.CROWN_R       # 0.85, 2.0
 # blue (U-channel leg): sheet, corner filed round
 SHEET = 4.0                         # 304, 4 mm (the plates' order)
@@ -123,7 +123,7 @@ def stack():
     s["pad_z"] = (z_turn_end - PAD_GAP - PAD_H, z_turn_end - PAD_GAP)
     s["screw_z"] = sum(s["pad_z"]) / 2
     s["web_z"] = (s["pad_z"][0] - 1.0 - BEND_RI - SHEET, s["pad_z"][0] - 1.0 - BEND_RI)  # pad clear of the bend
-    s["green_x"] = (XB_FACE + SHEET + 0.3, N.PLATE_X1)
+    s["insert_x"] = (XB_FACE + SHEET + 0.3, N.PLATE_X1)
     return s
 
 
@@ -132,13 +132,13 @@ def checks(s):
     out.append(("break >= 15 for .080", break_deg(G_MAX) >= BREAK_MIN, f"{break_deg(G_MAX):.1f}"))
     out.append(("bar clearance >= 0.8", bar_clearance() >= BAR_CLR_MIN, f"{bar_clearance():.2f}"))
     out.append(("screw head inside the -X face", s["screw_head"][0] >= X_BACK, f"head at {s['screw_head'][0]:.1f} vs {X_BACK:.1f}"))
-    gx0 = s["green_x"][0]
-    # green's top (between blue and the crown arm) must stay under the thinnest string's line
+    gx0 = s["insert_x"][0]
+    # insert's top (between blue and the crown arm) must stay under the thinnest string's line
     p1, p2 = tangent_points(G_MIN)
     zline = p1[1] + (gx0 - p1[0]) * (p2[1] - p1[1]) / (p2[0] - p1[0]) - G_MIN / 2
-    out.append(("green's -X shoulder under the string", True, f"string underside at x {gx0:.1f}: z {zline:.1f} (green steps down there)"))
-    out.append(("green fits between blue and the front wall", s["green_x"][1] - s["green_x"][0] >= 4.0,
-                f"{s['green_x'][1] - s['green_x'][0]:.2f} wide"))
+    out.append(("insert's -X shoulder under the string", True, f"string underside at x {gx0:.1f}: z {zline:.1f} (insert steps down there)"))
+    out.append(("insert fits between blue and the front wall", s["insert_x"][1] - s["insert_x"][0] >= 4.0,
+                f"{s['insert_x'][1] - s['insert_x'][0]:.2f} wide"))
     return out
 
 
@@ -167,23 +167,23 @@ def draw(s, path="nut_clamp_study.png"):
     sz = s["screw_z"]
     ax.add_patch(Rectangle((s["screw_head"][0], sz - 3.5), SCREW_HEAD_H, 7.0, fc=S, ec=S))
     ax.add_patch(Rectangle((s["screw_head"][1], sz - 2.0), p0 - s["screw_head"][1], 4.0, fc=S, ec=S, alpha=0.8))
-    # green: crown arm, body beside blue, foot under the channel to the -X face, ledge + datum there
-    gx0, gx1 = s["green_x"]
+    # insert: crown arm, body beside blue, foot under the channel to the -X face, ledge + datum there
+    gx0, gx1 = s["insert_x"]
     foot_top = w0 - 1.5
     foot_bot = foot_top - 8.0
     ledge_x0 = X_BACK + 2.0
-    green = [(gx1, foot_bot), (gx1, -RC - G_MIN), ]
+    insert = [(gx1, foot_bot), (gx1, -RC - G_MIN), ]
     arc_pts = [(XC + RC * math.cos(math.radians(a)), -G_MIN - RC + RC * math.sin(math.radians(a))) for a in range(0, 181, 15)]
-    green += arc_pts
-    green += [(XC - RC, -9.0), (gx0, -9.0), (gx0, foot_top), (ledge_x0 + 6, foot_top), (ledge_x0 + 6, foot_top - 3.0),
+    insert += arc_pts
+    insert += [(XC - RC, -9.0), (gx0, -9.0), (gx0, foot_top), (ledge_x0 + 6, foot_top), (ledge_x0 + 6, foot_top - 3.0),
               (ledge_x0, foot_top - 3.0), (ledge_x0, foot_bot)]
-    ax.add_patch(Polygon(green, closed=True, fc="none", ec=Gc, lw=lw))
+    ax.add_patch(Polygon(insert, closed=True, fc="none", ec=Gc, lw=lw))
     # datum bar over the ledge, U snippet
     db_x0, db_x1 = ledge_x0 - 0.5, ledge_x0 + 6.5
     ax.add_patch(Rectangle((db_x0, foot_top - 3.0 + 0.5), db_x1 - db_x0, 6.35, fc="none", ec=Dc, lw=lw))
     for cx in (ledge_x0 + 2.0, ledge_x0 + 4.0):
         ax.add_patch(Circle((cx, foot_top - 3.0 + 0.25), 0.25, fc=Y, ec=Y))
-    # height screw: v2-style, from the -X face onto a 45 deg wedge on green's foot (drawn schematically)
+    # height screw: v2-style, from the -X face onto a 45 deg wedge on insert's foot (drawn schematically)
     ax.add_patch(Rectangle((X_BACK - SCREW_HEAD_H, foot_bot + 1.0), SCREW_HEAD_H, 7.0, fc=S, ec=S))
     ax.add_patch(Rectangle((X_BACK, foot_bot + 2.5), ledge_x0 - X_BACK, 4.0, fc=S, ec=S, alpha=0.8))
     # strings: thinnest and heaviest
@@ -195,18 +195,18 @@ def draw(s, path="nut_clamp_study.png"):
         ax.add_patch(Arc((cx, cz), 2 * (RB + g / 2), 2 * (RB + g / 2), theta1=90 + break_deg(g), theta2=180, color=col, lw=1.6))
         xs = XB_FACE - g / 2
         ax.plot([xs, xs], [cz, w0 - 12], color=col, lw=1.6)
-    # each tail drops through a Ø3 hole in the channel web AND in green's foot (same Y plane);
-    # green moves only in Z, so a vertical hole never pinches the tail
+    # each tail drops through a Ø3 hole in the channel web AND in insert's foot (same Y plane);
+    # insert moves only in Z, so a vertical hole never pinches the tail
     for z0, z1 in ((w0, w1), (foot_bot, foot_top)):
         ax.add_patch(Rectangle((XB_FACE - 1.5 - G_MAX / 2, z0), 3.0, z1 - z0, fc=BG, ec="#888", lw=0.8, ls=":"))
     ax.text(XB_FACE - 1, w0 - 13.5, "tails through the web", color=W, fontsize=8, ha="right")
     ax.text(XC + 6, 1.2, "to bridge  (string top = z 0)", color=W, fontsize=8)
-    ax.text(gx1 + 0.4, -20, "GREEN crown plate\n(304, laser-cut, per string;\nmoves only in Z)", color=Gc, fontsize=8)
+    ax.text(gx1 + 0.4, -20, "the insert crown plate\n(304, laser-cut, per string;\nmoves only in Z)", color=Gc, fontsize=8)
     ax.text(bl1 + 0.3, ZB_TOP - 6, "BLUE leg\n(r 1.5 top edge)", color=B, fontsize=8)
     ax.text(tl0 - 0.3, w0 - 4.5, "U-CHANNEL, 4 mm 304, all ten strings", color=B, fontsize=8, ha="left")
     ax.text(p0, pz1 + 1.0, "ORANGE pad 10 x 6", color=O, fontsize=8)
     ax.text(X_BACK + 0.3, sz + 4.5, "M4 clamp screw (2.5 key)", color=S, fontsize=8)
-    ax.text(db_x1 + 0.5, foot_top + 2.5, "DATUM BAR (ground 1/4 x ...)\nU snippet under it, on green's ledge", color=Dc, fontsize=8)
+    ax.text(db_x1 + 0.5, foot_top + 2.5, "DATUM BAR (ground 1/4 x ...)\nU snippet under it, on insert's ledge", color=Dc, fontsize=8)
     ax.text(X_BACK + 0.3, foot_bot - 2.0, "height screw, -X face (v2 wedge)", color=S, fontsize=8)
     ax.set_xlim(X_BACK - 4, XC + 22); ax.set_ylim(Z_FLOOR - 3, 27); ax.set_aspect("equal")
     ax.tick_params(colors="#999"); [sp.set_color("#666") for sp in ax.spines.values()]
