@@ -74,7 +74,6 @@ def _with_revs(boards):
 # keep the two in step.
 MASK: dict = {
     "optical": "black",      # functional, not taste: the sensor cavity is a light trap
-    "optical_board": "black",   # R2, the same reason: less of the emitter's light comes back off the board
 }
 
 
