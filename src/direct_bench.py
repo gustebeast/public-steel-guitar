@@ -3637,11 +3637,10 @@ def _ob_channel() -> cq.Workplane:
       * the endplate, slid back on over the board's +X end: its slot is +-Y and +-Z there, its
         cover's inner face +X. Up (+Z) at the far end is the deck panel's rib, 1.2 over the edge.
 
-    The U is one prism off the floor, its -X side on the anchor screws' guides' 45 deg line back to
-    the wall (the body builds -X -> +X). It stands +X of the anchor screws' bosses and fuses with them; where the fin would touch a
-    screw's HEAD it is scalloped 0.3 round the head, so the screws go in and out with the U there:
-    four spots 3.7 long where the fin is ONE bead (0.9), meant -- the board's end is 1.6 from the heads,
-    and the stop needs its 0.4 (print_check names them SINGLE)."""
+    The U is one prism off the floor, its -X side a 45 deg line from the post's -X corner back to the
+    wall (the body builds -X -> +X), never further -X than the anchor screws' guides' line. Where it
+    would touch an anchor screw's HEAD it is scalloped 0.3 round the head (since the anchor moved -X
+    the U stands clear of the heads; the scallops then cut nothing)."""
     from cadkit.holes import teardrop_hole
     (_a0, _), (b0, _b1), (c0, _) = body_box()["inner"]
     (ly0, ly1), c = OB["laminate_y"], OB_CLR
@@ -3658,7 +3657,12 @@ def _ob_channel() -> cq.Workplane:
     # The whole U's -X side is the anchor screws' guides' 45 deg line instead (anchor_ramp_x0: it
     # cannot start further -X, the anchor's end fold is there): filled out to it near the wall,
     # cut back to it out at the post (the post still grips the board's end over ~2.6)
-    x0r = anchor_ramp_x0()
+    # 2026-12-10 (user: "it wastes a lot of plastic currently, likely because of how the design used to
+    # look before the anchor moved"): the 45 deg line started at anchor_ramp_x0 (20.6 back of the fin
+    # since the anchor moved -X), so the lean stood 20.6 off the wall, 12 past the post, floor to
+    # OB_CH_TOP. It now starts where a 45 deg line from the wall meets the post's corner (xf, yp):
+    # the fin's -X face is still carried at 45 deg, and no further -X than anchor_ramp_x0.
+    x0r = max(anchor_ramp_x0(), xf - (yp - b0))
     zr0, hr = c0 - 0.01, OB_CH_TOP - c0 + 0.01
     lean = (cq.Workplane("XY", origin=(0, 0, zr0))
             .polyline([(x0r, b0 - 0.01), (xf + 0.01, b0 - 0.01), (xf + 0.01, b0 + xf + 0.01 - x0r)]).close()
