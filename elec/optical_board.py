@@ -689,8 +689,9 @@ BOARD_NOTES = {
     # read 2026-12-03); 1.6 mm board, 8:1 aspect.
     "via_mm": (0.45, 0.20),
     "order_options": {
-        "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
-                      "into the photodiodes. Keep src/board_geom.MASK in step.",
+        "soldermask": "green, the fab's default (owner 2026-12-10). Black until then, as R1, to send less of the "
+                      "emitter's light back off the board; with each emitter in its own chimney, each photodiode in "
+                      "its own black-walled cell and the filter above, the mask's share was judged not worth 33 USD. In green the page offers Economic assembly: keep Standard, the board has parts on both sides.",
         "silkscreen": "white (default)",
         "finish": "ENIG (the page opens on OSP; both HASL choices are greyed out for this board, read 2026-12-10, and would not be wanted: fine-pitch lands and filled vias). 17-19 USD on ten boards.",
         "min_via": "0.2 mm / (0.3 / 0.35 mm) -- REQUIRED: 529 of the vias are 0.2 mm holes in 0.45 lands. The page "
