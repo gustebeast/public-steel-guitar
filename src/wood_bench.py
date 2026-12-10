@@ -477,8 +477,18 @@ def _nh_own_cut():
 
 
 NH_UP = NE.PRINT_UP                              # (1, 0, 0): the instrument's
-NH_Z0 = Z_PLANK - KH_AT[2]                       # the plank, in the nut block's local frame (-63.62)
-NH_BASE = NE.ZB - NH_Z0                          # 7.44 under the instrument's skin
+# DOWN TO THE WOOD (user, 2026-12-09: "is there wasted plastic now near the wood? ... the 2 bottom screws should
+# end up just clearing the wood"): the 7.2 slab that held the string level with the bridge bearing is gone but
+# for NH_BASE, so the crown stands NH_SINK under the bridge's string line and the string slopes 0.6 deg to it
+# over the scale. bench_string() still draws it level (its look is direct_bench's).
+# AND AT THE BED FACE (user, same message: "we don't need the extra plastic which ensures the adjustment screws
+# sit flush"): the instrument's -X face stands the disc stack and the head (4.8) past the head plate so the heads
+# end flush; the bench's is THE HEAD PLATE'S OWN -X FACE, the discs and heads standing out of it.
+NH_BED_X = NF.X_HEAD_BEAR                        # local: the housing's bed face
+NH_BASE = 0.5                                    # under the instrument's skin: the heads' recess is 0.4 deeper still
+NH_SINK = NE.ZB - (Z_PLANK - KH_AT[2]) - NH_BASE # 6.71: how far the clamp came down
+NH_AT = (KH_AT[0], KH_AT[1], KH_AT[2] - NH_SINK) # nut block local -> bench world, for the housing and its steel
+NH_Z0 = Z_PLANK - NH_AT[2]                       # the plank, in the nut block's local frame
 assert NH_BASE >= 0.0, "the steel would stand under the plank: the string must come up"
 NH_FLANGE = 50.0                                 # the flange's reach +X of the block
 NH_GUS_Y = 4.5 * NF.PITCH + NE.SLOT_W / 2 + NE.W2   # the gussets start here: outside string 1's and 10's slots
@@ -548,7 +558,8 @@ def nut_housing(base: bool = True, face_up: bool = NH_FACE_UP) -> cq.Workplane:
             a, b = max(a, y0), min(b, y1)
             w = w.union(NE._xz_prism([(NE.X_LOW - 0.01, zf - 0.01), (NE.X_LOW + NH_GUS_H, zf - 0.01),
                                       (NE.X_LOW - 0.01, zf + NH_GUS_H)], a, b))
-    w = w.cut(_nh_cut(face_up)).translate(KH_AT)
+    w = w.cut(_nh_cut(face_up)).cut(NE._box(NE.X0 - 5, NH_BED_X, -NE.YB - 5, NE.YB + 5, NH_Z0 - 5, NH_ZT_STR + 5))
+    w = w.translate(NH_AT)
     if base:
         for x, y in nh_screws():
             w = w.cut(_screw(x, y, NH_UP))
@@ -558,8 +569,8 @@ def nut_housing(base: bool = True, face_up: bool = NH_FACE_UP) -> cq.Workplane:
 def nh_steel() -> list:
     """The clamp's steel on the bench: the instrument's parts (direct_bench._nf_part), down KH_DROP.
     Only string 6's GREEN, shoe, screw, nut and discs."""
-    dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
-    at = lambda w: w.translate(KH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
+    dn = lambda w: w.translate((0.0, 0.0, KH_DROP - NH_SINK))  # noqa: E731
+    at = lambda w: w.translate(NH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
     lay = _nh_layout(NH_FACE_UP)
     out = [("nut_datum", at(NF.datum(None, 0.0, stock=True, holes=lay["datum"]).translate((*lay["shift"], -NH_TOP_GAP)))),
            ("nut_floor", at(NF.floor_bar(stock=True, holes=lay["floor"]))),
@@ -589,14 +600,14 @@ NH_FRAME_T = 6.0
 @_stock_floor
 def nh_coupon_end() -> cq.Workplane:
     return nut_housing(base=False).intersect(
-        NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NH_ZT_STR + 1).translate(KH_AT))
+        NE._box(NE.X0 - 1, NE.X_FRONT + 1, NH_END_Y, NE.YB + 1, NE.ZB - 1, NH_ZT_STR + 1).translate(NH_AT))
 
 
 @_stock_floor
 def nh_coupon_frame() -> cq.Workplane:
     return nut_housing(base=False).intersect(
-        NE._box(NE.X0 - 1, NE.X0 + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1,
-                NE.Z_WIN[1] + KH_WALL).translate(KH_AT))   # 4.8 over the window: the back wall and the tail
+        NE._box(NH_BED_X - 1, NH_BED_X + NH_FRAME_T, -NE.YB - 1, NE.YB + 1, NE.ZB - 1,
+                NE.Z_WIN[1] + KH_WALL).translate(NH_AT))   # 4.8 over the window: the back wall and the tail
                                                            # channels over that hold no metal (user, 2026-12-08)
 
 
@@ -604,9 +615,9 @@ def nh_coupon_frame() -> cq.Workplane:
 def nh_check() -> list:
     """(ok, text) rows: the housing against the instrument's endplate and against its own steel."""
     rows = []
-    mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
+    mine = nut_housing(base=False).translate((0.0, 0.0, NH_SINK - KH_DROP)).val()
     yc = 4.5 * NF.PITCH + NE.SLOT_W / 2                      # the comb: the bench's standoffs are its own
-    box = NE._box(NE.X0, NE.X_FRONT, -yc, yc, NE.ZB, min(NE.ZT_STR, NH_ZT_STR)).translate(NE.AT).val()   # up to the lower top
+    box = NE._box(NH_BED_X, NE.X_FRONT, -yc, yc, NE.ZB, min(NE.ZT_STR, NH_ZT_STR)).translate(NE.AT).val()   # up to the lower top
     mine = mine.intersect(box)
     theirs = NE.endplate(NH_X_TIES).cut(_nh_own_cut().translate(NE.AT)).val().intersect(box)   # but for the bench's own fit
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
@@ -620,7 +631,7 @@ def nh_check() -> list:
                  f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f}; overhangs the plank +Y by "
                  f"{bb.ymax - (Y_EDGE + 90.0):.2f}"))
     arm = NH_SCREW_X[1] + TAB - NH_SCREW_X[0]
-    hgt = D.STRING_Z + KH_DROP - Z_PLANK
+    hgt = D.STRING_Z + KH_DROP - NH_SINK - Z_PLANK
     rows.append((True, f"string {hgt:.1f} over the wood; at {NF.T:.0f} N the block's screw row holds "
                        f"{NF.T * hgt / arm:.0f} N down ({len(NH_SCREW_Y)} screws, arm {arm:.1f})"))
     return rows
