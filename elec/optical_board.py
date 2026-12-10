@@ -687,15 +687,20 @@ BOARD_NOTES = {
     # close; at 0.45 a via fits between the photodiode's rows and beside the 0.5 mm pins). JLCPCB's own
     # limit for no surcharge: a 0.2 or 0.25 hole costs more only under a 0.45 pad (capabilities page,
     # read 2026-12-03); 1.6 mm board, 8:1 aspect.
-    "via_mm": (0.45, 0.20),
+    # 2026-12-10 (owner: try 0.3): THE HOLE IS 0.30 IN THE SAME 0.45 LAND. The order page charges for any hole
+    # under 0.3 whatever the land (17.57 USD on five, and the form then adds a Kelvin test and TG155: 38 USD in
+    # all), so the sentence above about "only under a 0.45 pad" is the capabilities page, not the bill. No copper
+    # moved for it: the ring is 0.075 (the fab asks the land 0.1 over the hole, prefers 0.15: this is 0.15) and
+    # the nearest foreign copper to a hole is 0.203 (the fab asks 0.20; 130 places are under 0.25). KiCad's own
+    # defaults are 0.10 and 0.25, so DRU below restates both at what the fab publishes, for vias only.
+    "via_mm": (0.45, 0.30),
     "order_options": {
         "soldermask": "green, the fab's default (owner 2026-12-10). Black until then, as R1, to send less of the "
                       "emitter's light back off the board; with each emitter in its own chimney, each photodiode in "
                       "its own black-walled cell and the filter above, the mask's share was judged not worth 33 USD. In green the page offers Economic assembly: keep Standard, the board has parts on both sides.",
         "silkscreen": "white (default)",
         "finish": "ENIG (the page opens on OSP; both HASL choices are greyed out for this board, read 2026-12-10, and would not be wanted: fine-pitch lands and filled vias). 17-19 USD on ten boards.",
-        "min_via": "0.2 mm / (0.3 / 0.35 mm) -- REQUIRED: 529 of the vias are 0.2 mm holes in 0.45 lands. The page "
-                   "opens on 0.3 mm and then adds its 4-wire Kelvin test by itself (about 36 USD the pair on ten).",
+        "min_via": "0.3 mm / (0.4 / 0.45 mm), the page's default and free: every via is a 0.30 hole in a 0.45 land (since 2026-12-10; the 0.2 mm hole cost 17.57 USD on five and brought a Kelvin test and TG155 with it).",
         "via_covering": "Epoxy Filled & Capped (POFV) -- REQUIRED: sixteen-odd ground and supply vias stand in solder lands (quality.fab via_in_pad); open, they wick the joint. No charge at JLCPCB on six layers and over.",
     },
     "refs_on_fab": True,
@@ -975,8 +980,22 @@ def prelaid():
 prelaid()
 
 
+# DRC at the fab's published figures for a via (capabilities page, read 2026-12-10: land 0.1 over the hole,
+# "Via hole to Track 0.2mm"). Written beside the board; KiCad reads <board>.kicad_dru by itself.
+DRU = """(version 1)
+(rule "via hole to foreign copper, the fab's 0.20"
+  (condition "A.Type == 'Via'")
+  (constraint hole_clearance (min 0.2mm)))
+(rule "via ring 0.075: a 0.45 land on a 0.30 hole"
+  (condition "A.Type == 'Via'")
+  (constraint annular_width (min 0.075mm)))
+"""
+
+
 if __name__ == "__main__":
     optical_board()
+    with open(os.path.join(OUT_DIR, "optical_board.kicad_dru"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(DRU)
     ERC()
     net_path = os.path.join(OUT_DIR, "optical_board.net")
     generate_netlist(file_=net_path)
