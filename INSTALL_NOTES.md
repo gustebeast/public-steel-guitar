@@ -3685,3 +3685,6 @@ Owner: instead of a printed pin and a screw further +Y, the M3 goes through the 
 - **Order.** Board onto the -Y pin and flat on the plinth; ribbon plugged in underneath first; lid's tab under the lip at -Y; then the screw. Snug only: the screw clamps on the board.
 - **Board length.** 124.5 mm again (instrument y -54.5 to +70.0); boards made before this date (122.5 long, 3.00 hole 2 mm nearer the middle) do not fit this plinth and lid.
 - **Nothing stands past the board's +Y end** any more (the old ear and its 8 mm of plastic are gone).
+- **Fourth file of 12-09, less plastic (owner):**
+  - **Down to the wood:** the 7.2 mm slab under the block is 0.5 mm; the two bottom tie heads end 0.9 mm off the plank. The crown stands 6.7 mm lower, 56.9 mm over the wood, so the string slopes 0.6 deg down to it from the bridge bearing and bends about 17.0 deg over the crown (string 3). The steel still goes into the housing before it is screwed down.
+  - **Bed face at the head plate:** the 4.8 mm that made the clamp screw heads flush is gone; the discs and heads stand out of the -X face. The block is 102.5 x 93.5 x 51.5, 155 cm3 (was 202).
