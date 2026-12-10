@@ -5,7 +5,7 @@ gate, and the positions are the intents' frames, not a mount.
   * brain (320 x 70): on its side, -Y of the motors, component side facing -Y (away from the
     motors, JSTs mouth-up). Board X = instrument X + 360, board Y = instrument Z. (To move: user
     2026-11-13, flat in the -X +Y corner -- not drawn there until it is re-placed.)
-  * brain_board (167.73 x 100, ONE board, instrument x -167.3 .. 0.43; it drops in -Z at its FINAL x with the +X endplate
+  * brain_board (166.43 x 100 since 2026-12-10, ONE board, instrument x -166.0 .. 0.43; it drops in -Z at its FINAL x with the +X endplate
     off, then the endplate slides back on over it: user 2026-11-19): back face on the -Y side at y -87.5 (branner: +1.7 so
     unclipped 3.4 tails clear the wall at -91.7), parts facing +Y; geom x -> instrument x by OB_X (read, below), board y =
     instrument z + 58.24. The panel (board -X edge) sits 1.6 behind the outer face; flush panel (2026-11-23): USB-C shells 1.5 past the edge, J5 stub tip 1.55 back, nut in a face counterbore; parts in the pocket: elec/brain_board.pocket.json.
@@ -300,6 +300,45 @@ def _cm5(t):
     return mod, soc, plug, leads
 
 
+# HOW THE CM5 IS HELD (owner 2026-12-10: "we already have a requirement for a small flathead that can fit in the
+# screw terminals. We could use that same size flathead to attach the cm5"): four SLOTTED M2.5 x 6 cheese-head
+# screws (DIN 84: head 4.5 x 1.6, slot 0.6) from the module's side, each through a printed 1.5 mm ring between
+# the module and the board (the DF40 stack height, elec/cm5_mech.STANDOFF_H) into an M2.5 hex nut behind the
+# board. The 2.0 x 0.4 blade of the motor terminals (INSTALL_NOTES) turns them; no new tool. Fitted on the
+# bench before the board slides in. Behind the board the screw's end stands 1.66 and the nut 2.0: the body is
+# 4.2 behind the board there (measured in the model 2026-12-10), so a longer screw (x 8: 3.66) is NOT used.
+CM5_SCREW_L = 6.0
+CM5_HEAD = (4.5, 1.6)              # DIN 84 M2.5: head diameter, height
+CM5_SLOT = (0.6, 0.7)              # its slot: wide, deep
+CM5_NUT = (5.0, 2.0)               # ISO 4032 M2.5: across flats, thick
+CM5_RING_OD = 4.5                  # the hole + one 0.9 bead a side: inside cm5_mech.STANDOFF_OD's copper keep-out (5.0)
+
+
+def _cm5_hardware(t):
+    """(screws, rings, nuts), each a list of four, in the brain board's own frame (top face at z = t)."""
+    import sys as _sys
+    import os as _os
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "elec"))
+    import cm5_mech as CM5
+    assert CM5_RING_OD <= CM5.STANDOFF_OD + 1e-6, "the ring is wider than the board's keep-out"
+    z_mod = t + CM5.STANDOFF_H + CM5.MODULE_PCB_T          # the module's top: the head's seat
+    tip = z_mod - CM5_SCREW_L                               # the screw's end, behind the board (z < 0)
+    assert -tip >= 0.75 * CM5_NUT[1], "the M2.5 x %g has %.2f of thread in its nut" % (CM5_SCREW_L, -tip)
+    assert -tip <= 2.2, "the M2.5 x %g stands %.2f behind the board: only 2.2 is checked clear" % (CM5_SCREW_L, -tip)
+    screws, rings, nuts = [], [], []
+    for hx, hy in CM5.holes(_cm5_seat()):
+        sc = (cq.Workplane("XY").circle(1.25).extrude(CM5_SCREW_L).translate((hx, hy, tip))
+              .union(cq.Workplane("XY").circle(CM5_HEAD[0] / 2).extrude(CM5_HEAD[1]).translate((hx, hy, z_mod))))
+        sc = sc.cut(cq.Workplane("XY").box(CM5_HEAD[0] + 1.0, CM5_SLOT[0], CM5_SLOT[1] + 0.01, centered=(True, True, False))
+                    .translate((hx, hy, z_mod + CM5_HEAD[1] - CM5_SLOT[1])))
+        screws.append(sc)
+        rings.append(cq.Workplane("XY").circle(CM5_RING_OD / 2).circle(CM5.HOLE_D / 2).extrude(CM5.STANDOFF_H)
+                     .translate((hx, hy, t)))
+        nuts.append(cq.Workplane("XY").polygon(6, CM5_NUT[0] / 0.8660254).circle(1.25).extrude(CM5_NUT[1])
+                    .translate((hx, hy, -CM5_NUT[1])))
+    return screws, rings, nuts
+
+
 def _cb_check() -> None:
     """The connector board as drawn sits on the seat the body draws for it (src.direct_bench CB_*):
     its outline, its M4 hole over the boss, its underside on the boss's top."""
@@ -355,6 +394,11 @@ def boards() -> list:
             out.append(("brain_board_cm5_soc", made_of(pose(soc, *at), "polished")))
             out.append(("brain_board_cm5_plug", made_of(pose(plug, *at), "nylon")))
             out.append(("brain_board_df40_leads", made_of(pose(leads, *at), "gold")))
+            # the four slotted M2.5 that hold the module, their printed rings and their nuts (_cm5_hardware)
+            for i, (sc, rg, nt) in enumerate(zip(*_cm5_hardware(_t))):
+                out.append(("brain_board_cm5_screw_%d" % i, made_of(pose(sc, *at), "steel")))
+                out.append(("brain_board_cm5_ring_%d" % i, made_of(pose(rg, *at), "petg-gf")))
+                out.append(("brain_board_cm5_nut_%d" % i, made_of(pose(nt, *at), "stainless")))
         if b == "optical_board":
             # the comb and the filter strip between the board and the strings (src/optical_comb.py,
             # a draft the user asked to see, 2026-12-02)

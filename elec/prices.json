@@ -8449,6 +8449,24 @@
       "per_instrument": 1,
       "what": "Raspberry Pi Compute Module 5, wireless, 2GB RAM, 16GB eMMC (CM5102016) -- on the brain board's DF40 pair (J201/J202). eMMC because the board has no SD socket (elec/brain.py); 2GB because the Pi 4 1GB was the plan for the same software. PiShop.us $97.50, in stock, page read 2026-11-23. Same day: CM5002016 (no wireless) $92.50, CM5104032 (4GB/32GB) $140.00; DigiKey SC1556 = CM5002000 (2GB Lite, no eMMC -- not fittable) $67.50 with a purchase limit. Replaces the Pi 4 1GB ($35), its 2x20 riser and the motor_ctrl USB lead."
     },
+    "cm5_screw_m2p5x6_slotted": {
+      "usd": 0.12,
+      "verified": "m",
+      "per_instrument": 4,
+      "vendor": "McMaster-Carr",
+      "sku": "M2.5 x 0.45, 6 mm long, slotted cheese head, DIN 84 / ISO 1207, stainless",
+      "order": "ESTIMATE, no part number read; read the page before ordering. The head must be SLOTTED (not cross): the instrument's one small driver is the 2.0 x 0.4 flat blade.",
+      "what": "M2.5 x 6 slotted cheese-head screw (head 4.5 x 1.6, slot 0.6) -- holds the CM5 on the brain board, four, from the module's side through the printed 1.5 mm ring into the nut behind the board (src/new_boards_view._cm5_hardware; owner 2026-12-10: turned by the motor terminals' flat blade, no new tool). NOT x 8: the screw's end may stand 2.2 behind the board at most."
+    },
+    "cm5_nut_m2p5": {
+      "usd": 0.04,
+      "verified": "m",
+      "per_instrument": 4,
+      "vendor": "McMaster-Carr",
+      "sku": "M2.5 x 0.45 hex nut, ISO 4032, 5 mm across flats x 2 mm, stainless",
+      "order": "ESTIMATE, no part number read; read the page before ordering.",
+      "what": "M2.5 hex nut -- behind the brain board under each CM5 screw (cm5_screw_m2p5x6_slotted). Held by a fingertip while the screw is turned; fitted on the bench before the board slides in."
+    },
     "antenna_kit_sc0480": {
       "usd": 6.95,
       "verified": "v",

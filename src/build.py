@@ -582,6 +582,14 @@ def collect_components(t=None, base=None):
     return DB.assembly(DB.T_OPEN if t is None else t) + NB.boards()
 
 
+def gate_only():
+    """[(name, cq.Workplane)] the overlap gates check WITH collect_components() and nothing draws: keep-out
+    volumes that are not parts of the instrument (src.direct_bench.gate_only; owner 2026-12-10). Not in the
+    web view, the GLB, the scratch view or the sweep gate (they stand still and are no object)."""
+    from . import direct_bench as DB
+    return DB.gate_only()
+
+
 from . import board_geom as _BG  # noqa: E402
 from . import servo42d as _SV    # noqa: E402
 
@@ -631,6 +639,8 @@ _COLORS = {
     "optical_lid_nut": (0.55, 0.55, 0.58), "optical_lid_screw": (0.55, 0.55, 0.58),   # the lid's hidden square nut and its M3 x 8
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
+    "brain_board_cm5_screw": (0.55, 0.55, 0.58), "brain_board_cm5_nut": (0.55, 0.55, 0.58),   # the module's four slotted M2.5 and their nuts
+    "brain_board_cm5_ring": (0.05, 0.05, 0.05),      # the printed 1.5 mm ring under each
     "brain_board_cm5_plug": (0.90, 0.88, 0.82),      # DF40 plug body
     "brain_board_df40_leads": (0.83, 0.69, 0.22),    # gold leads
     "brain_board_idc": (0.12, 0.12, 0.13),           # IDC sockets
@@ -740,7 +750,7 @@ def _report_overlaps(comps, full=False) -> int:
     """
     try:
         from tools.check_overlaps import gate
-        n = gate([(name, wp.val()) for name, wp in comps], full=full)
+        n = gate([(name, wp.val()) for name, wp in list(comps) + gate_only()], full=full)
     except Exception as e:               # noqa: BLE001 — a gate crash must not eat the geometry
         print(f"overlap gate: SKIPPED ({type(e).__name__}: {e})", flush=True)
         return 0
@@ -795,7 +805,7 @@ def _report_drive_travel(comps) -> int:
         n = 0
         for t in (0.0, 1.0):
             print(f"drive travel: every string at t = {t:.0f}", flush=True)
-            n += gate([(name, wp.val()) for name, wp in collect_components(t, base=comps)], full=True)
+            n += gate([(name, wp.val()) for name, wp in collect_components(t, base=comps) + gate_only()], full=True)
     except Exception as e:               # noqa: BLE001 -- never let a gate eat the geometry
         print(f"drive travel gate: SKIPPED ({type(e).__name__}: {e})", flush=True)
         return 0
