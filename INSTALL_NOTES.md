@@ -3693,3 +3693,14 @@ Owner: instead of a printed pin and a screw further +Y, the M3 goes through the 
 
 - **Tail channels** (the string's cut end runs -X out through the bed face under the datum): the floor is now 3.33 mm under the datum, 0.5 mm below the insert's jaw fully backed off for an .080 string (owner: "a touch below the lowest insert position"). Was 2.23, which left a printed push fit for the .080.
 - **Instrument and bench alike.** The wood bench housing printed 2026-12-09 still has the old channels, 1.43 mm tall under its lowered datum: strings over about .052 do not thread there. Reprint it, or file the channel floors down, before trying a heavy string on the bench.
+
+## Nut clamp: 4.0 mm of room for the shoe (2026-12-10)
+
+Owner, after the laser-cut shoes and inserts on the bench measured about 0.5 mm short each: "Let's do 4mm".
+
+- **Spare lift at the thinnest string: 1.0 mm** (was 0.75). The shoe can travel 4.0 mm past string 1's full clamp before it meets the head plate, and the screw tip has 4.0 mm of slot left there, so the two still stop together.
+- **Shoe: unchanged.** M3 x 30, slot 22.2 mm from the -X end, 25 mm long.
+- **Insert: new pattern.** The tab at its -X end that stops it against the head plate is 1.0 mm longer.
+- **Floor bar: 40.8 mm along X** (51 beads; was 40.0). Its +X end is 0.2 mm further -X than at 40.0. Re-quote at JLCCNC before ordering.
+- **Datum and head plate: unchanged.** The nut end's -X face is 1.0 mm further out (bed face, world x -675.6).
+- **Wood bench drawing follows** (its bars 1.0 mm further -X again); the printed bench housing is not changed.
