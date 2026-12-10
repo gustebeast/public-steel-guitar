@@ -77,9 +77,9 @@ STOCK_H = 25.4 / 2                   # the 1/2 x 1-1/2 bar: the floor, and the w
 DATUM_H, FLOOR_W, FLOOR_H = 12.8, 20.0, 12.8      # bars, X x Z. Both machined, 16 beads thick (user, 2026-12-08:
                                      # "let's use 12.8 for the floor"; thinner bows more, and every clamp tightened
                                      # opens the ones before it)
-FLOOR_X = 40.0                       # the floor along X, machined: 50 beads (was 37.6, 47 beads, user 2026-12-08;
-                                     # the 2.0 more is SHOE_ROOM's, 2026-12-09, all at its -X end and 0.4 at +X); it
-                                     # needs 39.34 (1.0 past a shoe at its furthest). The bench's hand-drilled floor
+FLOOR_X = 40.8                       # the floor along X, machined: 51 beads (was 37.6, 47 beads, user 2026-12-08;
+                                     # 40.0 for SHOE_ROOM 3.0, 2026-12-09; 40.8 for 4.0, 2026-12-10, its +X end 0.2
+                                     # further -X than at 40.0); it needs 40.34 (1.0 past a shoe at its furthest). The bench's hand-drilled floor
                                      # keeps the stock's STOCK_W
 DATUM_W = 37.6                       # the datum along X: 47 beads (user, 2026-12-08: "37.6 x 12.8 so we can use
                                      # bead width"); bar levelling force at fret 1 0.97 N, under the user's 1 N
@@ -294,7 +294,10 @@ S_MIN, S_MAX = shoe_x(Z_HIGH), shoe_x(Z_LOW)
 # the front plate before it could raise the insert enough to contact the datum ... the margins are too thin";
 # "Go with 3.0 mm"). It was 1.0 = 0.25 of lift for every height error between floor and datum; 3.0 = 0.75, and
 # the same as SLOT_OVER, so shoe-on-plate and tip-in-slot stop together. The -X face is 2.0 further out.
-SHOE_ROOM = 3.0
+# 2026-12-10 (user: "Let's do 4mm", after the laser-cut shoes and inserts measured about 0.5 short each): 4.0 =
+# 1.0 of lift; the -X face 1.0 further out again. The shoe is unchanged (M3 x 30, slot end 22.2); the insert's
+# nub to the head plate grows 1.0.
+SHOE_ROOM = 4.0
 X_WALL_IN = S_MIN - SHOE_ROOM                                     # printed wall's +X face
 X_HEAD_BEAR = X_WALL_IN - (LIP_T if SPRING == "head" else 4.0)   # bearing face: floor lip / printed wall
 X_HEAD = X_HEAD_BEAR - STACK_FLAT                                 # the head's seat, stack flat
@@ -308,7 +311,7 @@ SCREW_L = min(l for l in (10, 12, 16, 20, 25, 30, 35, 40) if l >= _SCREW_NEED)
 # the jaw was under the fingers' top; "bottoming out should be past where the smallest gauge gets clamped"):
 # SLOT_OVER of slot past the tip at S_MIN = SLOT_OVER x tan(ALPHA) of lift in hand (0.75 at 3.0; was 0.5 ->
 # 0.12, less than a hand-drilled counterbore's error). The ten shoes cut 2026-11-25 have the 0.5.
-SLOT_OVER = 3.0
+SLOT_OVER = SHOE_ROOM                # 3.0 -> 4.0 with it (2026-12-10): the slot's end stays at 22.2
 SLOT_END_U = (X_HEAD + SCREW_L) - S_MIN + SLOT_OVER               # the screw tip, deepest, in the shoe
 Z_LIP_TOP = (Z_SCREW + NUB_DZ + NUB_H / 2 + 1.5 if SPRING == "head"   # covers the insert's nub at every gauge
              else Z_SCREW + 4.5)
