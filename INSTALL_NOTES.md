@@ -3688,3 +3688,8 @@ Owner: instead of a printed pin and a screw further +Y, the M3 goes through the 
 - **Fourth file of 12-09, less plastic (owner):**
   - **Down to the wood:** the 7.2 mm slab under the block is 0.5 mm; the two bottom tie heads end 0.9 mm off the plank. The crown stands 6.7 mm lower, 56.9 mm over the wood, so the string slopes 0.6 deg down to it from the bridge bearing and bends about 17.0 deg over the crown (string 3). The steel still goes into the housing before it is screwed down.
   - **Bed face at the head plate:** the 4.8 mm that made the clamp screw heads flush is gone; the discs and heads stand out of the -X face. The block is 102.5 x 93.5 x 51.5, 155 cm3 (was 202).
+
+## Nut endplate: deeper tail channels (2026-12-10)
+
+- **Tail channels** (the string's cut end runs -X out through the bed face under the datum): the floor is now 3.33 mm under the datum, 0.5 mm below the insert's jaw fully backed off for an .080 string (owner: "a touch below the lowest insert position"). Was 2.23, which left a printed push fit for the .080.
+- **Instrument and bench alike.** The wood bench housing printed 2026-12-09 still has the old channels, 1.43 mm tall under its lowered datum: strings over about .052 do not thread there. Reprint it, or file the channel floors down, before trying a heavy string on the bench.

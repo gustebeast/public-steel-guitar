@@ -71,8 +71,12 @@ Z_CUT = max(ZT, ZT_STR) + 1                      # every cavity open at the top 
 # THE TAIL CHANNELS (user, 2026-11-22: "extend channels at the max string gauge height up until 1.6mm from
 # the edge of the endplate. This gives space for the cut string ends to rest"): each slot carried on -X
 # through the back wall to W2 short of the bed face, its floor under the heaviest gauge's string.
-TAIL_CLR = 0.2
-Z_TAIL = S.LAY["ZD"] - S.G_HI - TAIL_CLR         # the channels' floor: the .080's underside, less TAIL_CLR
+# 2026-12-10 (user: "a touch below the lowest insert position ... to account for error that causes the insert
+# to sit lower than anticipated"): the floor follows the insert's jaw fully backed off for the .080 (G_HI +
+# THREAD_CLR under the datum), TAIL_CLR under that: the laser-cut inserts and shoes on the bench measured
+# about 0.5 short. Was 0.2 under the .080's own underside (2.23 under the datum; a push fit when printed).
+TAIL_CLR = 0.5
+Z_TAIL = S.LAY["ZD"] - S.G_HI - S.THREAD_CLR - TAIL_CLR   # the channels' floor
 # 2026-11-22 (user: "1.6mm will make pushing the strings through harder so let's just run them full length
 # to the instrument edge"): the channels run OUT through the bed face, no end wall
 X_TAIL_END = S.X_BACK_NEW - 1.0                  # past the bed face: open (the cut overshoots 1)
