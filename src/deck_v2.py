@@ -157,7 +157,9 @@ def _ui_shift() -> float:
 
 # kept cannot see ui_panel through the import inside these, so they are keyed on the value the UI's
 # X is made from (memory: kept hidden module reads)
-UI_KEY = DL.FRET_END_X
+# 2026-12-10: and on the text the station is drawn from (_DB._ui_src): its clamp's keeper and boss
+# moved and the panels kept the old cradle. The panels' own keys carry it too (_panel_solid's _ui).
+UI_KEY = (DL.FRET_END_X, _DB._ui_src())
 
 
 def ui_cutter(_key=None) -> cq.Workplane:
@@ -370,7 +372,7 @@ def _side(s: int, x0: float, x1: float, inner: float, keep_out) -> cq.Workplane:
     return w
 
 
-def _panel_solid(k: int) -> cq.Workplane:
+def _panel_solid(k: int, _ui=None) -> cq.Workplane:
     """Panel k (0 = the keyhead's), one PCTG body before the inlays come out."""
     wl = walls()
     x0, x1 = panel_x(k)
@@ -497,11 +499,11 @@ def _marker(n: int) -> cq.Workplane:
 
 
 def _panel(k: int) -> cq.Workplane:
-    return kept(_panel_solid, k).cut(kept(_inlay_all))
+    return kept(_panel_solid, k, UI_KEY).cut(kept(_inlay_all))
 
 
 def _inlay(k: int) -> cq.Workplane:
-    return kept(_inlay_all).intersect(kept(_panel_solid, k))
+    return kept(_inlay_all).intersect(kept(_panel_solid, k, UI_KEY))
 
 
 # ── the LED system (stand-in: v1's four per fret, at the new height) ───────────────────────────

@@ -98,8 +98,8 @@ import cadquery as cq
 from . import dimensions as D
 from . import deck_layout as DL
 from .helpers import box_at, cyl
-from cadkit.fasteners import (M4, M4_BUTTON_HEAD_H, cut_insert_bore, m4_button_screw,
-                              seated_insert)
+from cadkit.fasteners import (M4, M4_BUTTON_HEAD_D, M4_BUTTON_HEAD_H, counterbore_cutter,
+                              cut_insert_bore, m4_button_screw, seated_insert)
 
 # -- THE DISPLAY, off Newhaven's own mechanical drawings (NHD-2.7-12864WDW3, rev
 #    08/18/2023, read 2026-09-25; NHD-2.7-12864WDW3-M, 11/21/2022, read 2026-10-19) --
@@ -286,6 +286,37 @@ KEEPER_Y = 10.0                    # board coordinates: +Y of the ribbon's socke
 KEEPER_W = 8.0                     # the tongue
 KEEPER_CLR = 0.2
 KEEPER_FLOOR = D.MIN_WALL_2P
+# NOTHING HANGS BELOW THE CLAMP'S UNDERSIDE (user, 2026-12-10). The station rides on its deck panel,
+# and that panel now SLIDES OFF -X, past the anchor plate, for the brain board to be lifted out;
+# the plate's top fold is at -16.6 (it cannot drop: the spring plugs are 0.27 under it). What
+# passes over it is everything of the station +X of the plate's -X face -- the knob's end. The
+# old M4 there hung its button head to -18.1, and its keeper sat at the -X end, which never
+# crosses the plate. So the two swap ends (the user's sketch: "a screw that clamps the UI clamp
+# to the deck ... the screw head wouldn't have to sit -Z of the PCB"):
+#   * THE -X END: one M4 in a BLOCK on the clamp beside the board's -X edge, up into an insert in
+#     a boss off the deck, its head sunk in a counterbore in the block's underside (the user: "I
+#     don't want it to be visible from the top of the deck either");
+#   * THE KNOB'S END: a TONGUE off the clamp's +Y edge, only TONGUE_T thick, into a KEEPER beside
+#     the board's +Y edge whose floor stops at the clamp's underside less KNOB_SLIDE_CLR. There is
+#     no room for it past the board's +X end (1.5 to the pickup band's seam).
+# Fit it the old way round: tongue first (+Y into the keeper, the -Y side and the -X end low),
+# swing the rest up onto the spigots, one screw. SCREW_XY stays the board's hole and its boss a
+# bearing post: the board does not change.
+TONGUE_T = D.MIN_WALL_2P           # its top the clamp's top face: TONGUE_T + KEEPER_CLR +
+                                   # KEEPER_FLOOR is 3.4, so the keeper's floor ends 0.2 under
+                                   # the clamp's underside (KNOB_FLOOR_DROP)
+KNOB_FLOOR_DROP = 0.2              # ...which still keeps 0.5 off the anchor plate's top fold
+TONGUE_REACH = 2.0                 # how far into the keeper, past its mouth. The tongue's
+                                   # underside is a 2.3 ledge in the clamp's print (+Z): flat is
+                                   # the only shape the 3.4 of height allows
+KEEPER_END_CLR = 0.4               # the tunnel's blind end past the tongue's tip
+KNOB_KEEPER_X = SCREW_XY[0]        # board coordinates: the tongue's centre, at the knob
+BLOCK_W = KEEPER_W + 2 * (KEEPER_CLR + D.MIN_WALL_2P)   # the -X block, at KEEPER_Y: the old
+                                   # keeper's own footprint across the board (ui_board's J2 assert)
+BLOCK_GAP = 0.3                    # the block's top under the boss: the screw pinches the board,
+                                   # the block never bottoms
+BOSS_H = 5.0                       # the -X boss, down off the deck's underside: the insert's mouth
+HEAD_CLR = 0.6                     # on the button head's diameter, in the counterbore
 
 # -- THE RIBBON TO THE PI ---------------------------------------------------
 # Its shape lives here because elec/ui_board.py imports this
@@ -387,10 +418,9 @@ CLAMP_ARM_Z = -6.0                 # the near bar's top
 # the 5.0 in thread, more than a diameter. If this stack ever grows, take it out from
 # under the head (a recess in the clamp), not with a longer screw: an M4 x 16 once stood
 # 0.10 past the boss's top into the deck panel's own body.
+# (2026-12-10: the screw is in the -X block now, beside the board, not through it; the stack is
+# block over the head, BLOCK_GAP, the insert -- see screw_z(), which asserts the bite.)
 CLAMP_SCREW_L = 10.0
-assert CLAMP_SCREW_L - CLAMP_T - BOARD_T >= M4.insert_depth, (
-    "an M4 x %.1f leaves %.1f in the insert, which is %.1f deep"
-    % (CLAMP_SCREW_L, CLAMP_SCREW_L - CLAMP_T - BOARD_T, M4.insert_depth))
 POST_CLR   = 0.3
 
 
@@ -1072,7 +1102,7 @@ def deck_mount():
     X, Y and rotation between them."""
     _tz, bz, _face, _back, board_top, _bb = z_stack()
     cx, cy = board_centre()
-    s = _keeper()
+    s = _knob_keeper()
     for px, py in _posts():
         s = s.union(box_at(POST_SQ, POST_SQ, bz - board_top,
                            x=cx + px, y=cy + py, z=(bz + board_top) / 2.0))
@@ -1082,14 +1112,17 @@ def deck_mount():
     for px, py in SPIGOTS:
         s = s.union(cyl(SPIGOT_D, board_top - (clamp_top - SPIGOT_DEPTH),
                         z=clamp_top - SPIGOT_DEPTH).translate((cx + px, cy + py, 0)))
-    # the screw boss: a column like the posts, its insert pocket bored UP from its own end
-    # face -- which prints as a blind hole opening at the top. That face bears too.
+    # the old screw boss over the board's hole at SCREW_XY: a bearing column now, no insert
+    # (2026-12-10: the screw moved to the -X block). It keeps its diameter: the board's keepout.
     bx, by = cx + SCREW_XY[0], cy + SCREW_XY[1]
     s = s.union(cyl(M4.insert_pilot_d + 2 * D.MIN_WALL_2P, bz - board_top, z=board_top)
                 .translate((bx, by, 0)))
+    # THE -X BOSS: down off the deck over the clamp's block, its insert bored UP from its end face
+    # (a blind hole opening at the top of the print). The block stops BLOCK_GAP under it.
+    sx, sy, zb = screw_xy_world()[0], screw_xy_world()[1], boss_bottom()
+    s = s.union(cyl(M4.insert_pilot_d + 2 * D.MIN_WALL_2P, bz - zb, z=zb).translate((sx, sy, 0)))
     return cut_insert_bore(
-        M4, s, (bx, by, board_top), (0, 0, 1),
-        CLAMP_SCREW_L - M4.insert_l + 1.0,
+        M4, s, (sx, sy, zb), (0, 0, 1), M4.insert_l + 1.0,
         reason="the UI's only fastener: a self-tapped M4 in PCTG would strip the first "
                "time the clamp came off for service, and it comes off for every display "
                "swap",
@@ -1107,37 +1140,81 @@ def clamp_z():
     return board_bot, board_bot - CLAMP_T
 
 
-def _keeper():
-    """The column off the deck that takes the clamp's tongue. See KEEPER_Y."""
+def screw_xy_world():
+    """(x, y) of the clamp's one M4: in the -X block, beside the board's -X edge at KEEPER_Y."""
+    cx, cy = board_centre()
+    k1 = cx - BOARD_W / 2.0 - POST_CLR                      # the block's +X face, off the board
+    return k1 - BLOCK_W / 2.0, cy + KEEPER_Y
+
+
+def boss_bottom():
+    """The -X boss's end face, the insert's mouth."""
+    return z_stack()[1] - BOSS_H
+
+
+def screw_z():
+    """(head's bearing face, tip) of the M4: its tip 0.2 short of the insert's far end (as the
+    old screw was), the head CLAMP_SCREW_L under that, sunk in the block's counterbore."""
+    zb = boss_bottom()
+    tip = zb + M4.insert_l - 0.2
+    head = tip - CLAMP_SCREW_L
+    bot = clamp_z()[1]
+    assert head - M4_BUTTON_HEAD_H >= bot, (
+        "the M4's head reaches %.2f, under the clamp's underside %.2f" % (head - M4_BUTTON_HEAD_H, bot))
+    assert (zb - BLOCK_GAP) - head >= 2 * D.MIN_WALL_2P, (
+        "%.2f of block over the M4's head" % ((zb - BLOCK_GAP) - head))
+    return head, tip
+
+
+def _knob_keeper():
+    """The column off the deck beside the board's +Y edge, at the knob, that takes the clamp's
+    tongue: a tunnel open toward the board (-Y), its floor a bridge across X between the two
+    walls (the deck prints face-down). See TONGUE_T."""
     bz = z_stack()[1]
     top, bot = clamp_z()
     cx, cy = board_centre()
-    k1 = cx - BOARD_W / 2.0 - POST_CLR                      # its +X face, off the board
-    run = CLAMP_T + 2 * KEEPER_CLR
-    k0 = k1 - run - D.MIN_WALL_2P
-    y = cy + KEEPER_Y
-    z0 = bot - KEEPER_CLR - KEEPER_FLOOR
-    s = box_at(k1 - k0, KEEPER_W + 2 * (KEEPER_CLR + D.MIN_WALL_2P), bz - z0,
-               x=(k0 + k1) / 2.0, y=y, z=(bz + z0) / 2.0)
-    zt, zf = top + KEEPER_CLR, bot - KEEPER_CLR
-    tunnel = (cq.Workplane("XZ", origin=(0, y + KEEPER_W / 2.0 + KEEPER_CLR, 0))
-              .polyline([(k1 + 1.0, zt), (k1 + 1.0, zf), (k1, zf), (k1 - run, zt)]).close()
-              .extrude(KEEPER_W + 2 * KEEPER_CLR))
+    xk = cx + KNOB_KEEPER_X
+    k1 = cy + BOARD_L / 2.0 + POST_CLR                      # its -Y face, off the board
+    depth = TONGUE_REACH + KEEPER_END_CLR
+    k2 = k1 + depth + D.MIN_WALL_2P
+    zt, zf = top + KEEPER_CLR, top - TONGUE_T - KEEPER_CLR
+    z0 = zf - KEEPER_FLOOR
+    assert z0 >= bot - KNOB_FLOOR_DROP - 1e-6, "the knob keeper's floor reaches %.2f" % z0
+    w = KEEPER_W + 2 * (KEEPER_CLR + D.MIN_WALL_2P)
+    s = box_at(w, k2 - k1, bz - z0, x=xk, y=(k1 + k2) / 2.0, z=(bz + z0) / 2.0)
+    tunnel = box_at(KEEPER_W + 2 * KEEPER_CLR, depth + 1.0, zt - zf, x=xk,
+                    y=k1 + (depth - 1.0) / 2.0, z=(zt + zf) / 2.0)
     return s.cut(tunnel)
 
 
-def _tongue():
-    """The clamp plate's -X tongue: its underside the keeper's 45 degree floor, KEEPER_CLR
-    off it, and its tip blunted to one bead of thickness."""
+def _knob_tongue():
+    """The clamp's tongue at the knob: TONGUE_T off its top face, +Y past the board's edge,
+    TONGUE_REACH into the keeper."""
+    top, _bot = clamp_z()
+    cx, cy = board_centre()
+    xk = cx + KNOB_KEEPER_X
+    y0 = cy + BOARD_L / 2.0 - 1.0                           # in the plate
+    y1 = cy + BOARD_L / 2.0 + POST_CLR + TONGUE_REACH
+    return box_at(KEEPER_W, y1 - y0, TONGUE_T, x=xk, y=(y0 + y1) / 2.0, z=top - TONGUE_T / 2.0)
+
+
+def _screw_block():
+    """The -X block: from the clamp's underside up to BLOCK_GAP under the deck's boss, beside the
+    board's -X edge (POST_CLR off it), joined to the plate under the board; the M4's head sunk
+    in a counterbore from its underside (the user's sketch, 2026-12-10)."""
     top, bot = clamp_z()
     cx, cy = board_centre()
-    x1 = cx - BOARD_W / 2.0 + 1.0                           # in the plate
+    sx, sy = screw_xy_world()
     k1 = cx - BOARD_W / 2.0 - POST_CLR
-    xs = k1 + KEEPER_CLR * math.sqrt(2.0)                   # where the chamfer starts
-    tip = xs - (CLAMP_T - D.MIN_WALL)
-    return (cq.Workplane("XZ", origin=(0, cy + KEEPER_Y + KEEPER_W / 2.0, 0))
-            .polyline([(x1, top), (x1, bot), (xs, bot), (tip, top - D.MIN_WALL), (tip, top)])
-            .close().extrude(KEEPER_W))
+    k0 = k1 - BLOCK_W
+    zt = boss_bottom() - BLOCK_GAP
+    s = box_at(k1 - k0, BLOCK_W, zt - bot, x=(k0 + k1) / 2.0, y=sy, z=(zt + bot) / 2.0)
+    s = s.union(box_at(POST_CLR + 1.0, BLOCK_W, top - bot,                   # the joint to the plate
+                       x=k1 + (POST_CLR + 1.0) / 2.0, y=sy, z=(top + bot) / 2.0))
+    head, _tip = screw_z()
+    return s.cut(counterbore_cutter(M4_BUTTON_HEAD_D + HEAD_CLR, head - bot, M4.shaft_clr_d,
+                                    zt - bot + 1.0, (sx, sy, bot), (0, 0, 1),
+                                    print_up=CLAMP_UP, overshoot=1.0))
 
 
 def clamp():
@@ -1184,7 +1261,7 @@ def clamp():
                 .polyline([(y0 + 2.0, bot), (y0, bot), (ym, bot + (y0 - ym)),
                            (ym, CLAMP_ARM_Z), (y0 + 2.0, CLAMP_ARM_Z)])
                 .close().extrude(bar_x))
-    s = s.union(_tongue())
+    s = s.union(_knob_tongue()).union(_screw_block())
     for _ref, (x0, x1, fy0, fy1), tail in _bg().tails("ui_board"):
         if tail <= 0.0:
             continue
@@ -1214,8 +1291,6 @@ def clamp():
     for px, py in SPIGOTS:
         s = s.cut(cyl(SPIGOT_D + 2 * SPIGOT_CLR, SPIGOT_DEPTH + 0.1,
                       z=top - SPIGOT_DEPTH).translate((cx + px, cy + py, 0)))
-    s = s.cut(cyl(M4.shaft_clr_d, CLAMP_T + 2.0, z=bot - 1.0)
-              .translate((cx + SCREW_XY[0], cy + SCREW_XY[1], 0)))
     assert CLAMP_T - SPIGOT_DEPTH >= D.MIN_WALL_2P, (
         "the spigot socket leaves %.2f of floor under it, against a two-bead floor of "
         "%.2f" % (CLAMP_T - SPIGOT_DEPTH, D.MIN_WALL_2P))
@@ -1224,17 +1299,15 @@ def clamp():
 
 def hardware():
     """[(name, solid)] the one M4 that pulls the clamp up, and its insert."""
-    _tz, _bz, _face, _back, board_top, _bb = z_stack()
-    cx, cy = board_centre()
-    _top, bot = clamp_z()
-    bx, by = cx + SCREW_XY[0], cy + SCREW_XY[1]
+    bx, by = screw_xy_world()
+    head, _tip = screw_z()
     # IT GOES IN FROM UNDERNEATH, so the dummy is turned over: cadkit draws one head-top
-    # at z=0 with its shank running -Z, and here the head is the low end and the shank
-    # climbs through the clamp and the board into the boss.
+    # at z=0 with its shank running -Z, and here the head is the low end, sunk in the -X
+    # block's counterbore, and the shank climbs the block into the deck's boss.
     return [("ui_screw", m4_button_screw(CLAMP_SCREW_L)
              .rotate((0, 0, 0), (1, 0, 0), 180)
-             .translate((bx, by, bot - M4_BUTTON_HEAD_H))),
-            ("ui_insert", seated_insert(M4, (bx, by, board_top), (0, 0, 1)))]
+             .translate((bx, by, head - M4_BUTTON_HEAD_H))),
+            ("ui_insert", seated_insert(M4, (bx, by, boss_bottom()), (0, 0, 1)))]
 
 
 def parts():
