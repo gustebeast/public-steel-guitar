@@ -1199,6 +1199,22 @@ the station's underside sweeps.
 * Coming apart is the reverse: both USB-A plugs and the ribbon out, leads laid down, then
   slide the panel off.
 
+## The UI clamp: tongue at the knob, screw at the -X end (2026-12-10, replaces 2026-10-30)
+
+* **Where:** the UI station, on the mid panel (`deck_3`), with the panel off the instrument and upside down.
+* **Do:** seat the display in its pocket and the board on the deck's posts and spigots, with the
+  ribbon plugged at both ends. Enter the clamp's thin tongue (by the knob) into the keeper beside
+  the board's +Y edge, heading +Y, with the -Y side and the -X end of the clamp held low. Swing
+  the rest up onto the two spigots, then fit the one M4 x 10 button head up through the block
+  at the clamp's -X end (its head sinks into the block's counterbore) into the deck's insert.
+  Same 2.5 mm key.
+* **Why:** nothing may hang below the clamp's underside by the knob. To lift the brain board
+  out, `deck_3` now slides off -X past the anchor plate, and the old M4's head there (-18.1)
+  would have hit the plate's top fold (-16.6). The -X end never crosses the plate. The screw
+  is not visible from the deck top.
+* **Coming apart:** the M4 out, swing the -X end down, draw the tongue out -Y.
+* The old 2026-10-30 note below is superseded.
+
 ## The UI clamp: tongue first, then the one M4 (2026-10-30)
 
 * **Where:** the UI station, on the mid panel, with the panel off the instrument and upside down.
