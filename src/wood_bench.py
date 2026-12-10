@@ -446,14 +446,17 @@ def _nh_layout(face_up: bool = True) -> dict:
 # THE BENCH'S OWN FIT, OFF THE INSTRUMENT'S (user, 2026-12-09, the housing printed 12-08 on the bench):
 #   NH_TOP_GAP   "we should use the plastic instead to set the position": the hot-rolled datum's seats were cut
 #                5.5 deep by hand (drawn 3.76, in the floor), so the standoffs cannot carry it; it LIES ON THE
-#                FINGERS' TOP, which is therefore the datum's drawn underside (the instrument's stands 0.2 under
-#                its ground datum). The ties pull the floor bar up to its pocket's roof and squeeze the plastic
+#                FINGERS' TOP, NH_TOP_GAP under the instrument's datum (there the top stands 0.2 under a ground
+#                datum that never touches it). 0.8 (user, same day: "I was expecting the new housing to be
+#                shorter ... for the plastic to clear way for the datum"): 3.2 more of shoe travel in hand, and
+#                with the bars 2.3 further -X string 3 breaks 17.6 deg over the crown (the instrument's 17.35;
+#                15.05 at the drawn height). The ties pull the floor bar up to its pocket's roof and squeeze the plastic
 #                between the two bars.
 #   NH_FLOOR_SAG "the floor bar was very hard to get slotted in ... require hammering ... widen the pocket":
 #                this much more under the bar, pocket and window (the roof is the bar's height, so none there).
 #   ONE WINDOW   "drop the two sized opening approach": the window is the floor bar's length at its full height
 #                (the instrument's is the head plate's length above the bar: its plate "fit is perfect").
-NH_TOP_GAP = 0.0
+NH_TOP_GAP = 0.8
 NH_FLOOR_SAG = 0.5
 NH_ZT_STR = NF.LAY["ZD"] - NH_TOP_GAP
 
@@ -550,7 +553,7 @@ def nh_steel() -> list:
     dn = lambda w: w.translate((0.0, 0.0, KH_DROP))            # noqa: E731
     at = lambda w: w.translate(KH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
     lay = _nh_layout(NH_FACE_UP)
-    out = [("nut_datum", at(NF.datum(None, 0.0, stock=True, holes=lay["datum"]).translate((*lay["shift"], 0.0)))),
+    out = [("nut_datum", at(NF.datum(None, 0.0, stock=True, holes=lay["datum"]).translate((*lay["shift"], -NH_TOP_GAP)))),
            ("nut_floor", at(NF.floor_bar(stock=True, holes=lay["floor"]))),
            ("nut_head_plate", dn(kept(DB._nf_part, "head_plate")))]
     for s, (x, y) in enumerate(lay["ties"]):
@@ -595,7 +598,7 @@ def nh_check() -> list:
     rows = []
     mine = nut_housing(base=False).translate((0.0, 0.0, -KH_DROP)).val()
     yc = 4.5 * NF.PITCH + NE.SLOT_W / 2                      # the comb: the bench's standoffs are its own
-    box = NE._box(NE.X0, NE.X_FRONT, -yc, yc, NE.ZB, NE.ZT_STR).translate(NE.AT).val()
+    box = NE._box(NE.X0, NE.X_FRONT, -yc, yc, NE.ZB, min(NE.ZT_STR, NH_ZT_STR)).translate(NE.AT).val()   # up to the lower top
     mine = mine.intersect(box)
     theirs = NE.endplate(NH_X_TIES).cut(_nh_own_cut().translate(NE.AT)).val().intersect(box)   # but for the bench's own fit
     d = mine.cut(theirs).Volume() + theirs.cut(mine).Volume()
