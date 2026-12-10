@@ -147,12 +147,21 @@ def optical_panel() -> cq.Workplane:
     w = _body(x1, x0)
     w = w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
     sx0, sx1, sy0, sy1 = j4_slot()
-    w = w.cut(DK._box(sx0, sx1, sy0, sy1, BZ - 3.0, PLINTH_TOP + 0.01))
+    # TRIAL 2026-12-09 (the header turned, rows along X): a POCKET for the socket, as deep as the socket and its cover,
+    # across the panel's whole width, and a slot through the floor only where the ribbon goes down. (A slot through
+    # the panel as wide as the socket would cut the panel's +Y end off.)
+    from . import ui_panel as UP
+    zf = _j4_socket_z() - UP.IDC_BODY_M - UP.IDC_GAP - UP.IDC_COVER_M - 0.5
+    w = w.cut(DK._box(sx0, sx1, sy0, sy1, zf, PLINTH_TOP + 0.01))
+    rw = 2 * OPT_J4_N * 0.635 / 2.0 + 0.5
+    rye = j4_ribbon_exit()[1]
+    w = w.cut(DK._box(OPT_J4_XY[0] - rw, OPT_J4_XY[0] + rw, rye - UP.RIBBON_T / 2.0 - 0.5, sy1, BZ - 3.0, zf + 0.01))
     # THE PANEL PRINTS +X -> -X (the user, 2026-12-02), so the slot's -X web is its roof: in the deck
     # it bridges between the slot's two ends, but the plinth's part of it stood on nothing ("an
     # unbridgable overhang near the ribbon connector cutout. If we remove the circled area it should
     # print"). The plinth has no -X web beside the slot: the slot is open to the panel's -X edge there.
-    w = w.cut(DK._box(x0 - 0.01, sx0 + 0.01, sy0, sy1, TZ, PLINTH_TOP + 0.01))
+    if sx0 > x0:
+        w = w.cut(DK._box(x0 - 0.01, sx0 + 0.01, sy0, sy1, TZ, PLINTH_TOP + 0.01))
     # THE POCKET under R2's underside parts (bronner, 2026-12-02), read off the routed board's geometry
     # (r2_pocket): every part and land on the board's underside, POCKET_CLR round them, down to the
     # deck's top. It is open to the panel's -X edge, so it prints as a channel. When the parts come
@@ -171,7 +180,8 @@ def optical_panel() -> cq.Workplane:
                     .polyline([(x0, TZ - 0.01), (x0 + POST_PAD + h, TZ - 0.01),
                                (x0 + POST_PAD, PLINTH_TOP), (x0, PLINTH_TOP)]).close().extrude(yb_ - ya_))
     # the J4 slot's -X opening stays open (above)
-    w = w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
+    if sx0 > x0:
+        w = w.cut(DK._box(x0 - 0.02, sx0 + 0.01, sy0, sy1, TZ - 0.02, PLINTH_TOP + 0.01))
     return r2_mount(w)
 
 
@@ -183,14 +193,15 @@ def optical_panel() -> cq.Workplane:
 # hole into a heat-set insert in the plinth (owner, 2026-12-09: "just have the M3 go through the board directly";
 # before that the screw stood in an ear past the board's end and a second printed pin took the round hole). The board grew 5.5 past each end for the holes
 # (OPT_R2_Y), so the plinth runs out under both ends too.
-R2_HOLE = (-25.63, 67.25)       # the round NPTH 3.10 (bronner's geom), world: the lid's M3 passes through it
-R2_SLOT = (-25.63, -51.75)      # the 3.00 x 4.0 slot, long in Y
+R2_HOLE = (-24.98, 60.74)       # the round NPTH 3.10 (bronner's geom), world: on the plinth's printed pin
+R2_SLOT = (-24.98, -50.2)       # the 3.40 x 3.5 slot, long in Y (0.3 toward -Y since the six-layer board, 2026-12-10)
 PIN_D = 2.80                    # 0.10 a side in the 3.00 holes, nominal (a printed pin: coupon it)
 PIN_UP = D.BEAD                 # its top over the board's top
 PIN_CH = 0.4                    # the top's lead-in
 LIP_CLR = 0.2                   # round the lid's tab, and the boss's top under the ear
+LIP_LEAD = 0.5                  # the 45 deg flare round the mouth of the endplate lip's slot
 LIP_IN = 0.6                    # the lip's +Y face short of the lid's -Y end (room to swing the lid in)
-EAR_SCREW = 10.0                # M3 x 10 (m3_shcs_10)
+EAR_SCREW = 8.0                 # M3 x 8, from underneath (10 from the top until 2026-12-09)
 
 
 def _board_top() -> float:
@@ -231,58 +242,75 @@ def r2_mount(w: cq.Workplane) -> cq.Workplane:
     if by1 > yb:
         w = w.union(DK._box(x0, x1, yb - 0.01, by1, TZ - 0.01, PLINTH_TOP))
     # the pin: at the -Y slot only. The +Y hole takes the lid's M3 (owner 2026-12-09, src/optical_comb.py)
-    for x, y in (R2_SLOT,):
-        assert x0 + 3.0 < x < x1 - 3.0 and by0 < y < by1, "an R2 pin is off the plinth"
-        w = w.union(_pin(x, y))
-    # the +Y END STOP: the plinth carried on past the board's end, SEAT_CLR off it, out to the deck's +Y face,
-    # LIP_CLR under the board's top (it was the boss under the lid's ear until the screw moved onto the board)
+    # THE PIN: at the +Y round hole (x and y). The -Y slot takes the lid's one screw (owner 2026-12-09)
+    assert x0 + 3.0 < R2_HOLE[0] < x1 - 3.0 and by0 < R2_HOLE[1] < by1, "the R2 pin is off the plinth"
+    # ...on a POST of its own down to the pocket's floor (the pocket under the board's parts runs under it)
+    w = w.union(DK._box(R2_HOLE[0] - 1.7, R2_HOLE[0] + 1.7, R2_HOLE[1] - 1.7, R2_HOLE[1] + 1.7, TZ - 0.01, PLINTH_TOP))
+    for b in _r2_boxes():
+        assert not (b[0] - 0.2 < R2_HOLE[0] + 1.7 and b[1] + 0.2 > R2_HOLE[0] - 1.7 and b[2] - 0.2 < R2_HOLE[1] + 1.7 and b[3] + 0.2 > R2_HOLE[1] - 1.7), "an underside part stands in the pin's post: %s" % (b,)
+    w = w.union(_pin(*R2_HOLE))
     ex, ey = OC.ear_axis()
-    ex, ey = ex + cx, ey + cy
-    assert abs(ex - R2_HOLE[0]) < 0.01 and abs(ey - R2_HOLE[1]) < 0.01, "the lid's screw (%.2f, %.2f) is not on R2_HOLE" % (ex, ey)
-    btop = bt - LIP_CLR
-    ystep = by1 + SEAT_CLR
-    y_far = DK.walls()["y1"]
-    w = w.union(DK._box(x0, x1, ystep, y_far, TZ - 0.01, btop))
-    # THE LID'S M3 x 10 comes down through the lid's column and the board's 3.10 hole into an insert under it.
-    # The insert's pocket reaches -Y into the pocket under the board's parts (the nearest, R1, ends 2.4 from the
-    # hole), so a BOSS stands on the pocket's floor round it, boss_wall of plastic all round, its top SUNK under
-    # the parts over it (+ POCKET_CLR), and the insert is set flush with that top: wholly in plastic, the screw
-    # still through all 4.3 of it. The panel prints +X -> -X, so the boss's +X face is a 45 degree ramp off the
-    # floor, like the posts'.
-    rb = DL.JACK.insert_pilot_d / 2.0 + DL.JACK.boss_wall
-    _, _, py1 = r2_pocket()
-    over = [b for b in _r2_boxes(heights=True)
-            if b[3] + POCKET_CLR > ey - rb and b[1] + POCKET_CLR > ex - rb and b[0] - POCKET_CLR < ex + rb]
-    sink = max([b[4] for b in over] + [0.0]) + POCKET_CLR if ey - rb < py1 - 0.05 else 0.0
-    assert sink <= 1.5, "the lid screw's insert would sit %.2f under the board" % sink
-    itop = PLINTH_TOP - sink
-    if sink:
-        hb = itop - TZ
-        w = w.union(cq.Workplane("XZ", origin=(0, py1 + 0.01, 0))
-                    .polyline([(ex - rb, TZ - 0.01), (ex + rb + hb, TZ - 0.01), (ex + rb, itop), (ex - rb, itop)])
-                    .close().extrude(py1 + 0.01 - (ey - rb)))
-        for b in _r2_boxes(heights=True):       # nothing under the board stands in the boss or its ramp
-            if b[3] + POCKET_CLR > ey - rb and b[1] + POCKET_CLR > ex - rb and b[0] - POCKET_CLR < ex + rb + hb:
-                zt = itop - max(0.0, b[0] - POCKET_CLR - (ex + rb))
-                assert PLINTH_TOP - b[4] - POCKET_CLR >= zt - 1e-6, "an underside part stands in the lid screw's boss: %s" % (b,)
-        w = w.cut(cyl(DL.JACK.insert_pilot_d, sink + 0.01, z=itop).translate((ex, ey, 0.0)))
-    w = cut_fitted_insert(DL.JACK, w, (ex, ey, itop), (0.0, 0.0, -1.0), HEAT_SET,
-                          print_up=(-1.0, 0.0, 0.0))
-    tip = bt + 1.55 - EAR_SCREW
-    assert itop - DL.JACK.insert_depth - tip >= 0.5, "the M3 x %g ends inside the insert" % EAR_SCREW
-    w = w.cut(cyl(DL.JACK.shaft_clr_d, itop - DL.JACK.insert_depth - (tip - 1.0), z=tip - 1.0)
-              .translate((ex, ey, 0.0)))
-    # the -Y LIP over the lid's tab: a block from the tab's tip less LIP_CLR and a two-bead wall up to
-    # LIP_IN short of the lid's end, with the tab's slot through it, open to +Y
+    assert abs(ex + cx - R2_HOLE[0]) < 0.05 and abs(ey + cy - R2_HOLE[1]) < 0.05, "the board's round hole (%.2f, %.2f) is not on R2_HOLE" % (ex + cx, ey + cy)
+    # the +Y END STOP: the plinth carried on past the board's end, SEAT_CLR off it, out to the deck's +Y face,
+    # LIP_CLR under the board's top
+    # (NO END STOP past the board's +Y end since 2026-12-09, owner: "you can remove the bump on the panel". The pin
+    # locates the board; the lid is held by the endplate's lip at +X.)
+    # THE LID'S ONE M3 x 8 COMES UP FROM UNDERNEATH at the -Y slot (owner 2026-12-09, src/optical_comb.py NUT_S):
+    # head on a pad under the plinth, through the plinth and the board's slot into a thin square nut hidden in the
+    # lid. The panel, board, strip and lid are assembled off the instrument.
+    # (a CLEARANCE hole, not self-tap: a screw threaded in the plinth AND in the nut would never draw the nut down)
+    from cadkit.fasteners import cut_clearance
+    hx, hy = R2_SLOT
+    sx_, sy_ = OC.dims()["holes"][0]
+    assert abs(sx_ + cx - hx) < 0.05 and abs(sy_ + cy - hy) < 0.05, "the board's slot (%.2f, %.2f) is not on R2_SLOT" % (sx_ + cx, sy_ + cy)
+    assert x0 + 3.0 < hx < x1 - 3.0 and by0 < hy < by1, "the -Y screw is off the plinth"
+    # THE HEAD'S BORE (2026-12-10): the panel is solid from BZ to the plinth here, so the head goes up a bore from
+    # the underside to its seat R2_PAD under TZ, and the shank's clearance goes on from there through the plinth.
+    from cadkit.fasteners import cut_counterbore
+    up_ = (-1.0, 0.0, 0.0)
+    w = cut_counterbore(w, R2_HEAD_D, (TZ - R2_PAD) - BZ, DL.JACK.clr_d((0.0, 0.0, 1.0), up_), PLINTH_TOP - BZ,
+                        (hx, hy, BZ), (0.0, 0.0, 1.0), print_up=up_, overshoot=0.5)
+    # THE -Y TOOTH (trial 2026-12-09): the board's end edge has a notch R2_NOTCH wide and deep (elec/optical_board.py
+    # NOTCH_*) on this tooth, flush with the board's top: it stops the board turning about the +Y pin
+    nx = cx + R2_NOTCH[0]
+    w = w.union(DK._box(nx - R2_NOTCH[1] / 2.0 + 0.1, nx + R2_NOTCH[1] / 2.0 - 0.1, by0 - 1.2, by0 + R2_NOTCH[2] - 0.15, TZ - 0.01, bt))
+    w = w.union(DK._box(x0, x1, by0 - 1.2, by0 - SEAT_CLR, TZ - 0.01, PLINTH_TOP))
+    tip = TZ - R2_PAD + EAR_SCREW - bt                 # the screw's tip over the board's top
+    assert abs(tip - OC.SCREW_TIP) < 0.01 and EAR_SCREW == OC.SCREW_L, "the lid's screw as drawn (optical_comb.SCREW_TIP) is not the plinth's: %.2f" % tip
+    lo_, hi_ = OC.NUT_FLOOR + 1.0, OC.NUT_FLOOR + OC.NUT_T + OC.NUT_CLR
+    assert lo_ <= tip - 0.16 and tip + 0.16 <= hi_, "the M3 x %g's tip is %.2f over the board" % (EAR_SCREW, tip)
+    return w
+
+
+def r2_ep_lip(cut_only: bool = False) -> cq.Workplane:
+    """TRIAL 2026-12-09: the LIP ON THE BRIDGE ENDPLATE over the lid's +X tab (src/optical_comb.py tab_box): a
+    block beside the board's +X edge, past the last bearing, with the tab's slot in it, open toward -X. The lid
+    hooks under it tilted and swings down; the one screw at -Y does the rest."""
+    from . import optical_comb as OC
+    cx, cy = (OPT_R2_X[0] + OPT_R2_X[1]) / 2.0, (OPT_R2_Y[0] + OPT_R2_Y[1]) / 2.0
+    bt = _board_top()
     tx0, tx1, ty0, ty1, tz0, tz1 = OC.tab_box()
     tx0, tx1, ty0, ty1 = tx0 + cx, tx1 + cx, ty0 + cy, ty1 + cy
     tz0, tz1 = tz0 - OP.PCB_T + bt, tz1 - OP.PCB_T + bt
-    ly0, ly1 = ty0 - LIP_CLR - D.MIN_WALL_2P, ty1 - LIP_IN
-    lz1 = tz1 + LIP_CLR + D.MIN_WALL_2P
-    assert ly1 < by0 - SEAT_CLR + 1e-6, "the lip stands on the board's end"
-    lip = DK._box(x0, x1, ly0, ly1, TZ - 0.01, lz1)
-    lip = lip.cut(DK._box(tx0 - LIP_CLR, tx1 + LIP_CLR, ty0 - LIP_CLR, ly1 + 1.0, tz0 - LIP_CLR, tz1 + LIP_CLR))
-    return w.union(lip)
+    wl = D.MIN_WALL_2P + LIP_LEAD            # the walls carry the mouth's lead-in and stay two beads there
+    x0 = OPT_R2_X[1] + SEAT_CLR
+    lip = DK._box(x0, tx1 + LIP_CLR + wl, ty0 - LIP_CLR - wl, ty1 + LIP_CLR + wl,
+                  PLINTH_TOP - 0.01, tz1 + LIP_CLR + wl)
+    slot = DK._box(OPT_R2_X[1], tx1 + LIP_CLR, ty0 - LIP_CLR, ty1 + LIP_CLR, tz0 - LIP_CLR, tz1 + LIP_CLR)
+    # the endplate slides on toward -X with the lid already down (owner 2026-12-09): the slot's mouth flares 45 deg
+    # so the tab finds it
+    sy, sz = (ty1 - ty0) + 2 * LIP_CLR, (tz1 - tz0) + 2 * LIP_CLR
+    mouth = (cq.Workplane("YZ", origin=(x0 - 0.01, (ty0 + ty1) / 2.0, (tz0 + tz1) / 2.0))
+             .rect(sy + 2 * LIP_LEAD, sz + 2 * LIP_LEAD).extrude(LIP_LEAD, taper=45))
+    # THE SLOT IS CUT FROM THE ENDPLATE AS WELL AS FROM THE LIP'S BLOCK (2026-12-10: the endplate's own plastic
+    # stood in it, 12.6 mm3 of the lid's tab inside the endplate): direct_bench cuts `slot` before it adds `lip`
+    slot = slot.union(mouth)
+    return slot if cut_only else lip.cut(slot)
+
+
+R2_NOTCH = (4.5, 3.0, 1.2)       # the board's -Y edge notch: its middle from the board's centre line, width, depth
+R2_PAD, R2_PAD_D = 0.30, 7.0    # the head's seat, this far under TZ: it sets how far the tip comes up
+R2_HEAD_D = 6.5                 # the bore the M3 cap head (5.5) goes up, from the panel's underside
 
 
 POCKET_CLR = 0.4
@@ -308,6 +336,8 @@ def _r2_boxes(heights: bool = False) -> list:
         g["outline_mm"][1] - (OPT_R2_Y[1] - OPT_R2_Y[0])) < 0.01, "R2's outline is not OPT_R2_X / OPT_R2_Y"
     boxes = []
     for f in g["footprints"]:
+        if f["ref"] == "J4":                     # the header has its own pocket (j4_slot), in the panel and the endplate
+            continue
         if f["side"] == "B" and f.get("fab"):
             from .board_geom import _HEIGHT
             boxes.append(tuple(f["fab"]) + (_HEIGHT.get(f["fpid"], _R2_CHIP_H.get(f["fpid"], PLINTH_TOP - TZ)),))
@@ -372,10 +402,28 @@ def r2_seat_cut(xj: float) -> cq.Workplane:
     px1, py0, py1 = r2_pocket()
     if px1 > xj:
         cut = cut.union(DK._box(xj - 1.0, px1, py0, py1, TZ, PLINTH_TOP + 0.01))
+    # TRIAL 2026-12-09: the turned header's socket overhangs the board's +X edge: its pocket goes on into the endplate
+    from . import ui_panel as UP
+    sx0, sx1, sy0, sy1 = j4_slot()
+    zf = _j4_socket_z() - UP.IDC_BODY_M - UP.IDC_GAP - UP.IDC_COVER_M - 0.5
+    if sx1 > xj:
+        cut = cut.union(DK._box(xj - 1.0, sx1, sy0, sy1, zf, PLINTH_TOP + 0.01))
+        rw = 2 * OPT_J4_N * 0.635 / 2.0 + 0.5
+        if OPT_J4_XY[0] + rw > xj:
+            # THE RIBBON'S GROOVE RUNS DOWN TO WHERE THE ENDPLATE ENDS (2026-12-10): the ribbon lies in X here, its
+            # +X edge strip past the joint face, and a flat ribbon cannot step sideways, so the strip needs its way
+            # down the endplate's -X face as far as the plastic goes (solid from BZ - 3 to about -38.5 at this Y).
+            cut = cut.union(DK._box(xj - 1.0, OPT_J4_XY[0] + rw, j4_ribbon_exit()[1] - UP.RIBBON_T / 2.0 - 0.5, sy1, R2_RIBBON_Z, zf + 0.01))
+    # the panel's -Y TOOTH (r2_mount) stands past the joint face in the board's notch: its room, SEAT_CLR round it
+    tx_ = (OPT_R2_X[0] + OPT_R2_X[1]) / 2.0 + R2_NOTCH[0] + R2_NOTCH[1] / 2.0 - 0.1
+    if tx_ > xj:
+        cut = cut.union(DK._box(xj - 1.0, tx_ + SEAT_CLR, by0 - 1.2 - SEAT_CLR, by0 + R2_NOTCH[2] - 0.15 + SEAT_CLR,
+                                TZ - 0.02, PLINTH_TOP + 0.01))
     assert bx1 - max(px1, xj) >= POCKET_LEDGE, "R2's seat on the endplate is %.2f wide" % (bx1 - max(px1, xj))
     return cut
 
 
+R2_RIBBON_Z = -39.5             # the ribbon groove's foot: just under the endplate's solid at the header's Y
 SEAT_CLR = 0.30                 # the board's +X edge to the endplate's step, and its ends to the band's
 
 
@@ -435,12 +483,13 @@ J4_BODY = (3.41, 12.70)                         # the footprint's F.Fab body, ac
 J4_PLASTIC = 1.30                               # HX PZ1.27: 5.3 off the board, 4.0 of pin past its plastic
 SLOT_WEB = D.MIN_WALL_2P                        # the plinth's wall either side of the slot
 SLOT_CLR = 0.5                                  # socket to slot, along Y
-OPT_J4_XY = (-26.46, 54.0)                      # J4's body centre, instrument mm (R2, lead 2026-12-01)
+OPT_J4_XY = (-23.08, 52.14)   # TRIAL 2026-12-09 (bronner, owner: turn the header, last at +Y); was (-26.46, 54.0), rows along Y
+_OLD_J4_XY = (-26.46, 54.0)                      # J4's body centre, instrument mm (R2, lead 2026-12-01)
 OPT_R2_EXT = 1.6                                # R2's reach -X over the neighbouring panel (elec/optical_board.py EXT_X;
                                                 # 10.0 -> 1.6, the narrow board, bronner 2026-12-02)
-OPT_R2_EP = 3.25                                # ...and +X over the bridge endplate (r2_seat_cut)
+OPT_R2_EP = 4.55                                # ...and +X over the bridge endplate (r2_seat_cut)
 OPT_R2_X = (-32.16 - OPT_R2_EXT, -20.75 + OPT_R2_EP)   # R2's board: 16.26 wide
-OPT_R2_Y = (-54.5, 70.0)                        # 5.5 / 3.5 past the old ends (-49.0, +64.5) for the two locating
+OPT_R2_Y = (-52.8, 63.54)                       # 5.5 / 3.5 past the old ends (-49.0, +64.5) for the two locating
                                                 # holes (elec/optical_board.py MOUNT_EXT, bronner 2026-12-03)
 
 
@@ -450,15 +499,15 @@ def j4_socket_len() -> float:
 
 
 def j4_slot() -> tuple:
-    """(x0, x1, y0, y1) of the ribbon slot through the plinth and the panel."""
-    x0, x1 = optical_x()
-    ya, _ = _DB.ep_raised_y()
-    sx0, sx1 = x0 + SLOT_WEB, x1 - SLOT_WEB
-    sy0 = OPT_J4_XY[1] - j4_socket_len() / 2.0 - SLOT_CLR
-    sy1 = sy0 + j4_socket_len() + 2.0 * SLOT_CLR
-    wl = DK.walls()
-    assert wl["b0"] + SLOT_WEB < sy0 and sy1 < wl["b1"] - SLOT_WEB, (
-        "the J4 slot reaches a side rail: move the header, not the rail", (sy0, sy1), wl)
+    """(x0, x1, y0, y1) of the ribbon slot through the plinth and the panel. TRIAL 2026-12-09: the header's rows run
+    along X (the socket is 16.89 that way, wider than this panel: the neighbouring panel and the endplate need a
+    notch each, NOT DRAWN), and the ribbon leaves toward +Y, then down."""
+    from . import ui_panel as UP
+    cx, cy = OPT_J4_XY
+    L, r = j4_socket_len(), UP.IDC_BODY_R
+    sx0, sx1 = cx - L / 2.0 - SLOT_CLR, cx + L / 2.0 + SLOT_CLR
+    sy0 = cy - r / 2.0 - SLOT_CLR
+    sy1 = j4_ribbon_exit()[1] + UP.RIBBON_T / 2.0 + SLOT_CLR
     return sx0, sx1, sy0, sy1
 
 
@@ -484,36 +533,33 @@ def j4_ribbon_exit() -> tuple:
     """Where the ribbon leaves the panel's underside, down into the body cavity."""
     from . import ui_panel as UP
     cx, cy = j4_centre()
-    return cx + UP.IDC_BODY_R / 2.0 + 1.0 + UP.RIBBON_T / 2.0, cy, BZ
+    return cx, cy + UP.IDC_BODY_R / 2.0 + 1.0 + UP.RIBBON_T / 2.0, BZ
 
 
 def j4_ribbon_in_slot() -> float:
-    """The ribbon's length from the socket to the panel's underside: out +X, then down."""
+    """The ribbon's length from the socket to the panel's underside: out +Y, then down."""
     from . import ui_panel as UP
-    cx, _ = j4_centre()
-    return (j4_ribbon_exit()[0] - (cx + UP.IDC_BODY_R / 2.0)) + (_j4_socket_z() - UP.IDC_CABLE_M - BZ)
+    _, cy = j4_centre()
+    return (j4_ribbon_exit()[1] - (cy + UP.IDC_BODY_R / 2.0)) + (_j4_socket_z() - UP.IDC_CABLE_M - BZ)
 
 
 def j4_parts() -> list:
-    """J4's plastic under the stand-in, the IDC socket on it, and the ribbon down the slot."""
+    """J4's plastic under the stand-in, the IDC socket on it, and the ribbon down the slot (rows along X)."""
     from . import ui_panel as UP
     cx, cy = j4_centre()
-    bx, by = J4_BODY
+    by, bx = J4_BODY
     hdr = DK._box(cx - bx / 2, cx + bx / 2, cy - by / 2, cy + by / 2, PLINTH_TOP - J4_PLASTIC, PLINTH_TOP)
     L, r = j4_socket_len(), UP.IDC_BODY_R
     zm = _j4_socket_z()
-    sock = DK._box(cx - r / 2, cx + r / 2, cy - L / 2, cy + L / 2, zm - UP.IDC_BODY_M, zm)
+    sock = DK._box(cx - L / 2, cx + L / 2, cy - r / 2, cy + r / 2, zm - UP.IDC_BODY_M, zm)
     zc = zm - UP.IDC_BODY_M - UP.IDC_GAP
-    sock = sock.union(DK._box(cx - r / 2, cx + r / 2, cy - L / 2, cy + L / 2, zc - UP.IDC_COVER_M, zc))
-    # the ribbon: out of the body/cover gap toward +X, then straight down the slot past the panel
+    sock = sock.union(DK._box(cx - L / 2, cx + L / 2, cy - r / 2, cy + r / 2, zc - UP.IDC_COVER_M, zc))
+    # the ribbon: out of the body/cover gap toward +Y, then straight down the slot past the panel
     w, t = 2 * OPT_J4_N * 0.635, UP.RIBBON_T
     zr = zm - UP.IDC_CABLE_M
-    xe = j4_ribbon_exit()[0]
-    rib = DK._box(cx + r / 2, xe + t / 2, cy - w / 2, cy + w / 2, zr - t / 2, zr + t / 2)
-    rib = rib.union(DK._box(xe - t / 2, xe + t / 2, cy - w / 2, cy + w / 2, BZ - 6.0, zr + t / 2))
-    sx0, sx1, sy0, sy1 = j4_slot()
-    assert sx0 < cx - r / 2 and xe + t / 2 < sx1 and sy0 < cy - L / 2 and cy + L / 2 < sy1, (
-        "J4's socket or ribbon does not fit its slot")
+    ye = j4_ribbon_exit()[1]
+    rib = DK._box(cx - w / 2, cx + w / 2, cy + r / 2, ye + t / 2, zr - t / 2, zr + t / 2)
+    rib = rib.union(DK._box(cx - w / 2, cx + w / 2, ye - t / 2, ye + t / 2, BZ - 6.0, zr + t / 2))
     return [("optical_j4", hdr), ("optical_idc", sock), ("optical_idc_ribbon", rib)]
 
 

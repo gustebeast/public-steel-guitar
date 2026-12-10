@@ -101,12 +101,14 @@ FIRMWARE_NOTES = (
     "U3 emitter enables, strings 1-10 in order: P00, P01, P03, P04, P06, P07, P17, P16, P14, P13 (high = on; "
     "pulled down, so every emitter is off until the port is written). P12 = SHDNZ of all five converters "
     "(drive low to shut them down; left as an input it releases 10 ms after the 3.3 V rail; one converter "
-    "sleeps by its own I2C register). P11 = emitter rail enable (high = on; pulled down). P02, P05, P10, "
+    "sleeps by its own I2C register); the same line enables the emitter rail's regulator, so the rail is up "
+    "whenever the converters are awake. P02, P05, P10, P11, "
     "P15 are spare (P15 is tied to ground on the board: an input, or low): set the open ones as outputs driven low at start-up (as each converter's unused "
     "GPIO1, by its GPIO register)",
     "Emitter rail: V = 4.62 - 1.11 x Vdac (U5 on 3.3 V). Emitter current = (V - 1.35) / 51 ohm: "
     "about 62 mA at Vdac 0, 0 below about 1.3 V of rail (Vdac 3.0 V). The DAC powers up at mid-scale "
-    "from its EEPROM (about 30 mA) with the rail still disabled",
+    "from its EEPROM (a rail of about 2.8 V, 30 mA an emitter) and the rail comes up with SHDNZ, 10 ms after "
+    "the 3.3 V rail: no emitter lights until its own enable is written",
     "TWO MODES, firmware's choice. STEADY: hold OPT_EMIT high, converters at 48 or 96 kHz with channel "
     "gain up (the 1 uF coupling blocks the resting level): the quiet mode, but room light that flickers in "
     "the infrared (incandescent, halogen) comes through. SWITCHED: R1's lock-in below, immune to room "
@@ -114,7 +116,7 @@ FIRMWARE_NOTES = (
     "The gate OPT_EMIT is 48 kHz, 50 %, locked to FSYNC (R1's lock-in). Level can also be trimmed by "
     "the gate's on-time: the fundamental goes as sin(pi x duty)",
     "A stuck-high gate with the rail at maximum puts 0.20 W in each 0.25 W ballast and 84 mW in "
-    "each emitter (160 mW rating): no damage, but firmware should drop P11 when it stops the gate",
+    "each emitter (160 mW rating): no damage, but firmware should drop the emitter enables when it stops the gate",
 )
 
 
@@ -242,14 +244,13 @@ def optical_board():
     # U4's feedback node gets a third resistor from the DAC: V = 0.8 (1 + R1/R2) + (0.8 - Vdac) R1/R3
     # = 4.62 - 1.11 Vdac with 30k / 8k2 / 27k. The regulator's own loop does the regulating; the
     # DAC only moves its set point.
-    led_adj, dac_out, led_en = Net("LED_ADJ"), Net("LED_DAC"), Net("LED_EN")
+    led_adj, dac_out = Net("LED_ADJ"), Net("LED_DAC")
     u4 = _named("U4", "AP7361C-Y5-13", "emitter rail regulator, adjustable, 1 A (LCSC C507885; tab = GND)",
                 "Package_TO_SOT_SMD:SOT-89-5", LDOADJ_PINS)
     v5 += u4["IN"]
     gnd += u4["GND"]
     vled += u4["OUT"]
     led_adj += u4["ADJ"]
-    led_en += u4["EN"]
     _cap("C9", "10uF", "U4 input", v5, gnd, C0603)
     for k in range(3):
         # the 10 V part (2026-12-01): the 6.3 V one stood at 82 % of its rating on a 4.74 V rail
@@ -259,7 +260,6 @@ def optical_board():
     _res("R60", "30k 1%", "emitter rail feedback, top", vled, led_adj)
     _res("R61", "8k2 1%", "emitter rail feedback, bottom", led_adj, gnd)
     _res("R62", "27k 1%", "the DAC's arm into the feedback node", dac_out, led_adj)
-    _res("R63", "100k", "emitter rail off until the expander says so", led_en, gnd)
     u5 = _named("U5", "MCP4725A0T-E/CH", "12-bit I2C DAC: the emitter rail's set point (LCSC C144198, "
                 "address 0x60)", SOT236, DAC_PINS)
     dac_out += u5["VOUT"]
@@ -282,7 +282,6 @@ def optical_board():
     sda += u3["SDA"]
     Net("U3_INT_NC").connect(u3["INT"])
     _cap("C14", "100nF", "U3 supply bypass", v3d, gnd)
-    led_en += u3["P11"]
     u6 = _named("U6", "TCA9543APWR", "2-channel I2C switch: converters U15-U18 on channel 0, U14 on "
                 "channel 1 (LCSC C2653307, address 0x70)", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", SW_PINS)
     v3d += u6["VCC"], u6["RESET"], u6["INT0"], u6["INT1"]
@@ -410,10 +409,15 @@ def optical_board():
     shdnz += u3["P12"]
     _res("Rs11", "10k", "converters' SHDNZ pull-up", shdnz, v3d)
     _cap("Cs19", "1uF", "SHDNZ release delay: 10 ms after the logic rail (SBAS993B Fig 169)", shdnz, gnd)
-    for port in ("P02", "P05", "P10"):
+    # THE EMITTER RAIL'S ENABLE IS THIS LINE TOO (2026-12-09, the six-layer board): its own line from the
+    # expander (LED_EN, P11, with a 100k pull-down R63) was 107 mm from one end of the board to the other and
+    # the one net six layers had no room for. Converters awake = rail on, the same sense; the emitters stay
+    # off at power-up by their own enables' pull-downs, and firmware still has those, the DAC and this line.
+    shdnz += u4["EN"]
+    for port in ("P02", "P05", "P10", "P11"):
         Net("U3_%s_NC" % port).connect(u3[port])
     # P15 IS GROUNDED (2026-12-03): the ground via for string 10's gate parts (Cg10A, Rk10A) stands in this
-    # spare pin's land, the one spot there that is clear on all eight layers. An input at reset, so a grounded
+    # spare pin's land, the one spot there that is clear on every layer. An input at reset, so a grounded
     # pin draws nothing; FIRMWARE: leave P15 an input or drive it LOW, never high.
     gnd += u3["P15"]
     adcs = []
@@ -496,7 +500,7 @@ def optical_board():
 # column plan is in tools/prelay/narrow_place.py, which wrote it).
 # Board frame: centre origin, +X = instrument +X, +Y = instrument +Y.
 EXT_X = 1.6
-OVER_ENDPLATE = 3.25
+OVER_ENDPLATE = 4.55        # TRIAL 2026-12-09 (was 3.25): 0.5 short of the bridge bearing
 BOARD_X = (-32.16 - EXT_X, -20.75 + OVER_ENDPLATE)
 # THE MOUNT (quality A35, owner 2026-12-03: "placement is critical ... if we can't get well defined
 # plastic retention we may need two screws"). A pocket round the outline cannot hold it: the routed
@@ -508,7 +512,7 @@ BOARD_X = (-32.16 - EXT_X, -20.75 + OVER_ENDPLATE)
 # same at both, so the board's centre, and every coordinate laid in its frame, stays where it was.
 # The -Y end is under the picking hand, which is why the board did not grow there before (above):
 # 5.5 of board and a lid ear is what the mount costs there (brenner: only the plinth is past it).
-MOUNT_EXT = 5.5                   # past the old -Y end: a 3.00 hole with 1.25 of board either side
+MOUNT_EXT = 3.8                   # past the old -Y end: a 3.00 hole with 1.25 of board either side
 # THE +Y END IS 2.0 SHORTER (owner 2026-12-04: "for the screw that holds the comb we should move that to
 # the +y side so we can keep the -y side more clear for the picking hand"). The lid's one screw stands
 # outside the board at +Y and needs 8.2 mm of plastic there (branner: seat gap, wall, insert, wall)
@@ -522,7 +526,7 @@ MOUNT_EXT = 5.5                   # past the old -Y end: a 3.00 hole with 1.25 o
 # (Samtec FFSD, 2.05 longer than the header at each end): at instrument y 65.25 the screw's insert would have
 # opened into the socket's end. The board ends at instrument y 70.0 again and the hole is at 67.25, 2.75 from
 # the end. The board's centre moves 1.0 back toward +Y: placement and pre-laid copper shifted -1.0 in y that day.
-MOUNT_EXT_PY = 5.5                # past the old +Y end
+MOUNT_EXT_PY = -0.96                # past the old +Y end
 MOUNT_HOLE_D = 3.00               # the -Y slot's width: 3.00 for a 2.80 printed pin (brenner)
 # THE +Y HOLE TAKES THE LID'S M3 (owner 2026-12-09: "instead of a plastic nub and then an M3 further +y ... just have
 # the M3 go through the board directly"). One screw through the lid's ear, this hole and into the insert in the
@@ -531,14 +535,17 @@ MOUNT_HOLE_D = 3.00               # the -Y slot's width: 3.00 for a 2.80 printed
 # always passes and the board has at most 0.14 of play a side on it (the printed pin had 0.10 plus its print error).
 # Nothing but ground pour within 3.2 mm of its centre on any layer (read from run ob198 before the move).
 MOUNT_SCREW_D = 3.10
-MOUNT_SLOT_L = 4.0                # the -Y slot along Y: +-0.5 for the pins' spacing over 119 mm
+MOUNT_SLOT_L = 3.5                # the -Y slot along Y. 4.0 until 2026-12-10: on the short board the port expander's
+#                                   lands stood 0.01 mm from a 4.0 slot's +Y end. It is the lid screw's clearance
+#                                   now (the edge notch locates), 3.4 wide, so +-0.25 along Y matches +-0.2 across
 OLD_Y = (-49.0, 64.5)
 BOARD_Y = (OLD_Y[0] - MOUNT_EXT, OLD_Y[1] + MOUNT_EXT_PY)
 ORIGIN_INSTRUMENT = ((BOARD_X[0] + BOARD_X[1]) / 2.0, (BOARD_Y[0] + BOARD_Y[1]) / 2.0)
 SENSOR_X = -28.0
 _HY = (BOARD_Y[1] - BOARD_Y[0]) / 2.0
-MOUNT_PIN_XY = (0.0, round(_HY - 2.75, 3))            # board frame: the round hole, +Y end
-MOUNT_SLOT_XY = (0.0, round(-_HY + 2.75, 3))         # ...and the slot's centre, -Y end
+PIN_INSTRUMENT_Y = 60.74       # TRIAL: the +Y pin hole, -Y of the turned ribbon header (owner 2026-12-09)
+MOUNT_PIN_XY = (0.0, round(PIN_INSTRUMENT_Y - ORIGIN_INSTRUMENT[1], 3))            # board frame: the round hole, +Y end
+MOUNT_SLOT_XY = (0.0, round(-_HY + 2.6, 3))         # ...and the slot's centre, -Y end
 
 
 def _slot(cx, cy, d, length, n=8):
@@ -552,7 +559,17 @@ def _slot(cx, cy, d, length, n=8):
             "rects": [[cx - r - 0.35, cy - length / 2.0 - 0.35, cx + r + 0.35, cy + length / 2.0 + 0.35]]}
 
 
-MOUNT_SLOT = _slot(MOUNT_SLOT_XY[0], MOUNT_SLOT_XY[1], MOUNT_HOLE_D, MOUNT_SLOT_L)
+MOUNT_SLOT = _slot(MOUNT_SLOT_XY[0], MOUNT_SLOT_XY[1], MOUNT_HOLE_D + 0.4, MOUNT_SLOT_L)
+# TRIAL 2026-12-09: THE -Y END IS LOCATED BY A NOTCH IN THE BOARD'S END EDGE on a printed tooth of the plinth (the
+# owner's "C cut out at the board edge", used for the locator: it costs no length). The screw's slot above is then
+# plain clearance (3.4 wide). The tooth stops the board turning about the +Y pin; open toward -Y, so the 106 mm
+# between the two takes no tolerance.
+NOTCH_X, NOTCH_W, NOTCH_D = 4.5, 3.0, 1.2        # board frame: its middle, width, depth
+_HXB = (BOARD_X[1] - BOARD_X[0]) / 2.0
+OUTLINE_POLY = [[-_HXB, -_HY], [NOTCH_X - NOTCH_W / 2.0, -_HY], [NOTCH_X - NOTCH_W / 2.0, -_HY + NOTCH_D],
+                [NOTCH_X + NOTCH_W / 2.0, -_HY + NOTCH_D], [NOTCH_X + NOTCH_W / 2.0, -_HY], [_HXB, -_HY],
+                [_HXB, _HY], [-_HXB, _HY]]
+OUTLINE_POLY = [[round(x, 4), round(y, 4)] for x, y in OUTLINE_POLY]
 STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9.3635 * k for k in range(5))
 # THE STRING IS 4.0 mm ABOVE THE BOARD TOP, AND THE PHOTODIODES 3.05 OUT (2026-12-01, 3-D ray trace,
 # scratchpad optray3d/). At 2.2 mm / 3.6 mm -- the first R2 geometry -- both signals pass through
@@ -562,7 +579,7 @@ STRING_Y = tuple(4.682 + 9.3635 * k for k in (4, 3, 2, 1, 0)) + tuple(-4.682 - 9
 # 2.9-3.1; at 3.05 the lands clear the emitter hole's ring by 0.24 and the next string's by 0.33.
 STRING_GAP = 4.0
 PD_OFFSET = 3.05         # photodiode centre from its string's line, along Y; one number, every string
-J4_INSTRUMENT = (-26.46, 54.0)
+J4_INSTRUMENT = (ORIGIN_INSTRUMENT[0] + 1.9, 52.14)   # TRIAL: turned 90 degrees, last at the +Y end
 def _prelaid_list(key):
     """a list out of the pre-lay file (none without the file)"""
     path = os.environ.get("OPTICAL_PRELAID", os.path.join(_ELEC_DIR, "optical_board_prelaid.json"))
@@ -593,8 +610,9 @@ BOARD_NOTES = {
     "silk_mark_in_body": {"J4": "the header fills the trench's width: no site beside way 1 outside its own courtyard"},
     "outline_mm": (round(BOARD_X[1] - BOARD_X[0], 3), round(BOARD_Y[1] - BOARD_Y[0], 3)),
     # the two locating holes, on the board's centre line, 2.75 in from each end
-    "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_SCREW_D}],
+    "cutouts": [{"xy": MOUNT_PIN_XY, "d": MOUNT_HOLE_D}],
     "outline_slots": [MOUNT_SLOT],
+    "outline_poly": OUTLINE_POLY,
     "mounting": {
         "into": "the optical panel's plinth, flat, with its +X strip on the +X endplate's seat "
                 "(src/deck_v2_region.py); the comb lid on top (src/optical_comb.py)",
@@ -624,18 +642,22 @@ BOARD_NOTES = {
     "j4_xy": [round(J4_INSTRUMENT[0] - ORIGIN_INSTRUMENT[0], 3), round(J4_INSTRUMENT[1] - ORIGIN_INSTRUMENT[1], 3)],
     "trench": {"x": [round(-30.66 - ORIGIN_INSTRUMENT[0], 3), round(-22.25 - ORIGIN_INSTRUMENT[0], 3)], "end_margin": 2.0,
                "max_height": 2.5},
-    # EIGHT LAYERS (owner 2026-12-02: "We can go with 8 layers"; six was 2026-12-01). On six the four
-    # signal layers closed every signal net only with the rails fenced in behind them, and long rail
-    # runs borrowed from the +3V3A plane's layer cut that plane into islands (run ob71: 34 open).
-    # JLCPCB's quote page, 10 boards of this size, 2026-12-02: $36.40 on six, $103.30 on eight.
+    # SIX LAYERS (owner 2026-12-09: "get the board routed with only 6 layers", after eight since 2026-12-02).
+    # What made six close: the ten emitter enables -- static lines, a third of the eight-layer board's inner
+    # copper -- run in the +X strip of the +3V3A plane's own layer, where no part draws from that plane (every
+    # +3V3A pin is at board x < 4; the strip is x >= 4.2, over the endplate's seat), and the board is 1.3 mm
+    # wider there. JLCPCB's quote page, 10 boards of this size, 2026-12-02: $36.40 on six, $103.30 on eight.
     #   F.Cu  parts, the summing nodes, short signals     In1  GND plane
     #   In2   signals                                      In3  signals
-    #   In4   the rails as wide tracks: emitter supply and row return, +3V3D, +5V, MID
-    #   In5   signals / rails overflow                     In6  +3V3A plane (amplifiers, AVDD)
-    #   B.Cu  emitters, switches, signals, GND pour
-    "layers": 8,
-    "zones": [["GND", "F.Cu", 0.2], ["GND", "In1.Cu", 0.2], ["+3V3A", "In6.Cu", 0.2], ["GND", "B.Cu", 0.2]],
-    "plane_layers": ["In1.Cu", "In6.Cu"],
+    #   In4   +3V3A plane; in its +X strip the emitter enables
+    #   B.Cu  emitters, amplifiers, converters, signals, GND pour
+    # Both faces lie 0.1 mm from a plane (JLC06161H-3313: 0.10 / 0.55 / 0.11 / 0.55 / 0.10), so the summing
+    # nodes on F and the amplifiers' and converters' pins on B are screened from the two signal layers.
+    "layers": 6,
+    "zones": [["GND", "F.Cu", 0.2], ["GND", "In1.Cu", 0.2], ["+3V3A", "In4.Cu", 0.2], ["GND", "B.Cu", 0.2]],
+    # In4 is NOT declared a plane layer: the flow's router leaves a declared plane's tracks out of its picture,
+    # and read the enables there as unrouted. It is a signal layer that carries the +3V3A pour.
+    "plane_layers": ["In1.Cu"],
     "stitch_nets": ["GND"],
     # 0.2 mm pour to other copper: 414 signal vias stand in the ground plane, and at 0.3 their rings merge into
     # six slots over 4 mm (longest 7.2); at 0.2 none is over 3.4 (measured 2026-12-03)
@@ -648,8 +670,13 @@ BOARD_NOTES = {
     # the pre-lay file's "pour_only" lands (narrow board, 2026-12-03): ground lands of top-side parts with no
     # via site beside them -- the sunlight drains' gate dividers and gate capacitors (300k, and a filter
     # capacitor behind 120k), the emitter enables' 100k pull-downs, all over or beside the via-free +X edge
-    # corridor, and four more over the ribbon header's lands (R35, R38, R63, Q1.2). Microamp loads (R35: the
+    # corridor, and four more over the ribbon header's lands (R35, R38, Q1.2). Microamp loads (R35: the
     # MID divider's 1.6 mA); they reach ground through the top pour, which runs unbroken down the corridor.
+    # Six layers (2026-12-09) adds: the B siblings of those gate dividers and capacitors (the enables' lanes on
+    # In4 take the via sites under them); U11.2, the MID buffer's supply return (0.5 mA, on the top pour); and
+    # J4.3 / J4.5, two of the ribbon header's eight ground pins, whose lands lie in the back pour between
+    # pins that keep their vias (7, 13, 15, 17, 20). The board's own connectivity check still has to find
+    # every one of them joined.
     "stitch_exceptions": ("J4.10",) + _prelaid_list("pour_only")
     # pads whose stitching site the pre-laid tracks crowd: the pre-lay file carries each one's own
     # stub and ground via (copied from the placed board it was drawn on) and lists the pads
@@ -665,7 +692,7 @@ BOARD_NOTES = {
         "soldermask": "black, as R1 -- functional: less of the emitter's light comes back off the board "
                       "into the photodiodes. Keep src/board_geom.MASK in step.",
         "silkscreen": "white (default)",
-        "finish": "ENIG (the page opens on OSP; HASL is not offered on eight layers). 17-19 USD on ten boards.",
+        "finish": "ENIG (the page opens on OSP; both HASL choices are greyed out for this board, read 2026-12-10, and would not be wanted: fine-pitch lands and filled vias). 17-19 USD on ten boards.",
         "min_via": "0.2 mm / (0.3 / 0.35 mm) -- REQUIRED: 529 of the vias are 0.2 mm holes in 0.45 lands. The page "
                    "opens on 0.3 mm and then adds its 4-wire Kelvin test by itself (about 36 USD the pair on ten).",
         "via_covering": "Epoxy Filled & Capped (POFV) -- REQUIRED: sixteen-odd ground and supply vias stand in solder lands (quality.fab via_in_pad); open, they wick the joint. No charge at JLCPCB on six layers and over.",
@@ -728,7 +755,7 @@ QUALITY = {
             "audio clocks and data": "SAI_",
             "I2C": {"nets": "I2C2_|ADC_S[CD][AL]\\d", "max_len": 5.0,
                     "why": "runs at set-up only, idle while sampling"},
-            "static enables": {"nets": "EMIT_EN|SHDNZ|LED_EN$", "max_len": 40.0,
+            "static enables": {"nets": "EMIT_EN|SHDNZ", "max_len": 40.0,
                                "why": "set once and held while sampling: no edge to couple"},
         },
     }],
@@ -745,7 +772,7 @@ QUALITY = {
         + [{"net": "+5V_A", "from": "R64.2", "to": ["U8.1", "U9.1"], "amps": 0.2},
            # THE 3.3 V RAILS ARE DECLARED PER LOAD, each at what that pin draws (2026-12-01). As one
            # path at the rail's total, the router sized every pin's track for the whole 0.18 A over
-           # 100 mm at a 50 mV drop -- about 0.4 mm to each of 51 pins on a rail that is a PLANE (In6)
+           # 100 mm at a 50 mV drop -- about 0.4 mm to each of 51 pins on a rail that is a PLANE (In4 since six layers)
            # -- and the board went from 11 open to 29. Converter AVDD 25 mA (SBAS993B p.107: over
            # 23), a dual amplifier 1.1 mA, a drain 1.6 mA in full sun, IOVDD 0.1 mA (p.10).
            {"net": "+3V3D", "from": "U8.5", "to": ["U3.21", "U5.3", "U6.14"], "amps": 0.01},
@@ -777,6 +804,7 @@ QUALITY = {
     "unconnected": dict(
         {"U3.3": "XL9535 P02, spare port pin: firmware sets the four spares as outputs driven low (FIRMWARE_NOTES)",
          "U3.6": "XL9535 P05, spare port pin (as P02)", "U3.10": "XL9535 P10, spare port pin (as P02)",
+         "U3.11": "XL9535 P11, spare since 2026-12-09 (was LED_EN; the emitter regulator's enable is SHDNZ now)",
          "U3.22": "XL9535 INT, an open-drain output: nothing on this board changes an input",
          "U6.11": "TCA9543A INT, an open-drain output: no interrupt is routed through the switch",
          "U8.4": "the maker's NC pin", "U9.4": "the maker's NC pin"},
@@ -865,16 +893,14 @@ QUALITY["manual"] = dict(optical_manual.MANUAL)
 # capped, as brain_board's are: JLCPCB does that on six layers and over at no charge, and the cell has no
 # other site for them (tools/prelay/cell_pre.py).
 QUALITY["fab"] = dict(QUALITY.get("fab") or {}, via_in_pad=True)
-# A15: six nets run on In5, 0.1 mm over the +3V3A plane on In6 (bypassed to ground at every converter and
-# amplifier). The rule reads the nearest GROUND copper, which for In5 is the back pour two layers down, cut by
-# the +3V3D trunk and the parts there; the plane these tracks actually return in is In6, sampled present under
-# each stretch (SAI_SD1, the only megahertz line of the six: unbroken over its whole run). The three EMIT_EN
-# are static enables, ADC_SCL0 is 400 kHz I2C, SAI_FS the 48 kHz frame. Figures = the crossings measured on
-# the board of 2026-12-03 (scratch a15.py).
-_IN5 = "In5 track over the unbroken +3V3A plane on In6; the rule measures the back pour two layers away"
-QUALITY["return_slot_ok"] = {n: {"mm": mm, "why": _IN5 + w} for n, mm, w in (
-    ("SAI_SD1", 11.76, ""), ("SAI_FS", 7.24, " (48 kHz frame)"), ("EMIT_EN5", 5.82, " (static enable)"),
-    ("EMIT_EN4", 5.78, " (static enable)"), ("EMIT_EN2", 5.60, " (static enable)"), ("ADC_SCL0", 5.11, " (400 kHz I2C)"))}
+# A15 (six layers, 2026-12-10): the eight-layer board's In5 waivers went with In5. What is declared here is
+# written from the routed board's own measurement and names static lines only (the emitter enables in their
+# In4 lanes beside the +3V3A pour); a clocked line that straddles a cut is re-laid, not declared.
+_EN_LANE = ("a static emitter enable (set once by the port expander, no edge in service) in its In4 lane beside "
+            "the +3V3A pour; the rule measures it against the bottom face's ground pour, which the parts there "
+            "break up. Every clocked line on this board measures under 1.5 mm")
+QUALITY["return_slot_ok"] = {n: {"mm": mm, "why": _EN_LANE} for n, mm in (
+    ("EMIT_EN4", 20.01), ("EMIT_EN1", 18.82), ("EMIT_EN7", 10.77))}
 # A16: the converters' address straps (ADDR1 15, ADDR0 16) are tied to IOVDD itself where they are high
 QUALITY["pin_volts"] = {"U1[4-8].1[56]": {
     "max": 3.6, "src": "TI SBAS993B p.6: digital input (except INxP_GPIx) 0 .. IOVDD recommended, IOVDD 3.6 max "

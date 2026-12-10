@@ -362,6 +362,10 @@ def boards() -> list:
             oc = OC.parts()
             out.append(("optical_comb", made_of(pose(oc["comb"], *at), "pctg-black")))
             out.append(("optical_filter", made_of(pose(oc["filter"], *at), "glass")))
+            # the lid's two hidden square nuts and the M3 x 8 that come up into them from under the plinth
+            for i, (n, sc) in enumerate(zip(oc["nuts"], oc["screws"])):
+                out.append(("optical_lid_nut_%d" % i, made_of(pose(n, *at), "steel")))
+                out.append(("optical_lid_screw_%d" % i, made_of(pose(sc, *at), "steel")))
         # the ribbon headers' IDC sockets and a stub of each ribbon (src/ribbon_socket.py)
         from . import ribbon_socket as RS
         rs = RS.parts(b)

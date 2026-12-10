@@ -3880,11 +3880,13 @@ def _endplate(rods: bool = True, only: int = None, bench: bool = False,
     for ys0, ys1 in ((y0 - 1.0, ya), (yb, y1 + 1.0)):
         w = w.cut(box_at(xe - xj + 2, ys1 - ys0, EP_TOP + 1 - _DK.TZ, x=(xj + xe) / 2,
                          y=(ys0 + ys1) / 2, z=(_DK.TZ + EP_TOP + 1) / 2))
+    from . import deck_v2_region as _VR
     if only is None:
         w = w.cut(_ob_pocket())                                  # the brain board
-        # optical R2's SEAT: the board reaches over the endplate (deck_v2_region.r2_seat_cut)
-        from . import deck_v2_region as _VR
+        # optical R2's SEAT: the board reaches over the endplate (deck_v2_region.r2_seat_cut): the seat, the pocket,
+        # the header's socket, the ribbon's groove down the joint face and the panel's -Y tooth (2026-12-10)
         w = w.cut(_VR.r2_seat_cut(xj))
+    w = w.cut(_VR.r2_ep_lip(cut_only=True)).union(_VR.r2_ep_lip())                # TRIAL 2026-12-09 (bronner): the lip over the optical lid's +X tab
     from . import body_adapter_v2 as _BA                         # the +X adapters' sockets
     w = w.cut(_BA.end_cut(1))
     return w

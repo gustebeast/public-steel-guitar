@@ -61,6 +61,7 @@ _FINISH = [(re.compile(rx), finish) for rx, finish in _motor_rules() + (
     (r"screw$|screw_(top|bottom)$|washer$|spring$|_dowel$|_rod$|^leadscrew$|_m4_(key|mid)$"
      r"|^ui_shaft$|^ui_display$", "steel"),
     (r"^output_panel_term_metal$", "steel"),      # J8's screws and pins
+    (r"^optical_lid_(nut|screw)$", "steel"),      # the optical lid's hidden square nut and its M3 x 8 (src/optical_comb.py)
     (r"^nut_plate$", "steel"),                    # laser-cut 304 (its PARTS row is steel/, not a filament)
     (r"^wall_bar$", "steel"),                     # the side walls' A-36 flat bars (zinc-sprayed)
     (r"^output_panel_term$", "nylon"),            # J8's PA66 housing (src/screw_terminal.py)

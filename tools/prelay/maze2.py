@@ -27,12 +27,37 @@ PLANE = {"GND", "+3V3A"}
 LOCK = set(os.environ.get("MAZE_LOCK", "V_LED,LED_ROW,+5V,+5V_A").split(","))
 LOCK_PREFIX = ("LED_A", "LED_K", "GHOST_") + tuple(x for x in os.environ.get("MAZE_LOCK_PREFIX", "").split(",") if x)
 # MAZE_XBIAS="x0:c:regex": a net matching regex pays c more a step where x < x0 (long buses go to the +X strip)
+# MAZE_KEEP="0.6": nets matching MAZE_KEEP_RX keep that far from the copper of nets matching MAZE_KEEP_NODE
+KEEP = float(os.environ.get("MAZE_KEEP", "0") or 0)
+KEEP_RX = re.compile(os.environ.get("MAZE_KEEP_RX", r"^(V_LED$|LED_ROW$|LED_[KA]\d+$|LED_GATE$|SAI_|I2C|ADC_S(CL|DA))"))
+KEEP_NODE = re.compile(os.environ.get("MAZE_KEEP_NODE", r"^TIA_IN"))
+# MAZE_FACE="In2.Cu:In3.Cu:c": the facing signal pair; see route()
+FACE = os.environ["MAZE_FACE"].split(":") if os.environ.get("MAZE_FACE") else None
+FACE_NOISY = re.compile(os.environ.get("MAZE_FACE_NOISY", r"^(SAI_|LED_ROW|LED_[KA]\d|LED_GATE|I2C|ADC_S(CL|DA)|OPT_EMIT)"))
+FACE_QUIET = re.compile(os.environ.get("MAZE_FACE_QUIET", r"^(TIA_IN|TIA_OUT|ADC\d+_IN|MID|DRAIN_G|LED_ADJ|LED_DAC)"))
 XBIAS = os.environ.get("MAZE_XBIAS", "").split(":", 2) if os.environ.get("MAZE_XBIAS") else None
+# MAZE_DIR="In2.Cu:y:2.0,In3.Cu:x:2.0": a layer's preferred direction; a step across it costs that much more
+# (trunks along the board on one layer, taps across them on the other, so neither walls the other in)
+DIRS = {a.split(":")[0]: (a.split(":")[1], float(a.split(":")[2])) for a in os.environ.get("MAZE_DIR", "").split(",") if a}
+# MAZE_YBAND="x0:x1:c": a step along Y inside x0..x1 costs c more, on every layer (keeps trunks out of a column
+# of pin-escape vias: copper may cross the band, not run along it)
+YBAND = [float(v) for v in os.environ["MAZE_YBAND"].split(":")] if os.environ.get("MAZE_YBAND") else None
+# MAZE_VPOR="d:c": a new via closer than d (centre to centre) to any other net's via costs c more -- keeps a
+# via field porous (0.45 vias need 0.86 between centres for a track to pass on an inner layer)
+VPOR = [float(v) for v in os.environ["MAZE_VPOR"].split(":")] if os.environ.get("MAZE_VPOR") else None
+# MAZE_XMIN="In4.Cu:x0[:y1[:x2]]": on that layer a track may run only where x >= x0 (or y <= y1 and x >= x2): the layer is a
+# PLANE everywhere else (six-layer board: the +3V3A plane's layer carries bus lanes in the +X strip, where no
+# part draws from the plane). Vias pass the plane part freely; they are checked against the lanes as usual.
+XMIN = {a.split(":")[0]: [float(v) for v in a.split(":")[1:]] for a in os.environ.get("MAZE_XMIN", "").split(",") if a}
+# MAZE_NETLAYERS="regex=F.Cu|In4.Cu|B.Cu;regex2=...": nets matching run only on the layers named (the static
+# enables keep to the plane layer's strip and the faces; everyone else keeps off that strip)
+NETLAYERS = [(re.compile(a.split("=")[0]), a.split("=")[1].split("|")) for a in os.environ.get("MAZE_NETLAYERS", "").split(";") if a]
 HOLD = bool(os.environ.get("MAZE_HOLD"))   # copper that was on the board at load is hard: only this run's own copper is ripped
 
 
 def locked(n):
-    return n in LOCK or n.startswith(LOCK_PREFIX)
+    # (LED_ADJ, the emitter regulator's set point, is an ordinary signal: only the numbered anode / cathode lines lock)
+    return n in LOCK or (n.startswith(LOCK_PREFIX) and n != "LED_ADJ")
 
 
 def ij(x, y):
@@ -128,7 +153,49 @@ class Board:
         inner[e:NY - e, e:NX - e] = True
         tt = w / 2 + CS
         ok = [((dH[k] >= tt) | (O[k] & (dH[k] >= w / 2 + 0.13))) & inner for k in range(len(LAYERS))]
+        for k, L_ in enumerate(LAYERS):
+            if L_ in XMIN:
+                reg = np.broadcast_to(((np.arange(NX) * P - HX) >= XMIN[L_][0])[None, :], (NY, NX)).copy()
+                if len(XMIN[L_]) > 1:                     # an end zone: y <= y1 (and x >= x2 when given)
+                    ez = np.broadcast_to(((np.arange(NY) * P - HY) <= XMIN[L_][1])[:, None], (NY, NX)).copy()
+                    if len(XMIN[L_]) > 2:
+                        ez &= ((np.arange(NX) * P - HX) >= XMIN[L_][2])[None, :]
+                    reg |= ez
+                ok[k] &= reg | O[k]
+        if KEEP and KEEP_RX.search(net):
+            # the board's coupling rule (QUALITY["coupling"]): none of this net's track within KEEP mm of a summing
+            # node's copper on the same layer -- its tracks, its lands, and its vias on every layer
+            grow = 2 * (KEEP + w / 2 + P)
+            for k, L_ in enumerate(LAYERS):
+                m = np.zeros((NY, NX), bool)
+                for t in self.tracks:
+                    if t is not None and t[1] == L_ and KEEP_NODE.search(t[0]):
+                        capsule(m, t[2], t[3], t[4] + grow)
+                for v in self.vias:
+                    if v is not None and KEEP_NODE.search(v[0]):
+                        capsule(m, v[1], v[1], v[2] + grow)
+                for ref, num, n_, pp, pw, ph, lay in self.pads:
+                    if n_ and KEEP_NODE.search(n_) and lay in (L_, "*"):
+                        rect(m, pp[0], pp[1], pw + grow, ph + grow)
+                ok[k] &= ~m | O[k]
+        for rx, lays in NETLAYERS:
+            if rx.search(net):
+                for k, L_ in enumerate(LAYERS):
+                    if L_ not in lays:
+                        ok[k] &= O[k]
+                break
         pen = [np.where(dS[k] < tt, PEN, 0.0) + np.where(dM[k] < tt, PEN_M, 0.0) for k in range(len(LAYERS))]
+        if FACE and (FACE_QUIET.search(net) or FACE_NOISY.search(net)):
+            # the two signal layers face each other 0.11 mm apart: a quiet net pays for every step it lies over
+            # or under a noisy one there (and a noisy one under a quiet one); crossing square stays cheap
+            other = FACE_NOISY if FACE_QUIET.search(net) else FACE_QUIET
+            for ka, kb in ((FACE[0], FACE[1]), (FACE[1], FACE[0])):
+                if ka in LAYERS and kb in LAYERS:
+                    m = np.zeros((NY, NX), bool)
+                    for t in self.tracks:
+                        if t is not None and t[1] == kb and t[0] != net and other.search(t[0]):
+                            capsule(m, t[2], t[3], t[4] + w + 0.4)
+                    pen[LAYERS.index(ka)] = pen[LAYERS.index(ka)] + np.where(m, float(FACE[2]), 0.0)
         if XBIAS and re.search(XBIAS[2], net):
             xb = np.where((np.arange(NX) * P - HX) < float(XBIAS[0]), float(XBIAS[1]), 0.0)[None, :]
             pen = [pk + xb for pk in pen]
@@ -142,6 +209,15 @@ class Board:
         for k in range(len(LAYERS)):
             viaok &= dH[k] >= tv
             vpen += np.where(dS[k] < tv, PEN_V, 0.0) + np.where(dM[k] < tv, 3 * PEN_V, 0.0)
+        if VPOR:
+            av = np.zeros((NY, NX), bool)
+            for n_, p_, w_, mz_ in self.vias:
+                if n_ != net:
+                    i_, j_ = ij(*p_)
+                    if 0 <= j_ < NY and 0 <= i_ < NX:
+                        av[j_, i_] = True
+            if av.any():
+                vpen += np.where(edt(~av) * P < VPOR[0], VPOR[1], 0.0).astype(np.float32)
         if job.get("b") == "plane":          # a plane via may not land on other nets' laid copper (any layer): it cannot rip
             for k in range(len(LAYERS)):
                 viaok &= (dS[k] >= tv) & (dM[k] >= tv)
@@ -159,7 +235,7 @@ class Board:
         srcset = set()
         if multi:
             src, dst = job["src"], job["dst"]
-            anyd = dst[0] | dst[1] | dst[2] | dst[3]
+            anyd = np.logical_or.reduce(dst)
             hd = edt(~anyd)
             h = lambda j, i: float(hd[j, i])
             hp = []
@@ -212,9 +288,14 @@ class Board:
             if nexp > 12000000:
                 break
             okk, pk = ok[k], pen[k]; NJ, NI = okk.shape
+            dax, dpen = DIRS.get(LAYERS[k], ("", 0.0))
             for dj, di, c in MOV:
                 j2, i2 = j + dj, i + di
                 if 0 <= j2 < NJ and 0 <= i2 < NI and okk[j2, i2]:
+                    if (dax == "y" and di) or (dax == "x" and dj):
+                        c = c + dpen
+                    if YBAND and dj and YBAND[0] <= i2 * P - HX <= YBAND[1]:
+                        c = c + YBAND[2]
                     c2 = gc + c + pk[j2, i2]
                     if c2 < g[k, j2, i2]:
                         g[k, j2, i2] = c2
