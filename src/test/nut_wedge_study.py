@@ -229,7 +229,7 @@ def draw(path="nut_wedge_study.png"):
         ax.set_title(title, color="w")
         ax.set_xlim(-36, 12); ax.set_ylim(FLOOR - 16, 12); ax.set_aspect("equal")
         ax.tick_params(colors="#999"); [s.set_color("#666") for s in ax.spines.values()]
-    axs[0].text(-35, 9, "ANCHOR (blue)  PAD = wedge (orange)  LID, one for all ten (yellow)\nM3 from above into the pad's square nut; GREEN = crown plate",
+    axs[0].text(-35, 9, "ANCHOR (blue)  PAD = wedge (orange)  LID, one for all ten (yellow)\nM3 from above into the pad's square nut; the insert = crown plate",
                 color=W, fontsize=9)
     fig.suptitle("Nut clamp, wedge-pad version, one string's plane, to scale (mm)", color="w")
     plt.savefig(path, dpi=120, facecolor=BG, bbox_inches="tight")

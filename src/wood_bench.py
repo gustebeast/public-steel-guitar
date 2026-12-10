@@ -377,7 +377,7 @@ def keyhead_hardware() -> list:
 # which attaches them to the wood bench as low z as possible but following the geometry of the real
 # instrument so it can be a valid test. I only need to be able to set up a single string") ────────
 # The steel is the instrument's, all of it (nut_flex_study): the datum and floor bars at their full
-# 3-1/2 in, the head plate, the four standoffs and their ties, and string 6's GREEN, shoe, screw, nut
+# 3-1/2 in, the head plate, the four standoffs and their ties, and string 6's the insert, shoe, screw, nut
 # and disc stack. THE HOUSING IS THE INSTRUMENT'S ENDPLATE'S THICK BAND, CAVITY FOR CAVITY: built
 # from nut_endplate_study's own block and cuts (all ten slots: the bars are full length anyway, and
 # any slot can be strung), so it cannot drift from the instrument; nh_check() compares the two.
@@ -516,7 +516,7 @@ def _stock_floor(f):
     return g
 
 
-NH_SCREW_X = (NE.X_LOW + NH_DX + TAB + 2.0, NE.X_LOW + NH_DX + NH_FLANGE - TAB)   # off the face under GREEN (X_LOW)
+NH_SCREW_X = (NE.X_LOW + NH_DX + TAB + 2.0, NE.X_LOW + NH_DX + NH_FLANGE - TAB)   # off the face under Insert (X_LOW)
 
 
 def nh_screws():
@@ -568,7 +568,7 @@ def nut_housing(base: bool = True, face_up: bool = NH_FACE_UP) -> cq.Workplane:
 
 def nh_steel() -> list:
     """The clamp's steel on the bench: the instrument's parts (direct_bench._nf_part), down KH_DROP.
-    Only string 6's GREEN, shoe, screw, nut and discs."""
+    Only string 6's the insert, shoe, screw, nut and discs."""
     dn = lambda w: w.translate((0.0, 0.0, KH_DROP - NH_SINK))  # noqa: E731
     at = lambda w: w.translate(NH_AT)                          # noqa: E731  the bench's own bars: NH_X_TIES
     lay = _nh_layout(NH_FACE_UP)
@@ -579,7 +579,7 @@ def nh_steel() -> list:
         for k in (0,):
             out.append((f"nut_standoff_{s}_{k}", at(NF.standoff(x, y))))
             out += [(f"nut_tie_{s}_{k}_{top}", at(NF.z_screw(x, y, bool(top)))) for top in (0, 1)]
-    out += [(f"nut_{kind}_{I}", dn(kept(DB._nf_part, kind, I))) for kind in ("green", "shoe", "screw", "sqnut")]
+    out += [(f"nut_{kind}_{I}", dn(kept(DB._nf_part, kind, I))) for kind in ("insert", "shoe", "screw", "sqnut")]
     out += [(f"nut_disc_{I}_{k}", dn(kept(DB._nf_part, "disc", I, k))) for k in range(len(NF.discs(D.nut_y(I))))]
     return out
 
@@ -589,7 +589,7 @@ def nh_steel() -> list:
 #   END    the +Y end, strings 1 and 2's slots and one pair of standoffs, OPEN on its cut face: the
 #          floor bar's and the head plate's ends go in from that side or through the window. Checks
 #          the bars' section in their pocket and window (the crowned stock), the drilled holes on the
-#          hex pockets and head holes, a standoff in its pocket, a GREEN and a shoe in a slot, the
+#          hex pockets and head holes, a standoff in its pocket, a the insert and a shoe in a slot, the
 #          square nut's band, the screw and discs through the plate -- two strings can be clamped in it.
 #   FRAME  the first NH_FRAME_T of the -X face, full width: the window the floor bar and the head
 #          plate pass through. Checks their LENGTH (the cut-to-length bars) and the window's height.

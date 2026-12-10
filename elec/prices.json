@@ -260,7 +260,7 @@
       "vendor": "McMaster-Carr",
       "sku": "91595A119",
       "order": "20 x $6.95 (pack of 5) = $139.00 for 100 needed",
-      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 10 -> 0: the printed nut-plate stand-ins it crowned are gone -- the direct nut end is the flex clamp, its crowns are the steel GREEN plates (nut_green). O4 x 4 dowel pin, 4140, round/chamfer ends -- the crowns of the printed nut-plate STAND-INS (nut_block.standin), for the bench until the steel plates arrive; the steel plate's own crown replaces it (was O2 x 4 91595A018)"
+      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 10 -> 0: the printed nut-plate stand-ins it crowned are gone -- the direct nut end is the flex clamp, its crowns are the steel the insert plates (nut_insert). O4 x 4 dowel pin, 4140, round/chamfer ends -- the crowns of the printed nut-plate STAND-INS (nut_block.standin), for the bench until the steel plates arrive; the steel plate's own crown replaces it (was O2 x 4 91595A018)"
     },
     "nut_plate": {
       "usd": 0.8015,
@@ -270,7 +270,7 @@
       "vendor": "JLCCNC (sheet metal)",
       "sku": "steel/nut_plate.step",
       "order": "100 x laser-cut 304 stainless, 4 mm, no finish: parts $34.00 (material $16 + cutting $18) + UPS Express Saver DDP $46.15 = $80.15, instant quote read 2026-11-03 (final price subject to their review)",
-      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 10 -> 0: the v2 keyhead (nut_block_v2) is not in the direct instrument; its nut end is the flex clamp (direct_bench.nut_end_parts: nut_green / nut_shoe, priced below). The keyhead nut plate (nut_block.plate), one per string: its crown is the break, its shelf pinches the one wrap under the rod, the side screw pins the tail to its -X face. 37.75 x 18.05 x 4 mm (quoted at 21.25 wide; the part shrank 3.2 when the rod moved +X, so the quote is high if anything)."
+      "what": "RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 10 -> 0: the v2 keyhead (nut_block_v2) is not in the direct instrument; its nut end is the flex clamp (direct_bench.nut_end_parts: nut_insert / nut_shoe, priced below). The keyhead nut plate (nut_block.plate), one per string: its crown is the break, its shelf pinches the one wrap under the rod, the side screw pins the tail to its -X face. 37.75 x 18.05 x 4 mm (quoted at 21.25 wide; the part shrank 3.2 when the rod moved +X, so the quote is high if anything)."
     },
     "keyhole_plate": {
       "usd": 0.42,
@@ -279,7 +279,7 @@
       "qty": 100,
       "vendor": "JLCCNC (sheet metal)",
       "sku": "steel/keyhole_plate.step",
-      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
+      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = insert, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
       "what": "The direct-drive yoke's keyhole plate (direct_bench.keyhole_plate(layer='plate')), one per string: 3 mm, the \u00d822 outline with a lobe round each stack screw (no ears since 2026-11-23), the ball's hole, the slit, two \u00d83.4 clearance holes; over the 4 mm key_seat_plate."
     },
     "key_seat_plate": {
@@ -289,18 +289,18 @@
       "qty": 100,
       "vendor": "JLCCNC (sheet metal)",
       "sku": "steel/key_seat_plate.step",
-      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
+      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = insert, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
       "what": "The keyhole plate's 3 mm SEAT PLATE (direct_bench.key_seat_plate), one per string, between the keyhole plate and the yoke: the same outline, hole, slit and screw holes, and a \u00d84.3 hole round the slit's top the ball sinks into its whole length under tension, so it cannot tip or slide back to its hole (user, 2026-11-18)."
     },
-    "nut_green": {
+    "nut_insert": {
       "usd": 0.42,
       "verified": "m",
       "per_instrument": 10,
       "qty": 100,
       "vendor": "JLCCNC (sheet metal)",
-      "sku": "nut_green (nut_flex_study.green)",
-      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = GREEN, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
-      "what": "The nut end's GREEN, one per string: the 4 mm 304 crown plate the string breaks over, rigid (no blade), its underside the 14 deg incline on the shoe; laser-cut (direct_bench.nut_end_parts)."
+      "sku": "nut_insert (nut_flex_study.insert)",
+      "order": "ESTIMATE from the 2026-11-20 cart: the four laser-cut 304 plate kinds (keyhole, seat, crown = insert, shoe), 100 of each, $168 together -> $0.42 a plate, split evenly (not quoted one by one). Shipping on jlccnc_shipping. Re-quote each from its STEP before ordering.",
+      "what": "The nut end's the insert, one per string: the 4 mm 304 crown plate the string breaks over, rigid (no blade), its underside the 14 deg incline on the shoe; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_shoe": {
       "usd": 0.34,
@@ -311,7 +311,7 @@
       "date": "2026-12-08",
       "sku": "nut_shoe (nut_flex_study.shoe)",
       "order": "100 x laser-cut 304, 4 mm, no finish: $34.00 (instant quote read on the sheet-metal quote page 2026-12-08 from the current model's STEP, the screw's slot 2.5 longer: nut_flex_study.SLOT_OVER 3.0, was 0.5; nothing ordered, nothing put in the cart). Shipping on jlccnc_shipping. WAS an estimate, $0.42, an even split of the 2026-11-20 cart's four plate kinds. The ten shoes cut 2026-11-25 have the short slot.",
-      "what": "The nut end's SHOE, one per string: the 4 mm 304 wedge the clamp screw pulls under GREEN, its square nut in a window; laser-cut (direct_bench.nut_end_parts)."
+      "what": "The nut end's SHOE, one per string: the 4 mm 304 wedge the clamp screw pulls under the insert, its square nut in a window; laser-cut (direct_bench.nut_end_parts)."
     },
     "nut_datum": {
       "usd": 26.745,
@@ -344,7 +344,7 @@
       "date": "2026-11-20",
       "sku": "nut_head_plate (nut_flex_study.head_plate)",
       "order": "10 x laser-cut 304, 6 mm: $18.50 (instant quote 2026-11-20). Shipping on jlccnc_shipping. SOURCING FINAL (user 2026-11-25): JLCCNC -- laser-cut holes on the string pitch beat hand-drilling 304; re-quote from the current STEP before ordering.",
-      "what": "The nut end's HEAD PLATE, one per instrument: 6 mm 304, the ten clamp screws' disc stacks push on it, GREEN's X stop; no screws, the printed endplate locates it."
+      "what": "The nut end's HEAD PLATE, one per instrument: 6 mm 304, the ten clamp screws' disc stacks push on it, the insert's X stop; no screws, the printed endplate locates it."
     },
     "jlccnc_shipping": {
       "usd": 24.005,
@@ -354,7 +354,7 @@
       "vendor": "JLCCNC",
       "date": "2026-12-07",
       "sku": "(shipping)",
-      "order": "UPS Express Saver DDP for the whole JLCCNC metal order, read in the cart 2026-12-07 with every part in it (nothing ordered): the laser-cut plates (keyhole, seat, GREEN, shoe x 100 each; head plate x 10), the anchor tray x 10 and the 20 machined nut bars: $240.05 per 10 instruments, 27.98 kg. Without the nut bars the same cart is $174.07 (18.82 kg): the bars add $65.98. The 20 bars alone would be $106.56 (9.16 kg). Parts in that cart: plates + tray $210.70.",
+      "order": "UPS Express Saver DDP for the whole JLCCNC metal order, read in the cart 2026-12-07 with every part in it (nothing ordered): the laser-cut plates (keyhole, seat, the insert, shoe x 100 each; head plate x 10), the anchor tray x 10 and the 20 machined nut bars: $240.05 per 10 instruments, 27.98 kg. Without the nut bars the same cart is $174.07 (18.82 kg): the bars add $65.98. The 20 bars alone would be $106.56 (9.16 kg). Parts in that cart: plates + tray $210.70.",
       "what": "JLCCNC SHIPPING, the whole JLCCNC metal order on one line: the plates and the anchor above carry parts only."
     },
     "metals_depot_shipping": {

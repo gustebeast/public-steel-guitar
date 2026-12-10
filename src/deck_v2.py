@@ -130,7 +130,7 @@ def walls() -> dict:
 
 
 def block_face() -> float:
-    """World x of the nut endplate's +X face (GREEN's, the crown's tangent): the board's -X stop."""
+    """World x of the nut endplate's +X face (the insert's, the crown's tangent): the board's -X stop."""
     return D.NUT_BLOCK_X + _DB._NF.X_FRONT
 
 
