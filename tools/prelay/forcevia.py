@@ -7,16 +7,18 @@ def run(*a, **e):
     r = subprocess.run([sys.executable, *a], env=dict(os.environ, **e), capture_output=True, text=True)
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "ERR " + r.stderr[-300:]
 d = json.load(open(src)); b = M.Board(d)
-tr = [[net, "F.Cu", 0.15, [[px, py], [vx, vy]]]]; vi = [[net, vx, vy]]
+LAY = os.environ.get("FV_LAYER", "F.Cu")      # the pad's face; pad = via site: a via in the land, no stub
+STUB = math.hypot(px - vx, py - vy) > 0.01
+tr = [[net, LAY, 0.15, [[px, py], [vx, vy]]]] if STUB else []; vi = [[net, vx, vy]]
 ct, cv, segs = b.conflicts(net, tr, vi)
 hits = sorted({b.tracks[q][0] for q in ct} | {b.vias[q][0] for q in cv})
 # pads in the way are fatal
 for ref, num, n, p, w, h, lay in b.pads:
-    if n != net and abs(p[0] - vx) < w / 2 + 0.3 + 0.127 and abs(p[1] - vy) < h / 2 + 0.3 + 0.127:
+    if n != net and abs(p[0] - vx) < w / 2 + M.VIA_R + 0.127 and abs(p[1] - vy) < h / 2 + M.VIA_R + 0.127:
         sys.exit("pad %s.%s in the way" % (ref, num))
 if any(M.locked(h) for h in hits): sys.exit("locked in the way: %s" % hits)
-d["tracks"] = [t for t in d["tracks"] if t[0] not in hits] + [[net, "F.Cu", [px, py], [vx, vy], 0.15]]
-d["vias"] = [v for v in d["vias"] if v[0] not in hits] + [[net, [vx, vy], 0.6]]
+d["tracks"] = [t for t in d["tracks"] if t[0] not in hits] + ([[net, LAY, [px, py], [vx, vy], 0.15]] if STUB else [])
+d["vias"] = [v for v in d["vias"] if v[0] not in hits] + [[net, [vx, vy], 2 * M.VIA_R]]
 json.dump(d, open("fv_a.json", "w"))
 ok = True; l2 = ""
 if hits:

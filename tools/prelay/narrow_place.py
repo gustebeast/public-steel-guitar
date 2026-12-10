@@ -160,30 +160,52 @@ for k in range(4):
     yb = (SY[2 * k + 1] + SY[2 * k + 2]) / 2.0
     for ref, dy in (("R%d" % (2 * k + 2), 1.13), ("R%d" % (2 * k + 3), -1.13)):
         seat(ref, "B", rot_for(ref, "B", "2", (-1, 0)), s1=UR, y=yb + BAL + dy)     # off the input rows below them
-seat("R1", "B", rot_for("R1", "B", "2", (-1, 0)), s1=UR, y0=J[1] + 6.84 + 0.05)   # string 1's: past the ribbon header
-seat("R10", "F", rot_for("R10", "F", "2", (-1, 0)), s1=SR - WALL - 0.1, y=SY[9] - 4.5)       # string 10's: on top at the -Y end (trunks.py ties its pad to the V_LED lane)
+# (string 1's ballast R1 is in the +Y end table, NORTH)
+# (string 10's ballast R10 is seated after the expander, below: underneath beside it since 2026-12-09)
 # the emitter rail's bulk, between two emitters where no converter's pocket is, level with the ballasts
 seat("C11", "B", rot_for("C11", "B", "1", (1, 0)), s=0.0, y=(SY[1] + SY[2]) / 2.0)
 seat("C12", "B", rot_for("C12", "B", "1", (1, 0)), s=0.0, y=(SY[5] + SY[6]) / 2.0)
 # the expander, at the -Y end under the last converter (1.0 below its capacitors: a row of via sites for both),
 # its three small parts upright beside it under the last emitter
 assert SB5 > 0, "converter 5's input side faces the expander: its second row is in the way"
-_, _, eb, _ = seat("U3", "B", 0.0, s0=2.3, y1=SY[9] + 4.682 - (2.62 + 0.03 + 2 * H2) - 1.0)
+_, u3r, eb, _ = seat("U3", "B", 0.0, s0=2.3, y1=SY[9] + 4.682 - (2.62 + 0.03 + 2 * H2) - 1.0)
 # (the expander's bypass C14 stays 5 mm from its supply pin: right under pin 21 it would stand on the strip the
 # board's -Y end rests on, tried 2026-12-03; a port expander switching at audio-frame rates does not need better)
 for ref, num, s_ in (("Rs11", "1", -0.92), ("C14", "1", 0.0), ("Cs19", "1", 0.92)):
     seat(ref, "B", rot_for(ref, "B", num, (0, 1)), s=s_, y1=SY[9] - 3.62)
+# string 10's ballast: underneath, upright, +X of the expander in the lane the endplate's pocket opened (owner
+# 2026-12-09: the endplate may be cut for underside parts). It was on top at the board's -Y end, where the lid's
+# nut column now stands.
+# string 10's ballast: in the -X / -Y corner beside the screw's slot (2026-12-09: beside the expander's +X pins it
+# fenced in their escapes -- the ten enables leave that side for the +X strip)
+seat("R10", "B", rot_for("R10", "B", "2", (0, 1)), s=-2.5, y=SY[9] - 7.9)
 # rail probe pads on top, -X of the photodiodes between two strings
 # (between two converters' pairs: at a pair's middle the pocket capacitors' ground via comes up there)
 for ref, i in (("TP21", 1), ("TP22", 3), ("TP23", 5), ("TP24", 7), ("TP25", 9)):
     seat(ref, "F", 0.0, s=-3.67, y=SY[i - 1] + 4.682)
 
 # ------------------------------------------------------------------ the +Y end, by hand
-seat("J4", "B", 0.0, s=J[0] - SX, y=J[1])
+seat("J4", "B", 90.0, s=J[0] - SX, y=J[1])
 NY = SY[0]
-NORTH = json.load(open(os.path.join(HERE, "narrow_north.json"))) if os.path.exists(os.path.join(HERE, "narrow_north.json")) else {}
+NORTH = json.load(open(os.path.join(HERE, os.environ.get("NORTH", "narrow_north.json")))) if os.path.exists(os.path.join(HERE, os.environ.get("NORTH", "narrow_north.json"))) else {}
 for ref, (side, num, want, s_, dy) in NORTH.items():
     seat(ref, side, rot_for(ref, side, num, want), s=s_, y=NY + dy)
+
+# SNAP (2026-12-09): the routed 8-layer board's own table (tools/prelay/narrow_snap.json, its frame) holds the
+# cells' hand-nudged seats (0.03-0.06 mm off this plan). A part this plan puts within 0.1 mm of its seat there,
+# same turn and face, takes that seat exactly, so that board's copper carries over to this outline unchanged.
+_snap = os.path.join(HERE, "narrow_snap.json")
+if os.path.exists(_snap) and not os.environ.get("NOSNAP"):
+    SN = json.load(open(_snap))
+    ddx, ddy = T["PD1A"][0] - SN["PD1A"][0], T["PD1A"][1] - SN["PD1A"][1]
+    nsn = 0
+    for r_, v in T.items():
+        o = SN.get(r_)
+        if o and o[2] == v[2] and o[3] == v[3] and abs(o[0] + ddx - v[0]) < 0.1 and abs(o[1] + ddy - v[1]) < 0.1:
+            T[r_] = [round(o[0] + ddx, 4), round(o[1] + ddy, 4), v[2], v[3]]
+            nsn += 1
+    print("snapped %d parts to the routed board's seats (offset %.3f, %.3f); %d placed anew: %s" % (
+        nsn, ddx, ddy, len(T) - nsn, " ".join(sorted(r_ for r_ in T if r_ not in SN or T[r_][:2] != [round(SN[r_][0] + ddx, 4), round(SN[r_][1] + ddy, 4)]))))
 
 missing = sorted(set(parts) - set(T))
 rules = [{"kind": "fixed", "ref": r_, "xy": v[:2], "rot": v[2], "hold": "physical"} for r_, v in T.items()]
@@ -194,6 +216,10 @@ for r_, (x, y, rot, side) in T.items():
     _, pts = _loc(r_, side, rot)
     lo, hi = pts.min(axis=0) + (x, y), pts.max(axis=0) + (x, y)
     lim = (-HX + 0.3, (UR + SX) if side == "B" else HX - 0.3)
+    if r_ == "J4":                                # its pads stay 0.6 inside the +X edge; the socket overhangs it
+        lim = (-HX + 0.3, HX + 2.0)
+    elif r_ in ("R10", "R1", "C10", "C9"):                                # the header is past the bearings: the endplate is cut for it (owner 2026-12-09)
+        lim = (-HX + 0.3, HX - 0.3)
     if lo[0] < lim[0] - 1e-6 or hi[0] > lim[1] + 1e-6 or lo[1] < -HY + 0.3 or hi[1] > HY - 0.3:
         out.append("%s off its face: x %.2f..%.2f y %.2f..%.2f" % (r_, lo[0] - SX, hi[0] - SX, lo[1], hi[1]))
 print("%d of %d parts seated; %d courtyard overlap(s); %d off the face" % (len(T), len(parts), len(hov), len(out)))

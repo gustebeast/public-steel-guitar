@@ -3,7 +3,8 @@ whole, lay the join, re-lay the nets taken up. All or nothing per piece."""
 import json, os, re, subprocess, sys, numpy as np
 import maze2 as M, maze3 as Z
 LOCKED = set(os.environ.get("MAZE_LOCK", "").split(","))
-POWER = {"MID": 0.2, "+3V3D": 0.2, "V_LED": 0.45, "LED_ROW": 0.4}   # the widths the power gate passes on inner foil
+POWER = {"MID": 0.2, "+3V3D": 0.2, "V_LED": 0.45, "LED_ROW": 0.4, "+5V": 0.4, "+5V_A": 0.3}
+LATERAL = bool(os.environ.get("PE_LATERAL"))   # keep the join even when a net taken up for it does not go back whole (the caller chases that one next)   # the widths the power gate passes on inner foil
 def run(*a, **e):
     r = subprocess.run([sys.executable, *a], env=dict(os.environ, **e), capture_output=True, text=True)
     return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "ERR " + r.stderr[-300:]
@@ -47,11 +48,13 @@ for arg in sys.argv[3:]:
                 run("mzmerge.py", "pe_b.json", "pe_o2.json", "pe_c.json")
             else:
                 json.dump(json.load(open("pe_b.json")), open("pe_c.json", "w"))
-            if ok and pw:
+            if (ok or LATERAL) and pw:
                 l3 = run("mzpow.py", "pe_c.json", "pe_o3.json", os.environ.get("PE_RIPS", "4"), *["%s=%s" % (h, POWER[h]) for h in pw])
-                ok = " 0 left open" in l3
+                ok = ok and " 0 left open" in l3
                 run("mzmerge.py", "pe_c.json", "pe_o3.json", "pe_c.json")
-            if not ok: print(net, key, "re-lay failed for", hits); continue
+            if not ok:
+                print(net, key, "re-lay failed for", hits, "(kept)" if LATERAL else "")
+                if not LATERAL: continue
             cur = "pe_ok_%s_%d.json" % (re.sub(r"\W", "", net), len(tried))
             json.dump(json.load(open("pe_c.json")), open(cur, "w"))
             print(net, key, "ok, moved", hits, "->", ncomp(cur, net), "piece(s)"); done = True; break

@@ -628,6 +628,7 @@ _COLORS = {
     "fret_board_silk": (0.95, 0.95, 0.93),             # the routed fret_led board's ink (deck_v2)
     # optical board R2's comb (black PCTG) and its IR-pass filter strip (src/optical_comb.py)
     "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04),
+    "optical_lid_nut": (0.55, 0.55, 0.58), "optical_lid_screw": (0.55, 0.55, 0.58),   # the lid's hidden square nut and its M3 x 8
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
     "brain_board_cm5_plug": (0.90, 0.88, 0.82),      # DF40 plug body
