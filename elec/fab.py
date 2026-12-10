@@ -362,8 +362,8 @@ PASSIVES = {
     ("2k2", "R_0402_1005Metric"):            "C25879",   # UniOhm 0402WGF2201TCE; basic
     ("887k 1%", "R_0402_1005Metric"):        "C423127",  # UniOhm 0402WGF8873TCE; 7,119 in stock
     ("900k 0.1%", "R_1206_3216Metric"):      "C871499",  # RT1206BRE07900KL, thin film 0.1 % 50 ppm 200 V; 4,031 in stock (brain R41, 2026-11-29)
-    ("4u7/10V", "C_0603_1608Metric"):        "C1705",    # Samsung CL10A475KP8NNNC, 10 V X5R; basic
-    ("4.7uF/10V", "C_0603_1608Metric"):      "C1705",
+    ("4u7/10V", "C_0603_1608Metric"):        "C19666",   # Samsung CL10A475KO8NNNC, 16 V X5R 10 %; BASIC, 3,997,476 on 2026-12-10. Was the 10 V CL10A475KP8NNNC C1705 (extended): same series and size, more voltage rating
+    ("4.7uF/10V", "C_0603_1608Metric"):      "C19666",
     # the brain board's PD half: each ordered as a part fab already buys, rated at least as asked
     ("10uF/35V", "C_1206_3216Metric"):       "C13585",   # the 10uF/50V 1206 below (CL31A106KBHNNNE, 50 V X5R)
     ("1uF/10V", "C_0402_1005Metric"):        "C52923",   # CL05A105KA5NQNC, 25 V X5R
@@ -452,7 +452,7 @@ PASSIVES = {
     ("330k", "R_0402_1005Metric"):           "C25778",   # UniOhm 0402WGF3303TCE, 1 %; preferred extended
     ("3k3", "R_0402_1005Metric"):            "C25890",   # UniOhm 0402WGF3301TCE, 1 %; basic
     ("470R", "R_0402_1005Metric"):           "C25117",   # UniOhm 0402WGF4700TCE, 1 %; basic
-    ("49k9 1%", "R_0402_1005Metric"):        "C137969",   # Yageo RC0402FR-0749K9L, 1 %; 1,258,075 in stock 2026-11-01 (C25897, UniOhm, down to 11; boards already ordered carry it, this is for the next order)
+    ("49k9 1%", "R_0402_1005Metric"):        "C25897",   # the same UniOhm part as "49k9" above since 2026-12-10, so a board carries ONE 49k9 line (683,732 that day; preferred extended). Drop-in if it runs out: Yageo RC0402FR-0749K9L C137969 (763,708), 1 %, same ratings
     ("4k7", "R_0402_1005Metric"):            "C25900",   # UniOhm 0402WGF4701TCE, 1 %; basic
     ("56k", "R_0402_1005Metric"):            "C25796",   # UniOhm 0402WGF5602TCE, 1 %; preferred extended
     ("5k1", "R_0402_1005Metric"):            "C25905",   # UniOhm 0402WGF5101TCE, 1 %; basic

@@ -4379,9 +4379,9 @@
       "what": "10uF/25V C15850 -- JLCPCB parts API at qty 340"
     },
     "brain_board:C326": {
-      "usd": 0.009,
+      "usd": 0.0135,
       "verified": "v",
-      "what": "4u7/10V C1705 -- JLCPCB parts API at qty 10"
+      "what": "4u7/10V C19666 -- JLCPCB parts API at qty 10"
     },
     "brain_board:R205": {
       "usd": 0.0017,
@@ -4464,34 +4464,34 @@
       "what": "10uF/25V C96446 -- JLCPCB parts API at qty 10"
     },
     "brain_board:R222": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R235": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R244": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R301": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R303": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R312": {
-      "usd": 0.001,
+      "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 1% C137969 -- JLCPCB parts API at qty 60"
+      "what": "49k9 1% C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R227": {
       "usd": 0.0007,
@@ -4661,12 +4661,12 @@
     "brain_board:R72": {
       "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 C25897 -- JLCPCB parts API at qty 20"
+      "what": "49k9 C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R77": {
       "usd": 0.0013,
       "verified": "v",
-      "what": "49k9 C25897 -- JLCPCB parts API at qty 20"
+      "what": "49k9 C25897 -- JLCPCB parts API at qty 80"
     },
     "brain_board:R310": {
       "usd": 0.0011,

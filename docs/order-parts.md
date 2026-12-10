@@ -96,11 +96,10 @@ A part that is not in this file is not on a board, whatever another document say
 | `470R` | C25117 | 24 | brain_board, optical_board |
 | `47k 1%` | C25792 | 20 | optical_board |
 | `499R 0.1%` | C2889161 | 2 | connector_board |
-| `49k9` | C25897 | 2 | brain_board |
-| `49k9 1%` | C137969 | 6 | brain_board |
+| `49k9 1%` | C25897 | 8 | brain_board |
 | `4k7` | C25900 | 21 | brain_board, connector_board, optical, optical_board |
 | `4mR 1W` | C326588 | 2 | brain_board |
-| `4u7/10V` | C1705 | 1 | brain_board |
+| `4u7/10V` | C19666 | 1 | brain_board |
 | `51R/0.5W` | C6458010 | 10 | optical_board |
 | `52271-2079` | C588186 | 1 | ui_board |
 | `56k` | C25796 | 1 | brain_board |
@@ -322,7 +321,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | C313, C314 | `MA50V330M10X12` | CP_Elec_10x10.5 | C53120968 |
 | 1 | C324 | `15nF` | C_0402_1005Metric | C501821 |
 | 1 | C325 | `22pF` | C_0402_1005Metric | C1555 |
-| 1 | C326 | `4u7/10V` | C_0603_1608Metric | C1705 |
+| 1 | C326 | `4u7/10V` | C_0603_1608Metric | C19666 |
 | 4 | D2, D3, D12, D13 | `LESD5L5.0CT1G` | D_SOD-523 | C5274293 |
 | 4 | D4, D217, D223, D224 | `1N4148WT` | D_SOD-523 | C917006 |
 | 2 | D5, D7 | `TPD1E10B06DYARQ1` | D_SOD-523 | C3013901 |
@@ -384,7 +383,7 @@ A part that is not in this file is not on a board, whatever another document say
 | 2 | R210, R212 | `100k 1%` | R_0402_1005Metric | C25741 |
 | 1 | R211 | `30k1 1%` | R_0402_1005Metric | C2076806 |
 | 1 | R213 | `23k2 1%` | R_0402_1005Metric | C25873 |
-| 6 | R222, R235, R244, R301, R303, R312 | `49k9 1%` | R_0402_1005Metric | C137969 |
+| 6 | R222, R235, R244, R301, R303, R312 | `49k9 1%` | R_0402_1005Metric | C25897 |
 | 6 | R230-R233, R315, R316 | `1k` | R_0402_1005Metric | C11702 |
 | 1 | R239 | `649k 0.1%` | R_0603_1608Metric | C5266147 |
 | 4 | R240-R243 | `68R` | R_0402_1005Metric | C163455 |
