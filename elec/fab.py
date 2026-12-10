@@ -43,6 +43,20 @@ BOARDS = ("can_tee", "lever_sensor", "brain_board", "connector_board",
 # carries it. Nothing is inferred: an entry here means a human wrote that number
 # down somewhere in elec/ or BOM.md, and a blank means the decision has not been
 # made. See the module docstring on why blank beats a guess.
+#
+# HOW A PART IS CHOSEN, AND WHEN ONE MAY BE SWAPPED (owner, 2026-12-10). In this order:
+#   1. QUALITY: the part does its job in the circuit with the margin the board's notes ask for.
+#   2. STOCK, at JLCPCB only (they solder it; no consignment). A part with NO drop-in must be deep in
+#      stock and restocked: a wait for a restock fails. A part WITH a one-for-one replacement -- same
+#      land, same pins, every rating equal or better, nothing firmware can see -- may sit on thinner
+#      stock, because the next order takes its replacement and the board does not change. Record that
+#      replacement in elec/part_alternates.py.
+#   3. FEES: a basic part over an extended one (about 3 USD a type on Economic assembly, a loading fee a
+#      type on Standard), and ONE value where two near-duplicates would both do -- a resistor that only
+#      needs AT LEAST X may be the cheaper or commoner X + Y when that is only more headroom.
+# A REVISION IS ONE BOARD TO FIRMWARE. Boards are ordered through the year; every board of a revision
+# runs the same firmware build. A swap that firmware could notice (an address, a pin, a threshold, a
+# gain or divider ratio it relies on, an ID it reads) is not a swap: it is a new revision.
 LCSC = {
     # the brain board's PD power half (brain_board.py / output_split.py, 2026-11-13)
     "AP33772SDKZ-13": "C24374260",  # Diodes USB PD sink, W-QFN4040-24: the -FA01 (owner 2026-11-30). 0 on JLC's shelf: a Pre-order part there (est. $3.72, 2026-11-30), bought ahead. -FA02 is C50341643
@@ -281,6 +295,7 @@ LCSC = {
     # (three codes quoted in brain.py's descriptions were NOT these parts: C191023 is a
     # 1N5819WS, C72043 an Everlight LED, C2848476 is not in the catalogue)
     "BZT52C12T-7": "C507911",       # Diodes Inc BZT52C12T-7, SOD-523; 5,736 on 2026-11-13 (brain D12)
+    "1N5819WS": "C191023",          # Hottech, SOD-323, 1 A 40 V Schottky, JLCPCB basic: the lever board's reverse clamp D4 since 2026-12-10; 4,813,613
     "B5819WS": "C22624",            # JCET, SOD-323, 1 A 40 V Schottky: the lever board's reverse clamp D4; 519,314 on 2026-12-04
     "BAT54WS": "C124205",           # Diodes Inc BAT54WS-7-F, SOD-323; 64,872 on 2026-11-13 (brain D13)
     "KT-0603G": "C12624",           # Hubei KENTO KT-0603G, 0603 green; 267,918 on 2026-11-13 (brain D18)
