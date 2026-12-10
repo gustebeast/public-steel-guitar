@@ -3641,7 +3641,9 @@ def _ob_channel() -> cq.Workplane:
     the wall (the body builds -X -> +X). It stands +X of the anchor screws' bosses and fuses with them; where the fin would touch a
     screw's HEAD it is scalloped 0.3 round the head, so the screws go in and out with the U there:
     four spots 3.7 long where the fin is ONE bead (0.9), meant -- the board's end is 1.6 from the heads,
-    and the stop needs its 0.4 (print_check names them SINGLE)."""
+    and the stop needs its 0.4 (print_check names them SINGLE).
+    SINCE 2026-12-10 the board ends 1.3 further +X (-166.0, owner: only the clearance it needs), so the U and
+    its fin stand 1.3 further from the heads; the head cuts are kept and may no longer reach the fin."""
     from cadkit.holes import teardrop_hole
     (_a0, _), (b0, _b1), (c0, _) = body_box()["inner"]
     (ly0, ly1), c = OB["laminate_y"], OB_CLR

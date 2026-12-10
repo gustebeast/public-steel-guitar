@@ -1,14 +1,14 @@
 {
- "board": "brain_board, ONE board, 167.73 x 100 x 1.6, FINAL position. INSTALL (user 2026-11-30): the +X endplate comes OFF, the board slides -X along the floor groove to the stop of src/direct_bench._ob_channel, the endplate goes back on over its +X end; no screw",
+ "board": "brain_board, ONE board, 166.43 x 100 x 1.6 (its -X end trimmed 1.3 on 2026-12-10, owner; was 167.73, -167.3), FINAL position. INSTALL (user 2026-11-30): the +X endplate comes OFF, the board slides -X along the floor groove to the stop of src/direct_bench._ob_channel, the endplate goes back on over its +X end; no screw",
  "source": "trial t1p (t1d placement (unrouted) + flush panel: J1/J2 1.5 past the edge, J5 0.85 toward it; jack counterbore/boss for the printed nut socket; user 2026-11-23)",
  "edge_x": 0.43,
- "minus_x_edge": -167.3,
+ "minus_x_edge": -166.0,
  "z": [
   -108.24,
   -8.24
  ],
- "geom_frame_origin_instrument_x": -83.435,
- "geom_frame_note": "geom.json is centred on the outline's bounding box (cadkit kicad_geom FRAME), which is board x 8.450: instrument x of geom x = -(geom x) + this",
+ "geom_frame_origin_instrument_x": -82.785,
+ "geom_frame_note": "geom.json is centred on the outline's bounding box (cadkit kicad_geom FRAME), which is board x 7.800: instrument x of geom x = -(geom x) + this",
  "laminate_y": [
   -87.5,
   -85.9
