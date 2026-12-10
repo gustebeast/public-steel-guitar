@@ -3936,7 +3936,11 @@ def assembly(t: float = T_OPEN, all_ghosts: bool = False) -> list:
     from . import deck_v2 as _DK                     # the top panels and the fret LED stand-in
     out += _DK.parts()
     out = [(nm, _made(nm, w)) for nm, w in out] + list(ui_parts()[0])
-    out.append(("ob_board", _made("ob_board", kept(_ob_board))))   # bronner's, a stand-in
+    # ob_board, the brain board's courtyard keep-out, is NOT a part of the instrument (owner 2026-12-10: "remove
+    # the dummy keep out part and handle that non-visually so it doesn't disturb the instrument model"): it is
+    # in gate_only() below, which every overlap gate adds to the model it checks and no view draws
+    if all_ghosts:
+        out += gate_only()
     # the body AS IT PRINTS (user, 2026-12-02: "I still see the [body] as one selectable part"): its
     # three sections (body_section), each its own part, keyed at the seams
     out += [(f"body_{k}", _made(f"body_{k}", kept(body_section, k))) for k in range(len(body_spans()))]
@@ -4204,6 +4208,13 @@ def is_intended(a: str, b: str) -> bool:
     if "ob_board" in pair and any(n.startswith("brain_board") for n in pair):
         return True                                  # the courtyards round his own parts
     return False
+
+
+def gate_only() -> list:
+    """[(name, solid)] CHECKED BY THE OVERLAP GATES AND DRAWN NOWHERE: volumes that are not objects. Today the
+    brain board's courtyards and unclipped tails where they reach the endplate (_ob_board): the room the
+    endplate pocket is cut to. src.build.gate_only() hands these to the build's gates and the scratch gate."""
+    return [("ob_board", _made("ob_board", kept(_ob_board)))]
 
 
 def gate(ts=(0.0, T_OPEN, 1.0)) -> int:
