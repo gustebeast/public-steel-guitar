@@ -1199,6 +1199,24 @@ the station's underside sweeps.
 * Coming apart is the reverse: both USB-A plugs and the ribbon out, leads laid down, then
   slide the panel off.
 
+## Pickup region panels: groove floor kept, discs in the chassis too, blade notches (2026-12-11)
+
+Revises "The pickup region's panels lift off on magnets" (2026-12-10).
+
+* **Groove:** keeps a 1.6 floor over the wall bar's channel along the whole region (ties the
+  wall's two cheeks; the 12-10 groove ran down to the bar). The panels' tongues stop 0.3 over it.
+* **Chassis discs:** K&J D31-N52 (4.76 x 1.59), glued flush in the holes through that floor,
+  12 a wall (24 in all). Glue them **all the same face up**: mark one face of a reference disc and
+  let each new disc snap onto it to tell which face is which.
+* **Panel discs:** K&J D32-N52 (4.76 x 3.17), glued face-flush in the tongue tips, each one
+  **attracting** the chassis discs (check against a fitted chassis disc before the glue sets):
+  fillers and the optical panel one a side, the pickup panel five a side (24 in all).
+* **Hold:** about 1.9 N a disc pair: a filler ~3.8 N (it weighs ~0.2 N), the pickup panel ~19 N
+  plus the pickup's weight, the optical panel ~3.8 N (hold it down while unplugging the ribbon).
+* **Off:** at the middle of every panel place there is a notch, 2.6 wide and 1.0 deep, in the -Y
+  wall's top outer edge. Put the terminals' 2.0 mm flat blade in flat, under the panel, and turn
+  it a quarter turn: the panel lifts about 1.6 and comes away.
+
 ## Anchor plate screwed through its end folds (2026-12-10, replaces "anchor plate on screw shanks")
 
 * **Change:** the anchor's end folds get four laser-cut Ø4.4 holes each, cut with the blank. The
@@ -1216,6 +1234,7 @@ the station's underside sweeps.
 * **Re-quote:** the JLCCNC anchor quote (2026-11-24) was for the blank without these holes.
 
 ## The pickup region's panels lift off on magnets (2026-12-10)
+> **REVISED (2026-12-11):** groove floor kept, discs in the chassis, notches instead of the rebate; see the 2026-12-11 section.
 
 * **Which:** every deck panel +X of the UI's panel (`deck_3`): the pickup panel, the six fillers
   and the optical panel. The fret panels and `deck_3` still slide on their dovetails.
