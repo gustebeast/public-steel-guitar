@@ -348,7 +348,8 @@ def _tongues(x0: float, x1: float) -> cq.Workplane:
 # and the +X endplate bound the row), Y the groove, Z the magnets. A small rebate along the -Y
 # wall's outer top edge takes a flat blade under any panel to lift it (PRY_H x PRY_D).
 MAG_GROOVE_W = 7.0                              # 1.625 of wall each side (BODY_WALL 10.25)
-MAG_CLR = 0.3                                   # the tongue off the groove's sides and the bar's top
+MAG_CLR = 0.3                                   # the tongue's tip off the bar's top
+MAG_SIDE_CLR = 0.25                             # ...and off the groove's sides: leaves the discs' pockets 0.82 walls
 PRY_H, PRY_D = 2.0, 1.0                         # the blade's rebate: down from the wall's top, in from its face
 
 

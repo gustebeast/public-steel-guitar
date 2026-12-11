@@ -137,7 +137,7 @@ FILL_UP = DL.PIECE_UP                           # the piece and the fillers prin
 # K&J rate the D32-N52 at 0.77 kg (7.5 N) straight onto thick steel (page read 2026-12-10, $0.34 at
 # 50+, in stock); through 0.3 of gap count on ~3 N a disc, under half. At least one a side (two a panel); one per MAG_PITCH of tongue on the longer panels.
 MAG_D, MAG_T = 4.76, 3.18
-MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.77 of tongue each side)
+MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.82 of tongue each side)
 MAG_PITCH = 12.0
 MAG_END = 3.5                                   # a pocket's centre off the tongue's ends, at least
 MAG_N_PER_N = 3.0                               # the rough pull of one disc through the gap, newtons
@@ -157,8 +157,8 @@ def _mag_tongues(x0: float, x1: float, print_up) -> cq.Workplane:
     from cadkit.holes import teardrop_hole
     wl = DK.walls()
     zt = _DB.BAR_Z[1] + DK.MAG_CLR                  # the tip
-    tw = DK.MAG_GROOVE_W - 2 * DK.MAG_CLR
-    assert (tw - MAG_D - MAG_POCKET_CLR) / 2 >= D.BEAD - 0.05, "the disc's pocket walls"
+    tw = DK.MAG_GROOVE_W - 2 * DK.MAG_SIDE_CLR
+    assert (tw - MAG_D - MAG_POCKET_CLR) / 2 >= D.BEAD, "the disc's pocket walls"
     out = None
     for yc in (wl["c0"], wl["c1"]):
         t = DK._box(x1, x0, yc - tw / 2, yc + tw / 2, zt, PZ + 0.01)
