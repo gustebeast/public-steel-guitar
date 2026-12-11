@@ -339,15 +339,39 @@ def _tongues(x0: float, x1: float) -> cq.Workplane:
     return out.intersect(_box(x0 - 1, x1 + 1, wl["y0"] - 1, wl["y1"] + 1, -50, TZ))
 
 
+# THE PANELS +X OF THE UI'S (the pickup region, deck_v2_region) LIFT OFF (user, 2026-12-10: "making
+# the panels +x of deck_3 magnetic ... replace the current joinery which locks the Z axis to a
+# simple |_| shape which locks Y but not X or Z"; "ideally ... put them in the panels and use the side
+# bars as the other side"). Over that stretch each wall's groove is straight-sided, MAG_GROOVE_W
+# wide, and runs down to the steel bar's top: the panel's tongue stops MAG_CLR over the bar, and
+# discs in the tongue's tip pull on the bar through that gap only. X is the neighbours' (panel 3
+# and the +X endplate bound the row), Y the groove, Z the magnets. A small rebate along the -Y
+# wall's outer top edge takes a flat blade under any panel to lift it (PRY_H x PRY_D).
+MAG_GROOVE_W = 7.0                              # 1.625 of wall each side (BODY_WALL 10.25)
+MAG_CLR = 0.3                                   # the tongue off the groove's sides and the bar's top
+PRY_H, PRY_D = 2.0, 1.0                         # the blade's rebate: down from the wall's top, in from its face
+
+
+def mag_x0() -> float:
+    """Where the straight groove starts: panel 3's +X face, half a GAP on."""
+    return panel_x(N_PANELS - 1)[1] + GAP / 2
+
+
 def wall_cutter() -> cq.Workplane:
     """What the body loses for the deck: everything over PZ, and a groove down each wall's
     centre, from the keyhead's joint face to the +X endplate's (open at -X: the panels slide on
-    from there, the keyhead closes it)."""
+    from there, the keyhead closes it). +X of mag_x0 the groove is straight and reaches the bar
+    (see MAG_GROOVE_W), and the -Y wall has the blade's rebate."""
     wl = walls()
     xa, xe = deck_x()
+    xm = mag_x0()
+    assert (_DB.BODY_WALL - MAG_GROOVE_W) / 2 >= D.MIN_WALL_2P - 0.1, "the magnet groove's walls"
     out = _box(xa - 1, xe + 1, wl["y0"] - 1, wl["y1"] + 1, PZ, TZ + 5)
+    zb = _DB.BAR_Z[1]
     for yc in (wl["c0"], wl["c1"]):
-        out = out.union(DL._deck_tg(yc, xa - 1, xe + 1, mortise=True).translate((0.0, 0.0, PZ)))
+        out = out.union(DL._deck_tg(yc, xa - 1, xm, mortise=True).translate((0.0, 0.0, PZ)))
+        out = out.union(_box(xm, xe + 1, yc - MAG_GROOVE_W / 2, yc + MAG_GROOVE_W / 2, zb, PZ + 0.01))
+    out = out.union(_box(xm, xe + 1, wl["y0"] - 1, wl["y0"] + PRY_D, PZ - PRY_H, PZ + 0.01))
     return out
 
 

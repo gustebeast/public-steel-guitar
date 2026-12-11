@@ -505,7 +505,8 @@ four legs. Cost is per instrument on a **ten-instrument order with whole packs b
 | `leadscrew_nut_h` | 10 | AliExpress | 3256804704147842 | $9.20 | [m] | Tr8x2 single-start H-flange brass nut, ~$11 per 3 x 4-pack per BOM.md. Not re-read today; was folded into the screw line before. |
 | `belt_gt2` | 8 | — | — | $6.40 | [v] | GT2 open belt, USD per metre; ~7.74 m per instrument |
 | `strings` | 1 | — | — | $25.00 | [m] | one 10-string pedal steel set |
-| **Total** | | | | **$760.09** | | |
+| `deck_magnet` | 40 | K&J Magnetics | D32-N52 (3/16 x 1/8 in N52 disc) | $13.60 | [v] | 50 x $0.34 (50-249 break), read 2026-12-10, in stock: 40 fitted + 10 spare. Glued in the tongues of the pickup region's panels (pickup 12, optical 4, six fillers 4 each), pulling on the wall bars through 0.3 (user 2026-12-10: those panels lift off). |
+| **Total** | | | | **$773.69** | | |
 
 **Open, and they are design questions rather than prices:**
 

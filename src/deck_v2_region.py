@@ -132,19 +132,64 @@ END_WALL_Y1 = DL.RAIL_Y1
 FILL_UP = DL.PIECE_UP                           # the piece and the fillers print deck-down, as v1
 
 
-def _body(x0: float, x1: float) -> cq.Workplane:
+# THE MAGNETS (user, 2026-12-10; deck_v2.MAG_GROOVE_W): N52 discs MAG_D x MAG_T, K&J D32-N52 (3/16 x
+# 1/8 in), glued into pockets in each tongue's tip, face flush, DK.MAG_CLR over the wall's steel bar.
+# K&J rate the D32-N52 at 0.77 kg (7.5 N) straight onto thick steel (page read 2026-12-10, $0.34 at
+# 50+, in stock); through 0.3 of gap count on ~3 N a disc, under half. At least one a side (two a panel); one per MAG_PITCH of tongue on the longer panels.
+MAG_D, MAG_T = 4.76, 3.18
+MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.77 of tongue each side)
+MAG_PITCH = 12.0
+MAG_END = 3.5                                   # a pocket's centre off the tongue's ends, at least
+MAG_N_PER_N = 3.0                               # the rough pull of one disc through the gap, newtons
+
+
+def mag_xs(x0: float, x1: float) -> list:
+    """The discs' x along one tongue, x1 (-X) .. x0 (+X): evenly, MAG_PITCH or less apart."""
+    a, b = x1 + MAG_END, x0 - MAG_END
+    if b <= a:
+        return [(x0 + x1) / 2]
+    n = max(1, int(-(-(b - a) // MAG_PITCH)) + 1)
+    return [a + k * (b - a) / (n - 1) for k in range(n)] if n > 1 else [(a + b) / 2]
+
+
+def _mag_tongues(x0: float, x1: float, print_up) -> cq.Workplane:
+    """The straight tongue down each wall's groove, x1..x0, and its discs' pockets."""
+    from cadkit.holes import teardrop_hole
+    wl = DK.walls()
+    zt = _DB.BAR_Z[1] + DK.MAG_CLR                  # the tip
+    tw = DK.MAG_GROOVE_W - 2 * DK.MAG_CLR
+    assert (tw - MAG_D - MAG_POCKET_CLR) / 2 >= D.BEAD - 0.05, "the disc's pocket walls"
+    out = None
+    for yc in (wl["c0"], wl["c1"]):
+        t = DK._box(x1, x0, yc - tw / 2, yc + tw / 2, zt, PZ + 0.01)
+        for xm in mag_xs(x0, x1):
+            par = abs(print_up[2]) > 0.99
+            cut = teardrop_hole(MAG_D + MAG_POCKET_CLR, MAG_T + 0.1 + 1.0, axis_point=(xm, yc, zt - 1.0),
+                                axis_dir=(0, 0, 1), print_up=print_up,
+                                round_because="along the build: the panel prints deck-down" if par else None)
+            t = t.cut(cut)
+        out = t if out is None else out.union(t)
+    return out
+
+
+def mag_count(x0: float, x1: float) -> int:
+    return 2 * len(mag_xs(x0, x1))
+
+
+def _body(x0: float, x1: float, print_up=FILL_UP) -> cq.Workplane:
     """A region panel x1 (-X) .. x0 (+X): the skin over the walls, v1's solid 6.4 deck between
-    them, the tongue down each wall's groove."""
+    them, the straight tongue down each wall's groove with its magnets (2026-12-10: was the
+    dovetail; see deck_v2.MAG_GROOVE_W)."""
     wl = DK.walls()
     w = DK._box(x1, x0, wl["y0"], wl["y1"], PZ, TZ)
     w = w.union(DK._box(x1, x0, wl["b0"] + DK.SKIRT_CLR, wl["b1"] - DK.SKIRT_CLR, BZ, PZ + 0.01))
-    return w.union(DK._tongues(x1, x0))
+    return w.union(_mag_tongues(x0, x1, print_up))
 
 
 def optical_panel() -> cq.Workplane:
     x0, x1 = optical_x()
     ya, yb = _DB.ep_raised_y()
-    w = _body(x1, x0)
+    w = _body(x1, x0, print_up=(-1.0, 0.0, 0.0))      # it prints +X -> -X (below)
     w = w.union(DK._box(x0, x1, ya, yb, TZ - 0.01, PLINTH_TOP))
     sx0, sx1, sy0, sy1 = j4_slot()
     # TRIAL 2026-12-09 (the header turned, rows along X): a POCKET for the socket, as deep as the socket and its cover,
