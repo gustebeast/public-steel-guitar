@@ -2608,6 +2608,12 @@ def brain_board():
 # What sets it: the MCU_DP track (F.Cu), 0.53 from the edge (the fab asks 0.3 of a routed edge; 0.5 kept). Behind
 # it: the CM5's own edge 0.62 inside, D203's courtyard 1.24, J202's pads 1.72, the CM5 holes' rims 2.8.
 X0, X1 = -75.415, 87.615
+# A SPARE M3 HOLE beside the CM5 (owner 2026-12-10: 'in case we want to use it for mounting ... such that we
+# can fit an M3 socket screw head'). Board frame (36.5, 45.5) = KiCad (142.6, 54.5), level with the CM5's
+# holes: 3.2 NPTH, copper kept out from under a 5.5 head on both faces. The head's rim is 1.65 from the
+# module's edge, 1.75 from the board's, 1.2 from C151; no track or via was within 4.3 mm. Nothing uses it yet.
+SPARE_M3 = {"xy": [36.5, 45.5], "d": 3.2, "head_d": 5.5, "head_side": "both",
+            "what": "spare M3 mounting hole (socket head cap screw), unused"}
 BOARD_W, BOARD_L = X1 - X0, 100.0          # 163.03
 XC, ZC = -74.985, -58.24                   # instrument x of board x = 0 (NOT the outline's centre)
 XL = 57.315                     # the brain-lead band: the last ~35 mm (the placement intent); where it was before the 1.3 trim
@@ -2910,7 +2916,7 @@ BOARD_NOTES = {
     "edge_parts": {"-X": ["J1", "J2", "J5"], "+X": ["J3", "J9"]},
     "placements": {},
     # THE CM5's FOUR M2.5 HOLES (CM5IO; elec/cm5_mech.py, which also checks the routed board)
-    "cutouts": CM5.cutouts() if MERGED else [],
+    "cutouts": (CM5.cutouts() + [SPARE_M3]) if MERGED else [],
     "firmware_notes": FIRMWARE_NOTES,
     # THE MOAT, sealed on every layer: no track, via or fill crosses between the audio corner
     # and the rest -- only the barrier parts' pads straddle it (cadkit A25 checks the result)
