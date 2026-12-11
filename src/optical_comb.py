@@ -57,7 +57,7 @@ _GEOM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                      "elec", "geom", "optical_board.geom.json")
 
 COMB_H = 1.70            # the walls, board top to the strip's underside
-STRIP_T = 1.00           # the filter strip
+STRIP_T = 0.80           # the filter strip (1.00 until 2026-12-11: owner, the maker offers 0.8, not 1.0)
 RIM = 0.80               # the comb's rim beside the strip, up to the strip's top: two 0.4 beads (the user,
                          # 2026-12-02: "the two bead width quality bar")
 RIM_FOOT = 0.40          # ...except the two long rims' FEET: parts stand 0.5 from the cells on both sides, so a
@@ -79,8 +79,9 @@ TOE_H = 0.40             # ...and over it: copper, solder, no lead
 ROOF_T = 0.80            # the lid's bridged roof: four 0.2 layers
 EDGE_IN = 0.10           # the foot stops this far inside the board's edge
 MOUTH_END = 0.40         # the mouth's -Y end past the outermost photodiode
-LIP = 0.35               # the rims' lips over the strip's edges: X_TAPER wide, so none overhangs a cell's opening
-SEAT_CLR = 0.05          # strip to lip
+LIP = 0.45               # (0.35 until 2026-12-11: SEAT_CLR took 0.1, the skin over the strip stays 0.30) the rims' lips over the strip's edges: X_TAPER wide, so none overhangs a cell's opening
+SEAT_CLR = 0.15          # strip to lip (0.05 until 2026-12-11: a sheet's thickness tolerance is about 0.1,
+                         # and the lips' undersides are bridged)
 STACK_TOP = COMB_H + STRIP_T
 SEAT_SIDE = 0.10         # the seat is this much wider than the cells each side: 5.2 for a 5.0 strip, the supplier's
                          # narrowest cut (owner 2026-12-09)
