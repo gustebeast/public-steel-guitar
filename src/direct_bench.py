@@ -3616,7 +3616,9 @@ def _ob_groove() -> cq.Workplane:
                   z=bz0 - c + 1.5)
 
 
-OB_GRIP = 2.4                                       # the far channel's hold on the board's -X end
+OB_GRIP = 1.0                                       # the far channel's hold on the board's -X end (2.4 until 2026-12-10:
+                                                    # the board ends 4.1 from the CM5's far holes now, and their M2.5 nuts
+                                                    # stand 2.9 round behind the board; 1.0 leaves them 0.2)
 OB_CH_TOP = -17.0                                   # its top: 1.1 under the UI clamp's near bar (-15.9)
 OB_CH_FIN = 2 * D.BEAD                              # the stop fin behind the board's end
 OB_CH_POST = 3 * D.BEAD                             # the post in front of the board
@@ -3651,8 +3653,11 @@ def _ob_channel() -> cq.Workplane:
     yp, e = yf + OB_CH_POST, OB_CH_LEAD
     assert yb - b0 >= D.MIN_WALL_2P, f"the U's wall side is {yb - b0:.2f} thick"
     u = (cq.Workplane("XY", origin=(0, 0, c0 - 0.01))
-         .polyline([(xf, b0 - 0.01), (xg, b0 - 0.01), (xg, yb - e), (xg - e, yb), (xs, yb), (xs, yf),
-                    (xg - e, yf), (xg, yf + e), (xg, yp), (xf, yp)]).close()
+         # NO POST IN FRONT OF THE BOARD (owner 2026-12-10: "We are planning on changing the board retention so it
+         # slides -x and then up +z so we don't want that lip on the -x side"): the board now ends 0.6 mm past the CM5,
+         # and a post over its last OB_GRIP would stand in the module. What is left is the wall side behind the board
+         # and the fin, the -X stop, out to where the post's face was. INTERIM: the new retention replaces this U.
+         .polyline([(xf, b0 - 0.01), (xg, b0 - 0.01), (xg, yb - e), (xg - e, yb), (xs, yb), (xs, yp), (xf, yp)]).close()
          .extrude(OB_CH_TOP - c0 + 0.01))
     # BUILT -X -> +X (2026-12-02), mid-section: the fin's -X face would be a ceiling off the wall.
     # The whole U's -X side is the anchor screws' guides' 45 deg line instead (anchor_ramp_x0: it

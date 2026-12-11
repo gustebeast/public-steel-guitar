@@ -2602,8 +2602,13 @@ def brain_board():
 # (instrument -167.3), set 2026-11-19 for routing room. On the routed board the strip past the CM5 was 5.32 bare;
 # the body's U holds the last 2.4 and wants 4.0 clear of parts (src/direct_bench._ob_channel), so the end is now
 # instrument -166.0: the CM5's edge 4.02 from it, J202's courtyard 4.58, D203's 4.64, the nearest track 3.9.
-X0, X1 = -75.415, 91.015
-BOARD_W, BOARD_L = X1 - X0, 100.0          # 166.43
+# AND 3.4 MORE THE SAME DAY (owner 2026-12-10: "We are planning on changing the board retention so it slides -x and
+# then up +z so we don't want that lip on the -x side" ... "don't worry about plastic just make the board as slim
+# as it can go while keeping within the recommended PCB clearance for components"). The end is instrument -162.6.
+# What sets it: the MCU_DP track (F.Cu), 0.53 from the edge (the fab asks 0.3 of a routed edge; 0.5 kept). Behind
+# it: the CM5's own edge 0.62 inside, D203's courtyard 1.24, J202's pads 1.72, the CM5 holes' rims 2.8.
+X0, X1 = -75.415, 87.615
+BOARD_W, BOARD_L = X1 - X0, 100.0          # 163.03
 XC, ZC = -74.985, -58.24                   # instrument x of board x = 0 (NOT the outline's centre)
 XL = 57.315                     # the brain-lead band: the last ~35 mm (the placement intent); where it was before the 1.3 trim
 # PWR_GND under the power section: the chargers at the panel end (-X), the buck and the brain
@@ -2848,7 +2853,7 @@ BOARD_NOTES = {
     "frame": {"instrument_x": "-(board x) - 74.985", "instrument_z": "board y - 58.24",
               "component_face_y": -85.9, "faces": "+Y", "by": "branner 2026-11-13",
               "install": "NO SCREW (user 2026-11-30): +X endplate OFF, the board slides -X along the body floor's groove, parts facing +Y, until its -X end is in the U off the -Y wall (src/direct_bench._ob_channel: a stop 0.4 past the end, 0.4 off each face over the last 2.4 mm, floor to z -17); the endplate goes back on over the +X end and holds it there. The last 4 mm of the board at its -X end carry no part (measured on kept v6: keep it so)",
-              "x_extent_instrument": [-166.0, 0.43]},
+              "x_extent_instrument": [-162.6, 0.43]},
     # SIX LAYERS (user, 2026-11-23): JLC quoted 168 x 100 x10 at $45.80 on 4 layers, $54.70 on 6
     # (standard build), and the routes stall on room, not rules. Stackup:
     #   F.Cu  parts, signals, the power_paths (1 oz outer; net_layers keeps power off the inners)
