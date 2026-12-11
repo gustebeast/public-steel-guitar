@@ -5,7 +5,7 @@ gate, and the positions are the intents' frames, not a mount.
   * brain (320 x 70): on its side, -Y of the motors, component side facing -Y (away from the
     motors, JSTs mouth-up). Board X = instrument X + 360, board Y = instrument Z. (To move: user
     2026-11-13, flat in the -X +Y corner -- not drawn there until it is re-placed.)
-  * brain_board (166.43 x 100 since 2026-12-10, ONE board, instrument x -166.0 .. 0.43; it drops in -Z at its FINAL x with the +X endplate
+  * brain_board (163.03 x 100 since 2026-12-10, ONE board, instrument x -162.6 .. 0.43; it drops in -Z at its FINAL x with the +X endplate
     off, then the endplate slides back on over it: user 2026-11-19): back face on the -Y side at y -87.5 (branner: +1.7 so
     unclipped 3.4 tails clear the wall at -91.7), parts facing +Y; geom x -> instrument x by OB_X (read, below), board y =
     instrument z + 58.24. The panel (board -X edge) sits 1.6 behind the outer face; flush panel (2026-11-23): USB-C shells 1.5 past the edge, J5 stub tip 1.55 back, nut in a face counterbore; parts in the pocket: elec/brain_board.pocket.json.
