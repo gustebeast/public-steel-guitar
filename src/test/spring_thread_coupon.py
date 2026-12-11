@@ -179,7 +179,26 @@ def export_pctg():
     _queue("spring_thread_pctg", items, "pctg")
 
 
+# ROUND 4, THE STIFF SPRING (user 2026-12-11: thread tests for the new spring, McMaster 9664K28,
+# 2.03 wire, 0.625 OD; direct_bench since 12-08). Its grips are the 1.6 wire's fits carried over,
+# untested: the plug's (PETG-GF) post +0.1 groove 0.25 out, sleeve +0.40. Ladders either side, every
+# piece from direct_bench as it is now (the new wire, R_COIL, GRIP_PITCH, 6 grip turns).
+K28_POST_OUT = (0.15, 0.25, 0.35, 0.45)
+K28_SLEEVE_CLRS = (0.30, 0.40, 0.50)
+
+
+def export_k28():
+    assert abs(DB.SPRING_WIRE - 2.032) < 1e-6, "direct_bench is not on the 9664K28 wire"
+    items = ([(f"post_010_up{round(o * 100):02d}", piece(True, 0.1, o)) for o in K28_POST_OUT]
+             + [(f"sleeve_{round(c * 100):03d}", piece(False, c)) for c in K28_SLEEVE_CLRS])
+    for nm, w in items:
+        print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
+    _queue("spring_thread_k28", items, "petg-gf")
+
+
 if __name__ == "__main__":
+    if "--k28" in sys.argv:
+        export_k28()
     if "--pctg" in sys.argv:
         export_pctg()
     if "--combo" in sys.argv:
