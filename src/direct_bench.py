@@ -521,6 +521,13 @@ M4_HEAD = (7.6, 2.2)                                # ISO 7380 button head (the 
 # The end folds' +X edge is the face that bears: a bent flange's length holds to ~+-0.3, so the web
 # may sit that far off the rib -- the rib only squares it up as it goes in.
 ANCHOR_SCREW_N, ANCHOR_SCREW_L = 4, 10.0
+# THE RIBBON SLOT (owner 2026-12-11): the connector board's 30-way ribbon runs -Y to the -Y wall and along it
+# to the brain board; at the anchor it steps off the wall (the end fold and its screw heads) and goes through
+# the web here, a stadium long in z that passes the FFSD-15 socket's head (23.2 x 5.1) with ~2 mm all round.
+# Its edges stay ANCHOR_SLOT_EDGE off the -Y end fold's and the bottom fold's outer faces (a laser-cut hole
+# about 2.5 T + the bend radius from a bend, so the folds bend true); nearest web hole (rod 12's seat) 11.5 away.
+ANCHOR_SLOT = (10.0, 30.0)                          # width (y), length (z), ends round
+ANCHOR_SLOT_EDGE = 14.0
 ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T + 0.3       # the fold's gap, thickness, and its slide
 ANCHOR_SCREW_DX = ANCHOR_FL + 2.0                   # the shank's axis off the web's +X face
 # THE CONNECTOR BOARD R1's SEAT (lead / bronner, 2026-12-01; the routed board a7c42580): 100 x 100,
@@ -2537,6 +2544,10 @@ def _anchor() -> cq.Workplane:
                                                      # between the end folds)
     for yc in (y1 - T / 2, y0 + T / 2):              # both ends: their +X edges on the screws
         w = w.union(box_at(F, T, z1 - z0, x=xf, y=yc, z=(z0 + z1) / 2))
+    sw, sl = ANCHOR_SLOT                              # the connector ribbon's slot, by the -Y end
+    w = w.cut(cq.Workplane("YZ", origin=(x0 - 10, 0, 0))
+              .center(y0 + ANCHOR_SLOT_EDGE + sw / 2, z0 + ANCHOR_SLOT_EDGE + sl / 2)
+              .slot2D(sl, sw, 90).extrude(T + 20))
     for i in range(N):                               # the screw's hole, the two ties, and
         y, z = y_of(i), za(i)                        # the rod's way in
         w = w.cut(cyl_x(PLATE_HOLE_D, 20, x0 - 10, y=y, z=z))
