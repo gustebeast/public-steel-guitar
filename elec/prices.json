@@ -8498,16 +8498,16 @@
       "what": "Raspberry Pi Antenna Kit SC0480 -- the CM5's EXTERNAL Wi-Fi antenna (lead + user, 2026-11-23: Wi-Fi is required, and the on-module PCB antenna fails all three of RP-008180-DS-8 4.1.2's placement rules here: it faces the drive's steel screws and stainless springs, the steel wall bar is 9.5 mm behind it, and it sits over the brain board). Certified for CM4/CM5 -- any other antenna needs the product's own certification. 205 mm U.FL to SMA-bulkhead cable + YH2400-5800-SMA-108 2 dBi 2.4/5 GHz RP-SMA swivel dipole (108.5 straight, 87.5 turned 90 deg); mounted INSIDE (user: nothing pokes out) on a body-floor boss in the -Y bay beside motor 8, the dipole straight along -X at (y -74, z -100); D-hole 6.5 with a flat at 6.0 (product brief RP-008179-DS-3, Figure 1). Selected by dtparam=ant2 in config.txt (INSTALL_NOTES.md, The Pi). PiShop.us $6.95, in stock, page read 2026-11-23; RP list price $5."
     },
     "ribbon_brain_connector_30p": {
-      "usd": 20.62,
+      "usd": 21.82,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Samtec FFSD-15-D-24.00-01-N, 30-way 1.27 x 1.27 Tiger Eye IDC socket-to-socket lead, 24 in (610 mm): brain J240 to connector_board J1. LENGTH MEASURED 2026-11-23 (tools/harness_runs.py on build #1137): taut run 491 mm, 579 mm with 15 % dress and the two sockets' turns, so 24 in is the shortest that covers it (20 in = 508 is short). samtec.com $20.62 at 10 ($22.22 at 1), 34 at distributors, read 2026-11-23."
+      "what": "Samtec FFSD-15-D-28.00-01-N, 30-way 1.27 x 1.27 Tiger Eye IDC socket-to-socket lead, 28 in (711 mm): brain J240 to connector_board J1. ROUTE (owner 2026-12-11): -Y to the -Y wall, along it, off the wall at the anchor tray and through its ribbon slot (direct_bench ANCHOR_SLOT), on to J240 -- about 611 mm laid along that route on build #1301, ~657 with 5 % dress and the sockets' turns; 26 in leaves ~3 mm, so 28. (tools/harness_runs.py routes it taut and still says 24 in.) samtec.com $21.82 at 10 ($23.52 at 1), read 2026-12-11; made to order. DigiKey the same $23.52 at 1 but not stocked (10 weeks); Mouser stocks nothing past 24 in. Was FFSD-15-D-24.00 (11-23, taut route)."
     },
     "ribbon_brain_optical_20p": {
-      "usd": 12.05,
+      "usd": 14.17,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Samtec FFSD-10-D-06.00-01-N, 20-way 1.27 x 1.27 Tiger Eye IDC lead, 6 in (152 mm): brain J4 to the optical board. MEASURED 2026-11-23 (tools/harness_runs.py, build #1137) to the model's optical stand-in on deck_optical: taut 68 mm + 16 through the deck piece, 93 mm with dress -- 4 in would cover it, 6 in is taken because the optical end is INFERRED (no 2x10 header on the optical geometry yet; re-run harness_runs when it has one). samtec.com $12.05 at 10 ($12.98 at 1), 15,230 at distributors (DigiKey SAM8224-ND 4,175), read 2026-11-23. Was FFSD-10-D-12.00 $13.11, length assumed."
+      "what": "Samtec FFSD-10-D-18.00-01-N, 20-way 1.27 x 1.27 Tiger Eye IDC lead, 18 in (457 mm): brain J4 to the optical board's J4. ROUTE (owner 2026-12-11): down from the optical panel through the gap between the +Y rod and the +Y wall to the floor, along the floor (over the leg adapters' bosses) under the drivetrains to -Y, up to the brain's J4 -- about 365 mm on build #1301, ~398 with 5 % dress; 16 in leaves ~8 mm, so 18. samtec.com $14.17 at 10 ($15.28 at 1), 75 at distributors, read 2026-12-11; DigiKey SAM11166-ND the same $15.28 at 1, in stock -- buy wherever the other ribbon goes (one shipping). Was FFSD-10-D-06.00 (11-23, measured to an inferred optical end)."
     },
     "usbc_cable_100w_2m": {
       "usd": 16.16,
