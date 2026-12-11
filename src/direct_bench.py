@@ -525,6 +525,13 @@ M4_HEAD = (7.6, 2.2)                                # ISO 7380 button head (the 
 # end ~2 mm inside the folds' +X edge, leaving the brain board's -X end the slide room to clear the
 # +X endplate (it comes out -X, then up, with that endplate on). Screwed in with the tray in place.
 ANCHOR_SCREW_N, ANCHOR_SCREW_L = 4, 10.0
+# THE RIBBON SLOT (owner 2026-12-11): the connector board's 30-way ribbon runs -Y to the -Y wall and along it
+# to the brain board; at the anchor it steps off the wall (the end fold and its screw heads) and goes through
+# the web here, a stadium long in z that passes the FFSD-15 socket's head (23.2 x 5.1) with ~2 mm all round.
+# Its edges stay ANCHOR_SLOT_EDGE off the -Y end fold's and the bottom fold's outer faces (a laser-cut hole
+# about 2.5 T + the bend radius from a bend, so the folds bend true); nearest web hole (rod 12's seat) 11.5 away.
+ANCHOR_SLOT = (10.0, 30.0)                          # width (y), length (z), ends round
+ANCHOR_SLOT_EDGE = 14.0
 ANCHOR_HOLE_D = 4.4                                 # M4 clearance, laser-cut in the end folds
 ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T             # the head's seat off the wall: the fold's gap and thickness
 ANCHOR_SCREW_DX = 2 * ANCHOR_T + ANCHOR_HOLE_D / 2  # the shank's axis off the web's +X face (hole-to-bend 2T)
@@ -2547,6 +2554,10 @@ def _anchor() -> cq.Workplane:
             w = w.cut(teardrop_hole(ANCHOR_HOLE_D, T + 2, axis_point=(x1 + ANCHOR_SCREW_DX, yc - T / 2 - 1, zs),
                                     axis_dir=(0, 1, 0), print_up=(0, 0, 1),
                                     round_because="laser-cut 304 sheet, not printed"))
+    sw, sl = ANCHOR_SLOT                              # the connector ribbon's slot, by the -Y end
+    w = w.cut(cq.Workplane("YZ", origin=(x0 - 10, 0, 0))
+              .center(y0 + ANCHOR_SLOT_EDGE + sw / 2, z0 + ANCHOR_SLOT_EDGE + sl / 2)
+              .slot2D(sl, sw, 90).extrude(T + 20))
     for i in range(N):                               # the screw's hole, the two ties, and
         y, z = y_of(i), za(i)                        # the rod's way in
         w = w.cut(cyl_x(PLATE_HOLE_D, 20, x0 - 10, y=y, z=z))
