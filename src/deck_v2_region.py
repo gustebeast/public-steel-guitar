@@ -135,14 +135,14 @@ FILL_UP = DL.PIECE_UP                           # the piece and the fillers prin
 # THE MAGNETS (user, 2026-12-10; deck_v2.MAG_GROOVE_W): N52 discs MAG_D x MAG_T, K&J D32-N52 (3/16 x
 # 1/8 in), glued face-flush in pockets in each tongue's tip. 2026-12-11 (user: keep a 1.6 floor in
 # the groove over the bar): each pulls on a CHASSIS disc, K&J D31-N52 (3/16 x 1/16, MAG_CT), glued
-# flush in a hole through that floor, through DK.MAG_CLR -- disc to disc, ~1.9 N a pair (a charge
+# flush in a blind pocket in that floor (1.6 of plastic under it to glue to), through DK.MAG_CLR -- disc to disc, ~1.9 N a pair (a charge
 # model scaled to K&J's 7.5 N rating), against ~0.3 N for a disc onto the bar through the floor.
 # The chassis discs sit at every place a panel's disc can land: the middle of each filler slot
 # over all the piece's positions (chassis_sites), and the optical panel's middle. Each filler and
 # the optical panel have one a side; the piece one per slot it covers, a side. POLARITY: every
 # chassis disc the same face up, every panel disc the other face down.
 MAG_D, MAG_T = 3 / 16 * 25.4, 1 / 8 * 25.4    # 4.7625 x 3.175 (K&J sell them in inches, +-0.1)
-MAG_CT = 1 / 16 * 25.4                          # 1.5875, the chassis disc: the bridge's thickness
+MAG_CT = DK.CHASSIS_DISC_T                      # 1.5875, the chassis disc, in a blind pocket in the groove's floor
 MAG_EDGE = 0.1                                  # the discs' tumbled edge round, as drawn
 MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.82 of tongue each side)
 MAG_N_PER_N = 1.9                               # the rough pull of one disc pair through the gap, newtons

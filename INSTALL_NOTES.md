@@ -1203,9 +1203,10 @@ the station's underside sweeps.
 
 Revises "The pickup region's panels lift off on magnets" (2026-12-10).
 
-* **Groove:** keeps a 1.6 floor over the wall bar's channel along the whole region (ties the
+* **Groove:** keeps a 3.2 floor over the wall bar's channel along the whole region (ties the
   wall's two cheeks; the 12-10 groove ran down to the bar). The panels' tongues stop 0.3 over it.
-* **Chassis discs:** K&J D31-N52 (4.76 x 1.59), glued flush in the holes through that floor,
+* **Chassis discs:** K&J D31-N52 (4.76 x 1.59), glued flush with **epoxy** in blind pockets in
+  that floor, 1.6 of plastic under each (glue to the plastic only, never to the removable bar),
   12 a wall (24 in all). Glue them **all the same face up**: mark one face of a reference disc and
   let each new disc snap onto it to tell which face is which.
 * **Panel discs:** K&J D32-N52 (4.76 x 3.17), glued face-flush in the tongue tips, each one
@@ -1215,7 +1216,8 @@ Revises "The pickup region's panels lift off on magnets" (2026-12-10).
   plus the pickup's weight, the optical panel ~3.8 N (hold it down while unplugging the ribbon).
 * **Off:** at the middle of every panel place there is a notch, 2.6 wide and 1.0 deep, in the -Y
   wall's top outer edge. Put the terminals' 2.0 mm flat blade in flat, under the panel, and turn
-  it a quarter turn: the panel lifts about 1.6 and comes away.
+  it a quarter turn: the -Y edge lifts about 1.6. Keep lifting that edge: the panel pivots on its
+  +Y edge and the -Y tongue comes free at about 2.4 deg of tilt; then lift it away.
 
 ## Anchor plate screwed through its end folds (2026-12-10, replaces "anchor plate on screw shanks")
 
