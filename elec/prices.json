@@ -137,6 +137,17 @@
       "order": "20 x F214312 cut to length (+-1/16) at $17.10 each = $342.00, read in the cart 2026-11-24 at 25-1/2 in (nothing ordered). ORDER AT direct_bench.bar_order_l, now 25-1/4 in -- re-read the price at that length. SHIPPING IS ON metals_depot_shipping.",
       "what": "FRUGAL (user 2026-11-24, confirmed 2026-12-02 over JLCCNC, whose 6 mm sheet has no published thickness tolerance): the chassis wall bar (direct_bench._wall_bar), one per wall, 1/4 x 3-1/2 in hot-rolled A-36 bought cut to length; we drill and tap the anchor's 4 M4 holes (tools/wall_bar_drill_plate, off the +X end and bottom edge) and the two M3 holes in each end (tools/wall_bar_drill_cap). Wire-wheel the mill scale, zinc cold-galvanizing spray. Was JLCCNC laser-cut 6 mm cold-rolled at $8.96 + weight-billed shipping ($82.70 an instrument landed against $48.43 here, both carts 2026-11-24)."
     },
+    "deck_magnet": {
+      "usd": 0.34,
+      "verified": "v",
+      "per_instrument": 40,
+      "qty": 50,
+      "vendor": "K&J Magnetics",
+      "sku": "D32-N52 (3/16 x 1/8 in N52 disc, 4.76 x 3.17, Ni-Cu-Ni)",
+      "date": "2026-12-10",
+      "order": "50 x D32-N52 at $0.34 (50-249 break), product page read 2026-12-10, in stock (nothing ordered). 40 fitted + 10 spare.",
+      "what": "2026-12-10 (user: the panels +X of deck_3 lift off on magnets): glued in the tongues of the pickup region's panels (deck_v2_region.mag_xs), pulling on the wall bars through 0.3: pickup panel 12, optical 4, six fillers 4 each."
+    },
     "anchor_plate": {
       "usd": 5.01,
       "verified": "v",

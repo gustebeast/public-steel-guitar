@@ -1199,6 +1199,21 @@ the station's underside sweeps.
 * Coming apart is the reverse: both USB-A plugs and the ribbon out, leads laid down, then
   slide the panel off.
 
+## The pickup region's panels lift off on magnets (2026-12-10)
+
+* **Which:** every deck panel +X of the UI's panel (`deck_3`): the pickup panel, the six fillers
+  and the optical panel. The fret panels and `deck_3` still slide on their dovetails.
+* **Before fitting:** glue a K&J D32-N52 disc (4.76 x 3.17) into every pocket in the tongues'
+  tips, face flush (40 per instrument: pickup 12, optical 4, each filler 4). Same pole out on
+  every disc is not needed: each pulls on the steel wall bar, not on another magnet.
+* **On:** drop the panel straight down into its slot, the tongues into the wall grooves. The
+  discs pull it onto the walls; the panels either side hold it in X.
+* **Off:** a flat blade into the rebate along the -Y wall's outer top edge, under the panel's -Y
+  edge; lever it up and lift it away. Hold the optical panel down while unplugging its ribbon.
+* **Why:** to reach the brain board without taking the +X endplate off (with `deck_3` and the
+  fret panels slid off -X).
+* The groove floor there is the bare top of the steel wall bar.
+
 ## The UI clamp: tongue at the knob, screw at the -X end (2026-12-10, replaces 2026-10-30)
 
 * **Where:** the UI station, on the mid panel (`deck_3`), with the panel off the instrument and upside down.
