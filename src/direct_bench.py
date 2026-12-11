@@ -4053,6 +4053,7 @@ MATERIAL = {
     "optical_j4": "nylon", "optical_idc": "nylon", "optical_idc_ribbon": "pvc",   # the declared ribbon end (deck_v2_region J4)
     "pickup_jack_screw": "steel", "pickup_jack_insert": "brass",
     "pickup_ret_screw": "steel", "pickup_ret_insert": "brass",
+    "deck_magnet": "polished", "chassis_magnet": "polished",   # Ni-Cu-Ni plated N52 discs
 }
 
 
@@ -4121,6 +4122,7 @@ COLORS = {
     "pickup": (0.10, 0.10, 0.12), "pickup_plate": (0.85, 0.65, 0.30),
     "pickup_jack_screw": (0.55, 0.55, 0.58), "pickup_ret_screw": (0.55, 0.55, 0.58),
     "pickup_jack_insert": (0.80, 0.60, 0.35), "pickup_ret_insert": (0.80, 0.60, 0.35),
+    "deck_magnet": (0.78, 0.78, 0.80), "chassis_magnet": (0.78, 0.78, 0.80),
     "fret_leds": (1.0, 0.98, 0.85),
 }
 

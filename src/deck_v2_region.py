@@ -141,8 +141,9 @@ FILL_UP = DL.PIECE_UP                           # the piece and the fillers prin
 # over all the piece's positions (chassis_sites), and the optical panel's middle. Each filler and
 # the optical panel have one a side; the piece one per slot it covers, a side. POLARITY: every
 # chassis disc the same face up, every panel disc the other face down.
-MAG_D, MAG_T = 4.76, 3.18
-MAG_CT = 1.59                                   # the chassis disc: the bridge's thickness
+MAG_D, MAG_T = 3 / 16 * 25.4, 1 / 8 * 25.4    # 4.7625 x 3.175 (K&J sell them in inches, +-0.1)
+MAG_CT = 1 / 16 * 25.4                          # 1.5875, the chassis disc: the bridge's thickness
+MAG_EDGE = 0.1                                  # the discs' tumbled edge round, as drawn
 MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.82 of tongue each side)
 MAG_N_PER_N = 1.9                               # the rough pull of one disc pair through the gap, newtons
 SITE_MERGE = 2.0                                # filler middles closer than this share a chassis disc
@@ -199,6 +200,26 @@ def _mag_tongues(x0: float, x1: float, print_up, xs) -> cq.Workplane:
                                 round_because="along the build: the panel prints deck-down" if par else None)
             t = t.cut(cut)
         out = t if out is None else out.union(t)
+    return out
+
+
+def _disc(t: float, x: float, y: float, z0: float) -> cq.Workplane:
+    """A K&J disc, MAG_D x t, its axis along Z, bottom face at z0."""
+    return (cq.Workplane("XY", origin=(x, y, z0)).circle(MAG_D / 2).extrude(t)
+            .edges().fillet(MAG_EDGE))
+
+
+def magnet_parts(pos: int = PIECE_POS) -> list:
+    """Every disc as drawn: the panels' D32-N52 face-flush in the tongues' tips, the chassis'
+    D31-N52 flush with the top of the groove's floor, one under each panel disc's place."""
+    wl = DK.walls()
+    zt = DK.groove_floor() + DK.MAG_CLR
+    xs = [sum(slot_x(i, pos)) / 2 for i in range(N_SMALL)] + piece_mag_xs(pos) + [sum(optical_x()) / 2]
+    out = []
+    for k, yc in enumerate((wl["c0"], wl["c1"])):
+        out += [(f"deck_magnet_{k}_{j}", _disc(MAG_T, x, yc, zt)) for j, x in enumerate(xs)]
+        out += [(f"chassis_magnet_{k}_{j}", _disc(MAG_CT, x, yc, DK.groove_floor() - MAG_CT))
+                for j, x in enumerate(chassis_sites())]
     return out
 
 
@@ -830,7 +851,7 @@ def parts(pos: int = PIECE_POS) -> list:
            ("deck_pickup", kept(pickup_piece, pos)), ("pickup_plate", kept(pickup_plate, pos))]
     for i in range(N_SMALL):
         out.append((f"deck_filler_{i + 1}", kept(filler, i, pos)))
-    return out + _mount_hardware(pos)
+    return out + _mount_hardware(pos) + magnet_parts(pos)
 
 
 def report() -> str:
