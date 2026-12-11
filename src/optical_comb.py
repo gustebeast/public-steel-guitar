@@ -85,7 +85,10 @@ LIP = 0.45               # (0.35 until 2026-12-11: SEAT_CLR took 0.1, the skin o
 SEAT_CLR = 0.15          # strip to lip (0.05 until 2026-12-11: a sheet's thickness tolerance is about 0.1,
                          # and the lips' undersides are bridged)
 STACK_TOP = COMB_H + STRIP_T
-SEAT_SIDE = 0.10         # the seat is this much wider than the cells each side: 5.2 for a 5.0 strip, the supplier's
+SEAT_SIDE = 1.10         # (0.10 until 2026-12-11: owner, the maker prefers wider than 5 mm and a laser-cut edge has
+                         # about 1 mm of heat-affected plastic -- 7.2 for a 7.0 strip, its affected edges over the
+                         # rims' ledges, not the cells. The cells and their walls are unchanged; the 0402s beside
+                         # the cells stand under the rims' 45 degree undersides) the seat is this much wider than the cells each side: 5.2 for a 5.0 strip, the supplier's
                          # narrowest cut (owner 2026-12-09)
 # THE LID'S TWO SCREWS COME UP FROM UNDERNEATH (owner 2026-12-09: no head shows on top, no hole in the acrylic):
 # M3 x 8 through the plinth and the board into a THIN SQUARE NUT (DIN 562, 5.5 x 1.8, prices.json m3_square_nut)
