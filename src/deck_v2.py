@@ -345,8 +345,10 @@ def _tongues(x0: float, x1: float) -> cq.Workplane:
 # bars as the other side"). Over that stretch each wall's groove is straight-sided, MAG_GROOVE_W
 # wide. X is the neighbours' (panel 3 and the +X endplate bound the row), Y the groove, Z the magnets.
 # 2026-12-11 (user: the groove must keep a 1.6 floor over the bar, "too weak and hard to print"
-# without it): the groove's floor is BRIDGE_T over the bar's channel, which ties the wall's two
-# cheeks together. Through it the panel's discs would be ~2 mm off a nominal bar (the bar may be
+# without it): the groove's floor ties the wall's two cheeks together; it is BRIDGE_T plus a chassis
+# disc thick, the discs in blind pockets glued to BRIDGE_T of plastic (user, same day). The
+# shorter tongue this leaves also lets a panel tilt out one side at a time: lifting the -Y edge
+# frees it at ~2.4 deg with 0.20 of Y slide to spare (0.05 with the 1.6 floor). Through it the panel's discs would be ~2 mm off a nominal bar (the bar may be
 # 1.59 taller, so the channel's top is that far over it): ~0.3 N a disc. So the chassis has discs
 # too, glued flush in holes through the bridge at every place a panel's disc can land (the middle
 # of each filler slot, deck_v2_region.chassis_sites): disc to disc through MAG_CLR. A notch in the
@@ -355,18 +357,29 @@ def _tongues(x0: float, x1: float) -> cq.Workplane:
 MAG_GROOVE_W = 7.0                              # 1.625 of wall each side (BODY_WALL 10.25)
 MAG_CLR = 0.3                                   # the tongue's tip off the bar's top
 MAG_SIDE_CLR = 0.25                             # ...and off the groove's sides: leaves the discs' pockets 0.82 walls
-BRIDGE_T = D.MIN_WALL_2P                        # the groove's floor over the bar's channel (1.6)
+BRIDGE_T = D.MIN_WALL_2P                        # plastic under the chassis disc: its glue face (1.6)
+CHASSIS_DISC_T = 1 / 16 * 25.4                  # the chassis disc (deck_v2_region.MAG_CT), in a blind pocket
 PRY_W, PRY_H = 2.0 + 2 * 0.3, 1.0               # the 2.0 x 0.4 blade, 0.3 a side; 0.4 thick, room to turn
 
 
 def groove_floor() -> float:
-    """The straight groove's floor: BRIDGE_T over the bar channel's top."""
-    return _DB.BAR_Z[1] + _DB.BAR_H_OVER + _DB.BAR_CLR + BRIDGE_T
+    """The straight groove's floor: BRIDGE_T and a chassis disc over the bar channel's top
+    (2026-12-11, user: 1.6 of plastic under each disc to glue it to, nothing to the bar)."""
+    return _DB.BAR_Z[1] + _DB.BAR_H_OVER + _DB.BAR_CLR + BRIDGE_T + CHASSIS_DISC_T
 
 
 def mag_x0() -> float:
     """Where the straight groove starts: panel 3's +X face, half a GAP on."""
     return panel_x(N_PANELS - 1)[1] + GAP / 2
+
+
+def cutter_key() -> str:
+    """A cache key for what wall_cutter cuts: this module's and deck_v2_region's source (the body
+    reads wall_cutter through an import kept cannot see; 2026-12-11 a stale body kept an old floor)."""
+    import hashlib
+    from pathlib import Path
+    from . import deck_v2_region as R
+    return hashlib.sha1(b"".join(Path(f).read_bytes() for f in (__file__, R.__file__))).hexdigest()[:16]
 
 
 def wall_cutter() -> cq.Workplane:
@@ -386,10 +399,20 @@ def wall_cutter() -> cq.Workplane:
     for yc in (wl["c0"], wl["c1"]):
         out = out.union(DL._deck_tg(yc, xa - 1, xm, mortise=True).translate((0.0, 0.0, PZ)))
         out = out.union(_box(xm, xe + 1, yc - MAG_GROOVE_W / 2, yc + MAG_GROOVE_W / 2, zf, PZ + 0.01))
-        for x in R.chassis_sites():                 # the chassis discs: through the bridge (the body
-            out = out.union(teardrop_hole(R.MAG_D + R.MAG_POCKET_CLR, BRIDGE_T + 0.4,   # builds -X -> +X:
-                                          axis_point=(x, yc, zf - BRIDGE_T - 0.2), axis_dir=(0, 0, 1),
-                                          print_up=_DB.BODY_UP))                       # peaked +X)
+        # where the dovetail's deeper mortise meets this floor, the floor rises 45 deg (built -X -> +X:
+        # a square step would be a ceiling over the mortise's end)
+        mb = DL._deck_tg(yc, xm - 2, xm, mortise=True).val().BoundingBox()   # (it runs a little past xm)
+        zd, xd = PZ + mb.zmin, mb.xmax
+        if zf > zd:
+            h = zf - zd
+            out = out.union(cq.Workplane("XY")
+                            .polyline([(xd - 0.01, 0), (xd + 1.2 * h, h + 0.01), (xd - 0.01, h + 0.01)]).close()
+                            .extrude(MAG_GROOVE_W).rotate((0, 0, 0), (1, 0, 0), 90)
+                            .translate((0, yc + MAG_GROOVE_W / 2, zd)))
+        for x in R.chassis_sites():                 # the chassis discs: blind pockets, BRIDGE_T left under
+            out = out.union(teardrop_hole(R.MAG_D + R.MAG_POCKET_CLR, CHASSIS_DISC_T + 0.5,   # (the body
+                                          axis_point=(x, yc, zf - CHASSIS_DISC_T), axis_dir=(0, 0, 1),
+                                          print_up=_DB.BODY_UP))     # builds -X -> +X: peaked +X)
     # THE BLADE'S NOTCHES: through the -Y wall's outer cheek into the groove, PRY_H down from its top.
     # Built -X -> +X, the +X side leans 45 deg (wider at the top) so it is no ceiling.
     yi = wl["c0"] - MAG_GROOVE_W / 2 + 0.01

@@ -3362,7 +3362,8 @@ def body_section(k: int) -> cq.Workplane:
     x0, x1 = spans[k]
     (_, _), (y0, y1), (z0, z1) = body_box()["outer"]
     from cadkit.kept import kept as _kept
-    w = _kept(_body).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
+    from . import deck_v2 as _DK                    # _body reads deck_v2 through an import kept cannot
+    w = _kept(_body, _DK.cutter_key()).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
                                       y=(y0 + y1) / 2, z=(z0 + z1) / 2))
     for y, z in _seam_key_sites():
         if k + 1 < len(spans):                       # its +X seam
@@ -3380,7 +3381,7 @@ def body_section(k: int) -> cq.Workplane:
     return w
 
 
-def _body() -> cq.Workplane:
+def _body(_deck_key: str = "") -> cq.Workplane:
     """The walls and floor up to the endplate, all ending at x_j: one solid here, PRINTED IN
     SECTIONS along X (body_section), each building -X -> +X. The floor carries the strings' pull across the middle (2026-11-12:
     no floor gap; the walls alone left the endplate a 168 mm beam at ~16 MPa through a lane).
