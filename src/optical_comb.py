@@ -66,7 +66,9 @@ RIM_FOOT_H = 0.65        # rim is one bead wide up to here (the parts beside it 
                          # between two strings' cells (the photodiodes' pitch), 0.40 chimney to cell.
 # (the comb runs to the board's -Y edge: the user, 2026-12-02, "fill this space (minus a hole for the
 # filter to enter)" -- the strip's seat and its mouth run out through that end)
-END_PLUS = 0.80          # ...and at the +Y end
+END_PLUS = 2.60          # ...and at the +Y end (0.80 until 2026-12-11: a laser-cut strip has about 1 mm of
+                         # heat-affected edge (the maker); the strip now ends 1.7 past the last cell, the nearest
+                         # top part is 4.2 past it. The -Y end is held by the nut: 0.7 before the first cell)
 END_FOOT = 0.28          # ...whose foot is this thin (one narrow bead): resistors stand 0.35 from the last cell
 PD_CLR = 0.05            # round a photodiode's body
 PD_POCKET_H = 0.60       # straight-walled part of a cell: the photodiode stands 0.48
