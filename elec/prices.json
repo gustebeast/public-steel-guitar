@@ -140,13 +140,24 @@
     "deck_magnet": {
       "usd": 0.34,
       "verified": "v",
-      "per_instrument": 40,
+      "per_instrument": 24,
       "qty": 50,
       "vendor": "K&J Magnetics",
       "sku": "D32-N52 (3/16 x 1/8 in N52 disc, 4.76 x 3.17, Ni-Cu-Ni)",
       "date": "2026-12-10",
-      "order": "50 x D32-N52 at $0.34 (50-249 break), product page read 2026-12-10, in stock (nothing ordered). 40 fitted + 10 spare.",
-      "what": "2026-12-10 (user: the panels +X of deck_3 lift off on magnets): glued in the tongues of the pickup region's panels (deck_v2_region.mag_xs), pulling on the wall bars through 0.3: pickup panel 12, optical 4, six fillers 4 each."
+      "order": "50 x D32-N52 at $0.34 (50-249 break), product page read 2026-12-10, in stock (nothing ordered). 24 fitted per instrument.",
+      "what": "The pickup region's panels' discs (user 2026-12-10: they lift off on magnets), glued in the tongues' tips: each filler and the optical panel one a side, the pickup panel five a side (deck_v2_region.piece_mag_xs). Each pulls on a chassis disc (deck_magnet_chassis) through 0.3."
+    },
+    "deck_magnet_chassis": {
+      "usd": 0.24,
+      "verified": "m",
+      "per_instrument": 24,
+      "qty": 50,
+      "vendor": "K&J Magnetics",
+      "sku": "D31-N52 (3/16 x 1/16 in N52 disc, 4.76 x 1.59, Ni-Cu-Ni)",
+      "date": "2026-12-11",
+      "order": "$0.24 each from the search listing 2026-12-11 (quantity breaks not read; nothing ordered).",
+      "what": "2026-12-11 (user: keep a 1.6 floor in the groove over the wall bar): glued flush in holes through that floor at every place a panel's disc can land, 12 a wall (deck_v2_region.chassis_sites); disc to disc ~1.9 N a pair."
     },
     "anchor_plate": {
       "usd": 5.01,
