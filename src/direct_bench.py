@@ -502,11 +502,10 @@ SCREW_CLR = 10.0                                    # the plug's and collar's ho
 # lie flat on the side walls and BEAR ON SCREW SHANKS (user, 2026-11-12, replacing the pins):
 # ANCHOR_SCREW_N M4 button heads a side, put in from inside the EMPTY body before anything else
 # (so no key has to reach past the springs, and nothing shows outside), each through the rail's
-# inner skin and tapped into the A-36 bar, its head down on a SPACER BOSS printed with the body,
-# as long as the fold is thick. The tray drops in from above between a printed REFERENCE RIB on each wall
-# (at the web's -X face) and the screws (at the end folds' +X edges); the strings and springs pull
-# it +X (~2 kN), the folds' edges onto the bare shanks beside each boss (its WINDOW), steel on
-# steel into the bars. The heads keep the folds on the walls; the UI and the deck over it keep it
+# inner skin and tapped into the A-36 bar (since 2026-12-10 THROUGH A HOLE IN THE END FOLD, its
+# head on the fold; see below). The tray drops in from above against a printed REFERENCE RIB on
+# each wall (at the web's -X face); the strings and springs pull it +X (~2 kN), the holes' walls
+# onto the shanks, steel on steel into the bars. The heads keep the folds on the walls; the UI and the deck over it keep it
 # from lifting when the strings are off.
 ANCHOR_T = 4.0
 ANCHOR = (-190.0 - DRIVE_DX - ANCHOR_T, -190.0 - DRIVE_DX)   # the plate's web, x
@@ -518,11 +517,17 @@ M4_HEAD = (7.6, 2.2)                                # ISO 7380 button head (the 
 # middle off the bar's face, through the skin): ~350 MPa in the M4's core (Ø3.14), under the 18-8
 # (A2-70) button heads' ~450 yield; three a side was ~470, at yield. M4 x 10, the stock length the
 # instrument already buys 80 of: the spacer and the skin take 6.6, 3.4 (~5 turns) in the bar.
-# The end folds' +X edge is the face that bears: a bent flange's length holds to ~+-0.3, so the web
-# may sit that far off the rib -- the rib only squares it up as it goes in.
+# THE SCREWS GO THROUGH HOLES IN THE END FOLDS (user, 2026-12-10, replacing shanks beside the
+# folds' edges): the holes are laser-cut with the blank, so the tray's X (and Z) is set by the
+# screws, not by a bent flange's length (+-0.3); the tray no longer slides on the shanks. Each head
+# sits on the fold's inner face, so the body's printed depth guides are gone. The hole is as near
+# the web as JLCCNC's hole-to-bend rule lets it (its edge 2 x T off the web's inner face): the heads
+# end ~2 mm inside the folds' +X edge, leaving the brain board's -X end the slide room to clear the
+# +X endplate (it comes out -X, then up, with that endplate on). Screwed in with the tray in place.
 ANCHOR_SCREW_N, ANCHOR_SCREW_L = 4, 10.0
-ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T + 0.3       # the fold's gap, thickness, and its slide
-ANCHOR_SCREW_DX = ANCHOR_FL + 2.0                   # the shank's axis off the web's +X face
+ANCHOR_HOLE_D = 4.4                                 # M4 clearance, laser-cut in the end folds
+ANCHOR_SPACER_L = ANCHOR_CLR + ANCHOR_T             # the head's seat off the wall: the fold's gap and thickness
+ANCHOR_SCREW_DX = 2 * ANCHOR_T + ANCHOR_HOLE_D / 2  # the shank's axis off the web's +X face (hole-to-bend 2T)
 # THE CONNECTOR BOARD R1's SEAT (lead / bronner, 2026-12-01; the routed board a7c42580): 100 x 100,
 # flat on the floor's posts, parts up. Its one M4 near the +X edge, its -X edge under two hooks.
 # src.new_boards_view checks the drawn board against every number here.
@@ -2528,6 +2533,7 @@ def _anchor_screw_z():
 
 
 def _anchor() -> cq.Workplane:
+    from cadkit.holes import teardrop_hole
     x0, x1 = ANCHOR
     (y0, y1), (z0, z1), T, F = _anchor_y(), _anchor_z(), ANCHOR_T, ANCHOR_FL
     w = box_at(T, y1 - y0, z1 - z0, x=(x0 + x1) / 2, y=(y0 + y1) / 2, z=(z0 + z1) / 2)
@@ -2535,8 +2541,12 @@ def _anchor() -> cq.Workplane:
     for zc in (z1 - T / 2, z0 + T / 2):              # top and bottom: the channel (flaps of
         w = w.union(box_at(F, y1 - y0 - 2 * T, T, x=xf, y=(y0 + y1) / 2, z=zc))   # their own,
                                                      # between the end folds)
-    for yc in (y1 - T / 2, y0 + T / 2):              # both ends: their +X edges on the screws
+    for yc in (y1 - T / 2, y0 + T / 2):              # both ends: on the walls, screwed through
         w = w.union(box_at(F, T, z1 - z0, x=xf, y=yc, z=(z0 + z1) / 2))
+        for zs in _anchor_screw_z():
+            w = w.cut(teardrop_hole(ANCHOR_HOLE_D, T + 2, axis_point=(x1 + ANCHOR_SCREW_DX, yc - T / 2 - 1, zs),
+                                    axis_dir=(0, 1, 0), print_up=(0, 0, 1),
+                                    round_because="laser-cut 304 sheet, not printed"))
     for i in range(N):                               # the screw's hole, the two ties, and
         y, z = y_of(i), za(i)                        # the rod's way in
         w = w.cut(cyl_x(PLATE_HOLE_D, 20, x0 - 10, y=y, z=z))
@@ -3396,25 +3406,8 @@ def _body() -> cq.Workplane:
             ry, rz = rod_yz(i)                       # caps on the housings (string 1's meets it)
             w = w.cut(cyl_x(2 * (GUIDE_SEAT / 2 + GUIDE_WALL) + 2.0, rw + ro + 2, xr0 - ro - 1,
                             y=ry, z=rz))
-        # THE SCREWS' DEPTH GUIDES ARE THE BODY'S (user, 2026-11-12; 2026-12-02: they only show how
-        # far to drive each screw, the fold bears on the bare shank, and the rib places and holds
-        # the tray): a bump under each head, ANCHOR_SPACER_L off the skin. BUILT -X -> +X in the
-        # middle of a section, its -X face RAMPS 45 deg up off the wall from just past the END
-        # FOLD (anchor_ramp_x0) and reaches full height 1.2 into the head's +X rim (of the 1.6 the
-        # hole leaves): a hard stop you see and feel, not a seat. The hole peaked +X
-        x0r = anchor_ramp_x0()
-        for zs in _anchor_screw_z():
-            xa = ANCHOR[1] + ANCHOR_SCREW_DX
-            xh = xa + M4_HEAD[0] / 2 + D.BEAD
-            hz, L = M4_HEAD[0] / 2 + D.BEAD, ANCHOR_SPACER_L
-            assert xa + M4_HEAD[0] / 2 - (x0r + L) >= 1.0, "the head no longer overlaps the guide"
-            yw_ = yin - sg * 0.01
-            w = w.union(cq.Workplane("XY", origin=(0, 0, zs - hz))
-                        .polyline([(x0r, yw_), (xh, yw_), (xh, yin + sg * L), (x0r + L, yin + sg * L)])
-                        .close().extrude(2 * hz))
-            lo_y = min(yin, yin + sg * L)
-            w = w.cut(teardrop_hole(4.4, L + 1.0, axis_point=(xa, lo_y - 0.5, zs), axis_dir=(0, 1, 0),
-                                    print_up=BODY_UP))
+        # (the screws' printed depth guides went 2026-12-10: each head now sits on the end fold,
+        # screwed through its laser-cut hole)
     w = w.union(_ob_channel())                   # the brain board's far end: stop and Y channel
     w = w.cut(_ob_groove())                      # the brain board's bottom edge
     # THE CONNECTOR BOARD'S SEAT (lead / bronner, 2026-12-01): one M4 heat-set boss up off the
