@@ -133,36 +133,67 @@ FILL_UP = DL.PIECE_UP                           # the piece and the fillers prin
 
 
 # THE MAGNETS (user, 2026-12-10; deck_v2.MAG_GROOVE_W): N52 discs MAG_D x MAG_T, K&J D32-N52 (3/16 x
-# 1/8 in), glued into pockets in each tongue's tip, face flush, DK.MAG_CLR over the wall's steel bar.
-# K&J rate the D32-N52 at 0.77 kg (7.5 N) straight onto thick steel (page read 2026-12-10, $0.34 at
-# 50+, in stock); through 0.3 of gap count on ~3 N a disc, under half. At least one a side (two a panel); one per MAG_PITCH of tongue on the longer panels.
-MAG_D, MAG_T = 4.76, 3.18
+# 1/8 in), glued face-flush in pockets in each tongue's tip. 2026-12-11 (user: keep a 1.6 floor in
+# the groove over the bar): each pulls on a CHASSIS disc, K&J D31-N52 (3/16 x 1/16, MAG_CT), glued
+# flush in a hole through that floor, through DK.MAG_CLR -- disc to disc, ~1.9 N a pair (a charge
+# model scaled to K&J's 7.5 N rating), against ~0.3 N for a disc onto the bar through the floor.
+# The chassis discs sit at every place a panel's disc can land: the middle of each filler slot
+# over all the piece's positions (chassis_sites), and the optical panel's middle. Each filler and
+# the optical panel have one a side; the piece one per slot it covers, a side. POLARITY: every
+# chassis disc the same face up, every panel disc the other face down.
+MAG_D, MAG_T = 3 / 16 * 25.4, 1 / 8 * 25.4    # 4.7625 x 3.175 (K&J sell them in inches, +-0.1)
+MAG_CT = 1 / 16 * 25.4                          # 1.5875, the chassis disc: the bridge's thickness
+MAG_EDGE = 0.1                                  # the discs' tumbled edge round, as drawn
 MAG_POCKET_CLR = 0.1                            # on the diameter: a glued slip fit (0.82 of tongue each side)
-MAG_PITCH = 12.0
-MAG_END = 3.5                                   # a pocket's centre off the tongue's ends, at least
-MAG_N_PER_N = 3.0                               # the rough pull of one disc through the gap, newtons
+MAG_N_PER_N = 1.9                               # the rough pull of one disc pair through the gap, newtons
+SITE_MERGE = 2.0                                # filler middles closer than this share a chassis disc
 
 
-def mag_xs(x0: float, x1: float) -> list:
-    """The discs' x along one tongue, x1 (-X) .. x0 (+X): evenly, MAG_PITCH or less apart."""
-    a, b = x1 + MAG_END, x0 - MAG_END
-    if b <= a:
-        return [(x0 + x1) / 2]
-    n = max(1, int(-(-(b - a) // MAG_PITCH)) + 1)
-    return [a + k * (b - a) / (n - 1) for k in range(n)] if n > 1 else [(a + b) / 2]
+def _filler_mids() -> list:
+    """The middle of every place a filler can sit, over every piece position, -X to +X."""
+    return sorted({round(sum(slot_x(i, p)) / 2, 3) for p in range(N_POS) for i in range(N_SMALL)})
 
 
-def _mag_tongues(x0: float, x1: float, print_up) -> cq.Workplane:
-    """The straight tongue down each wall's groove, x1..x0, and its discs' pockets."""
+def pry_xs() -> list:
+    """The blade's notches: every filler place's middle (the piece's stretch included) and the
+    optical panel's."""
+    return _filler_mids() + [sum(optical_x()) / 2]
+
+
+def chassis_sites() -> list:
+    """The chassis discs' x (one per wall each): the filler middles, two closer than SITE_MERGE
+    shared at their midpoint, and the optical panel's middle."""
+    out = []
+    for x in _filler_mids():
+        if out and x - out[-1][-1] < SITE_MERGE:
+            out[-1].append(x)
+        else:
+            out.append([x])
+    return [sum(g) / len(g) for g in out] + [sum(optical_x()) / 2]
+
+
+def piece_mag_xs(pos: int = PIECE_POS) -> list:
+    """The piece's discs: one over each filler place it covers. Those lie k pitches plus half a band
+    in from its +X face (fillers +X of it) or that plus the piece's overrun of whole pitches (fillers
+    -X of it); the disc sits between the two."""
+    a = piece_x(pos)[0]
+    n = int((piece_w() + GAP) // pitch())
+    over = piece_w() + GAP - n * pitch()
+    return [a - (k * pitch() + band_w() / 2 + over / 2) for k in range(n)]
+
+
+def _mag_tongues(x0: float, x1: float, print_up, xs) -> cq.Workplane:
+    """The straight tongue down each wall's groove, x1..x0, MAG_CLR over the groove's floor, and its
+    discs' pockets at xs."""
     from cadkit.holes import teardrop_hole
     wl = DK.walls()
-    zt = _DB.BAR_Z[1] + DK.MAG_CLR                  # the tip
+    zt = DK.groove_floor() + DK.MAG_CLR             # the tip
     tw = DK.MAG_GROOVE_W - 2 * DK.MAG_SIDE_CLR
     assert (tw - MAG_D - MAG_POCKET_CLR) / 2 >= D.BEAD, "the disc's pocket walls"
     out = None
     for yc in (wl["c0"], wl["c1"]):
         t = DK._box(x1, x0, yc - tw / 2, yc + tw / 2, zt, PZ + 0.01)
-        for xm in mag_xs(x0, x1):
+        for xm in xs:
             par = abs(print_up[2]) > 0.99
             cut = teardrop_hole(MAG_D + MAG_POCKET_CLR, MAG_T + 0.1 + 1.0, axis_point=(xm, yc, zt - 1.0),
                                 axis_dir=(0, 0, 1), print_up=print_up,
@@ -172,18 +203,39 @@ def _mag_tongues(x0: float, x1: float, print_up) -> cq.Workplane:
     return out
 
 
-def mag_count(x0: float, x1: float) -> int:
-    return 2 * len(mag_xs(x0, x1))
+def _disc(t: float, x: float, y: float, z0: float) -> cq.Workplane:
+    """A K&J disc, MAG_D x t, its axis along Z, bottom face at z0."""
+    return (cq.Workplane("XY", origin=(x, y, z0)).circle(MAG_D / 2).extrude(t)
+            .edges().fillet(MAG_EDGE))
 
 
-def _body(x0: float, x1: float, print_up=FILL_UP) -> cq.Workplane:
+def magnet_parts(pos: int = PIECE_POS) -> list:
+    """Every disc as drawn: the panels' D32-N52 face-flush in the tongues' tips, the chassis'
+    D31-N52 flush with the top of the groove's floor, one under each panel disc's place."""
+    wl = DK.walls()
+    zt = DK.groove_floor() + DK.MAG_CLR
+    xs = [sum(slot_x(i, pos)) / 2 for i in range(N_SMALL)] + piece_mag_xs(pos) + [sum(optical_x()) / 2]
+    out = []
+    for k, yc in enumerate((wl["c0"], wl["c1"])):
+        out += [(f"deck_magnet_{k}_{j}", _disc(MAG_T, x, yc, zt)) for j, x in enumerate(xs)]
+        out += [(f"chassis_magnet_{k}_{j}", _disc(MAG_CT, x, yc, DK.groove_floor() - MAG_CT))
+                for j, x in enumerate(chassis_sites())]
+    return out
+
+
+def mag_counts() -> dict:
+    """Discs per instrument: in the panels and in the chassis."""
+    return {"panel": 2 * (N_SMALL + len(piece_mag_xs()) + 1), "chassis": 2 * len(chassis_sites())}
+
+
+def _body(x0: float, x1: float, print_up=FILL_UP, xs=None) -> cq.Workplane:
     """A region panel x1 (-X) .. x0 (+X): the skin over the walls, v1's solid 6.4 deck between
     them, the straight tongue down each wall's groove with its magnets (2026-12-10: was the
     dovetail; see deck_v2.MAG_GROOVE_W)."""
     wl = DK.walls()
     w = DK._box(x1, x0, wl["y0"], wl["y1"], PZ, TZ)
     w = w.union(DK._box(x1, x0, wl["b0"] + DK.SKIRT_CLR, wl["b1"] - DK.SKIRT_CLR, BZ, PZ + 0.01))
-    return w.union(_mag_tongues(x0, x1, print_up))
+    return w.union(_mag_tongues(x0, x1, print_up, [(x0 + x1) / 2] if xs is None else xs))
 
 
 def optical_panel() -> cq.Workplane:
@@ -687,7 +739,7 @@ def pickup_piece(pos: int = PIECE_POS) -> cq.Workplane:
     the -Y skirt and the two end walls under it, the retention screw's relief and slot."""
     x0, x1, cp = piece_x(pos)
     c = pk_ctr(pos)
-    body = _body(x0, x1).cut(_cavity(c))
+    body = _body(x0, x1, xs=piece_mag_xs(pos)).cut(_cavity(c))
     body = body.union(box_at(x0 - x1, SKIRT_T, BZ - DL.SKIRT_DEEP_BOT,
                              x=cp, y=-(DL.HY_CLAMP + SKIRT_T / 2), z=(BZ + DL.SKIRT_DEEP_BOT) / 2))
     ya = -DL.HY_CLAMP
@@ -799,7 +851,7 @@ def parts(pos: int = PIECE_POS) -> list:
            ("deck_pickup", kept(pickup_piece, pos)), ("pickup_plate", kept(pickup_plate, pos))]
     for i in range(N_SMALL):
         out.append((f"deck_filler_{i + 1}", kept(filler, i, pos)))
-    return out + _mount_hardware(pos)
+    return out + _mount_hardware(pos) + magnet_parts(pos)
 
 
 def report() -> str:

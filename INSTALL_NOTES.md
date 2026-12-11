@@ -1199,7 +1199,42 @@ the station's underside sweeps.
 * Coming apart is the reverse: both USB-A plugs and the ribbon out, leads laid down, then
   slide the panel off.
 
+## Pickup region panels: groove floor kept, discs in the chassis too, blade notches (2026-12-11)
+
+Revises "The pickup region's panels lift off on magnets" (2026-12-10).
+
+* **Groove:** keeps a 1.6 floor over the wall bar's channel along the whole region (ties the
+  wall's two cheeks; the 12-10 groove ran down to the bar). The panels' tongues stop 0.3 over it.
+* **Chassis discs:** K&J D31-N52 (4.76 x 1.59), glued flush in the holes through that floor,
+  12 a wall (24 in all). Glue them **all the same face up**: mark one face of a reference disc and
+  let each new disc snap onto it to tell which face is which.
+* **Panel discs:** K&J D32-N52 (4.76 x 3.17), glued face-flush in the tongue tips, each one
+  **attracting** the chassis discs (check against a fitted chassis disc before the glue sets):
+  fillers and the optical panel one a side, the pickup panel five a side (24 in all).
+* **Hold:** about 1.9 N a disc pair: a filler ~3.8 N (it weighs ~0.2 N), the pickup panel ~19 N
+  plus the pickup's weight, the optical panel ~3.8 N (hold it down while unplugging the ribbon).
+* **Off:** at the middle of every panel place there is a notch, 2.6 wide and 1.0 deep, in the -Y
+  wall's top outer edge. Put the terminals' 2.0 mm flat blade in flat, under the panel, and turn
+  it a quarter turn: the panel lifts about 1.6 and comes away.
+
+## Anchor plate screwed through its end folds (2026-12-10, replaces "anchor plate on screw shanks")
+
+* **Change:** the anchor's end folds get four laser-cut Ø4.4 holes each, cut with the blank. The
+  eight M4 x 10 button heads go through those holes into the wall bars, each head down on the
+  fold's inner face. The printed depth-guide bosses on the walls are gone.
+* **Why:** the holes set the tray's position in X and Z, so it can't shift on the shanks; and
+  the heads now sit 7.8 mm further -X (x -195.5, 2T + r off the web, JLCCNC's hole-to-bend
+  rule), inside the folds. That frees the slide room the brain board needs to come out -X with
+  the +X endplate on (board end to fold edge 27.1, it needs ~23.1).
+* **Wall bars:** the tapped holes move with the screws (x 10.2 past the web's +X face); same
+  heights, z -24.9, -47.9, -70.89, -93.89. Re-drill new bars by the updated jig numbers.
+* **Order:** slide the bars in; drop the anchor tray in from above against the reference ribs;
+  then the eight screws from inside the empty body, through the folds, snug. To take the tray
+  out, all the drivetrains come out first, which leaves room for the key.
+* **Re-quote:** the JLCCNC anchor quote (2026-11-24) was for the blank without these holes.
+
 ## The pickup region's panels lift off on magnets (2026-12-10)
+> **REVISED (2026-12-11):** groove floor kept, discs in the chassis, notches instead of the rebate; see the 2026-12-11 section.
 
 * **Which:** every deck panel +X of the UI's panel (`deck_3`): the pickup panel, the six fillers
   and the optical panel. The fret panels and `deck_3` still slide on their dovetails.
@@ -2088,6 +2123,7 @@ This supersedes the "two 688s" in the notes above.
   - The bridge will come out uneven, and nothing bears on it (the heads clamp the plate). So the channel runs 1 mm further in under it, leaving 1.5 mm over each head for the bridge to sag into.
 
 ## Direct drive: anchor plate on screw shanks (2026-11-12)
+> **SUPERSEDED (2026-12-10):** the screws go through holes in the end folds; see "Anchor plate screwed through its end folds".
 
 Replaces the pins. Nothing shows outside the walls, and no key has to reach past a spring.
 
