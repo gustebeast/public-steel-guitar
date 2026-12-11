@@ -3721,6 +3721,19 @@ Owner, after the laser-cut shoes and inserts on the bench measured about 0.5 mm 
 - **Datum and head plate: unchanged.** The nut end's -X face is 1.0 mm further out (bed face, world x -675.6).
 - **Wood bench drawing follows** (its bars 1.0 mm further -X again); the printed bench housing is not changed.
 
+## Brain board: fitting the CM5 (2026-12-10)
+
+Owner: no new tool; the CM5 is held with slotted screws turned by the 2.0 x 0.4 mm flat blade the motor terminals already need.
+
+Do this on the bench, before the brain board slides into the body.
+
+- **Parts:** four M2.5 x 6 slotted cheese-head screws (DIN 84), four M2.5 hex nuts, four printed rings 4.5 mm across x 1.5 mm tall with a 2.7 mm hole.
+- **1. Rings.** Lay the board parts-up. Put a ring over each of the four 2.7 mm holes round the two 100-way sockets (J201, J202).
+- **2. Seat the module.** Line the CM5's four holes up over the rings, its U.FL socket at the corner nearest the middle of the board, and press down over each socket in turn with a thumb until both click. Press on the module's board over the sockets, not on the chips.
+- **3. Screws.** Drop a screw through each corner, hold a nut behind the board with a fingertip, and turn the screw with the flat blade until it just stops. Snug only: the ring is plastic and the module is thin.
+- **Do not use a longer screw.** The x 6 stands 1.7 mm behind the board and the nut 2.0 mm; the body's wall is 4.2 mm behind the board there.
+- **To take the module off:** screws out, then lift one short end a little at a time and the other, so the two sockets come apart evenly.
+
 ## Nut steel: the files in the JLCCNC cart (2026-12-10)
 
 The four STEP files put in the JLCCNC cart on 2026-12-10 (not paid) are in the branner worktree's `steel/ordered_2026-12-10/` (STEP files are git-ignored, so they are not committed). They are `nut_flex_study`'s `datum()`, `floor_bar()`, `insert()` and `shoe(0.0)` at this commit (SHOE_ROOM 4.0), exported unchanged. The old nut_floor / nut_datum cart lines were deleted first.

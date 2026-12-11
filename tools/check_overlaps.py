@@ -161,7 +161,8 @@ def main():
 
     from src.build import collect_components       # heavy: deferred so workers skip it
 
-    comps = [(n, wp.val()) for n, wp in collect_components()]
+    from src.build import gate_only                # keep-out volumes: checked, never drawn
+    comps = [(n, wp.val()) for n, wp in collect_components() + gate_only()]
     sys.exit(gate(comps,
                   full=args.full,
                   only=[s for s in args.only.split(",") if s],

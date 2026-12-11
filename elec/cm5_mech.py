@@ -43,11 +43,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # 42.05 here. (Until 2026-11-30 this held the sheet figure and check() failed by 8.45 mm on
 # every pad while check_fit(), which measures from the holes, passed. The "board x" figures in
 # the note above are sheet x.)
-HOLE0 = (42.05, -2.5)
+HOLE0 = (42.70, -2.5)          # 42.05 until the board's far end was trimmed 1.3 (2026-12-10): the frame's centre moved 0.65
 HOLE_D = 2.7                    # CM5IO: MountingHole_2.7mm_M2.5_DIN965, NPTH
 STANDOFF_H = 1.5                # the DF40 stack height: the module's underside above our top
 STANDOFF_OD = 5.0               # M2.5 x 1.5 spacer (round, 5 OD); keep copper out from under it
-HEAD_D = 4.5                    # M2.5 DIN965 head under the board
+HEAD_D = 4.5                    # the M2.5 screw's head: a SLOTTED cheese head (DIN 84) on the MODULE's side since 2026-12-10,
+                                # its nut (5.0 across flats) behind the board: src/new_boards_view._cm5_hardware
 MODULE = (40.0, 55.0)
 MODULE_PCB_T = 1.24
 TOL = 0.02

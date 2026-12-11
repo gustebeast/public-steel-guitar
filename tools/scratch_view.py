@@ -145,6 +145,13 @@ def _lookup(table, key, what):
     return table[key]
 
 
+def _with_gate_only(comps):
+    """The scratch model plus the keep-out volumes no view draws (src.build.gate_only)."""
+    extra = [(n, w.val() if hasattr(w, "val") else w) for n, w in importlib.import_module("src.build").gate_only()]
+    have = {n for n, _ in comps}
+    return list(comps) + [(n, s) for n, s in extra if n not in have]
+
+
 VIEW = ScratchView(
     root=ROOT,
     context=lambda: importlib.import_module("src.build").collect_components(),
@@ -171,7 +178,7 @@ VIEW = ScratchView(
     # scopes what gets BUILT, exactly as the view does. This is the contributor's gate;
     # the FULL gate runs in the lead's build on merge, and `--gate` says so every run.
     gates=(("overlaps", lambda comps:
-            importlib.import_module("tools.check_overlaps").gate(comps)),
+            importlib.import_module("tools.check_overlaps").gate(_with_gate_only(comps))),
            ("sweep", lambda comps:
             importlib.import_module("tools.check_sweep").gate(comps))),
 )
