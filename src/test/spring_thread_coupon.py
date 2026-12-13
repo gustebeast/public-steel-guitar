@@ -196,7 +196,41 @@ def export_k28():
     _queue("spring_thread_k28", items, "petg-gf")
 
 
+# ROUND 5, TWO BENCH PLUGS (user 2026-12-13): round 4's sleeve +0.50 won (direct_bench.SLEEVE_GROOVE_P
+# now); the post with the most clearance (up15) "may still be too tight". The wood bench's plug
+# (string 6, as src.wood_bench prints it) with the winning outer thread and the post at up15, and
+# one step smaller (up05). Built uncached, POST_GROOVE_P swapped in for the call only.
+BENCH_POST_OUT = (0.15, 0.05)
+
+
+def bench_plug(out: float) -> cq.Workplane:
+    from .. import wood_bench as WB
+    keep = DB.POST_GROOVE_P
+    DB.POST_GROOVE_P = (DB.SPRING_WIRE + 0.1, out)
+    try:
+        return DB._anchor_plug_raw(WB.I)
+    finally:
+        DB.POST_GROOVE_P = keep
+
+
+def export_bench_plugs():
+    from cadkit import print_queue as pq
+    from cadkit.orientation import PrintOrientation as PO
+    up = PO.from_build_dir(DB.PLUG_UP, "direct_bench.PLUG_UP (the plug, as the instrument prints it)")
+    items = []
+    for o in BENCH_POST_OUT:
+        w = bench_plug(o)
+        assert w.val().isValid() and len(w.solids().vals()) == 1
+        nm = f"plug_post_up{round(o * 100):02d}_sleeve050"
+        print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
+        items.append((nm, w, up, "petg-gf"))
+    print("queued", pq.export_plate("bench_plug_k28", items, note="wood bench plug, 9664K28 post trial",
+                                    by="branner"))
+
+
 if __name__ == "__main__":
+    if "--bench-plugs" in sys.argv:
+        export_bench_plugs()
     if "--k28" in sys.argv:
         export_k28()
     if "--pctg" in sys.argv:
