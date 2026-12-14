@@ -1474,9 +1474,14 @@ CH_SKIN = D.MIN_WALL_2P                             # the sleeve's bump outside 
 CH_DIR = (1.0, 0.0, 0.0)                            # the insert slides +X, onto the lip
 CH_D = INS.insert_pocket_d(NUT, CH_DIR, COLLAR_UP)  # 5.5: the channel = the NUT pocket
 CH_LIP = COLLAR_L - (INS.insert_l + NUT_END_SLIP)  # the lip: the pocket (from the stop flange) to the +X face
-CH_WEDGE_R_GRIP = R_COIL + SLEEVE_CLR - 0.08        # the split in the grip: inside the sleeve's bore
+CH_R_TAN = math.sqrt(STACK_R ** 2 - (CH_D / 2) ** 2)  # 7.51: where the split's sides touch the channels
+# the split in the grip: inside the sleeve's bore, and 0.1 short of CH_R_TAN (2026-12-13: the K28 collar's
+# +0.40 sleeve put R_COIL + SLEEVE_CLR - 0.08 at 7.56, 0.05 past it, and the cut left a zero-area face on
+# the stop flange -- open edges in the slicer). It only has to clear the post's crest (CH_POST_CREST).
+CH_WEDGE_R_GRIP = min(R_COIL + SLEEVE_CLR - 0.08, CH_R_TAN - 0.1)
 CH_POST_CREST = R_COIL - post_in(POST_GROOVE_C)     # the post's crest
 CH_CHAMFER = 1.0                                    # the split's edges, at the crest (> the tooth)
+assert CH_WEDGE_R_GRIP >= CH_POST_CREST + 0.3, "the grip's split must cut through the post's crest"
 CH_TH = math.degrees(math.asin(CH_D / 2 / STACK_R))  # the channel's half-angle from the axis
 # the yoke and the plates are Ø22 (the flange's), so a hole at r 8 leaves one bead outside it
 # (print_check, 2026-11-23: 1.15, single-bead): a BOSS on the yoke round each screw, its wall
@@ -1612,7 +1617,7 @@ def _stack_channels(i: int, t: float, out: cq.Workplane, x_lo: float) -> cq.Work
         out = out.cut(cyl_x(M3H.CLR_PRINTED_D, CH_LIP + 2, floor - 1, y=py, z=pz))     # the lip
     # THE SPLIT: in the grip to CH_WEDGE_R_GRIP (only the spring's room past the post); through the
     # stop flange and the band to the tangent points (no notch in the solid); to the pockets' floor
-    r_tan = math.sqrt(STACK_R ** 2 - (CH_D / 2) ** 2)
+    r_tan = CH_R_TAN
     cutter = _sector_x(i, f0 - 0.01, floor, STACK_ANG[0] - CH_TH, STACK_ANG[0] + CH_TH, r_tan)
     for a in STACK_ANG[1:]:                    # through the stop flange and the band: one cut
         cutter = cutter.union(_sector_x(i, f0 - 0.01, floor, a - CH_TH, a + CH_TH, r_tan))
