@@ -32,6 +32,8 @@ def _queue(plate: str, items, mat: str) -> None:
     its own named object. They are drawn in their print pose already: flange / mouth on the bed, the axis up."""
     from cadkit import print_queue as pq
     from cadkit.orientation import PrintOrientation as PO
+    for nm, w in items:
+        assert mesh_open_edges(w) == 0, f"{nm}: its mesh is not closed (a slicer would report open edges)"
     up = PO.from_build_dir((0.0, 0.0, 1.0), "src.test.spring_thread_coupon: drawn on the bed, the axis up")
     print("queued", pq.export_plate(plate, [(nm, w, up, mat) for nm, w in items], note="spring thread coupon",
                                     by="branner"))
@@ -43,6 +45,39 @@ SLEEVE_OD = 24.0                                # 3 beads of 0.8 past the groove
                                                 # leaves ~1.5: one 0.8 bead)
 Z_FACE = -DB.SPRING_WIRE / 2                    # the flange's top: the spring bottoms here
 Z_TOP = DB.SEAT_L - DB.GRIP_PITCH / 2           # the posts' / sleeves' free end (as the instrument's)
+# THE SLEEVE'S FLANGE IS ONE BEAD WIDER EACH SIDE than the sleeve (2026-12-13): at the sleeve's own OD the
+# spiral's outer face met the flange's on one cylinder and the union left zero-area slivers on the flange's
+# top that no mesher can triangulate (Bambu: 3024 open edges). Sinking the spiral into the flange instead
+# gave an invalid solid.
+SLEEVE_FLANGE_D = SLEEVE_OD + 2 * DB.D.BEAD
+
+
+def mesh_open_edges(w: cq.Workplane, lin: float = 0.003, ang: float = 0.5) -> int:
+    """Mesh the shape as a slicer does (OCCT BRepMesh, fine) and count triangle edges used once, plus 3 per
+    face that failed to mesh: 0 = a closed mesh. A valid B-rep can still fail here (zero-area sliver faces)."""
+    import collections
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.BRep import BRep_Tool
+    from OCP.TopLoc import TopLoc_Location
+    n = 0
+    for so in w.solids().vals():
+        BRepMesh_IncrementalMesh(so.wrapped, lin, False, ang, True)
+        ids, edges = {}, collections.Counter()
+        for f in so.Faces():
+            loc = TopLoc_Location()
+            t = BRep_Tool.Triangulation_s(f.wrapped, loc)
+            if t is None:
+                n += 3
+                continue
+            tr = loc.Transformation()
+            v = [ids.setdefault(tuple(round(c, 5) for c in t.Node(i).Transformed(tr).Coord()), len(ids))
+                 for i in range(1, t.NbNodes() + 1)]
+            for i in range(1, t.NbTriangles() + 1):
+                a, b, c = t.Triangle(i).Get()
+                for x, y in ((a, b), (b, c), (c, a)):
+                    edges[tuple(sorted((v[x - 1], v[y - 1])))] += 1
+        n += sum(1 for k in edges.values() if k == 1)
+    return n
 
 
 def _local(w: cq.Workplane) -> cq.Workplane:
@@ -74,7 +109,7 @@ def piece(inside: bool, clr: float, grow: float = 0.0) -> cq.Workplane:
 
 def _piece(inside: bool, clr: float, grow: float = 0.0) -> cq.Workplane:
     """One variant on its own round flange, a Ø6 hole through."""
-    d = POST_FLANGE_D if inside else SLEEVE_OD
+    d = POST_FLANGE_D if inside else SLEEVE_FLANGE_D
     out = cq.Workplane("XY").add(cq.Solid.makeCylinder(d / 2, DB.STOP_T, cq.Vector(0, 0, Z_FACE - DB.STOP_T)))
     out = out.union(post(clr, grow) if inside else sleeve(clr))
     out = out.cut(cq.Workplane("XY").add(cq.Solid.makeCylinder(BORE / 2, 40, cq.Vector(0, 0, -10))))
@@ -228,7 +263,26 @@ def export_bench_plugs():
                                     by="branner"))
 
 
+# ROUND 6, THE COLLAR'S PCTG ON THE 9664K28 WIRE (user 2026-12-13: the up05 bench plug "fits perfect",
+# "now ready for pctg plate"). PETG-GF settled at post up05, sleeve +0.50 (direct_bench's _P fits).
+# On the 1.6 wire PCTG wanted the post one step bigger and the sleeve one step tighter than PETG-GF;
+# ladders cover both ways, the sleeve one step past the PETG-GF winner since the largest won there.
+K28_PCTG_POST_OUT = (0.05, 0.15, 0.25, 0.35)
+K28_PCTG_SLEEVE_CLRS = (0.40, 0.50, 0.60)
+
+
+def export_k28_pctg():
+    assert abs(DB.SPRING_WIRE - 2.032) < 1e-6, "direct_bench is not on the 9664K28 wire"
+    items = ([(f"post_010_up{round(o * 100):02d}", piece(True, 0.1, o)) for o in K28_PCTG_POST_OUT]
+             + [(f"sleeve_{round(c * 100):03d}", piece(False, c)) for c in K28_PCTG_SLEEVE_CLRS])
+    for nm, w in items:
+        print(nm, f"{w.val().Volume() / 1000:.2f} cm3")
+    _queue("spring_thread_k28", items, "pctg")
+
+
 if __name__ == "__main__":
+    if "--k28-pctg" in sys.argv:
+        export_k28_pctg()
     if "--bench-plugs" in sys.argv:
         export_bench_plugs()
     if "--k28" in sys.argv:

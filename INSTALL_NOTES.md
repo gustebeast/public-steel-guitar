@@ -3797,3 +3797,8 @@ The four STEP files put in the JLCCNC cart on 2026-12-10 (not paid) are in the b
 | nut_floor.step | CNC, SUS304, no finish, ISO 2768 medium | 40.8 x 88.93 x 12.8 | 1 | $38.66 (6 days) |
 | nut_shoe.step | laser-cut 304, 4 mm, no finish | 25 x 15.23 | 10 | $5.60 (2 days) |
 | nut_insert.step | laser-cut 304, 4 mm, no finish | 52.64 x 31.05 | 10 | $7.70 (2 days) |
+
+## Plug threads for the 9664K28 spring (2026-12-13)
+
+- **Settled in PETG-GF** (the plug): outer thread (sleeve) +0.50 over the wire, the largest of the 0.30 / 0.40 / 0.50 coupons; inner thread (post) +0.1 groove moved out 0.05 (up05). Two wood-bench plugs were printed with the +0.50 sleeve: up15 was tight, up05 fits perfectly.
+- **Next: PCTG** (the collar). Plate `pctg-spring-thread-k28.step`, printed 2026-12-13: posts up05 / up15 / up25 / up35, sleeves +0.40 / +0.50 / +0.60. The coupon sleeves now sit on a flange one bead wider each side (25.6): at the sleeve's own OD the export carried zero-area slivers that Bambu reported as 3024 open edges; every coupon now passes a closed-mesh check before it is queued. The collar keeps its 1.6 mm wire fits (post up35, sleeve +0.30) until this plate is tested.
