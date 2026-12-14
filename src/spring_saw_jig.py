@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """A PRINTED HACKSAW JIG for cutting the nut springs (direct_bench.SPRING_COILS close-wound coils
-of the spring stock -- since 2026-11-24 McMaster 9664K27, 0.625 in OD x 0.063 in music wire, 36 in
-sticks, 41-coil pieces of 65.6, 13 a stick; the text below was written for the 9665K36 stainless,
+of the spring stock -- since 2026-12-08 McMaster 9664K28, 0.625 in OD x 0.080 in (2.03) wire, 36 in
+sticks, 40-coil pieces of 81.3, 11 a stick (2026-11-24..12-08 the 9664K27, 0.063 in wire, 65.6 pieces: the
+same OD, so only this base's stop moved -- the cap is unchanged); the text below was written for the 9665K36 stainless,
 3/4 in OD x 0.091 in, 20 in lengths, 42 coils of 97.0 -- the jig is drawn from direct_bench) into pieces.
 
 SHOP TOOL, not a part of the instrument (user, 2026-11-17: no cutters strong enough for the wire,
@@ -50,8 +51,8 @@ B = D.BEAD
 SQ2 = math.sqrt(2.0)
 
 # ── the spring ──────────────────────────────────────────────────────────────
-SPR_R = DB.SPRING_OD / 2.0                   # 9.525
-PIECE_L = DB.SPRING_COILS * DB.SPRING_WIRE   # 97.02: 42 close-wound coils
+SPR_R = DB.SPRING_OD / 2.0                   # 7.94 (0.625 in OD)
+PIECE_L = DB.SPRING_COILS * DB.SPRING_WIRE   # 81.28: 40 close-wound coils of the 9664K28
 SLOT_UNDER = SJ.SLOT_UNDER                   # 2.4: slot floor under the spring's bottom
 FLOOR_T = 3 * B                              # 2.4: under the V's apex and the slot floor
 AXIS_Z = 20 * B                              # 16.0: spring axis over the table

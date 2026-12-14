@@ -3803,3 +3803,8 @@ The four STEP files put in the JLCCNC cart on 2026-12-10 (not paid) are in the b
 - **Settled in PETG-GF** (the plug): outer thread (sleeve) +0.50 over the wire, the largest of the 0.30 / 0.40 / 0.50 coupons; inner thread (post) +0.1 groove moved out 0.05 (up05). Two wood-bench plugs were printed with the +0.50 sleeve: up15 was tight, up05 fits perfectly.
 - **Next: PCTG** (the collar). Plate `pctg-spring-thread-k28.step`, printed 2026-12-13: posts up05 / up15 / up25 / up35, sleeves +0.40 / +0.50 / +0.60. The coupon sleeves now sit on a flange one bead wider each side (25.6): at the sleeve's own OD the export carried zero-area slivers that Bambu reported as 3024 open edges; every coupon now passes a closed-mesh check before it is queued. The collar keeps its 1.6 mm wire fits (post up35, sleeve +0.30) until this plate is tested.
 - **Settled in PCTG** (the collar, 2026-12-13 plate): inner thread (post) up15, since up05 was a bit too loose; outer thread (sleeve) +0.40, the tightest tested, called ideal. PCTG wants the post 0.1 bigger than PETG-GF (up15 vs up05) and the sleeve 0.1 tighter (+0.40 vs +0.50), the same direction as on the 1.6 mm wire.
+
+## Spring saw jig base for the 9664K28 (2026-12-14)
+
+- **New base, same cap.** The K28 stock has the same 0.625 in OD as the K27, so the tunnel, the V and the cap are unchanged. The stop moves to 81.3 from the slot: 40 close-wound coils of the 2.03 mm wire (28 working + 6 grip turns each end). That gives 11 pieces from a 36 in stick.
+- Print `petg-gf-spring-saw-jig-body.step` flat, table face down. Reuse the existing cap.
