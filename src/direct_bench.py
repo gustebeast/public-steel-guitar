@@ -443,14 +443,18 @@ SLEEVE_GROOVE_P = (SPRING_WIRE + 0.50, 0.0)          # 2026-12-13, the 9664K28 2
                                                      # 11-29 1.6 wire coupons: +0.35 "felt good" alone;
                                                      # 12-03 the real plug, post and sleeve together:
                                                      # too tight, the outer thread blamed -> +0.40)
-SLEEVE_GROOVE_C = (SPRING_WIRE + 0.30, 0.0)          # the collar's (PCTG): user 11-29, spring_thread_pctg
+SLEEVE_GROOVE_C = (SPRING_WIRE + 0.40, 0.0)          # 2026-12-13, the 9664K28 2.03 wire (user, pctg_spring_thread_k28
+                                                     # sleeves 040..060: "for outer, tightest is ideal") -- was
+                                                     # +0.30, the 1.6 wire's: the collar's (PCTG): user 11-29, spring_thread_pctg
                                                      # sleeves 025..045, "the second tightest" = +0.30
 # THE 1.6 WIRE'S POST (user, 2026-11-29, spring_thread coupons, PETG-GF on the 0.8 nozzle): +0.2..0.4
 # "way too loose", +0.1 "decent"; the groove can't narrow further at pitch = wire, so the post grows by
 # moving the +0.1 groove OUTWARD -- +0.30 on the radius "good, don't want to go any larger". The 2.31
 # wire's per-material fits (11-17: collar PCTG +0.2, plug PETG-GF +0.3) did not carry over. PCTG
 # (user 11-29, spring_thread_pctg ladder up20..up40): up35, one step bigger than PETG-GF.
-POST_GROOVE_C = (SPRING_WIRE + 0.1, 0.35)            # the collar's (PCTG) post
+POST_GROOVE_C = (SPRING_WIRE + 0.1, 0.15)            # the collar's (PCTG) post. 2026-12-13, the 9664K28 wire (user,
+                                                     # pctg_spring_thread_k28 posts up05..up35: up05 "a bit too
+                                                     # loose, second loosest is the best") -- was 0.35, the 1.6 wire's
 POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.04)            # 2026-12-13, the 9664K28 2.03 wire (user, bench plugs up15 /
                                                      # up05 with the +0.50 sleeve: "the looser of the two fits
                                                      # perfect"). Drawn 0.04, not 0.05: at +0.1 / 0.05 out the
