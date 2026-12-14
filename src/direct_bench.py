@@ -451,9 +451,13 @@ SLEEVE_GROOVE_C = (SPRING_WIRE + 0.30, 0.0)          # the collar's (PCTG): user
 # wire's per-material fits (11-17: collar PCTG +0.2, plug PETG-GF +0.3) did not carry over. PCTG
 # (user 11-29, spring_thread_pctg ladder up20..up40): up35, one step bigger than PETG-GF.
 POST_GROOVE_C = (SPRING_WIRE + 0.1, 0.35)            # the collar's (PCTG) post
-POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.05)            # 2026-12-13, the 9664K28 2.03 wire (user, bench plugs up15 /
+POST_GROOVE_P = (SPRING_WIRE + 0.1, 0.04)            # 2026-12-13, the 9664K28 2.03 wire (user, bench plugs up15 /
                                                      # up05 with the +0.50 sleeve: "the looser of the two fits
-                                                     # perfect") -- was 0.25, the 1.6 wire's:
+                                                     # perfect"). Drawn 0.04, not 0.05: at +0.1 / 0.05 out the
+                                                     # groove's inner edge lies EXACTLY on the wire's inner face
+                                                     # (r + 0.05 - 0.05), and that tangency failed the gate's
+                                                     # spring <-> plug boolean (lead, 12-13). 0.01 is far under
+                                                     # the print's resolution. Was 0.25, the 1.6 wire's:
                                                      # the plug's (PETG-GF): 0.30 -> 0.25 (12-03: the real
                                                      # plug still too tight with the sleeve at +0.40)
 CREST_FLAT = 0.05                                    # the blank this far short of the cusps
