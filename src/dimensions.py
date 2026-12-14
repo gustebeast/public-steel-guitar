@@ -106,9 +106,9 @@ STRING_PITCH    = 9.5       # mm, changer pitch (across, Y)
 # lever_sensor board, so this pair is what the sensor panel is ordered against -- see
 # BOARD_NOTES in elec/lever_sensor.py. It lived only in the BOM's angle-sensor quantity
 # until now, which meant the board file had no way to state how many of itself exist.
-N_LEVERS        = 6         # knee levers
+N_LEVERS        = 5         # knee levers: 4 lateral + 1 vertical (2026-12-13, owner: 5 levers + 5 pedals; was 6). A count, not geometry
 N_PEDALS        = 5
-N_SENSED        = N_LEVERS + N_PEDALS   # 11 sensor boards, 11 MT6701s
+N_SENSED        = N_LEVERS + N_PEDALS   # 10 sensor boards, 10 angle sensors (11 until 2026-12-13)
 NUT_PITCH       = 6.5       # mm, spacing at the nut/keyhead end
 STRING_FIELD_W  = (N_STRINGS - 1) * STRING_PITCH   # 85.5 mm
 MOUNTING_SPAN   = 615.0     # between a string's two mounting ends (~24.2" scale)

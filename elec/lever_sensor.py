@@ -600,7 +600,7 @@ def lever_sensor():
 
 
 def _sensor_qty():
-    """One board per sensed player control: 6 knee levers + 5 pedals."""
+    """One board per sensed player control: 5 knee levers + 5 pedals (6 + 5 until 2026-12-13, owner: 5 levers + 5 pedals)."""
     from src import dimensions as D
     return D.N_SENSED
 
