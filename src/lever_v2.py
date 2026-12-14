@@ -8,11 +8,13 @@ underside at z = Z_TOP, the springs toward -X, the arm hanging -Z. The knee push
 bottom toward -X (angle > 0); the arm folds the other way (angle -90) with nothing resisting.
 
 THE MECHANISM
-  * the lever turns on a Ø4 steel dowel in two 694ZZ ball bearings, one in each cheek;
-  * a second Ø4 dowel, the PIN, lies in the lever R_PIN under the axle. It is the one thing the
+  * the lever turns on a Ø5 stainless (304) dowel in two 695ZZ ball bearings, one in each cheek;
+  * a second dowel, the PIN (Ø4), lies in the lever R_PIN under the axle. It is the one thing the
     feel parts touch;
-  * two LANES run -X from the pin, side by side. In each a BLOCK carries a small ball bearing (the
+  * two LANES run -X from the pin, side by side. In each a BLOCK carries a 695ZZ too (the
     roller) that the pin rolls against, and a die spring pushes the block toward the pin;
+  ONE BEARING FOR THE WHOLE UNIT (user, 2026-12-14): 695ZZ, 5 x 13 x 4, generic from 123bearing -- the
+  684 rollers were over their static rating at full press and the 694 was out of stock;
   * each block is held back by a ROD (an M4 x 40, its head in the end face): where the rod stops
     the block is where that spring's force STARTS (1, 3). Until the pin reaches a roller the
     lever feels nothing from that lane;
@@ -35,7 +37,7 @@ import cadquery as cq
 from . import dimensions as D
 from .helpers import ball_bearing_y, box_at, cyl_x, cyl_y
 from cadkit.fasteners import M3, M4, NUT, NUT_END_SLIP, headed_screw, _rot_z_onto, clearance_cutter, fitted_insert, fitted_insert_cutter, m4_button_screw
-from cadkit.holes import shaft_hole, teardrop_hole
+from cadkit.holes import shaft_hole, shaft_hole_d, teardrop_hole
 from cadkit.supports import printable_bore
 from cadkit.mesh_parts import placed
 
@@ -49,7 +51,11 @@ PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
 
-AXLE_D, AXLE_L = 4.0, 40.0                   # ISO 2338 dowel
+AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 dowel, 304 (non-magnetic: the magnet is on its end). Ø5 for the
+                                             # 695's bore (2026-12-14; was Ø4 in a 694). A stock 5 mm shoulder screw
+                                             # (M4, 2.5 key) was looked at and does not fit: its thread would stand
+                                             # past the +Y bearing, where there is RING_FLOOR (1.3) before the magnet,
+                                             # and a steel one shunts the magnet's field
 PIN_D, PIN_L = 4.0, 28.0
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
 PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND TOWARD THE SPRINGS, deg (user,
@@ -58,8 +64,9 @@ PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND
                                              # rise. 4, NOT THE 10 FIRST QUOTED: that sum left out the roller (the pin
                                              # also climbs off the lane's line, which shortens the arm by itself). By
                                              # the model's own contact_x: 0 ends at 1.93 kg, 4 at 1.81, 10 at 1.61
-BRG = (11.0, 4.0, 4.0)                       # 694ZZ: od, bore, width (the axle's)
-ROLL = (9.0, 4.0, 4.0)                       # 684ZZ: the rollers
+BRG = (13.0, 5.0, 4.0)                       # 695ZZ: od, bore, width (the axle's). Was a 694 (11 x 4 x 4)
+ROLL = (13.0, 5.0, 4.0)                      # 695ZZ: the rollers, the same part. Was a 684 (9 x 4 x 4)
+BRG_RACE_D = 6.6                             # a 695's inner race: what may bear on it (NSK's shaft abutment, F695)
 SPRING = (10.0, 5.0, 30.0)                   # die spring: od, id, free length
 # BOTH SPRINGS = HEAVY CLASS, Misumi SWH10-30 (user, 2026-12-04: the lever that feels right holds an even 800 g
 # to the half stop and 1800 g after it; 300,000 cycles is life enough). 40.8 N/mm, 294 N for 300,000 cycles (235 N
@@ -101,22 +108,27 @@ BRG_YM = BAY_HW - BRG_PROUD
 # (the washer is ~5-15 N), by hand. Then the dowel in from -Y, the set screw onto it. OUT: set screw slack, the
 # 2.5 key through the +Y skin pushes magnet and dowel out, the lever pulls down past the bearing the same way.
 LEAD_FREE = 0.5                              # the most the -Y bearing may stand out further with the lever away
-RELIEF_R = 6.4                               # the 45 deg cone round the -Y tip runs out to here: past the 694's
-                                             # outer race (5.5) and the lever's top (FACE_X 6.2)
-LEAD_TIP_D = 5.0                             # its flat tip, on the inner race only (the 694's is ~5.9 across)
+LEAD_TIP_D = BRG_RACE_D - 0.6                # 6.0: its flat tip, on the inner race only
 # NO WOBBLE WITH TWO BEARINGS (user 12-01: bearings wobble unless loaded; no second pair, cost). The hub is the
 # spacer: a foot at each end on the INNER races. The +Y outer race is hard on its shoulder; a WAVE WASHER
 # behind the -Y outer race pushes it at the hub, which loads both bearings and takes the play out of both.
-FOOT_D = 5.4                                 # the hub's feet: inside a 694's outer race
-WAVE = (10.8, 8.6, 0.7)                      # the wave washer as it works: od, id, height. NOT SOURCED: a 694's
-                                             # preload washer (TFC YSSB-0043 is listed for 694), ~5-15 N wanted
+FOOT_D = BRG_RACE_D - 0.2                    # 6.4: the hub's feet, on the inner races only
+WAVE = (12.8, 10.6, 0.7)                     # the wave washer as it works: od, id, height -- on the 695's outer race.
+                                             # NOT SOURCED (a 695 preload washer), ~5-15 N wanted
 
-Z_TOP = BRG[0] / 2 + 0.3 + B                 # 6.6: the body's underside over the axle
+Z_TOP = BRG[0] / 2 + 0.3 + B                 # 7.6: the body's underside over the axle. 1.0 HIGHER since the 695
+                                             # (2026-12-14, was 6.6): its seat and, round the Ø5 dowel, the set
+                                             # screw's nut both need it. The board does not move (BOARD_Z)
+RELIEF_R = Z_TOP - 0.2                       # 7.4: the 45 deg cone round the -Y tip runs out to here: past the 695's
+                                             # outer race (6.5) and the lever's top (FACE_X 7.2)
 LANE_Z = -R_PIN
 Z_BOT = LANE_Z - LANE / 2 - 2 * B            # -11.9
 BAY_ROOF = 1.2
 
-X_FRONT = BRG[0] / 2 + 2.5                   # the cheeks' +X end
+# the cheeks' +X end: 2.5 past the bearing, and a bead past its seat's teardrop flat (the seat lies across the
+# build, PRINT_UP_HOUSING +X, so its flat points +X): 9.73 with the 695 (was 8.0 with the 694)
+_SEAT_D = shaft_hole_d(BRG[0], (0.0, 1.0, 0.0), PRINT_UP_HOUSING)
+X_FRONT = max(BRG[0] / 2 + 2.5, _SEAT_D / 2 * math.sqrt(2.0) - 0.4 + B)
 X_BAY = -11.5                                # the bay's -X wall: the web's front, the lanes' mouths
 X_LANE0 = -47.0                              # the lanes' -X end: the end block's face
 TENS_L, ROD_L, STOP_L = 20.0, 40.0, 40.0
@@ -132,12 +144,18 @@ PLATE = (-0.5, ARM_T / 2)                    # the arm's root, a plate +X of the
 ARM_FULL_Z = -17.0                           # from here down the arm is its whole section
 
 BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
+# THE 695 ROLLER'S RIM (2026-12-14): 6.5 off its centre, past the body's face (BLOCK_BACK). The body is not moved back
+# for it -- that pushed the main spring's back end into the cap and its tension screw onto a jack -- a POCKET in the
+# body's middle takes the rim, the fork's gap wide and through the block's height, ROLLER_CLR past the rim
+ROLL_POCKET = ROLL[0] / 2 + 0.5              # 7.0: the pocket's floor off the roller's centre (3.0 of body to the seat)
 SEAT_D = 1.5
-RAIL_L, LUG_L = 26.1, 6.0                    # RAIL_L was 28.5 until 2026-12-08: the 62 mm board's J2 solder tails stand
-                                             # through the +Y wall at x -43.4 (TAIL_ROWS), where the main block's lug
-                                             # arrived at the knee's full throw (its -X end at x -43.24). Three beads
-                                             # shorter it stops at x -40.84, 1.8 clear of a tail's solder. The rod runs
-                                             # 13 past its insert either way
+LUG_L = 6.0
+# RAIL_L was 28.5 until 2026-12-08: the 62 mm board's J2 solder tails stand through the +Y wall at x -43.4 (TAIL_ROWS),
+# where the main block's lug arrived at the knee's full throw (its -X end at x -43.24). Three beads shorter (26.1) it
+# stopped at x -40.84, 1.8 clear of a tail's solder. THE 695 ROLLER (2026-12-14) sits 2.0 further -X on the pin, so the
+# rail is 2.0 shorter and its -X end, the lug and the rod stay where they were (_RAIL_END_KNEE). The rod runs 13 past
+# its insert either way
+_RAIL_END_KNEE = -40.84                      # the rail's -X end at the knee's full throw (RAIL_L is set under block_x)
 START = {"main": 0.0, "half": 15.0}          # where each lane's force starts, deg (shown)
 SIDE = {"main": 1.0, "half": -1.0}           # its side in Y
 PRELOAD = {"main": 2.85, "half": 5.16}         # each spring's squeeze at rest, mm (shown)
@@ -193,6 +211,16 @@ def block_x(lane: str, deg: float, kind: str = "knee") -> float:
     st = start_of(lane, kind)
     rest = contact_x(st)
     return rest if deg <= st else min(rest, contact_x(deg))
+
+
+RAIL_L = round(block_x("main", THROW) - BLOCK_BACK - _RAIL_END_KNEE, 2)   # 24.1 (was 26.1 with the 684)
+assert RAIL_L - LUG_L >= 13.0 + 2.0, "the rod's channel must take its 13 past the insert"
+# WHERE THE 695 ROLLERS GO (2026-12-14): the furthest -X a roller's centre comes (any kind, full throw), and the nearest
+# it comes to the axle (on its stop, at rest: the hub is round, so the lever's angle does not matter)
+ROLLER_CLR = 0.3
+ROLLER_X_MIN = min(block_x(ln, THROWS[k], k) for k in THROWS for ln in ("main", "half"))
+ROLLER_R_MIN = min(math.hypot(block_x(ln, 0.0, k), LANE_Z) for k in THROWS for ln in ("main", "half"))
+HUB_GROOVE_D = 2 * (ROLLER_R_MIN - ROLL[0] / 2 - ROLLER_CLR)              # 6.7: the hub, where a roller passes it
 
 
 # ── the printed parts ─────────────────────────────────────────────────────────────────────────
@@ -401,8 +429,8 @@ def _turned(w):
 
 
 NUT_PINCH, NUT_PINCH_H = 0.25, 1.0           # the ridges at the nut slot's mouth: a side, high. NOT PRINT-TESTED
-REST_X, REST_KEY, REST_GAP = 6.6, 2.5, 0.05  # the rest stubs: from this x to the front (outside the hub's sweep,
-                                             # FACE_X 6.2); the key's way left open, |y|; off the arm at rest
+REST_X, REST_KEY, REST_GAP = Z_TOP, 2.5, 0.05   # the rest stubs: from this x to the front (outside the hub's sweep,
+                                             # FACE_X, by 0.4); the key's way left open, |y|; off the arm at rest
 _az1 = Z_BOT + VERT_BODY_GAP + PEDAL_Z[1] - PEDAL_Z[0]        # the vertical arm's top face before it is turned (lever())
 REST_Z = _az1 * math.cos(math.radians(THROWS["vert"])) + X_FRONT * math.sin(math.radians(THROWS["vert"]))   # .. at
                                              # rest, at the housing's front edge: where the stubs' undersides are
@@ -428,6 +456,12 @@ def _whole(tees: bool = True, x_face: float = X_END) -> cq.Workplane:
         # (it overlaps the bay by 0.01 and ends ON X_LANE0: centred, it ran 0.005 into the cap and left a 0.005 step
         # on the cap's bed face)
         h = h.cut(box_at(X_BAY - X_LANE0 + 0.01, abs(y1 - y0), LANE, x=(X_BAY + X_LANE0) / 2 + 0.005, y=(y0 + y1) / 2, z=LANE_Z))
+        # THE ROLLER'S WAY INTO THE LANE (2026-12-14): the 695 is 13 across and the lane 10.6 tall, so where the roller
+        # runs back past the bay's wall the lane is let up over it and opened through the floor under it (a 0.1 floor
+        # would be left). Only the roller's own width, ROLLER_CLR round it
+        x0, zt = ROLLER_X_MIN - ROLL[0] / 2 - ROLLER_CLR, LANE_Z + ROLL[0] / 2 + ROLLER_CLR
+        h = h.cut(box_at(X_BAY - x0 + 0.01, ROLL[2] + 2 * ROLLER_CLR, zt - Z_BOT + 1.0, x=(X_BAY + x0) / 2 + 0.005,
+                         y=s * LANE_Y, z=(zt + Z_BOT - 1.0) / 2))
         # the tension screw: its insert (a nut: pushed -X onto the pocket's floor), its way, its recess
         p = (X_LANE0, s * LANE_Y, LANE_Z)
         h = h.cut(fitted_insert_cutter(M4, p, (-1, 0, 0), NUT, overshoot=0.2, roof=False))
@@ -572,12 +606,14 @@ def cap(vert: bool = False) -> cq.Workplane:
 # lever's top. The slit OPENS INTO THE AXLE'S BORE -- no wall inside the nut (there was 0.3 to give, unprintable):
 # the screw pushes the nut outward, onto SET_WALL of print at the face; the dowel slides past the nut's face.
 # The nut stands over the lever's top beside the axle: folded, its corner comes SET_FOLD_CLR under the body.
-FACE_X = Z_TOP - 0.4                         # 6.2: the arm's +X face
+FACE_X = Z_TOP - 0.4                         # 7.2: the arm's +X face (6.2 before the 695)
 SET_D, SET_L, SET_CLR = 5.0, 4.0, 5.4        # the screw; its clearance hole through the print
 SET_NUT = (8.0, 2.7)                         # the square nut: across flats, thick
-SET_NUT_X = AXLE_D / 2                       # its inner face: on the bore
-SET_WALL = FACE_X - SET_NUT_X - SET_NUT[1] - 0.2          # 1.3
-SET_FOLD_CLR = Z_TOP - math.hypot(SET_NUT_X + 0.1 + SET_NUT[1], SET_NUT[0] / 2)   # 0.35
+SET_NUT_X = AXLE_D / 2 - 0.05                # the slit's inner face: 0.05 INTO the bore, so the two run together. Exactly
+                                             # on it (as it was) the Ø5 bore met the slit on a tangent and the lever's
+                                             # solid came out invalid (2026-12-14). The nut is drawn 0.1 out, off the bore
+SET_WALL = FACE_X - SET_NUT_X - SET_NUT[1] - 0.2          # 1.85 (was 1.3 with the Ø4 dowel and the lower top)
+SET_FOLD_CLR = Z_TOP - math.hypot(SET_NUT_X + 0.1 + SET_NUT[1], SET_NUT[0] / 2)   # 1.0 (was 0.35)
 assert SET_WALL >= 1.5 * B and SET_FOLD_CLR >= 0.2, (SET_WALL, SET_FOLD_CLR)
 LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03): the lever is a prism along its axle;
                                              # the axle's bore and the pin's eyes stand upright, the knee's bending
@@ -596,7 +632,16 @@ def lever(kind: str = "knee") -> cq.Workplane:
     # BRG_PROUD (0.2) off the bay's wall. The +Y foot still stands proud: it is the top of the print.
     W, yc = HUB_HW + BRG_YM, (HUB_HW - BRG_YM) / 2
     px0, pz0 = pin_xz(0.0)                                               # the pin in the lever, at rest
-    w = cyl_y(HUB_D, W, -BRG_YM)
+    # THE HUB IS NARROWER WHERE A ROLLER PASSES (2026-12-14): the 695 roller on its stop comes 0.2 inside HUB_D/2, so the
+    # hub is HUB_GROOVE_D across in the rollers' bands (the bands the pin is bare in), ROLLER_CLR off the roller. Built
+    # up a band at a time along Y, HUB_D between
+    bw = ROLL[2] + 0.6
+    cuts = sorted(k * LANE_Y - bw / 2 for k in (-1, 1))
+    ys = [-BRG_YM] + [c for y in cuts for c in (y, y + bw)] + [HUB_HW]
+    w = None
+    for j in range(len(ys) - 1):
+        seg = cyl_y(HUB_GROOVE_D if j % 2 else HUB_D, ys[j + 1] - ys[j] + (0.01 if j < len(ys) - 2 else 0.0), ys[j])
+        w = seg if w is None else w.union(seg)
     w = w.union(cyl_y(FOOT_D, BRG_Y0 + BRG_YM, -BRG_YM))                 # the feet, onto the inner races
     w = w.union(box_at(FACE_X - PLATE[0], W, -ARM_FULL_Z + 0.01, x=(PLATE[0] + FACE_X) / 2, y=yc, z=ARM_FULL_Z / 2))
     # beside the axle, up to the hub's top, inside the circle FACE_X about the axle (what the fold sweeps)
@@ -713,6 +758,7 @@ def block(lane: str) -> cq.Workplane:
     zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
     w = w.cut(box_at(ln, B + 0.5, zl, x=p[0] - ln / 2, y=s * (yo - B / 2 + 0.25), z=-zl / 2))
     w = w.cut(printable_bore(ROLL[1], BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                   # the roller's pin
+    w = w.cut(box_at(ROLL_POCKET - BLOCK_BACK + 0.01, ROLL[2] + 0.6, BLOCK + 1, x=-(BLOCK_BACK + ROLL_POCKET) / 2 + 0.005))   # the rim's pocket
     xs = -BLOCK_BACK - BLOCK_BODY
     w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
     # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is four corners, feathered to nothing at the middle
@@ -839,7 +885,9 @@ BOARD_Y = HOUS_HW + BOARD_GAP                # the board's magnet face
 MAG_BACK = 0.3
 MAG_Y0 = HOUS_HW + BOARD_GAP - MAG_BACK - MAGNET[1]       # 20.5: the magnet's inner face = the dowel's end
 RING_FLOOR = MAG_Y0 - (BRG_Y0 + BRG[2])                   # 1.3: the dowel stands this far out of the +Y bearing
-BOARD_Z = (Z_BOT + B, Z_TOP - B)             # 16.9 tall: a bead above and below for the lip and the hooks
+BOARD_H = 16.9                               # THE ROUTED BOARD IS LOCKED (user, 2026-12-14): 66 x 16.9, U4 on the axle
+BOARD_Z = (Z_BOT + B, Z_BOT + B + BOARD_H)   # (-11.1, 5.8): a bead under it for the hooks. It was Z_TOP - B at the top
+                                             # too; since the 695 the housing stands 1.0 more over the board's top edge
 END_STOP_CLR = 0.4                           # the corner stops off J1's body, in z
 CAP_CLIP = 6.0                               # the cap's clips: this much of the board's -X end, top and bottom
 LIP = (B, B, 0.15)                           # lip / hook: thick, its reach over the outer face, the fit's clearance
@@ -866,7 +914,7 @@ BOARD_X = (-59.0, 7.0)                       # 66 long (bronner 2026-12-08 night
                                              # the cap's side, its +X end on the stop a bead short of the housing's front
 
 
-RING_SEAT_D = 5.4                            # the ring's foot: on the 694's INNER race only (it turns with the axle)
+RING_SEAT_D = BRG_RACE_D - 0.2               # 6.4: the ring's foot, on the 695's INNER race only (it turns with the axle)
 
 
 def magnet_ring() -> cq.Workplane:
@@ -964,9 +1012,9 @@ def spring_force(knee_kg: float) -> float:
 # ── STRENGTH AT THE HEAVY SPRINGS (lead, 2026-12-04) ──────────────────────────────────────────────────────────────
 # Hand sums from this file's own sizes, the knee lever (the worst: the longest stroke). THE ALLOWABLES ARE MY
 # ASSUMPTIONS, not measured on our PETG-GF: PLA_HELD for a load that is always there (creep), PLA_SHORT for one
-# that comes with a press. Bearing ratings are the makers' usual static figures for the size (NSK 684 / 694).
+# that comes with a press. Bearing ratings are the makers' usual static figures for the size (695ZZ, lever and rollers alike).
 PLA_SHORT, PLA_HELD = 40.0, 12.0             # MPa
-C0_ROLL, C0_AXLE = 225.0, 350.0              # N: 684ZZ, 694ZZ static
+C0_ROLL = C0_AXLE = 346.0                    # N: 695ZZ static (dimensions.py's figure for it). Were 225 (684) / 350 (694)
 ABUSE_KG = 5.0                               # a shove at the arm's tip with the lever on its end stop
 
 
@@ -987,10 +1035,10 @@ def strength(kind: str = "knee") -> list:
     # a roller: the spring's push over the cosine of the pin's line off the lane's
     px, pz = pin_xz(t)
     cos = math.sqrt(1 - ((pz - LANE_Z) / ((PIN_D + ROLL[0]) / 2)) ** 2)
-    row("roller 684ZZ, half-stop lane, full press", f["half"] / cos, C0_ROLL, "N", "static rating")
-    row("roller 684ZZ, main lane, full press", f["main"] / cos, C0_ROLL, "N", "static rating")
+    row("roller 695ZZ, half-stop lane, full press", f["half"] / cos, C0_ROLL, "N", "static rating")
+    row("roller 695ZZ, main lane, full press", f["main"] / cos, C0_ROLL, "N", "static rating")
     # the axle's bearings: both lanes on the pin, the lanes either side of the middle, so half each
-    row("axle bearing 694ZZ, each, full press", (f["main"] + f["half"]) / cos / 2, C0_AXLE, "N", "static rating")
+    row("axle bearing 695ZZ, each, full press", (f["main"] + f["half"]) / cos / 2, C0_AXLE, "N", "static rating")
     # the tension screw's insert, a nut, on the floor of its pocket in the cap: its rim on the print
     rim = math.pi / 4 * (M4.insert_od ** 2 - M4.shaft_clr_d ** 2)
     row("cap under the half-stop tension nut, at rest (always)", rest["half"] / rim, PLA_HELD, "MPa", "%.1f mm2 rim" % rim)
