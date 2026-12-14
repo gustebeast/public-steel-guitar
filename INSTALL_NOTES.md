@@ -3808,3 +3808,13 @@ The four STEP files put in the JLCCNC cart on 2026-12-10 (not paid) are in the b
 
 - **New base, same cap.** The K28 stock has the same 0.625 in OD as the K27, so the tunnel, the V and the cap are unchanged. The stop moves to 81.3 from the slot: 40 close-wound coils of the 2.03 mm wire (28 working + 6 grip turns each end). That gives 11 pieces from a 36 in stick.
 - Print `petg-gf-spring-saw-jig-body.step` flat, table face down. Reuse the existing cap.
+
+## Lever v2: 695 bearings everywhere (2026-12-14)
+
+Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two axle bearings and the two spring rollers, 4 per unit. The sensor board is unchanged and sits where it did.
+
+- **Axle:** a **Ø5 x 40 stainless (304) dowel** (was Ø4). Same install as before: lever up between the bearings, dowel in from -Y, then the M5 set screw onto it through the lever's front with the 2.5 key. It must be stainless, not steel: the magnet sits on its +Y end.
+- **Rollers:** each block carries a 695 on a **Ø5 x 10 pin** (was a 684 on Ø4). The roller is taller than the block; its rim runs in a slot through the block behind it.
+- **Housing:** 1 mm taller on top (19.5 mm overall, was 18.5) and 1.8 mm longer at the front. The lanes have a slot through the floor just behind the bay, where the rollers run back at full press.
+- **Wave washer** behind the -Y axle bearing: now sized for the 695 (about 12.8 OD x 10.6 ID). Still not sourced.
+- **Feel unchanged in the model:** 0.80 kg to the half stop and 1.81 after it on the knee lever, 1.85 at full press (was 1.81). The springs and their preloads are the same.

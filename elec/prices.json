@@ -109,13 +109,24 @@
     "bearing_688zz": {
       "usd": 0.66,
       "verified": "v",
-      "per_instrument": 40,
+      "per_instrument": 20,
       "vendor": "123bearing (generic)",
       "sku": "688-ZZ",
       "url": "https://www.123bearing.com/bearing-housing/deep-groove-bearing/single-row/688-zz",
-      "date": "2026-12-13",
-      "what": "2026-12-13 (owner: 5 levers + 5 pedals): 42 -> 40: 20 drawn (bridge + bend rows) + 2 per control x 10. RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 32 -> 42: the model has 20 (bridge_brg 10 + bend_brg 10 -- the bend row was never counted) + the v1 controls' 22 (2 per sensed control x 11). 688ZZ O8xO16x5, 123bearing's generic brand, metal shields -- 10 bridge axle + 2 per sensed control x 11 = 32. $0.94 each at 25-49 ($0.69 at 50+), 50+ in stock, page read 2026-10-19. NO LOAD RATING IS PUBLISHED, which is why the ten screw seats keep the rated part: the bridge load is radial, 208 N against the lowest rating any maker publishes for a 688 (474 N, 2.3x), and the lever and pedal axles carry almost nothing. MOVED FROM Fast Eddy TFE234 ($0.99) on 2026-10-19 to ship in the same 123bearing parcel as the rated ten and the needle rollers. PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model).",
-      "order": "400 x $0.66 (50+ tier) = $264.00 (10 instruments); product page and guest basket read 2026-12-13. Was $0.94 x 42."
+      "date": "2026-12-14",
+      "what": "2026-12-14 (user: the lever / pedal units go to 695ZZ, see bearing_695zz): 40 -> 20, the 20 drawn (bridge 10 + bend rows 10); the '2 per control x 10' share moved off this line. 2026-12-13 (owner: 5 levers + 5 pedals): 42 -> 40: 20 drawn (bridge + bend rows) + 2 per control x 10. RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 32 -> 42: the model has 20 (bridge_brg 10 + bend_brg 10 -- the bend row was never counted) + the v1 controls' 22 (2 per sensed control x 11). 688ZZ O8xO16x5, 123bearing's generic brand, metal shields -- 10 bridge axle + 2 per sensed control x 11 = 32. $0.94 each at 25-49 ($0.69 at 50+), 50+ in stock, page read 2026-10-19. NO LOAD RATING IS PUBLISHED, which is why the ten screw seats keep the rated part: the bridge load is radial, 208 N against the lowest rating any maker publishes for a 688 (474 N, 2.3x), and the lever and pedal axles carry almost nothing. MOVED FROM Fast Eddy TFE234 ($0.99) on 2026-10-19 to ship in the same 123bearing parcel as the rated ten and the needle rollers. PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model).",
+      "order": "200 x $0.66 (50+ tier) = $132.00 (10 instruments); price read 2026-12-13. Was 400 x $0.66."
+    },
+    "bearing_695zz": {
+      "usd": 0.78,
+      "verified": "v",
+      "per_instrument": 40,
+      "vendor": "123bearing (generic)",
+      "sku": "695-ZZ",
+      "url": "https://www.123bearing.com/bearing-housing/deep-groove-bearing/single-row/695-zz",
+      "date": "2026-12-14",
+      "what": "695ZZ O5xO13x4, 123bearing's generic brand, metal shields -- EVERY BEARING IN A LEVER / PEDAL UNIT (user, 2026-12-14): the two axle bearings and the two spring rollers of src/lever_v2.py, 4 per unit x 10 (5 knee levers + 5 pedals). Replaces the 694ZZ axle bearings (1 in stock at 123bearing that day) and the 684ZZ rollers (over their 225 N static rating at full press: 258 N on the knee's half-stop roller). 346 N static (dimensions.py's figure for the size; the listing prints none): rollers 258 N worst (1.34x), axle 237 N (1.46x). 50+ in stock, product page read 2026-12-14 (1-4 $1.98, 5-9 $1.68, 10-24 $1.38, 25-49 $1.08, 50+ $0.78). Same parcel as the 688s.",
+      "order": "400 x $0.78 (50+ tier) = $312.00 (10 instruments); product page read 2026-12-14."
     },
     "preload_spring_9714k29": {
       "usd": 0.8985,
@@ -313,7 +324,7 @@
       "vendor": "JLCCNC (sheet metal)",
       "sku": "steel/keyhole_plate.step",
       "order": "JLCCNC instant quote 2026-12-13: 304, 3 mm, qty 100 = $30.00. Freight + duty on landed.jlccnc_metal. Was $0.42.",
-      "what": "The direct-drive yoke's keyhole plate (direct_bench.keyhole_plate(layer='plate')), one per string: 3 mm, the \u00d822 outline with a lobe round each stack screw (no ears since 2026-11-23), the ball's hole, the slit, two \u00d83.4 clearance holes; over the 4 mm key_seat_plate.",
+      "what": "The direct-drive yoke's keyhole plate (direct_bench.keyhole_plate(layer='plate')), one per string: 3 mm, the Ø22 outline with a lobe round each stack screw (no ears since 2026-11-23), the ball's hole, the slit, two Ø3.4 clearance holes; over the 4 mm key_seat_plate.",
       "date": "2026-12-13"
     },
     "key_seat_plate": {
@@ -324,7 +335,7 @@
       "vendor": "JLCCNC (sheet metal)",
       "sku": "steel/key_seat_plate.step",
       "order": "JLCCNC instant quote 2026-12-13: 304, 3 mm, qty 100 = $32.00. Freight + duty on landed.jlccnc_metal. Was $0.42.",
-      "what": "The keyhole plate's 3 mm SEAT PLATE (direct_bench.key_seat_plate), one per string, between the keyhole plate and the yoke: the same outline, hole, slit and screw holes, and a \u00d84.3 hole round the slit's top the ball sinks into its whole length under tension, so it cannot tip or slide back to its hole (user, 2026-11-18).",
+      "what": "The keyhole plate's 3 mm SEAT PLATE (direct_bench.key_seat_plate), one per string, between the keyhole plate and the yoke: the same outline, hole, slit and screw holes, and a Ø4.3 hole round the slit's top the ball sinks into its whole length under tension, so it cannot tip or slide back to its hole (user, 2026-11-18).",
       "date": "2026-12-13"
     },
     "nut_insert": {
@@ -684,7 +695,7 @@
         "$16.60 -- JLCPCB prices a batch, not a board, and the minimum is per ORDER.",
         "The error was worst exactly where the instrument has most boards.",
         "",
-        "\u26a0 Re-measure before ordering. Quotes move, and these are one day's numbers."
+        "⚠ Re-measure before ordering. Quotes move, and these are one day's numbers."
       ],
       "measured": [
         {
@@ -8802,7 +8813,7 @@
       "$109 -> $146 on this one number. Walls dominate a part like the chassis, so it",
       "packs denser than sparse-infill intuition suggests.",
       "",
-      "\u26a0 ONE PART, and the biggest one. A small fiddly part is nearly all perimeter and",
+      "⚠ ONE PART, and the biggest one. A small fiddly part is nearly all perimeter and",
       "will run HIGHER than 0.60; a large hollow one lower. Slicing a second part -- a",
       "knee housing, say -- would show whether one factor is honest for the whole set."
     ]
@@ -8866,7 +8877,7 @@
       "",
       "THE ONE DISTINCTION THAT DECIDES THE TARIFF QUESTION is whether a vendor ships",
       "DDP -- Delivered Duty Paid. JLCPCB's DHL line says DDP outright, so its quoted",
-      "shipping is taken to ALREADY CONTAIN the duty. \u26a0 The real bench PCB order did NOT",
+      "shipping is taken to ALREADY CONTAIN the duty. ⚠ The real bench PCB order did NOT",
       "use that line: it was COMBINED with an LCSC parts order and shipped as one LCSC",
       "DHL Express parcel (not DDP), and DHL billed a $345.37 TARIFF after delivery",
       "(user, 2026-10-29) -- about 30.5% of the $1,133 combined merchandise. See",
