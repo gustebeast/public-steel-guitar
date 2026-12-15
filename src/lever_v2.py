@@ -155,7 +155,10 @@ BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
 # THE 695 ROLLER'S RIM (2026-12-14): 6.5 off its centre, past the body's face (BLOCK_BACK). The body is not moved back
 # for it -- that pushed the main spring's back end into the cap and its tension screw onto a jack -- a POCKET in the
 # body's middle takes the rim, the fork's gap wide and through the block's height, ROLLER_CLR past the rim
-ROLL_POCKET = ROLL[0] / 2 + 0.5              # 7.0: the pocket's floor off the roller's centre (3.0 of body to the seat)
+ROLL_PIN_LIP = 0.8                           # the lip that stops the roller's pin on the lever's side: one bead (user, 2026-12-15)
+ROLL_PIN_L = BLOCK - ROLL_PIN_LIP            # 9.4: the roller's pin, flush with the block's outer face
+ROLL_PIN_KEY = 3.2                           # the hole through the lip: the 2.5 key (2.9 across its corners) pushes the pin out
+ROLL_POCKET = ROLL[0] / 2 + 0.5             # 7.0: the pocket's floor off the roller's centre (3.0 of body to the seat)
 SEAT_D = 1.5
 LUG_L = 6.0
 # RAIL_L was 28.5 until 2026-12-08: the 62 mm board's J2 solder tails stand through the +Y wall at x -43.4 (TAIL_ROWS),
@@ -705,7 +708,15 @@ def block(lane: str) -> cq.Workplane:
     yo = h + rw - 0.01                                 # the rail's outer face, off the lane's line
     zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
     w = w.cut(box_at(ln, B + 0.5, zl, x=p[0] - ln / 2, y=s * (yo - B / 2 + 0.25), z=-zl / 2))
-    w = w.cut(printable_bore(ROLL[1], BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                   # the roller's pin
+    # THE ROLLER'S PIN, STOPPED BY A LIP ON THE LEVER'S SIDE (user, 2026-12-15). The housing's walls are 0.3-0.5 off
+    # the pin's OUTER end at every angle, but on the lever's side the main lane's pin had 8+ mm free at rest: crept
+    # 0.3 there, the next press ran its end into the lane wall's edge and jammed. The lip (ROLL_PIN_LIP, one bead)
+    # closes the bore on the -s side, so the pin can only walk the way a wall stops it. The bore is drawn at the
+    # pin's own 5.0, 0.3 under the sideways no-play slip (cadkit.holes, +0.30): a light press. ROLL_PIN_KEY through
+    # the lip pushes it out with the 2.5 key. Pressed in from the outer side before the block goes into its lane
+    yb = (-h + ROLL_PIN_LIP, h + 0.5) if s > 0 else (-h - 0.5, h - ROLL_PIN_LIP)
+    w = w.cut(printable_bore(ROLL[1], yb[1] - yb[0], (0.0, yb[0], 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                 # the roller's pin
+    w = w.cut(printable_bore(ROLL_PIN_KEY, BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                             # the key's way
     w = w.cut(box_at(ROLL_POCKET - BLOCK_BACK + 0.01, ROLL[2] + 0.6, BLOCK + 1, x=-(BLOCK_BACK + ROLL_POCKET) / 2 + 0.005))   # the rim's pocket
     xs = -BLOCK_BACK - BLOCK_BODY
     w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
@@ -762,7 +773,8 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
         mv = lambda w, xr=xr, y=y: w.translate((xr, y, LANE_Z))
         out.append((f"lv_block_{lane}", mv(block(lane))))
         out.append((f"lv_roller_{lane}", ball_bearing_y(*ROLL, y - ROLL[2] / 2, x=xr, z=LANE_Z)))
-        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], BLOCK, y - BLOCK / 2, x=xr, z=LANE_Z)))
+        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], ROLL_PIN_L, y - BLOCK / 2 + (ROLL_PIN_LIP if s > 0 else 0.0),
+                                                   x=xr, z=LANE_Z)))
         x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
         x_back = contact_x(start_of(lane, kind)) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
         out.append((f"lv_spring_{lane}", _spring(x_back, x_seat, y)))
@@ -1005,7 +1017,8 @@ def strength(kind: str = "knee") -> list:
     row("pin on its eyes, half-stop lane", f["half"] / (PIN_D * eye), PLA_SHORT, "MPa", "%.1f of eye" % eye)
     row("eye wall in tension", f["half"] / (2 * EYE_WALL * eye), PLA_SHORT, "MPa")
     tine = BLOCK / 2 - 2.3
-    row("roller's pin on the fork's tines", f["half"] / (2 * tine * ROLL[1]), PLA_SHORT, "MPa")
+    row("roller's pin on the lipped tine (half the load)", f["half"] / 2 / ((tine - ROLL_PIN_LIP) * ROLL[1]), PLA_SHORT, "MPa",
+        "%.1f of pin in it" % (tine - ROLL_PIN_LIP))
     # a shove on the end stop: the knee's force times arm / R_PIN lands on the stop screw, the pin and the axle
     shove = ABUSE_KG * 9.81 * ARM_LENS[kind] / R_PIN
     rim4 = math.pi / 4 * (M4.insert_od ** 2 - M4.shaft_clr_d ** 2)
