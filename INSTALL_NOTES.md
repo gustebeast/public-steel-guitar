@@ -3835,3 +3835,9 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Why: the main lane's pin had nothing beside its lever-side end at rest. A pin that crept 0.3 mm there would run into the lane wall's edge on the next press and jam the lever. Now it can only move outward, where the housing wall stops it 0.3-0.5 mm out.
 - The hole is drawn at 5.0, a light press (0.3 under the measured sideways slip fit). Unproven: test it on the press-fit coupon.
 - **Spring seat (same day):** on each block, the seat's upper corner on the side away from the rail is now cut open to the top (it was a 0.8 mm ledge with nothing under it). The spring is centred by the other three corners and its end coil sits on the seat floor as before. Nothing changes in assembly.
+
+## Lever v2: jacks removed (2026-12-15)
+
+- The lever units no longer have jacks: no M4 x 8 button screws or M4 inserts in tabs pushing on the body's underside.
+- The standard unit's cap is 9.6 mm shorter (it ran out past the adjuster heads to hold the jacks) and loses about 5.1 cm³ of plastic. The vertical unit's housing loses its jack tab (about 1.4 cm³).
+- Nothing locks a unit along its rails now except the rails' fit in the body's slots.
