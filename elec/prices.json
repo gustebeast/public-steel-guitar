@@ -79,13 +79,14 @@
       "what": "COUNT 0 SINCE 2026-12-09: the connector board R1 carries all ten (U11-U20 class, priced in the board line), so this line counted them twice, $17.10 an instrument. Was: PLACEHOLDER until the connector board carries them: one TMC2209 per motor (the open-loop drivers that replace the SERVO42D's own board). They are not on any routed board yet, so the board line does not count them; their passives, the CH32V203 that steps them, the board area and assembly, and the 30.5% PCB tariff are NOT in this line. Move into the board count once placed."
     },
     "psu_usbc_65w": {
-      "usd": 29.99,
-      "verified": "m",
+      "usd": 19.99,
+      "verified": "v",
       "per_instrument": 1,
-      "vendor": "Anker (retail)",
-      "sku": "Anker 65W USB-C PD charger (715 Nano II class)",
-      "date": "2026-11-12",
-      "what": "USB-C PD wall charger, 65 W (20 V 3.25 A). USER'S CHOICE 2026-11-12 for the BOM until the instrument's real draw is measured: the inlet becomes USB-C PD 9-20 V boosted to 24 V (docs/bronner-work-items.md R2-6), so any laptop charger runs it and a smaller one runs it in a reduced mode. $29.99 is the list price from search listings (Android Authority / Slickdeals, deals $21.99-25.99 through 2026), NOT a product page, hence 'm'. Bring-up uses the user's own Framework charger. A USB-C cable rated for the charger is NOT in this price (see missing.usbc_cable). Shipping, tax and tariff NOT measured. The USB-C PD inlet electronics (AP33772 sinks, LM5122 boost) are on the brain board, so they are in the board line."
+      "vendor": "Anker (anker.com)",
+      "sku": "Anker 715 Charger (Nano II 65W) 2-Pack, bought as 5 packs",
+      "date": "2026-12-14",
+      "what": "USB-C PD wall charger, 65 W (20 V 3.25 A). USER'S CHOICE 2026-11-12 for the BOM until the instrument's real draw is measured: the inlet becomes USB-C PD 9-20 V boosted to 24 V (docs/bronner-work-items.md R2-6), so any laptop charger runs it and a smaller one runs it in a reduced mode. anker.com 2026-12-14: the single 715 (A2663) is SOLD OUT with no price shown; the 715 2-Pack lists $59.98 with an auto-applied $20 code = $39.98 a pack, $19.99 a charger (cart: 5 packs $299.90 - $100.00 = $199.90). The code is a promotion -- at list it is $29.99 a charger. Bring-up uses the user's own Framework charger. The cable is modules.usbc_cable_100w_2m. The USB-C PD inlet electronics (AP33772 sinks, LM5122 boost) are on the brain board, so they are in the board line.",
+      "order": "5 x 715 2-Pack at $39.98 (promo) = $199.90 for 10 chargers; anker.com cart 2026-12-14, nothing ordered."
     },
     "psu_24v_160w": {
       "usd": 47.7,
@@ -154,11 +155,11 @@
       "usd": 0.34,
       "verified": "v",
       "per_instrument": 24,
-      "qty": 50,
+      "qty": 240,
       "vendor": "K&J Magnetics",
       "sku": "D32-N52 (3/16 x 1/8 in N52 disc, 4.76 x 3.17, Ni-Cu-Ni)",
-      "date": "2026-12-10",
-      "order": "50 x D32-N52 at $0.34 (50-249 break), product page read 2026-12-10, in stock (nothing ordered). 24 fitted per instrument.",
+      "date": "2026-12-14",
+      "order": "240 x D32-N52 at $0.34 (50-249 break; $0.35 at 1-49, $0.32 at 250-499) = $81.60, re-read on the K&J product page and in the K&J guest cart 2026-12-14 (nothing ordered). 24 fitted per instrument.",
       "what": "The pickup region's panels' discs (user 2026-12-10: they lift off on magnets), glued in the tongues' tips: each filler and the optical panel one a side, the pickup panel five a side (deck_v2_region.piece_mag_xs). Each pulls on a chassis disc (deck_magnet_chassis) through 0.3."
     },
     "deck_magnet_chassis": {
@@ -168,8 +169,8 @@
       "qty": 50,
       "vendor": "K&J Magnetics",
       "sku": "D31-N52 (3/16 x 1/16 in N52 disc, 4.76 x 1.59, Ni-Cu-Ni)",
-      "date": "2026-12-13",
-      "order": "240 x $0.24 (1-249 tier) = $57.60; K&J product page read 2026-12-13.",
+      "date": "2026-12-14",
+      "order": "240 x $0.24 = $57.60, in the K&J guest cart 2026-12-14 with the D32 line (cart $139.20).",
       "what": "2026-12-11 (user: keep a 1.6 floor in the groove over the wall bar): glued flush in holes through that floor at every place a panel's disc can land, 12 a wall (deck_v2_region.chassis_sites); disc to disc ~1.9 N a pair."
     },
     "anchor_plate": {
@@ -614,8 +615,8 @@
       "vendor": "DigiKey",
       "sku": "Radial Magnets 8995 (DigiKey 469-1024-ND)",
       "what": "2026-12-13 (owner: 5 levers + 5 pedals): 11 -> 10 (one per sensed control). v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): O6 x 2.5 diametric N35, $0.332 at 10+ per BOM.md -- not re-read today. Was $1.00 here.",
-      "date": "2026-12-13",
-      "order": "100 x $0.27850 (100+ tier) = $27.85; DigiKey product page read 2026-12-13, 51,446 in stock. DigiKey shows tariff only in the cart (not measured)."
+      "date": "2026-12-14",
+      "order": "100 x $0.27850 (100+ tier) = $27.85; DigiKey cart 2026-12-14 (with the Adafruit cable): the tariff line on this part is $8.24 -- see landed.digikey."
     },
     "leadscrew_tr8x2": {
       "usd": 2.2412,
@@ -8491,13 +8492,15 @@
       "usd": 39.08,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Newhaven NHD-2.7-12864WDW3-M, 2.7in 128x64 SSD1322 white OLED with a 20-way 1.0 mm FFC socket -- newhavendisplay.com $39.08 IN STOCK 2026-10-19 (DigiKey $39.08 and Mouser $44.66 both 0 in stock that day, restocking Nov 2026). Replaces the 2.42in SSD1309 line, $17 from memory, which was the display before 2026-09-25"
+      "what": "Newhaven NHD-2.7-12864WDW3-M, 2.7in 128x64 SSD1322 white OLED with a 20-way 1.0 mm FFC socket -- newhavendisplay.com $39.08 IN STOCK 2026-10-19 (DigiKey $39.08 and Mouser $44.66 both 0 in stock that day, restocking Nov 2026). Replaces the 2.42in SSD1309 line, $17 from memory, which was the display before 2026-09-25 RE-READ 2026-12-14: newhavendisplay.com $39.08, IN STOCK; 10 in the cart = $390.80 (the cart has no shipping or tax estimator).",
+      "date": "2026-12-14"
     },
     "ui_ribbon_lead_16p_254mm": {
       "usd": 12.19,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Samtec FFSD-08-D-10.00-01-N, 16-way 1.27 x 1.27 IDC socket-to-socket ribbon lead, 254 mm (10.00 in), gold, polarizing notch: the UI board's J2 to the brain board's J205 (there is no Pi cap any more). MEASURED 2026-11-23 (tools/harness_runs.py, build #1137): taut 170 mm, 211 mm with dress, so 10 in (8 in = 203 is short); the UI end's pose is INFERRED (J2 at the board's -X end, unflipped). samtec.com $12.19 at 10 ($13.13 at 1), 357 at distributors (DigiKey SAM9355-ND 150), read 2026-11-23. Was FFSD-08-D-20.00 (508 mm, $13.96) for the v1 Pi cap run."
+      "what": "Samtec FFSD-08-D-10.00-01-N, 16-way 1.27 x 1.27 IDC socket-to-socket ribbon lead, 254 mm (10.00 in), gold, polarizing notch: the UI board's J2 to the brain board's J205 (there is no Pi cap any more). MEASURED 2026-11-23 (tools/harness_runs.py, build #1137): taut 170 mm, 211 mm with dress, so 10 in (8 in = 203 is short); the UI end's pose is INFERRED (J2 at the board's -X end, unflipped). samtec.com $12.19 at 10 ($13.13 at 1), 357 at distributors (DigiKey SAM9355-ND 150), read 2026-11-23. Was FFSD-08-D-20.00 (508 mm, $13.96) for the v1 Pi cap run. RE-READ 2026-12-14 in the samtec.com cart (owner signed in): $12.19 x 10 = $121.90, unchanged.",
+      "date": "2026-12-14"
     },
     "ffc_display_20p_50mm": {
       "usd": 0.0907,
@@ -8508,13 +8511,16 @@
     "pickup": {
       "usd": 147.0,
       "verified": "v",
-      "what": "Lace Aluma Bass Bar 4.0 -- lacemusic.com, the maker, $147.00 2026-09-30"
+      "what": "Lace Aluma Bass Bar 4.0 -- lacemusic.com, the maker, $147.00 (Black Anodized; Chrome $158.00). Re-read 2026-12-14: BOTH colours SOLD OUT, nothing could go in the cart. Price unchanged since 2026-09-30.",
+      "date": "2026-12-14",
+      "vendor": "Lace Music"
     },
     "cm5102016": {
       "usd": 97.5,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Raspberry Pi Compute Module 5, wireless, 2GB RAM, 16GB eMMC (CM5102016) -- on the brain board's DF40 pair (J201/J202). eMMC because the board has no SD socket (elec/brain.py); 2GB because the Pi 4 1GB was the plan for the same software. PiShop.us $97.50, in stock, page read 2026-11-23. Same day: CM5002016 (no wireless) $92.50, CM5104032 (4GB/32GB) $140.00; DigiKey SC1556 = CM5002000 (2GB Lite, no eMMC -- not fittable) $67.50 with a purchase limit. Replaces the Pi 4 1GB ($35), its 2x20 riser and the motor_ctrl USB lead."
+      "what": "Raspberry Pi Compute Module 5, wireless, 2GB RAM, 16GB eMMC (CM5102016) -- on the brain board's DF40 pair (J201/J202). eMMC because the board has no SD socket (elec/brain.py); 2GB because the Pi 4 1GB was the plan for the same software. PiShop.us $97.50, in stock, page read 2026-11-23. Same day: CM5002016 (no wireless) $92.50, CM5104032 (4GB/32GB) $140.00; DigiKey SC1556 = CM5002000 (2GB Lite, no eMMC -- not fittable) $67.50 with a purchase limit. Replaces the Pi 4 1GB ($35), its 2x20 riser and the motor_ctrl USB lead. RE-READ 2026-12-14: PiShop $97.50 (SKU 5474-SC1588) but OUT OF STOCK ('Notify Me', no add button), so it could not go in the cart.",
+      "date": "2026-12-14"
     },
     "cm5_screw_m2p5x6_slotted": {
       "usd": 0.0734,
@@ -8540,25 +8546,31 @@
       "per_instrument": 1,
       "vendor": "PiShop.us",
       "sku": "Raspberry Pi SC0480 (PiShop SKU 1273-1)",
-      "what": "Raspberry Pi Antenna Kit SC0480 -- the CM5's EXTERNAL Wi-Fi antenna (lead + user, 2026-11-23: Wi-Fi is required, and the on-module PCB antenna fails all three of RP-008180-DS-8 4.1.2's placement rules here: it faces the drive's steel screws and stainless springs, the steel wall bar is 9.5 mm behind it, and it sits over the brain board). Certified for CM4/CM5 -- any other antenna needs the product's own certification. 205 mm U.FL to SMA-bulkhead cable + YH2400-5800-SMA-108 2 dBi 2.4/5 GHz RP-SMA swivel dipole (108.5 straight, 87.5 turned 90 deg); mounted INSIDE (user: nothing pokes out) on a body-floor boss in the -Y bay beside motor 8, the dipole straight along -X at (y -74, z -100); D-hole 6.5 with a flat at 6.0 (product brief RP-008179-DS-3, Figure 1). Selected by dtparam=ant2 in config.txt (INSTALL_NOTES.md, The Pi). PiShop.us $6.95, in stock, page read 2026-11-23; RP list price $5."
+      "what": "Raspberry Pi Antenna Kit SC0480 -- the CM5's EXTERNAL Wi-Fi antenna (lead + user, 2026-11-23: Wi-Fi is required, and the on-module PCB antenna fails all three of RP-008180-DS-8 4.1.2's placement rules here: it faces the drive's steel screws and stainless springs, the steel wall bar is 9.5 mm behind it, and it sits over the brain board). Certified for CM4/CM5 -- any other antenna needs the product's own certification. 205 mm U.FL to SMA-bulkhead cable + YH2400-5800-SMA-108 2 dBi 2.4/5 GHz RP-SMA swivel dipole (108.5 straight, 87.5 turned 90 deg); mounted INSIDE (user: nothing pokes out) on a body-floor boss in the -Y bay beside motor 8, the dipole straight along -X at (y -74, z -100); D-hole 6.5 with a flat at 6.0 (product brief RP-008179-DS-3, Figure 1). Selected by dtparam=ant2 in config.txt (INSTALL_NOTES.md, The Pi). PiShop.us $6.95, in stock, page read 2026-11-23; RP list price $5. RE-READ 2026-12-14: $6.95, in stock; 10 in the PiShop cart = $69.50.",
+      "date": "2026-12-14"
     },
     "ribbon_brain_connector_30p": {
       "usd": 21.82,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Samtec FFSD-15-D-28.00-01-N, 30-way 1.27 x 1.27 Tiger Eye IDC socket-to-socket lead, 28 in (711 mm): brain J240 to connector_board J1. ROUTE (owner 2026-12-11): -Y to the -Y wall, along it, off the wall at the anchor tray and through its ribbon slot (direct_bench ANCHOR_SLOT), on to J240 -- about 611 mm laid along that route on build #1301, ~657 with 5 % dress and the sockets' turns; 26 in leaves ~3 mm, so 28. (tools/harness_runs.py routes it taut and still says 24 in.) samtec.com $21.82 at 10 ($23.52 at 1), read 2026-12-11; made to order. DigiKey the same $23.52 at 1 but not stocked (10 weeks); Mouser stocks nothing past 24 in. Was FFSD-15-D-24.00 (11-23, taut route)."
+      "what": "Samtec FFSD-15-D-28.00-01-N, 30-way 1.27 x 1.27 Tiger Eye IDC socket-to-socket lead, 28 in (711 mm): brain J240 to connector_board J1. ROUTE (owner 2026-12-11): -Y to the -Y wall, along it, off the wall at the anchor tray and through its ribbon slot (direct_bench ANCHOR_SLOT), on to J240 -- about 611 mm laid along that route on build #1301, ~657 with 5 % dress and the sockets' turns; 26 in leaves ~3 mm, so 28. (tools/harness_runs.py routes it taut and still says 24 in.) samtec.com $21.82 at 10 ($23.52 at 1), read 2026-12-11; made to order. DigiKey the same $23.52 at 1 but not stocked (10 weeks); Mouser stocks nothing past 24 in. Was FFSD-15-D-24.00 (11-23, taut route). RE-READ 2026-12-14 in the samtec.com cart (owner signed in): $21.82 x 10 = $218.20, unchanged.",
+      "date": "2026-12-14"
     },
     "ribbon_brain_optical_20p": {
       "usd": 14.17,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Samtec FFSD-10-D-18.00-01-N, 20-way 1.27 x 1.27 Tiger Eye IDC lead, 18 in (457 mm): brain J4 to the optical board's J4. ROUTE (owner 2026-12-11): down from the optical panel through the gap between the +Y rod and the +Y wall to the floor, along the floor (over the leg adapters' bosses) under the drivetrains to -Y, up to the brain's J4 -- about 365 mm on build #1301, ~398 with 5 % dress; 16 in leaves ~8 mm, so 18. samtec.com $14.17 at 10 ($15.28 at 1), 75 at distributors, read 2026-12-11; DigiKey SAM11166-ND the same $15.28 at 1, in stock -- buy wherever the other ribbon goes (one shipping). Was FFSD-10-D-06.00 (11-23, measured to an inferred optical end)."
+      "what": "Samtec FFSD-10-D-18.00-01-N, 20-way 1.27 x 1.27 Tiger Eye IDC lead, 18 in (457 mm): brain J4 to the optical board's J4. ROUTE (owner 2026-12-11): down from the optical panel through the gap between the +Y rod and the +Y wall to the floor, along the floor (over the leg adapters' bosses) under the drivetrains to -Y, up to the brain's J4 -- about 365 mm on build #1301, ~398 with 5 % dress; 16 in leaves ~8 mm, so 18. samtec.com $14.17 at 10 ($15.28 at 1), 75 at distributors, read 2026-12-11; DigiKey SAM11166-ND the same $15.28 at 1, in stock -- buy wherever the other ribbon goes (one shipping). Was FFSD-10-D-06.00 (11-23, measured to an inferred optical end). RE-READ 2026-12-14 in the samtec.com cart (owner signed in): $14.17 x 10 = $141.70, unchanged.",
+      "date": "2026-12-14"
     },
     "usbc_cable_100w_2m": {
-      "usd": 16.16,
+      "usd": 17.95,
       "verified": "v",
       "per_instrument": 1,
-      "what": "Adafruit 6029, USB-C to USB-C, 2 m, 100 W (20 V 5 A, e-marked) with a wattage display: the charger lead, rated past the 65 W charger so a 100 W brick also works. $16.16 at 10-99 ($17.95 at 1), OUT OF STOCK at Adafruit 2026-11-23 -- the 1 m sibling is the fallback."
+      "what": "Adafruit 6029, USB-C to USB-C, 2 m, 100 W (20 V 5 A, e-marked) with a wattage display: the charger lead, rated past the 65 W charger so a 100 W brick also works. 2026-12-14: adafruit.com lists $17.95 (10-99 $16.16) but the 1 m and 2 m are both OUT OF STOCK (no add-to-cart); its 'Buy on DigiKey' link is 1528-6029-ND at $17.95 flat, 33 in stock (18 wk lead), so DigiKey's price is used. Was $16.16 (Adafruit, out of stock since 11-23).",
+      "vendor": "DigiKey",
+      "sku": "Adafruit 6029 (DigiKey 1528-6029-ND)",
+      "date": "2026-12-14"
     }
   },
   "missing": {
@@ -8566,7 +8578,7 @@
       "KNOWN ABSENT, listed so the total is honest about its own holes. cost.py prints",
       "these under the table and refuses to call the number complete while any remain."
     ],
-    "landed_gaps": "UPDATED 2026-12-13. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), Lace, JLCPCB (a quote, not with the metal), PiShop (a Pi 4 cart from 2026-09-30 -- the CM5 from PiShop has not been re-measured), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: K&J Magnetics (not signed in), DigiKey (tariff shown only in the cart), Newhaven, Samtec, Anker, the filter strip maker, the spring sellers (vendor open), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
+    "landed_gaps": "UPDATED 2026-12-14. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), K&J (freight only, tax unread), DigiKey (freight + tariff, tax unread), PiShop (antenna-only cart; the CM5 is out of stock, its tax scaled at the measured 10.25%), Anker (tax at the CA base 7.25%, shipping the site's free promise), Lace (2026-09-30; sold out 12-14), JLCPCB (a quote, not with the metal), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: Newhaven and Samtec (no cart estimator; freight only after a full address / payment method), the filter strip maker, the spring sellers (vendor open), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
     "unmodelled_prints": "NOT IN THE PLASTIC LINE: printed parts the direct instrument needs but src.build does not build yet -- the deck / top panels (top-panels v2) and the keyhead. v1's equivalents were ~$25/instrument of filament at the same factor."
   },
   "parts_by_footprint_substring": {
@@ -8901,7 +8913,7 @@
       "tax_pct": 8.0,
       "ddp": null,
       "verified": "v",
-      "what": "10 x Aluma Bass Bar 4.0 -- free shipping, estimated tax $117.60, total $1,587.60",
+      "what": "10 x Aluma Bass Bar 4.0 -- free shipping, estimated tax $117.60, total $1,587.60 2026-12-14: the Bass Bar 4.0 is SOLD OUT in both colours, so the cart could not be re-measured; this is still the 2026-09-30 checkout.",
       "counted_in_unit_price": false
     },
     "makerbase_motors": {
@@ -8929,18 +8941,6 @@
       "tariff_note": "MEASURED 2026-10-29 (both order pages read in the user's browser). ONE COMBINED SHIPMENT: JLCPCB order W2026100905061210 (2026-10-08; 6 PCB + 6 PCBA lines: optical, can_tee, main, motor_ctrl, pi_cap, output_panel; merchandise $1,117.92, JLCPCB leg $9.51) was combined with LCSC order WM2610200009 (2026-10-20; JST XH/PH crimps and housings, merchandise $16.45 - $1.18 discount = $15.27) and shipped by LCSC as DHL EXPRESS, tracking 6332596885, NOT DDP. LCSC charged $159.58 shipping for it -- the volumetric charge weight driven by the railed optical board, see the 6.13 kg finding. DHL then billed a $345.37 tariff: 30.5% of the $1,133.19 combined merchandise (it may include a DHL duty/brokerage fee, not itemised here). Budget any non-DDP shipment from CN at ~31% of merchandise on top, plus the freight. Next board order: ship JLCPCB's own DHL DDP line and do NOT combine with LCSC, then compare.",
       "what": "DHL Express (DDP) -- duty INCLUDED in the shipping line (quoted; not yet used on a real order -- the bench order went S.F. Express non-DDP and was tariffed, see tariff_note). Measured $30.86 on a 2L qty-10 quote, $32.26 on the 4L optical, $39.60 on the qty-100 PCBA. Ten board designs ship as ONE order, so this is per ORDER, not per board.",
       "counted_in_unit_price": false
-    },
-    "pishop_pi": {
-      "vendor": "PiShop",
-      "ships_from": "US (DE)",
-      "order_usd": 350.0,
-      "shipping_usd": 14.58,
-      "tax_usd": 35.88,
-      "tax_pct": 10.25,
-      "ddp": null,
-      "counted_in_unit_price": false,
-      "verified": "v",
-      "what": "10 x Pi 4 Model B 1GB (SKU 1GB-9002, product 639, max 10 units) = $350.00 goods. Measured 2026-09-30 by creating a real guest cart and a real consignment to 2103 West Street Berkeley CA 94702 through the storefront checkout API, then DELETING the cart. Nothing ordered. Cheapest shipping USPS Priority $14.58; FedEx Ground $21.85, Express Saver $33.48, 2Day $67.65. Tax $35.88. LANDED $400.46, i.e. $40.05 per instrument against a $35.00 list price -- the freight and tax are 14% on top."
     },
     "jameco_psu": {
       "vendor": "Jameco",
@@ -9007,6 +9007,98 @@
       "date": "2026-12-13",
       "counted_in_unit_price": false,
       "what": "Guest basket 2026-12-13 (empty before, emptied after): 400 x 688-ZZ generic = $264.00, 'delivery from' $34.98, sales tax N/A until an address is entered (not entered). The 100 EZO screw bearings were not in the basket -- their weight (0.4 kg) is not in this freight."
+    },
+    "pishop_cm5": {
+      "vendor": "PiShop",
+      "ships_from": "US (DE)",
+      "order_usd": 1044.5,
+      "shipping_usd": 12.43,
+      "tax_usd": 107.06,
+      "tax_pct": 10.25,
+      "tariff_usd": 0.0,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "m",
+      "date": "2026-12-14",
+      "what": "10 x CM5102016 ($975.00) + 10 x SC0480 antenna kit ($69.50). MEASURED 2026-12-14 in the PiShop guest cart (Chrome, not signed in) with ONLY the antennas, because the CM5 is OUT OF STOCK and cannot be added: cart estimator to CA / Berkeley / 94702 gave USPS Priority $12.43 (FedEx Ground $22.23, Express Saver $30.33, 2Day $59.10) and tax $7.12 = 10.25% of $69.50. tax_usd here is that MEASURED 10.25% applied to the whole $1,044.50 (the 9-30 Pi 4 cart also measured 10.25%); shipping is the antenna-only figure, so the real parcel with 10 CM5s will cost somewhat more (the 9-30 Pi 4 cart was $14.58). Cart removed after; nothing ordered. No tariff line in the PiShop cart.",
+      "superseded": {
+        "vendor": "PiShop",
+        "ships_from": "US (DE)",
+        "order_usd": 350.0,
+        "shipping_usd": 14.58,
+        "tax_usd": 35.88,
+        "tax_pct": 10.25,
+        "ddp": null,
+        "counted_in_unit_price": false,
+        "verified": "v",
+        "what": "10 x Pi 4 Model B 1GB (SKU 1GB-9002, product 639, max 10 units) = $350.00 goods. Measured 2026-09-30 by creating a real guest cart and a real consignment to 2103 West Street Berkeley CA 94702 through the storefront checkout API, then DELETING the cart. Nothing ordered. Cheapest shipping USPS Priority $14.58; FedEx Ground $21.85, Express Saver $33.48, 2Day $67.65. Tax $35.88. LANDED $400.46, i.e. $40.05 per instrument against a $35.00 list price -- the freight and tax are 14% on top."
+      }
+    },
+    "kj_magnets": {
+      "vendor": "K&J Magnetics",
+      "ships_from": "US (PA)",
+      "order_usd": 139.2,
+      "shipping_usd": 28.69,
+      "tax_usd": null,
+      "tariff_usd": 0.0,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "v",
+      "date": "2026-12-14",
+      "what": "240 x D32-N52 ($81.60) + 240 x D31-N52 ($57.60) = $139.20 in the K&J guest cart 2026-12-14 (no sign-in needed). Cart shipping estimate to 94702: UPS Ground $28.69 (3 Day $64.93, 2nd Day $72.46, Next Day $160.99; USPS not offered over $100). Sales tax appears only after the address & billing step, which was not filled in -- tax UNREAD. No tariff line. Cart emptied after; nothing ordered."
+    },
+    "digikey": {
+      "vendor": "DigiKey",
+      "ships_from": "US (MN)",
+      "order_usd": 207.35,
+      "shipping_usd": 8.49,
+      "tax_usd": null,
+      "tariff_usd": 8.24,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "v",
+      "date": "2026-12-14",
+      "what": "100 x 469-1024-ND magnets ($27.85) + 10 x 1528-6029-ND Adafruit cable ($179.50) = $207.35 in the DigiKey cart 2026-12-14 (not logged in). Cart Summary estimates: FedEx Ground $8.49, Tariff $8.24 (the magnets alone gave the same $8.24, so the US-made cable adds none), no sales-tax line before checkout -- tax UNREAD. Cart emptied after; nothing ordered."
+    },
+    "newhaven": {
+      "vendor": "Newhaven Display",
+      "ships_from": "US (IL)",
+      "order_usd": 390.8,
+      "shipping_usd": null,
+      "tax_usd": null,
+      "tariff_usd": null,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "v",
+      "date": "2026-12-14",
+      "what": "10 x NHD-2.7-12864WDW3-M = $390.80 in the newhavendisplay.com cart 2026-12-14 (guest). The cart page shows only Total; there is no shipping or tax estimator, and both appear only inside checkout after an email and full address, which were not entered. UNMEASURED. Cart emptied after; nothing ordered."
+    },
+    "samtec": {
+      "vendor": "Samtec",
+      "ships_from": "US (IN)",
+      "order_usd": 481.8,
+      "shipping_usd": null,
+      "tax_usd": null,
+      "tariff_usd": null,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "v",
+      "date": "2026-12-14",
+      "what": "10 each of FFSD-08-D-10.00 ($121.90), FFSD-15-D-28.00 ($218.20), FFSD-10-D-18.00 ($141.70) = $481.80 in the samtec.com cart 2026-12-14 (the owner's session was signed in). Checkout lists UPS / Ground per line and says 'Freight charge will be calculated once the shipping address is selected'; selecting the owner's saved address did not show it -- it appears only at Review Order, which needs billing and a payment method. UNMEASURED. Cart emptied (Delete All, it was empty before); nothing ordered."
+    },
+    "anker": {
+      "vendor": "Anker",
+      "ships_from": "US",
+      "order_usd": 199.9,
+      "shipping_usd": 0.0,
+      "tax_usd": 14.49,
+      "tax_pct": 7.25,
+      "tariff_usd": 0.0,
+      "ddp": null,
+      "counted_in_unit_price": false,
+      "verified": "m",
+      "date": "2026-12-14",
+      "what": "5 x Anker 715 2-Pack = $299.90 - $100.00 auto code = $199.90 in the anker.com cart 2026-12-14. Checkout page (nothing typed): Estimated taxes $14.49 = 7.25%, the California BASE rate on the state it defaulted to, not Berkeley's 10.25% (that would be $20.49). Shipping said 'Enter shipping address' -- not measured; 0 is the site's 'Fast, Free Shipping' promise, hence 'm'. Cart emptied after; nothing ordered."
     }
   }
 }
