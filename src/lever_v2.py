@@ -270,16 +270,28 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # sketch. One joint for every lever, so the body's slots are one shape. The vertical housing is the half that needs
 # it (built along its own X, across its rails); the standard housings and the body are built ALONG the rails, where
 # any section prints: the body half is declared "axial" (cadkit's side + axial pairing, 2026-12-05).
-# JOINT_W: SIZED TO THE BODY'S FLOOR (lead, 2026-12-05). The floor is 4.8 thick everywhere (measured on the build's
-# body_0/1/2) with motors, drivers and the anchor 0.5-0.8 over it; no ribs under the body, no rails on it (the
-# user's rule: the chassis face flat, nothing for one station). A slot is JOINT_W + 0.3 deep. A two-bead stem
-# (4.8 across) goes through the floor by 0.3, and no whole-bead size gives both a two-bead stem and a two-bead
-# roof, so THE ROOF WINS: 2.4 across -- a slot 2.7 deep with 2.1 of floor over it, a ONE-BEAD STEM (0.8) and a
-# 0.8 hook. Given up: the stem's second bead (a broken stem is a lever part to reprint; a slot through the floor
-# is the body). Each standard rail is ~59 long: 47 mm2 of stem a rail.
-from cadkit.joinery import PrintSpec, joint as _cadkit_joint
-JOINT_W = 3 * B                              # 2.4
-JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "axial"))
+# SIZED TO THE BODY'S FLOOR (lead, 2026-12-05): the floor is 4.8 thick everywhere with motors, drivers and the anchor
+# 0.5-0.8 over it, so the slot's depth is what the floor can give. cadkit's arrow was 2.4 across (a 2.7 slot, 2.1 of
+# roof, a one-bead stem); it is replaced below.
+# THE SECTION, REDRAWN HERE (user, 2026-12-15): "adjust these edges A and B to be at least 1.6mm long" and "model
+# the 90 degree corners based on what the slicer can actually draw". cadkit's arrow at 2.4 had a 0.95 stem wall (A)
+# under a 0.8 hook (B); its slanted top is CUT FLAT instead ("so long as we keep B at 1.6"), so the slot still fits
+# the body's 4.8 floor. In the joint's frame (y across, z up from the mating plane, the stem's wall at y = 0):
+#   stem wall (A) 0 -> JOINT_A, hook underside (B) 0 -> JOINT_B, the hook's outer wall up JOINT_HOOK_H to the flat
+#   top, the top in to JOINT_TOP_IN past the stem's wall, then ONE 45 deg ramp down to the face (it is printed
+#   first on the vertical housing, which builds across its rails).
+# The slot is 2.8 + 0.15 = 2.95 deep: 1.85 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
+# CORNERS AS THE SLICER LAYS THEM: where the section lies IN the layers (the body, built along its slots; the
+# standard housings, built along their rails) a convex corner is the outer wall's bead turning: r = half that bead,
+# JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A concave one fills
+# sharp. Where the section crosses the layers (the vertical housing's rails) the corners are layer steps: sharp.
+JOINT_A = 2 * B                              # 1.6: the stem's wall under the hook
+JOINT_B = 2 * B                              # 1.6: the hook's underside
+JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers, so the roof keeps 1.85
+JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
+JOINT_H = JOINT_A + JOINT_HOOK_H             # 2.8: the rail's height
+JOINT_C = 0.15                               # per side: cadkit's PETG-GF slide clearance, as the arrow had
+JOINT_CORNER_R = 0.41                        # the slicer's outer bead (0.82) / 2
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
@@ -293,12 +305,35 @@ SLOT_WALL = 3 * B                            # the stand-in body strip round a s
 # holds the unit along the slots now.
 
 
-def _joint_half(length: float, mortise: bool) -> cq.Workplane:
+def _joint_pts(c: float, below: float, wide: float) -> list:
+    """The section (dilated `c`, mitred), and the slab under the mating plane `below` deep, `wide` past each side:
+    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y."""
+    yt = -JOINT_TOP_IN - c * (math.sqrt(2) - 1)         # the top's ramp end
+    yf = -JOINT_TOP_IN - JOINT_H - c * math.sqrt(2)     # the ramp's foot on the face
+    yr = JOINT_B + c
+    return [(yr + wide, -below), (yr + wide, 0.0), (c, 0.0), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
+            (yt, JOINT_H + c), (yf, 0.0), (yf - wide, 0.0), (yf - wide, -below)]
+
+
+def _joint_half(length: float, mortise: bool, layered: bool = True) -> cq.Workplane:
     """A rail (or its slot's cutter) of `length`, in the joint's own frame, centred across: along +X from 0, the
-    mating plane z = 0, the ramp toward -Y and the hook toward +Y."""
-    w = JOINT.mortise(JOINT_ROOT + 1.0, length=length) if mortise else JOINT.tenon(JOINT_ROOT, length=length)
-    bb = JOINT.tenon(JOINT_ROOT, length=length).val().BoundingBox()
-    return w.translate((0, -(bb.ymin + bb.ymax) / 2, 0))
+    mating plane z = 0, the ramp toward -Y and the hook toward +Y. `layered`: the RAIL's section lies in its print's
+    layers (the standard housings); False for the vertical housing's, built across them. The slot's body is always
+    built along it. Corners rounded as the slicer lays them (see JOINT_CORNER_R)."""
+    r = JOINT_CORNER_R
+    if mortise:                                        # the body's convex corners: the cutter's concave ones, filled
+        prof = (cq.Workplane("YZ").polyline(_joint_pts(JOINT_C, JOINT_ROOT + 1.0, 2.0)).close()
+                .offset2D(r, "arc").offset2D(-r, "arc"))
+    else:
+        prof = cq.Workplane("YZ").polyline(_joint_pts(0.0, JOINT_ROOT, 2.0)).close()
+        if layered:                                    # the rail's convex corners rounded
+            prof = prof.offset2D(-r, "arc").offset2D(r, "arc")
+    w = prof.extrude(length)
+    if not mortise:                                    # its own width of host under it, not the slab's margins
+        y0, y1 = -JOINT_TOP_IN - JOINT_H, JOINT_B
+        w = w.intersect(box_at(length + 2, y1 - y0, JOINT_H + JOINT_ROOT + 2, x=length / 2, y=(y0 + y1) / 2,
+                               z=(JOINT_H - JOINT_ROOT) / 2))
+    return w.translate((0, JOINT_TOP_IN / 2 + JOINT_H / 2 - JOINT_B / 2, 0))
 
 
 def _joint_sites(vert: bool) -> list:
@@ -314,7 +349,7 @@ def _joint_sites(vert: bool) -> list:
 def _rails(vert: bool = False) -> cq.Workplane:
     w = None
     for length, place in _joint_sites(vert):
-        r = place(_joint_half(length, False))
+        r = place(_joint_half(length, False, not vert))
         w = r if w is None else w.union(r)
     return w
 
@@ -325,7 +360,7 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     w = None
     for length, place in _joint_sites(vert):
         bb = _joint_half(length, False).val().BoundingBox()
-        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT.height + SLOT_WALL, x=length / 2, z=(JOINT.height + SLOT_WALL) / 2)
+        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + SLOT_WALL, x=length / 2, z=(JOINT_H + SLOT_WALL) / 2)
         r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
     return w.translate(shift)
@@ -342,7 +377,7 @@ def joint_coupon() -> dict:
     w = _joint_half(COUPON_L, False).val().BoundingBox().ylen + 2 * SLOT_WALL
     slot = box_at(COUPON_L, w, COUPON_FLOOR, x=COUPON_L / 2, z=COUPON_FLOOR / 2).cut(
         _joint_half(COUPON_L + 2.0, True).translate((-1.0, 0, 0)))
-    rail = box_at(COUPON_L, w, 4 * B, x=COUPON_L / 2, z=-2 * B).union(_joint_half(COUPON_L, False))
+    rail = box_at(COUPON_L, w, 4 * B, x=COUPON_L / 2, z=-2 * B).union(_joint_half(COUPON_L, False, False))
     return {"lv_joint_slot": (slot, (1.0, 0.0, 0.0)), "lv_joint_rail": (rail, (0.0, 1.0, 0.0))}
 
 

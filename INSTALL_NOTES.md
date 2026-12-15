@@ -3841,3 +3841,10 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - The lever units no longer have jacks: no M4 x 8 button screws or M4 inserts in tabs pushing on the body's underside.
 - The standard unit's cap is 9.6 mm shorter (it ran out past the adjuster heads to hold the jacks) and loses about 5.1 cm³ of plastic. The vertical unit's housing loses its jack tab (about 1.4 cm³).
 - Nothing locks a unit along its rails now except the rails' fit in the body's slots.
+
+## Lever v2: hook rails redrawn (2026-12-15)
+
+- The hook rails on every lever housing and the body's slots have a new section: a 1.6 mm stem wall under a 1.6 mm hook (both were 0.8-0.95), a flat top 2.8 mm off the face (the slanted top is cut off), and the 45° ramp on the other side. Rails are 4.8 mm across (were 4.0).
+- Slots are 2.95 mm deep, leaving 1.85 mm of the body's 4.8 mm floor over them (was 2.1).
+- Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
+- Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
