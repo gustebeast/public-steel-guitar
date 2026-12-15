@@ -3818,3 +3818,11 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - **Housing:** 1 mm taller on top (19.5 mm overall, was 18.5) and 1.8 mm longer at the front. The lanes have a slot through the floor just behind the bay, where the rollers run back at full press.
 - **Wave washer** behind the -Y axle bearing: now sized for the 695 (about 12.8 OD x 10.6 ID). Still not sourced.
 - **Feel unchanged in the model:** 0.80 kg to the half stop and 1.81 after it on the knee lever, 1.85 at full press (was 1.81). The springs and their preloads are the same.
+
+## Lever v2: pressed-in steel axle, no set screw (2026-12-15)
+
+- **Axle:** a **Ø5 x 40 ground 440C shaft** (JLCMC BACA-S6W-D5-L40, arrives cut to length). It replaces the 304 dowel. It is magnetic; that is accepted (the sensor offset is calibrated out). Check the sensor's field reading on the bench.
+- **No set screw and no square nut.** The shaft is a **press fit in the lever's bore**. Install: lever up between the bearings as before, then press the shaft in from -Y through the bearings into the lever. Back the lever while pressing, not the bearings.
+- **Removal:** the 2.5 key through the +Y skin pushes the magnet and shaft out, as before. It is now a press, so back the lever.
+- **The bore size is not proven.** It is drawn 0.6 over the shaft (an upright bore prints about 0.6 under). Print a fit coupon first; it should be hand-pressable, not turn by hand, and come back out with the key.
+- The pedal's key groove along its top is gone; it was only for the set screw.
