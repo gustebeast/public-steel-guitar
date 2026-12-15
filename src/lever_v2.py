@@ -51,8 +51,9 @@ PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
 
-AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 ground shaft, 440C (user, 2026-12-15: the magnetic one, JLCMC
-                                             # BACA-S6W-D5-L40, g6, cut to length; $0.79 at 10+). Ø5 for the 695's bore
+AXLE_D, AXLE_L = 5.0, 41.0                   # Ø5 x 41 ground shaft, 440C (user, 2026-12-15: the magnetic one, JLCMC
+                                             # BACA-S6W-D5-L41; 40 until the blocks grew 0.6 for the 10 mm roller pin,
+                                             # which moved both bearings out 0.6: 41 runs 0.3 past the -Y one's face), g6, cut to length; $0.79 at 10+). Ø5 for the 695's bore
                                              # (2026-12-14; was Ø4 in a 694). It is MAGNETIC and the magnet sits on its
                                              # end: the field it pulls in turns with the magnet, so it reads as an
                                              # offset the calibration takes out (user accepted; bench to confirm)
@@ -63,7 +64,8 @@ AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 ground shaft, 440C (user
 # AXLE_PRESS over the shaft, where cadkit's upright slip fit is +0.85 (SHAFT_FIT_ROUND, an upright hole prints
 # ~0.6 under its drawn size). UNTESTED AT Ø5: the fit coupon picks it (small holes shrink more)
 AXLE_PRESS = 0.6
-PIN_D, PIN_L = 4.0, 28.0
+PIN_D, PIN_L = 4.0, 29.0                     # JLCMC BACA-S6W-D4-L29, 440C. 28 until the lanes moved out 0.3 (user, 2026-12-15:
+                                             # the 10 mm roller pin): 29 keeps 2.2 of it in each outer eye
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
 PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND TOWARD THE SPRINGS, deg (user,
                                              # 2026-12-04: "heavy x 30 with the dowel forward"). Its arm on the
@@ -94,16 +96,22 @@ SPRING_COILS = 12                            # working coils; one more, closed, 
 WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
 
 CLR = 0.2
-LANE = SPRING[0] + 0.6                       # 10.6 square
-BLOCK = LANE - 2 * CLR                       # 10.2
+LANE = SPRING[0] + 0.6                       # 10.6: the lane's height (Z); across Y it is LANE_W
+BLOCK = LANE - 2 * CLR                       # 10.2: the block's height (Z)
+# THE LANE IS WIDER THAN IT IS TALL (user, 2026-12-15): the roller's pin is a stock Ø5 x 10 440C shaft (JLCMC's shortest
+# cut; a 9 was a pack-of-5 dowel at 3x the price), so the block is the pin plus its lip across Y, 0.6 over the square
+ROLL_PIN_LIP = 0.8                           # the lip that stops the roller's pin on the lever's side: one bead (user, 2026-12-15)
+ROLL_PIN_L = 10.0                            # the roller's pin: JLCMC BACA-S6W-D5-L10, flush with the block's outer face
+BLOCK_W = ROLL_PIN_L + ROLL_PIN_LIP          # 10.8: the block across Y
+LANE_W = BLOCK_W + 2 * CLR                   # 11.2
 WEB_HW = 5.5 * B                             # 4.4: half the web between the lanes (the stop's)
-LANE_Y = WEB_HW + LANE / 2                   # 9.7
+LANE_Y = WEB_HW + LANE_W / 2                 # 10.0
 ROD_W = 7.2                                  # the rail's column beside each lane
 RAIL_WALL = 2 * B                            # the rail's wall between the spring and the rod
-ROD_Y = LANE_Y + BLOCK / 2 + RAIL_WALL + 2.5 # 18.9: the rod's line, in the rail's channel
-CAV_Y = WEB_HW + LANE + ROD_W                # 22.2
-HOUS_HW = CAV_Y + 2 * B                      # 23.8
-BAY_HW = LANE_Y + BLOCK / 2 + 0.4            # 15.2: the lever's bay between the cheeks
+ROD_Y = LANE_Y + BLOCK_W / 2 + RAIL_WALL + 2.5   # 19.5: the rod's line, in the rail's channel
+CAV_Y = WEB_HW + LANE_W + ROD_W              # 22.8
+HOUS_HW = CAV_Y + 2 * B                      # 24.4
+BAY_HW = LANE_Y + BLOCK_W / 2 + 0.4          # 15.8: the lever's bay between the cheeks
 HUB_HW = BAY_HW - 0.4                        # 14.8
 HUB_D = AXLE_D + 2 * 1.4                     # 6.8: all the roller leaves round the axle
 BRG_Y0 = BAY_HW                              # the +Y bearing: FLUSH with the bay's wall, hard on its shoulder
@@ -155,8 +163,6 @@ BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
 # THE 695 ROLLER'S RIM (2026-12-14): 6.5 off its centre, past the body's face (BLOCK_BACK). The body is not moved back
 # for it -- that pushed the main spring's back end into the cap and its tension screw onto a jack -- a POCKET in the
 # body's middle takes the rim, the fork's gap wide and through the block's height, ROLLER_CLR past the rim
-ROLL_PIN_LIP = 0.8                           # the lip that stops the roller's pin on the lever's side: one bead (user, 2026-12-15)
-ROLL_PIN_L = BLOCK - ROLL_PIN_LIP            # 9.4: the roller's pin, flush with the block's outer face
 ROLL_PIN_KEY = 3.2                           # the hole through the lip: the 2.5 key (2.9 across its corners) pushes the pin out
 ROLL_POCKET = ROLL[0] / 2 + 0.5             # 7.0: the pocket's floor off the roller's centre (3.0 of body to the seat)
 SEAT_D = 1.5
@@ -582,7 +588,7 @@ LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03)
                                              # the axle's bore and the pin's eyes stand upright, the knee's bending
                                              # runs along the layers
 EYE_WALL = 1.5 * B                           # 1.2 round the pin
-EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
+EYES = ((LANE_Y - BLOCK_W / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
 
 
 def lever(kind: str = "knee") -> cq.Workplane:
@@ -652,8 +658,8 @@ def block(lane: str) -> cq.Workplane:
     """A lane's block, its roller's centre at x = 0, on the lane's own line (y = z = 0); `lane`
     picks the side its rail is on."""
     s = SIDE[lane]
-    h = BLOCK / 2
-    w = box_at(BLOCK_BODY, BLOCK, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
+    h, hz = BLOCK_W / 2, BLOCK / 2                     # half across (Y), half tall (Z)
+    w = box_at(BLOCK_BODY, BLOCK_W, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
     for k in (1, -1):                                  # the fork
         # THE TINES ARE THE BLOCK'S FULL HEIGHT (print check, 2026-12-05: at 8.6 they started 0.8 off the bed,
         # PRINT_UP +Z, with nothing under them). self_check passes them at every angle
@@ -665,7 +671,7 @@ def block(lane: str) -> cq.Workplane:
     # the rod's channel, open on the rail's outer side: where the insert goes in
     # .. AND ON TOP (slicer, 2026-12-05: its 1.5 roof hung 5.2 off the inner wall with nothing at its free edge --
     # 4.5 mm misplaced, 118 mm3). The rail is an L: floor and inner wall. An outer wall does not fit the width
-    zs = (-3.6, h + 0.5)
+    zs = (-3.6, hz + 0.5)
     # (it starts 0.02 INSIDE the nut's pocket: it started 0.01 past it, and that left a 0.01 skin across the channel,
     # which the slicer's check found as an outline with no bead near it)
     slot = box_at(x1 - x0 - LUG_L + 0.03, rw, zs[1] - zs[0], x=(x0 + LUG_L + x1) / 2, y=s * (h + RAIL_WALL + rw / 2), z=sum(zs) / 2)
@@ -678,7 +684,7 @@ def block(lane: str) -> cq.Workplane:
     # THE NUT'S POCKET IS OPEN ON TOP TOO: it already broke out of the rail's outer side (6.9 in a 6.8 rail, the side
     # the insert goes in by), so its roof hung off the inner wall like the channel's (slicer: 4.5 misplaced)
     dn, ln = M4.insert_pocket_d(NUT, (-1, 0, 0), up), LUG_L - 2 * B
-    w = w.cut(box_at(ln, dn, h + 0.5, x=p[0] - ln / 2, y=yr, z=(h + 0.5) / 2))
+    w = w.cut(box_at(ln, dn, hz + 0.5, x=p[0] - ln / 2, y=yr, z=(hz + 0.5) / 2))
     # .. and where it breaks out of the outer side its lower lip feathers to nothing (slicer: 4.4): off, to a bead
     yo = h + rw - 0.01                                 # the rail's outer face, off the lane's line
     zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
@@ -691,15 +697,16 @@ def block(lane: str) -> cq.Workplane:
     # the lip pushes it out with the 2.5 key. Pressed in from the outer side before the block goes into its lane
     yb = (-h + ROLL_PIN_LIP, h + 0.5) if s > 0 else (-h - 0.5, h - ROLL_PIN_LIP)
     w = w.cut(printable_bore(ROLL[1], yb[1] - yb[0], (0.0, yb[0], 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                 # the roller's pin
-    w = w.cut(printable_bore(ROLL_PIN_KEY, BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                             # the key's way
+    w = w.cut(printable_bore(ROLL_PIN_KEY, BLOCK_W + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                             # the key's way
     w = w.cut(box_at(ROLL_POCKET - BLOCK_BACK + 0.01, ROLL[2] + 0.6, BLOCK + 1, x=-(BLOCK_BACK + ROLL_POCKET) / 2 + 0.005))   # the rim's pocket
     xs = -BLOCK_BACK - BLOCK_BODY
     w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
-    # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is corners, feathered to nothing at the middle
+    # THE SEAT IS TALLER THAN THE BLOCK (10.4 in 10.2; across Y the block is 10.8: a 0.2 side wall, the rail behind it on
+    # the rail's side and opened to the top below on the other): its rim is corners, feathered to nothing at the middle
     # of each side (slicer: 1.55 missing). The rim goes where it is under a bead; the corners centre the spring.
     # Not on the rail's side, where the rail's wall stands behind it
     r = (SPRING[0] + 0.4) / 2
-    t = math.sqrt(r * r - (h - B) ** 2)
+    t = math.sqrt(r * r - (hz - B) ** 2)
     w = w.cut(box_at(SEAT_D + 0.02, 2 * t, BLOCK + 1, x=xs + SEAT_D / 2))
     # .. AND THAT CORNER IS OPEN TO THE TOP: NO ROOF (user, 2026-12-15: model no unsupported overhang, only bridges).
     # Its flat roof at +t was a 0.8 x 1.5 ledge with nothing under its outer edge. Every roof tried in its place made an
@@ -708,7 +715,7 @@ def block(lane: str) -> cq.Workplane:
     # So the corner goes, out from the middle trim's wall (|y| = t), the seat's depth: three corners centre the
     # spring (both on the rail's side and this side's lower), and its end coil sits on the seat's floor
     m = -s
-    w = w.cut(box_at(SEAT_D + 0.02, h + 1 - t, h + 1 + t, x=xs + SEAT_D / 2, y=m * (h + 1 + t) / 2, z=(h + 1 - t) / 2))
+    w = w.cut(box_at(SEAT_D + 0.02, h + 1 - t, hz + 1 + t, x=xs + SEAT_D / 2, y=m * (h + 1 + t) / 2, z=(hz + 1 - t) / 2))
     return w
 
 
@@ -755,7 +762,7 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
         mv = lambda w, xr=xr, y=y: w.translate((xr, y, LANE_Z))
         out.append((f"lv_block_{lane}", mv(block(lane))))
         out.append((f"lv_roller_{lane}", ball_bearing_y(*ROLL, y - ROLL[2] / 2, x=xr, z=LANE_Z)))
-        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], ROLL_PIN_L, y - BLOCK / 2 + (ROLL_PIN_LIP if s > 0 else 0.0),
+        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], ROLL_PIN_L, y - BLOCK_W / 2 + (ROLL_PIN_LIP if s > 0 else 0.0),
                                                    x=xr, z=LANE_Z)))
         x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
         x_back = contact_x(start_of(lane, kind)) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
@@ -996,7 +1003,7 @@ def strength(kind: str = "knee") -> list:
     eye = sum(y1 - y0 for y0, y1 in EYES)
     row("pin on its eyes, half-stop lane", f["half"] / (PIN_D * eye), PLA_SHORT, "MPa", "%.1f of eye" % eye)
     row("eye wall in tension", f["half"] / (2 * EYE_WALL * eye), PLA_SHORT, "MPa")
-    tine = BLOCK / 2 - 2.3
+    tine = BLOCK_W / 2 - 2.3
     row("roller's pin on the lipped tine (half the load)", f["half"] / 2 / ((tine - ROLL_PIN_LIP) * ROLL[1]), PLA_SHORT, "MPa",
         "%.1f of pin in it" % (tine - ROLL_PIN_LIP))
     # a shove on the end stop: the knee's force times arm / R_PIN lands on the stop screw, the pin and the axle

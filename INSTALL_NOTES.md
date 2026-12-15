@@ -3848,3 +3848,11 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Slots are 2.95 mm deep, leaving 1.85 mm of the body's 4.8 mm floor over them (was 2.1).
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
+
+## Lever v2: 10 mm roller pins, wider blocks, 41 mm axle, 29 mm lever pin (2026-12-15)
+
+- **Roller pins are Ø5 x 10 ground 440C** (JLCMC BACA-S6W-D5-L10), the shortest JLCMC cuts. Install and removal are unchanged: press in from the block's outer side until the pin stops on the 0.8 mm lip, flush with the outer face; push out through the lip's hole with the 2.5 mm key.
+- **Spring blocks are 10.8 mm across** (were 10.2) and their lanes 11.2; height unchanged. Each lane sits 0.3 mm further out, so a unit is **1.2 mm wider** (housing 48.8). A pedal with its sensor end is 60.9 of the 62 mm pitch: 1.1 mm between neighbours (was 2.3).
+- **Lever axle is now Ø5 x 41** (JLCMC BACA-S6W-D5-L41; was 40): both bearings moved out 0.6, and 41 runs 0.3 past the -Y bearing's face.
+- **Lever pin is Ø4 x 29 ground 440C** (JLCMC BACA-S6W-D4-L29; was 28 in the model, never bought), keeping 2.2 mm of it in each outer eye.
+- All three come from JLCMC in one parcel. Old printed blocks, housings and caps do not fit the new pins: reprint them together.

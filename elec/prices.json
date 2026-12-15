@@ -119,15 +119,37 @@
       "order": "200 x $0.66 (50+ tier) = $132.00 (10 instruments); price read 2026-12-13. Was 400 x $0.66."
     },
     "lever_shaft_440c": {
-      "usd": 0.7002,
+      "usd": 0.7038,
       "verified": "v",
       "per_instrument": 10,
       "vendor": "JLCMC",
-      "sku": "BACA-S6W-D5-L40",
+      "sku": "BACA-S6W-D5-L41",
       "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
       "date": "2026-12-15",
-      "order": "100 x $0.7002 (100+ tier) = $70.02 (10 instruments); configured price read 2026-12-15 (1 $1.97, 10 $0.79, 50 $0.70, 100 $0.70, 200 $0.68), nothing in a cart. Ships in the JLCMC motor parcel (landed.jlcmc_motors): 100 x ~6 g = 0.6 kg on its 51.5 kg, freight not re-read.",
-      "what": "THE LEVER / PEDAL AXLE of src/lever_v2.py (user, 2026-12-15: the magnetic shaft, no set screw): O5 x 40 ground linear shaft, SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). A PRESS FIT in the lever (AXLE_PRESS, fit coupon pending), no set screw and no nut. Magnetic: the sensor magnet sits on its end (offset calibrated out; bench to confirm the field margin). The 304 version (BFJA-S1W-6-D5-L40) was $1.09-1.26."
+      "order": "100 x $0.7038 (100+ tier) = $70.38 (10 instruments); L41 configured price read 2026-12-15 (1 $1.98, 10 $0.80, 50 $0.71, 100 $0.70, 200 $0.69; the L40 was $0.7002), nothing in a cart. Ships in the JLCMC motor parcel (landed.jlcmc_motors): 100 x ~6 g = 0.6 kg on its 51.5 kg, freight not re-read.",
+      "what": "THE LEVER / PEDAL AXLE of src/lever_v2.py (user, 2026-12-15: the magnetic shaft, no set screw): O5 x 41 ground linear shaft (40 until 2026-12-15: the blocks grew 0.6 for the 10 mm roller pin and moved both bearings out 0.6), SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). A PRESS FIT in the lever (AXLE_PRESS, fit coupon pending), no set screw and no nut. Magnetic: the sensor magnet sits on its end (offset calibrated out; bench to confirm the field margin). The 304 version (BFJA-S1W-6-D5-L40) was $1.09-1.26."
+    },
+    "lever_pin_440c": {
+      "usd": 0.6425,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "JLCMC",
+      "sku": "BACA-S6W-D4-L29",
+      "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
+      "date": "2026-12-15",
+      "order": "100 x $0.6425 (100+ tier) = $64.25 (10 instruments); configured price read 2026-12-15 (1 $1.91, 10 $0.73, 50 $0.65, 100 $0.64, 200 $0.62), nothing in a cart. Ships in the JLCMC parcel with lever_shaft_440c (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE LEVER'S PIN of src/lever_v2.py (PIN_D x PIN_L): O4 x 29 ground linear shaft, SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). The two spring rollers roll on it and the end stop's screw stops on it; held in the lever's eyes. 5 kg shove on the stop: 480 MPa bending against an assumed 600 for hardened 440C. 28 until 2026-12-15 (the lanes moved out 0.3 for the 10 mm roller pin; 29 keeps 2.2 of it in each outer eye)."
+    },
+    "roller_pin_440c": {
+      "usd": 0.5396,
+      "verified": "v",
+      "per_instrument": 20,
+      "vendor": "JLCMC",
+      "sku": "BACA-S6W-D5-L10",
+      "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
+      "date": "2026-12-15",
+      "order": "200 x $0.5396 (200+ tier) = $107.92 (10 instruments); configured price read 2026-12-15 (1 $1.82, 10 $0.64, 50 $0.56, 100 $0.56, 200 $0.54), backordered that day (3-6 days), nothing in a cart. Ships in the JLCMC parcel with lever_shaft_440c (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE SPRING ROLLERS' PINS of src/lever_v2.py (ROLL_PIN_L): O5 x 10 ground linear shaft, SUS440C, g6, no plating -- 2 per control (one per spring block) x 10. A light press in the block's fork (bore drawn 5.0), stopped by a 0.8 lip on the lever's side, pushed out through the lip with the 2.5 key. 10 is JLCMC's shortest cut (user, 2026-12-15: the block grew to 10.8 across for it; a 9 was McMaster's 91595A135 dowel, packs of 5, $31.84 per instrument). Worst stress on the lipped tine 11.2 MPa (knee, full press)."
     },
     "bearing_695zz": {
       "usd": 0.78,
