@@ -45,7 +45,7 @@ B = D.BEAD
 PRINT_UP_BLOCK = (0.0, 0.0, 1.0)             # the blocks lie flat
 PRINT_UP_CAP = (1.0, 0.0, 0.0)               # the cap is built -X -> +X, ITS ADJUSTER FACE ON THE BED (user,
                                              # 2026-12-08: both parts want a clear plate): that face is one plane
-                                             # (X_CAP_FACE, the jacks inside the block) and the tongue is the cap's,
+                                             # (X_END) and the tongue is the cap's,
                                              # the last thing built. It was +X -> -X, the housing standing on its tongue
 PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built -X -> +X (see PRINT_UP)
 THROW, FOLD = 30.0, -90.0
@@ -287,63 +287,10 @@ JOINT_VERT_X = (-40.0, -18.0)                # the vertical lever's two, ACROSS 
                                              # bay is open on top in front of them). The housing is built from its
                                              # lanes' open end toward the front (PRINT_UP), so the ramps face -X
 SLOT_WALL = 3 * B                            # the stand-in body strip round a slot: beside it and over it
-# WHAT HOLDS THE UNIT ALONG ITS RAILS (lead, 2026-12-05: the one 2.5 key, stock screws, no new tool). The body's slots
-# run the instrument's length and carry nothing for one station (user: levers install anywhere), so the lock is the
-# unit's own: a JACK -- an M4 x 8 button screw standing in a TAB of the unit, in an M4 insert used as a nut, its tip
-# on the body's underside. Turned in, it pushes the unit off the body and so pulls the hooks down hard on the slots'
-# lips: friction on the hooks and on the tip holds it, and the joint's play is gone. Reached with the 2.5 key
-# square-on from the open side under the instrument, the unit in place. A standard unit has two, on tabs off the
-# cap's adjuster face over the rod heads' row (the key still reaches every head under them); the vertical unit one,
-# on a tab off its housing's free side. NOT A POSITIVE STOP: nothing but friction -- ~0.6 x the jacks' push, by my
-# sum 180 N for two at 150 N each against the ~50 N a 5 kg shove puts along the rails. Not print- or bench-tested.
-JACK_L = 8.0                                 # the screw: M4 x 8 (stock, D.M4_BUTTON_STOCK_L)
-TAB = (9.6, 9.6)                             # the tab: out from the face it stands on, across
-TAB_T = Z_TOP - (LANE_Z + LANE / 2)          # 6.3: as thick as the band over the lanes
-JACK_Y = JOINT_Y                             # the standard unit's two, under its rails' lines
-VERT_JACK_X = sum(JOINT_VERT_X) / 2           # the vertical unit's: BETWEEN its two rails, so its tip is on solid body
-                                             # and not in a slot. Its tab runs from the bed (PRINT_UP: the lanes' open
-                                             # end) to just past the jack, so nothing of it starts in mid-air
-assert JACK_L in D.M4_BUTTON_STOCK_L
-X_CAP_FACE = X_END - TAB[0]                  # the standard cap's adjuster face: the block runs out to where the tabs
-                                             # ended, so the jacks stand IN it and the face is flat for the bed. Every
-                                             # head's recess runs on through it (the heads sit where they did, TAB[0]
-                                             # deeper from the face). The vertical unit's cap has no jack: it ends at X_END
-JACK_HEAD_D = 8.4                            # the jack's head goes in from below, and the key after it: as the recesses
-
-
-def _jack_sites(vert: bool) -> list:
-    """(x, y, top z, the tab's box) for each jack."""
-    if vert:
-        yc = HOUS_HW + TAB[0] / 2                      # on the face the board is NOT on (it is on -Y: _turned)
-        x1 = VERT_JACK_X + TAB[1] / 2
-        return [(VERT_JACK_X, yc, -Z_BOT, box_at(x1 - X_LANE0, TAB[0] + 0.01, TAB_T, x=(x1 + X_LANE0) / 2, y=yc - 0.005,
-                                                 z=-Z_BOT - TAB_T / 2))]
-    xc = X_END - TAB[0] / 2
-    return [(xc, k * JACK_Y, Z_TOP, box_at(TAB[0] + 0.01, TAB[1], TAB_T, x=xc + 0.005, y=k * JACK_Y, z=Z_TOP - TAB_T / 2))
-            for k in (1, -1)]
-
-
-def _with_jacks(w: cq.Workplane, vert: bool) -> cq.Workplane:
-    """The tabs on, each with its nut's pocket (from the top: the jack's push seats the nut on the pocket's floor)
-    and the screw's way, as teardrops for the part's build direction."""
-    up = PRINT_UP_HOUSING if vert else PRINT_UP_CAP
-    for x, y, top, tab in _jack_sites(vert):
-        w = w.union(tab)
-        if not vert:                                       # in the block: the head's and the key's way up from below
-            w = w.cut(printable_bore(JACK_HEAD_D, top - TAB_T - Z_BOT + 0.5, (x, y, Z_BOT - 0.5), (0, 0, 1), up))
-        w = w.cut(fitted_insert_cutter(M4, (x, y, top), (0, 0, -1), NUT, overshoot=0.2, roof=False, print_up=up))
-        w = w.cut(clearance_cutter(M4, (x, y, top), (0, 0, -1), TAB_T + 0.5, overshoot=0.5, print_up=up))
-    return w
-
-
-def jack_parts(vert: bool = False) -> list:
-    """The jacks' screws (tips on the body's underside, heads down) and inserts, in the unit's frame as built."""
-    out = []
-    for i, (x, y, top, _tab) in enumerate(_jack_sites(vert)):
-        out.append((f"lv_jack_{i}", placed(m4_button_screw(JACK_L), lambda w, x=x, y=y, top=top:
-                                           w.rotate((0, 0, 0), (1, 0, 0), 180.0).translate((x, y, top - JACK_L - HEAD_H)))))
-        out.append((f"lv_jack_insert_{i}", fitted_insert(M4, (x, y, top), (0, 0, -1))))
-    return out
+# WHAT HOLDS THE UNIT ALONG ITS RAILS: NO JACK (user, 2026-12-15: "Get rid of the jacks and the extra plastic you added
+# for them"). The two M4 x 8 jacks in tabs, their inserts, the cap's 9.6 run-out past X_END that held them (X_CAP_FACE)
+# and the vertical housing's tab are gone; the cap ends at X_END like the vertical unit's. Nothing but the rails' fit
+# holds the unit along the slots now.
 
 
 def _joint_half(length: float, mortise: bool) -> cq.Workplane:
@@ -374,16 +321,13 @@ def _rails(vert: bool = False) -> cq.Workplane:
 
 def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     """THE BODY SIDE, A STAND-IN: a strip of body over each rail with cadkit's slot in it, open at both ends (the
-    unit slides on along the rails and is held by its jacks), and a block of plain body over each jack. `shift` moves
-    them, for joint_check()."""
+    unit slides on along the rails). `shift` moves them, for joint_check()."""
     w = None
     for length, place in _joint_sites(vert):
         bb = _joint_half(length, False).val().BoundingBox()
         strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT.height + SLOT_WALL, x=length / 2, z=(JOINT.height + SLOT_WALL) / 2)
         r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
-    for x, y, top, _tab in _jack_sites(vert):              # .. and plain body over each jack
-        w = w.union(box_at(TAB[1], TAB[1], TAB_T, x=x, y=y, z=top + TAB_T / 2))
     return w.translate(shift)
 
 
@@ -430,7 +374,7 @@ def joint_check(vert: bool = False) -> list:
 # a mirrored one with the board left behind. The board is 5.8 over the axle and 11.1 under it; turned, that is 11.1
 # over and 5.8 under, inside this housing's 11.9 and 6.6 -- so NOTHING HANGS UNDER THE HOUSING, the apron is gone,
 # and (1) is closed: the tails stand into the same window as the standard housing's. The board, the magnet and the
-# dowel's way are on the -Y face; the jack moved to +Y. A turn, not a mirror: the same board, bearings and lever.
+# dowel's way are on the -Y face. A turn, not a mirror: the same board, bearings and lever.
 
 
 def _turned(w):
@@ -449,7 +393,7 @@ VERT_APRON = Z_TOP + Z_BOT                   # -5.3: the mirrored housing's bott
 
 def _whole(tees: bool = True, x_face: float = X_END) -> cq.Workplane:
     """The housing as one block with every bore in it: housing() and cap() are its two halves. `x_face`: where the
-    block's -X face is (the standard cap's is X_CAP_FACE); the recesses run out to it."""
+    block's -X face is; the recesses run out to it."""
     L = X_FRONT - x_face
     h = box_at(L, 2 * HOUS_HW, Z_TOP - Z_BOT, x=(X_FRONT + x_face) / 2, z=(Z_TOP + Z_BOT) / 2)
     if tees:
@@ -563,13 +507,13 @@ def housing(vert: bool = False) -> cq.Workplane:
     # the board's stop at its +X end: a bead on the face
     h = h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
                        y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
-    return _with_jacks(_turned(h).union(_rails(True)), True) if vert else h
+    return _turned(h).union(_rails(True)) if vert else h
 
 
 def cap(vert: bool = False) -> cq.Workplane:
     """The end block: the five adjusters' heads and the clamp's in its -X face, the tension nuts in its +X face,
     the tongue's pocket."""
-    xf = X_END if vert else X_CAP_FACE
+    xf = X_END
     c = _whole(x_face=xf).intersect(box_at(X_LANE0 - xf + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + xf) / 2 - 1,
                                            z=(Z_TOP + Z_BOT) / 2))
     for s in (1, -1):
@@ -579,11 +523,7 @@ def cap(vert: bool = False) -> cq.Workplane:
                            y=(y0 + y1) / 2, z=sum(TONGUE_Z) / 2))
         c = c.cut(printable_bore(WASHER[0] + 0.4, WASHER[1] + 0.1, (X_LANE0 - WASHER[1] - 0.1, s * LANE_Y, LANE_Z), (1, 0, 0), PRINT_UP_CAP))
     c = c.cut(clearance_cutter(M3, (X_END, 0.0, CLAMP_Z), (1, 0, 0), X_LANE0 - X_END, overshoot=0.5))
-    if xf < X_END:                                         # the clamp's head sits where it did, on X_END: its way in
-        c = c.cut(printable_bore(CLAMP_HEAD[0] + 0.6, X_END - xf + 0.5, (xf - 0.5, 0.0, CLAMP_Z), (1, 0, 0), PRINT_UP_CAP))
     # the board's -X end lies on the cap's side: its lip and groove run on, and a TAB closes the end
-    if not vert:
-        c = _with_jacks(c, False)
     add, _ = _board_hold(BOARD_X[0] - LIP[2], X_LANE0 - 2.0, ((BOARD_X[0] - LIP[2], BOARD_X[0] + CAP_CLIP),))
     # THE BOARD'S -X END: J1's mouth is ON it (its body HDR[0] along z about the rows' middle, its plug standing
     # PLUG[0] past the end), so the end is closed by two CORNER STOPS, above and below the terminal, not a full tab
@@ -798,15 +738,13 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
                                    lambda w: _rot_z_onto(w, (-1, 0, 0)).translate((X_END - CLAMP_HEAD[1], 0.0, CLAMP_Z)))))
     out.append(("lv_clamp_insert", fitted_insert(M3, (X_LANE0 + CLAMP_WALL, 0.0, CLAMP_Z), (1, 0, 0))))
     out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
-    if kind != "vert":                                   # the vertical unit's are drawn by the view, with its housing
-        out += jack_parts(False)
     return out + sensor_refs()
 
 
 # ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
 def vert_assembly(deg: float = 0.0) -> list:
     """The vertical lever AS BUILT: the standard unit of kind "vert" turned half round X (_turned), with this kind's
-    own housing and cap (the joint on top, the jack) and its jack. The board, magnet, ring and dowel turn with it."""
+    own housing and cap (the joint on top). The board, magnet, ring and dowel turn with it."""
     out = []
     for name, wp in assembly(deg, "vert"):
         if name == "lv_housing":
@@ -815,7 +753,7 @@ def vert_assembly(deg: float = 0.0) -> list:
             out.append((name, cap(vert=True)))
         else:
             out.append((name, placed(wp, _turned)))
-    return out + jack_parts(True)
+    return out
 
 
 PITCH_MAX = 62.0                             # user 12-01: the foot pedals' pitch is the width limit
@@ -945,7 +883,7 @@ PRINTED = ("lv_housing", "lv_cap", "lv_lever", "lv_block_main", "lv_block_half",
 # (LEVER_UP); THE REST ARE MY CHOICES, for the check to have something to measure, and the model is still a layout:
 #   housing  -X -> +X, its lanes' open end on the bed: lanes, rods, rails and the board's groove are all prisms
 #            along the build; the axle's bore and the bearings' seats lie across it
-#   cap      -X -> +X, its adjuster face on the bed, the tongue last: every screw's way stands upright; the jacks' lie across
+#   cap      -X -> +X, its adjuster face on the bed, the tongue last: every screw's way stands upright
 #   blocks   -Z -> +Z, lying flat: the rail's channel is a 6.8 bridge; the insert's and the roller pin's holes lie across
 #   ring     -Y -> +Y, its coned foot down
 PRINT_UP = {"lv_housing": PRINT_UP_HOUSING, "lv_cap": PRINT_UP_CAP, "lv_lever": LEVER_UP,
