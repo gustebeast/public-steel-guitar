@@ -1,0 +1,205 @@
+{
+ "_about": "M2 readings (cadkit PCB_QUALITY.md M2): for each two-ended polarised part whose lands look the same turned round, the fab's own mark read in ITS preview or engineer's picture against our pad, at the angle the package sends. A reading stops counting when the angle sent changes. Bidirectional parts are 'unpolarised' with the datasheet in src.",
+ "C5137034": {
+  "part": "VSMB2000X01 emitter, optical D1-D10",
+  "mark": "+",
+  "on_pad": "1",
+  "means": "anode",
+  "sent": [
+   "bottom 270"
+  ],
+  "order": "Y48",
+  "read": "2026-12-15",
+  "by": "JLCPCB engineer's 2D picture (support email): '+' and the Pin-ID chamfer on the pad toward U3 = our pad 1, LED_K -> REVERSED. Fixed by FAB_TURN 180 (bronner 998cd5aa, now sent bottom 90); read again on the engineer's updated picture"
+ },
+ "C3001848": {
+  "part": "VEMD8081 photodiode, optical PD1A-PD10B",
+  "mark": "pin-1 dot",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0"
+  ],
+  "order": "Y48",
+  "read": "2026-12-15",
+  "by": "JLCPCB engineer's 2D picture: dot lower-left on all twenty = our pad 1; the maker and the fab number the cathode lands 1 and 4 (PCB_QUALITY history 2026-10-06)"
+ },
+ "C5274293": {
+  "part": "LESD5L5.0CT1G",
+  "unpolarised": "bidirectional TVS",
+  "src": "LRC LESD5L5.0CT1G datasheet p.1, 'Bi-Directional TVS'"
+ },
+ "C93623": {
+  "part": "ESD5B5.0ST1G",
+  "unpolarised": "bidirectional TVS",
+  "src": "onsemi ESD5B5.0ST1G datasheet p.1, 'bi-directional'"
+ },
+ "C3013901": {
+  "part": "TPD1E10B06DYARQ1",
+  "unpolarised": "bidirectional TVS",
+  "src": "TI TPD1E10B06-Q1 datasheet p.8, 'a bidirectional TVS'"
+ },
+ "C8598": {
+  "part": "B5819W, connector D1",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 180"
+  ],
+  "order": "Y36 SMT026120961067",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D1 (BUCK_SW): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C46550473": {
+  "part": "MA50V220M10x10 polymer, connector C5 C6",
+  "mark": "+",
+  "on_pad": "1",
+  "means": "positive",
+  "sent": [
+   "top 0"
+  ],
+  "order": "Y36 SMT026120961067",
+  "read": "2026-12-15",
+  "by": "JLCPCB placement viewer: '+' and pin-1 dot on pad 1 (+24V), dark negative stripe over pad 2 (GND), both caps"
+ },
+ "C191023": {
+  "part": "1N5819WS, lever D4",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 180"
+  ],
+  "order": "Y49 SMT026121065654",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D4 (+5V): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C124205": {
+  "part": "BAT54WS, brain",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 180",
+   "top 270"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D221 (180, EN5) and D28 (270, SVC_ID): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C169430": {
+  "part": "SMF24A, brain D201",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D201 (VIN_BRAIN): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C178260": {
+  "part": "SMF6.0A, brain D25",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D25 (SVC_VBUS): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C242279": {
+  "part": "MM5Z10VT1G, brain D208",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D208 (SW_SENSE): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C3015346": {
+  "part": "SMCJ22A, brain D11 D15",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 180"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D11 (PA_VBUS_J) and D15 (PB_VBUS_J): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C310042": {
+  "part": "SMCJ26A, brain D203",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 90"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D203 (+24V): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C507911": {
+  "part": "BZT52C12T-7, brain",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0",
+   "top 180",
+   "top 270"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D20 (0, PA_VBUS), D212 (180, VIN_BRAIN), D22 (270, PB_VBUS): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C53120968": {
+  "part": "MA50V330M10X12 polymer, brain C313 C314",
+  "mark": "+",
+  "on_pad": "1",
+  "means": "positive",
+  "sent": [
+   "top 0",
+   "top 90"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB placement viewer: '+' and the chamfered (positive) corners on pad 1 (+24V), '-' on pad 2 (GND), at C313 (0) and C314 (90)"
+ },
+ "C8678": {
+  "part": "SS34, brain",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 180",
+   "top 90"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D16 (180, VSTBY) and D14 (90, VSTBY): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ },
+ "C917006": {
+  "part": "1N4148WT, brain",
+  "mark": "cathode band",
+  "on_pad": "1",
+  "means": "cathode",
+  "sent": [
+   "top 0",
+   "top 180",
+   "top 90"
+  ],
+  "order": "Y53 SMT026121160304",
+  "read": "2026-12-15",
+  "by": "JLCPCB order-page placement viewer, read at D217 (0, BST_BST), D4 (180, V5_PRE), D224 (90, PB_VS): cathode band (and the fab's '-' / pin-1 dot) on our pad 1 = K"
+ }
+}
