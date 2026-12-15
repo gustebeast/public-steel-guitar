@@ -118,6 +118,17 @@
       "what": "2026-12-14 (user: the lever / pedal units go to 695ZZ, see bearing_695zz): 40 -> 20, the 20 drawn (bridge 10 + bend rows 10); the '2 per control x 10' share moved off this line. 2026-12-13 (owner: 5 levers + 5 pedals): 42 -> 40: 20 drawn (bridge + bend rows) + 2 per control x 10. RECOUNT 2026-11-23 against the direct model (src.build.collect_components at T_OPEN, by base name): 32 -> 42: the model has 20 (bridge_brg 10 + bend_brg 10 -- the bend row was never counted) + the v1 controls' 22 (2 per sensed control x 11). 688ZZ O8xO16x5, 123bearing's generic brand, metal shields -- 10 bridge axle + 2 per sensed control x 11 = 32. $0.94 each at 25-49 ($0.69 at 50+), 50+ in stock, page read 2026-10-19. NO LOAD RATING IS PUBLISHED, which is why the ten screw seats keep the rated part: the bridge load is radial, 208 N against the lowest rating any maker publishes for a 688 (474 N, 2.3x), and the lever and pedal axles carry almost nothing. MOVED FROM Fast Eddy TFE234 ($0.99) on 2026-10-19 to ship in the same 123bearing parcel as the rated ten and the needle rollers. PART v1: the per-control share is v1's (levers/pedals/legs not in the direct model).",
       "order": "200 x $0.66 (50+ tier) = $132.00 (10 instruments); price read 2026-12-13. Was 400 x $0.66."
     },
+    "lever_shaft_440c": {
+      "usd": 0.7002,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "JLCMC",
+      "sku": "BACA-S6W-D5-L40",
+      "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
+      "date": "2026-12-15",
+      "order": "100 x $0.7002 (100+ tier) = $70.02 (10 instruments); configured price read 2026-12-15 (1 $1.97, 10 $0.79, 50 $0.70, 100 $0.70, 200 $0.68), nothing in a cart. Ships in the JLCMC motor parcel (landed.jlcmc_motors): 100 x ~6 g = 0.6 kg on its 51.5 kg, freight not re-read.",
+      "what": "THE LEVER / PEDAL AXLE of src/lever_v2.py (user, 2026-12-15: the magnetic shaft, no set screw): O5 x 40 ground linear shaft, SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). A PRESS FIT in the lever (AXLE_PRESS, fit coupon pending), no set screw and no nut. Magnetic: the sensor magnet sits on its end (offset calibrated out; bench to confirm the field margin). The 304 version (BFJA-S1W-6-D5-L40) was $1.09-1.26."
+    },
     "bearing_695zz": {
       "usd": 0.78,
       "verified": "v",

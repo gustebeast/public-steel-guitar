@@ -8,7 +8,7 @@ underside at z = Z_TOP, the springs toward -X, the arm hanging -Z. The knee push
 bottom toward -X (angle > 0); the arm folds the other way (angle -90) with nothing resisting.
 
 THE MECHANISM
-  * the lever turns on a Ø5 stainless (304) dowel in two 695ZZ ball bearings, one in each cheek;
+  * the lever turns on a Ø5 440C ground shaft (pressed into it) in two 695ZZ ball bearings, one in each cheek;
   * a second dowel, the PIN (Ø4), lies in the lever R_PIN under the axle. It is the one thing the
     feel parts touch;
   * two LANES run -X from the pin, side by side. In each a BLOCK carries a 695ZZ too (the
@@ -51,11 +51,18 @@ PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
 
-AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 dowel, 304 (non-magnetic: the magnet is on its end). Ø5 for the
-                                             # 695's bore (2026-12-14; was Ø4 in a 694). A stock 5 mm shoulder screw
-                                             # (M4, 2.5 key) was looked at and does not fit: its thread would stand
-                                             # past the +Y bearing, where there is RING_FLOOR (1.3) before the magnet,
-                                             # and a steel one shunts the magnet's field
+AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 ground shaft, 440C (user, 2026-12-15: the magnetic one, JLCMC
+                                             # BACA-S6W-D5-L40, g6, cut to length; $0.79 at 10+). Ø5 for the 695's bore
+                                             # (2026-12-14; was Ø4 in a 694). It is MAGNETIC and the magnet sits on its
+                                             # end: the field it pulls in turns with the magnet, so it reads as an
+                                             # offset the calibration takes out (user accepted; bench to confirm)
+# NO SET SCREW (user, 2026-12-15): the shaft is a PRESS FIT in the lever's bore. The only torque turning it in the
+# lever is the bearings' drag (a few N.mm); a snug fit over the bore's length holds hundreds, and a press loads
+# the shaft hard into the bore. If it ever slips, the magnet (on the shaft) shifts by a fixed angle: the firmware
+# re-zeroes at the rest stop. The bore stands upright in the print (LEVER_UP), so it prints round: drawn
+# AXLE_PRESS over the shaft, where cadkit's upright slip fit is +0.85 (SHAFT_FIT_ROUND, an upright hole prints
+# ~0.6 under its drawn size). UNTESTED AT Ø5: the fit coupon picks it (small holes shrink more)
+AXLE_PRESS = 0.6
 PIN_D, PIN_L = 4.0, 28.0
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
 PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND TOWARD THE SPRINGS, deg (user,
@@ -105,8 +112,9 @@ BRG_YM = BAY_HW - BRG_PROUD
 # INSTALL (user 12-01: no loose key, it is fiddly and hard to service; a LEAD-IN on the lever instead). With the
 # lever away the washer pushes the -Y bearing further out (LEAD_FREE more, at most). The hub's -Y end is a CONE:
 # sliding the hub up between the bearings, the cone pushes that bearing back against the washer -- a few newtons
-# (the washer is ~5-15 N), by hand. Then the dowel in from -Y, the set screw onto it. OUT: set screw slack, the
-# 2.5 key through the +Y skin pushes magnet and dowel out, the lever pulls down past the bearing the same way.
+# (the washer is ~5-15 N), by hand. Then the shaft pressed in from -Y, through the bearings into the lever. OUT:
+# the 2.5 key through the +Y skin pushes magnet and shaft out (a press: back the lever), the lever pulls down past
+# the bearing the same way.
 LEAD_FREE = 0.5                              # the most the -Y bearing may stand out further with the lever away
 LEAD_TIP_D = BRG_RACE_D - 0.6                # 6.0: its flat tip, on the inner race only
 # NO WOBBLE WITH TWO BEARINGS (user 12-01: bearings wobble unless loaded; no second pair, cost). The hub is the
@@ -117,8 +125,8 @@ WAVE = (12.8, 10.6, 0.7)                     # the wave washer as it works: od, 
                                              # NOT SOURCED (a 695 preload washer), ~5-15 N wanted
 
 Z_TOP = BRG[0] / 2 + 0.3 + B                 # 7.6: the body's underside over the axle. 1.0 HIGHER since the 695
-                                             # (2026-12-14, was 6.6): its seat and, round the Ø5 dowel, the set
-                                             # screw's nut both need it. The board does not move (BOARD_Z)
+                                             # (2026-12-14, was 6.6): its seat needs it (and the set screw's nut
+                                             # did, gone 2026-12-15). The board does not move (BOARD_Z)
 RELIEF_R = Z_TOP - 0.2                       # 7.4: the 45 deg cone round the -Y tip runs out to here: past the 695's
                                              # outer race (6.5) and the lever's top (FACE_X 7.2)
 LANE_Z = -R_PIN
@@ -184,7 +192,6 @@ def contact_x(deg: float) -> float:
 #   vert   the knee pushes UP: the arm drops to an elbow under the housing and runs -X, 30 deg low at rest
 #          (v1: 20 deg of throw, 80 long). Its REST STOP is a post on the lever's +Y end, under the cheek.
 #   pedal  the foot pushes DOWN: the arm leaves the bay's open front along +X, level at rest (v1: 20 deg, 89.6).
-#          Its top carries a groove along X for the 2.5 key to reach the set screw.
 # THE VERTICAL LEVER (user, 2026-12-04: "my lever has 12mm travel"; "the big win is aligning the lever along Y and
 # getting the contact area far from the bearing which means less angle for a given amount of travel"; "pointing
 # the lever away from the springs so it can travel all the way to the instrument underside"). A LONG arm out the
@@ -543,7 +550,7 @@ def housing(vert: bool = False) -> cq.Workplane:
                                z=Z_TOP - NUT_PINCH_H / 2))
         # ITS REST STOP (lead, 2026-12-04): the arm hangs on gravity, so at rest its root lies on two STUBS that
         # reach in from the cheeks across the bay's front, where the knee lever's roof is open for the fold (this
-        # one never folds). They leave the middle clear for the 2.5 key to the set screw
+        # one never folds)
         zr = REST_Z + REST_GAP
         for k in (1, -1):
             h = h.union(box_at(X_FRONT - REST_X, BAY_HW - REST_KEY + 0.01, Z_TOP - zr, x=(X_FRONT + REST_X) / 2,
@@ -591,33 +598,11 @@ def cap(vert: bool = False) -> cq.Workplane:
     return _turned(c) if vert else c
 
 
-# THE AXLE'S SET SCREW (user 12-01: 'what prevents the axle from sliding out +Y' / 'a small set screw in the
-# lever arm?'). An M5 x 4 cup-point grub screw -- M5 because its socket is the 2.5 key (an M4 grub's is 2.0) --
-# in a boss on the hub's +X side, onto the dowel (McMaster 91390A605, 25 a pack). It fixes the dowel in the lever in turning, so
-# the dowel can be a SLIP fit in the hub: nothing is pressed in through the bearings' balls. Threads straight
-# into the print. NEW PART (one per lever). Reached from in front (+X) with the lever at rest.
-# ITS THREAD IS STEEL (user 12-01: no threading into the print, it wears). An M5 heat-set insert does not fit:
-# the shortest is ~5.8 long and there is 4.2 between the dowel and the boss's end. A SQUARE NUT does: DIN 562
-# M5, 8 x 8 x 2.7, slid along Y into a slot in the boss. NEW PART (one per lever), with the screw. Both McMaster,
-# read 2026-12-01: screw 91390A605 $2.63 / 25, nut 97259A103 $9.77 / 100 -- $2.03 an instrument at ten levers.
-# 2026-12-03 (user): THE ARM GROWS +X to FACE_X, the most the flat fold allows (folded, that face is FACE_X over
-# the axle and the body is at Z_TOP), so the boss is gone: the screw is inside the arm. IT STAYS M5 (user: "the
-# 2.5mm is critical"): the M5 grub into its M5 SQUARE NUT (DIN 562, 8 x 2.7), which drops into a slit from the
-# lever's top. The slit OPENS INTO THE AXLE'S BORE -- no wall inside the nut (there was 0.3 to give, unprintable):
-# the screw pushes the nut outward, onto SET_WALL of print at the face; the dowel slides past the nut's face.
-# The nut stands over the lever's top beside the axle: folded, its corner comes SET_FOLD_CLR under the body.
+# (THE AXLE'S SET SCREW, M5 grub in a square nut in a slit, is gone: 2026-12-15, the shaft is pressed in. See AXLE_PRESS)
 FACE_X = Z_TOP - 0.4                         # 7.2: the arm's +X face (6.2 before the 695)
-SET_D, SET_L, SET_CLR = 5.0, 4.0, 5.4        # the screw; its clearance hole through the print
-SET_NUT = (8.0, 2.7)                         # the square nut: across flats, thick
-SET_NUT_X = AXLE_D / 2 - 0.05                # the slit's inner face: 0.05 INTO the bore, so the two run together. Exactly
-                                             # on it (as it was) the Ø5 bore met the slit on a tangent and the lever's
-                                             # solid came out invalid (2026-12-14). The nut is drawn 0.1 out, off the bore
-SET_WALL = FACE_X - SET_NUT_X - SET_NUT[1] - 0.2          # 1.85 (was 1.3 with the Ø4 dowel and the lower top)
-SET_FOLD_CLR = Z_TOP - math.hypot(SET_NUT_X + 0.1 + SET_NUT[1], SET_NUT[0] / 2)   # 1.0 (was 0.35)
-assert SET_WALL >= 1.5 * B and SET_FOLD_CLR >= 0.2, (SET_WALL, SET_FOLD_CLR)
 LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03): the lever is a prism along its axle;
                                              # the axle's bore and the pin's eyes stand upright, the knee's bending
-                                             # runs along the layers. Only the set screw's hole lies sideways
+                                             # runs along the layers
 EYE_WALL = 1.5 * B                           # 1.2 round the pin
 EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
 
@@ -659,7 +644,6 @@ def lever(kind: str = "knee") -> cq.Workplane:
             arm = arm.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])           # the hub's plate is cut off on the arm's own
             keep = keep.rotate((0, 0, 0), (0, 1, 0), -THROWS[kind])         # face, so both come level together
         w = w.intersect(keep).union(arm)
-    w = w.cut(printable_bore(AXLE_D, 2 * BRG_Y0 + 4, (0.0, -BRG_Y0 - 2, 0.0), (0, 1, 0), LEVER_UP))
     # THE PIN'S EYES (user 12-01: a half-round seat is not a hold). Four full rings round the pin, in the bands
     # beside each roller where only a fork's tine passes. The pin slides in along Y before the lever goes into
     # the bay; the bay's walls then keep it from sliding out. Rollers and stop still meet the BARE pin between
@@ -672,39 +656,9 @@ def lever(kind: str = "knee") -> cq.Workplane:
     w = w.cut(cq.Workplane("XY").polyline([(r1, y1 - 0.01), (RELIEF_R, y1 - 0.01), (RELIEF_R, y1 + RELIEF_R - r1), (r1, y1)])
               .close().revolve(360, (0, 0, 0), (0, 1, 0)))
     w = w.cut(printable_bore(PIN_D + 0.05, 2 * HUB_HW + 3, (px0, -HUB_HW - 2, pz0), (0, 1, 0), LEVER_UP))
-    w = w.cut(printable_bore(AXLE_D, 2 * BRG_Y0 + 4, (0.0, -BRG_Y0 - 2, 0.0), (0, 1, 0), LEVER_UP))                # the eyes reach the axle's bore: cut it again
-    # .. and the set screw's hole: it lies across the build (LEVER_UP), so cadkit's teardrop
-    w = w.cut(teardrop_hole(SET_CLR, FACE_X + 1.0, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), LEVER_UP))
-    nw, nt = SET_NUT[0] + 0.4, SET_NUT[1] + 0.2                            # .. and its nut's slit, open at the top
-    w = w.cut(box_at(nt, nw, nw / 2 + FACE_X, x=SET_NUT_X + nt / 2, z=(FACE_X - nw / 2) / 2))
-    # the slit's +Y end is its ceiling as printed: a 45 deg gable over it
-    x0, x1 = SET_NUT_X, SET_NUT_X + nt
-    w = w.cut(cq.Workplane("XY").polyline([(x0, nw / 2 - 0.01), (x1, nw / 2 - 0.01), ((x0 + x1) / 2, nw / 2 + nt / 2)]).close()
-              .extrude(nw / 2 + FACE_X).translate((0, 0, -nw / 2)))
-    # the slit's lower inside corner comes 0.1 from the pin's bore: no sliver, the two run together there
-    w = w.cut(box_at(1.0, nw, 1.2, x=SET_NUT_X - 0.3, z=-nw / 2 + 0.6))
-    w = w.cut(printable_bore(PIN_D + 0.05, 2 * HUB_HW + 3, (px0, -HUB_HW - 2, pz0), (0, 1, 0), LEVER_UP))   # .. and the pin's, under the boss
-    # FEATHERS THE SLICER DROPPED (cadkit.slicer_check on the knee lever, 2026-12-05; each ends in a flat a bead wide):
+    w = w.cut(printable_bore(AXLE_D + AXLE_PRESS, 2 * BRG_Y0 + 4, (0.0, -BRG_Y0 - 2, 0.0), (0, 1, 0), LEVER_UP))   # the shaft's press bore
+    # FEATHER THE SLICER DROPPED (cadkit.slicer_check on the knee lever, 2026-12-05; ends in a flat a bead wide):
     bw = B
-    # (1) the wall outside the nut, where the hub's round top thins it to nothing (3.5 missing): its top cut flat
-    zt = math.sqrt(FACE_X ** 2 - (SET_NUT_X + nt + bw) ** 2)
-    w = w.cut(box_at(FACE_X - x1 + 0.5, nw + nt + 0.2, FACE_X - zt + 0.5, x=(x1 + FACE_X + 0.5) / 2 - 0.01, y=nt / 4,
-                     z=(zt + FACE_X + 0.5) / 2))
-    # (2) between the axle's bore and the slit, which meet on a tangent (1.45 missing): gone where under a bead
-    zf = math.sqrt((AXLE_D / 2) ** 2 - (AXLE_D / 2 - bw) ** 2)
-    w = w.cut(box_at(1.0, nw, 2 * zf, x=SET_NUT_X - 0.5 + 0.01))
-    # (1b) what (1) leaves over the screw's hole is under a bead between the hole and the flat (3.8 missing): the
-    # hole is a SLOT open to the top through that wall. The nut still bears on the wall under the screw and on the
-    # strip on its -Y side. ONE 45 DEG GABLE CLOSES THE LOT at +Y (LEVER_UP): over the slit and the cut by the bore
-    # below the screw's line, and over those and the slot above it -- separate roofs left wedges between them
-    w = w.cut(box_at(FACE_X - x1 + 0.5, nw / 2 + SET_CLR / 2, FACE_X, x=(x1 + FACE_X + 0.5) / 2 - 0.01,
-                     y=(nw / 2 - SET_CLR / 2) / 2, z=FACE_X / 2))
-    xa, xb = SET_NUT_X - 1.0 + 0.01, FACE_X + 0.5
-
-    def gable(xr, z0, z1):
-        return (cq.Workplane("XY").polyline([(xa, nw / 2 - 0.01), (xr, nw / 2 - 0.01), ((xa + xr) / 2, nw / 2 + (xr - xa) / 2)])
-                .close().extrude(z1 - z0).translate((0, 0, z0)))
-    w = w.cut(gable(x1, -zf, 0.0)).cut(gable(xb, 0.0, FACE_X + 0.5))
     # (3) outside the relief cone's rim, where it leaves the +X face (1.66) and the -Y eye's ring (1.19) at a
     # shallow angle: those crescents, to where they are a bead thick
     h3 = RELIEF_R - r1 + 0.2
@@ -712,12 +666,6 @@ def lever(kind: str = "knee") -> cq.Workplane:
     zc = math.sqrt(RELIEF_R ** 2 - (FACE_X - bw) ** 2)
     w = w.cut(out_r(box_at(1.5, h3, zc, x=FACE_X - 0.25, y=y1 + h3 / 2 - 0.01, z=-zc / 2)))
     w = w.cut(out_r(box_at(1.0, h3, 2.2, x=px0 - PIN_D / 2 - EYE_WALL + 0.25, y=y1 + h3 / 2 - 0.01, z=pz0 - 1.1)))
-    if kind == "pedal":                                                    # the 2.5 key's groove to the set screw
-        gw, x0, x1 = 3.4, FACE_X - 0.5, ARM_LENS[kind] + 1
-        w = w.cut(box_at(x1 - x0, gw, PEDAL_Z[1] + gw / 2 + 1, x=(x0 + x1) / 2, z=(PEDAL_Z[1] + 1 - gw / 2) / 2))
-        zt = PEDAL_Z[1] + 1                                                # its +Y wall is a ceiling as printed: 45 deg
-        w = w.cut(cq.Workplane("YZ").polyline([(gw / 2 - 0.01, -gw / 2), (gw / 2 - 0.01, zt), (gw / 2 + zt + gw / 2, zt)]).close()
-                  .extrude(x1 - x0).translate((x0, 0, 0)))
     # the end stop's tip comes to the bare pin: the plate's lip is cut back there
     return w.cut(box_at(2.0, 2 * WEB_HW - 2.0, 7.0, x=PLATE[0] + 0.6 + px0, z=pz0))
 
@@ -804,9 +752,6 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
            ("lv_axle", cyl_y(AXLE_D, AXLE_L, MAG_Y0 - AXLE_L)),
            ("lv_pin", _rot(cyl_y(PIN_D, PIN_L, -PIN_L / 2, x=pin_xz(0.0)[0], z=pin_xz(0.0)[1]), deg))]
     yw = -BRG_YM - BRG[2] - WAVE[2]
-    out.append(("lv_set_screw", _rot(cyl_x(SET_D - 0.6, SET_L, AXLE_D / 2), deg)))
-    out.append(("lv_set_nut", _rot(box_at(SET_NUT[1], SET_NUT[0], SET_NUT[0], x=SET_NUT_X + 0.1 + SET_NUT[1] / 2)
-                                    .cut(cyl_x(SET_D - 0.6 + 0.02, SET_NUT[1] + 2, SET_NUT_X - 1)), deg)))
     out.append(("lv_wave_washer", cyl_y(WAVE[0], WAVE[2], yw).cut(cyl_y(WAVE[1], WAVE[2] + 2, yw - 1))))
     for s in (1, -1):
         y0 = BRG_Y0 if s > 0 else -BRG_YM - BRG[2]
@@ -875,9 +820,9 @@ PLUG = (7.3, 10.5)                           # its plug: past the mouth, off the
 BOARD_Y = HOUS_HW + BOARD_GAP                # the board's magnet face
 # THE ONE-SIDED BOARD (bronner's concept, 2026-12-03; the user would rather one-sided): its BARE BACK lies flat on the
 # housing's +Y face, every part on its outer face, the chip reading the magnet THROUGH the 1.6 board. The +Y skin
-# is gone: a round WINDOW, the magnet's face MAG_BACK short of the board's back. The dowel is NON-MAGNETIC (304):
-# a steel one shunts the field. So the magnet no longer clings to it: it is pressed into its ring, the ring a push
-# fit on the dowel's end, and both are captive between the bearing's inner race and the board (MAG_BACK of float).
+# is gone: a round WINDOW, the magnet's face MAG_BACK short of the board's back. THE SHAFT IS MAGNETIC (440C, user
+# 2026-12-15; it was 304 because a steel one shunts some field off the chip -- 51..58 mT here against the chip's
+# 30..70, bench to confirm the margin). The magnet is pressed into its ring, the ring a push fit on the shaft's end, and both are captive between the bearing's inner race and the board (MAG_BACK of float).
 # HELD BY PLASTIC ALONE (bronner's rule A35): the board slides in along +X from the housing's -X end, under a LIP
 # over its top edge and HOOKS under its bottom edge, at its corners only, to a STOP at its +X end; a TAB on the
 # end cap closes the -X end.
