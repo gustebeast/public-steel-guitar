@@ -129,8 +129,11 @@ LEAD_TIP_D = BRG_RACE_D - 0.6                # 6.0: its flat tip, on the inner r
 # spacer: a foot at each end on the INNER races. The +Y outer race is hard on its shoulder; a WAVE WASHER
 # behind the -Y outer race pushes it at the hub, which loads both bearings and takes the play out of both.
 FOOT_D = BRG_RACE_D - 0.2                    # 6.4: the hub's feet, on the inner races only
-WAVE = (12.8, 10.6, 0.7)                     # the wave washer as it works: od, id, height -- on the 695's outer race.
-                                             # NOT SOURCED (a 695 preload washer), ~5-15 N wanted
+WAVE = (12.7, 9.8, 0.6)                      # the wave washer as it works: od, id, height -- on the 695's outer race.
+                                             # McMaster 9714K392 (user, 2026-12-15): steel, 0.385 x 0.5 in, 0.005 thick,
+                                             # 1.27 free, 1.5 lb (6.7 N) at 0.61 -- ~10 N/mm, so 0.6 gives ~7 N and a
+                                             # 0.1 print error moves it only ~1 N. Its crests (~11.2 across) land on
+                                             # the outer race, clear of the shield
 
 Z_TOP = BRG[0] / 2 + 0.3 + B                 # 7.6: the body's underside over the axle. 1.0 HIGHER since the 695
                                              # (2026-12-14, was 6.6): its seat needs it (and the set screw's nut

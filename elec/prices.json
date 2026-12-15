@@ -165,13 +165,13 @@
     "preload_spring_9714k29": {
       "usd": 0.8985,
       "verified": "v",
-      "per_instrument": 4,
+      "per_instrument": 0,
       "vendor": "McMaster-Carr",
       "sku": "9714K29",
       "url": "https://www.mcmaster.com/9714K29/",
       "date": "2026-12-13",
       "order": "2 x $17.97 (pack of 25) = $35.94 for 40 needed (10 instruments); McMaster product page read 2026-12-13. Was $0.8985 x 4.",
-      "what": "v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): Wave disc spring, high-carbon steel, 0.459 in ID x 0.608 in OD x 0.008 in, 0.037 in free, 4 lb at 0.025 in -- the axle stack's PRELOAD spring, one per lever between the -Y outer race and its shoulder (knee_lever.SPRING_ID). Fixes the lever in Y at ~9 N preload whatever the screw torque. The horizontal knee levers only for now (4 in the model); 11 once the vertical lever and the pedals take the same stack. Read off the product page 2026-10-19, delivers next day. The purpose-made part (Hubbard WSW-608, the same envelope) is quote-only with an 8-10 week lead."
+      "what": "SUPERSEDED 2026-12-15 by wave_washer_9714k392 (lever v2 runs 695s; this one is 15.4 OD, wider than the 695). v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): Wave disc spring, high-carbon steel, 0.459 in ID x 0.608 in OD x 0.008 in, 0.037 in free, 4 lb at 0.025 in -- the axle stack's PRELOAD spring, one per lever between the -Y outer race and its shoulder (knee_lever.SPRING_ID). Fixes the lever in Y at ~9 N preload whatever the screw torque. The horizontal knee levers only for now (4 in the model); 11 once the vertical lever and the pedals take the same stack. Read off the product page 2026-10-19, delivers next day. The purpose-made part (Hubbard WSW-608, the same envelope) is quote-only with an 8-10 week lead."
     },
     "wall_bar": {
       "usd": 8.94,
@@ -641,15 +641,27 @@
       "order": "6 x $6.99 (pack of 10) = $41.94 for 60 needed",
       "what": "2026-12-13: count unchanged (legs + bar latches). VENDOR OPEN: Amazon listing; no non-Amazon page read. v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): O5 x 0.6 x 15 compression spring -- 4 leg + 2 bar latches (BOM.md). The model draws one leg, so two."
     },
+    "wave_washer_9714k392": {
+      "usd": 1.118,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "McMaster-Carr",
+      "sku": "9714K392",
+      "url": "https://www.mcmaster.com/9714K392/",
+      "date": "2026-12-15",
+      "order": "10 x $11.18 (pack of 10) = $111.80 for 100 needed (10 instruments); McMaster product page read 2026-12-15. Rides in the McMaster order (landed.mcmaster), freight not re-read.",
+      "what": "THE AXLE BEARINGS' PRELOAD of src/lever_v2.py (WAVE): wave disc spring, steel, 0.385 in ID x 0.5 in OD x 0.005 in (9.8 x 12.7 x 0.13), 0.05 in free, 1.5 lb (6.7 N) at 0.024 in -- one per control x 10, behind the -Y 695's outer race. Pocketed to 0.6 working height: ~7 N, ~10 N/mm so a 0.1 print error moves it ~1 N (the stiffer 0.397 x 0.484 9714K26 would swing ~8 N). Replaces preload_spring_9714k29 (v1's 688 preload, too wide for the 695's 13 mm race)."
+    },
     "magnet_o6": {
-      "usd": 0.2785,
+      "usd": 0.3592,
       "verified": "v",
       "per_instrument": 10,
       "vendor": "DigiKey",
-      "sku": "Radial Magnets 8995 (DigiKey 469-1024-ND)",
-      "what": "2026-12-13 (owner: 5 levers + 5 pedals): 11 -> 10 (one per sensed control). v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): O6 x 2.5 diametric N35, $0.332 at 10+ per BOM.md -- not re-read today. Was $1.00 here.",
-      "date": "2026-12-14",
-      "order": "100 x $0.27850 (100+ tier) = $27.85; DigiKey cart 2026-12-14 (with the Adafruit cable): the tariff line on this part is $8.24 -- see landed.digikey."
+      "sku": "Radial Magnets 8996",
+      "url": "https://www.digikey.com/en/products/detail/radial-magnets-inc/8996/5126078",
+      "what": "THE LEVER / PEDAL ANGLE MAGNET of src/lever_v2.py (MAGNET 6 x 3, bronner 12-03 for field margin): O6 x 3 DIAMETRIC NdFeB N35, NiCuNi, 51k+ in stock -- one per control x 10 (5 knee levers + 5 pedals), on the axle's +Y end under the MA730. 2026-12-15 (user): 8995 (O6 x 2.5, $0.2785) -> 8996, the size the model is drawn for. Kept at DigiKey, not K&J's D42DIA-N52 (6.35 x 3.17, $0.58 at 100): the DigiKey order goes ahead anyway for the Adafruit cable, so this adds only its tariff, about $44 for 100 against K&J's $58. The deck's axial discs stay at K&J (not found at DigiKey). Diametric only: the deck's axial discs cannot read an angle, and this one barely pulls face to face.",
+      "date": "2026-12-15",
+      "order": "100 x $0.35920 (100+ tier) = $35.92; DigiKey product page read 2026-12-15 (1 $0.52, 10 $0.426, 50 $0.3772, 100 $0.3592, 500 $0.323). Tariff not re-read: landed.digikey's $8.24 was measured with the 8995 in the cart."
     },
     "leadscrew_tr8x2": {
       "usd": 2.2412,

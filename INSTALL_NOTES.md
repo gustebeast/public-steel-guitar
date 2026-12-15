@@ -3856,3 +3856,8 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - **Lever axle is now Ø5 x 41** (JLCMC BACA-S6W-D5-L41; was 40): both bearings moved out 0.6, and 41 runs 0.3 past the -Y bearing's face.
 - **Lever pin is Ø4 x 29 ground 440C** (JLCMC BACA-S6W-D4-L29; was 28 in the model, never bought), keeping 2.2 mm of it in each outer eye.
 - All three come from JLCMC in one parcel. Old printed blocks, housings and caps do not fit the new pins: reprint them together.
+
+## Lever v2: wave washer and magnet picked (2026-12-15)
+
+- **Axle preload washer:** McMaster **9714K392** wave disc spring (9.8 x 12.7 mm, 0.13 thick), one per unit, in the -Y bearing's pocket behind its outer race. The pocket is 0.1 mm shallower to suit it (0.6 mm working height, about 7 N). Drop it in before the -Y bearing.
+- **Angle magnet:** Radial Magnets **8996** (DigiKey), Ø6 x 3 mm diametric, the size the model is drawn for (the BOM had the 6 x 2.5 8995).
