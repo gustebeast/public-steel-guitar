@@ -648,8 +648,15 @@ def _check_bom_md(names):
 
 
 # Hand turns for single parts, {LCSC: (degrees, why)}. Back-side angles are cadkit's (fab_frames.placed_angle,
-# fixed 2026-12-03): no entry is needed for those.
-FAB_TURN = {}
+# fixed 2026-12-03); an entry here is for a part whose fitted frame is itself a half turn out.
+FAB_TURN = {
+    # VSMB2000X01 emitter: its two end pads are the same size, so the frame fit cannot tell the ends apart.
+    # At the fitted angle (KiCad 90 on the back -> 270) JLCPCB's engineer drew it reversed on the Y48 order,
+    # 2026-12-15: '+' and the Pin-ID chamfer (= cathode, datasheet p4) on the pad toward U3, where our pad 1
+    # (LED_K, the driver's drain) is toward J4. The 12-03 order-page reading 'right at 270' was wrong.
+    # Read the '+' against pcbnew in the preview on every order: it must stand on pad 2 (LED_A).
+    "C5137034": (180, "emitter frame fit on two identical end pads; fab drew it reversed at 270 (2026-12-15)"),
+}
 
 _fab.configure(HERE, BOARDS, {**LCSC, **PASSIVES}, OPEN_VALUES, ORDER_EVERY_BOARD,
                after=_check_bom_md, part_notes=PART_NOTES, fab_turn=FAB_TURN)
