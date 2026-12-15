@@ -720,13 +720,20 @@ def block(lane: str) -> cq.Workplane:
     w = w.cut(box_at(ROLL_POCKET - BLOCK_BACK + 0.01, ROLL[2] + 0.6, BLOCK + 1, x=-(BLOCK_BACK + ROLL_POCKET) / 2 + 0.005))   # the rim's pocket
     xs = -BLOCK_BACK - BLOCK_BODY
     w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
-    # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is four corners, feathered to nothing at the middle
+    # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is corners, feathered to nothing at the middle
     # of each side (slicer: 1.55 missing). The rim goes where it is under a bead; the corners centre the spring.
     # Not on the rail's side, where the rail's wall stands behind it
     r = (SPRING[0] + 0.4) / 2
     t = math.sqrt(r * r - (h - B) ** 2)
     w = w.cut(box_at(SEAT_D + 0.02, 2 * t, BLOCK + 1, x=xs + SEAT_D / 2))
-    w = w.cut(box_at(SEAT_D + 0.02, h + 1, 2 * t, x=xs + SEAT_D / 2, y=-s * (h + 1) / 2))
+    # .. AND THAT CORNER IS OPEN TO THE TOP: NO ROOF (user, 2026-12-15: model no unsupported overhang, only bridges).
+    # Its flat roof at +t was a 0.8 x 1.5 ledge with nothing under its outer edge. Every roof tried in its place made an
+    # edge the printer cannot start: sloped across Y, a downward ridge at the seat's round edge; sloped along X off the
+    # body, its line across the seat's 45 deg peak climbs under 45 at any slope; a wall at |y| = h - B, a 0.13 fin.
+    # So the corner goes, out from the middle trim's wall (|y| = t), the seat's depth: three corners centre the
+    # spring (both on the rail's side and this side's lower), and its end coil sits on the seat's floor
+    m = -s
+    w = w.cut(box_at(SEAT_D + 0.02, h + 1 - t, h + 1 + t, x=xs + SEAT_D / 2, y=m * (h + 1 + t) / 2, z=(h + 1 - t) / 2))
     return w
 
 
