@@ -3826,3 +3826,11 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - **Removal:** the 2.5 key through the +Y skin pushes the magnet and shaft out, as before. It is now a press, so back the lever.
 - **The bore size is not proven.** It is drawn 0.6 over the shaft (an upright bore prints about 0.6 under). Print a fit coupon first; it should be hand-pressable, not turn by hand, and come back out with the key.
 - The pedal's key groove along its top is gone; it was only for the set screw.
+
+## Lever v2: roller pins stopped by a lip (2026-12-15)
+
+- Each spring block's roller-pin hole is now closed on the side facing the lever by a 0.8 mm lip (one bead) with a 3.2 mm hole through it. The roller pin is **9.4 mm long** (was 10.2) and sits flush with the block's outer face.
+- **Install:** put the 695 roller in the fork, then press the Ø5 pin in from the block's OUTER side (the side away from the lever) until it stops on the lip. Do this before the block goes into its lane.
+- **Removal:** with the block out of its lane, push the pin out from the lever side through the lip's hole with the 2.5 mm key.
+- Why: the main lane's pin had nothing beside its lever-side end at rest. A pin that crept 0.3 mm there would run into the lane wall's edge on the next press and jam the lever. Now it can only move outward, where the housing wall stops it 0.3-0.5 mm out.
+- The hole is drawn at 5.0, a light press (0.3 under the measured sideways slip fit). Unproven: test it on the press-fit coupon.
