@@ -878,25 +878,62 @@ def _screen_box():
     return box_at(ACT_W, ACT_L, SCREEN_T, x=mx, y=my + VIEW_OFF_Y, z=face - SCREEN_T / 2.0)
 
 
+# THE PIXEL GRID (user 2026-12-15: "pixelate it to match the pixel grid of the oled we plan
+# to buy", "no anti aliasing, strict black and white"). NHD-2.7-12864WDW3: 128 x 64 dots
+# over the active area at a 0.48 pitch, each dot 0.45 square (the 0.03 between is dark).
+SCREEN_PX_W, SCREEN_PX_H = 128, 64
+SCREEN_DOT = 0.45
+SCREEN_SS = 16                     # supersample per dot; a dot is ON when half or more is ink
+
+
+def screen_bitmap():
+    """The word as the panel shows it: rows top (far from the player, +Y) to bottom, each
+    a list of 0/1, strictly on/off -- the boot splash's rule (bench/pi/screen/boot_public.py),
+    no greys. Largest size inside SCREEN_FILL of the dots across and down, centred."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = _bg()._FONT
+    word = SCREEN_WORD if font else SCREEN_WORD_PLAIN
+
+    def face(px):
+        return ImageFont.truetype(font, px) if font else ImageFont.load_default(size=px)
+
+    W, H, S = SCREEN_PX_W, SCREEN_PX_H, SCREEN_SS
+    lo, hi = 4, 4000
+    while hi - lo > 1:                 # the largest size whose ink fits
+        mid = (lo + hi) // 2
+        l, t, r, b = face(mid).getbbox(word)
+        if r - l <= SCREEN_FILL * W * S and b - t <= SCREEN_FILL * H * S:
+            lo = mid
+        else:
+            hi = mid
+    f = face(lo)
+    l, t, r, b = f.getbbox(word)
+    big = Image.new("L", (W * S, H * S), 0)
+    ImageDraw.Draw(big).text(((W * S - (r - l)) / 2 - l, (H * S - (b - t)) / 2 - t),
+                             word, font=f, fill=255)
+    small = big.reduce(S)
+    return [[1 if small.getpixel((x, y)) >= 128 else 0 for x in range(W)] for y in range(H)]
+
+
 @lru_cache(maxsize=1)
 def screen_lit():
-    """The dots that are ON: the name, centred, upright to the player (who sits at -Y).
+    """The dots that are ON: the name on the panel's own 128 x 64 grid, upright to the
+    player (who sits at -Y), one 0.45 square per lit dot.
 
     An OLED is black wherever it is not lit, so the lit dots are their own part, let
     into the screen's face, and the screen is what is left of the rectangle."""
-    font = _bg()._FONT
-    word, face = (SCREEN_WORD, {"fontPath": font}) if font else (SCREEN_WORD_PLAIN, {})
-
-    def drawn(size):
-        w = cq.Workplane("XY").text(word, size, SCREEN_T, **face)
-        return w, w.val().BoundingBox()
-
-    _w, b = drawn(10.0)
-    size = 10.0 * min(SCREEN_FILL * ACT_W / b.xlen, SCREEN_FILL * ACT_L / b.ylen)
-    w, b = drawn(size)
     c = _screen_box().val().BoundingBox()
-    return w.translate(((c.xmin + c.xmax - b.xmin - b.xmax) / 2.0,
-                        (c.ymin + c.ymax - b.ymin - b.ymax) / 2.0, c.zmin - b.zmin))
+    px, py = ACT_W / SCREEN_PX_W, ACT_L / SCREEN_PX_H
+    dots = []
+    for row, bits in enumerate(screen_bitmap()):
+        y = c.ymax - (row + 0.5) * py
+        for col, on in enumerate(bits):
+            if on:
+                x = c.xmin + (col + 0.5) * px
+                dots.append(cq.Solid.makeBox(SCREEN_DOT, SCREEN_DOT, SCREEN_T,
+                                             cq.Vector(x - SCREEN_DOT / 2.0,
+                                                       y - SCREEN_DOT / 2.0, c.zmin)))
+    return cq.Workplane("XY").add(cq.Compound.makeCompound(dots))
 
 
 def knob_geometry():
