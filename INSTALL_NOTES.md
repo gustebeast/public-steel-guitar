@@ -3834,3 +3834,4 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - **Removal:** with the block out of its lane, push the pin out from the lever side through the lip's hole with the 2.5 mm key.
 - Why: the main lane's pin had nothing beside its lever-side end at rest. A pin that crept 0.3 mm there would run into the lane wall's edge on the next press and jam the lever. Now it can only move outward, where the housing wall stops it 0.3-0.5 mm out.
 - The hole is drawn at 5.0, a light press (0.3 under the measured sideways slip fit). Unproven: test it on the press-fit coupon.
+- **Spring seat (same day):** on each block, the seat's upper corner on the side away from the rail is now cut open to the top (it was a 0.8 mm ledge with nothing under it). The spring is centred by the other three corners and its end coil sits on the seat floor as before. Nothing changes in assembly.
