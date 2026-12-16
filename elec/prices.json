@@ -8626,7 +8626,7 @@
       "KNOWN ABSENT, listed so the total is honest about its own holes. cost.py prints",
       "these under the table and refuses to call the number complete while any remain."
     ],
-    "landed_gaps": "UPDATED 2026-12-14. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), K&J (freight only, tax unread), DigiKey (freight + tariff, tax unread), PiShop (antenna-only cart; the CM5 is out of stock, its tax scaled at the measured 10.25%), Anker (tax at the CA base 7.25%, shipping the site's free promise), Lace (2026-09-30; sold out 12-14), JLCPCB (a quote, not with the metal), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: Newhaven and Samtec (no cart estimator; freight only after a full address / payment method), the filter strip maker, the spring sellers (vendor open), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
+    "landed_gaps": "UPDATED 2026-12-14. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), K&J (freight only, tax unread), DigiKey (freight + tariff, tax unread), PiShop (antenna-only cart; the CM5 is out of stock, its tax scaled at the measured 10.25%), Anker (tax at the CA base 7.25%, shipping the site's free promise), Lace (2026-09-30; sold out 12-14), JLCPCB (a quote, not with the metal), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: Newhaven and Samtec (no cart estimator; freight only after a full address / payment method), the filter strip maker, the lever v2 JLCMC parts (axles, pins, die springs: they ride with the motors, whose freight was read 12-13 without them; the 12-15 lever prototype cart, 0.58 kg alone, showed $17.06), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
     "unmodelled_prints": "NOT IN THE PLASTIC LINE: printed parts the direct instrument needs but src.build does not build yet -- the deck / top panels (top-panels v2) and the keyhead. v1's equivalents were ~$25/instrument of filament at the same factor."
   },
   "parts_by_footprint_substring": {
@@ -9046,7 +9046,7 @@
     "bearing123": {
       "vendor": "123bearing",
       "ships_from": "US",
-      "order_usd": 264.0,
+      "order_usd": 444.0,
       "shipping_usd": 34.98,
       "tax_usd": null,
       "tariff_usd": 0.0,
@@ -9054,7 +9054,7 @@
       "verified": "v",
       "date": "2026-12-13",
       "counted_in_unit_price": false,
-      "what": "Guest basket 2026-12-13 (empty before, emptied after): 400 x 688-ZZ generic = $264.00, 'delivery from' $34.98, sales tax N/A until an address is entered (not entered). The 100 EZO screw bearings were not in the basket -- their weight (0.4 kg) is not in this freight."
+      "what": "ORDER CORRECTED 2026-12-15 (lever / pedal units moved to 695ZZ on 12-14): 400 x 695-ZZ generic ($312.00, 50+ tier $0.78) + 200 x 688-ZZ generic ($132.00, $0.66) = $444.00; the 100 EZO 688 screw bearings ($257.00) are also 123bearing but were never in a basket. FREIGHT NOT RE-READ at this size: $34.98 is the 2026-12-13 'delivery from' for 400 x 688-ZZ (guest basket, emptied after). A 2026-12-15 basket of 50 x 695-ZZ ($39.00, the lever prototype order, owner's Chrome) showed 'delivery from' $26.89, so the charge looks near-flat; sales tax N/A until an address is entered."
     },
     "pishop_cm5": {
       "vendor": "PiShop",
@@ -9098,7 +9098,7 @@
     "digikey": {
       "vendor": "DigiKey",
       "ships_from": "US (MN)",
-      "order_usd": 207.35,
+      "order_usd": 215.42,
       "shipping_usd": 8.49,
       "tax_usd": null,
       "tariff_usd": 8.24,
@@ -9106,7 +9106,7 @@
       "counted_in_unit_price": false,
       "verified": "v",
       "date": "2026-12-14",
-      "what": "100 x 469-1024-ND magnets ($27.85) + 10 x 1528-6029-ND Adafruit cable ($179.50) = $207.35 in the DigiKey cart 2026-12-14 (not logged in). Cart Summary estimates: FedEx Ground $8.49, Tariff $8.24 (the magnets alone gave the same $8.24, so the US-made cable adds none), no sales-tax line before checkout -- tax UNREAD. Cart emptied after; nothing ordered."
+      "what": "ORDER CORRECTED 2026-12-15 (lever magnet is now Radial Magnets 8996, see magnet_o6): 100 x 8996 ($35.92 at $0.3592) + 10 x 1528-6029-ND Adafruit cable ($179.50) = $215.42. Freight and tariff kept from the 2026-12-14 cart (100 x 469-1024-ND magnets + the cables, not logged in): FedEx Ground $8.49, Tariff $8.24 (the magnets alone gave the same $8.24; the US-made cable adds none) -- NOT RE-READ with the 8996, which is the same size class of magnet. Sales tax UNREAD. A 2026-12-15 lever prototype cart (10 x 8996, $4.26, owner's Chrome, guest) is separate from this order."
     },
     "newhaven": {
       "vendor": "Newhaven Display",
