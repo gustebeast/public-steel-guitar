@@ -625,12 +625,15 @@
       "what": "302 stainless extension spring stock, 0.75in OD, 0.091in wire, 7.54 lb initial tension, 1.37 lb/in over 20in, straight cut -- the direct drive's assist springs, one per string, cut into 42-coil pieces (34 working, direct_bench.SPRING_*). Stainless (user, 2026-11-13) over the tempered-steel loop-end 9654K335."
     },
     "die_spring": {
-      "usd": 1.1,
-      "qty": 20,
-      "verified": "m",
+      "usd": 1.1784,
+      "verified": "v",
       "per_instrument": 20,
-      "what": "2026-12-13 (owner: 5 levers + 5 pedals): 22 -> 20 (2 per control x 10). VENDOR OPEN: uxcell sells mainly through Amazon, which the BOM avoids; McMaster die springs cost several times more. Owner decision. v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): uxcell O10x30 blue die spring, the control feel cartridge",
-      "vendor": "uxcell (no product page read; Amazon listing avoided)"
+      "vendor": "JLCMC",
+      "sku": "J-ATHE-M-D10-L30",
+      "url": "https://jlcmc.com/product/s/A04/ATHE/die-springs-heavy-load-(green)",
+      "date": "2026-12-15",
+      "order": "200 x $1.1784 (100-499 tier) = $235.68 (10 instruments); configured price read 2026-12-15 (1 $1.26, 10 $1.24, 50 $1.20, 100 $1.18, 500 $1.16), in stock, nothing in a cart. Ships in the JLCMC parcel with the lever shafts (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE LEVER v2 SPRINGS (SPRING, SPRING_RATE): die spring, HEAVY load (green, JIS colour), Precision grade, O10 x O5 x 30 -- 2 per control x 10 (main + half-stop lane). JLCMC's drawing: 40.88 N/mm, 294 N at 300,000 cycles (L x 24 %), the same as the Misumi SWH10-30 the model was drawn from (40.8 N/mm). VENDOR DECIDED 2026-12-15: JLCMC, already in the order for the shafts (was uxcell via Amazon, open). Bracketing classes for the prototype, not in this count: medium (red) J-ATHD-M-D10-L30 20.41 N/mm $0.93, extra-heavy (brown) J-ATHF-M-D10-L30 73.48 N/mm $1.46."
     },
     "latch_spring": {
       "usd": 0.699,
