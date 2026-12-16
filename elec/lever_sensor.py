@@ -1,6 +1,6 @@
 """Lever / pedal sensor board — TLE5012B angle sensor + CAN node, x8.
 
-    py -3.12 elec/lever_sensor.py       # -> elec/out/lever_sensor.{net,board.json}
+    python3.12 elec/lever_sensor.py       # -> elec/out/lever_sensor.{net,board.json}
 
 ONE BOARD FOR EVERY CONTROL: five knee levers and three foot pedals. It reads the
 pivot angle off a diametric magnet on the axle and puts it on CAN bus B.

@@ -1,6 +1,6 @@
 """Can the string array still do its job? The LAYOUT's side of the signal chain.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/check_north_si.py elec/out/optical
+    python3.12 cadkit/kicad.py elec/check_north_si.py elec/out/optical
 
 ⚠ THIS IS THE OTHER HALF OF .ins/opt_audit.py. That one reads the NETLIST and asks whether
 the right pins are joined; this one reads the BOARD and asks whether the copper that joins

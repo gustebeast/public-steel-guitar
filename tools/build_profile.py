@@ -13,11 +13,11 @@ every agent's build time. Build cost lands in two places, and this measures BOTH
 Each part also gets a FACE COUNT: a machine-INDEPENDENT complexity proxy that predicts
 export / assembly / overlap-scan cost and is the cleanest "did someone bloat this" signal.
 
-  py -3.12 -m tools.build_profile               # ranked module + part tables, flags
-  py -3.12 -m tools.build_profile --top 15
-  py -3.12 -m tools.build_profile --only belt_tensioner,carriage
-  py -3.12 -m tools.build_profile --save-baseline
-  py -3.12 -m tools.build_profile --json
+  python3.12 -m tools.build_profile               # ranked module + part tables, flags
+  python3.12 -m tools.build_profile --top 15
+  python3.12 -m tools.build_profile --only belt_tensioner,carriage
+  python3.12 -m tools.build_profile --save-baseline
+  python3.12 -m tools.build_profile --json
 
 REGRESSION GATE. With a baseline (tools/build_profile_baseline.json), a normal run flags any
 part whose FACE COUNT or time SHARE jumped -- the signature of an LLM bloating one part. Faces

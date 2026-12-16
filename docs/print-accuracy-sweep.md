@@ -3,7 +3,7 @@
 Report only. No geometry changed. Fixes follow only from measured error (user rule), and
 this is slicer output, not a print: nothing here has been measured on a real part.
 
-**Run:** `py -3.12 tools/slicer_sweep.py`, about 7 minutes. `cadkit.slicer_check` on main at
+**Run:** `python3.12 tools/slicer_sweep.py`, about 7 minutes. `cadkit.slicer_check` on main at
 a1bb0d999, every exported printed part except `test_*`, in print pose, on the 0.8 nozzle
 profile (0.40 mm PETG GF). 61 parts. The two pedal lids are 330 long and do not fit the bed
 as exported, so they were measured turned 45 degrees.

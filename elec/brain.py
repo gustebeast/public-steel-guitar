@@ -1,6 +1,6 @@
 """Brain board -- the direct-drive instrument's motor controller, CM5 carrier and power. x1.
 
-    py -3.12 elec/brain.py       # -> elec/out/brain.{net,board.json}
+    python3.12 elec/brain.py       # -> elec/out/brain.{net,board.json}
 
 A NEW BOARD for branner's direct_bench instrument (user, 2026-11-12). It merges three of the
 old instrument's boards and the cables between them:

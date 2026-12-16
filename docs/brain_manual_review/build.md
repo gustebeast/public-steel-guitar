@@ -108,7 +108,7 @@ CHECKED: bronner brain_board.py ~2285-2330, open_items; git log of elec/geom/bra
 VERDICT: FINDING (the rule can only be closed on order day; two rows would FAIL it today)
 SIGNATURE: (not signable yet)
 FINDINGS:
-- Tool exists: cadkit/pcbflow/order_check.py (128 lines). `py -3.12 cadkit/pcbflow/order_check.py elec/out/brain_board [--builds N]`.
+- Tool exists: cadkit/pcbflow/order_check.py (128 lines). `python3.12 cadkit/pcbflow/order_check.py elec/out/brain_board [--builds N]`.
   Needs: `<stem>.net` + `<stem>.board.json` (qty_per_instrument), the project's elec/fab.py (codes via fab_package.code_for),
   and NETWORK access to JLC's parts API (shoppingCart/smtGood/selectSmtComponentList). Writes `<stem>.order.json`.
   quality.py `_ev_order` treats a snapshot older than ORDER_MAX_AGE_DAYS = 7 (quality.py:3770) as no answer, so

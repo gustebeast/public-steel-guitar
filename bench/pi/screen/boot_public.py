@@ -17,7 +17,11 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = r"C:/Windows/Fonts/RennieMackintoshPublicSteelGuitar-Bold.otf"
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "cadkit", "pcbflow"))
+from kicad_env import font_file  # noqa: E402
+
+FONT = font_file("RennieMackintoshPublicSteelGuitar-Bold.otf", os.path.join(REPO, "elec", "fonts"))
 TEXT = "Public"
 W, H = 128, 64            # NHD-2.7-12864WDW3
 S = 16                    # supersampling per screen pixel

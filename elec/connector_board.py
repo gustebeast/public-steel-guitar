@@ -1,6 +1,6 @@
 """Connector board R1 -- every field cable lands here, and so do the ten motor drivers. x1.
 
-    py -3.12 elec/connector_board.py       # -> elec/out/connector_board.{net,board.json}
+    python3.12 elec/connector_board.py       # -> elec/out/connector_board.{net,board.json}
 
 WHAT CHANGED (owner, 2026-11-24 / 2026-11-29): the motors are raw NEMA 17s run OPEN LOOP.
 Ten TMC2209 drivers and one CH32V203C8T6 sit on this board; the brain sends targets over bus A

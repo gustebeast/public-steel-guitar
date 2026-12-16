@@ -1,7 +1,7 @@
 """Connector board: the ten motor channels, the state it stands in with its MCU in reset, and the
 ribbon to the brain, read off the ROUTED boards that are ordered (elec/kept/*.kicad_pcb).
 
-    py -3.12 elec/test_connector_board.py [<connector.kicad_pcb> [<brain.kicad_pcb>]]
+    python3.12 elec/test_connector_board.py [<connector.kicad_pcb> [<brain.kicad_pcb>]]
 
   0  the ten channels are one channel ten times: every TMC2209 pin lands on the same net once the
      channel number is taken out, each driver has its own step, dir and fault line on its own MCU

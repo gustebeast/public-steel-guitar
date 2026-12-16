@@ -1,9 +1,9 @@
 """A part's datasheet, fetched, turned to text and searched, with PAGE NUMBERS for citations.
 
-    py -3.12 tools/datasheet.py C2150710                     fetch it; print where it went
-    py -3.12 tools/datasheet.py TMC2209 --grep "MSCNT|ENN"   search it: page and line per hit
-    py -3.12 tools/datasheet.py C5142280 --page 23           one page's text
-    py -3.12 tools/datasheet.py C2150710 --grep intpol -C 3  hits with 3 lines either side
+    python3.12 tools/datasheet.py C2150710                     fetch it; print where it went
+    python3.12 tools/datasheet.py TMC2209 --grep "MSCNT|ENN"   search it: page and line per hit
+    python3.12 tools/datasheet.py C5142280 --page 23           one page's text
+    python3.12 tools/datasheet.py C2150710 --grep intpol -C 3  hits with 3 lines either side
 
 The part is an LCSC code (C...) or a keyword. A keyword takes the best of the JLCPCB
 catalogue's matches (one with a datasheet link, then an exact part number, then the most

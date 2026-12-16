@@ -1,9 +1,9 @@
 """FAST PRINT CHECK: everything check_ceilings and check_floating look for, in seconds.
 
-  py -3.12 tools/print_check.py --part ui_clamp,ui_knob           # from the last scratch build
-  py -3.12 tools/print_check.py --step petg-gf/ui_clamp.step        # a print-pose STEP (+Z up)
-  py -3.12 tools/print_check.py --part belt_tensioner_half_a_3       # a placed copy: see POSE
-  py -3.12 tools/print_check.py --part ui_knob --up 0,0,1            # direction in the CACHED pose
+  python3.12 tools/print_check.py --part ui_clamp,ui_knob           # from the last scratch build
+  python3.12 tools/print_check.py --step petg-gf/ui_clamp.step        # a print-pose STEP (+Z up)
+  python3.12 tools/print_check.py --part belt_tensioner_half_a_3       # a placed copy: see POSE
+  python3.12 tools/print_check.py --part ui_knob --up 0,0,1            # direction in the CACHED pose
 
 Exit 2 if any part named could not be checked (said why, at the end).
 

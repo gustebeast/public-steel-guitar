@@ -29,7 +29,7 @@ THE LAYOUT
     own string, no yaw. String 1's motor then stands past today's +Y rail (42.75 + 21.15 > 54.75),
     and the rail MOVES OUT to clear it (RAIL_HI, "I don't mind the width change at the +y side").
 
-    py -3.12 -m src.direct_bench          -> the layout report;   --gate -> the overlap gate
+    python3.12 -m src.direct_bench          -> the layout report;   --gate -> the overlap gate
     view: scope src.direct_bench --attr assembly, `agent_sync.py view --solo`
 """
 

@@ -1,6 +1,6 @@
 """Count the ratlines that still reach north of the border.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/check_border.py elec/out/optical [y]
+    python3.12 cadkit/kicad.py elec/check_border.py elec/out/optical [y]
 
 ⚠ THIS IS THE GATE FOR THE NORTH HALF (user, 2026-09-24: "the goal for now is just to get
 rid of the nets that extend above the border by connecting everything from the north to

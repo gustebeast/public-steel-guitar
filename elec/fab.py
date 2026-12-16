@@ -1,7 +1,7 @@
 """Fab outputs -- gerbers, drill, BOM and CPL, one zip per board.
 
-    py -3.12 elec/fab.py                # every board
-    py -3.12 elec/fab.py lever_sensor   # just one
+    python3.12 elec/fab.py                # every board
+    python3.12 elec/fab.py lever_sensor   # just one
 
 The machinery is cadkit's (`cadkit/pcbflow/fab_package.py`: what a package contains, every check
 it runs before it will write one, and why rotation cannot be solved here are documented

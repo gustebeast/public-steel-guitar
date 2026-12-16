@@ -2,13 +2,13 @@
 then tested or run in it. The Pi's own copy (~/public-steel-guitar, what the phone service and the
 pedal demo run) is never touched.
 
-    py -3.12 tools/pi_bench.py push                       copy it over; print the folder
-    py -3.12 tools/pi_bench.py test                       push, then the bench suite on the Pi
-    py -3.12 tools/pi_bench.py test -- tests/test_gates.py -x
-    py -3.12 tools/pi_bench.py run openloop --only speed  push, then python3 -m publicbench.openloop ...
-    py -3.12 tools/pi_bench.py run rampsweep --bg         ... detached, output to a log on the Pi
-    py -3.12 tools/pi_bench.py list                       the pushed folders, newest first
-    py -3.12 tools/pi_bench.py prune --keep 5             delete all but the newest 5 (asks first)
+    python3.12 tools/pi_bench.py push                       copy it over; print the folder
+    python3.12 tools/pi_bench.py test                       push, then the bench suite on the Pi
+    python3.12 tools/pi_bench.py test -- tests/test_gates.py -x
+    python3.12 tools/pi_bench.py run openloop --only speed  push, then python3 -m publicbench.openloop ...
+    python3.12 tools/pi_bench.py run rampsweep --bg         ... detached, output to a log on the Pi
+    python3.12 tools/pi_bench.py list                       the pushed folders, newest first
+    python3.12 tools/pi_bench.py prune --keep 5             delete all but the newest 5 (asks first)
 
 WHY (2026-11-25): a day of SERVO42D runs meant pushing files by hand about ten times: a
 git-archive into a side folder, scp of single files, tars into /tmp to run the native tests the

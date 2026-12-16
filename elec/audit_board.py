@@ -1,6 +1,6 @@
 """Independent audit of a routed board -- does NOT trust finish.py's summary line.
 
-    py -3.12 elec/audit_board.py elec/out/optical
+    python3.12 elec/audit_board.py elec/out/optical
 
 ⚠ WHY THIS EXISTS. "0 unconnected, 0 violations" is one number from one tool, and this
 session produced that same number from boards that were materially different, plus a

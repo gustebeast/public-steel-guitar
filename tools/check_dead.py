@@ -1,7 +1,7 @@
 """Module-level code nothing calls -- the drift the other checkers cannot see.
 
-    py -3.12 -m tools.check_dead            # report
-    py -3.12 -m tools.check_dead --baseline # rewrite the allow-list below
+    python3.12 -m tools.check_dead            # report
+    python3.12 -m tools.check_dead --baseline # rewrite the allow-list below
 
 Geometry gates measure the MODEL. Nothing measured the SOURCE, so retired parts left
 their builders behind: when the electronics tray, the Teensy and the CAN tees moved,

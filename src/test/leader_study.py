@@ -8,7 +8,7 @@ the bottom slit. The string leaves the link straight up along Z to the bridge be
 The question here: does the link fit on the drop line between the bearings, over the whole travel,
 for every row?
 
-    PYTHONPATH=. py -3.12 src/test/leader_study.py
+    PYTHONPATH=. python3.12 src/test/leader_study.py
 """
 from __future__ import annotations
 

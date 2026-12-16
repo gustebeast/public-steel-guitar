@@ -18,7 +18,7 @@ WHAT TO REPORT: in each, does the bar (and the offcut) go in by hand, how much i
 and in Z, and whether the roof sagged onto it. Zinc the offcut first if the bars will be zinced
 (user: cold-galvanizing spray), so the coating is in the fit.
 
-    py -3.12 -m src.test.bar_fit_coupon      # -> coupons/bar_fit.step in the main checkout
+    python3.12 -m src.test.bar_fit_coupon      # -> coupons/bar_fit.step in the main checkout
 """
 from __future__ import annotations
 

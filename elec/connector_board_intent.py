@@ -1,6 +1,6 @@
 """Connector board R1: the placement intent (cadkit pcbflow PLACEMENT.md).
 
-    py -3.12 elec/connector_board_intent.py <dir>     # reads <dir>/connector_board.{parts,board}.json,
+    python3.12 elec/connector_board_intent.py <dir>     # reads <dir>/connector_board.{parts,board}.json,
                                                       # writes <dir>/intent.json
 
 Frame: board centre origin, +Y up, 100 x 100. Mouths -Y. Three rows of plugs with their pin

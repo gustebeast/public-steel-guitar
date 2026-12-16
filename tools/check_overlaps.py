@@ -6,14 +6,14 @@ supplies the placed parts (``src.build.collect_components``) and the project's
 src.direct_bench.is_intended); the engine runs the parallel boolean scan and reports the
 UNINTENDED interpenetrations.
 
-  py -3.12 -m tools.check_overlaps            # fast scan (skips belts -- see below)
-  py -3.12 -m tools.check_overlaps --full     # check EVERY part (belts too) -- the lead's build runs this
-  py -3.12 -m tools.check_overlaps --all      # also list intended contacts
-  py -3.12 -m tools.check_overlaps --only endplate,keyhead            # just these bases
-  py -3.12 -m tools.check_overlaps --exclude string,wire            # skip more bases
-  py -3.12 -m tools.check_overlaps -j 14      # set worker count (default: cores/2)
-  py -3.12 -m tools.check_overlaps --serial   # single-process (baseline/debug)
-  py -3.12 -m tools.check_overlaps --coils    # springs/threads as drawn (default: as cylinders)
+  python3.12 -m tools.check_overlaps            # fast scan (skips belts -- see below)
+  python3.12 -m tools.check_overlaps --full     # check EVERY part (belts too) -- the lead's build runs this
+  python3.12 -m tools.check_overlaps --all      # also list intended contacts
+  python3.12 -m tools.check_overlaps --only endplate,keyhead            # just these bases
+  python3.12 -m tools.check_overlaps --exclude string,wire            # skip more bases
+  python3.12 -m tools.check_overlaps -j 14      # set worker count (default: cores/2)
+  python3.12 -m tools.check_overlaps --serial   # single-process (baseline/debug)
+  python3.12 -m tools.check_overlaps --coils    # springs/threads as drawn (default: as cylinders)
 
 The belts are slow to boolean (swept compounds dominate the runtime) and rarely
 move, so the DEFAULT scan skips them for a quick inner-loop check; pass --full for

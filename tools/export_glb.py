@@ -5,8 +5,8 @@ page (cadkit.web), which GitHub Pages serves with them.
 
 The GLB carries the ENTIRE assembly (every part collect_components() builds —
 body, legs, deck, electronics, wiring, pickup, the lot) so the web preview
-matches the build 1:1. Re-run after a design change:  py -3.12 -m tools.export_glb
-(a full `py -3.12 -m src.build` refreshes AND publishes it automatically).
+matches the build 1:1. Re-run after a design change:  python3.12 -m tools.export_glb
+(a full `python3.12 -m src.build` refreshes AND publishes it automatically).
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Optical board R2 -- the direct-drive instrument's optical pickup: ten strings, twenty photodiodes,
 no processor.
 
-    py -3.12 elec/optical_board.py            # -> elec/out/optical_board.{net,board.json}
+    python3.12 elec/optical_board.py            # -> elec/out/optical_board.{net,board.json}
 
 THIS IS A NEW BOARD, NOT elec/optical.py (the R1 board, which carried its own STM32H743, USB PHY
 and buck). Since 2026-11-13 the brain board's STM32H743 reads the converters over a 20-way ribbon

@@ -1,6 +1,6 @@
 """The board-lettering font, made from the purchased one: elec/fonts/, never committed.
 
-    py -3.12 tools/make_silk_font.py "<path to Rennie Mackintosh ITC Bold.otf>"
+    python3.12 tools/make_silk_font.py "<path to Rennie Mackintosh ITC Bold.otf>"
 
 WHY A MODIFIED COPY. Two of the font's slots hold ornaments where the boards need plain
 signs: the underscore is a small T over an O, and the plus is a TH ligature, so "+5V"

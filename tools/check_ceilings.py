@@ -1,8 +1,8 @@
 """Flat-ceiling (unsupported-bridge) checker for a part in ITS print orientation.
 
-  py -3.12 -m tools.check_ceilings                 # every registered part
-  py -3.12 -m tools.check_ceilings --only ui_clamp
-  py -3.12 -m tools.check_ceilings --min 50        # only ceilings over 50 mm^2
+  python3.12 -m tools.check_ceilings                 # every registered part
+  python3.12 -m tools.check_ceilings --only ui_clamp
+  python3.12 -m tools.check_ceilings --min 50        # only ceilings over 50 mm^2
 
 WHY THIS EXISTS: the overlap gate reports interpenetration and nothing else. It
 cannot see a flat roof over open air, and neither can a bead-grid check -- the

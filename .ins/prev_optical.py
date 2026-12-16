@@ -1,6 +1,6 @@
 """Optical pickup board — 10 strings, 20 photodiodes, USB high speed. x1.
 
-    py -3.12 elec/optical.py            # -> elec/out/optical.{net,board.json}
+    python3.12 elec/optical.py            # -> elec/out/optical.{net,board.json}
 
 THE SIXTH AND LAST BOARD, and the only one whose GEOMETRY IS AN INPUT rather than
 an output. The other five size themselves from their parts; this one is

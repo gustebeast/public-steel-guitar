@@ -1,6 +1,6 @@
 """apply_cells: a re-run is a no-op, a real hold stops it, and each cell passes its own check.
 
-    py -3.12 elec/test_apply_cells.py [<output_board.parts.json> <cadkit/pcbflow dir>]
+    python3.12 elec/test_apply_cells.py [<output_board.parts.json> <cadkit/pcbflow dir>]
 
   0  synthetic cell applied twice -> the second pass changes nothing (same rules, nothing
      dropped / unbound / released); the net neighbour within ESC_MM and a part bound to the
@@ -62,7 +62,7 @@ for cls in ("mate", "mechanical", "user", "physical"):
 
 rc = subprocess.run([sys.executable, os.path.join(HERE, "apply_cells.py"), "--check"], capture_output=True).returncode
 if rc:
-    bad.append("2: brain_board.intent.json is stale: run py -3.12 elec/apply_cells.py")
+    bad.append("2: brain_board.intent.json is stale: run python3.12 elec/apply_cells.py")
 
 if len(sys.argv) == 3:
     sys.path.insert(0, sys.argv[2])

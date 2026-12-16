@@ -2,7 +2,7 @@
 that are ordered (elec/kept/connector_board.kicad_pcb, lever_sensor.kicad_pcb). The brain's own
 walk is elec/test_brain_power_states.py; the rules for what carries power are the same.
 
-    py -3.12 elec/test_far_board_power.py [<connector.kicad_pcb> [<lever.kicad_pcb>]]
+    python3.12 elec/test_far_board_power.py [<connector.kicad_pcb> [<lever.kicad_pcb>]]
 
 CONNECTOR BOARD (four rails come in on the ribbon: motors' 24 V, lights' 24 V, two arms' 5 V)
   0  the four rails stay apart: none reaches another, in either direction

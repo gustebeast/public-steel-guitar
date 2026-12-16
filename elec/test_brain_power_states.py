@@ -1,7 +1,7 @@
 """Brain board: where power can and cannot go, walked on the ROUTED board that is ordered
 (elec/kept/brain_board.kicad_pcb).
 
-    py -3.12 elec/test_brain_power_states.py [<board.kicad_pcb>] [--table]
+    python3.12 elec/test_brain_power_states.py [<board.kicad_pcb>] [--table]
 
 Power is walked from a source net through the board's own pads. What carries it:
   both ways   fuses, inductors, chokes, beads, net ties, resistors of 10 ohm or less

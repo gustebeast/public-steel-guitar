@@ -23,7 +23,7 @@ cylinder is intersected with everything else. A conservative envelope can only
 report a collision that a finer sweep would clear, never miss one that is real — so
 a clean run here is a real guarantee, and a hit is a prompt to look, not proof.
 
-    py -3.12 -m tools.check_sweep
+    python3.12 -m tools.check_sweep
 
 Registering a part: add its base name to ROTATING with the axis it turns about.
 If a part turns and is not listed, this gate simply says nothing about it.

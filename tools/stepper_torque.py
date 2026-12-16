@@ -1,9 +1,9 @@
 """A stepper's pull-out torque at speed, what one string's move needs, and the margin between them.
 
-    py -3.12 tools/stepper_torque.py                          the 42CM06 at 1.4 A, 24 V: curve + margins
-    py -3.12 tools/stepper_torque.py --motor 17HS16-2004S1 --ma 1400
-    py -3.12 tools/stepper_torque.py --t90 39,45,50 --tension 128,158 --mu-factor 1.5
-    py -3.12 tools/stepper_torque.py --curve-only --ma 2500    to set beside a datasheet curve
+    python3.12 tools/stepper_torque.py                          the 42CM06 at 1.4 A, 24 V: curve + margins
+    python3.12 tools/stepper_torque.py --motor 17HS16-2004S1 --ma 1400
+    python3.12 tools/stepper_torque.py --t90 39,45,50 --tension 128,158 --mu-factor 1.5
+    python3.12 tools/stepper_torque.py --curve-only --ma 2500    to set beside a datasheet curve
 
 WHY (2026-11-25): the same model was typed out by hand about five times in one day for the
 open-loop motor decision (OPENLOOP_BENCH.md, "Torque budget"). This is that model, once, with a

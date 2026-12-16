@@ -1,6 +1,6 @@
 """CAN bus TEE — trunk pass-through + one motor drop, x9.
 
-    py -3.12 elec/can_tee.py            # -> elec/out/can_tee.{net,board.json}
+    python3.12 elec/can_tee.py            # -> elec/out/can_tee.{net,board.json}
 
 WHY IT EXISTS: the MKS SERVO42D has ONE set of terminals for power and one for CAN (a
 6-way with V+ / GND and a 5-way with CAN L / CAN H, on opposite edges of its board --

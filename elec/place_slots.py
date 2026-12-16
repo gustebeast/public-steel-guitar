@@ -1,11 +1,11 @@
 """Even slots across the south half, and an assignment that shortens what is connected.
 
-    py -3.12 elec/place_slots.py            # report only
-    py -3.12 elec/place_slots.py --write    # also write elec/out/place_slots.json
+    python3.12 elec/place_slots.py            # report only
+    python3.12 elec/place_slots.py --write    # also write elec/out/place_slots.json
 
 Then route with the override in place:
 
-    OPT_SLOTS=1 py -3.12 elec/optical.py && ... layout/route as usual
+    OPT_SLOTS=1 python3.12 elec/optical.py && ... layout/route as usual
 
 ⚠ THIS IS A SUGGESTION MACHINE, NOT A PLACER, AND THE DIFFERENCE MATTERS. It moves only
 the parts whose position is not doing a job, it never changes the board outline, and its

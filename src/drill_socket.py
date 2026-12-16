@@ -17,7 +17,7 @@ two 6810 bearings (50 x 65 x 7) in the sled's plate. The sleeve turns with the b
 FRAME and the base: src.drill_press's. The base is NOT redrawn: with this sled the bit's tip sits 4.1
 short of where the base expects it (the jaws' 28.7 of bit assumed), so the base's shelf moves back once the idea is accepted.
 
-  py -3.12 -m src.drill_socket          sizes and checks
+  python3.12 -m src.drill_socket          sizes and checks
 """
 from __future__ import annotations
 

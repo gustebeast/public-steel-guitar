@@ -14,7 +14,7 @@ belt-drive instrument is at the git tag v1-instrument. The main modules:
                     per-part STEPs and the web viewer's model, runs the gates.
 
 Run from the repo root:
-  py -3.12 -m src.build              # build all parts + the viewer's model
-  py -3.12 -m src.build --part NAME  # build one part (fast iteration)
-  py -3.12 -m src.build --list       # list part names
+  python3.12 -m src.build              # build all parts + the viewer's model
+  python3.12 -m src.build --part NAME  # build one part (fast iteration)
+  python3.12 -m src.build --list       # list part names
 """

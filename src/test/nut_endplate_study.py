@@ -20,7 +20,7 @@ is 45 deg or a short bridge across one string slot (4.3):
     the insert's underside (see slot), bridged finger to finger at the block's end.
 
 Frame: built in the nut block's local frame (nut_flex_study's), placed at AT. Run:
-    PYTHONPATH=. py -3.12 src/test/nut_endplate_study.py        (checks, STEP for print_check)
+    PYTHONPATH=. python3.12 src/test/nut_endplate_study.py        (checks, STEP for print_check)
 """
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
 """FLOATING MATERIAL: points on a part that the printer is asked to start in mid-air.
 
-  py -3.12 -m tools.check_floating                 # every part that declares an up
-  py -3.12 -m tools.check_floating --only fixed_tenon
-  py -3.12 -m tools.check_floating --min-height 1.0
+  python3.12 -m tools.check_floating                 # every part that declares an up
+  python3.12 -m tools.check_floating --only fixed_tenon
+  python3.12 -m tools.check_floating --min-height 1.0
 
 WHY THIS EXISTS, AND WHY `check_ceilings` CANNOT DO IT. That checker tests FACE
 NORMALS: a flat roof is a planar face pointing down the build axis, and finding it

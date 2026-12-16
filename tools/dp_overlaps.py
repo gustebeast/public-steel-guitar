@@ -1,5 +1,5 @@
 """The drill press's whole-assembly overlap gate (cadkit overlap_check): every setup, at both ends
-of the stroke.  py -3.12 tools/dp_overlaps.py"""
+of the stroke.  python3.12 tools/dp_overlaps.py"""
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from cadkit.overlap_check import run

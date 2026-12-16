@@ -21,7 +21,7 @@ It reads the parts as they were BUILT (the scratch cache: your own, else the lea
 pose the assembly draws them. A screw that is only turned with a part slid out (a leg in its
 service position, a nut lowered) shows as blocked here; read the obstacle and decide.
 
-    py -3.12 tools/check_key_access.py [--only SUBSTR[,SUBSTR]] [--verbose]
+    python3.12 tools/check_key_access.py [--only SUBSTR[,SUBSTR]] [--verbose]
 """
 
 from __future__ import annotations

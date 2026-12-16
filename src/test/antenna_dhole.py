@@ -10,8 +10,8 @@ The coupon is the body itself -- kept(direct_bench._body) intersected with a box
 cheeks and the floor under them -- so it cannot drift from the instrument (cadkit AGENTS.md: share the
 real geometry). Printed as the body prints: its -X face on the bed, -X -> +X, PETG-GF on the 0.8.
 
-    py -3.12 -m src.test.antenna_dhole            # sizes and the fit over the bulkhead's thread
-    py -3.12 -m src.test.antenna_dhole --export   # ...and write src/test/test_antenna_dhole.step
+    python3.12 -m src.test.antenna_dhole            # sizes and the fit over the bulkhead's thread
+    python3.12 -m src.test.antenna_dhole --export   # ...and write src/test/test_antenna_dhole.step
 
 THE TEST: the bridge's underside (the -X face round the hole) flat, the slot and square open. Push
 the bulkhead through from +X, flat up. It should pass the hole

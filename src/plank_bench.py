@@ -35,7 +35,7 @@ left its room ceiling cantilevered round the holes through it, which print_check
 span read as a 7.4 bridge. Built -X the room, the lane and the rail run along the build and every
 Z bore is a teardrop, exactly screw_rail's. PETG-GF. No tee dummy: the real tee board holds the motor down.
 
-    py -3.12 -m src.plank_bench      --queue  -> queues each print in step_files/
+    python3.12 -m src.plank_bench      --queue  -> queues each print in step_files/
 """
 
 from __future__ import annotations

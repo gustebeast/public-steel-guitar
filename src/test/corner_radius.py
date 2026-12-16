@@ -1,7 +1,7 @@
 """CORNER RADIUS FINDER: what is the sharpest corner the printer actually makes?
 
-    py -3.12 -m src.test.corner_radius            # the table: what each number is
-    py -3.12 -m src.test.corner_radius --export   # ...and queue the plates in step_files/ to print
+    python3.12 -m src.test.corner_radius            # the table: what each number is
+    python3.12 -m src.test.corner_radius --export   # ...and queue the plates in step_files/ to print
 
 The user's idea (2026-10-14), before the next joint round: the same shape printed over
 and over with its corners drawn at a growing radius. A drawn right angle prints with
