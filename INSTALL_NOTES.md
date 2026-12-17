@@ -3849,6 +3849,14 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
 
+## Plug: thin walls that printed with slits (2026-12-17)
+
+String 6's plug printed with five full-height slits. Each was the end of a 0.9 mm wall laid as a short stroke of its own, starting and stopping at the same spot on every layer.
+
+- **Tube round the leadscrew:** two beads all round, 13.2 mm across (was 11.8).
+- **Tie ears next to another string's plug** (strings 2, 4, 5, 6, 7 and both of 8's): the insert's bore has a 3.6 mm slot on the neighbour's side. Put the insert in from the spring's end as before; it sits on the same floor and cannot come out through the slot.
+- The wood bench uses the instrument's plug. Still 0.8 nozzle. Old plugs without slits are fine to keep.
+
 ## Plug and collar: one diameter; lining the two ends up on the spring (2026-12-17)
 
 - **One OD:** the plug's and the collar's stop flange is now as round as the grip, two beads (1.6 mm) past the spring: 19.3 mm (was 22.45). Nothing needed the step. Threads, lengths and screws are unchanged, so old and new parts mix and the same spring jig fits both.

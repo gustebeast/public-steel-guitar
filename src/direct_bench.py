@@ -496,15 +496,15 @@ LEAD_PAST = 0.3
 # At the least: the wall (~1 MPa of hoop from the spring's 115 N on two beads). At the most: the collar's guide rod,
 # r 13.3. The stack's inserts reach r 10.75 and have their own bumps, whatever this is.
 STOP_D, STOP_T = SLEEVE_OD, 2.0
-# THE NECK'S WALL IS TWO BEADS (user's bench, 2026-12-17: string 6's printed with slits down it). It was as round as
-# the spring's bore (11.8), 0.9 round the screw's way: one bead, which parted wherever it met an ear's.
-PLUG_NECK_D = SCREW_CLR + 2 * D.MIN_WALL_2P          # 13.2
 R_COIL = (SPRING_OD - SPRING_WIRE) / 2              # 8.37: the wire's centre
 SEAT_D = 2 * (R_COIL - post_in(POST_GROOVE_C))     # the posts' widest crests (the collar's)
 PLUG_GAP = 4.5                                      # the plug's flange off the plate: with the
                                                     # flange the ears' 6.5 (an M4 insert's 5 and
                                                     # the bolt's tip past it)
 SCREW_CLR = 10.0                                    # the plug's and collar's holes round the Ø8 screw
+# THE NECK'S WALL IS TWO BEADS (user's bench, 2026-12-17: string 6's printed with slits down it). It was as round as
+# the spring's bore (11.8), 0.9 round the screw's way: one bead, which parted wherever it met an ear's.
+PLUG_NECK_D = SCREW_CLR + 2 * D.MIN_WALL_2P          # 13.2
 # THE GRIP IS ONE PART WITH ITS PLUG OR COLLAR (user, 2026-11-17): the sleeves and their M3
 # locks are gone. The spring's two ends are one helix in two fixed threads, so it can only turn
 # by walking deeper into one end, and it bottoms there (under half a turn when the collar's
@@ -1953,44 +1953,57 @@ def _anchor_plug_thread(i: int, bench: bool = False) -> cq.Workplane:
 # nearest OTHER plug, probed 2026-11-17 on PLUG_EAR_HW bosses (tie_offsets' order); a boss takes
 # all but PLUG_EAR_GAP of it, up to two beads round the pocket. Strings 4-8's upper bosses
 # (and string 2's) sit 0.1-0.45 off their neighbour's plug, so they keep one bead: only moving
-# the ties would make room there. The overlap gate checks the result.
+# the ties would make room there. The overlap gate checks the result. Probed again 2026-12-17 (one OD, the
+# 13.2 neck): string 9's lower boss is free, string 8's has 3.84; the rest within 0.1.
 _PLUG_EAR_ROOM = {0: (4.94, 5.43), 1: (3.65, 10.66), 2: (7.08, 19.92), 3: (3.40, 5.66),
-                  4: (3.60, 5.35), 5: (3.60, 13.08), 6: (3.33, 7.03), 7: (3.33, 3.55),
-                  8: (5.65, 4.1), 9: (25.59, 11.31)}
+                  4: (3.60, 5.35), 5: (3.60, 13.08), 6: (3.33, 7.03), 7: (3.33, 3.84),
+                  8: (5.37, 25.91), 9: (25.59, 11.31)}
 PLUG_EAR_HW_MAX = INS_HEAT_D / 2 + 2 * D.BEAD       # 4.0: two beads round the pocket
 PLUG_EAR_GAP = 0.3                                  # left to the neighbouring plug
 
 
 def plug_ear_hw(i: int) -> tuple:
     """String i's two tie bosses' half-widths (tie_offsets' order): as much of their room as
-    PLUG_EAR_GAP leaves, between one bead (PLUG_EAR_HW) and two (PLUG_EAR_HW_MAX)."""
+    PLUG_EAR_GAP leaves, between one bead (PLUG_EAR_HW) and two (PLUG_EAR_HW_MAX). The
+    bench's plug gets the same ears: it has no neighbour, but it is there to test the instrument's (user, 2026-12-17)."""
     return tuple(max(PLUG_EAR_HW, min(PLUG_EAR_HW_MAX, r - PLUG_EAR_GAP)) for r in _PLUG_EAR_ROOM[i])
 
 
-# ... AND A NARROW BOSS STILL GROWS ON ITS FREE SIDES (user, 2026-11-17: "if we could widen just the
-# sides it would help" -- the slicer dropped the one-bead wall at the sides). Only the half facing
-# the neighbouring plug has to stay narrow: the rest of the boss goes to two beads. The neighbour's
-# direction from the boss's axis (deg, +Y toward +Z, as at_ang), probed 2026-11-17 on the plugs as
-# built; the half-plane through the boss's axis keeps every new point at least the room away from a
-# flat neighbour. Keyed by tie_offsets' order; every narrow boss must be listed.
-_PLUG_EAR_NEIGHBOUR = {1: {0: 46.0}, 3: {0: -118.0}, 4: {0: 46.0}, 5: {0: 46.0}, 6: {0: -118.0},
-                       7: {0: -118.0, 1: 55.0}, 8: {1: 270.0}}
+# ... AND A NARROW BOSS IS A WHOLE TWO-BEAD BOSS WITH ITS NEIGHBOUR'S SIDE FLATTENED (2026-12-17). The sides went to
+# two beads on 2026-11-17 and left 0.9 round the insert on the neighbour's side: a lone bead 4.3 long, its own
+# stroke, starting and stopping at the same two spots every layer, and the user's print had a slit there. Two bosses
+# 6.91 apart have no room for two walls between two inserts, so THE INSERT'S BORE IS OPEN ON THAT SIDE: a SLOT,
+# EAR_SLOT wide, where the wall would be under two beads. The insert is held round ~260 deg (it is a nut on the
+# floor: the bore only keeps it from turning) and is wider (4.7) than the slot. The floor under it keeps its whole ring, flattened at
+# plug_ear_hw (1.3 or more round the screw). The neighbour's direction from the boss's axis (deg, +Y toward +Z, as
+# at_ang): 47 / -133 its boss, -118 its web. Keyed by tie_offsets' order; every narrow boss must be listed.
+_PLUG_EAR_NEIGHBOUR = {1: {0: (47.0,)}, 3: {0: (-133.0, -118.0)}, 4: {0: (47.0,)}, 5: {0: (47.0,)},
+                       6: {0: (-133.0, -118.0)}, 7: {0: (-133.0, -118.0), 1: (55.0,)}}
+EAR_SLOT = 3.6
+assert PLUG_EAR_HW - math.sqrt((INS_HEAT_D / 2) ** 2 - (EAR_SLOT / 2) ** 2) >= 2 * D.BEAD - 0.01, "thin beside the slot"
+assert EAR_SLOT <= INS.insert_od - 1.0, "the insert would come out through the slot"
 
 
-def _ear_sides(i: int, x0: float, x1: float):
-    """String i's narrow bosses grown to PLUG_EAR_HW_MAX on the side away from their neighbour."""
-    y, z = y_of(i), za(i)
-    out = None
+def _ear_beyond(i: int, k: int, n: float, d: float, x0: float, x1: float, w: float) -> cq.Workplane:
+    """What lies more than `d` from tie boss k's axis toward `n`, x0..x1, `w` wide: the neighbour's side."""
+    dy, dz = tie_offsets(i)[k]
+    return (box_at(x1 - x0, 6.0, w, x=(x0 + x1) / 2, y=d + 3.0, z=0)
+            .rotate((0, 0, 0), (1, 0, 0), n).translate((0, y_of(i) + dy, za(i) + dz)))
+
+
+def _plug_ears(i: int, x0: float, x1: float) -> cq.Workplane:
+    """The plug's two ears: each web as wide as its room (plug_ear_hw), each boss two beads round the insert, a
+    narrow one flattened toward its neighbour."""
+    out = _ears(i, x0, x1, plug_ear_hw(i))
     for k, ((dy, dz), hw) in enumerate(zip(tie_offsets(i), plug_ear_hw(i))):
-        n = _PLUG_EAR_NEIGHBOUR.get(i, {}).get(k)
-        assert (n is None) == (hw >= PLUG_EAR_HW_MAX - 1e-6), (i, k, "a narrow boss needs its neighbour")
-        if n is None:
+        ns = _PLUG_EAR_NEIGHBOUR.get(i, {}).get(k)
+        assert (ns is None) == (hw >= PLUG_EAR_HW_MAX - 1e-6), (i, k, "a narrow boss needs its neighbour")
+        if ns is None:
             continue
-        w = 2 * PLUG_EAR_HW_MAX + 2
-        half = (box_at(x1 - x0, w, w / 2, x=(x0 + x1) / 2, y=0, z=-w / 4)      # the side away from +Z ...
-                .rotate((0, 0, 0), (1, 0, 0), n - 90).translate((0, y + dy, z + dz)))   # ... turned to n
-        s = cyl_x(2 * PLUG_EAR_HW_MAX, x1 - x0, x0, y=y + dy, z=z + dz).intersect(half)
-        out = s if out is None else out.union(s)
+        b = cyl_x(2 * PLUG_EAR_HW_MAX, x1 - x0, x0, y=y_of(i) + dy, z=za(i) + dz)
+        for n in ns:
+            b = b.cut(_ear_beyond(i, k, n, hw, x0 - 1, x1 + 1, 2 * PLUG_EAR_HW_MAX + 1.0))
+        out = out.union(b)
     return out
 
 
@@ -2019,9 +2032,7 @@ def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
     # the insert because it grips and makes it easier to tighten"): the floor, then the drop-in bore
     # round the insert, and nothing past it. The bench keeps its heat-sets and its bosses' length.
     e1 = f1 if bench else min(f1, a0 + PLUG_INS_FLOOR + INS.insert_l)
-    out = out.union(_ears(i, a0, e1, plug_ear_hw(i)))
-    sides = _ear_sides(i, a0, e1)                                                   # ... their free sides
-    out = out.union(sides) if sides is not None else out
+    out = out.union(_plug_ears(i, a0, e1))
     out = out.union(_post(i, spring_span(0.0, i)[0], 0.0, SCREW_CLR, POST_GROOVE_P))  # threaded post
     out = out.union(_wall_plug(i))                                                  # outer wall
     # the guide rod's -X SEAT: a boss at GUIDE_R on the plate, its web back to the neck -- FROM THE
@@ -2044,6 +2055,8 @@ def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
         out = out.cut(fitted_insert_cutter(INS, (x_end + 0.01, y + ty, z + tz), (-1.0, 0.0, 0.0),
                                            HEAT_SET, depth=x_end + 0.01 - xi, overshoot=1.0,
                                            print_up=PLUG_UP, roof=False))
+    for k, ns in (() if bench else _PLUG_EAR_NEIGHBOUR.get(i, {}).items()):         # a narrow boss's bore: its
+        out = out.cut(_ear_beyond(i, k, ns[0], 0.0, xi, e1 + 1.0, EAR_SLOT))        # slot toward its neighbour
     for ty, tz in (tie_offsets(i) if bench else ()):   # the BENCH's: heat-set flush in the -X face,
         out = out.cut(fitted_insert_cutter(INS, (a0, y + ty, z + tz), (1.0, 0.0, 0.0), HEAT_SET,  # M3 x 30
                                            depth=INS_POCKET_L, overshoot=1.0, print_up=PLUG_UP))

@@ -1,7 +1,8 @@
 """The plug, the collar, the spring and the spring jig of one string, in this worktree's viewer tab:
     python3.12 -m src.spring_ends_view
 At the origin's string: as assembled with the jig on (nut at T_TIP). 60 toward -Y: the same without the jig.
-120 toward -Y: the plug and the collar alone, slid apart."""
+120 toward -Y: the plug and the collar alone. 90 toward +Y: string 6's plug beside string 8's, its neighbour, as they
+sit in the instrument (the slotted ears face each other)."""
 import pathlib
 from src import direct_bench as DB, spring_gauge as G
 from cadkit.web import show
@@ -27,4 +28,6 @@ for tag, dy in (("with_jig", 0.0), ("no_jig", -60.0)):
 add("jig", "on", 0.0, 0.0, G.placed(I))
 add("plug", "alone", 0.0, -120.0)
 add("collar", "alone", 0.0, -120.0)
-print(show(parts, root=ROOT, title="Spring ends, one OD (19.3): with the jig / without it / plug and collar alone"))
+add("plug", "s6_by_s8", 0.0, 90.0)
+parts.append(("plug_s8_by_s6", made_of(placed(DB._anchor_plug(7), lambda q: q.translate((0, 90.0, 0))), "petg-gf"), (0.23, 0.48, 0.84)))
+print(show(parts, root=ROOT, title="Spring ends, one OD (19.3): with the jig / without it / plug and collar alone / plugs 6 and 8 side by side"))
