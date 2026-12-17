@@ -3863,16 +3863,14 @@ String 6's plug printed with five full-height slits. Each was the end of a 0.9 m
 - **Lining the ends up:** screw both ends home, then unscrew them until the guide-rod tab lines up with the plug. Share it between the two ends. At most one full turn in all is ever needed: one turn is 2.03 mm of spring and about 4.6 N less pull (of 115), which the tuning absorbs.
 - **Why they do not line up by themselves:** a whole turn is only 2.03 mm of length, so 0.1 mm of wire or cut length over the 40 coils is 18 degrees. How the spring lies in the saw jig's trough makes no difference.
 
-## Spring jig (the "spring gauge") goes on from the side, bears on two rings each end (2026-12-17)
+## Spring jig (the "spring gauge"): a saddle pushed straight down between the two grips (2026-12-17)
 
-Found on the bench: the jig slipped out of position. It bore on the stop flanges only above the spring, so the spring's pull tipped it off.
+The earlier jigs slipped, or had to pass the collar's bumps. This one spans only the bare coils, 66.4 mm from the end of the plug's grip to the end of the collar's. It fits plugs and collars from before and after the single diameter.
 
-- **Use:** no string on. Slide it over the spring from the -Y side, open side toward the guide rod (+Y). The collar's screw channel bump sits in the notch.
-- **Contact:** two rings at each end, the stop flange's face and the end of the grip wall, both drawn touching. **The end with the notch in its back goes on the collar**, the bump in the notch; the plug's end has no notch.
-- **In the instrument** (a neighbour or a second guide rod blocks the side): pull the nut to the open end of its travel, lower the jig open side DOWN over the bare coils (92.9 mm of them, the jig is 90.7), turn it 90 degrees so the open side faces +Y, slide it over the plug's grip wall to its flange, and let the collar come in. Clear of every rod on strings 6 and 10.
-- **Snap:** a small lip inside each prong clicks past the grip wall (0.15 mm a side); seated, it does not touch.
-- **Length unchanged:** 90.75 mm, flange to flange, the nut 0.5 mm past the end of its travel. The rest of the method is as before; pull it off toward -Y.
-- The mouth-down jig of 2026-12-04 is superseded: do not use it.
+- **Order in the instrument: the bottom row first (strings 3, 6, 9), then the middle (2, 5, 8), then the top (1, 4, 7, 10).** A fitted row blocks the way down to the one under it.
+- **Use, no string on:** pull the collar back, push the jig straight down over the coils, open side down, until it clicks. Let the collar come onto it.
+- Thread the screw in until it touches the keyplate, back it off half a turn, clamp the collars, pull the jig off upward. The nut then stands 0.5 mm past the end of its travel, as before.
+- **Before each use:** clear any strings or blobs off the two grip ends and the jig's ends. They are what sets the length.
 
 ## Lever v2: hook rails ready for fit coupons (2026-12-17)
 

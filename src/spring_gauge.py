@@ -1,94 +1,81 @@
 # -*- coding: utf-8 -*-
-"""THE SPRING JIG (file and part name: spring gauge): a printed U that sets each string's screw tip at assembly.
+"""THE SPRING JIG (file and part name: spring gauge): a printed saddle that sets each string's screw tip at assembly.
 
 SHOP TOOL, not a part of the instrument. The frugal spring (user, 2026-11-24: McMaster 9664K27, 29
 soft coils; direct_bench, THE FRUGAL SPRING) does not close solid anywhere near the travel, so the old
 way of setting the screw's tip -- let the spring pull the nut until its coils close, then thread the
 screw to the keyplate -- would put every nut ~45 past full raise. The gauge stands in for the closed
-coils: a U round the spring from the plug's stop flange to the collar's, as long as that span is with
+coils: a saddle on the spring from the plug's grip to the collar's, as long as that span is with
 the nut at direct_bench.T_TIP (where the old stainless spring closed, so every screw length is kept).
 
-USE (no string on): slide it over the spring FROM THE -Y SIDE, its open side toward +Y (the guide rod is on
-+Y), let the spring pull the collar onto it, thread the screw in until its tip touches the keyplate's back
-face, back it off SCREW_BACKOFF turns, clamp the collars, slide it off toward -Y. One serves every string.
-IN THE INSTRUMENT the side is blocked by the next string or, on strings 8-10, a second rod: with the nut at
-T_OPEN lower it open side down over the bare coils, turn it 90 deg, slide it along onto the plug.
+USE (no string on): pull the collar back, push it straight DOWN (-Z) over the bare coils, open side down, until it
+clicks; let the spring pull the collar onto it, thread the screw in until its tip touches the keyplate's back
+face, back it off SCREW_BACKOFF turns, clamp the collars, pull it off upward. One serves every string.
+IN THE INSTRUMENT the row above blocks the way down: fit the bottom row first (strings 3 6 9), then 2 5 8, then
+1 4 7 10 (every string's parts checked against the way up, 2026-12-17).
 
-A U, NOT A SADDLE (user, 2026-12-17: "it slips out of position"). Until then only a crown over the spring
-reached the stop flanges: every contact was over 4.7 off the axis to ONE side, so the spring's pull, on the axis,
-tipped it off. Now each end is two prongs, one over the axis and one under it, and their contact runs from the U's
-back to past the axis (check(): the axis is inside it).
+A SADDLE BETWEEN THE GRIPS (user, 2026-12-17: "would it work to install it from +z ... easier to get into place").
+It bears on the ENDS OF THE TWO GRIP WALLS and reaches no further: the collar's grip has the stack screws' bumps at
++-Y, which stopped every jig that came down over it (12-04, and the one on from -Y earlier the same day). Its
+contact runs from its back to past the axis, so the spring cannot tip it off as it did the 12-04 crown (check()).
+The grip ends are the same on parts from before and after the single OD: it fits both.
 
-TWO RINGS AT EACH END (user, 2026-12-17: "90 degree contact on both of these rings"): the stop flange's face, and
-the END of the grip wall itself. Between the grips the bore steps in to MID_ID, which clears the coils and stands
-on the walls' ends; both steps are drawn touching. The collar's grip wall also carries the stack screws' channel
-BUMPS at +-Y, outside the bore: one stands in the open side, the other in a NOTCH in the back AT THE COLLAR'S END
-ONLY. The plug has no bumps and gets the whole ring. So it goes on one way: the notched end at the collar.
-
-SINCE THE SINGLE OD (later on 2026-12-17: direct_bench.STOP_D = SLEEVE_OD) a new plug or collar has only the second
-ring; the prongs then just centre the jig and snap. The same jig, unchanged, fits old parts and new.
-
-PRINTED ON ITS BACK, the open side up: the legs are upright, the notch open to the bed.
+PRINTED ON ITS BACK, the open side up: the legs are upright.
 """
 from __future__ import annotations
+
+import math
 
 import cadquery as cq
 
 from . import dimensions as D
 from . import direct_bench as DB
 
-GAUGE_CLR = 0.35                                   # round the grip walls
-GAUGE_ID = DB.SLEEVE_OD + 2 * GAUGE_CLR            # ~19.98
-GAUGE_WALL = 2.4                                   # three beads
-GAUGE_OD = GAUGE_ID + 2 * GAUGE_WALL               # ~24.8
+GAUGE_ID = 16.4                                    # 0.26 clear of the coils (15.88); the grips' ends run 16.5 to 19.3
+GAUGE_WALL = 2 * D.BEAD                            # 1.6: covers the grip's end, and springs open for the snap
+GAUGE_OD = GAUGE_ID + 2 * GAUGE_WALL               # 19.6
 LEG = 4.8                                          # the legs run this far past the axis
-# A LIGHT SNAP (user, 2026-12-17: "going a bit beyond 90 degrees and giving it a very light snap"): a lip inside
-# each prong's end, SNAP a side narrower than the grip wall it passes; seated, it stands clear behind the wall's
-# widest line. Only on the prongs (24 of the 90.7 long): along the whole leg it would be ~4x as stiff.
+# A LIGHT SNAP (user, 2026-12-17: "giving it a very light snap"): a lip inside each leg's end, SNAP a side narrower
+# than the coils it passes; seated, it stands clear under their widest line
 SNAP = 0.15
 LIP_Y0 = 2.4                                       # where the lip starts, past the axis; 45 deg both ways
-RELIEF_L = DB.SEAT_L                               # a grip wall: the notch's length, and where the bore steps in
-MID_ID = 16.8                                      # between the grips: 0.5 clear of the coils (15.8), on the walls'
-                                                   # ends (16.5 to 19.3)
-RELIEF_H = 4.7                                     # the bumps reach 4.2 either side of the axis (measured on collar_5)
-BACK_CH = 3.4                                      # the back's corners, 45 deg
+FLOOR_HW = 5.0                                     # the back's flat, on the bed; 45 deg flats up to the round
 GAUGE_UP = (1.0, 0.0, 0.0)                         # builds -X -> +X: the floor (-X) on the bed, the open side up
 
 
 def gauge_len() -> float:
-    """Plug stop flange's +X face to the collar stop flange's -X face, the nut at T_TIP."""
-    return DB.x_collar(DB.T_TIP)[1][0] - DB.x_plug(0)[1][1]
+    """The plug's grip's end to the collar's, the nut at T_TIP."""
+    return DB.x_collar(DB.T_TIP)[1][0] - DB.x_plug(0)[1][1] - 2 * DB.SEAT_L
 
 
-assert (DB.SLEEVE_OD - MID_ID) / 2 >= 1.0, "under 1 mm of the grip's end to bear on"
-assert GAUGE_OD / 2 <= DB.GUIDE_R - DB.GUIDE_D / 2 - 0.5, "the U runs into a guide rod"
+assert GAUGE_OD >= DB.SLEEVE_OD and (DB.SLEEVE_OD - GAUGE_ID) / 2 >= 1.2, "the grips' ends are not covered"
 assert len({round(DB.x_plug(i)[1][1], 4) for i in range(DB.N)}) == 1, "the plugs differ: a gauge per string"
 
 
 def body() -> cq.Workplane:
-    """The U, the spring's axis along +Z from z 0 to gauge_len(), its back at -X and its open side at +X."""
+    """The saddle, the spring's axis along +Z from z 0 to gauge_len(), its back at -X and its open side at +X."""
     L, R, r = gauge_len(), GAUGE_OD / 2, GAUGE_ID / 2
-    w = (cq.Workplane("XY").polyline([(-R, -R + BACK_CH), (-R + BACK_CH, -R), (LEG, -R), (LEG, R), (-R + BACK_CH, R),
-                                      (-R, R - BACK_CH)]).close().extrude(L))
-    for q, z0, h in ((MID_ID / 2, 0.0, L), (r, 0.0, RELIEF_L), (r, L - RELIEF_L, RELIEF_L)):
-        w = w.cut(cq.Workplane("XY", origin=(0, 0, z0)).moveTo(LEG + 1, -q).lineTo(0, -q)
-                  .threePointArc((-q, 0), (0, q)).lineTo(LEG + 1, q).close().extrude(h))
-    w = w.cut(cq.Workplane("XY").box(R + 1, 2 * RELIEF_H, RELIEF_L + 1.0, centered=(False, True, False))
-              .translate((-R - 1, 0, L - RELIEF_L)))  # the notch, the collar's end
-    h = DB.SLEEVE_OD / 2 - SNAP                     # the lip's inner face, off the axis
+    c = R / math.sqrt(2.0)                           # the round's 45 deg points; flats from there to the back
+    w = (cq.Workplane("XY").polyline([(-R, -FLOOR_HW), (-R, FLOOR_HW), (-R + (c - FLOOR_HW), c), (-c, c), (0, 0), (-c, -c),
+                                      (-R + (c - FLOOR_HW), -c)]).close().extrude(L))
+    w = w.union(cq.Workplane("XY").circle(R).extrude(L).intersect(
+        cq.Workplane("XY").box(R, 2 * R, L, centered=(False, True, False)).translate((-R, 0, 0))))
+    w = w.union(cq.Workplane("XY").box(LEG, 2 * R, L, centered=(False, True, False)))
+    w = w.cut(cq.Workplane("XY").moveTo(LEG + 1, -r).lineTo(0, -r).threePointArc((-r, 0), (0, r)).lineTo(LEG + 1, r)
+              .close().extrude(L))
+    h = DB.SPRING_OD / 2 - SNAP                      # the lip's inner face, off the axis
     d = r - h
-    for z0 in (0.0, L - RELIEF_L):
-        for s in (1, -1):
-            w = w.union(cq.Workplane("XY", origin=(0, 0, z0)).polyline([
-                (LIP_Y0, s * (r + 0.5)), (LIP_Y0, s * r), (LIP_Y0 + d, s * h), (LEG - d, s * h), (LEG, s * r),
-                (LEG, s * (r + 0.5))]).close().extrude(RELIEF_L))
+    for s in (1, -1):
+        w = w.union(cq.Workplane("XY").polyline([
+            (LIP_Y0, s * (r + 0.5)), (LIP_Y0, s * r), (LIP_Y0 + d, s * h), (LEG - d, s * h), (LEG, s * r),
+            (LEG, s * (r + 0.5))]).close().extrude(L))
     return w
 
 
-def placed(i: int, out: float = 0.0) -> cq.Workplane:
-    """Where it is used on string i: plug's stop flange to collar's, on from the -Y side; `out` pulled off it."""
-    return (body().rotate((0, 0, 0), (0, 1, 0), 90.0).rotate((0, 0, 0), (1, 0, 0), 90.0)
-            .translate((DB.x_plug(i)[1][1], DB.y_of(i) - out, DB.za(i))))
+def placed(i: int, up: float = 0.0) -> cq.Workplane:
+    """Where it is used on string i: between the two grips, open side down; `up` lifted off it."""
+    return (body().rotate((0, 0, 0), (0, 1, 0), 90.0)
+            .translate((DB.x_plug(i)[2][1], DB.y_of(i), DB.za(i) + up)))
 
 
 def _vol(w) -> float:
@@ -96,31 +83,25 @@ def _vol(w) -> float:
 
 
 def check(i: int = 5) -> bool:
-    """On string i, the nut at T_TIP: it seats, it slides off toward -Y, and it bears all round the axis."""
+    """On string i, the nut at T_TIP: it seats, it lifts straight off, and it bears all round the axis. (The spring
+    is a tube in the model: the lips pass it with SNAP a side to spare short of the click.)"""
     ps = {n: w for n, w in DB.string_parts(i, DB.T_TIP, raw=True) if not n.startswith(("motor", "string"))}
     ok = True
-    for out in (0.0, 3.0, 8.0, 14.0, 20.0, 26.0):
-        g = placed(i, out)
+    for up in (0.0, 4.0, 8.0, 14.0, 20.0, 26.0):
+        g = placed(i, up)
         hit = {n: round(v, 2) for n, v in ((n, _vol(g.intersect(w))) for n, w in ps.items()) if v > 1e-3}
-        snap = 0.0 < out < 10.0                     # the lips ride over the grip walls here, SNAP a side
-        ok &= not hit or (snap and all(n.startswith(("plug", "collar_%d" % i)) for n in hit))
-        print("  pulled %4.1f: %s" % (out, hit or "clear"))
-    for n, w in ps.items():
-        if n.startswith(("plug", "collar_%d" % i)):
-            side = -1 if n.startswith("plug") else 1
-            q = placed(i).translate((0.05 * side, 0, 0)).intersect(w)
-            y, z = DB.y_of(i), DB.za(i)
-            xf = DB.x_plug(i)[1][1] if side < 0 else DB.x_collar(DB.T_TIP)[1][0]
-            for ring, x in ((("flange", xf),) if DB.STOP_D > GAUGE_ID + 1 else ()) + (("grip end", xf - side * DB.SEAT_L),):
-                vs = [v for v in q.solids().vals() if abs(v.Center().x - x) < 0.5]
-                bb = [v.BoundingBox() for v in vs]
-                good = bool(bb) and min(b.ymin for b in bb) < y - 1 and max(b.ymax for b in bb) > y + 1 and \
-                    min(b.zmin for b in bb) < z - 1 and max(b.zmax for b in bb) > z + 1
-                ok &= good
-                print("  %s %s: %s%s" % (n, ring, "%.1f mm2, y %.1f..%.1f z %.1f..%.1f off the axis" % (
-                    sum(v.Volume() for v in vs) / 0.05, min(b.ymin for b in bb) - y, max(b.ymax for b in bb) - y,
-                    min(b.zmin for b in bb) - z, max(b.zmax for b in bb) - z) if bb else "no contact",
-                    "" if good else "  <-- tips"))
+        ok &= not hit or (0.0 < up < 10.0 and set(hit) == {"spring_%d" % i})
+        print("  up %4.1f: %s" % (up, hit or "clear"))
+    y, z = DB.y_of(i), DB.za(i)
+    for n, side in (("plug_%d" % i, -1), ("collar_%d" % i, 1)):
+        q = placed(i).translate((0.05 * side, 0, 0)).intersect(ps[n])
+        bb = [v.BoundingBox() for v in q.solids().vals()]
+        good = bool(bb) and min(b.ymin for b in bb) < y - 1 and max(b.ymax for b in bb) > y + 1 and \
+            min(b.zmin for b in bb) < z - 1 and max(b.zmax for b in bb) > z + 1
+        ok &= good
+        print("  bears on %s: %s%s" % (n, "%.1f mm2, y %.1f..%.1f z %.1f..%.1f off the axis" % (
+            _vol(q) / 0.05, min(b.ymin for b in bb) - y, max(b.ymax for b in bb) - y,
+            min(b.zmin for b in bb) - z, max(b.zmax for b in bb) - z) if bb else "no contact", "" if good else "  <-- tips"))
     return ok
 
 
