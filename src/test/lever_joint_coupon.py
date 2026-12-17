@@ -1,7 +1,7 @@
 """THE LEVER JOINT'S FIT COUPONS (user, 2026-12-17): "a set of short mortise and tenons aimed at narrowing down the
 right joint size with minimal plastic. We can use that to inform a long version, then finally a multi joint version."
 
-SET 2, TWO JOINTS AT ONCE. Set 1's single rails could not be judged: "they tilt too easily as a single" (user,
+SET 3, THE LONG HOOK (lever_v2.JOINT_B 3.2, was 2.0), on set 2's pieces: TWO JOINTS AT ONCE. Set 1's single rails could not be judged: "they tilt too easily as a single" (user,
 2026-12-17), "also there is unnecessary plastic on the base of the tenon. Just need 1.6mm". So each tenon part is a
 1.6 plate with TWO rails SPAN apart, the standard lever's own spacing, and the strip of the body's floor has its
 clearances TWICE, SPAN apart: wherever the plate goes in, both its rails are in slots of one clearance.
@@ -31,9 +31,9 @@ LEN = 20.0                                   # along the slot: the other way a s
 FLOOR = 4.8                                  # the body's floor
 SPAN = 2 * L.JOINT_Y                         # 30: the standard lever's two rails
 PITCH = SPAN / len(SLOT_C)
-END = 5.4                                    # the strip past its end slots' centres
+END = 6.0                                    # the strip past its end slots' centres
 BASE = 1.6                                   # the tenons' plate: two beads
-Y0, Y1 = L.JOINT_MID + L.JOINT_B - 18 * L.JOINT_LAYER, L.JOINT_MID + L.JOINT_B + 4 * L.JOINT_LAYER
+Y0, Y1 = L.JOINT_MID + L.JOINT_B - 21 * L.JOINT_LAYER, L.JOINT_MID + L.JOINT_B + 4 * L.JOINT_LAYER
 #                                              the plate past its rails: plate V's bed is whole layers under its hooks' ends
 CUT = 4.0                                    # plate V's corner
 
@@ -65,8 +65,8 @@ def rails(vert: bool) -> cq.Workplane:
 
 
 def plate() -> list:
-    return [("joint_strip_2", strip(), ALONG, "petg-gf"), ("rails_k_square", rails(False), ALONG, "petg-gf"),
-            ("rails_v_cut_corner", rails(True), ACROSS, "petg-gf")]
+    return [("joint_strip_3", strip(), ALONG, "petg-gf"), ("rails_k_square_long_hook", rails(False), ALONG, "petg-gf"),
+            ("rails_v_cut_corner_long_hook", rails(True), ACROSS, "petg-gf")]
 
 
 def check() -> bool:
@@ -93,4 +93,4 @@ if __name__ == "__main__":
     if "--queue" in sys.argv:
         assert good
         from cadkit import print_queue as Q
-        print(Q.export_plate("lever-joint-2-pairs", plate(), note="lever joint fit, set 2: two rails at once; slots 1 2 3 1 2 3 = 0.25 0.35 0.45 a side, 1 at the cut corner"))
+        print(Q.export_plate("lever-joint-3-long-hook", plate(), note="lever joint fit, set 3: 3.2 hook, two rails at once; slots 1 2 3 1 2 3 = 0.25 0.35 0.45 a side, 1 at the cut corner"))

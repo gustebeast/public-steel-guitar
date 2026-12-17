@@ -313,7 +313,10 @@ JOINT_C = 0.30                               # per side, TO BE PICKED FROM THE C
                                              # fit plates of 2026-10 had 0.25 too tight for this pairing of prints,
                                              # 0.30 right for a layer-made rail in an in-layer slot and 0.33 for both in-layer
 JOINT_A = 2.5 * B                            # 2.0: the stem's wall under the hook
-JOINT_B = 2.5 * B                            # 2.0: the hook's underside, its round end included
+JOINT_B = 4 * B                              # 3.2: the hook's underside, its round end included. Was 2.0 (user, 2026-12-17: "a
+                                             # longer section for the part that actually retains along Z"): the rounds at both its
+                                             # ends left 0.5 of flat on the lip, and none with the rail pushed to the ramp's side.
+                                             # Now 1.7, and 1.2. No height; the lip and the hook reach 1.6 x as far
 JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
 JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers
 JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
