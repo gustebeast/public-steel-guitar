@@ -289,7 +289,7 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 #   stem wall (A) 0 -> JOINT_A, hook underside (B) 0 -> JOINT_B, the hook's outer wall up JOINT_HOOK_H to the flat
 #   top, the top in to JOINT_TOP_IN past the stem's wall, then ONE 45 deg ramp down to the face (it is printed
 #   first on the vertical housing, which builds across its rails).
-# The slot is 2.8 + 0.15 = 2.95 deep: 1.85 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
+# The slot is 2.95 deep from the body's face: 1.85 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
 # CORNERS AS THE SLICER LAYS THEM: where the section lies IN the layers (the body, built along its slots; the
 # standard housings, built along their rails) a convex corner is the outer wall's bead turning: r = half that bead,
 # JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A CONCAVE one (under the
@@ -304,14 +304,18 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # rail's tips are concentric with it, JOINT_C off all round. The vertical housing's cannot be a round: its hook grows
 # a layer at a time, so it ends in ONE LAYER OF ONE BEAD, centred, on a square hook a layer shorter. That is only
 # true with the hook's end on a layer boundary of that housing's build: asserted in _joint_sites.
-JOINT_A = 2 * B                              # 1.6: the stem's wall under the hook
+# THE FACES STAND JOINT_C APART TOO (user, 2026-12-17: "there's 0 clearance here"): the unit's face and the body's
+# were drawn touching over their whole width. The body's face is at z = JOINT_C in the joint's frame, and the stem is
+# that much taller, so the slot's lip (1.45) and depth (2.95) are what they were.
+JOINT_C = 0.15                               # per side: cadkit's PETG-GF slide clearance, as the arrow had
+JOINT_A = 2 * B + JOINT_C                    # 1.75: the stem's wall under the hook
 JOINT_B = 2.5 * B                            # 2.0: the hook's underside, its round end included
 JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
 JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers, so the roof keeps 1.85
 JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
-JOINT_H = JOINT_A + JOINT_HOOK_H             # 2.8: the rail's height
-JOINT_C = 0.15                               # per side: cadkit's PETG-GF slide clearance, as the arrow had
-JOINT_INNER_R = 0.75                         # the standard rails' concave corners: two, and 0.1 of flat, up the stem wall
+JOINT_H = JOINT_A + JOINT_HOOK_H             # 2.95: the rail's height
+JOINT_MID = 0.6                              # the stem's wall, from the site's centre line
+JOINT_INNER_R = 0.75                         # the standard rails' concave corners: two, and 0.25 of flat, up the stem wall
 JOINT_LIP_R = JOINT_INNER_R - JOINT_C        # 0.6: the slot's convex corners, which stand in them
 JOINT_POCKET_R = 0.7                         # the slot's concave corners, round the hook's tips: two, in its 1.5 pocket
 JOINT_CORNER_R = JOINT_POCKET_R - JOINT_C    # 0.55: the standard rails' convex corners, concentric with them
@@ -334,8 +338,8 @@ def _joint_pts(c: float, below: float, wide: float) -> list:
     yt = -JOINT_TOP_IN - c * (math.sqrt(2) - 1)         # the top's ramp end
     yf = -JOINT_TOP_IN - JOINT_H - c * math.sqrt(2)     # the ramp's foot on the face
     yr = JOINT_B + c
-    return [(yr + wide, -below), (yr + wide, 0.0), (c, 0.0), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
-            (yt, JOINT_H + c), (yf, 0.0), (yf - wide, 0.0), (yf - wide, -below)]
+    return [(yr + wide, -below), (yr + wide, c), (c, c), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
+            (yt, JOINT_H + c), (yf + c, c), (yf - wide, c), (yf - wide, -below)]
 
 
 def _joint_half(length: float, mortise: bool, layered: bool = True) -> cq.Workplane:
@@ -360,7 +364,7 @@ def _joint_half(length: float, mortise: bool, layered: bool = True) -> cq.Workpl
         y0, y1 = -JOINT_TOP_IN - JOINT_H, JOINT_B
         w = w.intersect(box_at(length + 2, y1 - y0, JOINT_H + JOINT_ROOT + 2, x=length / 2, y=(y0 + y1) / 2,
                                z=(JOINT_H - JOINT_ROOT) / 2))
-    return w.translate((0, JOINT_TOP_IN / 2 + JOINT_H / 2 - JOINT_B / 2, 0))
+    return w.translate((0, JOINT_MID, 0))
 
 
 def _joint_sites(vert: bool) -> list:
@@ -368,7 +372,7 @@ def _joint_sites(vert: bool) -> list:
     the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player)."""
     if vert:
         for xc in JOINT_VERT_X:                            # the hook's end, up its build from X_LANE0: whole layers
-            up = (xc + JOINT_TOP_IN / 2 + JOINT_H / 2 + JOINT_B / 2 - X_LANE0) / JOINT_LAYER
+            up = (xc + JOINT_MID + JOINT_B - X_LANE0) / JOINT_LAYER
             assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
         return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
                 for xc in JOINT_VERT_X]
@@ -390,7 +394,8 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     w = None
     for length, place in _joint_sites(vert):
         bb = _joint_half(length, False).val().BoundingBox()
-        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + SLOT_WALL, x=length / 2, z=(JOINT_H + SLOT_WALL) / 2)
+        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + SLOT_WALL, x=length / 2, y=(bb.ymin + bb.ymax) / 2,
+                       z=JOINT_C + (JOINT_H + SLOT_WALL) / 2)
         r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
     return w.translate(shift)
@@ -404,8 +409,10 @@ def joint_coupon() -> dict:
     as thick as the body's with the slot in it, built along the slot as the body is, and a strip with the rail on
     it, built ACROSS the rail as the vertical housing is (the hard case; a standard housing's rail prints any way).
     Each as it lies in the joint's frame, with the direction it is built in."""
-    w = _joint_half(COUPON_L, False).val().BoundingBox().ylen + 2 * SLOT_WALL
-    slot = box_at(COUPON_L, w, COUPON_FLOOR, x=COUPON_L / 2, z=COUPON_FLOOR / 2).cut(
+    half = _joint_half(COUPON_L, False).val().BoundingBox().ylen / 2 + SLOT_WALL
+    tip = JOINT_MID + JOINT_B                          # the rail's bed is whole layers under its hook's end, as the housing's is
+    w = 2 * (math.ceil((half + tip) / JOINT_LAYER) * JOINT_LAYER - tip)
+    slot = box_at(COUPON_L, w, COUPON_FLOOR, x=COUPON_L / 2, z=JOINT_C + COUPON_FLOOR / 2).cut(
         _joint_half(COUPON_L + 2.0, True).translate((-1.0, 0, 0)))
     rail = box_at(COUPON_L, w, 4 * B, x=COUPON_L / 2, z=-2 * B).union(_joint_half(COUPON_L, False, False))
     return {"lv_joint_slot": (slot, (1.0, 0.0, 0.0)), "lv_joint_rail": (rail, (0.0, 1.0, 0.0))}

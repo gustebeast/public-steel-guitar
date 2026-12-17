@@ -3855,6 +3855,7 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - The hook reaches 2.0 mm under the slot's lip (was 1.6). The rails are 5.2 mm across (were 4.8).
 - Vertical lever rails print across the layers, so they stay square; their hook ends in one 0.4 mm layer, 0.8 mm high, instead of a round.
 - Body slots: the lip is rounded r 0.6, the inner corners r 0.7. Depth 2.95 and sliding fit 0.15 a side unchanged. Every lever still fits every slot.
+- The housing's top face and the body stand 0.15 apart beside the rails (were touching); the rails are 2.95 tall (were 2.8) to make the room. Slide a unit on and let it hang: it has 0.3 of up and down play, 0.15 each way.
 - Not printed yet. Checked against Bambu Studio's sliced beads: rails and slot do not touch as laid.
 
 ## Lever v2: 10 mm roller pins, wider blocks, 41 mm axle, 29 mm lever pin (2026-12-15)
