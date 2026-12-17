@@ -3849,14 +3849,12 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
 
-## Lever v2: hook rail corners rounded, hook 2.0 mm deep (2026-12-17)
+## Lever v2: hook rails ready for fit coupons (2026-12-17)
 
-- Knee lever and pedal rails: the two inner corners (under the hook, at the foot of the stem) are rounded r 0.75 and the outside ones r 0.55 (were square and r 0.41).
-- The hook reaches 2.0 mm under the slot's lip (was 1.6). The rails are 5.2 mm across (were 4.8).
-- Vertical lever rails print across the layers, so they stay square; their hook ends in one 0.4 mm layer, 0.8 mm high, instead of a round.
-- Body slots: the lip is rounded r 0.6, the inner corners r 0.7. Depth 2.95 and sliding fit 0.15 a side unchanged. Every lever still fits every slot.
-- The housing's top face and the body stand 0.15 apart beside the rails (were touching); the rails are 2.95 tall (were 2.8) to make the room. Slide a unit on and let it hang: it has 0.3 of up and down play, 0.15 each way.
-- Not printed yet. Checked against Bambu Studio's sliced beads: rails and slot do not touch as laid.
+- Rails are 5.6 mm across and 3.2 tall (were 4.8 and 2.8); the hook reaches 2.0 mm (was 1.6). Every lever still fits every slot.
+- Knee lever and pedal rails: inner corners r 0.95, outside corners r 0.55. Vertical lever rails print across the layers, so they stay square; their hook ends in one 0.4 mm layer, 0.8 mm high.
+- The body's slots are 3.2 mm deep, leaving 1.6 mm of the 4.8 mm floor (was 1.85). The slot alone carries the clearance, on every face including between the housing and the body: 0.30 a side for now (was 0.15, and 0 at the face). A unit can move twice that up and down until something clamps it.
+- **The clearance is picked from coupons:** `src/test/lever_joint_coupon.py`, queued as `petg-gf-lever-joint-1-short.step`. One strip with slots 1-5 = 0.25, 0.30, 0.35, 0.40, 0.45 a side (slot 1 at the cut-off corner), a knee/pedal rail (short handle) and a vertical-lever rail (tall handle). Try both rails in every slot, from the strip's top end as printed.
 
 ## Lever v2: 10 mm roller pins, wider blocks, 41 mm axle, 29 mm lever pin (2026-12-15)
 
