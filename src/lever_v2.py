@@ -312,10 +312,13 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # THE RAIL IS FIXED AND THE SLOT TAKES THE CLEARANCE: with the rail 3.8 tall the slot is 3.8 deep from the body's face
 # whatever JOINT_C is (1.6 of the 5.4 floor over it), and the slot's lip is JOINT_A - 2 JOINT_C. So one rail of each
 # kind tries every clearance (src/test/lever_joint_coupon.py), and the pick changes only the body.
-JOINT_C = 0.30                               # per side, TO BE PICKED FROM THE COUPONS (0.30-0.40). Was cadkit's 0.15; the
+JOINT_C = 0.40                               # per side, PICKED FROM THE COUPONS (user, 2026-12-17, set 4 at 0.30 0.35 0.40: the
+                                             # standard rails "fit the medium and large clearance similarly, so I say go with the
+                                             # large clearance since we'll be extending the joint to a longer length"; the vertical
+                                             # lever's "a bit tighter but still reasonable"). Was cadkit's 0.15; the
                                              # fit plates of 2026-10 had 0.25 too tight for this pairing of prints,
                                              # 0.30 right for a layer-made rail in an in-layer slot and 0.33 for both in-layer
-JOINT_A = 2 * B + 2 * JOINT_C                # 2.2: the stem's wall under the hook: the slot's lip is two beads
+JOINT_A = 2 * B + 2 * JOINT_C                # 2.4: the stem's wall under the hook: the slot's lip is two beads
 JOINT_B = 4 * B                              # 3.2: the hook's underside, its round end included. Was 2.0 (user, 2026-12-17: "a
                                              # longer section for the part that actually retains along Z"): the rounds at both its
                                              # ends left 0.5 of flat on the lip, and none with the rail pushed to the ramp's side.
@@ -323,7 +326,7 @@ JOINT_B = 4 * B                              # 3.2: the hook's underside, its ro
 JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
 JOINT_HOOK_H = 2 * B                         # 1.6: the hook's outer wall to the flat top
 JOINT_TOP_IN = 2 * B - JOINT_HOOK_H          # 0: the flat top past the stem's wall, then the ramp: the neck is two beads
-JOINT_H = JOINT_A + JOINT_HOOK_H             # 3.8: the rail's height
+JOINT_H = JOINT_A + JOINT_HOOK_H             # 4.0: the rail's height
 JOINT_MID = 0.6                              # the stem's wall, from the site's centre line
 JOINT_INNER_R = 0.95                         # the standard rails' concave corners, up the stem wall.
                                              # The slot's convex corners, which stand in them: that less the clearance
@@ -403,15 +406,24 @@ def _joint_half(length: float, mortise: bool, layered: bool = True, c: float = J
 
 def _joint_sites(vert: bool) -> list:
     """(length, place) for each rail: `place` takes the joint's frame to the unit's. Hooks open toward the player:
-    the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player)."""
+    the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player).
+    EVERY RAIL THE UNIT HAS FACE FOR (user, 2026-12-17: "why not use the full available space to fit more"): the
+    vertical lever's comb goes on over its two cheeks, in front of the bay, short rails a cheek long; the one over the
+    lock screw's nut is on the other cheek only. The standard lever's rail on the board's cheek runs to the front."""
     if vert:
-        for xc in JOINT_VERT_X:                            # the hook's end, up its build from X_LANE0: whole layers
+        xs = [JOINT_VERT_X[0] + JOINT_PITCH * k for k in range(len(JOINT_VERT_X) + 2)]
+        for xc in xs:                                      # the hook's end, up its build from X_LANE0: whole layers
             up = (xc + JOINT_MID + JOINT_B - X_LANE0) / JOINT_LAYER
             assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
-        return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
-                for xc in JOINT_VERT_X]
-    return [(JOINT_X1 - X_END, lambda w, yc=yc: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((JOINT_X1, yc, Z_TOP)))
-            for yc in JOINT_Y]
+        assert xs[-1] + JOINT_MID + JOINT_B <= X_FRONT and abs(xs[-1] + LAND_Y - LOCK_VERT[0]) < 1e-6
+        at = lambda xc, y1: (lambda w: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, y1, -Z_BOT)))
+        cheek, k = HOUS_HW - BAY_HW, (1 if LOCK_VERT[1] > 0 else -1)
+        out = [(2 * HOUS_HW, at(xc, HOUS_HW)) for xc in JOINT_VERT_X]
+        out += [(cheek, at(xs[-2], HOUS_HW)), (cheek, at(xs[-2], -BAY_HW))]
+        return out + [(cheek, at(xs[-1], -BAY_HW if k > 0 else HOUS_HW))]
+    at = lambda x1, yc: (lambda w: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((x1, yc, Z_TOP)))
+    assert JOINT_Y[-1] - JOINT_MID - JOINT_B >= BAY_HW + B, "the board's cheek does not carry its rail"
+    return [(JOINT_X1 - X_END, at(JOINT_X1, yc)) for yc in JOINT_Y[:-1]] + [(X_FRONT - X_END, at(X_FRONT, JOINT_Y[-1]))]
 
 
 def _rails(vert: bool = False) -> cq.Workplane:
@@ -660,8 +672,12 @@ def cap(vert: bool = False) -> cq.Workplane:
     """The end block: the five adjusters' heads and the clamp's in its -X face, the tension nuts in its +X face,
     the tongue's pocket."""
     xf = X_END
-    c = _whole(x_face=xf).intersect(box_at(X_LANE0 - xf + 2, 2 * HOUS_HW + 2, Z_TOP - Z_BOT, x=(X_LANE0 + xf) / 2 - 1,
-                                           z=(Z_TOP + Z_BOT) / 2))
+    # THE STANDARD CAP CARRIES ITS LENGTH OF THE RAILS (user, 2026-12-17: "should we put the joinery on the cap as
+    # well?"): a third of their length, and the end furthest from the axle. It is built along them, as the housing is.
+    # (The vertical lever's run across the unit, none over its cap.)
+    zt = Z_TOP + (0.0 if vert else JOINT_H + 1.0)
+    c = _whole(x_face=xf).intersect(box_at(X_LANE0 - xf + 2, 2 * HOUS_HW + 2, zt - Z_BOT, x=(X_LANE0 + xf) / 2 - 1,
+                                           z=(zt + Z_BOT) / 2))
     for s in (1, -1):
         # the tongue, into the housing's pocket: the last thing built (PRINT_UP_CAP)
         y0, y1 = s * TONGUE_GAP, s * TONGUE_HW
