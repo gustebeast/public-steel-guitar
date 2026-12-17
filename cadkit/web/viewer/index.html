@@ -8,9 +8,15 @@
   <style>
     :root { color-scheme: dark; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #16181c;
-                 color: #c9ced6; font: 14px/1.4 system-ui, sans-serif; }
+                 color: #c9ced6; font: 14px/1.4 system-ui, sans-serif;
+                 -webkit-user-select: none; user-select: none; }
+    /* ONLY TEXT WORTH COPYING CAN BE SELECTED. A drag that began just off a label selected the whole page, the
+       picture with it, under one blue sheet (user, 2026-12-17). WebKit (the desktop viewer on Linux, Safari)
+       obeys the -webkit- name alone. */
+    .label, #build, #fps, #status, #sel, #readout, #projects .dir, input { -webkit-user-select: text; user-select: text; }
+    .btn, .fam { -webkit-user-select: none; user-select: none; }
     #view { position: fixed; inset: 0; }
-    .label { position: fixed; left: 16px; top: calc(14px + var(--tabs, 0px)); opacity: .9; }   /* (text that is not a button can be selected) */
+    .label { position: fixed; left: 16px; top: calc(14px + var(--tabs, 0px)); opacity: .9; }
     .label b { color: #e6eaf0; }
     .label .sub { opacity: .6; font-size: 12px; }
     #build { position: fixed; right: 16px; top: calc(14px + var(--tabs, 0px)); opacity: .5; font-variant-numeric: tabular-nums; }
@@ -29,7 +35,7 @@
     .row > .rl { font-size: 11px; opacity: .45; text-transform: uppercase;
                  letter-spacing: .06em; margin-right: 2px; }
     .pedal { min-width: 84px; padding: 6px 8px; border: 1px solid #333842;
-             border-radius: 8px; background: #1c1f25; cursor: pointer; user-select: none;
+             border-radius: 8px; background: #1c1f25; cursor: pointer;
              transition: background .08s, border-color .08s, box-shadow .08s; }
     .pedal.lever { opacity: .78; }
     .pedal:hover { border-color: #4a515c; }
@@ -53,7 +59,7 @@
              gap: 8px; align-items: flex-start; max-height: calc(100vh - 150px - var(--tabs, 0px)); }
     .bar { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn { padding: 4px 9px; border: 1px solid #333842; border-radius: 7px; background: #1c1f25;
-           cursor: pointer; user-select: none; font-size: 12px; color: #c9ced6; }
+           cursor: pointer; font-size: 12px; color: #c9ced6; }
     .btn:hover { border-color: #4a515c; }
     .btn.on { background: #23405a; border-color: #4d84b8; color: #e6eaf0; }
     .btn .k { opacity: .55; margin-left: 5px; font-size: 11px; }
@@ -103,7 +109,7 @@
     body.tabs { --tabs: 34px; }
     body.tabs #tabstrip { position: fixed; left: 0; right: 0; top: 0; height: 34px; z-index: 60;
              box-sizing: border-box; display: flex; align-items: stretch; background: #101216;
-             border-bottom: 1px solid #2a2e36; padding: 0 4px; user-select: none; }
+             border-bottom: 1px solid #2a2e36; padding: 0 4px; }
     .tab { display: flex; align-items: center; gap: 7px; min-width: 60px; max-width: 240px;
            padding: 0 6px 0 12px; margin-top: 4px; border: 1px solid transparent; border-bottom: 0;
            border-radius: 8px 8px 0 0; cursor: pointer; opacity: .62; font-size: 13px; }
@@ -1908,7 +1914,7 @@
                   bg: BACKDROP.clone().convertLinearToSRGB().toArray() };
       Object.assign(m, nat.env, { glb: nat.glb });
     }
-    for (const k in m) { m.t = 'view'; window.ipc.postMessage(JSON.stringify(m)); keptAt = 1; return true; }
+    for (const k in m) { m.t = 'view'; window.ipc.postMessage(JSON.stringify(m)); keptAt = 1; movedAt = performance.now(); return true; }
     if (keptAt === 1) keptAt = performance.now() + 400;          // the view has stopped changing:
     else if (keptAt > 1 && performance.now() > keptAt) { keptAt = 0; if (restored) keepState(); }   // keep it, once
     return false;
@@ -2307,6 +2313,18 @@
              `<text x="${(x * t).toFixed(1)}" y="${(y * t).toFixed(1)}" fill="${colour}">${name}</text></g>`;
     }).join('');
   }
+  // WEBKIT ON LINUX GIVES A PAGE ABOUT 62 FRAMES A SECOND WHATEVER THE SCREEN HAS (its clock is the screen's only
+  // where the driver lends it one; NVIDIA's does not). The picture is not the page's, so while the view moves
+  // the page goes by a timer instead and the shell draws as many views as the card can. And the glide, which
+  // three.js takes a share of at each UPDATE, is kept by the clock: what it is at 240 a second. At 62 the view
+  // trailed the hand four times as long as on the same screen on Windows (user, 2026-12-17).
+  const OWN_CLOCK = NATIVE && !/Chrome/.test(navigator.userAgent);
+  let movedAt = 0;
+  function nextTick(now) {
+    const t = performance.now();
+    if (OWN_CLOCK && quality === 3 && t - movedAt < 250) setTimeout(() => tick(performance.now()), Math.max(0, 4 - (t - now)));
+    else requestAnimationFrame(tick);
+  }
   function tick(now) {
     if (now - last > 250) stalled = true;               // a hidden tab, a load: not a slow device
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -2317,6 +2335,7 @@
       fpsT = now; fpsN = 0;
     }
     applyRig(dt);
+    if (OWN_CLOCK) controls.dampingFactor = 1 - 0.92 ** (Math.max(dt, 0.001) * 240);
     controls.update();
     axesDraw();
     if (NATIVE) { camera.updateMatrixWorld(); scene.updateMatrixWorld(); }   // no model is drawn to bring them up to date
@@ -2328,7 +2347,7 @@
     }
     renderer.info.reset();
     drawFrame();
-    requestAnimationFrame(tick);
+    nextTick(now);
   }
   // for poking at it from the console (and for the checks that drive the page)
   window.viewer = { renderer, scene, camera, controls, sec, setSection, undo, viewFrom, setQuality, get quality() { return quality; }, key, THREE,

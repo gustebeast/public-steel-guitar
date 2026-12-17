@@ -740,6 +740,15 @@ impl Renderer {
         None
     }
 
+    /// `moving_size` before any frame has been drawn in this mode: DLSS's enlarging for it is made, which is
+    /// what knows the size.
+    pub fn ready_moving(&mut self) {
+        #[cfg(feature = "dlss")]
+        if self.dlss_on {
+            self.want_up(self.moving_upscale());
+        }
+    }
+
     /// The enlarging a moving frame gets now: what is set, or more to keep floor_ms().
     pub fn moving_upscale(&self) -> Upscale {
         self.upscale.max(self.auto_up)
@@ -1257,6 +1266,13 @@ impl Renderer {
         }
         let raw = self.read(&t.guide[self.parity], &t.guide_staging);
         raw.chunks_exact(16).map(|c| (f32::from_le_bytes([c[4], c[5], c[6], c[7]]), u32::from_le_bytes([c[12], c[13], c[14], c[15]]))).collect()
+    }
+
+    /// About what one sample a pixel of the picture AT REST will take, from the moving frame just drawn.
+    pub fn rest_ms(&self, gpu_ms: f64, spf: u32) -> f64 {
+        let small = if self.small { self.moving_size() } else { None };
+        let ratio = small.map_or(1.0, |(w, h)| (self.size.0 as f64 * self.size.1 as f64) / (w as f64 * h as f64).max(1.0));
+        gpu_ms / spf.max(1) as f64 * ratio
     }
 
     /// Samples a frame follow the card: as many as fit the time a frame may take (`budget_ms`, which the
