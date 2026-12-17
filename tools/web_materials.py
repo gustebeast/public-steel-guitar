@@ -178,7 +178,7 @@ def _filament_of(name: str):
     if base in ("ui_knob", "ui_pwr_cap"):
         return "pctg-black"
     # the optical board's light comb is black (it is a light baffle) and its filter strip is a
-    # bought strip of infrared-pass acrylic, drawn as glass (src/optical_comb.py, 2026-12-02)
+    # bought strip of infrared-pass acrylic, glossy and black (src/optical_comb.py, 2026-12-17)
     if base == "optical_comb":
         return "pctg-black"
     if base == "optical_filter":

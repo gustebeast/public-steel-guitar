@@ -3,14 +3,14 @@
  "C5137034": {
   "part": "VSMB2000X01 emitter, optical D1-D10",
   "mark": "+",
-  "on_pad": "1",
+  "on_pad": "2",
   "means": "anode",
   "sent": [
-   "bottom 270"
+   "bottom 90"
   ],
-  "order": "Y48",
-  "read": "2026-12-15",
-  "by": "JLCPCB engineer's 2D picture (support email): '+' and the Pin-ID chamfer on the pad toward U3 = our pad 1, LED_K -> REVERSED. Fixed by FAB_TURN 180 (bronner 998cd5aa, now sent bottom 90); read again on the engineer's updated picture"
+  "order": "Y48 SMT026121065542",
+  "read": "2026-12-16",
+  "by": "JLCPCB placement viewer (bottom), after the engineer turned D1-D10 180 on our request: '+' on the pad toward U3 = our pad 2 (LED_A); the pin-1 dot and the Pin-ID chamfer (cathode) toward J4 = pad 1 (LED_K). Read at D1, D4, D10. Earlier reading 2026-12-15 at bottom 270: '+' on pad 1 -> reversed, fixed by FAB_TURN 180 (998cd5aa)"
  },
  "C3001848": {
   "part": "VEMD8081 photodiode, optical PD1A-PD10B",
