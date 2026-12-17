@@ -9,7 +9,8 @@ each; every rails plate goes in every one. (Set 1 was one rail, which tilted; se
     strip 2    0.35, ONE corner cut off
     strip 3    0.40, TWO corners cut off
     plate K    the knee levers' and pedals' six rails, built along them
-    plate V    the vertical lever's four, built across them, each hook ending in one bead
+    plate V    the vertical lever's four, built across them, each hook ending in one bead. It stands 32 tall on a 1.6
+               edge, so a FIN off its back holds it up (user, 2026-12-17: Bambu gave it a large brim); a handle too
 
 Each is as its real part prints, 0.8 nozzle, 0.4 layers. No relief for an elephant's foot:
 the slicer takes the first layer in by itself, and a relief on top of that left the lips too thin to be laid.
@@ -33,6 +34,7 @@ PITCH, N = L.JOINT_PITCH, len(L.JOINT_Y)
 Y1 = L.JOINT_MID + L.JOINT_B + 2 * L.JOINT_LAYER    # the plates past their end rails, and the strips past their end slots:
 Y0 = Y1 - 21 * L.JOINT_LAYER                        # whole layers under plate V's hooks' ends
 SIDE = 2.4
+FIN = (14.0, 1.6)                            # plate V's fin, off its back: at the bed, at the top. Two beads thick
 
 ALONG = PO(((0, 1, 0), -90), "built along the slot, as the body and the standard housings are")
 ACROSS = PO(((1, 0, 0), 90), "built across the rails, ramp first, as the vertical housing is")
@@ -55,6 +57,10 @@ def rails(vert: bool) -> cq.Workplane:
     w = box_at(LEN, Y1 - Y0 + (n - 1) * PITCH, BASE, x=LEN / 2, y=(Y0 + Y1 - (n - 1) * PITCH) / 2, z=-BASE / 2)
     for i in range(n):
         w = w.union(L._joint_half(LEN, False, not vert).translate((0, -i * PITCH, 0)))
+    if vert:
+        bed = Y0 - (n - 1) * PITCH
+        w = w.union(cq.Workplane("YZ", origin=(LEN / 2 - 0.8, 0, 0)).polyline(
+            [(bed, -BASE + 0.1), (bed, -BASE - FIN[0]), (Y1, -BASE - FIN[1]), (Y1, -BASE + 0.1)]).close().extrude(1.6))
     return w
 
 
