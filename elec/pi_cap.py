@@ -1,6 +1,6 @@
 """Pi cap -- the Raspberry Pi's connector board, x1.
 
-    py -3.12 elec/pi_cap.py             # -> elec/out/pi_cap.{net,board.json}
+    python3.12 elec/pi_cap.py             # -> elec/out/pi_cap.{net,board.json}
 
 WHY IT EXISTS (user, 2026-09-22). The BOM has committed for a long time to feeding the Pi
 through its GPIO HEADER rather than its USB-C port (that port is the front panel's gadget

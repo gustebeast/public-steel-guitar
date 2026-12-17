@@ -715,7 +715,7 @@ def rail_reach() -> float:
 
 def tray_slide_clear(step: float = 4.0) -> float:
     """The tray slid in from +Y along the rails, at its lowest setting: the most it ever shares with
-    the piece (mm3). Run by hand (py -3.12 -m src.deck_v2_region) -- the gate only sees it home."""
+    the piece (mm3). Run by hand (python3.12 -m src.deck_v2_region) -- the gate only sees it home."""
     # (2026-12-03: the whole way in, from clear of the piece's +Y edge. It ENTERS LOW, ENTER_DROP
     # under its resting height, to pass under the +Y tenon -- the Y-clamp boss is 0.22 too tall to
     # pass it level -- and rises to resting height before its edges reach the rails.)

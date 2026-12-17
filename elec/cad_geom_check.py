@@ -1,7 +1,7 @@
 """Does each board's CAD actually render the board that was ROUTED?
 
-    py -3.12 elec/cad_geom_check.py            # every board
-    py -3.12 elec/cad_geom_check.py optical    # one
+    python3.12 elec/cad_geom_check.py            # every board
+    python3.12 elec/cad_geom_check.py optical    # one
 
 ⚠ WHAT THIS REPLACED, AND WHY IT HAD TO. The previous version compared the CAD's
 hand-copied connector anchors with elec/<board>.py's placements -- the numbers layout is

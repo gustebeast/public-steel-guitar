@@ -10,8 +10,8 @@ A scan that asks only the pads cannot tell "nothing is here" from "nothing CAN b
 and those are opposite answers. So this asks both, always, and reports the binding
 constraint by name rather than a verdict:
 
-    py -3.12 .ins/lane.py 69.832 34.9 109.9 SAI_SCK
-    py -3.12 .ins/lane.py 69.832,70.332 34.9 109.9 SAI_SCK,SAI_FS   -- several at once
+    python3.12 .ins/lane.py 69.832 34.9 109.9 SAI_SCK
+    python3.12 .ins/lane.py 69.832,70.332 34.9 109.9 SAI_SCK,SAI_FS   -- several at once
 
 Clearance is the fab rule (0.127) plus the track's half width; the board-edge rule is
 0.300. Pads ON the named net are skipped -- they are where the lane is going.

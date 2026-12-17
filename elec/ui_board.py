@@ -1,7 +1,7 @@
 """THE UI BOARD -- the encoder, the display's connector, and one ribbon to the Pi.
 
-    py -3.12 elec/ui_board.py       # -> elec/out/ui_board.{net,board.json}
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/finish.py elec/out/ui_board
+    python3.12 elec/ui_board.py       # -> elec/out/ui_board.{net,board.json}
+    python3.12 cadkit/kicad.py elec/finish.py elec/out/ui_board
 
 WHAT IT IS. The whole user interface of the instrument is one display and one control,
 and the display is a bought MODULE (Newhaven NHD-2.7-12864WDW3: white on black at

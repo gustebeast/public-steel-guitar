@@ -1,7 +1,7 @@
 """Linear-elastic FEA of the direct-drive endplate under the strings' open-pitch bearing loads
-(gmsh + scikit-fem + pyamg: py -3.12 -m pip install gmsh scikit-fem meshio pyamg).
+(gmsh + scikit-fem + pyamg: python3.12 -m pip install gmsh scikit-fem meshio pyamg).
 
-    py -3.12 tools/endplate_fea.py <out dir> <mesh h mm> [plate beads] [none|short|long axles]
+    python3.12 tools/endplate_fea.py <out dir> <mesh h mm> [plate beads] [none|short|long axles]
 
 Run from the worktree root. Supports: the body's walls and floor at x_j. Steel axles are meshed
 in, bonded in their bores (an upper bound on what slip-fit axles give)."""

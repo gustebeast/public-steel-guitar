@@ -45,7 +45,7 @@ tab edge, turned): lay them flush with the plank's edge and they are in line. Th
 the endplate keep the instrument's spacing (the scale length): crown (NUT_BLOCK_X) to the bridge
 bearing's axle, SCALE_SPAN, is the one measurement to make on the plank.
 
-    py -3.12 -m src.wood_bench      -> queues every bench print in step_files/ (all of it)
+    python3.12 -m src.wood_bench      -> queues every bench print in step_files/ (all of it)
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Which way should each part face? Measured, not eyeballed.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/orient.py elec/out/lever_sensor
+    python3.12 cadkit/kicad.py elec/orient.py elec/out/lever_sensor
 
 ⚠ ROTATION IS A ROUTING DECISION AND IT HIDES WELL. A part at the wrong angle does not
 look wrong -- the courtyard is legal, the placement check passes, the render is fine --

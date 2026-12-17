@@ -1,6 +1,6 @@
 """WORLD-POSE GATE: a part drawn ONCE is authored where it sits -- not posed into place.
 
-    py -3.12 tools/check_world_pose.py          # builds the model (minutes); the build runs
+    python3.12 tools/check_world_pose.py          # builds the model (minutes); the build runs
                                                 # it for free on the components it just made
 
 THE RULE (user, 2026-10-22, on finding the belt clamps and the vertical lever's housing

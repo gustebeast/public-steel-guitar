@@ -1,6 +1,6 @@
 """Self-check of Steel:Texas_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm (U21 / U221, the TPS259470A eFuse).
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/check_fp_rpw0010a.py
+    python3.12 cadkit/kicad.py elec/check_fp_rpw0010a.py
 
 The land is hand-written from TI SLVSFC9C (Rev C, May 2026) p.73, "RPW0010A example board
 layout" (4225183/A), read off the drawing at 200 px/mm, with p.72's outline for the pitches.

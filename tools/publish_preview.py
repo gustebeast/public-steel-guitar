@@ -6,9 +6,9 @@ time. Because every publish REPLACES gh-pages with a parentless commit, the
 ~28 MB binary never accumulates in history — the old blob becomes unreferenced
 and is reclaimed by git gc. `main` stays code-only.
 
-  py -3.12 -m tools.publish_preview        # regen GLB + force-push gh-pages
+  python3.12 -m tools.publish_preview        # regen GLB + force-push gh-pages
 
-A full `py -3.12 -m src.build` calls push_gh_pages() automatically (non-fatal).
+A full `python3.12 -m src.build` calls push_gh_pages() automatically (non-fatal).
 
 ONE-TIME GitHub setup: Settings > Pages > Build and deployment > Source =
 "Deploy from a branch", Branch = `gh-pages` / `(root)`. Until that toggle is
@@ -151,7 +151,7 @@ def push_gh_pages(build_n: int | None = None, remote: str = "origin",
                   f"{PUSH_TRIES} times:")
             print("    " + err.replace("\n", "\n    "))
             print("The gh-pages viewer is still showing the LAST published build. Publish by "
-                  "hand:  py -3.12 -m tools.publish_preview")
+                  "hand:  python3.12 -m tools.publish_preview")
             print(bar, flush=True)
             return False
     finally:

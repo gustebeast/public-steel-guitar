@@ -1,5 +1,5 @@
 """The drill press's hole table against its sources (slow: it imports the instrument).
-py -3.12 tools/dp_holes.py"""
+python3.12 tools/dp_holes.py"""
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from src import drill_press as P

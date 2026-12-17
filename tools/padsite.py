@@ -18,7 +18,7 @@ the router to carry, which is how these cost connections in the first place.
 Rejected sites: inside any footprint's courtyard (a pad under a part is electrically legal
 and physically unprobeable), too close to foreign copper, or off the board.
 
-    py -3.12 -m tools.padsite            # report sites for every post-route pad
+    python3.12 -m tools.padsite            # report sites for every post-route pad
 """
 import math
 import os

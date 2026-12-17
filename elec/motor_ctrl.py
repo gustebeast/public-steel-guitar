@@ -1,6 +1,6 @@
 """Motor controller — the head of both CAN buses, x1.
 
-    py -3.12 elec/motor_ctrl.py         # -> elec/out/motor_ctrl.{net,board.json}
+    python3.12 elec/motor_ctrl.py         # -> elec/out/motor_ctrl.{net,board.json}
 
 ONE JOB (user): read the lever and pedal angles off bus B, apply the saved travel
 offsets, and command the SERVO42Ds on bus A. Audio, pitch detection, the OLED and

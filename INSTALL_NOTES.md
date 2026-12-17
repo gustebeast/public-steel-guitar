@@ -1124,7 +1124,7 @@ drop on the Pi cap. Mark the two light-drop leads at the Pi cap end.
 Twist every lead that `src/wiring.py` labels twisted, at about one full turn per 25 mm: rail
 with its return, CAN_H with CAN_L, the two power-button throws together. Leave about 20 mm
 straight at each end for the fan-out into the housing. Cut to the length
-`py -3.12 -m tools.lead_cuts` gives, which already allows for the twist: a 25 mm lay uses up
+`python3.12 -m tools.lead_cuts` gives, which already allows for the twist: a 25 mm lay uses up
 1.3 to 1.8 % of the wire, so a lead cut to its routed length comes out short. Stock USB leads,
 the UI ribbon and the shielded pickup cable are not twisted.
 
@@ -1136,7 +1136,7 @@ the UI ribbon and the shielded pickup cable are not twisted.
   3 mm OUTSIDE the skirt. Either is right. Set it with the piece on the bench, before the
   piece goes into the body: once the piece is in, the head is under the deck.
 - **The piece slides the whole length of the body, in and out the keyhead end**
-  (`py -3.12 -m tools.check_deck_slide`). Nothing fixed stands in its way, but two leads
+  (`python3.12 -m tools.check_deck_slide`). Nothing fixed stands in its way, but two leads
   do unless you move them: the UI ribbon and the fret-light lead stay in the body when the
   mid and keyhead panels come off, and both lie at the height of the pickup's plate
   (6-16 mm under the deck). Push them down against the chassis floor, or lift them out
@@ -1664,9 +1664,9 @@ its SECOND hole lines up with the screw, and drive the screw back in.
   it in (pulley on), pilot into the faceplate wall's slot, and hold it down with string 1's CAN tee
   board and its M4 x 10 into the post's heat-set. Seat the crown
   dowel in its cradle. Screw the head down (four wood screws, one per tab, before the belt goes on).
-- **Rebuilding:** `py -3.12 -m src.plank_bench` writes the STEPs in seconds. The bay and the tee
+- **Rebuilding:** `python3.12 -m src.plank_bench` writes the STEPs in seconds. The bay and the tee
   board come from `src/plank_bench_frozen/` (BREPs taken once from the instrument); after a change
-  to the instrument's motor bay or tee board, re-take them with `py -3.12 -m src.plank_bench --freeze`
+  to the instrument's motor bay or tee board, re-take them with `python3.12 -m src.plank_bench --freeze`
   (minutes: it imports the motor bank and the wiring).
 - **Then** the belt and its clamp, exactly as on the instrument (nut at the top of travel, clamp 5 mm
   off the screw pulley), and the string over the crown to the tuner.
@@ -2318,7 +2318,7 @@ This supersedes the collar B jam nut and the M4 housing bolts in the notes above
   - Hardware per coupler: one M3 x 10 and one M3 insert (prices.json counts them). The belt-clamp M3 x 12 is no longer used here.
 
 ## Wood bench: the current drivetrain, printed stand-ins for the bought metal (2026-11-16)
-String 6 on the plank (`py -3.12 -m src.wood_bench` -> coupons/wb_*.step) draws the instrument's drive as it is now: the collar-style coupler (the instrument's own part), the clamp collars, the housing and lid, the per-string ties and the guide rod. What differs from the instrument:
+String 6 on the plank (`python3.12 -m src.wood_bench` -> coupons/wb_*.step) draws the instrument's drive as it is now: the collar-style coupler (the instrument's own part), the clamp collars, the housing and lid, the per-string ties and the guide rod. What differs from the instrument:
 - **Tie spacers are printed** (`wb_tie_spacer`, PETG-GF, two in one file). They're Ø6.4 x 13 with a 4.0 bore, printed standing on an end, because the aluminium tube's 0.65 wall can't be printed. They keep 0.85 off collar B's swept circle and 0.87 off the guide rod. Snug the ties gently: plastic creeps under preload.
 - **The keyhole plate is printed** (`wb_keyplate`, PETG-GF): the instrument's 4 mm plate, same shape, until the steel one is cut. The ball bears on about 4 mm^2 either side of the slit, roughly 40 MPa under the string's 147 N. That's near what PETG-GF takes, so watch it for creep into the slit.
 - **A new motor mount matches the instrument** (`coupons/wb_motor_mount.step`, PETG-GF, prints base down). It's the instrument's 4 mm motor plate at its real place, with the same Ø22.6 pilot and four M3 holes, run down to the plank. It stands on a base with four wood screws and a buttress each side, outside the motor's square. It replaces the plank bench's motor block, whose 8 mm wall needed a different coupler. The bench now runs **the real coupler, `petg-gf/coupler.step`**. Hardware: four **M3 x 8** SHCS, heads on the plate's +X face, 4 mm into the motor's faceplate.
@@ -2933,7 +2933,7 @@ under the strings and has no room for a header and socket.
 
 String 6's bench rebuilt for the drivetrain as the instrument has it now. String 6's collar grips
 its own rod (rod 5) with its jaw and hooks rod 8 (string 9's own rod) on the far side, so the turn
-and the swing about the rod are both locked. `py -3.12 -m src.wood_bench` writes every print to
+and the swing about the rod are both locked. `python3.12 -m src.wood_bench` writes every print to
 `coupons/woodbench_dual/` with a PRINT_LIST. The first bench's `coupons/woodbench/` stays as printed.
 
 - **Rods:** two 3/16 in 304 rods, each ROD_L 202.5 (a third of a 2 ft McMaster 89535K84). The cut
@@ -3397,7 +3397,7 @@ there still hold.
 - **Antenna moved 0.4 mm +Y** (base at y -73.6, was -74.0): the thicker, lower Metals Depot bar came within 14.8 mm of the dipole (the gate needs 15). It now sits about 15.2 from both the -Y wall bar and motor 8.
 - **All three sections print the same way again** (2026-12-02): `body_0`, `body_1` and `body_2` each print **-X face down**, building toward +X. (The middle section was briefly flipped; that is undone and the antenna is back at its old spot, x -238.0, still 15.2 mm from the nearest metal.)
 - **Seam keys at both seams:** two square pegs on each section's +X face go into sockets in the next section's -X face. Seat the pegs fully before tightening the endplates; they keep the sections lined up if the endplates come off.
-- **Antenna tab:** its -X face is a bridge between the two cheeks, so the hole there is not round for the first two layers. The first layer has a slot right across between the cheeks, and the second a square 6.5 mm on a side; the D-hole starts behind them. This is expected: the nut bears on the edges of the slot and the square, and the D still keys the thread. Tighten the nut with an 8 mm nut driver along the axis before the dipole goes on. **Unverified:** print `src/test/test_antenna_dhole.step` (`py -3.12 -m src.test.antenna_dhole --export`, -X face down) to check the bridge holds and the thread passes.
+- **Antenna tab:** its -X face is a bridge between the two cheeks, so the hole there is not round for the first two layers. The first layer has a slot right across between the cheeks, and the second a square 6.5 mm on a side; the D-hole starts behind them. This is expected: the nut bears on the edges of the slot and the square, and the D still keys the thread. Tighten the nut with an 8 mm nut driver along the axis before the dipole goes on. **Unverified:** print `src/test/test_antenna_dhole.step` (`python3.12 -m src.test.antenna_dhole --export`, -X face down) to check the bridge holds and the thread passes.
 - **Connector board posts and boss:** each is now round with a 45 degree ramp down to the floor on its -X side. Built along X, the old teardrop-in-plan posts started as a 4.9 mm edge with nothing under it. The ramps are under the board, below the boss top, and do not change where the board sits.
 - **print_check:** a narrow ceiling (one bead or under) now counts as a ledge only if a wall runs down from it along at least half its length, or it is a bridge held at two separate places. Otherwise it is reported as UNANCHORED. The old checker called the posts' tips ledges.
 
@@ -3516,7 +3516,7 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 - **Fix:** over the last 10.6 mm at each end the gauge keeps only its crown (about 120 degrees of arc), which passes between the bumps and bears on the flange. Both ends are alike, so it cannot go on backwards.
 - **Use:** saddle it on the spring from above, mouth down, so the crown sits between the bumps. Both grip walls disappear inside it and each end touches a flange: flange face to flange face is 110.1 mm. The keyplate then stops 16.5 mm from the endplate (15.5 after the half-turn back-off).
 - **A gauge of the first kind** can be kept: saw it to 100.5 mm. Resting on the bumps' ends it then sets the same position.
-- **Checked:** `py -3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).
+- **Checked:** `python3.12 -m src.spring_gauge` reports 0 mm3 of the placed gauge inside string 6's collar and plug (the first gauge: 189 mm3).
 
 ### Nut end: datum and floor come machined and drilled (2026-12-07)
 - **Changed:** the datum bar and the floor block are ordered from JLCCNC, CNC-machined in 304 with every hole and counterbore in them (38.1 x 88.93 x 12.7 each). Nothing on them is drilled by us.
@@ -3529,7 +3529,7 @@ Found on the wood bench: with the screw tip set on the first gauge, the keyplate
 
 Owner: a housing that puts the drilled datum and floor bars on the wood bench, as low as it goes, with the instrument's own geometry, for one string.
 
-- **What it is:** `wb_nut_housing` (`src/wood_bench.py`) is the instrument's nut endplate cut down to the block that holds the steel, cavity for cavity (`py -3.12 -m src.wood_bench --nut-check` compares the two: 0 mm3 apart). It replaces the plate holder (`wb_keyhead`) and the guitar tuner.
+- **What it is:** `wb_nut_housing` (`src/wood_bench.py`) is the instrument's nut endplate cut down to the block that holds the steel, cavity for cavity (`python3.12 -m src.wood_bench --nut-check` compares the two: 0 mm3 apart). It replaces the plate holder (`wb_keyhead`) and the guitar tuner.
 - **Height:** the string stays 63.6 mm over the wood, level with the bridge bearing already printed. The steel reaches 56.2 mm under the string, so the block stands on 7.4 mm of solid plastic. The +X endplate cannot come lower, so neither can this.
 - **Steel in it:** datum, floor, head plate, four standoffs and their eight M4 button screws; for string 6 one the insert, one shoe, one M3 with its square nut and six disc springs. All ten slots are there, so another string can be tried.
 - **Order of assembly:** all the steel goes into the housing ON THE TABLE first: the four bottom M4s go in from underneath, through holes in the base. Then the housing is screwed to the plank.
@@ -3687,7 +3687,7 @@ files queued.
   with it: reprint `guide_rod_saw_jig` before cutting. Existing 202.5 rods are too short.
 - **Leadscrews are 1 mm LONGER** at every station than the old cut lengths (the tip stands 14 back
   for the travel, the motor end moves 15), so screws already cut to the old lengths cannot be reused.
-  Cut lengths: `py -3.12 -m src.direct_bench`.
+  Cut lengths: `python3.12 -m src.direct_bench`.
 - **Setting the screw tip:** unchanged method, with a NEW spring gauge (its length follows the new
   plug and collar): reprint it. The tip is set with the nut 0.5 mm past the end of the travel.
 - **Spring-to-spring scatter** (stock rate about +-10 %): find each string's balance point with the

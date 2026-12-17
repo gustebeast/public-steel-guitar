@@ -23,13 +23,13 @@ That asymmetry is the whole value. Six of this board's dead ends -- U15's haul, 
 straight +3V3D link, the 3-segment dogleg, the Ci/Cm swap -- were hours spent proving
 impossibility the slow way.
 
-    py -3.12 .ins/solo.py I2C2_SCL,SAI_SD4     -- these nets
-    py -3.12 .ins/solo.py --from-drc           -- every net the last full route failed
-    py -3.12 .ins/solo.py --from-drc --wiring  -- ... carrying the pre-laid copper (see below)
+    python3.12 .ins/solo.py I2C2_SCL,SAI_SD4     -- these nets
+    python3.12 .ins/solo.py --from-drc           -- every net the last full route failed
+    python3.12 .ins/solo.py --from-drc --wiring  -- ... carrying the pre-laid copper (see below)
 
 ⚠ IT ROUTES THE DSN ON DISK. It does NOT run the generator: see finish.py's
 _check_fresh for what a stale netlist costs. Refresh with
-    py -3.12 elec/optical.py
+    python3.12 elec/optical.py
     <kicad-python> elec/layout.py elec/out/optical
     <kicad-python> elec/route.py elec/out/optical --dsn-only
 """

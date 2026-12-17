@@ -1,6 +1,6 @@
 """Check hand-typed numbers in comments against the expressions they annotate.
 
-    py -3.12 tools/check_annotations.py [--fix] [module ...]
+    python3.12 tools/check_annotations.py [--fix] [module ...]
 
 ⚠ WHY THIS EXISTS. Three separate defects in one day had the same shape: a value that
 is DERIVED by an expression, with the number it evaluated to typed into the comment

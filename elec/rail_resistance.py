@@ -1,6 +1,6 @@
 """Path resistance from a rail's SOURCE pad to every pad on the net, on a routed board.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/rail_resistance.py elec/out/optical.kicad_pcb +3V3A U9.5
+    python3.12 cadkit/kicad.py elec/rail_resistance.py elec/out/optical.kicad_pcb +3V3A U9.5
 
 WHY IT EXISTS (2026-10-01). DRC says a net is connected; it cannot say THROUGH WHAT. The
 optical board's analog rail was "0 unconnected" with its LDO on one island and every load

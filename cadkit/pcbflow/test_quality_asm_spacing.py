@@ -5,13 +5,16 @@ An 0402 beside a QFN (KiCad library footprints) at three gaps, set from the part
 under JLC's recommended 1.0 -- soft, waivable; 1.20 is clear. Then a 10 x 10 can with an 0603 in
 the corner its BOX covers: polygons, not boxes (brain_board C314 / R308 read 0.00 by boxes)."""
 import os
+import sys
 import tempfile
 import wx
 wx.DisableAsserts()
 import pcbnew
 import quality
 
-LIB = os.path.join(os.environ.get("KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kicad_env  # noqa: E402
+LIB = kicad_env.kicad_share("footprints")
 
 
 def fp(lib, name, ref, x, y, rot=0.0):

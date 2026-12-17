@@ -1,6 +1,6 @@
 """Show the horizontal drill press in this worktree's viewer tab: a wall bar flat on the shelf for its low end
 hole (setup 'end0'; 'end1', 'datum', 'floor' and 'anchor' are the others), the sled retracted -- or fed:
-  py -3.12 -m src.drill_press_view end0 full"""
+  python3.12 -m src.drill_press_view end0 full"""
 import pathlib, sys
 from src import drill_socket as P
 from cadkit.web import show

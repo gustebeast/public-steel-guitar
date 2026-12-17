@@ -15,7 +15,7 @@ drifting apart in two places that never meet.
 Adding a part is one entry in PARTS. Each `fields` row is
     "vendor's own label": (published value, "module.CONSTANT" or a callable)
 
-    py -3.12 tools/check_part_specs.py
+    python3.12 tools/check_part_specs.py
 
 Exit code is the number of disagreements (0 = clean).
 """

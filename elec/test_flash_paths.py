@@ -1,7 +1,7 @@
 """The three CAN arms and their flashing path, end to end across the ROUTED boards that are
 ordered: brain (elec/kept/brain_board), connector board, lever board.
 
-    py -3.12 elec/test_flash_paths.py
+    python3.12 elec/test_flash_paths.py
 
 The arms: bus A to the connector board (ribbon ways CANA_H / CANA_L), bus B's pedal arm (PED_H /
 PED_L) and knee arm (LEV_H / LEV_L) through the connector board's J2 / J3 to the lever boards.

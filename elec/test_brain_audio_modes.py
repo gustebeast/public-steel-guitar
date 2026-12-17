@@ -1,7 +1,7 @@
 """Brain board: what the jack's tip and ring carry in every relay / jack-mode state, read off the
 ROUTED board that is ordered (elec/kept/brain_board.kicad_pcb), not off the generator's comments.
 
-    py -3.12 elec/test_brain_audio_modes.py [<board.kicad_pcb>]
+    python3.12 elec/test_brain_audio_modes.py [<board.kicad_pcb>]
 
 The signal is walked from each source through the board's own pad nets: resistors and capacitors
 pass it, the followers (U7 U8 U9) pass it pin 3 -> pin 1, the inverter (U11) turns it over, the

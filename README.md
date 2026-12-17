@@ -253,28 +253,28 @@ assembly as the model the web viewer shows: the printed parts, every purchased-p
 dummy, and the PCBs read back from their own routed geometry.
 
 ```bash
-py -3.12 -m src.build              # all parts + the viewer's model + the four gates
-py -3.12 -m src.build --part NAME  # one part (the import costs ~2 s)
-py -3.12 -m src.build --list       # list part names
-py -3.12 -m tools.fast_build NAME  # ITERATION: rebuild one part, importing only its module
-py -3.12 -m tools.check_overlaps   # design gate: any unintended interpenetration (a full
+python3.12 -m src.build              # all parts + the viewer's model + the four gates
+python3.12 -m src.build --part NAME  # one part (the import costs ~2 s)
+python3.12 -m src.build --list       # list part names
+python3.12 -m tools.fast_build NAME  # ITERATION: rebuild one part, importing only its module
+python3.12 -m tools.check_overlaps   # design gate: any unintended interpenetration (a full
                                    #   build runs it itself on the model it just made)
-py -3.12 -m tools.check_sweep      # rotating parts swept through a full turn
-py -3.12 -m tools.check_ceilings   # unsupported overhangs, per part, in its own print pose
-py -3.12 -m tools.check_beads      # dimensions on the nozzle-width grid
-py -3.12 -m tools.check_part_specs # bought parts' drawings against the code's numbers
-py -3.12 -m tools.check_fasteners  # screw holes cut by hand instead of by cadkit
-py -3.12 -m tools.check_holes      # round holes cut as bare cylinders instead of by cadkit (fails on a new one)
-py -3.12 tools/check_annotations.py # numbers typed in comments against what they annotate
-py -3.12 -m tools.check_dead       # source drift: definitions nothing names any more
-py -3.12 -m tools.build_profile    # per-part build-cost + face-count regression gate
-py -3.12 -m tools.export_glb       # the web viewer's model and page alone (docs/)
+python3.12 -m tools.check_sweep      # rotating parts swept through a full turn
+python3.12 -m tools.check_ceilings   # unsupported overhangs, per part, in its own print pose
+python3.12 -m tools.check_beads      # dimensions on the nozzle-width grid
+python3.12 -m tools.check_part_specs # bought parts' drawings against the code's numbers
+python3.12 -m tools.check_fasteners  # screw holes cut by hand instead of by cadkit
+python3.12 -m tools.check_holes      # round holes cut as bare cylinders instead of by cadkit (fails on a new one)
+python3.12 tools/check_annotations.py # numbers typed in comments against what they annotate
+python3.12 -m tools.check_dead       # source drift: definitions nothing names any more
+python3.12 -m tools.build_profile    # per-part build-cost + face-count regression gate
+python3.12 -m tools.export_glb       # the web viewer's model and page alone (docs/)
 ```
 
 - `src/dimensions.py` — the coordinate frame (+X along the strings toward the
   bridge, +Y across, +Z up) and the shared dimensions as named constants.
 - `src/components.py` — schematic dummies of purchased parts used only in the assembly.
-- Printed parts (`py -3.12 -m src.build --list` is the authoritative list):
+- Printed parts (`python3.12 -m src.build --list` is the authoritative list):
   - **the instrument** (`src/direct_bench.py`): `body`, `endplate`, and per string a
     `yoke`, `collar`, `sleeve_p`/`sleeve_c`, `plug`, `coupler`, `housing`, `lid`,
     `mplate` and the clamp collar (`collar_a`/`collar_b`, one file); the steel
@@ -310,9 +310,9 @@ from the board it has to hold.
 | `foot_led` | down-firing foot lighting |
 
 ```bash
-py -3.12 elec/finish.py elec/out/BOARD   # place, route, DRC and package one board
-py -3.12 -m elec.audit_board BOARD       # the checks that outlive a DRC report
-py -3.12 -m elec.cad_geom_check          # every board against the CAD that holds it
+python3.12 elec/finish.py elec/out/BOARD   # place, route, DRC and package one board
+python3.12 -m elec.audit_board BOARD       # the checks that outlive a DRC report
+python3.12 -m elec.cad_geom_check          # every board against the CAD that holds it
 ```
 
 ⚠ A `*-drc.rpt` in the repository root is **not** evidence — those files go stale

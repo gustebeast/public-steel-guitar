@@ -25,9 +25,12 @@ from __future__ import annotations
 import io
 import os
 import re
+import sys
 
-FP_DIRS = [os.environ.get("KICAD10_FOOTPRINT_DIR")
-           or r"C:\Program Files\KiCad\10.0\share\kicad\footprints",
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cadkit", "pcbflow"))
+import kicad_env  # noqa: E402
+
+FP_DIRS = [kicad_env.kicad_share("footprints"),
            os.path.join(os.path.dirname(os.path.abspath(__file__)), "footprints")]
 
 MIN_GAP = 0.30

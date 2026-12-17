@@ -1,6 +1,6 @@
 """Optical board R2: the placement intent (cadkit pcbflow PLACEMENT.md).
 
-    py -3.12 elec/optical_board_intent.py <dir>     # reads <dir>/optical_board.{parts,board}.json,
+    python3.12 elec/optical_board_intent.py <dir>     # reads <dir>/optical_board.{parts,board}.json,
                                                     # writes <dir>/intent.json
 
 Frame: board centre origin, +X = instrument +X, +Y = instrument +Y. The sensor row runs along Y

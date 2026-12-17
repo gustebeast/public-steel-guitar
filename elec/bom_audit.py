@@ -1,7 +1,7 @@
 """Does anything outside the boards still name a part the boards no longer carry?
 
-    py -3.12 elec/bom_audit.py            # the report; exit 1 on a hard finding
-    py -3.12 elec/bom_audit.py --docs     # also list every stale mention in the prose
+    python3.12 elec/bom_audit.py            # the report; exit 1 on a hard finding
+    python3.12 elec/bom_audit.py --docs     # also list every stale mention in the prose
 
 WHY THIS EXISTS (2026-10-06). An order-day stock list named a photodiode with 95 pieces
 in stock as a risk to the build. It was on no board: the optical pickup had moved to a

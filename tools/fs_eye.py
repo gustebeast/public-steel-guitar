@@ -1,6 +1,6 @@
 """Full-speed USB over the lever bus pair: the eye at the last board of an arm (docs/lever-usb-flash.md).
 
-    py -3.12 tools/fs_eye.py
+    python3.12 tools/fs_eye.py
 """
 import numpy as np
 

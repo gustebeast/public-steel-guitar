@@ -17,9 +17,9 @@ the sample spacing can hide. Raise --grid where it matters. It also deliberately
 ignores hits on faces that are NOT facing back: that is what keeps every chamfer and
 fillet, which taper to nothing at their edge by design, out of the report.
 
-    py -3.12 -m tools.check_thin                      every part in src.build.PARTS
-    py -3.12 -m tools.check_thin fixed_tenon body_adapter
-    py -3.12 -m tools.check_thin --limit 1.6 --grid 24 --top 15 bar_latch_collar
+    python3.12 -m tools.check_thin                      every part in src.build.PARTS
+    python3.12 -m tools.check_thin fixed_tenon body_adapter
+    python3.12 -m tools.check_thin --limit 1.6 --grid 24 --top 15 bar_latch_collar
 """
 from __future__ import annotations
 

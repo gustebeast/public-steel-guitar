@@ -29,7 +29,7 @@ Both run before the netlist is written.
 
 ## Two Pythons, and it is not optional
 
-* `py -3.12` runs the **board modules** (`elec/<board>.py`). They need `skidl` and,
+* `python3.12` runs the **board modules** (`elec/<board>.py`). They need `skidl` and,
   for the boards whose geometry is an input, `cadquery`.
 
   ⚠ **NOT `fab.py`, whatever this line used to say.** `fab.py` imports `pcbnew`
@@ -37,9 +37,9 @@ Both run before the netlist is written.
   own holes and REFUSES rather than reports -- so under 3.12 it dies with
   `ModuleNotFoundError: pcbnew` after writing the gerbers. Run it under KiCad's Python
   like the other three stages (found 2026-09-30, packaging the fret LED boards).
-* KiCad's own Python (`C:\Program Files\KiCad\10.0\bin\python.exe`) runs
-  `layout.py`, `route.py` and `verify.py`, because those need `pcbnew`, which ships
-  only inside the KiCad install and cannot be pip-installed.
+* KiCad's own Python (`python3.12 cadkit/kicad.py <script>` finds and runs it) runs
+  `layout.py`, `route.py` and `verify.py`, because those need `pcbnew`, which comes
+  with KiCad and cannot be pip-installed.
 
 They share nothing but files. A board module writes `<board>.net` and
 `<board>.board.json`; everything downstream reads that pair. **This is why
@@ -48,19 +48,19 @@ They share nothing but files. A board module writes `<board>.net` and
 ## Running it
 
 ```bash
-py -3.12 elec/optical.py                      # -> out/optical.{net,board.json}
+python3.12 elec/optical.py                      # -> out/optical.{net,board.json}
 ```
 
 ```bash
-cd elec/out && "C:/Program Files/KiCad/10.0/bin/python.exe" ../layout.py optical
+cd elec/out && python3.12 ../../cadkit/kicad.py ../layout.py optical
 ```
 
 ```bash
-cd elec/out && "C:/Program Files/KiCad/10.0/bin/python.exe" ../route.py optical
+cd elec/out && python3.12 ../../cadkit/kicad.py ../route.py optical
 ```
 
 ```bash
-cd elec/out && "C:/Program Files/KiCad/10.0/bin/python.exe" ../fab.py
+cd elec/out && python3.12 ../../cadkit/kicad.py ../fab.py
 ```
 
 `fab.py` does the last three checks itself and **refuses to package a board that

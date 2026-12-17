@@ -16,7 +16,7 @@ instrument as it will come off the printer.
 A part that is NOT printed gets a FINISH instead (cadkit/web/finishes.py: steel, brass,
 rubber...), by what its name says it is, so a bearing does not look moulded. It keeps
 its colour from the build; only the surface changes. A new bought part whose name fits
-no rule below simply stays plain, and is listed by `py -3.12 -m tools.web_materials -v`.
+no rule below simply stays plain, and is listed by `python3.12 -m tools.web_materials -v`.
 """
 
 from __future__ import annotations

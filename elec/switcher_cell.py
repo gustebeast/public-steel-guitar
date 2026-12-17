@@ -51,7 +51,7 @@ def check(cell, parts, pi):
 
 
 def main(cell, argv):
-    """py -3.12 elec/<cell>.py <output_board.parts.json> <cadkit/pcbflow dir>"""
+    """python3.12 elec/<cell>.py <output_board.parts.json> <cadkit/pcbflow dir>"""
     sys.path.insert(0, argv[1])
     import place_intent as _pi
     name = os.path.splitext(os.path.basename(cell.__file__))[0]

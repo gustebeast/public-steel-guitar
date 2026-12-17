@@ -1,11 +1,11 @@
 """Voltage on every pin against its rating -- five boards, from their netlists.
 
-    py -3.12 elec/voltage_check.py                 # all five, writes the report
-    py -3.12 elec/voltage_check.py motor_ctrl      # one board, findings to stdout only
-    py -3.12 elec/voltage_check.py --declare       # ALSO write elec/volts/<board>.json; prints each
+    python3.12 elec/voltage_check.py                 # all five, writes the report
+    python3.12 elec/voltage_check.py motor_ctrl      # one board, findings to stdout only
+    python3.12 elec/voltage_check.py --declare       # ALSO write elec/volts/<board>.json; prints each
                                                    # declared max that changes and refuses a fall
                                                    # unless --allow-lower U13.23,... names the pin
-    py -3.12 elec/voltage_check.py --elec <dir>    # another worktree's elec/
+    python3.12 elec/voltage_check.py --elec <dir>    # another worktree's elec/
 
 Written by the pre-order review of 2026-10-06 (as research/review/voltage_check.py) and
 brought into the repo the same day, because cadkit's A16 asks every board for exactly what

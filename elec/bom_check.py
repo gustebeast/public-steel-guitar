@@ -1,6 +1,6 @@
 """Does BOM.md name the same part as the board, for every designator it lists?
 
-    py -3.12 elec/bom_check.py
+    python3.12 elec/bom_check.py
 
 ⚠ BOM.md IS THE ONLY DOCUMENT IN THIS PROJECT NOTHING CHECKED. The netlist is checked
 against the schematic, the board against the netlist, the copper against DRC, the

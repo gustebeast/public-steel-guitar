@@ -6,7 +6,7 @@
 
 `CARRIAGE_TRAVEL` = 7.97 mm assumes each belt's tension clamp may run the whole straight
 span between its two pulley flanges, less 5 mm at each end. **It may not.** This is the
-measurement that says so. Reproduce with `py -3.12 -m tools.clamp_study 8 out.json B`
+measurement that says so. Reproduce with `python3.12 -m tools.clamp_study 8 out.json B`
 (and `A`).
 
 ## Method, and what it assumes
@@ -57,7 +57,7 @@ measurement that says so. Reproduce with `py -3.12 -m tools.clamp_study 8 out.js
    - clamp 9 ↔ string 10's motor pulley: **real on run B** (up to 10.6 mm3); avoided on run A.
    - clamp 9 ↔ clamp 10: **clear** — see the next section.
 
-## Clamp against clamp (`py -3.12 -m tools.clamp_pair 8 A 9 B 10`)
+## Clamp against clamp (`python3.12 -m tools.clamp_pair 8 A 9 B 10`)
 
 Both clamps move, and independently, so every position of one was tried against every
 position of the other (8 mm grid, each on its right run).
@@ -117,7 +117,7 @@ motor bank, or accept a shorter travel on strings 9 and 10. `CARRIAGE_TRAVEL` is
 
 ## A screwless clip, as a stand-in (2026-10-02)
 
-`CLAMP_BOX=26,8.2,5.35,1.6 py -3.12 -m tools.clamp_study 8 out.json A 20` studies a box in
+`CLAMP_BOX=26,8.2,5.35,1.6 python3.12 -m tools.clamp_study 8 out.json A 20` studies a box in
 place of the real clamp: 26 along the belt, 8.2 across its width, 5.35 through it. That is
 the envelope of a one-piece toothed clip with no screw. Motors as they are today, twist
 margin ±20°, each string on its right run:

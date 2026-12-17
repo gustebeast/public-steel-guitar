@@ -20,7 +20,7 @@ on an EDGE. So:
 Every clamp load stays in steel: pad -> string -> blue -> anchor floor -> back leg slope -> pad;
 the screw's pull: pad nut -> screw -> lid -> anchor slot.
 
-Run:  PYTHONPATH=. py -3.12 src/test/nut_wedge_study.py
+Run:  PYTHONPATH=. python3.12 src/test/nut_wedge_study.py
 """
 from __future__ import annotations
 

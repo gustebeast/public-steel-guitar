@@ -1,6 +1,6 @@
 """Lever sensor board: the placement intent (cadkit pcbflow PLACEMENT.md).
 
-    py -3.12 elec/lever_sensor_intent.py <dir>     # reads <dir>/lever_sensor.{parts,board}.json,
+    python3.12 elec/lever_sensor_intent.py <dir>     # reads <dir>/lever_sensor.{parts,board}.json,
                                                    # writes <dir>/intent.json
 
 Frame: board centre origin, +Y up, 66.0 x 16.9. The sensor is on the axle (notes chip_on_axle_xy).

@@ -3,7 +3,7 @@
 The standard is `cadkit/PCB_QUALITY.md` (rules A1–A11 automated, M1–M42 manual). Run it with
 
 ```bash
-"C:/Program Files/KiCad/10.0/bin/python.exe" elec/quality.py elec/out/<board>
+python3.12 cadkit/kicad.py elec/quality.py elec/out/<board>
 ```
 
 `elec/finish.py` runs it on every route and ends its last line `| quality: N FAIL, M OPEN`.
@@ -136,7 +136,7 @@ paperwork. What changed:
   the order; seven sourcing entries and two geometry files for parts and boards no longer
   in the design; BOM.md's optical order table naming the emitter, op-amp and crystals of
   earlier revisions.
-* Run before an order: `py -3.12 elec/bom_audit.py`, then `py -3.12 elec/lcsc_check.py`
+* Run before an order: `python3.12 elec/bom_audit.py`, then `python3.12 elec/lcsc_check.py`
   (every code against the catalogue, with stock per instrument).
 
 ### Errata and the motor board's USB, read 2026-10-05

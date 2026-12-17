@@ -76,7 +76,7 @@ A bend or a creep belongs to the phone that pressed it. It is released when:
 On a computer, with pretend motors:
 
 ```bash
-py -3.12 bench/pi/phone/server.py --mock --port 8765
+python3.12 bench/pi/phone/server.py --mock --port 8765
 ```
 
 then open http://localhost:8765. Tests: `cd bench` then `python -m pytest tests/test_phone.py`.

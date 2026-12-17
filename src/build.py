@@ -1,10 +1,10 @@
 """Public Steel Guitar -- the main build: the direct-drive instrument.
 
-  py -3.12 -m src.build              # build all printed parts + the viewer's model + the gates
-  py -3.12 -m src.build --part NAME  # build one printed part and queue it in step_files/ to print
-  py -3.12 -m src.build --part A B C --plate trial   # several parts on ONE plate STEP
-  py -3.12 -m src.build --done petg-gf-collar-3.step # printed and confirmed: remove it
-  py -3.12 -m src.build --list       # list part names
+  python3.12 -m src.build              # build all printed parts + the viewer's model + the gates
+  python3.12 -m src.build --part NAME  # build one printed part and queue it in step_files/ to print
+  python3.12 -m src.build --part A B C --plate trial   # several parts on ONE plate STEP
+  python3.12 -m src.build --done petg-gf-collar-3.step # printed and confirmed: remove it
+  python3.12 -m src.build --list       # list part names
 
 The instrument is src.direct_bench's (user, 2026-11-13). Its printed parts come from there
 (_direct_parts, below); PARTS here lists the rest: the UI station's printed parts and the
@@ -844,7 +844,7 @@ def _report_dead() -> int:
         return 0
     if dead:
         print(f"dead code: {len(dead)} unreferenced definition(s) -- "
-              f"py -3.12 -m tools.check_dead", flush=True)
+              f"python3.12 -m tools.check_dead", flush=True)
         for path, lineno, name in dead:
             print(f"    {path}:{lineno}  {name}()", flush=True)
     return 0

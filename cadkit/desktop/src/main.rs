@@ -1,8 +1,9 @@
-//! The desktop viewer: the REAL web viewer page (cadkit/web/viewer/index.html), transparent, in a WebView2
-//! over a native path tracer in one window. The page is the whole UI and says what the picture is of; this
+//! The desktop viewer: the REAL web viewer page (cadkit/web/viewer/index.html), transparent, in the system's
+//! web engine (WebView2, WebKitGTK) over a native path tracer in one window. Windows and Linux: what differs
+//! between them is in platform/, the rest is one program. The page is the whole UI and says what the picture is of; this
 //! draws the picture.
 //!   desk.exe                    THE APP (installed as CadkitViewer.exe): one window, a tab a project
-//!   desk.exe <url>              one page of a cadkit server (py -m cadkit.web.view --serve), no tabs
+//!   desk.exe <url>              one page of a cadkit server (python3.12 -m cadkit.web.view --serve), no tabs
 //!   desk.exe [url] --selftest   that one page driven through its own controls, captures into ./out, exits
 //!                               (--selftest=quality,idle,...: only those parts of it; url defaults to
 //!                               http://127.0.0.1:8161/)
@@ -41,39 +42,30 @@
 //!    hidden:[names], sel:[names],                   whole lists
 //!    poses:{name:[16]},                             matrixWorld of each part the rig has moved (merged)
 //!    clip:[nx,ny,nz,c]|null,                        section plane, CAD frame, kept where n.p + c >= 0
-//!    sun:[3], sun_strength, bg:[3],                 as the Blender tracer's request has them
+//!    sun:[3], sun_strength, bg:[3],                 the page's light and backdrop
 //!    glb:"http://.../assembly.glb?v=..."}           the model file, whenever the page has (re)loaded one
 // (no console window when it is started from the taskbar; see cap::attach_console)
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
-mod cap;
-mod dda;
 mod door;
 mod gpu;
-mod hdr;
 mod http;
+mod platform;
 mod prefs;
 mod scene;
 mod tabs;
-mod wgc;
 
 use app::APP_TITLE;
 use glam::Vec3;
 use gpu::{Camera, Renderer};
+use platform::{ActiveEventLoop, ApplicationHandler, ControlFlow, EventLoop, EventLoopProxy, Page, PhysicalPosition, PhysicalSize, Window, WindowEvent, WindowId, cap, dda, hdr, wgc};
 use prefs::Prefs;
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use winit::application::ApplicationHandler;
-use winit::dpi::{PhysicalPosition, PhysicalSize};
-use winit::event::WindowEvent;
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::platform::windows::WindowAttributesExtWindows;
-use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use winit::window::{Window, WindowId, WindowLevel};
 
 /// The program's version, and when this copy of it was built (build.rs): what /ping answers.
 const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "+", env!("CADKIT_BUILT"));
@@ -109,9 +101,9 @@ enum Ev {
 
 struct Gfx {
     /// the one page of a cadkit server (None in the app: there the pages are the tabs')
-    webview: Option<wry::WebView>,
+    webview: Option<Page>,
     /// the app's tab strip and projects list
-    strip: Option<wry::WebView>,
+    strip: Option<Page>,
     ctx: wry::WebContext,
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
@@ -129,6 +121,8 @@ struct Gfx {
     dlss_why: &'static str,
     /// a moving frame's time on the card, ms, when the settings leave it to the display's refresh
     budget_auto: f32,
+    /// an 8-bit surface that can be made a float one for HDR: the 8-bit format it has otherwise
+    hdr_surface: Option<wgpu::TextureFormat>,
     /// prefs `range`, for `screen_range`
     range: String,
 }
@@ -154,7 +148,8 @@ float surface: linear x {:.3} (the screen's SDR white, 1.0 = 80 nits)", g.r.whit
 fn screen_curve(g: &mut Gfx) -> bool {
     let m = g.window.current_monitor().and_then(|m| m.name());
     if g.monitor.is_some() && g.monitor == m {
-        return false;
+        // (the same screen, but it may have been put into or out of HDR: Linux says so, as a move)
+        return !platform::FLOAT_SURFACE && screen_range(g);
     }
     g.monitor = m;
     let was = (g.r.power_out, g.r.white);
@@ -165,16 +160,37 @@ fn screen_curve(g: &mut Gfx) -> bool {
         let on = match std::env::var("DESK_POWER_OUT").as_deref() {
             Ok("1") => true,
             Ok("0") => false,
-            _ => g.backend == "vulkan" && !g.r.linear_out && hdr::on_hdr(g.hwnd),
+            _ => platform::FLOAT_SURFACE && g.backend == "vulkan" && !g.r.linear_out && hdr::on_hdr(g.hwnd),
         };
         g.r.set_power_out(on);
+        screen_range(g);
     }
     was != (g.r.power_out, g.r.white)
 }
 
 /// HDR when it is wanted (prefs `range`, kept in `g.range`), the surface is float and the window's screen is in
 /// HDR mode; up to that screen's peak (a screen that does not say: 1000 nits). True when that changed.
+///
+/// Where the picture is otherwise handed over in 8 bits (Linux), the surface is changed to floats for HDR and
+/// back again for SDR.
 fn screen_range(g: &mut Gfx) -> bool {
+    let mut want = g.range == "hdr" && hdr::on_hdr(g.hwnd);
+    if let Some(peak) = hdr::peak_nits(g.hwnd).filter(|p| g.hdr_surface.is_some() && want && (!g.r.hdr || g.r.peak != p / 80.0)) {
+        if let Err(e) = platform::dress(&g.window, Some(peak)) {
+            eprintln!("HDR: {e}");
+            want = false;
+        }
+    }
+    if let Some(f) = g.hdr_surface.filter(|_| want != (g.config.format == wgpu::TextureFormat::Rgba16Float)) {
+        if !want {
+            let _ = platform::dress(&g.window, None);
+        }
+        // (plain sRGB to the driver in either case: what the floats are is said by `dress`)
+        (g.config.format, g.config.color_space) = if want { (wgpu::TextureFormat::Rgba16Float, wgpu::SurfaceColorSpace::Srgb) } else { (f, wgpu::SurfaceColorSpace::Auto) };
+        g.surface.configure(&g.r.device, &g.config);
+        g.r.set_surface(g.config.format);
+        g.r.set_white(if want { hdr::sdr_white(g.hwnd).unwrap_or(1.0) } else { 1.0 });
+    }
     let on = g.range == "hdr" && g.config.format == wgpu::TextureFormat::Rgba16Float && hdr::on_hdr(g.hwnd);
     let peak = if on { hdr::peak_nits(g.hwnd).unwrap_or(1000.0) / 80.0 } else { g.r.peak };
     let was = (g.r.hdr, g.r.peak);
@@ -190,13 +206,6 @@ fn wv_rect(w: u32, h: u32) -> wry::Rect {
 
 fn rect(x: u32, y: u32, w: u32, h: u32) -> wry::Rect {
     wry::Rect { position: wry::dpi::PhysicalPosition::new(x, y).into(), size: wry::dpi::PhysicalSize::new(w.max(1), h.max(1)).into() }
-}
-
-fn hwnd_of(w: &Window) -> isize {
-    match w.window_handle().unwrap().as_raw() {
-        RawWindowHandle::Win32(h) => h.hwnd.get(),
-        _ => 0,
-    }
 }
 
 struct Args {
@@ -242,6 +251,8 @@ fn find_dxc() -> Option<String> {
 /// What the page has said, kept by NAME so it outlives a reload of the model.
 #[derive(Default)]
 struct View {
+    /// its size, in its own pixels (platform::page_px)
+    page: Option<(f32, f32)>,
     cam: Option<Camera>,
     hidden: HashSet<String>,
     sel: HashSet<String>,
@@ -266,7 +277,7 @@ struct Tab {
     dir: PathBuf,
     title: String,
     /// its page: made when the tab is first shown
-    webview: Option<wry::WebView>,
+    webview: Option<Page>,
     shown: bool,
     /// its model has been built again since the tab was last looked at
     dot: bool,
@@ -320,7 +331,7 @@ struct Shell {
 
 impl Shell {
     fn title(&mut self, dir: &Path) -> String {
-        let (k, t) = (dir.to_string_lossy().to_lowercase(), tabs::glb_time(dir));
+        let (k, t) = (tabs::norm(dir), tabs::glb_time(dir));
         match self.titles.get(&k) {
             Some((at, name)) if *at == t => name.clone(),
             _ => {
@@ -333,7 +344,7 @@ impl Shell {
 }
 
 /// The page that is the UI now: the server's one page, or the active tab's.
-fn page_of<'a>(g: &'a Gfx, shell: &'a Option<Shell>) -> Option<&'a wry::WebView> {
+fn page_of<'a>(g: &'a Gfx, shell: &'a Option<Shell>) -> Option<&'a Page> {
     match shell {
         Some(s) => s.active.and_then(|i| s.tabs[i].webview.as_ref()),
         None => g.webview.as_ref(),
@@ -374,10 +385,9 @@ addEventListener('keydown', e => {
 
 /// A tab's page: the viewer page from this program, the project's files from its folder, under the
 /// project's own address (tabs::respond, tabs::url). The files are read off the window's thread.
-fn tab_view(g: &mut Gfx, proxy: &EventLoopProxy<Ev>, id: u64, dir: &Path, page: Option<&Path>, at: wry::Rect) -> Result<wry::WebView, String> {
+fn tab_view(g: &mut Gfx, proxy: &EventLoopProxy<Ev>, id: u64, dir: &Path, page: Option<&Path>, at: wry::Rect) -> Result<Page, String> {
     let (d, p, proxy) = (dir.to_path_buf(), page.map(Path::to_path_buf), proxy.clone());
-    wry::WebViewBuilder::new_with_web_context(&mut g.ctx)
-        .with_bounds(at)
+    let b = wry::WebViewBuilder::new_with_web_context(&mut g.ctx)
         .with_transparent(true)
         .with_initialization_script(APP_INIT)
         .with_asynchronous_custom_protocol("cadkit".into(), move |_, req, responder| {
@@ -388,9 +398,8 @@ fn tab_view(g: &mut Gfx, proxy: &EventLoopProxy<Ev>, id: u64, dir: &Path, page: 
         .with_ipc_handler(move |req: wry::http::Request<String>| {
             tr(|| format!("ipc in tab {id} {}", kind(req.body())));
             let _ = proxy.send_event(Ev::TabIpc(id, req.into_body()));
-        })
-        .build_as_child(&*g.window)
-        .map_err(|e| e.to_string())
+        });
+    platform::attach(b, &g.window, at)
 }
 
 #[derive(Default)]
@@ -472,7 +481,10 @@ struct App {
     presents: u64,
     stat_sent: u64,
     resizes: u64,
+    /// (the shell's own keys: only where the window can have the keyboard and not a page, on Windows)
+    #[cfg_attr(not(windows), allow(dead_code))]
     ctrl: bool,
+    #[cfg_attr(not(windows), allow(dead_code))]
     shift: bool,
     /// the window's last un-maximised, un-minimised place: [x, y, w, h]
     place: [i32; 4],
@@ -568,7 +580,7 @@ fn dlss_device(_: &wgpu::Adapter, _: &wgpu::DeviceDescriptor, _: &mut String) ->
 }
 
 /// One way of getting pictures out of the card. Err: why not.
-type Made = (wgpu::Surface<'static>, wgpu::SurfaceConfiguration, Renderer, String, wgpu::AdapterInfo, &'static str);
+type Made = (wgpu::Surface<'static>, wgpu::SurfaceConfiguration, Renderer, String, wgpu::AdapterInfo, &'static str, Option<wgpu::TextureFormat>);
 
 /// `surface`: "auto", "float" or "8bit" (prefs.rs), or DESK_SURFACE's "srgb".
 fn try_backend(window: &Arc<Window>, which: &str, args: &Args, size: PhysicalSize<u32>, surface_want: &str) -> Result<Made, String> {
@@ -589,7 +601,7 @@ fn try_backend(window: &Arc<Window>, which: &str, args: &Args, size: PhysicalSiz
     let made = if which == "vulkan" { dlss_instance(&idesc, &mut note) } else { None };
     let mut dlss = made.is_some();
     let instance = made.unwrap_or_else(|| wgpu::Instance::new(idesc));
-    let surface = instance.create_surface(window.clone()).map_err(|e| e.to_string())?;
+    let surface = platform::surface(&instance, window)?;
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, compatible_surface: Some(&surface), ..Default::default() })).map_err(|e| format!("no adapter: {e}"))?;
     let info = adapter.get_info();
     if !adapter.features().contains(wgpu::Features::EXPERIMENTAL_RAY_QUERY) {
@@ -617,7 +629,7 @@ fn try_backend(window: &Arc<Window>, which: &str, args: &Args, size: PhysicalSiz
     // surface already sRGB-encoded: a format that does not encode them again. (DESK_SURFACE=srgb|float|8bit
     // picks one, for finding out.)
     let _ = which;
-    let want = if surface_want == "auto" { "float" } else { surface_want };
+    let want = if surface_want != "auto" { surface_want } else if platform::FLOAT_SURFACE { "float" } else { "8bit" };
     config.format = match want {
         "srgb" => caps.formats.iter().copied().find(|f| f.is_srgb()),
         "float" => caps.formats.iter().copied().find(|f| *f == wgpu::TextureFormat::Rgba16Float),
@@ -658,69 +670,34 @@ fn try_backend(window: &Arc<Window>, which: &str, args: &Args, size: PhysicalSiz
         "driver"
     };
     let line = format!("{:?} / {} / driver {}{note}; surface {:?} {:?} (offered: {:?})", info.backend, info.name, info.driver_info, config.format, config.present_mode, caps.formats);
-    Ok((surface, config, r, line, info, why))
+    // (8 bits now, floats when HDR is chosen: screen_range)
+    let float = caps.color_spaces(wgpu::TextureFormat::Rgba16Float).contains(wgpu::SurfaceColorSpaces::SRGB) && platform::can_hdr(window);
+    let hdr_surface = Some(config.format).filter(|f| !platform::FLOAT_SURFACE && float && *f != wgpu::TextureFormat::Rgba16Float);
+    Ok((surface, config, r, line, info, why, hdr_surface))
 }
 
 
 fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: EventLoopProxy<Ev>) -> (Gfx, String) {
-    // with_clip_children(false) is REQUIRED: with WS_CLIPCHILDREN the picture under the webview is white
     let app = args.url.is_none();
-    let mut attrs = Window::default_attributes().with_title(if app { APP_TITLE } else { "cadkit desk" }).with_inner_size(PhysicalSize::new(1280u32, 800u32)).with_clip_children(false);
-    // the program's own icon (build.rs puts it in the file): on the window, and on its taskbar button
-    use winit::platform::windows::IconExtWindows;
-    if let Ok(icon) = winit::window::Icon::from_resource(1, None) {
-        attrs = attrs.with_window_icon(Some(icon.clone())).with_taskbar_icon(Some(icon));
-    }
     // (on top only for desktop duplication: the window capture sees the window wherever it stands)
-    if args.probe && !wgc::wanted() {
-        attrs = attrs.with_window_level(WindowLevel::AlwaysOnTop);
-    }
-    let mut said = String::new();
-    // (on top only for desktop duplication: the window capture sees the window wherever it stands)
-    let top = if wgc::wanted() { WindowLevel::Normal } else { WindowLevel::AlwaysOnTop };
-    if args.selftest && args.state.is_none() {
-        attrs = attrs.with_position(PhysicalPosition::new(60, 60)).with_window_level(top);
-    } else if let Some(v) = state_file(args).and_then(|f| std::fs::read_to_string(f).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
-        // where it was last time, if that is still on a screen
-        let n = |k: &str| v[k].as_i64().unwrap_or(0) as i32;
-        let (x, y, w, h) = (n("x"), n("y"), n("w").clamp(320, 16384), n("h").clamp(240, 16384));
-        let on_screen = event_loop.available_monitors().any(|m| {
-            let (p, s) = (m.position(), m.size());
-            x + 80 < p.x + s.width as i32 && x + w - 80 > p.x && y >= p.y - 8 && y + 40 < p.y + s.height as i32
-        });
-        attrs = attrs.with_inner_size(PhysicalSize::new(w as u32, h as u32)).with_maximized(v["max"].as_bool().unwrap_or(false));
-        if on_screen {
-            attrs = attrs.with_position(PhysicalPosition::new(x, y));
-        }
-        said = format!("window: as it was left: {w}x{h} at {x},{y}{}{}\n", if v["max"].as_bool().unwrap_or(false) { ", maximised" } else { "" }, if on_screen { "" } else { " (that place is on no screen now: placed by the desktop)" });
-        if args.selftest {
-            attrs = attrs.with_window_level(top);
-        }
-    }
-    // TESTS ARE NOT SEEN (user, 2026-10-16): put past the right edge of the desktop, without a taskbar
-    // button, and not made the active window. Windows still composes it, so Windows Graphics Capture takes
-    // it as it would on a screen; only what needs the window in front (typed keys, a drag by the pointer
-    // itself) is withheld, and the tests say so.
-    if args.unseen {
-        let right = event_loop.available_monitors().map(|m| m.position().x + m.size().width as i32).max().unwrap_or(0);
-        attrs = attrs.with_position(PhysicalPosition::new(right + 200, 0)).with_skip_taskbar(true).with_active(false).with_window_level(WindowLevel::Normal);
-    }
-    let window = Arc::new(event_loop.create_window(attrs).unwrap());
-    let hwnd = hwnd_of(&window);
-    if args.unseen {
-        cap::never_active(hwnd);
-    }
+    let corner = args.selftest && args.state.is_none();
+    let spec = platform::Spec {
+        title: if app { APP_TITLE } else { "cadkit desk" },
+        place: if corner { None } else { platform::Place::read(state_file(args)) },
+        on_top: (args.probe || args.selftest) && !wgc::wanted() && !args.unseen,
+        unseen: args.unseen,
+        corner,
+    };
+    let (window, mut said) = platform::create_window(event_loop, &spec);
+    let hwnd = platform::handle(&window);
     let size = window.inner_size();
-    // Vulkan first (user, 2026-10-16): the one backend on every platform, and NVIDIA's DLSS through it. On an
-    // HDR Windows desktop its picture is encoded to suit (screen_curve); DX12 is the fallback.
-    // (--backend, else the settings window's choice, else Vulkan then DX12)
+    // --backend, else the settings window's choice, else the best there is here (platform::BACKENDS)
     let pick = args.backend.clone().or_else(|| (prefs.backend != "auto").then(|| prefs.backend.clone()));
     let surface_want = std::env::var("DESK_SURFACE").unwrap_or_else(|_| prefs.surface.clone());
     let range = prefs.range.clone();
     let order: Vec<&str> = match pick.as_deref() {
-        Some("dx12") => vec!["dx12"],
-        Some(_) => vec!["vulkan"],
-        None => vec!["vulkan", "dx12"],
+        Some(b) if platform::BACKENDS.contains(&b) => vec![b],
+        _ => platform::BACKENDS.to_vec(),
     };
     let mut got = None;
     for (i, which) in order.iter().enumerate() {
@@ -733,7 +710,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
             Err(e) => panic!("{which} cannot be used: {e}"),
         }
     }
-    let ((surface, config, mut r, line, info, dlss_why), backend) = got.unwrap();
+    let ((surface, config, mut r, line, info, dlss_why, hdr_surface), backend) = got.unwrap();
     said += &format!("adapter: {line}\n");
     // A MOVING FRAME GETS A THIRD OF THE CARD, not all of it: its samples are fitted to about 36% of the time
     // the display shows a frame for (1.5 ms at 240 Hz, 3 ms at 120, 6 ms at 60). Filling the whole frame bought
@@ -743,7 +720,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
     r.settings.budget_ms = budget_auto;
     said += &format!("display {hz:.0} Hz: a moving frame gets as many samples as the card does in {:.1} ms", r.settings.budget_ms);
 
-    // the UI: the page itself in a WebView2 child window over the whole client area, transparent. It is told
+    // the UI: the page itself over the whole client area, transparent. It is told
     // where it is before any of its own script runs.
     // the page's own storage (it keeps its view there between runs): one folder a window, as two programs
     // cannot share one
@@ -755,14 +732,12 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
         r.top = top;
         r.resize(size.width, size.height.saturating_sub(top));
         let strip = wry::WebViewBuilder::new_with_web_context(&mut ctx)
-            .with_bounds(rect(0, 0, size.width, size.height))
             .with_background_color((0x16, 0x18, 0x1c, 255))
             .with_html(tabs::STRIP)
             .with_ipc_handler(move |req: wry::http::Request<String>| {
                 let _ = proxy.send_event(Ev::Strip(req.into_body()));
-            })
-            .build_as_child(&*window)
-            .expect("WebView2 creation failed (is the WebView2 runtime installed?)");
+            });
+        let strip = platform::attach(strip, &window, rect(0, 0, size.width, size.height)).expect("no web page can be made");
         if args.probe {
             match dda::init(hwnd) {
                 Ok(s) | Err(s) => said += &format!("\n{s}"),
@@ -772,7 +747,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
             let _ = strip.focus();
         }
         let hold = Duration::from_secs_f32(2.5 / hz.max(1.0));
-        return with_curve(Gfx { webview: None, strip: Some(strip), ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, range: range.clone() }, said);
+        return with_curve(Gfx { webview: None, strip: Some(strip), ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range: range.clone() }, said);
     }
     let mut init = String::from("window.cadkitNative = true;\n");
     if args.selftest {
@@ -781,7 +756,6 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
         init += include_str!("selftest.js");
     }
     let webview = wry::WebViewBuilder::new_with_web_context(&mut ctx)
-        .with_bounds(wv_rect(size.width, size.height))
         .with_transparent(true)
         .with_initialization_script(init)
         .with_url(args.url.as_deref().unwrap_or(""))
@@ -794,9 +768,8 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
         .with_ipc_handler(move |req: wry::http::Request<String>| {
             tr(|| format!("ipc in {}", kind(req.body())));
             let _ = proxy.send_event(Ev::Ipc(req.into_body()));
-        })
-        .build_as_child(&*window)
-        .expect("WebView2 creation failed (is the WebView2 runtime installed?)");
+        });
+    let webview = platform::attach(webview, &window, wv_rect(size.width, size.height)).expect("no web page can be made");
     if args.selftest {
         match dda::init(hwnd) {
             Ok(s) | Err(s) => said += &format!("\n{s}"),
@@ -808,7 +781,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
         let _ = webview.focus();
     }
     let hold = Duration::from_secs_f32(2.5 / hz.max(1.0));
-    with_curve(Gfx { webview: Some(webview), strip: None, ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, range }, said)
+    with_curve(Gfx { webview: Some(webview), strip: None, ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range }, said)
 }
 
 /// A message's kind, for the trace.
@@ -821,6 +794,12 @@ fn kind(body: &str) -> String {
 
 /// How soon a frame the surface would not give is asked for again (about one display frame).
 const SKIP_RETRY: Duration = Duration::from_millis(16);
+
+/// The page's size as it says it (in its own pixels), in the window's.
+fn page_size(w: &Window, page: Option<(f32, f32)>) -> Option<(f32, f32)> {
+    let k = platform::page_px(w) as f32;
+    page.map(|(x, y)| (x * k, y * k))
+}
 
 fn acquire(g: &Gfx) -> Option<wgpu::SurfaceTexture> {
     match g.surface.get_current_texture() {
@@ -1005,7 +984,8 @@ impl App {
             self.view.cam = Some(Camera::from_page(&m, v["fov"].as_f64().unwrap_or(40.0) as f32, v["near"].as_f64().unwrap_or(1.0) as f32));
         }
         if let (Some(w), Some(h)) = (v["w"].as_f64(), v["h"].as_f64()) {
-            let vs = Some((w as f32, h as f32));
+            self.view.page = Some((w as f32, h as f32));
+            let vs = page_size(&g.window, self.view.page);
             rigid &= g.r.look.vsize == vs;
             g.r.look.vsize = vs;
         }
@@ -1250,7 +1230,7 @@ impl App {
         let s = json!({
             "prefs": self.prefs.to_json(),
             "backend": g.backend,
-            "surface": if g.config.format == wgpu::TextureFormat::Rgba16Float { "float" } else { "8bit" },
+            "surface": if g.hdr_surface.is_some() || g.config.format == wgpu::TextureFormat::Rgba16Float { "float" } else { "8bit" },
             "adapter": g.info.name,
             "vendor": g.info.vendor,
             "dlss": g.dlss_why,
@@ -1259,8 +1239,9 @@ impl App {
             "auto_up": g.r.moving_upscale().name(),
             "range": if g.r.hdr { "hdr" } else { "sdr" },
             "hdr_screen": hdr::on_hdr(g.hwnd),
-            "peak_nits": hdr::peak_nits(g.hwnd),
-            "white_nits": g.r.white * 80.0,
+            "peak_nits": hdr::peak_nits(g.hwnd).map(|n| n * hdr::real(g.hwnd)),
+            "white_nits": if g.hdr_surface.is_some() { hdr::sdr_white(g.hwnd).unwrap_or(1.0) } else { g.r.white } * 80.0 * hdr::real(g.hwnd),
+            "system": std::env::consts::OS,
         });
         self.eval(&format!("window.viewer&&viewer.native&&viewer.native.gfx&&viewer.native.gfx({s})"));
     }
@@ -1635,8 +1616,7 @@ impl App {
         self.resume(s.id, &res.to_string());
     }
 
-    /// One view for the quality comparison: the native picture at a fixed size, off screen, and the Blender
-    /// tracer's picture of the same request from the page's server.
+    /// One view for judging the picture: at a fixed size, off screen.
     fn t_quality(&mut self, id: u64, v: &Value) {
         let (name, req) = (v["name"].as_str().unwrap_or("q").to_string(), v["req"].clone());
         let (w, h) = (req["w"].as_u64().unwrap_or(1920) as u32, req["h"].as_u64().unwrap_or(1200) as u32);
@@ -1665,34 +1645,7 @@ impl App {
             g.r.resize(keep.0, keep.1);
         }
         self.touch(false);
-        let (proxy, url) = (self.proxy.clone(), format!("{}trace", self.base()));
-        let body = req.to_string();
-        let blender = v["blender"].as_bool().unwrap_or(true);
-        std::thread::spawn(move || {
-            let t0 = Instant::now();
-            let r = if !blender {
-                "Blender not asked".to_string()
-            } else {
-                match http::request(&url, Some(body.as_bytes()), 300) {
-                    Ok((200, b)) => match std::fs::write(dir.join(format!("{name}_blender.jpg")), &b) {
-                        Ok(_) => format!("Blender {} bytes of JPEG in {:.2} s", b.len(), t0.elapsed().as_secs_f64()),
-                        Err(e) => format!("Blender picture not saved: {e}"),
-                    },
-                    Ok((c, b)) => format!("Blender: HTTP {c} {}", String::from_utf8_lossy(&b[..b.len().min(200)])),
-                    Err(e) => format!("Blender: {e}"),
-                }
-            };
-            let _ = proxy.send_event(Ev::Done(id, json!(format!("{line}; {r}")).to_string()));
-        });
-    }
-
-    /// The folder the page came from, with its slash.
-    fn base(&self) -> String {
-        let u = self.args.url.as_deref().unwrap_or("").split(['?', '#']).next().unwrap_or("");
-        match u.rfind('/') {
-            Some(i) if i > 7 => u[..=i].to_string(),
-            _ => format!("{u}/"),
-        }
+        self.resume(id, &json!(line).to_string());
     }
 
     /// The window, and the work done so far, as the selftest asks after them.
@@ -1903,8 +1856,10 @@ impl ApplicationHandler<Ev> for App {
             return;
         }
         match &event {
+            #[cfg(windows)]
             WindowEvent::KeyboardInput { event, .. } => tr(|| format!("shell key {:?} {:?} repeat {}", event.physical_key, event.state, event.repeat)),
             WindowEvent::Focused(f) => tr(|| format!("shell focused {f}")),
+            #[cfg(windows)]
             WindowEvent::MouseInput { state, .. } => tr(|| format!("shell mouse button {state:?}")),
             _ => {}
         }
@@ -1950,6 +1905,7 @@ impl ApplicationHandler<Ev> for App {
                     sh.top = (tabs::STRIP_CSS_PX * scale_factor).round() as u32;
                     g.r.top = sh.top;
                     g.r.resize(g.config.width, g.config.height.saturating_sub(sh.top));
+                    g.r.look.vsize = page_size(&g.window, self.view.page);
                     layout(g, sh);
                     self.touch(false);
                 }
@@ -1966,12 +1922,15 @@ impl ApplicationHandler<Ev> for App {
                     }
                 }
             }
+            #[cfg(windows)]
             WindowEvent::ModifiersChanged(m) => {
                 self.ctrl = m.state().control_key();
                 self.shift = m.state().shift_key();
             }
             // a key that reached the shell's own window all the same (the page had not yet taken the keyboard):
             // it is handed to the page as the key it was, and the keyboard with it
+            // (GTK gives every key to the page that has the focus: there is none to hand over on Linux)
+            #[cfg(windows)]
             WindowEvent::KeyboardInput { event, .. } => {
                 use winit::keyboard::{Key, NamedKey, PhysicalKey};
                 use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
@@ -2037,6 +1996,7 @@ fn hand_over(args: &Args, port: u16) -> bool {
         Some(d) => format!("/open?dir={}&focus=1", door::encode(&std::path::absolute(d).unwrap_or(PathBuf::from(d)).to_string_lossy())),
         None => "/open?focus=1".to_string(),
     };
+    let path = path + &platform::activation().map(|t| format!("&token={}", door::encode(&t))).unwrap_or_default();
     let r = door::ask(port, &path, Duration::from_secs(15));
     println!("cadkit desktop is running already (pid {}): {}", pong["pid"], r.as_deref().unwrap_or("it did not answer"));
     r.is_some()
@@ -2092,13 +2052,17 @@ fn main() {
         std::fs::create_dir_all(&args.out).unwrap();
         cap::keep_display_awake();
     }
-    let event_loop = EventLoop::<Ev>::with_user_event().build().unwrap();
+    let event_loop = EventLoop::<Ev>::with_user_event().build().unwrap_or_else(|e| {
+        eprintln!("CADkit Viewer cannot start: {e}");
+        cap::end_process(3)
+    });
     // NO RAW INPUT. winit asks the desktop for every key and mouse report as raw input (WM_INPUT, for its
     // device events, which nothing here uses), delivered to this thread even while the page has the
     // keyboard. The desktop holds a key's ordinary message back until its raw one has been taken, and
     // the pointer's behind it: with this thread drawing and not taking input, a key pressed during a drag
     // reached the page half a second late, and then one event every half second (the desktop's patience
     // with a thread that does not answer): no key-up, no mouse-up, a pedal stuck down and the camera dead.
+    #[cfg(windows)]
     event_loop.listen_device_events(winit::event_loop::DeviceEvents::Never);
     let now = Instant::now();
     let shell = app.then(|| {

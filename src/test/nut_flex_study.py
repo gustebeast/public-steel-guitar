@@ -32,7 +32,7 @@ ANY gauge, so a C6 set can come off and an E9 set go on and still play flat.
 
 Frame: nut_block_v2's local frame (X = 0 at the old break edge, +X toward the bridge, Z = 0 the
 string-top plane, Y across the strings). Run:
-    PYTHONPATH=. py -3.12 src/test/nut_flex_study.py      (checks, PNG, STEP)
+    PYTHONPATH=. python3.12 src/test/nut_flex_study.py      (checks, PNG, STEP)
 """
 from __future__ import annotations
 
