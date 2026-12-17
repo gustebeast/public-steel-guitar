@@ -187,9 +187,8 @@ def _declared():
          "direct_bench.COLLAR_A_UP — as collar A, its -X face on the bed: the flat cap bridges the bore, "
          "the hex stands on it, the pockets peaked +X as the collar's"),
         (["spring_gauge"], _m("spring_gauge").GAUGE_UP,
-         "spring_gauge.GAUGE_UP — on its side, the floor on the bed and the mouth up (user, 2026-12-03: "
-         "standing on an end it is a 110 tall tower): the round below its 45 deg points runs on as 45 deg "
-         "flats to the floor"),
+         "spring_gauge.GAUGE_UP — on its back, the open side up (user, 2026-12-03: standing on an end it is "
+         "a 110 tall tower): the legs are upright, the notches at its ends open to the bed"),
         (["saw_jig_cap"], SJG.CAP_UP,
          "saw_jig.CAP_UP — as drawn: the rod notch's two 45 deg faces rise off the bed, the "
          "pad pocket opens up"),

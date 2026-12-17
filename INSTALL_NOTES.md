@@ -3849,6 +3849,17 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
 
+## Spring jig (the "spring gauge") goes on from the side, two prongs each end (2026-12-17)
+
+Found on the bench: the jig slipped out of position. It bore on the stop flanges only above the spring, so the spring's pull tipped it off.
+
+- **Use:** no string on. Slide it over the spring from the -Y side, open side toward the guide rod (+Y). At each end one prong sits above the screw channel's bump and one below.
+- **Contact:** only the prongs' ends touch, on the plug's stop flange and the collar's. The face between the prongs stands 1.0 mm off the grip wall on purpose.
+- **In the instrument** (a neighbour or a second guide rod blocks the side): pull the nut to the open end of its travel, lower the jig open side DOWN over the bare coils (92.9 mm of them, the jig is 90.7), turn it 90 degrees so the open side faces +Y, slide it over the plug's grip wall to its flange, and let the collar come in. Clear of every rod on strings 6 and 10.
+- **Snap:** a small lip inside each prong clicks past the grip wall (0.2 mm a side); seated, it does not touch.
+- **Length unchanged:** 90.75 mm, flange to flange, the nut 0.5 mm past the end of its travel. The rest of the method is as before; pull it off toward -Y.
+- The mouth-down jig of 2026-12-04 is superseded: do not use it.
+
 ## Lever v2: hook rails ready for fit coupons (2026-12-17)
 
 - Rails are 5.6 mm across and 3.2 tall (were 4.8 and 2.8); the hook reaches 2.0 mm (was 1.6). Every lever still fits every slot.
