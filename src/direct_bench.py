@@ -496,6 +496,9 @@ LEAD_PAST = 0.3
 # At the least: the wall (~1 MPa of hoop from the spring's 115 N on two beads). At the most: the collar's guide rod,
 # r 13.3. The stack's inserts reach r 10.75 and have their own bumps, whatever this is.
 STOP_D, STOP_T = SLEEVE_OD, 2.0
+# THE NECK'S WALL IS TWO BEADS (user's bench, 2026-12-17: string 6's printed with slits down it). It was as round as
+# the spring's bore (11.8), 0.9 round the screw's way: one bead, which parted wherever it met an ear's.
+PLUG_NECK_D = SCREW_CLR + 2 * D.MIN_WALL_2P          # 13.2
 R_COIL = (SPRING_OD - SPRING_WIRE) / 2              # 8.37: the wire's centre
 SEAT_D = 2 * (R_COIL - post_in(POST_GROOVE_C))     # the posts' widest crests (the collar's)
 PLUG_GAP = 4.5                                      # the plug's flange off the plate: with the
@@ -2007,10 +2010,10 @@ def _anchor_plug_raw_thread(i: int, bench: bool = False) -> cq.Workplane:
     pockets were cut, filled one of them back in)."""
     y, z = y_of(i), za(i)
     (a0, a1), (f0, f1), (s0, s1) = x_plug(i)
-    out = cyl_x(SPRING_ID, f0 - a0, a0, y=y, z=z)                                   # neck
+    out = cyl_x(PLUG_NECK_D, f0 - a0, a0, y=y, z=z)                                # neck
     out = out.union(cyl_x(STOP_D, f1 - f0, f0, y=y, z=z))                           # stop flange
-    rise = (STOP_D - SPRING_ID) / 2                                                 # ... on a cone
-    out = out.union(_cone_x(SPRING_ID / 2, STOP_D / 2, f0 - rise, f0 + 0.01, y, z))
+    rise = (STOP_D - PLUG_NECK_D) / 2                                               # ... on a cone
+    out = out.union(_cone_x(PLUG_NECK_D / 2, STOP_D / 2, f0 - rise, f0 + 0.01, y, z))
     # the ties' bosses: on the instrument they END AT THE INSERT'S TOP (user, 2026-11-17: the plastic
     # +X of the inserts was wasted -- "trim those down"; then "it would be nice to have plastic around
     # the insert because it grips and makes it easier to tighten"): the floor, then the drop-in bore
