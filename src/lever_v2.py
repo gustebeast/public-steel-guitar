@@ -359,6 +359,8 @@ LOCK_NOSE = 4.6                              # the nose past the screw's point o
 LOCK_X = _SEAT_D / 2 * math.sqrt(2.0) + (LOCK_NUT[0] / 2 + LOCK_FIT + 2 * B) * math.sqrt(2.0) - Z_TOP   # 8.2: that point. The nut's
                                              # slot two beads off the bearing's teardrop
 LOCK_Y = JOINT_Y[0] - LAND_Y                 # -21.2
+JOINT_VERT_CAP = JOINT_VERT_X[0] - JOINT_PITCH   # -55.6: the comb's one place on the vertical lever's cap (user, 2026-12-17:
+                                             # "The cap on the LKV has no tenon")
 LOCK_VERT = (JOINT_VERT_X[-1] + 2 * JOINT_PITCH + LAND_Y, BAY_HW + (HOUS_HW - BAY_HW) / 2)   # (10.2, 20.1): the vertical lever's x, y. ITS
                                              # SLOTS RUN ALONG Y, so its x is a land's; no press pushes it along them
 SLOT_WALL = 3 * B                            # the stand-in body past its end slots
@@ -412,13 +414,14 @@ def _joint_sites(vert: bool) -> list:
     lock screw's nut is on the other cheek only. The standard lever's rail on the board's cheek runs to the front."""
     if vert:
         xs = [JOINT_VERT_X[0] + JOINT_PITCH * k for k in range(len(JOINT_VERT_X) + 2)]
-        for xc in xs:                                      # the hook's end, up its build from X_LANE0: whole layers
+        for xc in xs + [JOINT_VERT_CAP]:                                      # the hook's end, up its build from X_LANE0: whole layers
             up = (xc + JOINT_MID + JOINT_B - X_LANE0) / JOINT_LAYER
             assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
+        assert JOINT_VERT_CAP + JOINT_MID - JOINT_H >= X_END and JOINT_VERT_CAP + JOINT_MID + JOINT_B <= X_LANE0
         assert xs[-1] + JOINT_MID + JOINT_B <= X_FRONT and abs(xs[-1] + LAND_Y - LOCK_VERT[0]) < 1e-6
         at = lambda xc, y1: (lambda w: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, y1, -Z_BOT)))
         cheek, k = HOUS_HW - BAY_HW, (1 if LOCK_VERT[1] > 0 else -1)
-        out = [(2 * HOUS_HW, at(xc, HOUS_HW)) for xc in JOINT_VERT_X]
+        out = [(2 * HOUS_HW, at(xc, HOUS_HW)) for xc in (JOINT_VERT_CAP,) + JOINT_VERT_X]   # the first is the cap's
         out += [(cheek, at(xs[-2], HOUS_HW)), (cheek, at(xs[-2], -BAY_HW))]
         return out + [(cheek, at(xs[-1], -BAY_HW if k > 0 else HOUS_HW))]
     at = lambda x1, yc: (lambda w: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((x1, yc, Z_TOP)))
@@ -484,7 +487,7 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     (lx, ly, z), past = lock_point(vert), 6.0
     h = JOINT_H + 2 * B - JOINT_C
     if vert:                                           # the slots run along Y; two more of them in front of the rails
-        at, n = [JOINT_VERT_X[0] + JOINT_PITCH * k for k in range(len(JOINT_VERT_X) + 2)], 2 * HOUS_HW
+        at, n = [JOINT_VERT_CAP + JOINT_PITCH * k for k in range(len(JOINT_VERT_X) + 3)], 2 * HOUS_HW
         x0, x1, y0, y1 = at[0] + JOINT_MID - JOINT_H - SLOT_WALL, lx + past, -HOUS_HW, HOUS_HW
         turn = lambda w, c: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((c, HOUS_HW, z))
     else:
@@ -665,7 +668,10 @@ def housing(vert: bool = False) -> cq.Workplane:
     # the board's stop at its +X end: a bead on the face
     h = h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
                        y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
-    return _lock(_turned(h).union(_rails(True)), True) if vert else _lock(h)
+    if vert:                                           # the cap's rail is the cap's
+        rails = _rails(True).intersect(box_at(200.0, 200.0, 200.0, x=X_LANE0 + 100.0))
+        return _lock(_turned(h).union(rails), True)
+    return _lock(h)
 
 
 def cap(vert: bool = False) -> cq.Workplane:
@@ -674,7 +680,7 @@ def cap(vert: bool = False) -> cq.Workplane:
     xf = X_END
     # THE STANDARD CAP CARRIES ITS LENGTH OF THE RAILS (user, 2026-12-17: "should we put the joinery on the cap as
     # well?"): a third of their length, and the end furthest from the axle. It is built along them, as the housing is.
-    # (The vertical lever's run across the unit, none over its cap.)
+    # (The vertical lever's run across the unit: one of them is over its cap, see below.)
     zt = Z_TOP + (0.0 if vert else JOINT_H + 1.0)
     c = _whole(x_face=xf).intersect(box_at(X_LANE0 - xf + 2, 2 * HOUS_HW + 2, zt - Z_BOT, x=(X_LANE0 + xf) / 2 - 1,
                                            z=(zt + Z_BOT) / 2))
@@ -700,7 +706,9 @@ def cap(vert: bool = False) -> cq.Workplane:
     za, zb = TAIL_Z[0] - TAIL_SIDE, TAIL_Z[-1] + TAIL_SIDE
     c = c.cut(box_at(CAP_TAIL + 0.01, TAIL_DEPTH + 0.01, zb - za, x=X_LANE0 - CAP_TAIL / 2 + 0.005,
                      y=HOUS_HW - TAIL_DEPTH / 2, z=(za + zb) / 2))
-    return _turned(c) if vert else c
+    if vert:
+        return _turned(c).union(_rails(True).intersect(box_at(200.0, 200.0, 200.0, x=X_LANE0 - 100.0)))
+    return c
 
 
 # (THE AXLE'S SET SCREW, M5 grub in a square nut in a slit, is gone: 2026-12-15, the shaft is pressed in. See AXLE_PRESS)
