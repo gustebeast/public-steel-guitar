@@ -289,7 +289,10 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 #   stem wall (A) 0 -> JOINT_A, hook underside (B) 0 -> JOINT_B, the hook's outer wall up JOINT_HOOK_H to the flat
 #   top, the top in to JOINT_TOP_IN past the stem's wall, then ONE 45 deg ramp down to the face (it is printed
 #   first on the vertical housing, which builds across its rails).
-# The slot is 3.2 deep from the body's face: 1.6 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
+# EVERY WALL OF IT TWO BEADS, AND AS MANY RAILS AS FIT (user, 2026-12-17: "let's go 1.6"; "as many joints as we can fit
+# while ensuring both the mortises and tenons keep enough thickness to print reliably"): the hook (was 1.2), the
+# slot's lip (was 1.4), the neck at the hook, the floor over the slot and the body between two slots. 0.6 more height:
+# the rail 3.8, THE BODY'S FLOOR 5.4 WHERE A LEVER GOES (was 4.8; the body has no slots drawn yet).
 # CORNERS AS THE SLICER LAYS THEM: where the section lies IN the layers (the body, built along its slots; the
 # standard housings, built along their rails) a convex corner is the outer wall's bead turning: r = half that bead,
 # JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A CONCAVE one (under the
@@ -306,33 +309,36 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # true with the hook's end on a layer boundary of that housing's build: asserted in _joint_sites.
 # THE FACES STAND JOINT_C APART TOO (user, 2026-12-17: "there's 0 clearance here"): the unit's face and the body's
 # were drawn touching over their whole width. The body's face is at z = JOINT_C in the joint's frame.
-# THE RAIL IS FIXED AND THE SLOT TAKES THE CLEARANCE: with the rail 3.2 tall the slot is 3.2 deep from the body's face
-# whatever JOINT_C is (1.6 of the 4.8 floor over it), and the slot's lip is JOINT_A - 2 JOINT_C. So one rail of each
+# THE RAIL IS FIXED AND THE SLOT TAKES THE CLEARANCE: with the rail 3.8 tall the slot is 3.8 deep from the body's face
+# whatever JOINT_C is (1.6 of the 5.4 floor over it), and the slot's lip is JOINT_A - 2 JOINT_C. So one rail of each
 # kind tries every clearance (src/test/lever_joint_coupon.py), and the pick changes only the body.
-JOINT_C = 0.30                               # per side, TO BE PICKED FROM THE COUPONS (0.25-0.45). Was cadkit's 0.15; the
+JOINT_C = 0.30                               # per side, TO BE PICKED FROM THE COUPONS (0.30-0.40). Was cadkit's 0.15; the
                                              # fit plates of 2026-10 had 0.25 too tight for this pairing of prints,
                                              # 0.30 right for a layer-made rail in an in-layer slot and 0.33 for both in-layer
-JOINT_A = 2.5 * B                            # 2.0: the stem's wall under the hook
+JOINT_A = 2 * B + 2 * JOINT_C                # 2.2: the stem's wall under the hook: the slot's lip is two beads
 JOINT_B = 4 * B                              # 3.2: the hook's underside, its round end included. Was 2.0 (user, 2026-12-17: "a
                                              # longer section for the part that actually retains along Z"): the rounds at both its
                                              # ends left 0.5 of flat on the lip, and none with the rail pushed to the ramp's side.
                                              # Now 1.7, and 1.2. No height; the lip and the hook reach 1.6 x as far
 JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
-JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers
-JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
-JOINT_H = JOINT_A + JOINT_HOOK_H             # 3.2: the rail's height
+JOINT_HOOK_H = 2 * B                         # 1.6: the hook's outer wall to the flat top
+JOINT_TOP_IN = 2 * B - JOINT_HOOK_H          # 0: the flat top past the stem's wall, then the ramp: the neck is two beads
+JOINT_H = JOINT_A + JOINT_HOOK_H             # 3.8: the rail's height
 JOINT_MID = 0.6                              # the stem's wall, from the site's centre line
-JOINT_INNER_R = 0.95                         # the standard rails' concave corners: two, and 0.1 of flat, up the stem wall.
+JOINT_INNER_R = 0.95                         # the standard rails' concave corners, up the stem wall.
                                              # The slot's convex corners, which stand in them: that less the clearance
-JOINT_CORNER_R = 0.55                        # the standard rails' convex corners: two, and 0.1 of flat, round the hook's end.
+JOINT_CORNER_R = 0.55                        # the standard rails' convex corners, round the hook's end.
                                              # The slot's concave corners round them: that and the clearance
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
-JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
+JOINT_PITCH = 10 * B                         # 8.0: rail to rail. The body between two slots is least at the hook's lower
+                                             # corner, 1.78 at JOINT_C 0.30 (1.5 at 7.6 and 0.35). Whole layers too (0.4)
+JOINT_Y = tuple(0.3 + JOINT_PITCH * (i - 2.5) for i in range(6))   # the standard levers' SIX, along the unit's X: 47
+                                             # of the unit's 48.8; 0.3 centres them
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
-JOINT_VERT_X = (-40.0, -18.0)                # the vertical lever's two, ACROSS the unit, over its lanes' roof (the
+JOINT_VERT_X = tuple(-43.6 + JOINT_PITCH * i for i in range(4))   # the vertical lever's FOUR, ACROSS the unit, over its lanes' roof (the
                                              # bay is open on top in front of them). The housing is built from its
                                              # lanes' open end toward the front (PRINT_UP), so the ramps face -X
-SLOT_WALL = 3 * B                            # the stand-in body strip round a slot: beside it and over it
+SLOT_WALL = 3 * B                            # the stand-in body past its end slots
 # WHAT HOLDS THE UNIT ALONG ITS RAILS: NO JACK (user, 2026-12-15: "Get rid of the jacks and the extra plastic you added
 # for them"). The two M4 x 8 jacks in tabs, their inserts, the cap's 9.6 run-out past X_END that held them (X_CAP_FACE)
 # and the vertical housing's tab are gone; the cap ends at X_END like the vertical unit's. Nothing but the rails' fit
@@ -385,7 +391,7 @@ def _joint_sites(vert: bool) -> list:
         return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
                 for xc in JOINT_VERT_X]
     return [(JOINT_X1 - X_END, lambda w, yc=yc: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((JOINT_X1, yc, Z_TOP)))
-            for yc in (JOINT_Y, -JOINT_Y)]
+            for yc in JOINT_Y]
 
 
 def _rails(vert: bool = False) -> cq.Workplane:
@@ -397,15 +403,18 @@ def _rails(vert: bool = False) -> cq.Workplane:
 
 
 def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
-    """THE BODY SIDE, A STAND-IN: a strip of body over each rail with cadkit's slot in it, open at both ends (the
+    """THE BODY SIDE, A STAND-IN: a piece of the body's floor over the rails with their slots in it, open at both ends (the
     unit slides on along the rails). `shift` moves them, for joint_check()."""
+    sites = _joint_sites(vert)
+    slots = [place(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))) for length, place in sites]
     w = None
-    for length, place in _joint_sites(vert):
+    for length, place in sites:
         bb = _joint_half(length, False).val().BoundingBox()
-        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + SLOT_WALL, x=length / 2, y=(bb.ymin + bb.ymax) / 2,
-                       z=JOINT_C + (JOINT_H + SLOT_WALL) / 2)
-        r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
-        w = r if w is None else w.union(r)
+        strip = place(box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + 2 * B - JOINT_C, x=length / 2,
+                             y=(bb.ymin + bb.ymax) / 2, z=(JOINT_C + JOINT_H + 2 * B) / 2))
+        w = strip if w is None else w.union(strip)
+    for q in slots:
+        w = w.cut(q)
     return w.translate(shift)
 
 
@@ -552,6 +561,12 @@ def housing(vert: bool = False) -> cq.Workplane:
     nut = fitted_insert_cutter(M3, (x_nut, 0.0, CLAMP_Z), (1, 0, 0), NUT, roof=False)
     d, L = M3.insert_pocket_d(NUT, (1, 0, 0), None), M3.insert_l + NUT_END_SLIP
     h = h.cut(nut).cut(box_at(L, d, Z_TOP - CLAMP_Z + 1.0, x=x_nut + L / 2, z=(Z_TOP + 1.0 + CLAMP_Z) / 2))   # its slot
+    if not vert:
+        # .. and on through the two middle rails over it, or the nut could not go in. They start again past it from
+        # their own stems at 45 deg in plan (built -X -> +X)
+        h = h.cut(cq.Workplane("XY", origin=(0, 0, Z_TOP)).polyline(
+            [(x_nut, -d / 2), (x_nut + L, -d / 2), (x_nut + L + d / 2, 0.0), (x_nut + L, d / 2), (x_nut, d / 2)]).close()
+            .extrude(JOINT_H + 1.0))
     if vert:
         # THE NUT'S SLOT OPENS DOWNWARD ON THIS ONE (the lanes are over it, the stop's screw through the web): two
         # RIDGES pinch its mouth, NUT_PINCH a side, so the nut is pressed in past them and stays with the screw out
