@@ -105,6 +105,8 @@ struct Gfx {
     /// the app's tab strip and projects list
     strip: Option<Page>,
     ctx: wry::WebContext,
+    /// whose files each page address is for (tabs::key -> the project's folder, the page's own file if not built in)
+    hosts: tabs::Hosts,
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
     r: Renderer,
@@ -386,14 +388,22 @@ addEventListener('keydown', e => {
 /// A tab's page: the viewer page from this program, the project's files from its folder, under the
 /// project's own address (tabs::respond, tabs::url). The files are read off the window's thread.
 fn tab_view(g: &mut Gfx, proxy: &EventLoopProxy<Ev>, id: u64, dir: &Path, page: Option<&Path>, at: wry::Rect) -> Result<Page, String> {
-    let (d, p, proxy) = (dir.to_path_buf(), page.map(Path::to_path_buf), proxy.clone());
-    let b = wry::WebViewBuilder::new_with_web_context(&mut g.ctx)
-        .with_transparent(true)
-        .with_initialization_script(APP_INIT)
-        .with_asynchronous_custom_protocol("cadkit".into(), move |_, req, responder| {
-            let (d, p) = (d.clone(), p.clone());
-            std::thread::spawn(move || responder.respond(tabs::respond(&d, p.as_deref(), &req)));
-        })
+    let proxy = proxy.clone();
+    g.hosts.lock().unwrap().insert(tabs::key(dir), (dir.to_path_buf(), page.map(Path::to_path_buf)));
+    // WebKitGTK has the protocol once for all the pages of the context (a second one is refused, and the tab
+    // would have no page), WebView2 for each page: so whichever page's handler is asked, the address says
+    // whose files they are.
+    let there = g.ctx.is_custom_protocol_registered("cadkit");
+    let mut b = wry::WebViewBuilder::new_with_web_context(&mut g.ctx).with_transparent(true).with_initialization_script(APP_INIT);
+    if !there {
+        let hosts = g.hosts.clone();
+        b = b.with_asynchronous_custom_protocol("cadkit".into(), move |_, req, responder| {
+            let host = req.uri().host().and_then(|h| h.split('.').next()).unwrap_or("").to_string();
+            let whose = hosts.lock().unwrap().get(&host).cloned();
+            std::thread::spawn(move || responder.respond(tabs::respond_for(whose, &req)));
+        });
+    }
+    let b = b
         .with_url(tabs::url(dir))
         .with_ipc_handler(move |req: wry::http::Request<String>| {
             tr(|| format!("ipc in tab {id} {}", kind(req.body())));
@@ -468,6 +478,10 @@ struct App {
     last_msg: Instant,
     /// when to go on refining the picture, if that was put off
     refine_at: Option<Instant>,
+    /// the enlarging and the picture's size the settings window was last told of: told again when they change
+    gfx_said: Option<(gpu::Upscale, (u32, u32))>,
+    /// how long the view must have stood still before the picture at rest is begun, if longer than `Gfx::hold`
+    rest_hold: Duration,
     last_present: Instant,
     t_dirty: Instant,
     converge_ms: f64,
@@ -747,7 +761,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
             let _ = strip.focus();
         }
         let hold = Duration::from_secs_f32(2.5 / hz.max(1.0));
-        return with_curve(Gfx { webview: None, strip: Some(strip), ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range: range.clone() }, said);
+        return with_curve(Gfx { webview: None, strip: Some(strip), ctx, hosts: Default::default(), surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range: range.clone() }, said);
     }
     let mut init = String::from("window.cadkitNative = true;\n");
     if args.selftest {
@@ -781,7 +795,7 @@ fn init_gfx(event_loop: &ActiveEventLoop, args: &Args, prefs: &Prefs, proxy: Eve
         let _ = webview.focus();
     }
     let hold = Duration::from_secs_f32(2.5 / hz.max(1.0));
-    with_curve(Gfx { webview: Some(webview), strip: None, ctx, surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range }, said)
+    with_curve(Gfx { webview: Some(webview), strip: None, ctx, hosts: Default::default(), surface, config, r, window, hwnd, backend, hold, monitor: None, info, dlss_why, budget_auto, hdr_surface, range }, said)
 }
 
 /// A message's kind, for the trace.
@@ -1087,8 +1101,13 @@ impl App {
         // the page). A moving frame is done a moment before the page says the next view; a refining frame
         // begun in that moment kept the window's thread, and the view after it, waiting for a picture that
         // was thrown away at once: a moving frame in every few was lost to one.
-        if !changed && self.last_msg.elapsed() < g.hold {
-            self.refine_at = Some(self.last_msg + g.hold);
+        // AND AT LEAST ABOUT AS LONG AS SUCH A FRAME TAKES (`rest_hold`): with a moving frame traced at a ninth of
+        // the picture, the frame at rest is 100 ms against its 15, and the page, kept waiting by the moving
+        // frame, says its next view 20 ms on: 15 of them got in between the frames of a four second drag, each
+        // a hitch, the more the DLSS setting enlarges (user, 2026-12-17).
+        let hold = g.hold.max(self.rest_hold);
+        if !changed && self.last_msg.elapsed() < hold {
+            self.refine_at = Some(self.last_msg + hold);
             return;
         }
         let t0 = Instant::now();
@@ -1106,6 +1125,9 @@ impl App {
         let t1 = Instant::now();
         g.r.wait(idx);
         let gm = t1.elapsed().as_secs_f64() * 1e3;
+        if changed {
+            self.rest_hold = Duration::from_secs_f64((1.5e-3 * g.r.rest_ms(gm, spf)).min(0.25));
+        }
         g.r.note_frame(changed, gm);
         g.r.queue.present(frame);
         tr(|| format!("frame {:.2} ms (gpu {gm:.2}){}", t0.elapsed().as_secs_f64() * 1e3, if changed { "" } else { " still" }));
@@ -1130,6 +1152,11 @@ impl App {
             self.converge_ms = (now - self.t_dirty).as_secs_f64() * 1e3;
         } else {
             g.window.request_redraw();
+        }
+        // ("auto" has gone to another mode, or the window to another size: the settings window says the new one)
+        let is = (g.r.moving_upscale(), g.r.size());
+        if self.gfx_said.is_some_and(|s| s != is) {
+            self.push_gfx();
         }
         // a change of tab: when its first picture was on screen, and when its resting one
         if let Some(s) = self.shell.as_mut() {
@@ -1225,8 +1252,12 @@ impl App {
             if screen_range(g) {
                 g.window.request_redraw();
             }
+            // (the size a moving frame is traced at, known though none has been drawn since the mode or the
+            // window's size changed: it said "full size" beside "ultra performance", user 2026-12-17)
+            g.r.ready_moving();
         }
         let Some(g) = self.gfx.as_ref() else { return };
+        self.gfx_said = Some((g.r.moving_upscale(), g.r.size()));
         let s = json!({
             "prefs": self.prefs.to_json(),
             "backend": g.backend,
@@ -2101,6 +2132,8 @@ fn main() {
         start: now,
         last_msg: now,
         refine_at: None,
+        gfx_said: None,
+        rest_hold: Duration::ZERO,
         last_present: now,
         t_dirty: now,
         converge_ms: 0.0,
