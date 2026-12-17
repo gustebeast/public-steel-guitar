@@ -423,7 +423,7 @@ SPRING_COILS = SPRING_ACTIVE + 2 * GRIP_TURNS       # 42: the cut piece
 SEAT_GRIP = GRIP_TURNS * GRIP_PITCH                 # 9.24 of post under them
 SEAT_L = SEAT_GRIP                                   # no more: the open coils cross past it
 SLEEVE_WALL = 2 * D.BEAD                            # the grip sleeve's wall past the spring
-SLEEVE_OD = SPRING_OD + 0.2 + 2 * SLEEVE_WALL        # 22.45
+SLEEVE_OD = SPRING_OD + 0.2 + 2 * SLEEVE_WALL        # 19.28, the 0.625 spring's
 # THE THREADS' FIT (2026-11-17). Each groove is the wire's Ø plus a clearance, on the wire's
 # centre line. At the spring's own pitch neighbouring grooves overlap, so there is no land: the
 # crests are the cusps where two turns' grooves meet, GROOVE_CUSP(g) off the wire's centre, and
@@ -490,10 +490,12 @@ def post_in(g) -> float:
 # printed on its far end "hits a wall and can't keep cutting" -- the first layers squashed onto
 # the bed close the groove's mouth): a 45 deg cone from past the wire's outside to the cusps.
 LEAD_PAST = 0.3
-STOP_D, STOP_T = 22.45, 2.0                          # the STOP FLANGE each spring end butts against:
-                                                     # the 0.75 spring's SLEEVE_OD, kept (the collar is
-                                                     # as round as it, its screws' holes and the hook
-                                                     # sized to it)
+# ONE OD FROM THE STOP TO THE GRIP'S END (user, 2026-12-17: "let's change to a single OD ... lock it to a number
+# of bead widths"): the solid each spring end butts against is as round as the grip, SLEEVE_WALL (two beads) past the
+# spring. It was 22.45, the 0.75 spring's SLEEVE_OD, kept when the spring shrank: a 1.6 step nothing needed.
+# At the least: the wall (~1 MPa of hoop from the spring's 115 N on two beads). At the most: the collar's guide rod,
+# r 13.3. The stack's inserts reach r 10.75 and have their own bumps, whatever this is.
+STOP_D, STOP_T = SLEEVE_OD, 2.0
 R_COIL = (SPRING_OD - SPRING_WIRE) / 2              # 8.37: the wire's centre
 SEAT_D = 2 * (R_COIL - post_in(POST_GROOVE_C))     # the posts' widest crests (the collar's)
 PLUG_GAP = 4.5                                      # the plug's flange off the plate: with the

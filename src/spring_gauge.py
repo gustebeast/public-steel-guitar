@@ -25,6 +25,9 @@ on the walls' ends; both steps are drawn touching. The collar's grip wall also c
 BUMPS at +-Y, outside the bore: one stands in the open side, the other in a NOTCH in the back AT THE COLLAR'S END
 ONLY. The plug has no bumps and gets the whole ring. So it goes on one way: the notched end at the collar.
 
+SINCE THE SINGLE OD (later on 2026-12-17: direct_bench.STOP_D = SLEEVE_OD) a new plug or collar has only the second
+ring; the prongs then just centre the jig and snap. The same jig, unchanged, fits old parts and new.
+
 PRINTED ON ITS BACK, the open side up: the legs are upright, the notch open to the bed.
 """
 from __future__ import annotations
@@ -57,7 +60,7 @@ def gauge_len() -> float:
     return DB.x_collar(DB.T_TIP)[1][0] - DB.x_plug(0)[1][1]
 
 
-assert DB.STOP_D / 2 - GAUGE_ID / 2 >= 1.0, "under 1 mm of the stop flanges to bear on (~43 N: ~1 MPa)"
+assert (DB.SLEEVE_OD - MID_ID) / 2 >= 1.0, "under 1 mm of the grip's end to bear on"
 assert GAUGE_OD / 2 <= DB.GUIDE_R - DB.GUIDE_D / 2 - 0.5, "the U runs into a guide rod"
 assert len({round(DB.x_plug(i)[1][1], 4) for i in range(DB.N)}) == 1, "the plugs differ: a gauge per string"
 
@@ -108,7 +111,7 @@ def check(i: int = 5) -> bool:
             q = placed(i).translate((0.05 * side, 0, 0)).intersect(w)
             y, z = DB.y_of(i), DB.za(i)
             xf = DB.x_plug(i)[1][1] if side < 0 else DB.x_collar(DB.T_TIP)[1][0]
-            for ring, x in (("flange", xf), ("grip end", xf - side * DB.SEAT_L)):
+            for ring, x in ((("flange", xf),) if DB.STOP_D > GAUGE_ID + 1 else ()) + (("grip end", xf - side * DB.SEAT_L),):
                 vs = [v for v in q.solids().vals() if abs(v.Center().x - x) < 0.5]
                 bb = [v.BoundingBox() for v in vs]
                 good = bool(bb) and min(b.ymin for b in bb) < y - 1 and max(b.ymax for b in bb) > y + 1 and \

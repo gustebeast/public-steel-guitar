@@ -3849,6 +3849,12 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
 
+## Plug and collar: one diameter; lining the two ends up on the spring (2026-12-17)
+
+- **One OD:** the plug's and the collar's stop flange is now as round as the grip, two beads (1.6 mm) past the spring: 19.3 mm (was 22.45). Nothing needed the step. Threads, lengths and screws are unchanged, so old and new parts mix and the same spring jig fits both.
+- **Lining the ends up:** screw both ends home, then unscrew them until the guide-rod tab lines up with the plug. Share it between the two ends. At most one full turn in all is ever needed: one turn is 2.03 mm of spring and about 4.6 N less pull (of 115), which the tuning absorbs.
+- **Why they do not line up by themselves:** a whole turn is only 2.03 mm of length, so 0.1 mm of wire or cut length over the 40 coils is 18 degrees. How the spring lies in the saw jig's trough makes no difference.
+
 ## Spring jig (the "spring gauge") goes on from the side, bears on two rings each end (2026-12-17)
 
 Found on the bench: the jig slipped out of position. It bore on the stop flanges only above the spring, so the spring's pull tipped it off.
