@@ -298,22 +298,23 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # wall, so JOINT_INNER_R. The slot's lip, which stands in those corners, is rounded that less the clearance: the gap
 # stays JOINT_C round the bend. Where the section crosses the layers (the vertical housing's rails) the corners are
 # layer steps and stay SHARP (user, same day), which leaves that rail more room round the same lip.
-# .. AND LESS AT THE HOOK'S TIPS ("that creates an issue at the outer corners where the rounded mortise reduces
-# clearance"): the slot's own concave corners print round, up to 1.05. So the slot's pocket runs JOINT_TIP_C further
-# out past the hook: that wall is no stop (the stem's wall and the ramp hold the rail across), and it costs no floor.
-# 0.36 is what a square tip needs to clear a 1.05 round with JOINT_C over and under it. Drawn with JOINT_POCKET_R,
-# all that two rounds leave of the pocket's 1.5.
+# THE HOOK'S END FILLS THE SLOT'S POCKET, each rail as it prints (user, 2026-12-17: "there is a fair bit of empty
+# space"). The pocket is drawn round, JOINT_POCKET_R: the slicer lays it so, and a corner drawn sharp prints round
+# anyway ("that creates an issue at the outer corners where the rounded mortise reduces clearance"). The standard
+# rail's tips are concentric with it, JOINT_C off all round. The vertical housing's cannot be a round: its hook grows
+# a layer at a time, so it ends in ONE LAYER OF ONE BEAD, centred, on a square hook a layer shorter. That is only
+# true with the hook's end on a layer boundary of that housing's build: asserted in _joint_sites.
 JOINT_A = 2 * B                              # 1.6: the stem's wall under the hook
-JOINT_B = 2 * B                              # 1.6: the hook's underside
+JOINT_B = 2.5 * B                            # 2.0: the hook's underside, its round end included
+JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
 JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers, so the roof keeps 1.85
 JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
 JOINT_H = JOINT_A + JOINT_HOOK_H             # 2.8: the rail's height
 JOINT_C = 0.15                               # per side: cadkit's PETG-GF slide clearance, as the arrow had
-JOINT_CORNER_R = 0.41                        # the slicer's outer bead (0.82) / 2
 JOINT_INNER_R = 0.75                         # the standard rails' concave corners: two, and 0.1 of flat, up the stem wall
 JOINT_LIP_R = JOINT_INNER_R - JOINT_C        # 0.6: the slot's convex corners, which stand in them
-JOINT_TIP_C = 0.4                            # the slot past the hook's outer wall, over JOINT_C
-JOINT_POCKET_R = 0.7                         # the slot's concave corners, round the hook's tips
+JOINT_POCKET_R = 0.7                         # the slot's concave corners, round the hook's tips: two, in its 1.5 pocket
+JOINT_CORNER_R = JOINT_POCKET_R - JOINT_C    # 0.55: the standard rails' convex corners, concentric with them
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
@@ -327,13 +328,12 @@ SLOT_WALL = 3 * B                            # the stand-in body strip round a s
 # holds the unit along the slots now.
 
 
-def _joint_pts(c: float, below: float, wide: float, tip: float = 0.0) -> list:
+def _joint_pts(c: float, below: float, wide: float) -> list:
     """The section (dilated `c`, mitred), and the slab under the mating plane `below` deep, `wide` past each side:
-    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y;
-    `tip`: further out past the hook."""
+    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y."""
     yt = -JOINT_TOP_IN - c * (math.sqrt(2) - 1)         # the top's ramp end
     yf = -JOINT_TOP_IN - JOINT_H - c * math.sqrt(2)     # the ramp's foot on the face
-    yr = JOINT_B + c + tip
+    yr = JOINT_B + c
     return [(yr + wide, -below), (yr + wide, 0.0), (c, 0.0), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
             (yt, JOINT_H + c), (yf, 0.0), (yf - wide, 0.0), (yf - wide, -below)]
 
@@ -345,13 +345,17 @@ def _joint_half(length: float, mortise: bool, layered: bool = True) -> cq.Workpl
     built along it. Corners rounded as they print (see JOINT_CORNER_R, JOINT_INNER_R)."""
     r, ri, rl = JOINT_CORNER_R, JOINT_INNER_R, JOINT_LIP_R
     if mortise:                                        # the body's convex corners (the cutter's concave ones), then its concave
-        prof = (cq.Workplane("YZ").polyline(_joint_pts(JOINT_C, JOINT_ROOT + 1.0, 2.0, JOINT_TIP_C)).close()
+        prof = (cq.Workplane("YZ").polyline(_joint_pts(JOINT_C, JOINT_ROOT + 1.0, 2.0)).close()
                 .offset2D(rl, "arc").offset2D(-rl, "arc").offset2D(-JOINT_POCKET_R, "arc").offset2D(JOINT_POCKET_R, "arc"))
     else:
         prof = cq.Workplane("YZ").polyline(_joint_pts(0.0, JOINT_ROOT, 2.0)).close()
         if layered:                                    # the rail's concave corners filled, then its convex ones rounded
             prof = prof.offset2D(ri, "arc").offset2D(-ri, "arc").offset2D(-r, "arc").offset2D(r, "arc")
     w = prof.extrude(length)
+    if not mortise and not layered:                    # its last layer is one bead: the hook's two tips go
+        z0, z1 = JOINT_A, JOINT_H
+        for za, zb in ((z0, (z0 + z1 - B) / 2), ((z0 + z1 + B) / 2, z1)):
+            w = w.cut(box_at(length + 2, JOINT_LAYER, zb - za, x=length / 2, y=JOINT_B - JOINT_LAYER / 2, z=(za + zb) / 2))
     if not mortise:                                    # its own width of host under it, not the slab's margins
         y0, y1 = -JOINT_TOP_IN - JOINT_H, JOINT_B
         w = w.intersect(box_at(length + 2, y1 - y0, JOINT_H + JOINT_ROOT + 2, x=length / 2, y=(y0 + y1) / 2,
@@ -363,6 +367,9 @@ def _joint_sites(vert: bool) -> list:
     """(length, place) for each rail: `place` takes the joint's frame to the unit's. Hooks open toward the player:
     the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player)."""
     if vert:
+        for xc in JOINT_VERT_X:                            # the hook's end, up its build from X_LANE0: whole layers
+            up = (xc + JOINT_TOP_IN / 2 + JOINT_H / 2 + JOINT_B / 2 - X_LANE0) / JOINT_LAYER
+            assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
         return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
                 for xc in JOINT_VERT_X]
     return [(JOINT_X1 - X_END, lambda w, yc=yc: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((JOINT_X1, yc, Z_TOP)))
