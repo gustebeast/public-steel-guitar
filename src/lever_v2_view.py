@@ -14,7 +14,7 @@ from cadkit.board_geom import mask_rgb
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PEDAL_PITCH = 62.4                           # v1's pedal_bar.PEDAL_PITCH (78 nozzles); the user's width limit is 62
 BAR_H = 27.9                                 # v1's bar height: a STAND-IN, the bar is not designed
-COL = {"lv_magnet": "#b03030", "lv_set": "#3c3c3c", "lv_key": "#f2b628", "lv_wave": "#e04040", "lv_ring": "#f2b628", "lv_board": "#2e7d32", "lv_chip": "#202020", "lv_header": "#58b85c", "lv_plug": "#8fd08f",
+COL = {"lv_lock": "#d0d4d8", "lv_magnet": "#b03030", "lv_set": "#3c3c3c", "lv_key": "#f2b628", "lv_wave": "#e04040", "lv_ring": "#f2b628", "lv_board": "#2e7d32", "lv_chip": "#202020", "lv_header": "#58b85c", "lv_plug": "#8fd08f",
        "lv_housing": "#3a7bd5", "lv_cap": "#7fb2f0", "lv_lever": "#f28c28", "lv_block": "#4caf7a", "lv_spring": "#1e6b34",
        "lv_axle": "#d0d0d4", "lv_pin": "#d0d0d4", "lv_brg": "#d0d0d4", "lv_roller": "#d0d0d4", "lv_washer": "#b0b0b0",
        "lv_tension_insert": "#c9a13b", "lv_rod_insert": "#c9a13b", "lv_stop_insert": "#c9a13b",
@@ -44,7 +44,7 @@ def add(kind, deg, tag, dx, dy, turn=0.0, skip=()):
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
-        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
+        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name and "nut" not in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
         shown = placed(wp, mv) if (dx or dy or turn) else wp
         # one underscore: "__" would make it a component of a parent part, not a part of its own
@@ -87,7 +87,7 @@ def add_vert(deg, tag, dx, dy):
             continue
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
-        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
+        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name and "nut" not in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
         parts.append((f"{name}_{tag}", made_of(placed(wp, lie), mat), rgb))
     if tag.endswith("rest"):

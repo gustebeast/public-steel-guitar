@@ -330,14 +330,34 @@ JOINT_INNER_R = 0.95                         # the standard rails' concave corne
 JOINT_CORNER_R = 0.55                        # the standard rails' convex corners, round the hook's end.
                                              # The slot's concave corners round them: that and the clearance
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
-JOINT_PITCH = 10 * B                         # 8.0: rail to rail. The body between two slots is least at the hook's lower
-                                             # corner, 1.78 at JOINT_C 0.30 (1.5 at 7.6 and 0.35). Whole layers too (0.4)
-JOINT_Y = tuple(0.3 + JOINT_PITCH * (i - 2.5) for i in range(6))   # the standard levers' SIX, along the unit's X: 47
-                                             # of the unit's 48.8; 0.3 centres them
+JOINT_PITCH = 15 * B                         # 12.0: rail to rail, THE CHASSIS'S OWN COMB (user, 2026-12-17: "The chassis needs to
+                                             # allow varying installation positions along Y"), so nothing in it is special to a
+                                             # place. 8.0 was the closest; 12 leaves a LAND between any two slots that the
+                                             # lock screw may mark ("increase the joinery spacing such that a screw could fit
+                                             # between any two joints"). Whole layers (0.4)
+LAND_Y, LAND_W, LAND_D = JOINT_MID + 5.2, 3.6, 0.6   # its groove, from a site's centre line toward the hook: the screw's tip bears
+                                             # on the groove's floor, so a mark and its burr stay under the sliding face.
+                                             # All of it past the hook's slot: nothing hollow behind it
+JOINT_Y = tuple(-15.4 + JOINT_PITCH * i for i in range(4))   # the standard levers' FOUR, along the unit's X. The land past the
+                                             # first is at y -21.2, in the -Y cheek: the lock screw's (LOCK_Y)
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
-JOINT_VERT_X = tuple(-43.6 + JOINT_PITCH * i for i in range(4))   # the vertical lever's FOUR, ACROSS the unit, over its lanes' roof (the
+JOINT_VERT_X = tuple(-43.6 + JOINT_PITCH * i for i in range(3))   # the vertical lever's THREE, ACROSS the unit, over its lanes' roof (the
                                              # bay is open on top in front of them). The housing is built from its
                                              # lanes' open end toward the front (PRINT_UP), so the ramps face -X
+# THE LOCK SCREW (user, 2026-12-17: "retaining the lever once it's where you want it .. at the +x end we already have
+# extra length because of the teardrop shape on the bearing cuts, could we fit an M3 into that space?"): an M3 x 10
+# socket head (the 2.5 key) at 45 deg in the cheek without the board, in over the bearing's teardrop and parallel to its
+# flank, up and toward -X, its tip on a land of the chassis. A press pushes the unit -X, INTO the tip. Its nut (DIN 562,
+# 5.5 x 1.8) drops in from the cheek's top front corner; the screw's push seats it on the slot's floor. Nut, two-bead
+# walls and all do not fit in the teardrop's corner alone: the cheek has a NOSE, 3.0 past X_FRONT on the standard unit.
+LOCK_L, LOCK_NUT, LOCK_FIT = 10.0, (5.5, 1.8), 0.15   # the screw; the nut: across, thick; the slot round it, a side
+LOCK_NUT_S = LOCK_NUT[0] / 2 + LOCK_NUT[1]   # 4.55: the slot's floor, along the screw from the mating face: the nut all under it
+LOCK_NOSE = 4.6                              # the nose past the screw's point on the mating face: 1.7 of floor at the screw
+LOCK_X = _SEAT_D / 2 * math.sqrt(2.0) + (LOCK_NUT[0] / 2 + LOCK_FIT + 2 * B) * math.sqrt(2.0) - Z_TOP   # 8.2: that point. The nut's
+                                             # slot two beads off the bearing's teardrop
+LOCK_Y = JOINT_Y[0] - LAND_Y                 # -21.2
+LOCK_VERT = (JOINT_VERT_X[-1] + 2 * JOINT_PITCH + LAND_Y, BAY_HW + (HOUS_HW - BAY_HW) / 2)   # (10.2, 20.1): the vertical lever's x, y. ITS
+                                             # SLOTS RUN ALONG Y, so its x is a land's; no press pushes it along them
 SLOT_WALL = 3 * B                            # the stand-in body past its end slots
 # WHAT HOLDS THE UNIT ALONG ITS RAILS: NO JACK (user, 2026-12-15: "Get rid of the jacks and the extra plastic you added
 # for them"). The two M4 x 8 jacks in tabs, their inserts, the cap's 9.6 run-out past X_END that held them (X_CAP_FACE)
@@ -402,19 +422,67 @@ def _rails(vert: bool = False) -> cq.Workplane:
     return w
 
 
+def lock_point(vert: bool = False) -> tuple:
+    """Where the lock screw's axis passes the unit's mating face."""
+    return (*LOCK_VERT, -Z_BOT) if vert else (LOCK_X, LOCK_Y, Z_TOP)
+
+
+_LOCK_DIR = (-math.sqrt(0.5), 0.0, math.sqrt(0.5))   # up and toward -X
+
+
+def _lock_at(vert: bool, s: float) -> tuple:
+    """The point `s` along the lock screw from the mating face, back toward its head."""
+    x, y, z = lock_point(vert)
+    return x - s * _LOCK_DIR[0], y, z - s * _LOCK_DIR[2]
+
+
+def _lock(h: cq.Workplane, vert: bool = False) -> cq.Workplane:
+    """The housing with the lock screw's nose, its way and its nut's slot."""
+    x, y, z = lock_point(vert)
+    x1, zb = x + LOCK_NOSE, z - LOCK_NOSE - 1.85 * math.sqrt(2.0) - 2 * B   # two beads under the hole's mouth
+    k = 1 if y > 0 else -1
+    h = h.union(box_at(x1 - X_FRONT + 0.5, HOUS_HW - BAY_HW, z - zb, x=(x1 + X_FRONT - 0.5) / 2, y=k * (HOUS_HW + BAY_HW) / 2, z=(z + zb) / 2))
+    h = h.cut(clearance_cutter(M3, _lock_at(vert, 12.0), _LOCK_DIR, 14.0, print_up=PRINT_UP_HOUSING))
+    # the slot: in the screw's frame, from its floor out through the top front corner, and out of the cheek's outer face
+    # (the land's place leaves 0.3 of wall there: none)
+    n, f = LOCK_NUT[0] / 2 + LOCK_FIT, _lock_at(vert, LOCK_NUT_S)
+    q = cq.Plane(origin=f, xDir=(math.sqrt(0.5), 0, math.sqrt(0.5)), normal=_LOCK_DIR)
+    out = HOUS_HW + 1.0 - abs(y) if not vert else n
+    ya, yb = (-n, out) if k > 0 else (-out, n)
+    # the plane's y is the unit's, mirrored or not: taken from the plane itself
+    sy = 1 if q.yDir.y > 0 else -1
+    lo, hi = sorted((sy * ya, sy * yb))
+    return h.cut(cq.Workplane(q).center((12.0 - n) / 2, (lo + hi) / 2).rect(12.0 + n, hi - lo).extrude(12.0))
+
+
+def lock_parts(vert: bool = False) -> list:
+    """The lock screw run up onto the land, and its nut on the slot's floor."""
+    tip = -(JOINT_C + LAND_D) * math.sqrt(2.0) + 1.5   # the tip's leading edge on the groove's floor
+    scr = placed(headed_screw(M3, LOCK_L, *CLAMP_HEAD, socket_af=2.5),
+                 lambda w: _rot_z_onto(w, tuple(-c for c in _LOCK_DIR)).translate(_lock_at(vert, tip + LOCK_L + CLAMP_HEAD[1])))
+    q = cq.Plane(origin=_lock_at(vert, LOCK_NUT_S), xDir=(math.sqrt(0.5), 0, math.sqrt(0.5)), normal=_LOCK_DIR)
+    nut = cq.Workplane(q).rect(LOCK_NUT[0], LOCK_NUT[0]).circle(M3.screw_d / 2).extrude(LOCK_NUT[1])
+    return [("lv_lock", scr), ("lv_lock_nut_insert", nut)]
+
+
 def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     """THE BODY SIDE, A STAND-IN: a piece of the body's floor over the rails with their slots in it, open at both ends (the
     unit slides on along the rails). `shift` moves them, for joint_check()."""
-    sites = _joint_sites(vert)
-    slots = [place(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))) for length, place in sites]
-    w = None
-    for length, place in sites:
-        bb = _joint_half(length, False).val().BoundingBox()
-        strip = place(box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + 2 * B - JOINT_C, x=length / 2,
-                             y=(bb.ymin + bb.ymax) / 2, z=(JOINT_C + JOINT_H + 2 * B) / 2))
-        w = strip if w is None else w.union(strip)
-    for q in slots:
-        w = w.cut(q)
+    # one piece, on over the lock screw: the chassis's comb does not stop where the unit's rails do
+    (lx, ly, z), past = lock_point(vert), 6.0
+    h = JOINT_H + 2 * B - JOINT_C
+    if vert:                                           # the slots run along Y; two more of them in front of the rails
+        at, n = [JOINT_VERT_X[0] + JOINT_PITCH * k for k in range(len(JOINT_VERT_X) + 2)], 2 * HOUS_HW
+        x0, x1, y0, y1 = at[0] + JOINT_MID - JOINT_H - SLOT_WALL, lx + past, -HOUS_HW, HOUS_HW
+        turn = lambda w, c: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((c, HOUS_HW, z))
+    else:
+        at, n = list(JOINT_Y), lx + past - X_END
+        x0, x1, y0, y1 = X_END, lx + past, ly - LAND_W / 2 - 2 * B, at[-1] - JOINT_MID + JOINT_H + SLOT_WALL
+        turn = lambda w, c: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((lx + past, c, z))
+    w = box_at(x1 - x0, y1 - y0, h, x=(x0 + x1) / 2, y=(y0 + y1) / 2, z=z + JOINT_C + h / 2)
+    for c in at:
+        w = w.cut(turn(_joint_half(n + 2.0, True).translate((-1.0, 0, 0)), c))
+        w = w.cut(turn(box_at(n + 2.0, LAND_W, 2 * (JOINT_C + LAND_D), x=n / 2, y=LAND_Y), c))     # its land's groove
     return w.translate(shift)
 
 
@@ -585,7 +653,7 @@ def housing(vert: bool = False) -> cq.Workplane:
     # the board's stop at its +X end: a bead on the face
     h = h.union(box_at(X_FRONT - BOARD_X[1] - LIP[2], PCB_T + 0.01, Z_TOP - Z_BOT, x=(X_FRONT + BOARD_X[1] + LIP[2]) / 2,
                        y=HOUS_HW + PCB_T / 2 - 0.005, z=(Z_TOP + Z_BOT) / 2))
-    return _turned(h).union(_rails(True)) if vert else h
+    return _lock(_turned(h).union(_rails(True)), True) if vert else _lock(h)
 
 
 def cap(vert: bool = False) -> cq.Workplane:
@@ -817,7 +885,7 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
                                    lambda w: _rot_z_onto(w, (-1, 0, 0)).translate((X_END - CLAMP_HEAD[1], 0.0, CLAMP_Z)))))
     out.append(("lv_clamp_insert", fitted_insert(M3, (X_LANE0 + CLAMP_WALL, 0.0, CLAMP_Z), (1, 0, 0))))
     out.append(("lv_stop_insert", fitted_insert(M4, (X_BAY, 0.0, LANE_Z), (-1, 0, 0))))
-    return out + sensor_refs()
+    return out + sensor_refs() + lock_parts()
 
 
 # ── the sensor end (ENVELOPES ONLY, for the width budget and for bronner's lever board) ───────
@@ -830,6 +898,8 @@ def vert_assembly(deg: float = 0.0) -> list:
             out.append((name, housing(vert=True)))
         elif name == "lv_cap":
             out.append((name, cap(vert=True)))
+        elif name.startswith("lv_lock"):
+            out.append((name, dict(lock_parts(True))[name]))
         else:
             out.append((name, placed(wp, _turned)))
     return out

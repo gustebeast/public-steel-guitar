@@ -1,7 +1,7 @@
 """THE LEVER JOINT'S FIT COUPONS (user, 2026-12-17): "a set of short mortise and tenons aimed at narrowing down the
 right joint size with minimal plastic. We can use that to inform a long version, then finally a multi joint version."
 
-SET 4, THE MULTI JOINT: every wall two beads, the rails lever_v2.JOINT_PITCH apart, all that fit: the standard lever's
+SET 4, THE MULTI JOINT: every wall two beads, the rails 8 apart, all that fitted: the standard lever's
 six and the vertical lever's four, on 1.6 plates. Three pieces of the body's floor, six slots each, one clearance
 each; every rails plate goes in every one. (Set 1 was one rail, which tilted; sets 2 and 3 were pairs, not printed.)
 
@@ -30,7 +30,7 @@ SLOT_C = (0.30, 0.35, 0.40)
 LEN = 20.0                                   # along the slot
 BASE = 1.6                                   # the rails' plate, and the floor over the slots: two beads
 FLOOR = L.JOINT_H + BASE                     # 5.4: the body's floor
-PITCH, N = L.JOINT_PITCH, len(L.JOINT_Y)
+PITCH, N, N_VERT = 8.0, 6, 4                 # AS PRINTED. The lever's are 12 apart since (four and three): the same section
 Y1 = L.JOINT_MID + L.JOINT_B + 2 * L.JOINT_LAYER    # the plates past their end rails, and the strips past their end slots:
 Y0 = Y1 - 21 * L.JOINT_LAYER                        # whole layers under plate V's hooks' ends
 SIDE = 2.4
@@ -53,7 +53,7 @@ def strip(c: float, corners: int) -> cq.Workplane:
 
 
 def rails(vert: bool) -> cq.Workplane:
-    n = len(L.JOINT_VERT_X) if vert else N
+    n = N_VERT if vert else N
     w = box_at(LEN, Y1 - Y0 + (n - 1) * PITCH, BASE, x=LEN / 2, y=(Y0 + Y1 - (n - 1) * PITCH) / 2, z=-BASE / 2)
     for i in range(n):
         w = w.union(L._joint_half(LEN, False, not vert).translate((0, -i * PITCH, 0)))
