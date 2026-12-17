@@ -61,7 +61,7 @@ def chassis() -> cq.Workplane:
     for i in range(N):
         s = s.cut(L._joint_half(LEN + 2, True).translate((-1, -i * PITCH, 0)))
         if i:                                # its land's groove; the first's is off the piece
-            s = s.cut(box_at(LEN + 2, L.LAND_W, 2 * (C + L.LAND_D), x=LEN / 2, y=-i * PITCH + L.LAND_Y))
+            s = s.cut(L.land_cutter(LEN + 2).translate((-1, -i * PITCH, 0)))
     return _fins(s, (top - 12.0, bot + 12.0), LEN, FLOOR, 1)
 
 

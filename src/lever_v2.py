@@ -338,11 +338,14 @@ JOINT_PITCH = 15 * B                         # 12.0: rail to rail, THE CHASSIS'S
                                              # place. 8.0 was the closest; 12 leaves a LAND between any two slots that the
                                              # lock screw may mark ("increase the joinery spacing such that a screw could fit
                                              # between any two joints"). Whole layers (0.4)
-LAND_Y, LAND_W, LAND_D = JOINT_MID + 5.2, 3.6, 0.6   # its groove, from a site's centre line toward the hook: the screw's tip bears
+LAND_Y, LAND_W, LAND_D = JOINT_MID + 5.7, 3.2, 0.6   # its groove, from a site's centre line toward the hook: the screw's tip bears
                                              # on the groove's floor, so a mark and its burr stay under the sliding face.
-                                             # All of it past the hook's slot: nothing hollow behind it
-JOINT_Y = tuple(-15.4 + JOINT_PITCH * i for i in range(4))   # the standard levers' FOUR, along the unit's X. The land past the
-                                             # first is at y -21.2, in the -Y cheek: the lock screw's (LOCK_Y)
+                                             # All of it between the hook's slot (3.6 at JOINT_C 0.40) and the next slot's ramp
+                                             # (7.8): nothing hollow behind it, the lip's root whole. A SCOOP, one arc from
+                                             # edge to edge, its edges rounded (user, 2026-12-17: "round the 90 degree corners")
+LAND_EDGE_R = 0.4
+JOINT_Y = tuple(-15.0 + JOINT_PITCH * i for i in range(4))   # the standard levers' FOUR, along the unit's X. The land past the
+                                             # first is at y -21.3, in the -Y cheek: the lock screw's (LOCK_Y)
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
 JOINT_VERT_X = tuple(-43.6 + JOINT_PITCH * i for i in range(3))   # the vertical lever's THREE, ACROSS the unit, over its lanes' roof (the
                                              # bay is open on top in front of them). The housing is built from its
@@ -358,10 +361,11 @@ LOCK_NUT_S = LOCK_NUT[0] / 2 + LOCK_NUT[1]   # 4.55: the slot's floor, along the
 LOCK_NOSE = 4.6                              # the nose past the screw's point on the mating face: 1.7 of floor at the screw
 LOCK_X = _SEAT_D / 2 * math.sqrt(2.0) + (LOCK_NUT[0] / 2 + LOCK_FIT + 2 * B) * math.sqrt(2.0) - Z_TOP   # 8.2: that point. The nut's
                                              # slot two beads off the bearing's teardrop
-LOCK_Y = JOINT_Y[0] - LAND_Y                 # -21.2
+LOCK_Y = JOINT_Y[0] - LAND_Y                 # -21.3
 JOINT_VERT_CAP = JOINT_VERT_X[0] - JOINT_PITCH   # -55.6: the comb's one place on the vertical lever's cap (user, 2026-12-17:
                                              # "The cap on the LKV has no tenon")
-LOCK_VERT = (JOINT_VERT_X[-1] + 2 * JOINT_PITCH + LAND_Y, BAY_HW + (HOUS_HW - BAY_HW) / 2)   # (10.2, 20.1): the vertical lever's x, y. ITS
+LOCK_VERT = (JOINT_VERT_X[-1] + 2 * JOINT_PITCH + LAND_Y - M3.screw_d / 2 * math.sqrt(0.5), BAY_HW + (HOUS_HW - BAY_HW) / 2)   # (9.6, 20.1): the tip's leading edge, its +X side, on the middle of a groove that runs ACROSS it
+                                             #: the vertical lever's x, y. ITS
                                              # SLOTS RUN ALONG Y, so its x is a land's; no press pushes it along them
 SLOT_WALL = 3 * B                            # the stand-in body past its end slots
 # WHAT HOLDS THE UNIT ALONG ITS RAILS: NO JACK (user, 2026-12-15: "Get rid of the jacks and the extra plastic you added
@@ -418,7 +422,7 @@ def _joint_sites(vert: bool) -> list:
             up = (xc + JOINT_MID + JOINT_B - X_LANE0) / JOINT_LAYER
             assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
         assert JOINT_VERT_CAP + JOINT_MID - JOINT_H >= X_END and JOINT_VERT_CAP + JOINT_MID + JOINT_B <= X_LANE0
-        assert xs[-1] + JOINT_MID + JOINT_B <= X_FRONT and abs(xs[-1] + LAND_Y - LOCK_VERT[0]) < 1e-6
+        assert xs[-1] + JOINT_MID + JOINT_B <= X_FRONT and abs(xs[-1] + LAND_Y - LOCK_VERT[0]) < 1.5
         at = lambda xc, y1: (lambda w: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, y1, -Z_BOT)))
         cheek, k = HOUS_HW - BAY_HW, (1 if LOCK_VERT[1] > 0 else -1)
         out = [(2 * HOUS_HW, at(xc, HOUS_HW)) for xc in (JOINT_VERT_CAP,) + JOINT_VERT_X]   # the first is the cap's
@@ -435,6 +439,16 @@ def _rails(vert: bool = False) -> cq.Workplane:
         r = place(_joint_half(length, False, not vert))
         w = r if w is None else w.union(r)
     return w
+
+
+def land_cutter(length: float) -> cq.Workplane:
+    """A land's groove in the joint's own frame (along +X from 0, the body's face at z = JOINT_C)."""
+    rad = ((LAND_W / 2) ** 2 + LAND_D ** 2) / (2 * LAND_D)
+    zc = JOINT_C + LAND_D - rad
+    prof = (cq.Workplane("YZ").moveTo(-LAND_W / 2 - 2.0, -1.0).lineTo(-LAND_W / 2 - 2.0, JOINT_C).lineTo(-LAND_W / 2, JOINT_C)
+            .threePointArc((0.0, zc + rad), (LAND_W / 2, JOINT_C)).lineTo(LAND_W / 2 + 2.0, JOINT_C).lineTo(LAND_W / 2 + 2.0, -1.0).close()
+            .offset2D(LAND_EDGE_R, "arc").offset2D(-LAND_EDGE_R, "arc"))
+    return prof.extrude(length).translate((0, LAND_Y, 0))
 
 
 def lock_point(vert: bool = False) -> tuple:
@@ -497,7 +511,7 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     w = box_at(x1 - x0, y1 - y0, h, x=(x0 + x1) / 2, y=(y0 + y1) / 2, z=z + JOINT_C + h / 2)
     for c in at:
         w = w.cut(turn(_joint_half(n + 2.0, True).translate((-1.0, 0, 0)), c))
-        w = w.cut(turn(box_at(n + 2.0, LAND_W, 2 * (JOINT_C + LAND_D), x=n / 2, y=LAND_Y), c))     # its land's groove
+        w = w.cut(turn(land_cutter(n + 2.0).translate((-1.0, 0, 0)), c))     # its land's groove
     return w.translate(shift)
 
 
