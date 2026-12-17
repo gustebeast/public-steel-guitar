@@ -44,7 +44,7 @@ def add(kind, deg, tag, dx, dy, turn=0.0, skip=()):
         key = next(k for k in sorted(COL, key=len, reverse=True) if name.startswith(k))
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
-        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name and "nut" not in name else
+        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
         shown = placed(wp, mv) if (dx or dy or turn) else wp
         # one underscore: "__" would make it a component of a parent part, not a part of its own
@@ -87,7 +87,7 @@ def add_vert(deg, tag, dx, dy):
             continue
         h = COL[key]
         rgb = tuple(int(h[k:k + 2], 16) / 255 for k in (1, 3, 5))
-        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name and "nut" not in name else
+        mat = ("petg-gf" if name in L.PRINTED else "brass" if "insert" in name else
                "polished" if key in ("lv_axle", "lv_pin", "lv_brg", "lv_roller") else "steel")
         parts.append((f"{name}_{tag}", made_of(placed(wp, lie), mat), rgb))
     if tag.endswith("rest"):
