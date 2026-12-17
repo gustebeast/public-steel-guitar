@@ -119,15 +119,37 @@
       "order": "200 x $0.66 (50+ tier) = $132.00 (10 instruments); price read 2026-12-13. Was 400 x $0.66."
     },
     "lever_shaft_440c": {
-      "usd": 0.7002,
+      "usd": 0.7038,
       "verified": "v",
       "per_instrument": 10,
       "vendor": "JLCMC",
-      "sku": "BACA-S6W-D5-L40",
+      "sku": "BACA-S6W-D5-L41",
       "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
       "date": "2026-12-15",
-      "order": "100 x $0.7002 (100+ tier) = $70.02 (10 instruments); configured price read 2026-12-15 (1 $1.97, 10 $0.79, 50 $0.70, 100 $0.70, 200 $0.68), nothing in a cart. Ships in the JLCMC motor parcel (landed.jlcmc_motors): 100 x ~6 g = 0.6 kg on its 51.5 kg, freight not re-read.",
-      "what": "THE LEVER / PEDAL AXLE of src/lever_v2.py (user, 2026-12-15: the magnetic shaft, no set screw): O5 x 40 ground linear shaft, SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). A PRESS FIT in the lever (AXLE_PRESS, fit coupon pending), no set screw and no nut. Magnetic: the sensor magnet sits on its end (offset calibrated out; bench to confirm the field margin). The 304 version (BFJA-S1W-6-D5-L40) was $1.09-1.26."
+      "order": "100 x $0.7038 (100+ tier) = $70.38 (10 instruments); L41 configured price read 2026-12-15 (1 $1.98, 10 $0.80, 50 $0.71, 100 $0.70, 200 $0.69; the L40 was $0.7002), nothing in a cart. Ships in the JLCMC motor parcel (landed.jlcmc_motors): 100 x ~6 g = 0.6 kg on its 51.5 kg, freight not re-read.",
+      "what": "THE LEVER / PEDAL AXLE of src/lever_v2.py (user, 2026-12-15: the magnetic shaft, no set screw): O5 x 41 ground linear shaft (40 until 2026-12-15: the blocks grew 0.6 for the 10 mm roller pin and moved both bearings out 0.6), SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). A PRESS FIT in the lever (AXLE_PRESS, fit coupon pending), no set screw and no nut. Magnetic: the sensor magnet sits on its end (offset calibrated out; bench to confirm the field margin). The 304 version (BFJA-S1W-6-D5-L40) was $1.09-1.26."
+    },
+    "lever_pin_440c": {
+      "usd": 0.6425,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "JLCMC",
+      "sku": "BACA-S6W-D4-L29",
+      "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
+      "date": "2026-12-15",
+      "order": "100 x $0.6425 (100+ tier) = $64.25 (10 instruments); configured price read 2026-12-15 (1 $1.91, 10 $0.73, 50 $0.65, 100 $0.64, 200 $0.62), nothing in a cart. Ships in the JLCMC parcel with lever_shaft_440c (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE LEVER'S PIN of src/lever_v2.py (PIN_D x PIN_L): O4 x 29 ground linear shaft, SUS440C, g6, no plating, cut to length by JLCMC -- one per control x 10 (5 knee levers + 5 pedals). The two spring rollers roll on it and the end stop's screw stops on it; held in the lever's eyes. 5 kg shove on the stop: 480 MPa bending against an assumed 600 for hardened 440C. 28 until 2026-12-15 (the lanes moved out 0.3 for the 10 mm roller pin; 29 keeps 2.2 of it in each outer eye)."
+    },
+    "roller_pin_440c": {
+      "usd": 0.5396,
+      "verified": "v",
+      "per_instrument": 20,
+      "vendor": "JLCMC",
+      "sku": "BACA-S6W-D5-L10",
+      "url": "https://jlcmc.com/product/s/B08/BACA/linear-shaft-solid-straight-g6-tolerance",
+      "date": "2026-12-15",
+      "order": "200 x $0.5396 (200+ tier) = $107.92 (10 instruments); configured price read 2026-12-15 (1 $1.82, 10 $0.64, 50 $0.56, 100 $0.56, 200 $0.54), backordered that day (3-6 days), nothing in a cart. Ships in the JLCMC parcel with lever_shaft_440c (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE SPRING ROLLERS' PINS of src/lever_v2.py (ROLL_PIN_L): O5 x 10 ground linear shaft, SUS440C, g6, no plating -- 2 per control (one per spring block) x 10. A light press in the block's fork (bore drawn 5.0), stopped by a 0.8 lip on the lever's side, pushed out through the lip with the 2.5 key. 10 is JLCMC's shortest cut (user, 2026-12-15: the block grew to 10.8 across for it; a 9 was McMaster's 91595A135 dowel, packs of 5, $31.84 per instrument). Worst stress on the lipped tine 11.2 MPa (knee, full press)."
     },
     "bearing_695zz": {
       "usd": 0.78,
@@ -143,13 +165,13 @@
     "preload_spring_9714k29": {
       "usd": 0.8985,
       "verified": "v",
-      "per_instrument": 4,
+      "per_instrument": 0,
       "vendor": "McMaster-Carr",
       "sku": "9714K29",
       "url": "https://www.mcmaster.com/9714K29/",
       "date": "2026-12-13",
       "order": "2 x $17.97 (pack of 25) = $35.94 for 40 needed (10 instruments); McMaster product page read 2026-12-13. Was $0.8985 x 4.",
-      "what": "v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): Wave disc spring, high-carbon steel, 0.459 in ID x 0.608 in OD x 0.008 in, 0.037 in free, 4 lb at 0.025 in -- the axle stack's PRELOAD spring, one per lever between the -Y outer race and its shoulder (knee_lever.SPRING_ID). Fixes the lever in Y at ~9 N preload whatever the screw torque. The horizontal knee levers only for now (4 in the model); 11 once the vertical lever and the pedals take the same stack. Read off the product page 2026-10-19, delivers next day. The purpose-made part (Hubbard WSW-608, the same envelope) is quote-only with an 8-10 week lead."
+      "what": "SUPERSEDED 2026-12-15 by wave_washer_9714k392 (lever v2 runs 695s; this one is 15.4 OD, wider than the 695). v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): Wave disc spring, high-carbon steel, 0.459 in ID x 0.608 in OD x 0.008 in, 0.037 in free, 4 lb at 0.025 in -- the axle stack's PRELOAD spring, one per lever between the -Y outer race and its shoulder (knee_lever.SPRING_ID). Fixes the lever in Y at ~9 N preload whatever the screw torque. The horizontal knee levers only for now (4 in the model); 11 once the vertical lever and the pedals take the same stack. Read off the product page 2026-10-19, delivers next day. The purpose-made part (Hubbard WSW-608, the same envelope) is quote-only with an 8-10 week lead."
     },
     "wall_bar": {
       "usd": 8.94,
@@ -603,12 +625,15 @@
       "what": "302 stainless extension spring stock, 0.75in OD, 0.091in wire, 7.54 lb initial tension, 1.37 lb/in over 20in, straight cut -- the direct drive's assist springs, one per string, cut into 42-coil pieces (34 working, direct_bench.SPRING_*). Stainless (user, 2026-11-13) over the tempered-steel loop-end 9654K335."
     },
     "die_spring": {
-      "usd": 1.1,
-      "qty": 20,
-      "verified": "m",
+      "usd": 1.1784,
+      "verified": "v",
       "per_instrument": 20,
-      "what": "2026-12-13 (owner: 5 levers + 5 pedals): 22 -> 20 (2 per control x 10). VENDOR OPEN: uxcell sells mainly through Amazon, which the BOM avoids; McMaster die springs cost several times more. Owner decision. v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): uxcell O10x30 blue die spring, the control feel cartridge",
-      "vendor": "uxcell (no product page read; Amazon listing avoided)"
+      "vendor": "JLCMC",
+      "sku": "J-ATHE-M-D10-L30",
+      "url": "https://jlcmc.com/product/s/A04/ATHE/die-springs-heavy-load-(green)",
+      "date": "2026-12-15",
+      "order": "200 x $1.1784 (100-499 tier) = $235.68 (10 instruments); configured price read 2026-12-15 (1 $1.26, 10 $1.24, 50 $1.20, 100 $1.18, 500 $1.16), in stock, nothing in a cart. Ships in the JLCMC parcel with the lever shafts (landed.jlcmc_motors), freight not re-read.",
+      "what": "THE LEVER v2 SPRINGS (SPRING, SPRING_RATE): die spring, HEAVY load (green, JIS colour), Precision grade, O10 x O5 x 30 -- 2 per control x 10 (main + half-stop lane). JLCMC's drawing: 40.88 N/mm, 294 N at 300,000 cycles (L x 24 %), the same as the Misumi SWH10-30 the model was drawn from (40.8 N/mm). VENDOR DECIDED 2026-12-15: JLCMC, already in the order for the shafts (was uxcell via Amazon, open). Bracketing classes for the prototype, not in this count: medium (red) J-ATHD-M-D10-L30 20.41 N/mm $0.93, extra-heavy (brown) J-ATHF-M-D10-L30 73.48 N/mm $1.46."
     },
     "latch_spring": {
       "usd": 0.699,
@@ -619,15 +644,27 @@
       "order": "6 x $6.99 (pack of 10) = $41.94 for 60 needed",
       "what": "2026-12-13: count unchanged (legs + bar latches). VENDOR OPEN: Amazon listing; no non-Amazon page read. v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): O5 x 0.6 x 15 compression spring -- 4 leg + 2 bar latches (BOM.md). The model draws one leg, so two."
     },
+    "wave_washer_9714k392": {
+      "usd": 1.118,
+      "verified": "v",
+      "per_instrument": 10,
+      "vendor": "McMaster-Carr",
+      "sku": "9714K392",
+      "url": "https://www.mcmaster.com/9714K392/",
+      "date": "2026-12-15",
+      "order": "10 x $11.18 (pack of 10) = $111.80 for 100 needed (10 instruments); McMaster product page read 2026-12-15. Rides in the McMaster order (landed.mcmaster), freight not re-read.",
+      "what": "THE AXLE BEARINGS' PRELOAD of src/lever_v2.py (WAVE): wave disc spring, steel, 0.385 in ID x 0.5 in OD x 0.005 in (9.8 x 12.7 x 0.13), 0.05 in free, 1.5 lb (6.7 N) at 0.024 in -- one per control x 10, behind the -Y 695's outer race. Pocketed to 0.6 working height: ~7 N, ~10 N/mm so a 0.1 print error moves it ~1 N (the stiffer 0.397 x 0.484 9714K26 would swing ~8 N). Replaces preload_spring_9714k29 (v1's 688 preload, too wide for the 695's 13 mm race)."
+    },
     "magnet_o6": {
-      "usd": 0.2785,
+      "usd": 0.3592,
       "verified": "v",
       "per_instrument": 10,
       "vendor": "DigiKey",
-      "sku": "Radial Magnets 8995 (DigiKey 469-1024-ND)",
-      "what": "2026-12-13 (owner: 5 levers + 5 pedals): 11 -> 10 (one per sensed control). v1 -- LEVERS / PEDALS / LEGS (their redesign for the direct body is pending, user 2026-11-17; the direct model draws none of them, so this count is v1's, not the model's): O6 x 2.5 diametric N35, $0.332 at 10+ per BOM.md -- not re-read today. Was $1.00 here.",
-      "date": "2026-12-14",
-      "order": "100 x $0.27850 (100+ tier) = $27.85; DigiKey cart 2026-12-14 (with the Adafruit cable): the tariff line on this part is $8.24 -- see landed.digikey."
+      "sku": "Radial Magnets 8996",
+      "url": "https://www.digikey.com/en/products/detail/radial-magnets-inc/8996/5126078",
+      "what": "THE LEVER / PEDAL ANGLE MAGNET of src/lever_v2.py (MAGNET 6 x 3, bronner 12-03 for field margin): O6 x 3 DIAMETRIC NdFeB N35, NiCuNi, 51k+ in stock -- one per control x 10 (5 knee levers + 5 pedals), on the axle's +Y end under the MA730. 2026-12-15 (user): 8995 (O6 x 2.5, $0.2785) -> 8996, the size the model is drawn for. Kept at DigiKey, not K&J's D42DIA-N52 (6.35 x 3.17, $0.58 at 100): the DigiKey order goes ahead anyway for the Adafruit cable, so this adds only its tariff, about $44 for 100 against K&J's $58. The deck's axial discs stay at K&J (not found at DigiKey). Diametric only: the deck's axial discs cannot read an angle, and this one barely pulls face to face.",
+      "date": "2026-12-15",
+      "order": "100 x $0.35920 (100+ tier) = $35.92; DigiKey product page read 2026-12-15 (1 $0.52, 10 $0.426, 50 $0.3772, 100 $0.3592, 500 $0.323). Tariff not re-read: landed.digikey's $8.24 was measured with the 8995 in the cart."
     },
     "leadscrew_tr8x2": {
       "usd": 2.2412,
@@ -8589,7 +8626,7 @@
       "KNOWN ABSENT, listed so the total is honest about its own holes. cost.py prints",
       "these under the table and refuses to call the number complete while any remain."
     ],
-    "landed_gaps": "UPDATED 2026-12-14. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), K&J (freight only, tax unread), DigiKey (freight + tariff, tax unread), PiShop (antenna-only cart; the CM5 is out of stock, its tax scaled at the measured 10.25%), Anker (tax at the CA base 7.25%, shipping the site's free promise), Lace (2026-09-30; sold out 12-14), JLCPCB (a quote, not with the metal), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: Newhaven and Samtec (no cart estimator; freight only after a full address / payment method), the filter strip maker, the spring sellers (vendor open), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
+    "landed_gaps": "UPDATED 2026-12-14. Measured at a checkout or cart: JLCMC motors, JLCCNC metal (incl. the wall bars), McMaster, 123bearing (freight only, tax unread), K&J (freight only, tax unread), DigiKey (freight + tariff, tax unread), PiShop (antenna-only cart; the CM5 is out of stock, its tax scaled at the measured 10.25%), Anker (tax at the CA base 7.25%, shipping the site's free promise), Lace (2026-09-30; sold out 12-14), JLCPCB (a quote, not with the metal), Makerbase (zero, out of the BOM), Tinmorry, Jameco's tariff. UNMEASURED: Newhaven and Samtec (no cart estimator; freight only after a full address / payment method), the filter strip maker, the lever v2 JLCMC parts (axles, pins, die springs: they ride with the motors, whose freight was read 12-13 without them; the 12-15 lever prototype cart, 0.58 kg alone, showed $17.06), the leadscrew and nut (Temu / AliExpress, unreadable), strings (no seller), PCTG and TPU filament, and the boards shipped together with the JLCCNC order.",
     "unmodelled_prints": "NOT IN THE PLASTIC LINE: printed parts the direct instrument needs but src.build does not build yet -- the deck / top panels (top-panels v2) and the keyhead. v1's equivalents were ~$25/instrument of filament at the same factor."
   },
   "parts_by_footprint_substring": {
@@ -9009,7 +9046,7 @@
     "bearing123": {
       "vendor": "123bearing",
       "ships_from": "US",
-      "order_usd": 264.0,
+      "order_usd": 444.0,
       "shipping_usd": 34.98,
       "tax_usd": null,
       "tariff_usd": 0.0,
@@ -9017,7 +9054,7 @@
       "verified": "v",
       "date": "2026-12-13",
       "counted_in_unit_price": false,
-      "what": "Guest basket 2026-12-13 (empty before, emptied after): 400 x 688-ZZ generic = $264.00, 'delivery from' $34.98, sales tax N/A until an address is entered (not entered). The 100 EZO screw bearings were not in the basket -- their weight (0.4 kg) is not in this freight."
+      "what": "ORDER CORRECTED 2026-12-15 (lever / pedal units moved to 695ZZ on 12-14): 400 x 695-ZZ generic ($312.00, 50+ tier $0.78) + 200 x 688-ZZ generic ($132.00, $0.66) = $444.00; the 100 EZO 688 screw bearings ($257.00) are also 123bearing but were never in a basket. FREIGHT NOT RE-READ at this size: $34.98 is the 2026-12-13 'delivery from' for 400 x 688-ZZ (guest basket, emptied after). A 2026-12-15 basket of 50 x 695-ZZ ($39.00, the lever prototype order, owner's Chrome) showed 'delivery from' $26.89, so the charge looks near-flat; sales tax N/A until an address is entered."
     },
     "pishop_cm5": {
       "vendor": "PiShop",
@@ -9061,7 +9098,7 @@
     "digikey": {
       "vendor": "DigiKey",
       "ships_from": "US (MN)",
-      "order_usd": 207.35,
+      "order_usd": 215.42,
       "shipping_usd": 8.49,
       "tax_usd": null,
       "tariff_usd": 8.24,
@@ -9069,7 +9106,7 @@
       "counted_in_unit_price": false,
       "verified": "v",
       "date": "2026-12-14",
-      "what": "100 x 469-1024-ND magnets ($27.85) + 10 x 1528-6029-ND Adafruit cable ($179.50) = $207.35 in the DigiKey cart 2026-12-14 (not logged in). Cart Summary estimates: FedEx Ground $8.49, Tariff $8.24 (the magnets alone gave the same $8.24, so the US-made cable adds none), no sales-tax line before checkout -- tax UNREAD. Cart emptied after; nothing ordered."
+      "what": "ORDER CORRECTED 2026-12-15 (lever magnet is now Radial Magnets 8996, see magnet_o6): 100 x 8996 ($35.92 at $0.3592) + 10 x 1528-6029-ND Adafruit cable ($179.50) = $215.42. Freight and tariff kept from the 2026-12-14 cart (100 x 469-1024-ND magnets + the cables, not logged in): FedEx Ground $8.49, Tariff $8.24 (the magnets alone gave the same $8.24; the US-made cable adds none) -- NOT RE-READ with the 8996, which is the same size class of magnet. Sales tax UNREAD. A 2026-12-15 lever prototype cart (10 x 8996, $4.26, owner's Chrome, guest) is separate from this order."
     },
     "newhaven": {
       "vendor": "Newhaven Display",

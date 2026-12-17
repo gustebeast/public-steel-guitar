@@ -51,8 +51,9 @@ PRINT_UP_HOUSING = (1.0, 0.0, 0.0)           # the housing and the cap are built
 THROW, FOLD = 30.0, -90.0
 ARM_LEN = 100.0                              # the axle to the arm's tip (v1's reach)
 
-AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 ground shaft, 440C (user, 2026-12-15: the magnetic one, JLCMC
-                                             # BACA-S6W-D5-L40, g6, cut to length; $0.79 at 10+). Ø5 for the 695's bore
+AXLE_D, AXLE_L = 5.0, 41.0                   # Ø5 x 41 ground shaft, 440C (user, 2026-12-15: the magnetic one, JLCMC
+                                             # BACA-S6W-D5-L41; 40 until the blocks grew 0.6 for the 10 mm roller pin,
+                                             # which moved both bearings out 0.6: 41 runs 0.3 past the -Y one's face), g6, cut to length; $0.79 at 10+). Ø5 for the 695's bore
                                              # (2026-12-14; was Ø4 in a 694). It is MAGNETIC and the magnet sits on its
                                              # end: the field it pulls in turns with the magnet, so it reads as an
                                              # offset the calibration takes out (user accepted; bench to confirm)
@@ -63,7 +64,8 @@ AXLE_D, AXLE_L = 5.0, 40.0                   # Ø5 x 40 ground shaft, 440C (user
 # AXLE_PRESS over the shaft, where cadkit's upright slip fit is +0.85 (SHAFT_FIT_ROUND, an upright hole prints
 # ~0.6 under its drawn size). UNTESTED AT Ø5: the fit coupon picks it (small holes shrink more)
 AXLE_PRESS = 0.6
-PIN_D, PIN_L = 4.0, 28.0
+PIN_D, PIN_L = 4.0, 29.0                     # JLCMC BACA-S6W-D4-L29, 440C. 28 until the lanes moved out 0.3 (user, 2026-12-15:
+                                             # the 10 mm roller pin): 29 keeps 2.2 of it in each outer eye
 R_PIN = 5.0                                  # the pin under the axle: THE trade (see the docstring)
 PIN_LEAD = 4.0                               # AT REST THE PIN IS THIS FAR ROUND TOWARD THE SPRINGS, deg (user,
                                              # 2026-12-04: "heavy x 30 with the dowel forward"). Its arm on the
@@ -94,16 +96,22 @@ SPRING_COILS = 12                            # working coils; one more, closed, 
 WASHER = (9.0, 0.8)                          # DIN 9021 M3, the spring's seat on the screw's tip
 
 CLR = 0.2
-LANE = SPRING[0] + 0.6                       # 10.6 square
-BLOCK = LANE - 2 * CLR                       # 10.2
+LANE = SPRING[0] + 0.6                       # 10.6: the lane's height (Z); across Y it is LANE_W
+BLOCK = LANE - 2 * CLR                       # 10.2: the block's height (Z)
+# THE LANE IS WIDER THAN IT IS TALL (user, 2026-12-15): the roller's pin is a stock Ø5 x 10 440C shaft (JLCMC's shortest
+# cut; a 9 was a pack-of-5 dowel at 3x the price), so the block is the pin plus its lip across Y, 0.6 over the square
+ROLL_PIN_LIP = 0.8                           # the lip that stops the roller's pin on the lever's side: one bead (user, 2026-12-15)
+ROLL_PIN_L = 10.0                            # the roller's pin: JLCMC BACA-S6W-D5-L10, flush with the block's outer face
+BLOCK_W = ROLL_PIN_L + ROLL_PIN_LIP          # 10.8: the block across Y
+LANE_W = BLOCK_W + 2 * CLR                   # 11.2
 WEB_HW = 5.5 * B                             # 4.4: half the web between the lanes (the stop's)
-LANE_Y = WEB_HW + LANE / 2                   # 9.7
+LANE_Y = WEB_HW + LANE_W / 2                 # 10.0
 ROD_W = 7.2                                  # the rail's column beside each lane
 RAIL_WALL = 2 * B                            # the rail's wall between the spring and the rod
-ROD_Y = LANE_Y + BLOCK / 2 + RAIL_WALL + 2.5 # 18.9: the rod's line, in the rail's channel
-CAV_Y = WEB_HW + LANE + ROD_W                # 22.2
-HOUS_HW = CAV_Y + 2 * B                      # 23.8
-BAY_HW = LANE_Y + BLOCK / 2 + 0.4            # 15.2: the lever's bay between the cheeks
+ROD_Y = LANE_Y + BLOCK_W / 2 + RAIL_WALL + 2.5   # 19.5: the rod's line, in the rail's channel
+CAV_Y = WEB_HW + LANE_W + ROD_W              # 22.8
+HOUS_HW = CAV_Y + 2 * B                      # 24.4
+BAY_HW = LANE_Y + BLOCK_W / 2 + 0.4          # 15.8: the lever's bay between the cheeks
 HUB_HW = BAY_HW - 0.4                        # 14.8
 HUB_D = AXLE_D + 2 * 1.4                     # 6.8: all the roller leaves round the axle
 BRG_Y0 = BAY_HW                              # the +Y bearing: FLUSH with the bay's wall, hard on its shoulder
@@ -121,8 +129,11 @@ LEAD_TIP_D = BRG_RACE_D - 0.6                # 6.0: its flat tip, on the inner r
 # spacer: a foot at each end on the INNER races. The +Y outer race is hard on its shoulder; a WAVE WASHER
 # behind the -Y outer race pushes it at the hub, which loads both bearings and takes the play out of both.
 FOOT_D = BRG_RACE_D - 0.2                    # 6.4: the hub's feet, on the inner races only
-WAVE = (12.8, 10.6, 0.7)                     # the wave washer as it works: od, id, height -- on the 695's outer race.
-                                             # NOT SOURCED (a 695 preload washer), ~5-15 N wanted
+WAVE = (12.7, 9.8, 0.6)                      # the wave washer as it works: od, id, height -- on the 695's outer race.
+                                             # McMaster 9714K392 (user, 2026-12-15): steel, 0.385 x 0.5 in, 0.005 thick,
+                                             # 1.27 free, 1.5 lb (6.7 N) at 0.61 -- ~10 N/mm, so 0.6 gives ~7 N and a
+                                             # 0.1 print error moves it only ~1 N. Its crests (~11.2 across) land on
+                                             # the outer race, clear of the shield
 
 Z_TOP = BRG[0] / 2 + 0.3 + B                 # 7.6: the body's underside over the axle. 1.0 HIGHER since the 695
                                              # (2026-12-14, was 6.6): its seat needs it (and the set screw's nut
@@ -155,8 +166,6 @@ BLOCK_BACK, BLOCK_BODY, FORK_FRONT = 5.5, 6.0, 2.6
 # THE 695 ROLLER'S RIM (2026-12-14): 6.5 off its centre, past the body's face (BLOCK_BACK). The body is not moved back
 # for it -- that pushed the main spring's back end into the cap and its tension screw onto a jack -- a POCKET in the
 # body's middle takes the rim, the fork's gap wide and through the block's height, ROLLER_CLR past the rim
-ROLL_PIN_LIP = 0.8                           # the lip that stops the roller's pin on the lever's side: one bead (user, 2026-12-15)
-ROLL_PIN_L = BLOCK - ROLL_PIN_LIP            # 9.4: the roller's pin, flush with the block's outer face
 ROLL_PIN_KEY = 3.2                           # the hole through the lip: the 2.5 key (2.9 across its corners) pushes the pin out
 ROLL_POCKET = ROLL[0] / 2 + 0.5             # 7.0: the pocket's floor off the roller's centre (3.0 of body to the seat)
 SEAT_D = 1.5
@@ -270,16 +279,50 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # sketch. One joint for every lever, so the body's slots are one shape. The vertical housing is the half that needs
 # it (built along its own X, across its rails); the standard housings and the body are built ALONG the rails, where
 # any section prints: the body half is declared "axial" (cadkit's side + axial pairing, 2026-12-05).
-# JOINT_W: SIZED TO THE BODY'S FLOOR (lead, 2026-12-05). The floor is 4.8 thick everywhere (measured on the build's
-# body_0/1/2) with motors, drivers and the anchor 0.5-0.8 over it; no ribs under the body, no rails on it (the
-# user's rule: the chassis face flat, nothing for one station). A slot is JOINT_W + 0.3 deep. A two-bead stem
-# (4.8 across) goes through the floor by 0.3, and no whole-bead size gives both a two-bead stem and a two-bead
-# roof, so THE ROOF WINS: 2.4 across -- a slot 2.7 deep with 2.1 of floor over it, a ONE-BEAD STEM (0.8) and a
-# 0.8 hook. Given up: the stem's second bead (a broken stem is a lever part to reprint; a slot through the floor
-# is the body). Each standard rail is ~59 long: 47 mm2 of stem a rail.
-from cadkit.joinery import PrintSpec, joint as _cadkit_joint
-JOINT_W = 3 * B                              # 2.4
-JOINT = _cadkit_joint(JOINT_W, 10.0, PrintSpec(0.8, "petg-gf", "side"), PrintSpec(0.8, "petg-gf", "axial"))
+# SIZED TO THE BODY'S FLOOR (lead, 2026-12-05): the floor is 4.8 thick everywhere with motors, drivers and the anchor
+# 0.5-0.8 over it, so the slot's depth is what the floor can give. cadkit's arrow was 2.4 across (a 2.7 slot, 2.1 of
+# roof, a one-bead stem); it is replaced below.
+# THE SECTION, REDRAWN HERE (user, 2026-12-15): "adjust these edges A and B to be at least 1.6mm long" and "model
+# the 90 degree corners based on what the slicer can actually draw". cadkit's arrow at 2.4 had a 0.95 stem wall (A)
+# under a 0.8 hook (B); its slanted top is CUT FLAT instead ("so long as we keep B at 1.6"), so the slot still fits
+# the body's 4.8 floor. In the joint's frame (y across, z up from the mating plane, the stem's wall at y = 0):
+#   stem wall (A) 0 -> JOINT_A, hook underside (B) 0 -> JOINT_B, the hook's outer wall up JOINT_HOOK_H to the flat
+#   top, the top in to JOINT_TOP_IN past the stem's wall, then ONE 45 deg ramp down to the face (it is printed
+#   first on the vertical housing, which builds across its rails).
+# The slot is 3.2 deep from the body's face: 1.6 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
+# CORNERS AS THE SLICER LAYS THEM: where the section lies IN the layers (the body, built along its slots; the
+# standard housings, built along their rails) a convex corner is the outer wall's bead turning: r = half that bead,
+# JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A CONCAVE one (under the
+# hook, and the stem's foot on the face) is rounded too (user, 2026-12-17: "the rounding isn't complete"): drawn
+# sharp it PRINTS at about 1.05 (print_corners.PRINTS_SHARP, measured), and two of those do not fit the 1.6 stem
+# wall, so JOINT_INNER_R, all it has room for. The slot's lip, which stands in those corners, is rounded that less the clearance: the gap
+# stays JOINT_C round the bend. Where the section crosses the layers (the vertical housing's rails) the corners are
+# layer steps and stay SHARP (user, same day), which leaves that rail more room round the same lip.
+# THE HOOK'S END FILLS THE SLOT'S POCKET, each rail as it prints (user, 2026-12-17: "there is a fair bit of empty
+# space"). The pocket is drawn round: the slicer lays it so, and a corner drawn sharp prints round
+# anyway ("that creates an issue at the outer corners where the rounded mortise reduces clearance"). The standard
+# rail's tips are concentric with it, JOINT_C off all round. The vertical housing's cannot be a round: its hook grows
+# a layer at a time, so it ends in ONE LAYER OF ONE BEAD, centred, on a square hook a layer shorter. That is only
+# true with the hook's end on a layer boundary of that housing's build: asserted in _joint_sites.
+# THE FACES STAND JOINT_C APART TOO (user, 2026-12-17: "there's 0 clearance here"): the unit's face and the body's
+# were drawn touching over their whole width. The body's face is at z = JOINT_C in the joint's frame.
+# THE RAIL IS FIXED AND THE SLOT TAKES THE CLEARANCE: with the rail 3.2 tall the slot is 3.2 deep from the body's face
+# whatever JOINT_C is (1.6 of the 4.8 floor over it), and the slot's lip is JOINT_A - 2 JOINT_C. So one rail of each
+# kind tries every clearance (src/test/lever_joint_coupon.py), and the pick changes only the body.
+JOINT_C = 0.30                               # per side, TO BE PICKED FROM THE COUPONS (0.25-0.45). Was cadkit's 0.15; the
+                                             # fit plates of 2026-10 had 0.25 too tight for this pairing of prints,
+                                             # 0.30 right for a layer-made rail in an in-layer slot and 0.33 for both in-layer
+JOINT_A = 2.5 * B                            # 2.0: the stem's wall under the hook
+JOINT_B = 2.5 * B                            # 2.0: the hook's underside, its round end included
+JOINT_LAYER = 0.4                            # the print's layer: the vertical rail's hook ends in one, a bead (B) high
+JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers
+JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far past the stem's wall, then the ramp
+JOINT_H = JOINT_A + JOINT_HOOK_H             # 3.2: the rail's height
+JOINT_MID = 0.6                              # the stem's wall, from the site's centre line
+JOINT_INNER_R = 0.95                         # the standard rails' concave corners: two, and 0.1 of flat, up the stem wall.
+                                             # The slot's convex corners, which stand in them: that less the clearance
+JOINT_CORNER_R = 0.55                        # the standard rails' convex corners: two, and 0.1 of flat, round the hook's end.
+                                             # The slot's concave corners round them: that and the clearance
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
@@ -293,18 +336,49 @@ SLOT_WALL = 3 * B                            # the stand-in body strip round a s
 # holds the unit along the slots now.
 
 
-def _joint_half(length: float, mortise: bool) -> cq.Workplane:
+def _joint_pts(c: float, below: float, wide: float) -> list:
+    """The section (dilated `c`, mitred), and the slab under the mating plane `below` deep, `wide` past each side:
+    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y."""
+    yt = -JOINT_TOP_IN - c * (math.sqrt(2) - 1)         # the top's ramp end
+    yf = -JOINT_TOP_IN - JOINT_H - c * math.sqrt(2)     # the ramp's foot on the face
+    yr = JOINT_B + c
+    return [(yr + wide, -below), (yr + wide, c), (c, c), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
+            (yt, JOINT_H + c), (yf + c, c), (yf - wide, c), (yf - wide, -below)]
+
+
+def _joint_half(length: float, mortise: bool, layered: bool = True, c: float = JOINT_C) -> cq.Workplane:
     """A rail (or its slot's cutter) of `length`, in the joint's own frame, centred across: along +X from 0, the
-    mating plane z = 0, the ramp toward -Y and the hook toward +Y."""
-    w = JOINT.mortise(JOINT_ROOT + 1.0, length=length) if mortise else JOINT.tenon(JOINT_ROOT, length=length)
-    bb = JOINT.tenon(JOINT_ROOT, length=length).val().BoundingBox()
-    return w.translate((0, -(bb.ymin + bb.ymax) / 2, 0))
+    mating plane z = 0, the ramp toward -Y and the hook toward +Y. `layered`: the RAIL's section lies in its print's
+    layers (the standard housings); False for the vertical housing's, built across them. The slot's body is always
+    built along it. Corners rounded as they print (see JOINT_CORNER_R, JOINT_INNER_R)."""
+    r, ri = JOINT_CORNER_R, JOINT_INNER_R
+    rl, rp = ri - c, r + c
+    if mortise:                                        # the body's convex corners (the cutter's concave ones), then its concave
+        prof = (cq.Workplane("YZ").polyline(_joint_pts(c, JOINT_ROOT + 1.0, 2.0)).close()
+                .offset2D(rl, "arc").offset2D(-rl, "arc").offset2D(-rp, "arc").offset2D(rp, "arc"))
+    else:
+        prof = cq.Workplane("YZ").polyline(_joint_pts(0.0, JOINT_ROOT, 2.0)).close()
+        if layered:                                    # the rail's concave corners filled, then its convex ones rounded
+            prof = prof.offset2D(ri, "arc").offset2D(-ri, "arc").offset2D(-r, "arc").offset2D(r, "arc")
+    w = prof.extrude(length)
+    if not mortise and not layered:                    # its last layer is one bead: the hook's two tips go
+        z0, z1 = JOINT_A, JOINT_H
+        for za, zb in ((z0, (z0 + z1 - B) / 2), ((z0 + z1 + B) / 2, z1)):
+            w = w.cut(box_at(length + 2, JOINT_LAYER, zb - za, x=length / 2, y=JOINT_B - JOINT_LAYER / 2, z=(za + zb) / 2))
+    if not mortise:                                    # its own width of host under it, not the slab's margins
+        y0, y1 = -JOINT_TOP_IN - JOINT_H, JOINT_B
+        w = w.intersect(box_at(length + 2, y1 - y0, JOINT_H + JOINT_ROOT + 2, x=length / 2, y=(y0 + y1) / 2,
+                               z=(JOINT_H - JOINT_ROOT) / 2))
+    return w.translate((0, JOINT_MID, 0))
 
 
 def _joint_sites(vert: bool) -> list:
     """(length, place) for each rail: `place` takes the joint's frame to the unit's. Hooks open toward the player:
     the unit's -Y on a standard lever; the vertical lever's +X (it lies turned, its +X toward the player)."""
     if vert:
+        for xc in JOINT_VERT_X:                            # the hook's end, up its build from X_LANE0: whole layers
+            up = (xc + JOINT_MID + JOINT_B - X_LANE0) / JOINT_LAYER
+            assert abs(up - round(up)) < 0.02, "the vertical rail's hook ends %.2f layers up" % up
         return [(2 * HOUS_HW, lambda w, xc=xc: w.rotate((0, 0, 0), (0, 0, 1), -90.0).translate((xc, HOUS_HW, -Z_BOT)))
                 for xc in JOINT_VERT_X]
     return [(JOINT_X1 - X_END, lambda w, yc=yc: w.rotate((0, 0, 0), (0, 0, 1), 180.0).translate((JOINT_X1, yc, Z_TOP)))
@@ -314,7 +388,7 @@ def _joint_sites(vert: bool) -> list:
 def _rails(vert: bool = False) -> cq.Workplane:
     w = None
     for length, place in _joint_sites(vert):
-        r = place(_joint_half(length, False))
+        r = place(_joint_half(length, False, not vert))
         w = r if w is None else w.union(r)
     return w
 
@@ -325,25 +399,11 @@ def body_slots(vert: bool = False, shift=(0.0, 0.0, 0.0)) -> cq.Workplane:
     w = None
     for length, place in _joint_sites(vert):
         bb = _joint_half(length, False).val().BoundingBox()
-        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT.height + SLOT_WALL, x=length / 2, z=(JOINT.height + SLOT_WALL) / 2)
+        strip = box_at(length, bb.ylen + 2 * SLOT_WALL, JOINT_H + SLOT_WALL, x=length / 2, y=(bb.ymin + bb.ymax) / 2,
+                       z=JOINT_C + (JOINT_H + SLOT_WALL) / 2)
         r = place(strip.cut(_joint_half(length + 2.0, True).translate((-1.0, 0, 0))))
         w = r if w is None else w.union(r)
     return w.translate(shift)
-
-
-COUPON_L, COUPON_FLOOR = 40.0, 6 * B         # the fit coupon: its length; the body's floor, 4.8
-
-
-def joint_coupon() -> dict:
-    """THE FIT COUPON (lead, 2026-12-05; NOT QUEUED -- print STEPs go out only when the user asks): a strip of floor
-    as thick as the body's with the slot in it, built along the slot as the body is, and a strip with the rail on
-    it, built ACROSS the rail as the vertical housing is (the hard case; a standard housing's rail prints any way).
-    Each as it lies in the joint's frame, with the direction it is built in."""
-    w = _joint_half(COUPON_L, False).val().BoundingBox().ylen + 2 * SLOT_WALL
-    slot = box_at(COUPON_L, w, COUPON_FLOOR, x=COUPON_L / 2, z=COUPON_FLOOR / 2).cut(
-        _joint_half(COUPON_L + 2.0, True).translate((-1.0, 0, 0)))
-    rail = box_at(COUPON_L, w, 4 * B, x=COUPON_L / 2, z=-2 * B).union(_joint_half(COUPON_L, False))
-    return {"lv_joint_slot": (slot, (1.0, 0.0, 0.0)), "lv_joint_rail": (rail, (0.0, 1.0, 0.0))}
 
 
 def joint_check(vert: bool = False) -> list:
@@ -547,7 +607,7 @@ LEVER_UP = (0.0, 1.0, 0.0)                   # PRINTS ALONG Y (user, 2026-12-03)
                                              # the axle's bore and the pin's eyes stand upright, the knee's bending
                                              # runs along the layers
 EYE_WALL = 1.5 * B                           # 1.2 round the pin
-EYES = ((LANE_Y - BLOCK / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
+EYES = ((LANE_Y - BLOCK_W / 2, LANE_Y - ROLL[2] / 2 - 0.3), (LANE_Y + ROLL[2] / 2 + 0.3, HUB_HW))   # |y| bands
 
 
 def lever(kind: str = "knee") -> cq.Workplane:
@@ -617,8 +677,8 @@ def block(lane: str) -> cq.Workplane:
     """A lane's block, its roller's centre at x = 0, on the lane's own line (y = z = 0); `lane`
     picks the side its rail is on."""
     s = SIDE[lane]
-    h = BLOCK / 2
-    w = box_at(BLOCK_BODY, BLOCK, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
+    h, hz = BLOCK_W / 2, BLOCK / 2                     # half across (Y), half tall (Z)
+    w = box_at(BLOCK_BODY, BLOCK_W, BLOCK, x=-BLOCK_BACK - BLOCK_BODY / 2)
     for k in (1, -1):                                  # the fork
         # THE TINES ARE THE BLOCK'S FULL HEIGHT (print check, 2026-12-05: at 8.6 they started 0.8 off the bed,
         # PRINT_UP +Z, with nothing under them). self_check passes them at every angle
@@ -630,7 +690,7 @@ def block(lane: str) -> cq.Workplane:
     # the rod's channel, open on the rail's outer side: where the insert goes in
     # .. AND ON TOP (slicer, 2026-12-05: its 1.5 roof hung 5.2 off the inner wall with nothing at its free edge --
     # 4.5 mm misplaced, 118 mm3). The rail is an L: floor and inner wall. An outer wall does not fit the width
-    zs = (-3.6, h + 0.5)
+    zs = (-3.6, hz + 0.5)
     # (it starts 0.02 INSIDE the nut's pocket: it started 0.01 past it, and that left a 0.01 skin across the channel,
     # which the slicer's check found as an outline with no bead near it)
     slot = box_at(x1 - x0 - LUG_L + 0.03, rw, zs[1] - zs[0], x=(x0 + LUG_L + x1) / 2, y=s * (h + RAIL_WALL + rw / 2), z=sum(zs) / 2)
@@ -643,7 +703,7 @@ def block(lane: str) -> cq.Workplane:
     # THE NUT'S POCKET IS OPEN ON TOP TOO: it already broke out of the rail's outer side (6.9 in a 6.8 rail, the side
     # the insert goes in by), so its roof hung off the inner wall like the channel's (slicer: 4.5 misplaced)
     dn, ln = M4.insert_pocket_d(NUT, (-1, 0, 0), up), LUG_L - 2 * B
-    w = w.cut(box_at(ln, dn, h + 0.5, x=p[0] - ln / 2, y=yr, z=(h + 0.5) / 2))
+    w = w.cut(box_at(ln, dn, hz + 0.5, x=p[0] - ln / 2, y=yr, z=(hz + 0.5) / 2))
     # .. and where it breaks out of the outer side its lower lip feathers to nothing (slicer: 4.4): off, to a bead
     yo = h + rw - 0.01                                 # the rail's outer face, off the lane's line
     zl = math.sqrt((dn / 2) ** 2 - (yo - B - abs(yr)) ** 2)
@@ -656,15 +716,16 @@ def block(lane: str) -> cq.Workplane:
     # the lip pushes it out with the 2.5 key. Pressed in from the outer side before the block goes into its lane
     yb = (-h + ROLL_PIN_LIP, h + 0.5) if s > 0 else (-h - 0.5, h - ROLL_PIN_LIP)
     w = w.cut(printable_bore(ROLL[1], yb[1] - yb[0], (0.0, yb[0], 0.0), (0, 1, 0), PRINT_UP_BLOCK))                                 # the roller's pin
-    w = w.cut(printable_bore(ROLL_PIN_KEY, BLOCK + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                             # the key's way
+    w = w.cut(printable_bore(ROLL_PIN_KEY, BLOCK_W + 1, (0.0, -h - 0.5, 0.0), (0, 1, 0), PRINT_UP_BLOCK))                             # the key's way
     w = w.cut(box_at(ROLL_POCKET - BLOCK_BACK + 0.01, ROLL[2] + 0.6, BLOCK + 1, x=-(BLOCK_BACK + ROLL_POCKET) / 2 + 0.005))   # the rim's pocket
     xs = -BLOCK_BACK - BLOCK_BODY
     w = w.cut(printable_bore(SPRING[0] + 0.4, SEAT_D + 0.01, (xs - 0.01, 0.0, 0.0), (1, 0, 0), PRINT_UP_BLOCK))                       # the spring's seat
-    # THE SEAT IS WIDER THAN THE BLOCK (10.4 in 10.2): its rim is corners, feathered to nothing at the middle
+    # THE SEAT IS TALLER THAN THE BLOCK (10.4 in 10.2; across Y the block is 10.8: a 0.2 side wall, the rail behind it on
+    # the rail's side and opened to the top below on the other): its rim is corners, feathered to nothing at the middle
     # of each side (slicer: 1.55 missing). The rim goes where it is under a bead; the corners centre the spring.
     # Not on the rail's side, where the rail's wall stands behind it
     r = (SPRING[0] + 0.4) / 2
-    t = math.sqrt(r * r - (h - B) ** 2)
+    t = math.sqrt(r * r - (hz - B) ** 2)
     w = w.cut(box_at(SEAT_D + 0.02, 2 * t, BLOCK + 1, x=xs + SEAT_D / 2))
     # .. AND THAT CORNER IS OPEN TO THE TOP: NO ROOF (user, 2026-12-15: model no unsupported overhang, only bridges).
     # Its flat roof at +t was a 0.8 x 1.5 ledge with nothing under its outer edge. Every roof tried in its place made an
@@ -673,7 +734,7 @@ def block(lane: str) -> cq.Workplane:
     # So the corner goes, out from the middle trim's wall (|y| = t), the seat's depth: three corners centre the
     # spring (both on the rail's side and this side's lower), and its end coil sits on the seat's floor
     m = -s
-    w = w.cut(box_at(SEAT_D + 0.02, h + 1 - t, h + 1 + t, x=xs + SEAT_D / 2, y=m * (h + 1 + t) / 2, z=(h + 1 - t) / 2))
+    w = w.cut(box_at(SEAT_D + 0.02, h + 1 - t, hz + 1 + t, x=xs + SEAT_D / 2, y=m * (h + 1 + t) / 2, z=(hz + 1 - t) / 2))
     return w
 
 
@@ -720,7 +781,7 @@ def assembly(deg: float = 0.0, kind: str = "knee") -> list:
         mv = lambda w, xr=xr, y=y: w.translate((xr, y, LANE_Z))
         out.append((f"lv_block_{lane}", mv(block(lane))))
         out.append((f"lv_roller_{lane}", ball_bearing_y(*ROLL, y - ROLL[2] / 2, x=xr, z=LANE_Z)))
-        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], ROLL_PIN_L, y - BLOCK / 2 + (ROLL_PIN_LIP if s > 0 else 0.0),
+        out.append((f"lv_roller_pin_{lane}", cyl_y(ROLL[1], ROLL_PIN_L, y - BLOCK_W / 2 + (ROLL_PIN_LIP if s > 0 else 0.0),
                                                    x=xr, z=LANE_Z)))
         x_seat = xr - BLOCK_BACK - BLOCK_BODY + SEAT_D                      # the spring's front end
         x_back = contact_x(start_of(lane, kind)) - BLOCK_BACK - BLOCK_BODY + SEAT_D - (SPRING[2] - PRELOAD[lane])
@@ -961,7 +1022,7 @@ def strength(kind: str = "knee") -> list:
     eye = sum(y1 - y0 for y0, y1 in EYES)
     row("pin on its eyes, half-stop lane", f["half"] / (PIN_D * eye), PLA_SHORT, "MPa", "%.1f of eye" % eye)
     row("eye wall in tension", f["half"] / (2 * EYE_WALL * eye), PLA_SHORT, "MPa")
-    tine = BLOCK / 2 - 2.3
+    tine = BLOCK_W / 2 - 2.3
     row("roller's pin on the lipped tine (half the load)", f["half"] / 2 / ((tine - ROLL_PIN_LIP) * ROLL[1]), PLA_SHORT, "MPa",
         "%.1f of pin in it" % (tine - ROLL_PIN_LIP))
     # a shove on the end stop: the knee's force times arm / R_PIN lands on the stop screw, the pin and the axle
