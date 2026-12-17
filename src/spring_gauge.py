@@ -17,9 +17,13 @@ T_OPEN lower it open side down over the bare coils, turn it 90 deg, slide it alo
 A U, NOT A SADDLE (user, 2026-12-17: "it slips out of position"). Until then only a crown over the spring
 reached the stop flanges: every contact was over 4.7 off the axis to ONE side, so the spring's pull, on the axis,
 tipped it off. Now each end is two prongs, one over the axis and one under it, and their contact runs from the U's
-back to past the axis (check(): the axis is inside it). The collar's grip wall carries the stack screws'
-channel BUMPS at +-Y, outside the bore: one stands in the U's open side, the other in a NOTCH between the prongs.
-The notch's floor stands 1.0 off the grip wall's end: ONLY THE PRONGS' ENDS TOUCH, on the two flanges.
+back to past the axis (check(): the axis is inside it).
+
+TWO RINGS AT EACH END (user, 2026-12-17: "90 degree contact on both of these rings"): the stop flange's face, and
+the END of the grip wall itself. Between the grips the bore steps in to MID_ID, which clears the coils and stands
+on the walls' ends; both steps are drawn touching. The collar's grip wall also carries the stack screws' channel
+BUMPS at +-Y, outside the bore: one stands in the open side, the other in a NOTCH in the back AT THE COLLAR'S END
+ONLY. The plug has no bumps and gets the whole ring. So it goes on one way: the notched end at the collar.
 
 PRINTED ON ITS BACK, the open side up: the legs are upright, the notch open to the bed.
 """
@@ -38,9 +42,11 @@ LEG = 4.8                                          # the legs run this far past 
 # A LIGHT SNAP (user, 2026-12-17: "going a bit beyond 90 degrees and giving it a very light snap"): a lip inside
 # each prong's end, SNAP a side narrower than the grip wall it passes; seated, it stands clear behind the wall's
 # widest line. Only on the prongs (24 of the 90.7 long): along the whole leg it would be ~4x as stiff.
-SNAP = 0.20
+SNAP = 0.15
 LIP_Y0 = 2.4                                       # where the lip starts, past the axis; 45 deg both ways
-RELIEF_L = DB.SEAT_L + 1.0                         # the notch: a grip wall and a little
+RELIEF_L = DB.SEAT_L                               # a grip wall: the notch's length, and where the bore steps in
+MID_ID = 16.8                                      # between the grips: 0.5 clear of the coils (15.8), on the walls'
+                                                   # ends (16.5 to 19.3)
 RELIEF_H = 4.7                                     # the bumps reach 4.2 either side of the axis (measured on collar_5)
 BACK_CH = 3.4                                      # the back's corners, 45 deg
 GAUGE_UP = (1.0, 0.0, 0.0)                         # builds -X -> +X: the floor (-X) on the bed, the open side up
@@ -61,11 +67,11 @@ def body() -> cq.Workplane:
     L, R, r = gauge_len(), GAUGE_OD / 2, GAUGE_ID / 2
     w = (cq.Workplane("XY").polyline([(-R, -R + BACK_CH), (-R + BACK_CH, -R), (LEG, -R), (LEG, R), (-R + BACK_CH, R),
                                       (-R, R - BACK_CH)]).close().extrude(L))
-    w = w.cut(cq.Workplane("XY").moveTo(LEG + 1, -r).lineTo(0, -r).threePointArc((-r, 0), (0, r)).lineTo(LEG + 1, r)
-              .close().extrude(L))
-    for z0 in (-1.0, L - RELIEF_L):                 # the notch between the prongs, both ends
-        w = w.cut(cq.Workplane("XY").box(R + 1, 2 * RELIEF_H, RELIEF_L + 1.0, centered=(False, True, False))
-                  .translate((-R - 1, 0, z0)))
+    for q, z0, h in ((MID_ID / 2, 0.0, L), (r, 0.0, RELIEF_L), (r, L - RELIEF_L, RELIEF_L)):
+        w = w.cut(cq.Workplane("XY", origin=(0, 0, z0)).moveTo(LEG + 1, -q).lineTo(0, -q)
+                  .threePointArc((-q, 0), (0, q)).lineTo(LEG + 1, q).close().extrude(h))
+    w = w.cut(cq.Workplane("XY").box(R + 1, 2 * RELIEF_H, RELIEF_L + 1.0, centered=(False, True, False))
+              .translate((-R - 1, 0, L - RELIEF_L)))  # the notch, the collar's end
     h = DB.SLEEVE_OD / 2 - SNAP                     # the lip's inner face, off the axis
     d = r - h
     for z0 in (0.0, L - RELIEF_L):
@@ -98,15 +104,20 @@ def check(i: int = 5) -> bool:
         print("  pulled %4.1f: %s" % (out, hit or "clear"))
     for n, w in ps.items():
         if n.startswith(("plug", "collar_%d" % i)):
-            q = placed(i).translate((-0.05 if n.startswith("plug") else 0.05, 0, 0)).intersect(w)
-            bb = [v.BoundingBox() for v in q.solids().vals()]
+            side = -1 if n.startswith("plug") else 1
+            q = placed(i).translate((0.05 * side, 0, 0)).intersect(w)
             y, z = DB.y_of(i), DB.za(i)
-            good = min(b.ymin for b in bb) < y - 1 and max(b.ymax for b in bb) > y + 1 and \
-                min(b.zmin for b in bb) < z - 1 and max(b.zmax for b in bb) > z + 1
-            ok &= good
-            print("  bears on %s: %.1f mm2, y %.1f..%.1f z %.1f..%.1f off the axis%s" % (
-                n, _vol(q) / 0.05, min(b.ymin for b in bb) - y, max(b.ymax for b in bb) - y,
-                min(b.zmin for b in bb) - z, max(b.zmax for b in bb) - z, "" if good else "  <-- tips"))
+            xf = DB.x_plug(i)[1][1] if side < 0 else DB.x_collar(DB.T_TIP)[1][0]
+            for ring, x in (("flange", xf), ("grip end", xf - side * DB.SEAT_L)):
+                vs = [v for v in q.solids().vals() if abs(v.Center().x - x) < 0.5]
+                bb = [v.BoundingBox() for v in vs]
+                good = bool(bb) and min(b.ymin for b in bb) < y - 1 and max(b.ymax for b in bb) > y + 1 and \
+                    min(b.zmin for b in bb) < z - 1 and max(b.zmax for b in bb) > z + 1
+                ok &= good
+                print("  %s %s: %s%s" % (n, ring, "%.1f mm2, y %.1f..%.1f z %.1f..%.1f off the axis" % (
+                    sum(v.Volume() for v in vs) / 0.05, min(b.ymin for b in bb) - y, max(b.ymax for b in bb) - y,
+                    min(b.zmin for b in bb) - z, max(b.zmax for b in bb) - z) if bb else "no contact",
+                    "" if good else "  <-- tips"))
     return ok
 
 
