@@ -1,7 +1,7 @@
 """Silkscreen a FINISHED board: its name and revision, what each test pad is, what each
 connector pin carries. Run after routing (finish.py does), on the board already on disk.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/silk.py elec/out/motor_ctrl [...]
+    python3.12 cadkit/kicad.py elec/silk.py elec/out/motor_ctrl [...]
 
 The labeller is cadkit's (`cadkit/kicad_silk.py` -- what it prints, and why no label can
 add a DRC finding, are documented there). This is the project's entry point: it supplies

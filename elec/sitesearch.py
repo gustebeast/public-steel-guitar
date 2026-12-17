@@ -1,6 +1,6 @@
 """Where should ONE part go? Every legal site on the board, scored.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/sitesearch.py elec/out/lever_sensor U2
+    python3.12 cadkit/kicad.py elec/sitesearch.py elec/out/lever_sensor U2
 
 ⚠ WRITTEN BECAUSE THIS BOARD KEEPS BEING PLACED BY EYE AND KEEPS BEING WRONG. orient.py
 already makes the same argument for ROTATION -- "a part at the wrong angle does not look

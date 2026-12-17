@@ -1,4 +1,4 @@
-"""Show the v2 lever's layout in this worktree's viewer tab:  py -3.12 -m src.lever_v2_view
+"""Show the v2 lever's layout in this worktree's viewer tab:  python3.12 -m src.lever_v2_view
 Three groups on ONE housing design (lever_v2.THROWS): the knee lever (rest / half stop / full / folded), the
 vertical knee lever (rest / half / full), and two pedals side by side at the pedal pitch on a bar stand-in (one at
 rest, one pressed)."""

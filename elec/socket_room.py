@@ -1,4 +1,4 @@
-"""What stands under each ribbon socket's overhang.     py -3.12 elec/socket_room.py
+"""What stands under each ribbon socket's overhang.     python3.12 elec/socket_room.py
 
 Owner 2026-12-09: "checking for any other connector clearance items that are borderline too tall and
 seeing if they can be moved". The 1.27 mm headers are bare posts; the cable's socket (Samtec FFSD,

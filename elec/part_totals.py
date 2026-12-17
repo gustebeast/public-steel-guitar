@@ -1,7 +1,7 @@
 """How many of each part does ONE INSTRUMENT need? Derived from the fab packages.
 
-    py -3.12 elec/part_totals.py            -- every part, most numerous first
-    py -3.12 elec/part_totals.py XH         -- only parts whose value matches XH
+    python3.12 elec/part_totals.py            -- every part, most numerous first
+    python3.12 elec/part_totals.py XH         -- only parts whose value matches XH
 
 ⚠ WHY THIS EXISTS. BOM.md is the document somebody orders from, and its quantities are
 typed by hand. Checked against the packages on 2026-09-19, its connector rows were wrong

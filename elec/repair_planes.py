@@ -1,6 +1,6 @@
 """Refill the pours round post-route copper and move stranded stitch vias.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/repair_planes.py elec/out/optical
+    python3.12 cadkit/kicad.py elec/repair_planes.py elec/out/optical
 
 The code is cadkit's (`cadkit/pcbflow/repair_planes.py`, shared with every project -- read it
 there). This file keeps the project's old entry point and `import repair_planes` working.

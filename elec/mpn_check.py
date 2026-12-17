@@ -23,7 +23,7 @@ Found on 2026-09-17, by running this for the first time:
 Neither is visible to DRC, to the netlist checks, or to the CAD's own asserts, because
 each file is internally consistent. Only the comparison sees it.
 
-Usage:  py -3.12 elec/mpn_check.py
+Usage:  python3.12 elec/mpn_check.py
 """
 import os
 import re

@@ -1,6 +1,6 @@
 """Brain board -- the direct-drive instrument's audio, optical processing and USB-C power. x1.
 
-    py -3.12 elec/brain_board.py       # -> elec/out/brain_board.{net,board.json}
+    python3.12 elec/brain_board.py       # -> elec/out/brain_board.{net,board.json}
 
 ⚠ NOT A BOARD TO ORDER ANY MORE (2026-11-13, the split). As one 68 x 100 board it did not
 route (ob10: 30 nets open after the full finish, 0.54 fill). It is now TWO boards stacked

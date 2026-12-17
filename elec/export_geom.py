@@ -1,6 +1,6 @@
 """Read a ROUTED board back and write the geometry the CAD needs: elec/geom/<board>.geom.json.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/export_geom.py elec/out/output_panel
+    python3.12 cadkit/kicad.py elec/export_geom.py elec/out/output_panel
 
 The exporter itself is cadkit's (`cadkit/kicad_geom.py` -- the file format and the reason
 it exists are documented there). This is the project's entry point for it, kept under

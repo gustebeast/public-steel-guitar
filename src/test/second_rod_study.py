@@ -20,7 +20,7 @@ short STUB ROD stands where a "string 11-13" rod would be, seated in the endplat
 keyplate outline for all ten. The front hole sets the carriage's y, z; the collar tab's radial slot
 (unchanged, its float kept) now only sets the roll, on a 28.5 lever instead of nothing.
 
-    PYTHONPATH=. py -3.12 src/test/second_rod_study.py
+    PYTHONPATH=. python3.12 src/test/second_rod_study.py
 """
 from __future__ import annotations
 

@@ -8,7 +8,7 @@ the bounding box, and the overlap gate's own fingerprint of the shape (cadkit.ov
 the BREP's bytes, which its pair cache keys on). Prints the diff -- it must be empty -- and the
 time each way.
 
-    py -3.12 -m tools.check_travel_reuse
+    python3.12 -m tools.check_travel_reuse
 """
 
 from __future__ import annotations

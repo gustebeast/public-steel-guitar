@@ -24,7 +24,7 @@ Along the radius (145/325) the own slot floats GUIDE_FLOAT and the hook bears on
 that as today. A rod-to-rod position error only turns the collar a hair and shifts the nut sideways
 (the screw's nut end is soft): nothing binds.
 
-    PYTHONPATH=. py -3.12 src/test/shared_rod_study.py
+    PYTHONPATH=. python3.12 src/test/shared_rod_study.py
 """
 from __future__ import annotations
 

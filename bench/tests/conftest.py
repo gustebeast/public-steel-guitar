@@ -40,7 +40,7 @@ def pytest_terminal_summary(terminalreporter):
     tr.section("TOOLCHAIN MISSING: %d test(s) did not run" % len(_missing), sep="!", red=True, bold=True)
     for r in reasons:
         tr.write_line("  " + r, red=True)
-    tr.write_line("  fix: py -3.12 -m pip install ziglang python-can pyserial (or set NATIVE_CC / install gcc);"
+    tr.write_line("  fix: python3.12 -m pip install ziglang python-can pyserial (or set NATIVE_CC / install gcc);"
                   " BENCH_ALLOW_SKIP=1 to accept the skips", red=True)
 
 

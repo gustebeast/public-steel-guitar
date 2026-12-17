@@ -4,7 +4,7 @@ it, and EVERY CONDUCTOR between them as a part with a name.
 
 Not the instrument. It exists so that a missing lead is a missing object, seen before the
 order goes in rather than on the day (docs/bench-order.md, Tools). Shown by
-`py -3.12 -m tools.flash_bench_view`, in a viewer tab of its own.
+`python3.12 -m tools.flash_bench_view`, in a viewer tab of its own.
 
 THE BOARDS ARE THE R1s IN HAND (user, 2026-10-31), not the R2 design the rest of the model
 shows: this is a picture of the bench. The switch has to be set before board_geom is first

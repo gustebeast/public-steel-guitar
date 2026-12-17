@@ -1,6 +1,6 @@
 """The standard PCB validation pass (cadkit/PCB_QUALITY.md): is this board fit to order?
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/quality.py elec/out/optical
+    python3.12 cadkit/kicad.py elec/quality.py elec/out/optical
 
 The code is cadkit's (`cadkit/pcbflow/quality.py`, shared with every project -- read it
 there). This file keeps the project's old entry point and `import quality` working.

@@ -204,13 +204,11 @@ SILK_FONT_CAP = 0.667 / KICAD_CAP    # 0.714 of an em per unit of text size
 
 
 def _silk_font():
+    from cadkit.pcbflow.kicad_env import font_file
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for d in (os.path.join(here, "elec", "fonts"),
-              os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts"),
-              os.path.join(os.environ.get("WINDIR", ""), "Fonts")):
-        f = os.path.join(d, SILK_FONT_FILE)
-        if os.path.isfile(f):
-            return f
+    f = font_file(SILK_FONT_FILE, os.path.join(here, "elec", "fonts"))
+    if f:
+        return f
     print("board_geom: %s not found (elec/fonts/ or installed) -- board lettering is drawn "
           "in the default face" % SILK_FONT_FILE)
     return None

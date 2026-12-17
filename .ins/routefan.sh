@@ -59,7 +59,7 @@ for spec in "$@"; do
   # branch reports EDIT FAILED for a variant that correctly wanted no edit. The control is
   # the variant whose loss costs most: without it the others have nothing to be read
   # against. Use an explicit if.
-  if [ -n "$expr" ]; then py -3.12 -c "
+  if [ -n "$expr" ]; then python3.12 -c "
 import io,re,sys
 p=sys.argv[1]; s=io.open(p,encoding='utf-8').read()
 pat,rep=sys.argv[2].split('=>')
@@ -69,7 +69,7 @@ io.open(p,'w',encoding='utf-8',newline='\r\n').write(s2)" "$d/$file" "$expr" || 
   fi
   (
     cd "$d" || exit 1
-    if ! py -3.12 elec/optical.py > gen.log 2>&1; then
+    if ! python3.12 elec/optical.py > gen.log 2>&1; then
       echo "$name: GENERATOR FAILED -- $(tail -1 gen.log)"; exit 1
     fi
     powershell -NoProfile -ExecutionPolicy Bypass -File "$SRC/.ins/lowrun.ps1"         -Exe "$KI" -Log finish.log elec/finish.py elec/out/optical >/dev/null 2>&1

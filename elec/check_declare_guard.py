@@ -1,6 +1,6 @@
 """check_declare_guard.py -- voltage_check.declare_diff flags a lowered declared max (2026-11-22).
 
-    py -3.12 elec/check_declare_guard.py
+    python3.12 elec/check_declare_guard.py
 
 The 33.088 -> 4.0 V fall on U13.23 is LOWER; a rise is a change, not LOWER; a numeric max that
 becomes "none" or vanishes is LOWER; a new pin and an unchanged one are not. Exit 0 = PASS."""

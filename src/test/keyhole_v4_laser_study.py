@@ -20,7 +20,7 @@ Laser sheets cut only straight through, so v3's 20 deg knife is out. What replac
   The ball bears on the load sheet's slit edges (two lines, 3 long), flush 0.8 under the -X face.
   Sheets >= 2 mm per the laser rule that a cut is no narrower than the sheet (pocket 3.2 tall).
 
-    PYTHONPATH=. py -3.12 src/test/keyhole_v4_laser_study.py
+    PYTHONPATH=. python3.12 src/test/keyhole_v4_laser_study.py
 """
 from __future__ import annotations
 

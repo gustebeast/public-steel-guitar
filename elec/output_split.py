@@ -1,7 +1,7 @@
 """The brain board, SPLIT into two boards stacked in the same box (lead, 2026-11-13).
 
-    py -3.12 elec/output_power.py      # -> elec/out/output_power.{net,board.json}
-    py -3.12 elec/output_signal.py     # -> elec/out/output_signal.{net,board.json}
+    python3.12 elec/output_power.py      # -> elec/out/output_power.{net,board.json}
+    python3.12 elec/output_signal.py     # -> elec/out/output_signal.{net,board.json}
 
 WHY. As one 68 x 100 board, brain_board did not route: its best placement (ob10) finished
 with 30 nets open and 279 unconnected items, its planes cut up, at 0.54 courtyard fill with

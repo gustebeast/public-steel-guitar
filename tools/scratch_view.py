@@ -1,11 +1,11 @@
 """Scratch view for THIS project -- YOUR portion, fresh, in the web viewer.
 
-    py -3.12 cadkit/tools/agent_sync.py view            # the normal way to run this
-    py -3.12 -m tools.scratch_view                      # your part fresh, the rest as built
-    py -3.12 -m tools.scratch_view --cache-only         # the page alone, in seconds
-    py -3.12 -m tools.scratch_view --gate               # fast gate on the same model
-    py -3.12 -m tools.scratch_view --own                # build EVERYTHING here (minutes)
-    py -3.12 -m tools.scratch_view --lead               # forget what you built: back to the lead's
+    python3.12 cadkit/tools/agent_sync.py view            # the normal way to run this
+    python3.12 -m tools.scratch_view                      # your part fresh, the rest as built
+    python3.12 -m tools.scratch_view --cache-only         # the page alone, in seconds
+    python3.12 -m tools.scratch_view --gate               # fast gate on the same model
+    python3.12 -m tools.scratch_view --own                # build EVERYTHING here (minutes)
+    python3.12 -m tools.scratch_view --lead               # forget what you built: back to the lead's
 
 WHY: a full `src.build` is minutes, and nearly all of it is geometry you are not
 touching. The lead's build leaves every component in a cache all worktrees share, so
@@ -16,8 +16,8 @@ those is trusted for: the caches are for the VIEW and the scoped gate only --
 
 WHICH PART IS YOURS COMES FROM THE SCOPE REGISTRY, NOT FROM THIS FILE. Claim it once:
 
-    py -3.12 cadkit/tools/agent_sync.py scope --set src.<your_module> [--attr assembly]
-    py -3.12 cadkit/tools/agent_sync.py scope --set part:body,src.nut_block_v2
+    python3.12 cadkit/tools/agent_sync.py scope --set src.<your_module> [--attr assembly]
+    python3.12 cadkit/tools/agent_sync.py scope --set part:body,src.nut_block_v2
 
 (several, comma-separated, are all rebuilt every run). That deliberately does NOT live
 here. This file is TRACKED, so a per-agent config block would put every agent's "which
@@ -44,7 +44,7 @@ SCOPE = get_scope()
 if SCOPE is None:
     raise SystemExit(
         f"scratch_view: {current_agent()} has not claimed a portion yet.\n"
-        "  py -3.12 cadkit/tools/agent_sync.py scope --set src.<your_module>\n"
+        "  python3.12 cadkit/tools/agent_sync.py scope --set src.<your_module>\n"
         "Then see who owns what with:  agent_sync.py scope")
 
 # What is rebuilt every run: one entry, or several separated by commas.
@@ -95,7 +95,7 @@ def _live_one(entry):
         parts = importlib.import_module("src.build").PARTS
         if key not in parts:
             raise SystemExit(f"scratch_view: no build part {key!r}. "
-                             "List them with:  py -3.12 -m src.build --list")
+                             "List them with:  python3.12 -m src.build --list")
         return [(key, parts[key][0]())]
     try:
         mod = importlib.import_module(entry)

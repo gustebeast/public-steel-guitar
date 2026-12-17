@@ -19,7 +19,7 @@ open tuning, the deck's name prefixes (the "hide the deck" toggle) and the build
 The per-string motion was an empty list, which the viewer treats as "nothing to move", until
 the direct drive's entries above (cadkit's viewer reads them: rig.strings[i].slide).
 
-  py -3.12 -m tools.export_rig
+  python3.12 -m tools.export_rig
 """
 from __future__ import annotations
 

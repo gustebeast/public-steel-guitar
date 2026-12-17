@@ -15,7 +15,7 @@ Z = 0 string top):
           steel loop: the clamp force never reaches plastic, and everything loads IN-PLANE, where a
           4 mm plate is strong. Tail leaves the window bottom sideways into the gap, then down.
 
-Run:  PYTHONPATH=. py -3.12 src/test/nut_inplane_study.py    (prints checks, writes PNG + STEPs)
+Run:  PYTHONPATH=. python3.12 src/test/nut_inplane_study.py    (prints checks, writes PNG + STEPs)
 """
 from __future__ import annotations
 

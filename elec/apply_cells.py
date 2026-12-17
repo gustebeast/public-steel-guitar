@@ -19,7 +19,7 @@ exception is a "physical" hold on the ANCHOR: the cell is then laid round that h
 (a group on a fixed anchor), which is how declared copper drawn at fixed coordinates keeps
 the cell it was drawn for.
 
-usage: py -3.12 elec/apply_cells.py [--check]   (--check: exit 1 if the file would change)
+usage: python3.12 elec/apply_cells.py [--check]   (--check: exit 1 if the file would change)
 """
 from __future__ import annotations
 

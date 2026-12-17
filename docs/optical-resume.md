@@ -127,13 +127,13 @@ redirect it to a file and **never pipe it through `tail`** (that buffers until e
 already threw away one full run’s answer):
 
 ```
-"/c/Program Files/KiCad/10.0/bin/python.exe" -u scratchpad/joint_search_v.py SAI_FS -6.55 -27.31 22.50 -18.89 > out.txt
+python3.12 cadkit/kicad.py -u scratchpad/joint_search_v.py SAI_FS -6.55 -27.31 22.50 -18.89 > out.txt
 ```
 
 ## Hard-won process rules — re-read before touching anything
 
-- **`elec/finish.py` must be launched with the KiCad python** (`/c/Program Files/KiCad/10.0/bin/python.exe`).
-  It uses `sys.executable` for its children, so `py -3.12` fails at `import pcbnew`.
+- **`elec/finish.py` must be launched with the KiCad python** (`python3.12 cadkit/kicad.py`).
+  It uses `sys.executable` for its children, so `python3.12` fails at `import pcbnew`.
 - **Never wrap a route in `timeout 900`.** A route is ~30 min; 900 s kills it at pass 9.
 - **Keep 10 passes.** Never raise to 50 — a board that needs 50 is a bad design brute-forced.
 - **Never write to `elec/out/` while a route is running** — `route.py` copies after freerouting,

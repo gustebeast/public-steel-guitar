@@ -1530,7 +1530,7 @@ this is deck preload, and the endplates are what hold it.
 
 ### Checked by intersection
 
-`py -3.12 -m tools._probe_seam` builds the comb the way `top_plate` does -- per panel,
+`python3.12 -m tools._probe_seam` builds the comb the way `top_plate` does -- per panel,
 clamped, grooved, notched -- and intersects the plungers and both routed boards (which carry
 the barrels) against it and against the LEDs. 2026-09-30, after both boards routed:
 
@@ -1867,7 +1867,7 @@ viewer shows is the routed board and its real component bodies, not a slab.
    except for one ~8.5 micron stub -- above the absolute floor, 3% of its own 0.25 mm
    track, so the ratio argument covers it completely and the absolute number did not. The
    floor is now `max(5 um, 0.1 x width)`.
-2. **`fab.py` cannot run under `py -3.12`**, whatever `elec/README.md` said: `_check_drill`
+2. **`fab.py` cannot run under `python3.12`**, whatever `elec/README.md` said: `_check_drill`
    imports `pcbnew`, so it writes the gerbers and then dies. It needs KiCad's Python like
    the other three stages. The README is corrected.
 

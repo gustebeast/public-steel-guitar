@@ -1,6 +1,6 @@
 """narrow_place.py <flow dir>: the optical board R2's placement table, written from a column plan.
 
-    py -3.12 tools/prelay/narrow_place.py <dir>     # reads <dir>/optical_board.{parts,board}.json (a fresh
+    python3.12 tools/prelay/narrow_place.py <dir>     # reads <dir>/optical_board.{parts,board}.json (a fresh
                                                     # place_geom output: every part still side "F"),
                                                     # writes elec/optical_board_placement.json
 

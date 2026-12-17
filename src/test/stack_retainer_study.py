@@ -38,7 +38,7 @@ post and the sleeve wall it in) and a bayonet's notches would cut the retainer i
 The thread is cadkit's self-supporting 45 deg thread (threaded_rod), both halves in phase.
 
 Nothing here edits the instrument: direct_bench is read and patched IN MEMORY (no ears, the collar
-COLLAR_GROW longer). Run:  py -3.12 -m src.test.stack_retainer_study  -> its own viewer tab.
+COLLAR_GROW longer). Run:  python3.12 -m src.test.stack_retainer_study  -> its own viewer tab.
 """
 
 from __future__ import annotations

@@ -38,10 +38,10 @@ pads. It is an `led_strip` layout change, pre-existing.
 
 **Invocation, because it is easy to get wrong:**
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" elec/finish.py elec/out/led_strip
+    python3.12 cadkit/kicad.py elec/finish.py elec/out/led_strip
 
-`py -3.12` cannot import `pcbnew`, and a bare board NAME is not a path. Run
-`py -3.12 elec/led_strip.py` first if you changed the source — `finish.py` refuses a
+`python3.12` cannot import `pcbnew`, and a bare board NAME is not a path. Run
+`python3.12 elec/led_strip.py` first if you changed the source — `finish.py` refuses a
 netlist older than its generator, and that guard is the only reason the numbers mean
 anything.
 

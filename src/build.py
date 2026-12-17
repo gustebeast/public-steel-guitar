@@ -1,10 +1,10 @@
 """Public Steel Guitar -- the main build: the direct-drive instrument.
 
-  py -3.12 -m src.build              # build all printed parts + the viewer's model + the gates
-  py -3.12 -m src.build --part NAME  # build one printed part and queue it in step_files/ to print
-  py -3.12 -m src.build --part A B C --plate trial   # several parts on ONE plate STEP
-  py -3.12 -m src.build --done petg-gf-collar-3.step # printed and confirmed: remove it
-  py -3.12 -m src.build --list       # list part names
+  python3.12 -m src.build              # build all printed parts + the viewer's model + the gates
+  python3.12 -m src.build --part NAME  # build one printed part and queue it in step_files/ to print
+  python3.12 -m src.build --part A B C --plate trial   # several parts on ONE plate STEP
+  python3.12 -m src.build --done petg-gf-collar-3.step # printed and confirmed: remove it
+  python3.12 -m src.build --list       # list part names
 
 The instrument is src.direct_bench's (user, 2026-11-13). Its printed parts come from there
 (_direct_parts, below); PARTS here lists the rest: the UI station's printed parts and the
@@ -634,7 +634,7 @@ _COLORS = {
     "optical_board_pcb_silk": (0.95, 0.95, 0.93),
     "fret_board_silk": (0.95, 0.95, 0.93),             # the routed fret_led board's ink (deck_v2)
     # optical board R2's comb (black PCTG) and its IR-pass filter strip (src/optical_comb.py)
-    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.18, 0.02, 0.04),
+    "optical_comb": (0.05, 0.05, 0.05), "optical_filter": (0.015, 0.015, 0.018),   # black to the eye: CLAREX NIR-85N opens past 800 nm (the real one, user 2026-12-17)
     "optical_lid_nut": (0.55, 0.55, 0.58), "optical_lid_screw": (0.55, 0.55, 0.58),   # the lid's hidden square nut and its M3 x 8
     # the rest of src.new_boards_view.boards(): without these the web view build was skipped
     "brain_board_cm5_soc": (0.55, 0.56, 0.58),       # polished SoC lid
@@ -843,7 +843,7 @@ def _report_dead() -> int:
         return 0
     if dead:
         print(f"dead code: {len(dead)} unreferenced definition(s) -- "
-              f"py -3.12 -m tools.check_dead", flush=True)
+              f"python3.12 -m tools.check_dead", flush=True)
         for path, lineno, name in dead:
             print(f"    {path}:{lineno}  {name}()", flush=True)
     return 0

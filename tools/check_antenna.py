@@ -15,8 +15,8 @@ SEARCH (--search): the scan that found the spot -- every axis-aligned straight d
 body on a 6 mm grid, scored on clearance fields built from the cached model (~2 min, ~1 GB).
 Run it again if the gate goes RED and the dipole has to move.
 
-    py -3.12 -m tools.check_antenna            # the gate, on the cached build
-    py -3.12 -m tools.check_antenna --search   # where else it could go
+    python3.12 -m tools.check_antenna            # the gate, on the cached build
+    python3.12 -m tools.check_antenna --search   # where else it could go
 """
 from __future__ import annotations
 

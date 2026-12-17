@@ -13,7 +13,7 @@ Replaces the one-wrap rod (nut_block_v2) with three jobs kept apart:
            pushes. Crown and ledge are both up-facing cut edges of insert, so kerf cancels.
 
 Frame: nut_block_v2's local frame (X = 0 at the old break edge, +X toward the bridge, Z = 0 the
-string-top plane). Run:  PYTHONPATH=. py -3.12 src/test/nut_clamp_study.py   (prints, draws a PNG)
+string-top plane). Run:  PYTHONPATH=. python3.12 src/test/nut_clamp_study.py   (prints, draws a PNG)
 """
 from __future__ import annotations
 

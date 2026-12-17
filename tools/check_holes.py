@@ -1,9 +1,9 @@
 """Hole checker: every round hole in a printed part comes from cadkit's hole cutter, not a bare cylinder.
 
-  py -3.12 -m tools.check_holes                 every src module against the baseline; exit 1 on anything new
-  py -3.12 -m tools.check_holes --only lever_v2 list one module's sites
-  py -3.12 -m tools.check_holes --all           list every site, the baseline's too
-  py -3.12 -m tools.check_holes --accept        rewrite the baseline to what is there now (only ever DOWN: see below)
+  python3.12 -m tools.check_holes                 every src module against the baseline; exit 1 on anything new
+  python3.12 -m tools.check_holes --only lever_v2 list one module's sites
+  python3.12 -m tools.check_holes --all           list every site, the baseline's too
+  python3.12 -m tools.check_holes --accept        rewrite the baseline to what is there now (only ever DOWN: see below)
 
 WHY (user, 2026-12-08: "the bearing holes aren't using cadkit's hole cutter. Do we have a way to flag that so it
 doesn't happen again? Holes should always use the cadkit hole cutter. If there's a special exception we can add a

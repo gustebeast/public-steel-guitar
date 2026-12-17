@@ -1,7 +1,7 @@
 """Real JLCPCB component prices, at the quantity we would actually order.
 
-    py -3.12 tools/lcsc_prices.py            # refresh elec/prices.json
-    py -3.12 tools/lcsc_prices.py --dry      # show what would change, write nothing
+    python3.12 tools/lcsc_prices.py            # refresh elec/prices.json
+    python3.12 tools/lcsc_prices.py --dry      # show what would change, write nothing
 
 WHY THIS EXISTS. elec/prices.json used to price a part by its FOOTPRINT CLASS -- a
 WQFN-24 cost $1.90 because WQFN-24s cost about that. Measured against the catalogue

@@ -241,7 +241,7 @@ Evidence sources cached in the session scratchpad `ds/` (TI TLC59711 SBVS181A, T
 SNVSAN3F, XINGLIGHT LED, JDT fuse, Xinyangze pogo, Sunlord SWPA (a scan: render the page),
 Newhaven display, Alps encoder, Legion switch). `scratchpad/jlc.py <keyword>` asks
 JLCPCB's parts API (code, model, basic/extended, stock).
-fab packages: `"C:/Program Files/KiCad/10.0/bin/python.exe" elec/fab.py <board>`.
+fab packages: `python3.12 cadkit/kicad.py elec/fab.py <board>`.
 ⚠ NEVER run two routes at once, never regenerate a board's netlist while its route is
 queued (the queued layout reads whichever board.json is on disk at that moment), and never
 stop java.exe by name: stop by PID, command line containing `public-steel-guitar-brenner`

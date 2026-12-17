@@ -1,7 +1,7 @@
 """Which way should each board's lettering read? Worked out from where the CAD puts it.
 
-    py -3.12 -m tools.silk_read            # every board
-    py -3.12 -m tools.silk_read pi_cap
+    python3.12 -m tools.silk_read            # every board
+    python3.12 -m tools.silk_read pi_cap
 
 Prints, per board, the `silk_read` its generator should declare (cadkit/kicad_silk.py:
 0, 90, 180 or 270) and the pose it came from. It only REPORTS: the number is written

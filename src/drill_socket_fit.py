@@ -15,8 +15,8 @@ ONE PLATE, PETG-GF, all standing on the face they stand on in the real parts:
   D  the pinch ring  the socket's own, so the drill can be held in for a pull test (one M4 x 20, one M4 insert).
 Steps count 1, 2, 3 .. FROM THE TOP as printed, on both gauges.
 
-    py -3.12 -m src.drill_socket_fit            sizes
-    py -3.12 -m src.drill_socket_fit --queue    the plate, to the print queue (step_files/petg-gf-dp-fit.step)
+    python3.12 -m src.drill_socket_fit            sizes
+    python3.12 -m src.drill_socket_fit --queue    the plate, to the print queue (step_files/petg-gf-dp-fit.step)
 """
 from __future__ import annotations
 

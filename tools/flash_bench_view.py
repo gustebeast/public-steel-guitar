@@ -1,6 +1,6 @@
 """The first-flash bench in a viewer tab of its own (src/flash_bench.py).
 
-    py -3.12 -m tools.flash_bench_view
+    python3.12 -m tools.flash_bench_view
 
 Not the instrument, and not a build: it writes views/first-flash/.webview (which ignores
 itself) and tells the viewer. It bumps no build number and publishes nothing.

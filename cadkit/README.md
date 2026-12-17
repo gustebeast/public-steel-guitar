@@ -58,11 +58,9 @@ cadkit/
   web/               the assembly viewer, a web page: `from cadkit.web import show`
     export.py          parts -> assembly.glb + the kernel's own geometry, for measuring
     view.py            the local server, show(), and the scratch loop's export
-    desktop.py         `py -3.12 -m cadkit.web.desktop`: the same page as a path traced window
+    desktop.py         `python3.12 -m cadkit.web.desktop`: the same page as a path traced window
     boards.py parts.py real part models on circuit boards
     finishes.py        what bought parts are made of: steel, brass, rubber...
-    trace.py           the ray traced lighting level: pictures from a background Blender
-    trace_blender.py   ... and the half of it that runs inside Blender
     viewer/index.html  the page (three.js); export(page=True) publishes it with a model
   tools/
     agent_sync.py    dev-only multi-agent git-worktree coordination CLI (run as a script)
@@ -70,8 +68,7 @@ cadkit/
 
 Everything depends only on CadQuery/OCP and the standard library. The viewer needs a
 browser and nothing installed; `show()` never raises, so viewer trouble can't break a
-build. Its ray traced lighting level alone wants Blender on the machine, and is simply
-not offered without one.
+build. Ray tracing is the desktop window's alone (`cadkit/web/desktop.py`).
 
 ## Use
 
@@ -109,7 +106,7 @@ checkout, after committing your change there** (it refuses to run from a project
 vendored copy):
 
 ```
-py -3.12 tools/propagate.py        # pushes canonical, then re-pulls into every consumer
+python3.12 tools/propagate.py        # pushes canonical, then re-pulls into every consumer
 ```
 
 It pushes the canonical to its upstream (one source of truth), auto-discovers

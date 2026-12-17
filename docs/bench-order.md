@@ -169,7 +169,7 @@ all of them.
 | Multimeter | rails, the 60 ohm bus check, the brick's plug before first power, and every power-off check that stands in for a current limit | |
 | Thermocouple or thermal camera | `optical` U13, U8; `motor_ctrl` U5 | `docs/optical-bringup-diagnostics.md`, first power-up table |
 
-**Every conductor in this table is drawn**, pad to pin, in a viewer tab of its own: `py -3.12 -m tools.flash_bench_view` (`src/flash_bench.py`; it prints the list). A lead that is not in that picture is not in the plan.
+**Every conductor in this table is drawn**, pad to pin, in a viewer tab of its own: `python3.12 -m tools.flash_bench_view` (`src/flash_bench.py`; it prints the list). A lead that is not in that picture is not in the plan.
 
 Order of work is below ("Power without a bench supply"); what each reading means is in
 `INSTALL_NOTES.md` (board bring-up), `docs/board-bringup-diagnostics.md` and
@@ -180,7 +180,7 @@ Order of work is below ("Power without a bench supply"); what each reading means
 **The instrument's own Raspberry Pi 4 does the flashing**, bare on the bench: no cap on its
 header, no 5 V lead from `motor_ctrl`, **powered by its own USB-C supply** (the rule above
 about no USB-C supply applies once the 5 V lead is in; here it is not). Both probes plug
-into its USB-A ports. `py -3.12 -m tools.flash_bench_view` draws every lead.
+into its USB-A ports. `python3.12 -m tools.flash_bench_view` draws every lead.
 
 | Board | First flash, from the Pi | Its own USB path to the Pi | Can a BLANK chip be reached over that USB? |
 |---|---|---|---|
@@ -469,7 +469,7 @@ Until the optical board streams, `--wav` takes a recording made some other way.
 
 **The plan now: the instrument's own brick powers the output panel, and every other board
 is powered from the board before it, through the lead the instrument uses there.** No
-bench supply, no pigtail, no 5 V source. `py -3.12 -m tools.flash_bench_view` draws it.
+bench supply, no pigtail, no 5 V source. `python3.12 -m tools.flash_bench_view` draws it.
 
 | Lead (make these FIRST: nothing can be flashed without them) | From | To | Ways |
 |---|---|---|---|

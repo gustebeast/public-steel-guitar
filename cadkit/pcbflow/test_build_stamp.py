@@ -1,4 +1,4 @@
-"""build_stamp: a board says when its inputs moved on, by hash.  py -3.12 test_build_stamp.py
+"""build_stamp: a board says when its inputs moved on, by hash.  python3.12 test_build_stamp.py
 
 A fake project (elec/x.py, elec/out/x.board.json / .net): stamped it reads current; the
 generator edited -> STALE (source); the notes regenerated -> STALE (notes); an ECO's own
@@ -48,7 +48,7 @@ want("notes regenerated", bs.check(stem, say), "stale", "notes (x.board.json)")
 bs.restamp(stem, "notes")
 want("ECO's own notes write, restamped", bs.check(stem, say), "current")
 real = bs._tree
-bs._tree = lambda: "0" * 16
+bs._tree = lambda *_: "0" * 16
 want("only the tool moved", bs.check(stem, say), "stale", "Only the tool moved")
 bs._tree = real
 raise SystemExit(bad)

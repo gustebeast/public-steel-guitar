@@ -1,8 +1,8 @@
 """What one instrument costs, computed rather than typed.
 
-    py -3.12 -m tools.cost              # the summary
-    py -3.12 -m tools.cost --detail     # every line, including per-board part breakdowns
-    py -3.12 -m tools.cost --verified   # ignore every price not read off a product page
+    python3.12 -m tools.cost              # the summary
+    python3.12 -m tools.cost --detail     # every line, including per-board part breakdowns
+    python3.12 -m tools.cost --verified   # ignore every price not read off a product page
 
 ⚠ WHY THIS EXISTS. BOM.md's cost summary is hand-totalled prose, and prose goes stale
 the same way every other number in this project has: quantities were typed rather than
@@ -321,7 +321,7 @@ def main(argv=None):
 
     # ---- printed parts ------------------------------------------------------
     if not vols:
-        notes.append("NO tools/part_volumes.json -- run `py -3.12 -m src.build` once; "
+        notes.append("NO tools/part_volumes.json -- run `python3.12 -m src.build` once; "
                      "the plastic line is MISSING, not zero")
     per_mat = {}
     for part, rec in vols.items():

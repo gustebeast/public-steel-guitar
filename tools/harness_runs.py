@@ -16,7 +16,7 @@ the ones the model does not hold exactly are marked INFERRED in RUNS and in the 
 CABLE OVER CABLE IS FINE (user, 2026-10-29): ribbons, IDC sockets and terminal plugs are
 not obstacles, only boards, printed parts, motors and metal.
 
-    py -3.12 -m tools.harness_runs            (~1-3 min, below-normal priority, < 1.5 GB)
+    python3.12 -m tools.harness_runs            (~1-3 min, below-normal priority, < 1.5 GB)
 """
 from __future__ import annotations
 
@@ -28,6 +28,8 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
+
+from cadkit.pcbflow import memgate  # noqa: E402
 
 INCH = 25.4
 # Samtec FFSD-xx-D: made to length in 0.25 in steps (the part number's -LL.LL-), so "stock"
@@ -99,22 +101,8 @@ _NOT_OBSTACLE = re.compile(r"(_idc|_idc_ribbon|tb_plug|tb_screws|^string_|^motor
 
 
 def _guard():
-    try:
-        import ctypes
-
-        class PMC(ctypes.Structure):
-            _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong),
-                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
-                        ("a", ctypes.c_size_t), ("b", ctypes.c_size_t), ("c", ctypes.c_size_t),
-                        ("d", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t),
-                        ("PeakPagefileUsage", ctypes.c_size_t)]
-        pmc = PMC(); pmc.cb = ctypes.sizeof(PMC)
-        ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(),
-                                                 ctypes.byref(pmc), pmc.cb)
-        if pmc.WorkingSetSize > 1.5e9:
-            raise MemoryError("harness_runs stops itself at 1.5 GB")
-    except (AttributeError, OSError):
-        pass
+    if memgate.proc_mem(os.getpid())[0] > 1.5e9:
+        raise MemoryError("harness_runs stops itself at 1.5 GB")
 
 
 def _route(a, b, kind, parts):
@@ -133,6 +121,8 @@ def main() -> int:
     if os.name == "nt":                            # below normal: never in the way of a build
         import ctypes
         ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    else:
+        os.nice(5)
     from cadkit import scratch as S
     cache = S.shared_cache(REPO)
     man = json.loads((cache / S.MANIFEST).read_text())

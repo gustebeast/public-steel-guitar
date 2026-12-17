@@ -10,7 +10,7 @@ because the plain result was impossible (errors of 40 to 60 mm):
    layer off the mid-layer section reads as the whole span, tens of mm, in one layer. Stair
    steps and shelf heights stay visible as ZSTEP.
 
-    py -3.12 tools/slicer_sweep.py      resumable; results in .slicer_sweep/
+    python3.12 tools/slicer_sweep.py      resumable; results in .slicer_sweep/
 
 A part too long for the bed is turned 45 degrees to fit. The pulleys run on PCTG on the 0.4
 nozzle they print on (components.PULLEY_NOZZLE_D), as name@0.4.
@@ -130,6 +130,11 @@ def jobs():
     return out
 
 
+# below normal priority: never in the way of a build
+BELOW_NORMAL = ({"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS} if os.name == "nt"
+                else {"preexec_fn": lambda: os.nice(5)})
+
+
 def run(job):
     name, src = job
     if (OUT / (name + ".json")).exists():
@@ -137,7 +142,7 @@ def run(job):
     t = time.time()
     try:
         r = subprocess.run([sys.executable, __file__, "--one", name, src], capture_output=True, text=True,
-                           errors="replace", timeout=LIMIT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+                           errors="replace", timeout=LIMIT, **BELOW_NORMAL)
         st = "ok" if r.returncode == 0 else "FAILED " + r.stderr[-260:].replace("\n", " ")
     except subprocess.TimeoutExpired:
         st = "TIMEOUT"

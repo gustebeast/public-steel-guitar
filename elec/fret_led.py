@@ -1,6 +1,6 @@
 """FRET LIGHTING board -- one RGBW zone per fret, four LEDs per zone.
 
-    py -3.12 elec/fret_led.py     # -> elec/out/fret_led.{net,board.json}
+    python3.12 elec/fret_led.py     # -> elec/out/fret_led.{net,board.json}
 
 ⚠ THE GEOMETRY IS AN INPUT, NOT AN OUTPUT -- the second board in elec/ of which that
 is true (the first is optical.py, for the same reason). Every fret's X, the four LED

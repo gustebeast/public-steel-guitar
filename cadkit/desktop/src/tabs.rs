@@ -39,8 +39,14 @@ pub fn model_dir(dir: &str) -> Result<PathBuf, String> {
     Ok(p)
 }
 
+/// A folder's path as two ways of writing it are compared: Windows makes no difference of case.
+pub fn norm(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    if cfg!(windows) { s.to_lowercase() } else { s.to_string() }
+}
+
 pub fn same(a: &Path, b: &Path) -> bool {
-    a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
+    norm(a) == norm(b)
 }
 
 /// A PROJECT'S OWN ORIGIN. The page keeps its view (camera, hidden parts, section) in the browser's
@@ -48,7 +54,7 @@ pub fn same(a: &Path, b: &Path) -> bool {
 /// folder's path, the same in every run. Two projects never share a saved view; one project always finds its own.
 pub fn key(dir: &Path) -> String {
     let mut h: u64 = 0xcbf29ce484222325;
-    for b in dir.to_string_lossy().to_lowercase().bytes() {
+    for b in norm(dir).bytes() {
         h = (h ^ b as u64).wrapping_mul(0x100000001b3);
     }
     format!("p{h:016x}")
@@ -192,13 +198,23 @@ fn answer(code: u16, kind: &str, body: Vec<u8>) -> Response<Cow<'static, [u8]>> 
     Response::builder().status(code).header("Content-Type", kind).header("Cache-Control", "no-store").body(Cow::Owned(body)).unwrap()
 }
 
+/// Every project a page has been made for: key(dir) -> (its folder, the page's own file if not the built-in one).
+pub type Hosts = std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, (PathBuf, Option<PathBuf>)>>>;
+
+/// The answer to a page's request, for the project its address is of (none: nobody's).
+pub fn respond_for(whose: Option<(PathBuf, Option<PathBuf>)>, req: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
+    match whose {
+        Some((dir, page)) => respond(&dir, page.as_deref(), req),
+        None => answer(404, "text/plain; charset=utf-8", b"no such project".to_vec()),
+    }
+}
+
 /// What cadkit.web.view's server answers, answered from here: the page (the one built into this program,
 /// or `page`, a file, for working on the page itself), the model folder's files as they are on disk now,
-/// and the three small questions the page asks its server.
+/// and the two small questions the page asks its server.
 pub fn respond(dir: &Path, page: Option<&Path>, req: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
     let name = req.uri().path().trim_start_matches('/');
     if req.method() != "GET" {
-        // (the one thing the page posts is a view for cadkit's Blender tracer: there is none here)
         return answer(404, "text/plain; charset=utf-8", b"not here".to_vec());
     }
     match name {
@@ -212,7 +228,6 @@ pub fn respond(dir: &Path, page: Option<&Path>, req: &Request<Vec<u8>>) -> Respo
         // when the page was last edited: the built-in one never is; a file's reloads itself as from the server
         "page.json" => answer(200, kind(name), json!({"t": page.and_then(mtime_ns).map(|n| n as f64).unwrap_or(0.0)}).to_string().into_bytes()),
         "where.json" => answer(200, kind(name), json!({"dir": dir.to_string_lossy(), "page": page.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "built in".into())}).to_string().into_bytes()),
-        "trace.json" => answer(200, kind(name), b"{\"available\": false}".to_vec()),
         _ => {
             // a file of the model folder, and of nowhere else
             let rel = Path::new(name);

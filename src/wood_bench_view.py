@@ -1,6 +1,6 @@
 """Show the wood bench in this worktree's viewer tab; `nut` shows only the nut end (the housing, its steel,
 the string and the plank), `coupons` adds the housing's two fit coupons beside it:
-  py -3.12 -m src.wood_bench_view [nut] [coupons]"""
+  python3.12 -m src.wood_bench_view [nut] [coupons]"""
 import pathlib
 import sys
 

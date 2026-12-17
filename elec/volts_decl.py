@@ -5,7 +5,7 @@
 
 cadkit's A16 (PCB_QUALITY.md) asks every board for the worst-case voltage of every net
 (`quality.net_volts`) and the rating of every pin (`quality.pin_volts`). Here they are
-GENERATED, never typed: `py -3.12 elec/voltage_check.py --declare` works each net's level
+GENERATED, never typed: `python3.12 elec/voltage_check.py --declare` works each net's level
 out from the board's own netlist and each pin's rating from voltage_ratings.json (keyed by
 the LCSC code in the fab BOM, each with the document it was read from), and writes the
 file this loads. A net or a part added to a generator and not yet to that script is a net

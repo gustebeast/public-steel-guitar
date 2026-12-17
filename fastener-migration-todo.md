@@ -145,5 +145,5 @@ For now these have **no fasteners and no plastic retention**, only plain support
 - **`src/build.py`, near the leg TRRS jack:** the comment "an M2 set screw through the fin wall clamps the jack" refers to a fin that no longer exists.
 - **`src/knee_lever.py` sensor cradle:** the comments say both "NO retaining screw" and "it is the M4 that sets it". Reconcile them.
 - **`KL.M4_SELFTAP`:** defined and unused.
-- **cadkit `fasteners.py`:** `headed_screw` is **defined twice** (~lines 412 and 437); the second silently wins. Fix it in canonical `../cadkit`, then `py -3.12 tools/propagate.py`.
+- **cadkit `fasteners.py`:** `headed_screw` is **defined twice** (~lines 412 and 437); the second silently wins. Fix it in canonical `../cadkit`, then `python3.12 tools/propagate.py`.
 - **`retractable-cable-spool`:** it didn't receive cadkit `b11dc8b` (its tree was dirty). Commit there, then re-run `propagate.py`.

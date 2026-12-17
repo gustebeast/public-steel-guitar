@@ -10,7 +10,7 @@ C157960`), caught only because somebody re-checked it before the edit was applie
 So this asks LCSC's own catalogue. It is a network check and deliberately NOT wired into
 the build: it runs at checkpoints, before ordering, and whenever a code changes.
 
-    py -3.12 elec/lcsc_check.py
+    python3.12 elec/lcsc_check.py
 
 ⚠ A SUFFIX IS NOT A MISMATCH. JST parts list as `S4B-XH-A(LF)(SN)` -- the lead-free
 tin-plated form, which is the one actually stocked (the bare listing is often zero), and

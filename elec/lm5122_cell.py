@@ -139,5 +139,5 @@ def check(parts, pi):
 
 
 if __name__ == "__main__":
-    # py -3.12 elec/lm5122_cell.py <output_board.parts.json> <cadkit/pcbflow dir>
+    # python3.12 elec/lm5122_cell.py <output_board.parts.json> <cadkit/pcbflow dir>
     sys.exit(_sc.main(sys.modules[__name__], sys.argv[1:]))

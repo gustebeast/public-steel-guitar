@@ -1,7 +1,7 @@
 """THE CM5 ON THE OUTPUT (BRAIN) BOARD -- its mechanical reference, and the check that the
 routed board still matches it.
 
-    py -3.12 elec/cm5_mech.py        # checks elec/geom/brain_board.geom.json
+    python3.12 elec/cm5_mech.py        # checks elec/geom/brain_board.geom.json
 
 SOURCES. Raspberry Pi's own carrier, CM5IO (RP-008099-DD-1, CM5IO.kicad_pcb, footprint
 `Raspberry-Pi-5-Compute-Module`), and the CM5 datasheet RP-008180-DS-7 section 4.1.1 / Fig. 4.

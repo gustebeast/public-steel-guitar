@@ -28,7 +28,7 @@ M3 holes and frame (+X face at x = 0, axis y = z = 0). The ball side is the -X f
            entry hole and out.
   ENTRY    through, Ø ENTRY_D: passes the ball in any roll (its 4 x 3 corner-to-corner is 5.0).
 
-    PYTHONPATH=. py -3.12 src/test/keyhole_v3_study.py
+    PYTHONPATH=. python3.12 src/test/keyhole_v3_study.py
 """
 from __future__ import annotations
 

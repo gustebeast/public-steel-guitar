@@ -1,9 +1,9 @@
 """Bead-grid checker: every PRINTED length must be a whole multiple of the nozzle.
 
-  py -3.12 -m tools.check_beads             # report off-grid constants
-  py -3.12 -m tools.check_beads --all       # also list what is exempt, and why
-  py -3.12 -m tools.check_beads --only direct_bench,deck_v2
-  py -3.12 tools/check_beads.py            # the same, run as a script
+  python3.12 -m tools.check_beads             # report off-grid constants
+  python3.12 -m tools.check_beads --all       # also list what is exempt, and why
+  python3.12 -m tools.check_beads --only direct_bench,deck_v2
+  python3.12 tools/check_beads.py            # the same, run as a script
 
 WHY: this build runs a 0.8 mm nozzle. A wall of 1.75 mm is 2.19 beads -- the
 slicer (Arachne) cannot lay 2.19 beads, so it either widens two beads to 0.88 or

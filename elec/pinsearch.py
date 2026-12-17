@@ -23,8 +23,8 @@ route whatever the assignment, so the score is VIAS first and length second: a m
 that forces nets across each other pays in layer changes, which is the cost that matters
 in a 13.6 mm strip.
 
-    py -3.12 elec/pinsearch.py                       -- score the mapping as it stands
-    py -3.12 elec/pinsearch.py 1,10,3,4,5,6,7,8,9,2  -- string i takes string P[i]'s pair
+    python3.12 elec/pinsearch.py                       -- score the mapping as it stands
+    python3.12 elec/pinsearch.py 1,10,3,4,5,6,7,8,9,2  -- string i takes string P[i]'s pair
 """
 import io
 import math
@@ -38,9 +38,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 STEM = os.path.join(HERE, "out", "optical")
 SRC = os.path.join(HERE, "optical.py")
-KI = r"C:\Program Files\KiCad\10.0\bin\python.exe"
-JAVA = os.path.expandvars(r"%LOCALAPPDATA%\Programs\temurin\jdk-25.0.4.1+1-jre\bin\java.exe")
-from route import JAR  # one resolver, not two
+KI = sys.executable                     # (route imports pcbnew: this already is KiCad's Python)
+from route import JAR, JAVA  # one resolver, not two
 ANALOG = re.compile(r"^TIA_OUT_[0-9]+[AB]$")
 PAIR_RE = re.compile(r'\("([^"]+)",\s*"([^"]+)"\)')
 

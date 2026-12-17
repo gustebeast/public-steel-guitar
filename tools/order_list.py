@@ -1,7 +1,7 @@
 """What is on the boards, written out: docs/order-parts.md, generated.
 
-    py -3.12 tools/order_list.py            # rewrite docs/order-parts.md
-    py -3.12 tools/order_list.py --check    # exit 1 if the file on disk is stale
+    python3.12 tools/order_list.py            # rewrite docs/order-parts.md
+    python3.12 tools/order_list.py --check    # exit 1 if the file on disk is stale
 
 WHY A GENERATED FILE (2026-10-06). BOM.md's board sections are a design record: they say
 what was chosen and why, in the order it was decided, and a part that was replaced is

@@ -1,6 +1,6 @@
 """Output + panel board — the front panel, both audio conversions, and a hub. x1.
 
-    py -3.12 elec/output_panel.py       # -> elec/out/output_panel.{net,board.json}
+    python3.12 elec/output_panel.py       # -> elec/out/output_panel.{net,board.json}
 
 EVERYTHING THE PLAYER TOUCHES IS ON THIS BOARD: the 1/4 in jack, the panel USB-C,
 the 24 V inlet, and the magnetic pickup's screw terminals. Everything the audio

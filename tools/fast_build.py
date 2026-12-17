@@ -3,12 +3,12 @@
 ZERO staleness risk: it builds fresh from the current source every time -- the only thing
 cached is the name->module MAP (rebuilt whenever build.py changes), never geometry.
 
-  py -3.12 -m tools.fast_build carriage            # rebuild carriage and queue it in step_files/, fast
-  py -3.12 -m tools.fast_build kv_housing kv_lever # a few parts
-  py -3.12 -m tools.fast_build --list              # parts this fast path can handle
-  py -3.12 -m tools.fast_build --refresh           # force-rebuild the name->module map
+  python3.12 -m tools.fast_build carriage            # rebuild carriage and queue it in step_files/, fast
+  python3.12 -m tools.fast_build kv_housing kv_lever # a few parts
+  python3.12 -m tools.fast_build --list              # parts this fast path can handle
+  python3.12 -m tools.fast_build --refresh           # force-rebuild the name->module map
 
-The canonical GUARANTEED build stays `py -3.12 -m src.build` (full set + assembly). This is
+The canonical GUARANTEED build stays `python3.12 -m src.build` (full set + assembly). This is
 an opt-in accelerator for the inner loop. Parts whose builder can't be reconstructed from the
 map (fused/multi-module ones like the pedal bar) fall back with a message to use src.build.
 
@@ -164,7 +164,7 @@ def main() -> None:
         dt = fast_build(name, entries)
         if dt is None:
             print(f"  {name}: not fast-buildable (fused/multi-module) -- "
-                  f"py -3.12 -m src.build --part {name}", file=sys.stderr)
+                  f"python3.12 -m src.build --part {name}", file=sys.stderr)
         else:
             print(f"  {name}: rebuilt in {dt:.2f}s, queued in step_files/")
 

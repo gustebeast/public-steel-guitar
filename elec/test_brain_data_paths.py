@@ -1,7 +1,7 @@
 """Brain board: which USB socket reaches what, in each state, and the two small ribbons' way order,
 read off the ROUTED board that is ordered (elec/kept/brain_board.kicad_pcb).
 
-    py -3.12 elec/test_brain_data_paths.py [<board.kicad_pcb>]
+    python3.12 elec/test_brain_data_paths.py [<board.kicad_pcb>]
 
 A USB pair is walked from a socket's D+ and D- through the board's own pads: the chokes pass it
 (1-4, 2-3), a TS3USB221 passes it by its state (TI SCDS277C: D+ 8 with 1 or 3, D- 7 with 2 or 4,
