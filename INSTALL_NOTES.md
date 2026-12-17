@@ -3849,6 +3849,13 @@ Every bearing in a lever or pedal unit is now a **695ZZ** (5 x 13 x 4): the two 
 - Corners are drawn as the slicer lays them: on parts printed along the rail or slot (the body, the standard housings) the outside corners of the section are rounded r 0.41 (half the slicer's bead); the vertical housing's rails print across the layers and stay square.
 - Sliding fit unchanged (0.15 a side). Not printed yet: the fit coupon (`joint_coupon()`) is redrawn to match.
 
+## Lever v2: hook rail inner corners rounded, slot longer past the hook (2026-12-17)
+
+- The knee lever and pedal rails are now rounded r 0.75 in their two inner corners (under the hook, and at the foot of the stem); the slot's lip is rounded r 0.6 to match. Outside corners keep r 0.41.
+- The vertical lever's rails stay square everywhere: they print across the layers.
+- The body's slots run 0.4 mm further out past the hook, so a square hook tip clears the slot's inner corners, which print round (drawn r 0.7). Slot depth (2.95) and sliding fit (0.15 a side) unchanged.
+- Not printed yet.
+
 ## Lever v2: 10 mm roller pins, wider blocks, 41 mm axle, 29 mm lever pin (2026-12-15)
 
 - **Roller pins are Ø5 x 10 ground 440C** (JLCMC BACA-S6W-D5-L10), the shortest JLCMC cuts. Install and removal are unchanged: press in from the block's outer side until the pin stops on the 0.8 mm lip, flush with the outer face; push out through the lip's hole with the 2.5 mm key.

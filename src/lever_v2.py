@@ -292,8 +292,17 @@ CLAMP_WALL = 4 * B                           # 3.2: the end face to the nut's sl
 # The slot is 2.8 + 0.15 = 2.95 deep: 1.85 of floor over it (was 2.1). The neck at the hook is 1.6 (two beads).
 # CORNERS AS THE SLICER LAYS THEM: where the section lies IN the layers (the body, built along its slots; the
 # standard housings, built along their rails) a convex corner is the outer wall's bead turning: r = half that bead,
-# JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A concave one fills
-# sharp. Where the section crosses the layers (the vertical housing's rails) the corners are layer steps: sharp.
+# JOINT_CORNER_R (slicer_check: a sharp square corner under its 0.82 bead stands 0.17 off). A CONCAVE one (under the
+# hook, and the stem's foot on the face) is rounded too (user, 2026-12-17: "the rounding isn't complete"): drawn
+# sharp it PRINTS at about 1.05 (print_corners.PRINTS_SHARP, measured), and two of those do not fit the 1.6 stem
+# wall, so JOINT_INNER_R. The slot's lip, which stands in those corners, is rounded that less the clearance: the gap
+# stays JOINT_C round the bend. Where the section crosses the layers (the vertical housing's rails) the corners are
+# layer steps and stay SHARP (user, same day), which leaves that rail more room round the same lip.
+# .. AND LESS AT THE HOOK'S TIPS ("that creates an issue at the outer corners where the rounded mortise reduces
+# clearance"): the slot's own concave corners print round, up to 1.05. So the slot's pocket runs JOINT_TIP_C further
+# out past the hook: that wall is no stop (the stem's wall and the ramp hold the rail across), and it costs no floor.
+# 0.36 is what a square tip needs to clear a 1.05 round with JOINT_C over and under it. Drawn with JOINT_POCKET_R,
+# all that two rounds leave of the pocket's 1.5.
 JOINT_A = 2 * B                              # 1.6: the stem's wall under the hook
 JOINT_B = 2 * B                              # 1.6: the hook's underside
 JOINT_HOOK_H = 1.2                           # the hook's outer wall to the flat top: three layers, so the roof keeps 1.85
@@ -301,6 +310,10 @@ JOINT_TOP_IN = B / 2                         # 0.4: the flat top runs this far p
 JOINT_H = JOINT_A + JOINT_HOOK_H             # 2.8: the rail's height
 JOINT_C = 0.15                               # per side: cadkit's PETG-GF slide clearance, as the arrow had
 JOINT_CORNER_R = 0.41                        # the slicer's outer bead (0.82) / 2
+JOINT_INNER_R = 0.75                         # the standard rails' concave corners: two, and 0.1 of flat, up the stem wall
+JOINT_LIP_R = JOINT_INNER_R - JOINT_C        # 0.6: the slot's convex corners, which stand in them
+JOINT_TIP_C = 0.4                            # the slot past the hook's outer wall, over JOINT_C
+JOINT_POCKET_R = 0.7                         # the slot's concave corners, round the hook's tips
 JOINT_ROOT = 1.0                             # the tenon's root, into its housing
 JOINT_Y = 15.0                               # the standard levers' two rails, along the unit's X
 JOINT_X1 = -8.0                              # .. which stop here: in front of it the roof is open for the fold
@@ -314,12 +327,13 @@ SLOT_WALL = 3 * B                            # the stand-in body strip round a s
 # holds the unit along the slots now.
 
 
-def _joint_pts(c: float, below: float, wide: float) -> list:
+def _joint_pts(c: float, below: float, wide: float, tip: float = 0.0) -> list:
     """The section (dilated `c`, mitred), and the slab under the mating plane `below` deep, `wide` past each side:
-    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y."""
+    the host the rail stands on, or the room outside the body round a slot. Stem wall at y = 0, hook toward +Y;
+    `tip`: further out past the hook."""
     yt = -JOINT_TOP_IN - c * (math.sqrt(2) - 1)         # the top's ramp end
     yf = -JOINT_TOP_IN - JOINT_H - c * math.sqrt(2)     # the ramp's foot on the face
-    yr = JOINT_B + c
+    yr = JOINT_B + c + tip
     return [(yr + wide, -below), (yr + wide, 0.0), (c, 0.0), (c, JOINT_A - c), (yr, JOINT_A - c), (yr, JOINT_H + c),
             (yt, JOINT_H + c), (yf, 0.0), (yf - wide, 0.0), (yf - wide, -below)]
 
@@ -328,15 +342,15 @@ def _joint_half(length: float, mortise: bool, layered: bool = True) -> cq.Workpl
     """A rail (or its slot's cutter) of `length`, in the joint's own frame, centred across: along +X from 0, the
     mating plane z = 0, the ramp toward -Y and the hook toward +Y. `layered`: the RAIL's section lies in its print's
     layers (the standard housings); False for the vertical housing's, built across them. The slot's body is always
-    built along it. Corners rounded as the slicer lays them (see JOINT_CORNER_R)."""
-    r = JOINT_CORNER_R
-    if mortise:                                        # the body's convex corners: the cutter's concave ones, filled
-        prof = (cq.Workplane("YZ").polyline(_joint_pts(JOINT_C, JOINT_ROOT + 1.0, 2.0)).close()
-                .offset2D(r, "arc").offset2D(-r, "arc"))
+    built along it. Corners rounded as they print (see JOINT_CORNER_R, JOINT_INNER_R)."""
+    r, ri, rl = JOINT_CORNER_R, JOINT_INNER_R, JOINT_LIP_R
+    if mortise:                                        # the body's convex corners (the cutter's concave ones), then its concave
+        prof = (cq.Workplane("YZ").polyline(_joint_pts(JOINT_C, JOINT_ROOT + 1.0, 2.0, JOINT_TIP_C)).close()
+                .offset2D(rl, "arc").offset2D(-rl, "arc").offset2D(-JOINT_POCKET_R, "arc").offset2D(JOINT_POCKET_R, "arc"))
     else:
         prof = cq.Workplane("YZ").polyline(_joint_pts(0.0, JOINT_ROOT, 2.0)).close()
-        if layered:                                    # the rail's convex corners rounded
-            prof = prof.offset2D(-r, "arc").offset2D(r, "arc")
+        if layered:                                    # the rail's concave corners filled, then its convex ones rounded
+            prof = prof.offset2D(ri, "arc").offset2D(-ri, "arc").offset2D(-r, "arc").offset2D(r, "arc")
     w = prof.extrude(length)
     if not mortise:                                    # its own width of host under it, not the slab's margins
         y0, y1 = -JOINT_TOP_IN - JOINT_H, JOINT_B
