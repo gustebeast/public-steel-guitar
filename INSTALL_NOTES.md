@@ -3872,6 +3872,15 @@ The earlier jigs slipped, or had to pass the collar's bumps. This one spans only
 - Thread the screw in until it touches the keyplate, back it off half a turn, clamp the collars, pull the jig off upward. The nut then stands 0.5 mm past the end of its travel, as before.
 - **Before each use:** clear any strings or blobs off the two grip ends and the jig's ends. They are what sets the length.
 
+## Levers: slots in the body's floor, multi joint, lock screw (2026-12-17)
+
+- **The body's floor is 5.6 mm thick (was 4.8)**, so the instrument's underside is 0.8 mm lower. Seven slots run the body's whole length under it, 12 mm apart, at y -47.3 to +24.7, their hooks toward the player. Reprint all three body sections together; old and new sections do not match at the floor.
+- **To fit a lever or move it to other slots:** take off the nut-end (-X) endplate and the two body adapters at that end, then slide the unit in along its slots from that end. A unit can sit anywhere along the body's length.
+- **Positions across the body:** a knee lever takes four neighbouring slots, so it has four places, 12 mm apart. The vertical lever lies turned and takes six.
+- **Rails:** 4.0 mm tall, 0.40 mm clear of the slot on every side (picked from the printed coupons). Knee lever and pedal units carry four, on housing and cap; the vertical lever carries its own across six places, one of them on its cap.
+- **Lock screw:** one M3 x 10 socket head (2.5 mm key) in the housing's front corner on the side away from the sensor board, 20 degrees off upright, reached from below. Its tip presses into the shallow scoop that runs between two slots. Its nut is an M3 brass insert dropped into the pocket in the housing's top face before the unit goes on. No heat.
+- The lock screw has not been printed or tried yet.
+
 ## Lever v2: hook rails ready for fit coupons (2026-12-17)
 
 - Rails are 5.6 mm across and 3.2 tall (were 4.8 and 2.8); the hook reaches 2.0 mm (was 1.6). Every lever still fits every slot.
