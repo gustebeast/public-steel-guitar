@@ -4,7 +4,7 @@
     python3 tools/jlc_cart.py --list           the items and where each comes from
     python3 tools/jlc_cart.py --only fret_led,nut_datum     just these (the carts are still cleared first)
     python3 tools/jlc_cart.py --skip wall_bar  everything but these
-    python3 tools/jlc_cart.py --no-pcb / --no-metal
+    python3 tools/jlc_cart.py --no-pcb / --no-metal / --no-mc
     python3 tools/jlc_cart.py --keep           do not clear first (add to what is there)
     python3 tools/jlc_cart.py --totals         change nothing: read the cart as it stands
     python3 tools/jlc_cart.py --clear          empty the carts and stop
@@ -23,7 +23,7 @@ not arrive: a site change shows as a named step failing, never as a wrong cart.
 
 The boards come from elec/out/fab/<board>/ (fab.py's packages: the zip, -bom.csv, -cpl.csv);
 the metal from --steel DIR (STEP files exported from the model on request -- they are not kept
-in the repository). Quantities are for TEN instruments.
+in the repository); the motors and lever hardware are JLCMC catalogue parts, by part number. Quantities are for TEN instruments.
 """
 from __future__ import annotations
 
@@ -83,6 +83,24 @@ METAL = {
 }
 
 
+# A catalogue part from JLCMC (motors, lever hardware): per instrument, its page, its part number, and the choices
+# the page does not take from the part number in the address ((section title, value): a listed value is pressed,
+# a free one typed). The lever hardware is the best guess of 2026-12-18 (elec/prices.json): the spring class is
+# not chosen yet (green J-ATHE is the target).
+MC_BASE = "https://jlcmc.com/product/"
+_SHAFT = "s/B08/BACA/linear-shaft-solid-straight-g6-tolerance"
+MC = {
+    "motor": dict(per=10, page="b/K01/BR1841/leadshine-open-loop-stepper-motor-nema-17-42mm-2-phase", part="42CM06"),
+    "lever_shaft": dict(per=10, page=_SHAFT, part="BACA-S6W-D5-L41", code="BACA-S6W",
+                        specs=(("Shaft Outer Diameter", "5"), ("Shaft Length", "41"))),
+    "lever_pin": dict(per=10, page=_SHAFT, part="BACA-S6W-D4-L29", code="BACA-S6W",
+                      specs=(("Shaft Outer Diameter", "4"), ("Shaft Length", "29"))),
+    "roller_pin": dict(per=20, page=_SHAFT, part="BACA-S6W-D5-L10", code="BACA-S6W",
+                       specs=(("Shaft Outer Diameter", "5"), ("Shaft Length", "10"))),
+    "die_spring": dict(per=20, page="s/A04/ATHE/die-springs-heavy-load-green", part="J-ATHE-M-D10-L30", code="J-ATHE-M"),
+}
+
+
 class Stop(Exception):
     """A step did not arrive: its name and what the page showed."""
 
@@ -96,7 +114,7 @@ class Clock:
     its own time allowance: past it the item stops with STALLED and the step's name. STATUS (one line, rewritten
     at each step) says from outside where the run is and since when; --steps prints each step and its seconds."""
     item, step_name, since, allow, item_by = "", "", 0.0, None, None
-    limit = {"pcb": 240, "metal": 90}                        # and the whole item (seen: 55-117 s, 29-34 s)
+    limit = {"pcb": 240, "metal": 90, "mc": 90}                        # and the whole item (seen: 55-117 s, 29-34 s)
     show = False
     times = []                                               # (item, step, seconds, allowed): the run's record
     slack = float(os.environ.get("JLC_SLACK", "1"))          # JLC_SLACK=10: measure, with every allowance ten times over
@@ -648,6 +666,91 @@ def add_metal(name, cfg, steel, log):
     return out
 
 
+# ── a catalogue part (JLCMC) ─────────────────────────────────────────────────────────────
+MC_LINE = ("(()=>{const e=[...document.querySelectorAll('*')].filter(e=>e.children.length==0&&(e.innerText||'').trim()==%s)[0];"
+           " if(!e) return null; let r=e; for(let k=0;k<12&&r;k++){ if(r.querySelector('i.icon-remove_icon')&&r.querySelector('input[role=spinbutton]')) return r;"
+           " r=r.parentElement } return null})()")
+
+
+def _mc_line(c, part):
+    """The cart's line for a catalogue part: (quantity, total) or None."""
+    v = c.js("(()=>{const r=%s; if(!r) return ''; const t=r.innerText.replace(/\\s+/g,' '); return r.querySelector('input[role=spinbutton]').value+'|'"
+             "+((t.match(/Total \\$([0-9.,]+)/)||['',''])[1])})()" % (MC_LINE % json.dumps(part)))
+    if not v:
+        return None
+    q, _sep, t = v.partition("|")
+    return int(q), float(t.replace(",", "") or 0)
+
+
+def _mc_drop(c, part, log):
+    """Delete the cart's line for a part (a line left by an earlier run: adding again would add to its quantity)."""
+    Clock.step("delete the old line", 15)
+    c.js("(()=>{const r=%s; r.scrollIntoView({block:'center'}); r.querySelector('i.icon-remove_icon').parentElement.click()})()" % (MC_LINE % json.dumps(part)))
+    c.wait("delete question", "[...document.querySelectorAll('.el-popconfirm')].filter(e=>e.offsetParent).length>0", 10)
+    c.js("(()=>{const d=[...document.querySelectorAll('.el-popconfirm')].filter(e=>e.offsetParent)[0];"
+         " [...d.querySelectorAll('button')].find(b=>b.innerText.trim()=='Delete').click()})()")
+    c.wait("line gone", "!(%s)" % (MC_LINE % json.dumps(part)), 15)
+    log("  %s: an earlier line of it in the cart was deleted first" % part)
+
+
+def add_mc(name, cfg, log):
+    qty = cfg["per"] * INSTRUMENTS
+    part = cfg["part"]
+    c = cart_page()
+    if _mc_line(c, part):
+        _mc_drop(c, part, log)
+    url = MC_BASE + cfg["page"] + "?productModelNumber=" + part + ("&productCode=" + cfg["code"] if cfg.get("code") else "")
+    p = open_at(url, "jlcmc.com/product", 8)
+    NUM = "(document.body.innerText.replace(/\\s*\\n\\s*/g,' | ').match(/Part Number: \\| ([^|]+) \\|/)||['',''])[1].trim()"
+    p.wait("product page", "/Add To Cart/.test(document.body.innerText)&&/Part Number:/.test(document.body.innerText)", 20)
+    rest(1.5)
+    SEC = ("[...document.querySelectorAll('.el-collapse-item')].find(e=>e.querySelector('.param-title-clamp')&&"
+           "e.querySelector('.param-title-clamp').innerText.trim().startsWith(%s))")
+    if p.js(NUM) != part:
+        for title, value in cfg.get("specs", ()):
+            Clock.step("%s -> %s" % (title, value))
+            sec = SEC % json.dumps(title)
+            r = p.js("(()=>{const s=%s; if(!s) return 'no section'; const li=s.querySelector('li[data-value=%s]'); if(li){li.click(); return 'ok'}"
+                     " const i=s.querySelector('input'); if(!i) return 'no value'; i.focus(); i.select(); return 'type'})()" % (sec, json.dumps(value)))
+            if r == "type":
+                p.type(value)
+                for typ in ("keyDown", "keyUp"):
+                    p.call("Input.dispatchKeyEvent", type=typ, key="Enter", code="Enter", windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
+                p.js("document.activeElement.blur()")
+            elif r != "ok":
+                raise Stop("%s: %s -> %s: %s" % (name, title, value, r))
+            rest(2.0)
+    p.wait("part number " + part, NUM + "==" + json.dumps(part), 10)
+    QTY = ("[...document.querySelectorAll('input')].filter(i=>i.offsetParent&&/^\\d+$/.test(i.value)&&i.parentElement.className.trim()=='el-input')")
+    p.wait("quantity field", QTY + ".length==1", 10)
+    Clock.step("quantity")
+    p.js("(()=>{const i=%s[0]; i.focus(); i.select()})()" % QTY)
+    p.type(qty)
+    p.js("document.activeElement.blur()")
+    TOTAL = "(document.body.innerText.replace(/\\s+/g,'').match(/TotalPrice:\\|?\\$([0-9,]+\\.[0-9]+)/)||['',''])[1]"
+    UNIT = "(document.body.innerText.match(/Unit Price: \\$([0-9.,]+)/)||['',''])[1]"
+    p.wait("price at %d" % qty, "(()=>{const u=parseFloat(%s.replace(/,/g,'')), t=parseFloat(%s.replace(/,/g,'')); return %s[0].value==%s&&u>0&&Math.abs(t-u*%d)<0.02*t+0.02})()"
+           % (UNIT, TOTAL, QTY, json.dumps(str(qty)), qty), 10)
+    unit, total = p.js(UNIT), p.js(TOTAL)
+    stock = p.js("(document.body.innerText.match(/\\n\\s*(In Stock|Backorder)\\s*\\n/)||['',''])[1]") or "?"
+    press(p, "Add To Cart")
+    rest(2.5)
+    line = None
+    for _ in range(4):                                       # the cart takes a moment to list it
+        c = cart_page()
+        Clock.step("cart lists it", 20)
+        line = _mc_line(c, part)
+        if line:
+            break
+    if not line:
+        raise Stop("%s: added, but the cart does not list %s" % (name, part))
+    if line[0] != qty:
+        raise Stop("%s: the cart lists %d of %s, not %d" % (name, line[0], part, qty))
+    total = "%.2f" % line[1]                                 # the cart's price: the quantity tier is applied there
+    unit = "%.4f" % (line[1] / qty)
+    return dict(item=name, qty=qty, part=part, unit=float(unit.replace(",", "")), total=float(total.replace(",", "")), stock=stock)
+
+
 # ── the cart ─────────────────────────────────────────────────────────────────────────────
 def cart_page():
     for t in pages():
@@ -709,6 +812,7 @@ def main(argv=None):
     ap.add_argument("--skip", default="", help="comma-separated items to leave out")
     ap.add_argument("--no-pcb", action="store_true")
     ap.add_argument("--no-metal", action="store_true")
+    ap.add_argument("--no-mc", action="store_true", help="leave out the JLCMC catalogue parts (motors, lever hardware)")
     ap.add_argument("--keep", action="store_true", help="do not clear the carts first")
     ap.add_argument("--clear", action="store_true", help="empty the carts and stop")
     ap.add_argument("--totals", action="store_true", help="read the cart as it stands and stop")
@@ -718,7 +822,8 @@ def main(argv=None):
     ap.add_argument("--steel", default=os.environ.get("JLC_STEEL", ""), help="folder of the metal parts' STEP files")
     ap.add_argument("--json", default="", help="write the run's record to this file")
     a = ap.parse_args(argv)
-    items = [(n, "pcb", c) for n, c in PCBS.items()] + [(n, "metal", c) for n, c in METAL.items()]
+    items = ([(n, "pcb", c) for n, c in PCBS.items()] + [(n, "metal", c) for n, c in METAL.items()]
+             + [(n, "mc", c) for n, c in MC.items()])
     if a.where:
         try:
             print(open(Clock.status).read().strip(), "(now %s)" % time.strftime("%H:%M:%S"))
@@ -727,7 +832,8 @@ def main(argv=None):
         return 0
     if a.list:
         for n, kind, c in items:
-            src = os.path.join("elec/out/fab", n + ".zip") if kind == "pcb" else "<--steel>/%s.step" % n
+            src = (os.path.join("elec/out/fab", n + ".zip") if kind == "pcb" else "<--steel>/%s.step" % n if kind == "metal"
+                   else "JLCMC " + c["part"])
             have = os.path.isfile(os.path.join(ROOT, src)) if kind == "pcb" else None
             print("%-16s %-5s x%-4d %s%s" % (n, kind, c["per"] * INSTRUMENTS, src,
                                              "" if have in (True, None) else "   (no package yet)"))
@@ -739,7 +845,7 @@ def main(argv=None):
         raise SystemExit("not an item: %s (see --list)" % ", ".join(sorted((only | skip) - known)))
     todo = [(n, k, c) for n, k, c in items
             if (not only or n in only) and n not in skip
-            and not (a.no_pcb and k == "pcb") and not (a.no_metal and k == "metal")]
+            and not (a.no_pcb and k == "pcb") and not (a.no_metal and k == "metal") and not (a.no_mc and k == "mc")]
     log = lambda s: print(s, flush=True)                    # noqa: E731
     Clock.show, Clock.log = a.steps, log
     rec = dict(when=time.strftime("%Y-%m-%d %H:%M"), instruments=INSTRUMENTS, added=[], failed=[])
@@ -760,7 +866,8 @@ def main(argv=None):
             for attempt in (1, 2):
                 Clock.start(n, kind)
                 try:
-                    r = add_pcb(n, c, log) if kind == "pcb" else add_metal(n, c, a.steel, log)
+                    r = (add_pcb(n, c, log) if kind == "pcb" else add_metal(n, c, a.steel, log) if kind == "metal"
+                         else add_mc(n, c, log))
                     break
                 except Stop as e:
                     Clock.done()
@@ -776,7 +883,8 @@ def main(argv=None):
             Clock.done()
             rec["added"].append(r)
             extra = ("%s, %s, parts %d/%d, board %s + assembly %s" % ((r["tier"], r["side"]) + r["parts"] + (r["pcb"], r["pcba"]))
-                     if kind == "pcb" else "%s, %s" % (r["material"], r["read"]))
+                     if kind == "pcb" else "%s, %s" % (r["material"], r["read"]) if kind == "metal"
+                     else "%s at $%s, %s" % (r["part"], r["unit"], r["stock"]))
             log("added  %-16s x%-4d $%-9s %s  (%d s)" % (n, r["qty"], r["total"], extra, time.time() - t0))
         rec["cart"] = totals(log)
     finally:
