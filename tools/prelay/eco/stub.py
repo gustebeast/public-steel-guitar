@@ -1,7 +1,7 @@
 """stub.py <board> <finish.drc.json>: for each track KiCad calls dangling (longer than 0.3 mm), walk it from
 each end in 0.05 mm steps and report how far the first other copper of its net is (track on the layer, via, pad):
 that distance is the real stub."""
-import sys, json, re, math, pcbnew
+import sys, json, re, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM; MM = pcbnew.FromMM
 d = json.load(open(sys.argv[2], encoding="utf-8"))
 tr = [t for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T]

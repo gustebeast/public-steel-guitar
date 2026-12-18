@@ -1046,7 +1046,11 @@ BOARD_NOTES = {
                    "hand on the board. The real-receptacle line is the part excepted: the "
                    "lead is the lever bus's own four wires (user, as above). OPEN until a bench "
                    "board proves the ROM loader enumerates over the pair",
-            "M2": "no polarised two-pad part: D2 / D3 are bidirectional, every capacitor "
+            "M2": "one polarised two-pad part, D4 (1N5819WS, the reverse clamp since 2026-12-10): "
+                  "KiCad's D_SOD-323 pad 1 is the cathode and is on the 5 V way, pad 2 on ground "
+                  "(elec/test_far_board_power.py reads it off the routed board). The fab's cathode "
+                  "band read on our pad 1 in its order-page viewer 2026-12-15 "
+                  "(elec/polarity_reads.json C191023). D2 / D3 are bidirectional, every capacitor "
                   "is ceramic",
             "M3": "In1 is an unbroken GND plane under the whole board and B.Cu carries a "
                   "second GND pour. The pass-through's return (up to 0.57 A) goes J2.2 -> "
@@ -1154,7 +1158,8 @@ BOARD_NOTES = {
                    "interface, which this board leaves open and reads over SSC. AP2112K-3.3TRG1 is the SOT-25 "
                    "part and TCAN3413DR the SOIC-8. Each read against the footprint the "
                    "board places (quality.pinouts)",
-            "M31": "no polarised two-pad part to mark. Each IC's pin-1 mark is the KiCad "
+            "M31": "D4, the one polarised two-pad part, carries the KiCad footprint's own "
+                   "cathode mark in silk (D_SOD-323). Each IC's pin-1 mark is the KiCad "
                    "footprint's own silk, outside the body; J1, J2 and the four SWD pads are "
                    "named in silk at 1.0 mm; the pinout "
                    "legend and the board name are on the back",

@@ -316,7 +316,12 @@ python3.12 -m elec.cad_geom_check          # every board against the CAD that ho
 ```
 
 ⚠ A `*-drc.rpt` in the repository root is **not** evidence — those files go stale
-silently. `finish.py` and `audit_board.py` are the record.
+silently (eight from 2026-10-07 were kept in git until 2026-12-17; one once hid three shorts).
+They are ignored now. `finish.py` and `audit_board.py` are the record.
+
+```
+python3.12 -m tools.selftest               # every test: the ordered boards, tools, bench, cadkit
+```
 
 ## Repository layout
 

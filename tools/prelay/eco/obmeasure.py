@@ -1,4 +1,4 @@
-import sys, math, collections, pcbnew
+import sys, collections, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); M = pcbnew.ToMM; F = pcbnew.FromMM
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 tr = [t for t in b.GetTracks() if t.GetClass() == "PCB_TRACK"]; vi = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA"]

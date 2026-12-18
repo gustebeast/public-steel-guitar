@@ -1,6 +1,6 @@
 """a34.py <board.kicad_pcb> [nudges.json]: the assembly-spacing rule (quality A34) and courtyard overlaps on a
 board with parts moved in memory: nudges = {ref or regex: [dx, dy]} in the board frame (+Y up)."""
-import sys, json, re, os
+import sys, json, re
 sys.path.insert(0, r"C:\Users\gus\Sync\Documents\Archive\3D\public-steel-guitar-bronner\cadkit\pcbflow")
 import pcbnew, quality as Q
 b = pcbnew.LoadBoard(sys.argv[1])

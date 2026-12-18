@@ -721,7 +721,8 @@ def _export_assembly(publish=True, gate=True, gate_full=True):
                           ("gate: drive travel", lambda: _report_drive_travel(comps)),
                           ("gate: world pose", lambda: _report_world_pose(comps)),
                           ("gate: antenna", lambda: _report_antenna(comps)),
-                          ("gate: dead code", _report_dead)):
+                          ("gate: dead code", _report_dead),
+                          ("gate: board tests", _report_board_tests)):
             with _stage(label):
                 rc |= fn()
     # the web view's result BESIDE the gates' (it ran first, and its RED scrolled away)
@@ -847,6 +848,33 @@ def _report_dead() -> int:
         for path, lineno, name in dead:
             print(f"    {path}:{lineno}  {name}()", flush=True)
     return 0
+
+
+def _report_board_tests() -> int:
+    """THE ORDERED BOARDS STILL DO WHAT THEIR TESTS SAY (2026-12-17). elec/test_*.py walk the
+    routed boards in elec/kept on their own copper: which rail is live in which state, where each
+    USB socket leads, every jack mode. They read tracked files only and take a second. Nothing ran
+    them, and two stood red for a week after part swaps (they find parts by value, and still
+    looked for the old ones), so two good boards read as 24 faults and nobody saw either way.
+    RED here = a board or its test changed without the other: mend it in the same merge."""
+    try:
+        import subprocess
+        root = pathlib.Path(__file__).resolve().parent.parent
+        bad = []
+        tests = sorted((root / "elec").glob("test_*.py"))
+        for t in tests:
+            r = subprocess.run([sys.executable, str(t)], cwd=root, capture_output=True, text=True, timeout=300)
+            if r.returncode:
+                said = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
+                bad.append((t.name, said[-1][:120] if said else ""))
+    except Exception as e:               # noqa: BLE001 -- never let a gate eat the geometry
+        print(f"board tests: SKIPPED ({type(e).__name__}: {e})", flush=True)
+        return 0
+    print(f"BOARD TESTS: {'green' if not bad else f'RED -- {len(bad)} of {len(tests)} failed (python3.12 -m tools.selftest elec)'}",
+          flush=True)
+    for name, said in bad:
+        print(f"    elec/{name}: {said}", flush=True)
+    return 1 if bad else 0
 
 
 def _web_view(comps, build_n, publish=True):

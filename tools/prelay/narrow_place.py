@@ -25,7 +25,6 @@ below is s = x - sensor line; y is from the part's own string (ry) or pair of st
 import json
 import math
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

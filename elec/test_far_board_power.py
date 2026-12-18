@@ -30,26 +30,6 @@ GROUNDS = ("GND",)
 FAILS = []
 
 
-def load(path):
-    """{(ref, pad): net}, {ref: value} from the board file."""
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
-    pin, val = {}, {}
-    for blk in text.split("\n\t(footprint ")[1:]:
-        ref = re.search(r'\(property "Reference" "([^"]+)"', blk)
-        if not ref:
-            continue
-        ref = ref.group(1)
-        v = re.search(r'\(property "Value" "([^"]*)"', blk)
-        val[ref] = v.group(1) if v else ""
-        for pad in blk.split("\n\t\t(pad ")[1:]:
-            num = re.match(r'"([^"]*)"', pad)
-            net = re.search(r'\(net (?:\d+ )?"([^"]*)"\)', pad)
-            if num and net and num.group(1):
-                pin[(ref, num.group(1))] = net.group(1)
-    return pin, val
-
-
 def check(ok, what):
     if not ok:
         FAILS.append(what)
@@ -117,6 +97,7 @@ class Board:
 
 
 sys.path.insert(0, HERE)
+from kept_read import load  # noqa: E402
 from harness import CONN_RIBBON                                              # noqa: E402
 
 CN = Board(ARGS[0] if ARGS else os.path.join(HERE, "kept", "connector_board.kicad_pcb"))
@@ -191,7 +172,7 @@ check(not [n for n in ("CAN_H", "CAN_L") if l33 in LV.reach([n], closed=LV.switc
       "the bus pair cannot power the board")
 
 print("5  a reversed supply")
-d = [r for r in LV.refs("B5819") if LV.net(r, 1) == vin and LV.net(r, 2) == LV.net("J1", 2)]
+d = [r for r in LV.refs("1N5819") if LV.net(r, 1) == vin and LV.net(r, 2) == LV.net("J1", 2)]
 check(len(d) == 1 and LV.net("J1", 2) == "GND", "%s across J1: cathode on the 5 V way, anode on the ground way" % d)
 
 print("6  fed at J2 instead")

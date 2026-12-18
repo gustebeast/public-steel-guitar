@@ -16,9 +16,10 @@ plated holes, so the board itself blocks the direct path; these two parts deal w
     between a chimney and a cell is one 0.40 bead and the wall between two strings' cells 0.56 (the
     user allowed a finer nozzle for this part, 2026-12-01).
   * THE FILTER STRIP lies in the comb's top, over the cells: one plain cut strip of infrared-pass
-    acrylic, 1.0 thick, no holes in it (the user, 2026-12-03: Southern Acrylics IRT 720, passes from
-    about 650 nm; CLAREX NIR-85N if its quote is good -- elec/prices.json filter_strip_ir). It removes
-    the room's visible light ahead of the photodiodes. It
+    acrylic, 0.8 thick (STRIP_T), no holes in it: CLAREX NIR-85N, 7.0 x 94.5, black to the eye (the
+    user, 2026-12-11; the strips came 2026-12-17. Until then Southern Acrylics' IRT 720 at 1.0, which
+    elec/prices.json filter_strip_ir still prices). It removes the room's visible light ahead of the
+    photodiodes. It
     sits ABOVE the walls, not on the photodiodes: lying on them it would carry emitter light
     sideways over the walls' feet.
 
