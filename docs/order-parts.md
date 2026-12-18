@@ -10,47 +10,47 @@ A part that is not in this file is not on a board, whatever another document say
 |---|---|--:|---|
 | `0R` | C17168 | 9 | fret_led |
 | `0R11 1% 0.5W` | C407220 | 20 | connector_board |
-| `100k` | C25741 | 113 | lever_sensor, brain_board, connector_board, optical, optical_board, fret_led |
+| `100k` | C25741 | 104 | lever_sensor, brain_board, connector_board, optical, optical_board, fret_led |
 | `100k 0.1%` | C136979 | 1 | brain_board |
-| `100nF` | C307331 | 369 | lever_sensor, brain_board, connector_board, optical, optical_board, ui_board, fret_led |
+| `100nF` | C307331 | 313 | lever_sensor, brain_board, connector_board, optical, optical_board, ui_board, fret_led |
 | `100nF C0G` | C170182 | 1 | brain_board |
 | `100pF/50V` | C1546 | 1 | brain_board |
-| `100R` | C25076 | 9 | brain_board, optical, optical_board |
-| `10k` | C25744 | 107 | lever_sensor, brain_board, connector_board, optical, optical_board, ui_board |
+| `100R` | C25076 | 7 | brain_board, optical, optical_board |
+| `10k` | C25744 | 95 | lever_sensor, brain_board, connector_board, optical, optical_board, ui_board |
 | `10k 0.1%` | C190095 | 2 | brain_board |
 | `10k 0.1%` | C95204 | 2 | brain_board, connector_board |
-| `10nF C0G` | C22400107 | 81 | brain_board, optical |
+| `10nF C0G` | C22400107 | 41 | brain_board, optical |
 | `10pF` | C32949 | 20 | optical_board |
 | `10R` | C25077 | 4 | brain_board |
-| `10uF` | C15525 | 66 | brain_board, optical, optical_board |
+| `10uF` | C15525 | 51 | brain_board, optical, optical_board |
 | `10uF` | C19702 | 5 | optical_board |
-| `10uF/16V` | C15850 | 34 | brain_board, connector_board, optical, ui_board |
+| `10uF/16V` | C15850 | 28 | brain_board, connector_board, optical, ui_board |
 | `10uF/25V` | C96446 | 1 | brain_board |
-| `10uF/50V` | C13585 | 27 | brain_board, connector_board, optical, fret_led |
+| `10uF/50V` | C13585 | 26 | brain_board, connector_board, optical, fret_led |
 | `120R` | C22787 | 11 | can_tee, brain_board |
-| `120R 100mW` | C413065 | 12 | lever_sensor, connector_board |
-| `12k 1%` | C25752 | 2 | optical |
-| `12pF` | C1547 | 6 | brain_board, optical |
+| `120R 100mW` | C413065 | 11 | lever_sensor, connector_board |
+| `12k 1%` | C25752 | 1 | optical |
+| `12pF` | C1547 | 4 | brain_board, optical |
 | `13mR 1%` | C201279 | 1 | brain_board |
 | `150k` | C25755 | 2 | brain_board |
 | `15k 1%` | C25756 | 1 | brain_board |
 | `15nF` | C501821 | 1 | brain_board |
-| `15pF` | C1548 | 24 | lever_sensor, connector_board |
-| `180R 100mW` | C413069 | 20 | optical |
+| `15pF` | C1548 | 22 | lever_sensor, connector_board |
+| `180R 100mW` | C413069 | 10 | optical |
 | `18k2 1%` | C2076827 | 1 | brain_board |
-| `1k` | C11702 | 16 | brain_board, connector_board, optical, optical_board, fret_led |
+| `1k` | C11702 | 15 | brain_board, connector_board, optical, optical_board, fret_led |
 | `1k` | C21190 | 3 | brain_board, connector_board |
 | `1k2 1206` | C17891 | 1 | brain_board |
 | `1k5` | C22843 | 1 | connector_board |
-| `1M` | C26083 | 16 | lever_sensor, brain_board, connector_board |
+| `1M` | C26083 | 15 | lever_sensor, brain_board, connector_board |
 | `1N4148WT` | C917006 | 4 | brain_board |
-| `1N5819WS` | C191023 | 11 | lever_sensor |
-| `1R` | C25086 | 2 | optical |
+| `1N5819WS` | C191023 | 10 | lever_sensor |
+| `1R` | C25086 | 1 | optical |
 | `1uF` | C28323 | 1 | brain_board |
-| `1uF` | C52923 | 147 | lever_sensor, brain_board, optical, optical_board, fret_led |
+| `1uF` | C52923 | 125 | lever_sensor, brain_board, optical, optical_board, fret_led |
 | `2.2nF C0G` | C2987940 | 2 | brain_board |
-| `2.2pF` | C325452 | 40 | optical |
-| `2.2uF` | C377773 | 14 | brain_board, optical |
+| `2.2pF` | C325452 | 20 | optical |
+| `2.2uF` | C377773 | 11 | brain_board, optical |
 | `2.2uF/100V` | C92775 | 2 | brain_board |
 | `2.2uF/50V` | C913904 | 1 | brain_board |
 | `200k 1%` | C25764 | 21 | optical_board, fret_led |
@@ -61,21 +61,21 @@ A part that is not in this file is not on a board, whatever another document say
 | `22nF/50V` | C1532 | 11 | brain_board, connector_board |
 | `22pF` | C1555 | 1 | brain_board |
 | `22uF/10V` | C86295 | 3 | optical_board |
-| `22uF/16V` | C45783 | 8 | brain_board, connector_board, optical |
+| `22uF/16V` | C45783 | 6 | brain_board, connector_board, optical |
 | `22uF/25V` | C12891 | 7 | brain_board |
 | `22uF/35V` | C778721 | 2 | brain_board |
 | `22uF/50V` | C784103 | 9 | brain_board, connector_board |
 | `23k2 1%` | C25873 | 1 | brain_board |
-| `249k 1%` | C2076822 | 40 | optical |
-| `24k9 1%` | C138027 | 3 | brain_board, optical |
+| `249k 1%` | C2076822 | 20 | optical |
+| `24k9 1%` | C138027 | 2 | brain_board, optical |
 | `27k 1%` | C25771 | 1 | optical_board |
 | `2920L200/60GR` | C49326266 | 1 | brain_board |
-| `2k2` | C25879 | 18 | lever_sensor, brain_board |
+| `2k2` | C25879 | 17 | lever_sensor, brain_board |
 | `2k67 1%` | C82298 | 1 | brain_board |
 | `2k74 1%` | C33360 | 1 | brain_board |
-| `2N7002` | C8545 | 22 | lever_sensor, brain_board, connector_board |
+| `2N7002` | C8545 | 21 | lever_sensor, brain_board, connector_board |
 | `2R2` | C22939 | 2 | brain_board, optical_board |
-| `2R2` | C327251 | 11 | lever_sensor |
+| `2R2` | C327251 | 10 | lever_sensor |
 | `300k 1%` | C25774 | 20 | optical_board |
 | `30k 1%` | C25776 | 1 | optical_board |
 | `30k1 1%` | C2076806 | 2 | brain_board, connector_board |
@@ -86,24 +86,24 @@ A part that is not in this file is not on a board, whatever another document say
 | `374k 0.1%` | C861356 | 1 | brain_board |
 | `3k3` | C25890 | 9 | fret_led |
 | `3R` | C23157 | 1 | brain_board |
-| `4.7uF` | C23733 | 22 | lever_sensor, connector_board |
-| `4.7uF/10V` | C1779 | 8 | brain_board, optical |
+| `4.7uF` | C23733 | 21 | lever_sensor, connector_board |
+| `4.7uF/10V` | C1779 | 6 | brain_board, optical |
 | `4.7uF/50V` | C29823 | 1 | connector_board |
 | `4.7uF/50V` | C98192 | 9 | fret_led |
-| `470k` | C25790 | 13 | lever_sensor, brain_board, connector_board |
+| `470k` | C25790 | 12 | lever_sensor, brain_board, connector_board |
 | `470nF/25V` | C92361 | 1 | brain_board |
 | `470nF/50V` | C77572 | 1 | brain_board |
 | `470R` | C25117 | 24 | brain_board, optical_board |
 | `47k 1%` | C25792 | 20 | optical_board |
 | `499R 0.1%` | C2889161 | 2 | connector_board |
 | `49k9 1%` | C25897 | 8 | brain_board |
-| `4k7` | C25900 | 21 | brain_board, connector_board, optical, optical_board |
+| `4k7` | C25900 | 19 | brain_board, connector_board, optical, optical_board |
 | `4mR 1W` | C326588 | 2 | brain_board |
 | `4u7/10V` | C19666 | 1 | brain_board |
 | `51R/0.5W` | C6458010 | 10 | optical_board |
 | `52271-2079` | C588186 | 1 | ui_board |
 | `56k` | C25796 | 1 | brain_board |
-| `5k1` | C25905 | 6 | brain_board, optical |
+| `5k1` | C25905 | 4 | brain_board, optical |
 | `649k 0.1%` | C5266147 | 1 | brain_board |
 | `68k1 1%` | C11537 | 1 | brain_board |
 | `68R` | C163455 | 4 | brain_board |
@@ -113,43 +113,43 @@ A part that is not in this file is not on a board, whatever another document say
 | `825R 1%` | C270580 | 1 | brain_board |
 | `8k2 1%` | C25924 | 1 | optical_board |
 | `900k 0.1%` | C871499 | 1 | brain_board |
-| `9k09 1%` | C11549 | 3 | optical, optical_board |
+| `9k09 1%` | C11549 | 2 | optical, optical_board |
 | `A127M05-0B30P51-H10A40` | C41427104 | 2 | brain_board, connector_board |
 | `ACM2012-900-2P-T002` | C55213549 | 2 | brain_board |
 | `ACM90V-701-2PL-TL00` | C87510 | 2 | brain_board |
 | `AD8402ARZ10` | C578716 | 1 | brain_board |
-| `AO3400A` | C20917 | 13 | brain_board, optical, optical_board |
-| `AO3401A` | C15127 | 25 | lever_sensor, connector_board, optical |
-| `AP2112K-3.3TRG1` | C51118 | 12 | lever_sensor, brain_board |
-| `AP2114H-3.3TRG1` | C150716 | 3 | brain_board, optical |
+| `AO3400A` | C20917 | 12 | brain_board, optical, optical_board |
+| `AO3401A` | C15127 | 22 | lever_sensor, connector_board, optical |
+| `AP2112K-3.3TRG1` | C51118 | 11 | lever_sensor, brain_board |
+| `AP2114H-3.3TRG1` | C150716 | 2 | brain_board, optical |
 | `AP7361C-Y5-13` | C507885 | 1 | optical_board |
 | `APS1513M100F` | C49261410 | 1 | brain_board |
 | `B0509S-1WR3` | C5369463 | 1 | brain_board |
-| `B4B-XH-A` | C144395 | 2 | optical |
+| `B4B-XH-A` | C144395 | 1 | optical |
 | `B5819W` | C8598 | 1 | connector_board |
 | `BAT54A` | C181199 | 1 | connector_board |
 | `BAT54WS` | C124205 | 3 | brain_board |
 | `BAV70` | C68978 | 5 | connector_board |
-| `BLM18KG601SN1D` | C85833 | 2 | optical |
+| `BLM18KG601SN1D` | C85833 | 1 | optical |
 | `BSS138-7-F` | C40912 | 3 | brain_board |
 | `BZT52C12T-7` | C507911 | 3 | brain_board |
-| `CH32V203C8T6` | C3001172 | 12 | lever_sensor, connector_board |
-| `CH334F` | C5187527 | 2 | optical |
+| `CH32V203C8T6` | C3001172 | 11 | lever_sensor, connector_board |
+| `CH334F` | C5187527 | 1 | optical |
 | `CH334P` | C5373042 | 1 | brain_board |
-| `CH340C` | C84681 | 2 | optical |
-| `CJO05-240003320B30` | C712738 | 2 | optical |
+| `CH340C` | C84681 | 1 | optical |
+| `CJO05-240003320B30` | C712738 | 1 | optical |
 | `CRCW251210R0FKEGHP` | C2073542 | 4 | connector_board |
 | `DB2ERC-2.54-2P-GN` | C2927503 | 1 | brain_board |
-| `DB2ERC-2.54-4P-GN` | C2927505 | 36 | lever_sensor, connector_board |
+| `DB2ERC-2.54-4P-GN` | C2927505 | 34 | lever_sensor, connector_board |
 | `DF40C-100DS-0.4V(51)` | C597931 | 2 | brain_board |
 | `DMG1012T-7` | C20512 | 20 | optical_board |
 | `DMN2300UFB4-7B` | C154728 | 1 | optical_board |
 | `DMP4015SPS-13` | C155290 | 2 | brain_board |
 | `DSHP01TSGER` | C3293141 | 10 | can_tee |
-| `DSS16` | C7467023 | 2 | optical |
+| `DSS16` | C7467023 | 1 | optical |
 | `ESD5B5.0ST1G` | C93623 | 4 | connector_board |
 | `FNR3015S470MT` | C167766 | 1 | connector_board |
-| `FRC2512F1R20TS` | C2960682 | 3 | brain_board, optical |
+| `FRC2512F1R20TS` | C2960682 | 2 | brain_board, optical |
 | `FXL0630-4R7-M` | C167220 | 2 | brain_board |
 | `G6K-2F-Y-DC5` | C47190 | 1 | brain_board |
 | `INA226AIDGSR` | C49851 | 1 | brain_board |
@@ -159,16 +159,16 @@ A part that is not in this file is not on a board, whatever another document say
 | `JFC1206-1200FS` | C136345 | 1 | fret_led |
 | `JFC1206-1300FS` | C136347 | 1 | brain_board |
 | `JFC1206-1400FS` | C136349 | 1 | brain_board |
-| `LESD5L5.0CT1G` | C5274293 | 28 | lever_sensor, brain_board, connector_board |
+| `LESD5L5.0CT1G` | C5274293 | 26 | lever_sensor, brain_board, connector_board |
 | `LM5122MHX/NOPB` | C77241 | 1 | brain_board |
 | `LM74700QDBVRQ1` | C2941042 | 3 | brain_board |
 | `LMR16006XDDCR` | C87080 | 1 | connector_board |
 | `LMR33630BDDAR` | C544370 | 1 | fret_led |
-| `LMR33630BRNXR` | C2071384 | 2 | optical |
+| `LMR33630BRNXR` | C2071384 | 1 | optical |
 | `LMR33640DDDAR` | C1852154 | 1 | brain_board |
-| `LMV331IDBVR` | C34731 | 12 | lever_sensor, connector_board |
+| `LMV331IDBVR` | C34731 | 11 | lever_sensor, connector_board |
 | `LP2985-50DBVR` | C74511 | 1 | brain_board |
-| `LTE-C9901` | C2683614 | 20 | optical |
+| `LTE-C9901` | C2683614 | 10 | optical |
 | `MA50V220M10x10` | C46550473 | 2 | connector_board |
 | `MA50V330M10X12` | C53120968 | 2 | brain_board |
 | `MCP4725A0T-E/CH` | C144198 | 1 | optical_board |
@@ -177,13 +177,13 @@ A part that is not in this file is not on a board, whatever another document say
 | `PB-22E85-S-5.7C-C-W` | C22462024 | 1 | ui_board |
 | `PCM1808PWR` | C55513 | 1 | brain_board |
 | `PCM5102APWR` | C107671 | 1 | brain_board |
-| `PD15-22B/TR8` | C161211 | 40 | optical |
+| `PD15-22B/TR8` | C161211 | 20 | optical |
 | `PESD2USB5UX` | C3709087 | 3 | brain_board |
 | `PTCFW-H22A-005` | C54829820 | 2 | brain_board |
 | `PZ1.27-2x10P TP` | C41376042 | 2 | brain_board, optical_board |
 | `PZ1.27-2x8P` | C22438114 | 1 | ui_board |
 | `PZ1.27-2x8P ZZ` | C22438123 | 1 | brain_board |
-| `RK73B3ATTE2R0J` | C5139521 | 2 | optical |
+| `RK73B3ATTE2R0J` | C5139521 | 1 | optical |
 | `RKJXT1F42001` | C160841 | 1 | ui_board |
 | `S4B-XH-A` | C157925 | 10 | can_tee |
 | `S4B-XH-SM4-TB` | C161861 | 1 | fret_led |
@@ -198,39 +198,39 @@ A part that is not in this file is not on a board, whatever another document say
 | `SN74LVC2G06DBVR` | C402162 | 1 | brain_board |
 | `SQD50P06-15L` | C3281500 | 2 | brain_board, connector_board |
 | `SS34` | C8678 | 3 | brain_board |
-| `STM32H743IIT6` | C89597 | 3 | brain_board, optical |
+| `STM32H743IIT6` | C89597 | 2 | brain_board, optical |
 | `STUSB4500QTR` | C2678061 | 2 | brain_board |
 | `SWPA5040S4R7MT` | C48496 | 1 | fret_led |
-| `TAXM12M4RFBCCT2T` | C133337 | 2 | optical |
-| `TAXM25M4RDBCCT2T` | C403946 | 3 | brain_board, optical |
-| `TAXM8M4RFDCET2T` | C403948 | 12 | lever_sensor, connector_board |
+| `TAXM12M4RFBCCT2T` | C133337 | 1 | optical |
+| `TAXM25M4RDBCCT2T` | C403946 | 2 | brain_board, optical |
+| `TAXM8M4RFDCET2T` | C403948 | 11 | lever_sensor, connector_board |
 | `TCA9543APWR` | C2653307 | 1 | optical_board |
-| `TCAN3413DR` | C22433320 | 13 | lever_sensor, brain_board, connector_board |
+| `TCAN3413DR` | C22433320 | 12 | lever_sensor, brain_board, connector_board |
 | `TL431BIDBZR` | C41283 | 1 | connector_board |
 | `TLC5971RGER` | C543004 | 9 | fret_led |
-| `TLE5012BE1000` | C123083 | 11 | lever_sensor |
-| `TLV320ADC3140IRTWT` | C1852021 | 10 | optical |
+| `TLE5012BE1000` | C123083 | 10 | lever_sensor |
+| `TLV320ADC3140IRTWT` | C1852021 | 5 | optical |
 | `TLV320ADC5140IRTWR` | C2876368 | 5 | optical_board |
 | `TLV6700DDCR` | C2868382 | 1 | brain_board |
-| `TLV9061IDBVR` | C398358 | 7 | brain_board, optical, optical_board |
-| `TLV9062IDGKR` | C398356 | 30 | optical, optical_board |
+| `TLV9061IDBVR` | C398358 | 6 | brain_board, optical, optical_board |
+| `TLV9062IDGKR` | C398356 | 20 | optical, optical_board |
 | `TMC2209-LA-T` | C2150710 | 10 | connector_board |
 | `TPD1E10B06DYARQ1` | C3013901 | 2 | brain_board |
 | `TPS22918DBVR` | C131941 | 2 | brain_board |
 | `TPS2553DBVR` | C55266 | 4 | brain_board |
 | `TPS259470ARPWR` | C3662799 | 2 | brain_board |
 | `TPS552892QWRYQRQ1` | C22375748 | 1 | brain_board |
-| `TPS7A2033PDBVR` | C2862740 | 4 | optical, optical_board |
-| `TS3USB221ARSER` | C128396 | 15 | lever_sensor, brain_board, connector_board |
+| `TPS7A2033PDBVR` | C2862740 | 3 | optical, optical_board |
+| `TS3USB221ARSER` | C128396 | 14 | lever_sensor, brain_board, connector_board |
 | `TS3USB221RSER` | C130085 | 3 | brain_board |
 | `TS5A3159DCKR` | C46388 | 1 | brain_board |
 | `TUSB321RWBR` | C139392 | 1 | brain_board |
-| `TYPE-C-31-M-12` | C165948 | 3 | brain_board, optical |
-| `USB3300-EZK-TR` | C108383 | 2 | optical |
-| `USBLC6-2SC6` | C7519 | 3 | brain_board, optical |
+| `TYPE-C-31-M-12` | C165948 | 2 | brain_board, optical |
+| `USB3300-EZK-TR` | C108383 | 1 | optical |
+| `USBLC6-2SC6` | C7519 | 2 | brain_board, optical |
 | `VEMD8081` | C3001848 | 20 | optical_board |
 | `VSMB2000X01` | C5137034 | 10 | optical_board |
-| `WPN4020H4R7MT` | C98363 | 2 | optical |
+| `WPN4020H4R7MT` | C98363 | 1 | optical |
 | `WSD40120DN56G` | C507088 | 5 | brain_board |
 | `X322512MOB4SI` | C70565 | 1 | brain_board |
 | `XL-5050RGBW` | C7371891 | 100 | fret_led |
@@ -249,7 +249,7 @@ A part that is not in this file is not on a board, whatever another document say
 
 ## `lever_sensor`
 
-11 per instrument. 45 placed part(s) in 24 line(s); 4 pad(s) and jumper(s) that are copper, not parts.
+10 per instrument. 45 placed part(s) in 24 line(s); 4 pad(s) and jumper(s) that are copper, not parts.
 
 | Qty | Designators | Part or value | Package | LCSC |
 |--:|---|---|---|---|
@@ -630,61 +630,3 @@ A part that is not in this file is not on a board, whatever another document say
 | 9 | R41-R49 | `0R` | R_0402_1005Metric | C17168 |
 | 9 | U1-U9 | `TLC5971RGER` | Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm | C543004 |
 | 1 | U10 | `LMR33630BDDAR` | Texas_DDA0008_HSOP-8-1EP_3.9x4.9mm_P1.27mm | C544370 |
-
-## `optical`
-
-1 per instrument. 275 placed part(s) in 51 line(s); 12 pad(s) and jumper(s) that are copper, not parts.
-
-| Qty | Designators | Part or value | Package | LCSC |
-|--:|---|---|---|---|
-| 43 | C100-C110, C115-C119, C121, C125, C128, C129, C135-C139, C141-C145, C163, C180, C183, Cd1-Cd10 | `100nF` | C_0402_1005Metric | C307331 |
-| 20 | C111, C114, C140, C166, C182, Cs11, Cs15, Cs19, Cs21, Cs25, Cs29, Cs31, Cs35, Cs39, Cs41, Cs45, Cs49, Cs51, Cs55, Cs59 | `1uF` | C_0402_1005Metric | C52923 |
-| 3 | C112, C113, C130 | `2.2uF` | C_0805_2012Metric | C377773 |
-| 2 | C120, C122 | `4.7uF` | C_0805_2012Metric | C1779 |
-| 2 | C123, C124 | `12pF` | C_0402_1005Metric | C1547 |
-| 5 | C131-C134, C181 | `10uF` | C_0805_2012Metric | C15850 |
-| 1 | C160 | `10uF/50V` | C_1206_3216Metric | C13585 |
-| 2 | C161, C165 | `100nF/50V` | C_0402_1005Metric | C307331 |
-| 2 | C162, C167 | `22uF/16V` | C_0805_2012Metric | C45783 |
-| 1 | C164 | `10uF/16V` | C_0805_2012Metric | C15850 |
-| 20 | Cf1A, Cf1B, Cf2A, Cf2B, Cf3A, Cf3B, Cf4A, Cf4B, Cf5A, Cf5B, Cf6A, Cf6B, Cf7A, Cf7B, Cf8A, Cf8B, Cf9A, Cf9B, Cf10A, Cf10B | `2.2pF` | C_0402_1005Metric | C325452 |
-| 40 | Ci11-Ci14, Ci21-Ci24, Ci31-Ci34, Ci41-Ci44, Ci51-Ci54, Cm11-Cm14, Cm21-Cm24, Cm31-Cm34, Cm41-Cm44, Cm51-Cm54 | `10nF C0G` | C_0402_1005Metric | C22400107 |
-| 15 | Cs13, Cs16, Cs18, Cs23, Cs26, Cs28, Cs33, Cs36, Cs38, Cs43, Cs46, Cs48, Cs53, Cs56, Cs58 | `10uF` | C_0402_1005Metric | C15525 |
-| 10 | D1-D10 | `LTE-C9901` | LED_0603_1608Metric | C2683614 |
-| 1 | D11 | `DSS16` | D_SOD-123 | C7467023 |
-| 1 | FB1 | `BLM18KG601SN1D` | L_0603_1608Metric | C85833 |
-| 1 | J1 | `TYPE-C-31-M-12` | USB_C_Receptacle_HRO_TYPE-C-31-M-12 | C165948 |
-| 1 | J2 | `B4B-XH-A` | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | C144395 |
-| 1 | L1 | `WPN4020H4R7MT` | L_Sunlord_SWPA4030S | C98363 |
-| 20 | PD1A, PD1B, PD2A, PD2B, PD3A, PD3B, PD4A, PD4B, PD5A, PD5B, PD6A, PD6B, PD7A, PD7B, PD8A, PD8B, PD9A, PD9B, PD10A, PD10B | `PD15-22B/TR8` | Everlight_PD15-22B | C161211 |
-| 1 | Q1 | `AO3400A` | SOT-23 | C20917 |
-| 1 | Q2 | `AO3401A` | SOT-23 | C15127 |
-| 10 | R1-R10 | `180R 100mW` | R_0402_1005Metric | C413069 |
-| 9 | R30, R31, R39, R52, Rs11, Rs21, Rs31, Rs41, Rs51 | `10k` | R_0402_1005Metric | C25744 |
-| 2 | R32, R33 | `5k1` | R_0402_1005Metric | C25905 |
-| 1 | R34 | `9k09 1%` | R_0402_1005Metric | C11549 |
-| 1 | R35 | `1k 1%` | R_0402_1005Metric | C11702 |
-| 2 | R36, R42 | `100R` | R_0402_1005Metric | C25076 |
-| 1 | R37 | `12k 1%` | R_0402_1005Metric | C25752 |
-| 2 | R38, R53 | `100k` | R_0402_1005Metric | C25741 |
-| 1 | R40 | `100k 1%` | R_0402_1005Metric | C25741 |
-| 1 | R41 | `24k9 1%` | R_0402_1005Metric | C138027 |
-| 1 | R43 | `1R` | R_0402_1005Metric | C25086 |
-| 1 | R44 | `RK73B3ATTE2R0J` | R_2512_6332Metric | C5139521 |
-| 2 | R50, R51 | `4k7` | R_0402_1005Metric | C25900 |
-| 1 | R54 | `FRC2512F1R20TS` | R_2512_6332Metric | C2960682 |
-| 20 | Rf1A, Rf1B, Rf2A, Rf2B, Rf3A, Rf3B, Rf4A, Rf4B, Rf5A, Rf5B, Rf6A, Rf6B, Rf7A, Rf7B, Rf8A, Rf8B, Rf9A, Rf9B, Rf10A, Rf10B | `249k 1%` | R_0402_1005Metric | C2076822 |
-| 1 | U6 | `STM32H743IIT6` | LQFP-176_24x24mm_P0.5mm | C89597 |
-| 1 | U7 | `USB3300-EZK-TR` | QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm | C108383 |
-| 1 | U8 | `AP2114H-3.3TRG1` | SOT-223-3_TabPin2 | C150716 |
-| 1 | U9 | `TPS7A2033PDBVR` | SOT-23-5 | C2862740 |
-| 1 | U10 | `USBLC6-2SC6` | SOT-23-6 | C7519 |
-| 1 | U11 | `TLV9061IDBVR` | SOT-23-5 | C398358 |
-| 1 | U13 | `LMR33630BRNXR` | Texas_RNX0012_VQFN-HR-12_2x3mm_P0.5mm | C2071384 |
-| 5 | U14-U18 | `TLV320ADC3140IRTWT` | Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm | C1852021 |
-| 10 | U21-U30 | `TLV9062IDGKR` | VSSOP-8_3x3mm_P0.65mm | C398356 |
-| 1 | U31 | `CH334F` | HVQFN-24-1EP_4x4mm_P0.5mm_EP2.5x2.5mm | C5187527 |
-| 1 | U32 | `CH340C` | SOIC-16_3.9x9.9mm_P1.27mm | C84681 |
-| 1 | Y1 | `TAXM25M4RDBCCT2T` | Crystal_SMD_3225-4Pin_3.2x2.5mm | C403946 |
-| 1 | Y2 | `CJO05-240003320B30` | Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm | C712738 |
-| 1 | Y3 | `TAXM12M4RFBCCT2T` | Crystal_SMD_3225-4Pin_3.2x2.5mm | C133337 |

@@ -184,9 +184,12 @@ def main(argv):
         hard.append("docs/order-parts.md is stale: run tools/order_list.py")
     try:
         import bom_check
-        for board, des, part, code, val, line in bom_check.check()[0]:
+        rows_bad, rows_seen = bom_check.check()[:2]
+        for board, des, part, code, val, line in rows_bad:
             hard.append("BOM.md:%d %s says %s %s, %s places %s"
                         % (line, des, part, code, board, val))
+        if not rows_seen:
+            soft.append("bom_check had nothing to check: no BOM.md row names a designator of a built package")
     except Exception as exc:
         soft.append("bom_check did not run (fab packages not built here?): %r" % (exc,))
 

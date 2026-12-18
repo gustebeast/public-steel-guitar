@@ -146,6 +146,12 @@ def main(argv=None):
     p.add_argument("--keep", type=int, default=5)
     p.add_argument("--yes", action="store_true", help="do not ask")
     o = a.parse_args(argv)
+    if o.cmd == "run":
+        # REMAINDER takes everything after the module's name, our own flags with it: `run rampsweep
+        # --bg` ran attached and handed --bg to the module (2026-12-17). Ours are taken back out
+        # of what leads the remainder; after a `--` everything is the module's.
+        while o.args and o.args[0] in ("--bg", "--keep-phone"):
+            setattr(o, o.args.pop(0)[2:].replace("-", "_"), True)
 
     if o.cmd == "push":
         print(push())

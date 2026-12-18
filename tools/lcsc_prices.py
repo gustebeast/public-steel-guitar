@@ -159,7 +159,9 @@ def design_netlists():
     eight-way headers an instrument where the design has 21, and prices written into
     prices.json for boards nobody will build. Which boards exist is fab.py's list."""
     src = io.open(os.path.join(ROOT, "elec", "fab.py"), encoding="utf-8").read()
-    body = src[src.index("BOARDS = ("):src.index("# ── SOURCING")]
+    # the tuple itself, not the comments under it: one of them says "optical" in quotes, and the
+    # pickup's R1 was walked twice (2026-12-17)
+    body = re.search(r"^BOARDS = \((.*?)\)", src, re.S | re.M).group(1)
     out = []
     for name in re.findall(r'"([a-z0-9_]+)"', body):
         path = os.path.join(ROOT, "elec", "out", name + ".net")
@@ -169,10 +171,21 @@ def design_netlists():
     return out
 
 
+# Boards fab.BOARDS keeps that no instrument carries: the same two tools/cost.py leaves out, for the
+# reasons written there (the pickup's R1, and the servo bench's bus tee). Demand, price breaks and the
+# housing / crimp counts walked them too until 2026-12-17, so a run put back the counts corrected by
+# hand in prices.json on 2026-12-13 ("132 -> 4", "came from can_tee").
+NOT_IN_INSTRUMENT = ("optical", "can_tee")
+
+
+def instrument_netlists():
+    return [p for p in design_netlists() if os.path.basename(p)[:-4] not in NOT_IN_INSTRUMENT]
+
+
 def mating_halves():
     """{LCSC code -> pieces in a ten-instrument order} for housings and crimps."""
     need = collections.Counter()
-    for path in design_netlists():
+    for path in instrument_netlists():
         board = os.path.basename(path)[:-4]
         n = board_qty(board)
         if n is None:
@@ -200,7 +213,7 @@ def collect():
     demand = collections.Counter()
     used = collections.defaultdict(list)
     unpriceable = collections.Counter()
-    for path in design_netlists():
+    for path in instrument_netlists():
         board = os.path.basename(path)[:-4]
         n = board_qty(board)
         if n is None:

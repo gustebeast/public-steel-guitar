@@ -128,12 +128,12 @@ def main() -> int:
     man = json.loads((cache / S.MANIFEST).read_text())
     print("model: build #%s (%s)" % (man["build"], man["commit"][:8]))
     names = [n for n in man["parts"] if not _NOT_OBSTACLE.search(n)]
-    parts = []
+    parts, unread, failed = [], [], []
     for n in names:
         try:
             parts.append((n, S.read_brep(cache / (n + ".brep"))))
-        except Exception:
-            pass
+        except Exception:                          # noqa: BLE001 -- counted: a part not read is a part cables cross
+            unread.append(n)
     ends = _ends()
     out, wire = {}, {22: 0.0, 26: 0.0}
     for name, (a, b, kind, cond, note) in ends.items():
@@ -142,6 +142,7 @@ def main() -> int:
         except Exception as e:                     # noqa: BLE001 -- say so, keep the others
             L, pts = None, []
             print("  %-28s NO ROUTE (%s): %s" % (name, type(e).__name__, e))
+            failed.append(name)
             continue
         L += IN_SLOT.get(name, 0.0)               # ribbon inside a part the router cannot enter
         if kind == "ribbon":
@@ -156,6 +157,17 @@ def main() -> int:
             out[name] = {"taut_mm": round(L, 1), "cut_mm": round(cut), "wires": cond, "note": note}
             print("  %-28s taut %6.1f  cut  %4.0f mm x %s   (%s)" % (name, L, cut, cond, note))
     print("hook-up wire: " + ", ".join("%d AWG %.2f m" % (g, m / 1000.0) for g, m in wire.items()))
+    short = [n for n, r in out.items() if "stock_in" in r and r["stock_in"] is None]
+    if unread or failed or short:
+        # (2026-12-17: these were dropped without a word, the file written and 0 returned; BOM.md and
+        # brain_board.py quote that file)
+        for what, names_ in (("part(s) of the model not read, so cables were free to cross them", unread),
+                             ("run(s) with no route", failed),
+                             ("ribbon(s) longer than every stock length", short)):
+            if names_:
+                print("!! %d %s: %s" % (len(names_), what, ", ".join(names_[:12])))
+        print("elec/harness_runs.json NOT written")
+        return 1
     res = REPO / "elec" / "harness_runs.json"
     res.write_text(json.dumps({"build": man["build"], "commit": man["commit"], "cut_slack": CUT_SLACK,
                                "end_allow_mm": END_ALLOW, "runs": out,

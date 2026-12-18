@@ -387,7 +387,7 @@ def main(argv=None):
     stencil = float(prices["boards"]["assembly_stencil_usd"])
     designs = 0
     for board, geom in sorted(geoms.items()):
-        if board in ("optical", "can_tee"):
+        if board in ("optical", "can_tee"):          # = tools/lcsc_prices.py NOT_IN_INSTRUMENT
             # NOT IN THE BOM'S INSTRUMENT (bronner 2026-12-09, cost pass). "optical" is the pickup's R1,
             # superseded by optical_board (fab.BOARDS keeps it "as the record"); both were being priced,
             # about $73 an instrument twice over. can_tee is the SERVO42D bench's bus tee: the BOM's

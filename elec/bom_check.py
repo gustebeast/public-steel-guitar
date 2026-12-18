@@ -103,6 +103,12 @@ def check(bom_path=None):
 def main():
     bad, seen, nrows = check()
     print("BOM.md: %d designator row(s); %d matched against a built board" % (nrows, seen))
+    if not seen:
+        # (2026-12-17: this printed "every row names the part..." on nothing. BOM.md's part tables
+        # come from elec/prices.json now and carry no row per designator, so there is nothing to hold
+        # against a package; elec/bom_audit.py and tools/order_list.py are the checks that bite)
+        print("NOTHING CHECKED: no row of BOM.md names a designator of a built package (elec/out/fab/*.zip)")
+        return 0
     if not bad:
         print("every row names the part its board actually places")
         return 0
