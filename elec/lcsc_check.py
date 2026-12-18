@@ -165,6 +165,7 @@ def check_passives(low_stock=2000):
                 seen[code] = lookup_full(code)
             except Exception as e:
                 print("  %-12s %-6s %-10s -> lookup failed: %r" % (value, want_pkg, code, e))
+                UNREAD.append(code)
                 continue
             time.sleep(0.15)
         c = seen[code]
@@ -274,6 +275,7 @@ def check_connectors(boards=None):
                     seen[code] = lookup_full(code)
                 except Exception as e:
                     print("  %s %s %s -> lookup failed: %r" % (b, ref.group(1), code, e))
+                    UNREAD.append(code)
                     seen[code] = None
                 time.sleep(0.15)
             rec = seen[code]
@@ -303,6 +305,11 @@ def check_connectors(boards=None):
     return bad
 
 
+UNREAD = []      # codes whose lookup failed: NOT checked. A dead network must not read as a pass
+                 # (2026-12-17: it did; every failure was printed and skipped, and the run ended
+                 # "every code points at the part it claims", exit 0)
+
+
 def main(low_stock=200):
     src = io.open(os.path.join(HERE, "fab.py"), encoding="utf-8").read()
     body = re.search(r"^LCSC = \{(.*?)^\}", src, re.S | re.M).group(1)
@@ -313,6 +320,7 @@ def main(low_stock=200):
             got, stock = lookup(code)
         except Exception as e:                      # the API is not ours; say so
             print("  %-22s %-10s -> lookup failed: %r" % (mpn, code, e))
+            UNREAD.append(code)
             continue
         if got is None:
             bad.append((mpn, code, "NOT IN THE CATALOGUE"))
@@ -324,7 +332,7 @@ def main(low_stock=200):
         if stock is not None and stock < low_stock:
             thin.append((mpn, code, stock))
         time.sleep(0.15)
-    print("%d code(s) checked" % len(pairs))
+    print("%d code(s) asked for" % len(pairs))
     bad += [(v + " @ " + f, c, why) for v, f, c, why in check_passives()]
     bad += [("%s %s %s" % (b, r, v), c, why) for b, r, v, c, why in check_connectors()]
     if thin:
@@ -358,6 +366,10 @@ def main(low_stock=200):
         for mpn, code, got in bad:
             print("   %-22s %-10s -> %s" % (mpn, code, got))
         return 1
+    if UNREAD:
+        print("\n*** %d LOOKUP(S) FAILED, THOSE CODES ARE NOT CHECKED: %s ***"
+              % (len(UNREAD), " ".join(sorted(set(UNREAD)))))
+        return 2
     print("\nevery code points at the part it claims")
     return 0
 

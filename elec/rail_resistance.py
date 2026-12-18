@@ -14,7 +14,9 @@ or a plane and is listed, not failed. 1 oz outer / 0.5 oz inner copper assumed.
 """
 import pcbnew,sys,heapq,collections,math
 b=pcbnew.LoadBoard(sys.argv[1]); net=sys.argv[2]; src=sys.argv[3]; M=pcbnew.ToMM
-RS={"F.Cu":0.5e-3,"B.Cu":0.5e-3,"In1.Cu":1.0e-3,"In2.Cu":1.0e-3}   # ohm/sq: 1 oz outer, 0.5 oz inner
+# ohm/sq: 1 oz outer, 0.5 oz inner, for every copper layer THIS board has (four were typed in
+# here; the brain and optical boards have six, and the first In3 track was a KeyError)
+RS={b.GetLayerName(L):(0.5e-3 if b.GetLayerName(L) in ("F.Cu","B.Cu") else 1.0e-3) for L in b.GetEnabledLayers().CuStack()}
 G=collections.defaultdict(list)
 def e(a,c,r): G[a].append((c,r)); G[c].append((a,r))
 R=lambda v:(round(M(v.x),2),round(M(v.y),2))

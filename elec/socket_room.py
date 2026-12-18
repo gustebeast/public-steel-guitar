@@ -58,8 +58,8 @@ def sockets(g):
 
 def check(board):
     path = os.path.join(HERE, "geom", board + ".geom.json")
-    if not os.path.exists(path):
-        return []
+    if not os.path.exists(path):         # (returned [] until 2026-12-17: a mistyped board read as clean)
+        return ["%s: no %s, nothing checked" % (board, os.path.relpath(path, os.path.dirname(HERE)))]
     g = json.load(open(path, encoding="utf-8"))
     bad = []
     for j, n, (sx0, sx1, sy0, sy1) in sockets(g):

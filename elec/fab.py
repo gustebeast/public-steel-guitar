@@ -560,8 +560,8 @@ PART_NOTES = {
                "preview the four separate leads (source, source, source, gate) belong on the four "
                "small lands and the pin-1 dot on our pad 1. Uncorrected on 2026-11-30 they "
                "previewed a quarter turn out.",
-    "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
-    "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ("+") and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
+    "C12624": "the KENTO 0603 green LED (KT-0603G)'s own drawing (p.2) numbers its ANODE pin 1 ('+') and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
+    "C2286": "the KENTO 0603 red LED (KT-0603R)'s own drawing (p.2) numbers its ANODE pin 1 ('+') and marks the CATHODE, pin 2, with the green corner and the bar; our footprints are KiCad's LED_0603_1608Metric, where pad 1 is the CATHODE (the silk bar). The two numberings are opposite, so in the placement preview the part's green cathode corner belongs on pad 1, the silk-bar end -- never pin 1 on pad 1. Brain board: D18 cathode on GND, D218 cathode on CM5_LED_nACT (brain manual review M2, 2026-11-29).",
     "C578716": "the gain pot, an Extended part. Seen on the order page 2026-10-08: "
                "matched and ticked under Economic, no prompt for Standard. In the preview "
                "it sits on its pads with the pin-1 dot at the south-west "
@@ -621,7 +621,7 @@ def _check_bom_md(names):
     try:
         import bom_check
         import part_totals
-        bad = bom_check.check()[0]
+        bad, rows_seen = bom_check.check()[:2]
         per = part_totals.totals()[0]
         bom_txt = open(os.path.join(os.path.dirname(HERE), "BOM.md"),
                        encoding="utf-8").read()
@@ -632,9 +632,12 @@ def _check_bom_md(names):
         return
     if not bad and not unlisted:
         print()
-        print("BOM.md agrees with the packages: every designator row names the part its "
-              "board places,")
-        print("  and every sourced part is named.")
+        if rows_seen:
+            print("BOM.md agrees with the packages: every designator row names the part its "
+                  "board places,")
+            print("  and every sourced part is named.")
+        else:                               # no row to hold against a package: say only what was checked
+            print("BOM.md names every sourced part (it has no row per designator to check).")
         return
     print()
     print("!! BOM.md DISAGREES WITH THE BOARDS -- the packages are fine, the document "
