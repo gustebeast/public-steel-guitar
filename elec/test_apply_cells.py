@@ -6,6 +6,8 @@
      dropped / unbound / released); the net neighbour within ESC_MM and a part bound to the
      anchor's region are released once, the far net neighbour never
   1  a member held as mate / mechanical / user / physical -> SystemExit naming it
+  1b a member held "physical" at its own cell seat, off a held anchor -> kept, still bound to
+     its region; held anywhere else -> SystemExit
   2  brain_board.intent.json is current: apply_cells --check exits 0
   3  (with the two paths) every cell in apply_cells.CELLS: check() finds no overlap and no
      broken hard rule
@@ -59,6 +61,21 @@ for cls in ("mate", "mechanical", "user", "physical"):
     except SystemExit as e:
         if "C1" not in str(e):
             bad.append("1: the stop does not name C1: %s" % e)
+
+# a member held "physical" at the very seat the cell gives it off a held anchor: kept, and kept
+# bound to its region; the same hold 1 mm off stops the tool (U1 at (10, 10) turned 90: C1 at (10, 12))
+ANCH = dict(kind="fixed", ref="U1", xy=[10.0, 10.0], rot=90.0, hold="physical", why="declared copper")
+for xy, fits in (([10.0, 12.0], True), ([11.0, 12.0], False)):
+    mem = dict(kind="fixed", ref="C1", xy=xy, rot=90.0, hold="physical", why="vias at its pin")
+    try:
+        got, _ = AC.apply([ANCH, mem] + RULES[2:], cell, NETS)
+        if not fits:
+            bad.append("1b: a member held 1 mm off its cell seat did not stop the tool")
+        elif mem not in got or "C1" not in next(r for r in got if r.get("region") == "r")["refs"]:
+            bad.append("1b: a member held at its cell seat lost its hold or its region")
+    except SystemExit as e:
+        if fits:
+            bad.append("1b: a member held at its cell seat stopped the tool: %s" % e)
 
 rc = subprocess.run([sys.executable, os.path.join(HERE, "apply_cells.py"), "--check"], capture_output=True).returncode
 if rc:

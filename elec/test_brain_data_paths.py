@@ -28,30 +28,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from kept_read import load  # noqa: E402
 from harness import OPT_RIBBON, UI_RIBBON                                    # noqa: E402
 
 BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "kept", "brain_board.kicad_pcb")
 FAILS = []
-
-
-def load(path):
-    """{(ref, pad): net}, {ref: value} from the board file."""
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
-    pin, val = {}, {}
-    for blk in text.split("\n\t(footprint ")[1:]:
-        ref = re.search(r'\(property "Reference" "([^"]+)"', blk)
-        if not ref:
-            continue
-        ref = ref.group(1)
-        v = re.search(r'\(property "Value" "([^"]*)"', blk)
-        val[ref] = v.group(1) if v else ""
-        for pad in blk.split("\n\t\t(pad ")[1:]:
-            num = re.match(r'"([^"]*)"', pad)
-            net = re.search(r'\(net (?:\d+ )?"([^"]*)"\)', pad)
-            if num and net and num.group(1):
-                pin[(ref, num.group(1))] = net.group(1)
-    return pin, val
 
 
 PIN, VAL = load(BOARD)

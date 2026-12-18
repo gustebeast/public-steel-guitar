@@ -1,4 +1,4 @@
-import sys, pcbnew, math
+import sys, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM; MM=pcbnew.FromMM
 conn = b.GetConnectivity()
 zs=[z for z in b.Zones() if z.GetNetname()=="GND"]

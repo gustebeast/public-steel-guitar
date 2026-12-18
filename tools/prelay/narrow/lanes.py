@@ -1,5 +1,5 @@
 """lanes.py <cu> [ylo yhi]: x positions where a straight 0.15 track along Y clears everything, per inner layer"""
-import json,sys,math
+import json,sys
 d=json.load(open(sys.argv[1])); C=2.37; ylo,yhi=(float(sys.argv[2]),float(sys.argv[3])) if len(sys.argv)>3 else (-9.4,9.4)
 CL=0.2; W=0.15
 def free(lay,x):

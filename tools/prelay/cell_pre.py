@@ -6,7 +6,7 @@ Read off the pads (cudump.py), so it follows tools/prelay/narrow_place.py's plac
   * a via 0.65 beyond the outer pad of every capacitor in the converters' rows (signal or ground);
   * each emitter's cathode: a via beside its lead pad, under the photodiode's body on top (the only site: the
     converter or the next string's lands take every other one), for the track to its switch."""
-import json, sys, re
+import json, sys
 d = json.load(open(sys.argv[1]))
 P = {}
 for p in d["pads"]:

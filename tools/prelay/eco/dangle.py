@@ -1,7 +1,7 @@
 """dangle.py <board.kicad_pcb> <finish.drc.json>: what each dangling track / via warning is.
 For a track: its layer, length, and for each end what copper of its net lies there (pad / via / track / nothing).
 For a via: the layers on which a track or pad of its net touches it."""
-import sys, json, re, math, pcbnew
+import sys, json, re, pcbnew
 b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM
 d = json.load(open(sys.argv[2], encoding="utf-8"))
 tr = [t for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T]

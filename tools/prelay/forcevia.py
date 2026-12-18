@@ -1,7 +1,7 @@
 """forcevia.py <cu in> <cu out> NET padx pady viax viay: stub + via for NET at the given site; nets whose copper the
 new via / stub touches are taken up whole and re-laid; then NET's pieces are joined. Prints what happened; writes out only on success."""
 import json, math, os, re, subprocess, sys
-import maze2 as M, maze3 as Z
+import maze2 as M
 src, out, net = sys.argv[1:4]; px, py, vx, vy = map(float, sys.argv[4:8])
 def run(*a, **e):
     r = subprocess.run([sys.executable, *a], env=dict(os.environ, **e), capture_output=True, text=True)
