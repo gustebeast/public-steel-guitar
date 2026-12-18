@@ -368,7 +368,7 @@ def add_pcb(name, cfg, log):
     p.wait("quote form", "document.querySelectorAll('input[type=file]').length==1", 15)
     Clock.step("give the gerber file")
     p.files("document.querySelector('input[type=file]')", [zf])
-    det = p.wait("gerber read", "(document.body.innerText.match(/Detected[^\\n]*/)||[''])[0]", 75)       # seen 11-46 s
+    det = p.wait("gerber read", "(document.body.innerText.match(/Detected[^\\n]*/)||[''])[0]", 100)      # seen 11-63 s
     rest(2.5)
     r = p.js("(()=>{const b=[...document.querySelectorAll('.qty-select-list button')].find(b=>b.innerText.trim()==%s);"
              " if(!b) return 'none'; b.click(); return 'ok'})()" % json.dumps(str(qty)))
@@ -401,7 +401,7 @@ def add_pcb(name, cfg, log):
     p.files("document.querySelectorAll('input[type=file]')[1]", [cpl])
     rest(2.5)
     press(p, "Process BOM & CPL")
-    got = p.wait("parts matched", "(document.body.innerText.replace(/\\s+/g,' ').match(/Total (\\d+) parts detected (\\d+) Parts confirmed/)||[''])[0]", 15)     # seen 3-7 s
+    got = p.wait("parts matched", "(document.body.innerText.replace(/\\s+/g,' ').match(/Total (\\d+) parts detected (\\d+) Parts confirmed/)||[''])[0]", 20)     # seen 3-10 s
     m = re.search(r"Total (\d+) parts detected (\d+) Parts confirmed", got)
     detected, confirmed = int(m.group(1)), int(m.group(2))
     rest(2)
@@ -474,7 +474,10 @@ def _arrive(part, phrase, timeout=12):                      # seen 2-4 s
     raise Stop("the page %s with %r did not open" % (part, phrase))
 
 
-DIALOGS = ("[...document.querySelectorAll('.el-dialog,.el-message-box')].filter(e=>e.offsetParent&&e.innerText.trim())"
+# A box that has been answered is closed for us once its wrapper is LEAVING: behind other windows the app does not
+# run the fade to its end, and the box stays in the page, drawn, for as long as the window is covered.
+OPEN = "e.offsetParent&&e.innerText.trim()&&!/-leave/.test(e.parentElement.className+' '+e.className)"
+DIALOGS = ("[...document.querySelectorAll('.el-dialog,.el-message-box')].filter(e=>" + OPEN + ")"
            ".map(e=>e.innerText.replace(/\\n+/g,' | ').slice(0,400)+' ## '+[...e.querySelectorAll('button')]"
            ".filter(b=>b.offsetParent&&b.innerText.trim()).map(b=>b.innerText.trim()).join(',')).join(' @@ ')")
 
@@ -517,15 +520,21 @@ def advance(p, what, until, timeout, log):
             if asked[body] > 3:
                 raise Stop("%s: the question keeps coming back after '%s': %s" % (what, ans, body[:300]))
             log("  ? %s -> %s   (%.1f s into '%s')" % (body[:110], ans, time.time() - t0, what))
-        p.js("(()=>{for(const d of [...document.querySelectorAll('.el-dialog,.el-message-box')].filter(e=>e.offsetParent)){"
-             " const b=[...d.querySelectorAll('button')].find(b=>b.offsetParent&&b.innerText.trim()==%s); if(b){b.click(); return}}})()" % json.dumps(ans))
-        t1 = time.time()
-        while time.time() - t1 < ANSWERED and (p.js(DIALOGS) or "").startswith(body[:80]):
-            time.sleep(0.3)
+        click = ("(()=>{const d=[...document.querySelectorAll('.el-dialog,.el-message-box')].filter(e=>" + OPEN + ")[0];"
+                 " if(!d) return 'gone'; const b=[...d.querySelectorAll('button')].filter(b=>b.offsetParent&&b.innerText.trim()==%s).pop();"
+                 " if(!b) return 'no button'; b.click(); return 'ok'})()" % json.dumps(ans))     # the box that was read, no other
+        t1, k = time.time(), 0
+        while time.time() - t1 < ANSWERED:
+            if k % 6 == 0:                                   # a press on a box still fading in is lost: press again every 2 s
+                p.js(click)
+            k += 1
+            time.sleep(0.33)
+            if not (p.js(DIALOGS) or "").startswith(body[:80]):
+                break
     raise Stop("%s: not seen in %d s%s. The page: %s" % (what, timeout, " (%d server errors dismissed)" % noise if noise else "", p.text()[-500:]))
 
 
-def _in_cart(name, timeout=25):                             # seen 3-12 s
+def _in_cart(name, timeout=30):                             # seen 3-15 s
     """After a save: the cart lists the item. (The forms open or re-use a cart page.)"""
     Clock.step("cart lists it", timeout)
     t0 = time.time()
