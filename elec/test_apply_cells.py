@@ -77,7 +77,9 @@ for xy, fits in (([10.0, 12.0], True), ([11.0, 12.0], False)):
         if fits:
             bad.append("1b: a member held at its cell seat stopped the tool: %s" % e)
 
-rc = subprocess.run([sys.executable, os.path.join(HERE, "apply_cells.py"), "--check"], capture_output=True).returncode
+# (the netlist is a generator's output, not in git: without it there is nothing to check against)
+rc = os.path.isfile(AC.NETLIST) and subprocess.run(
+    [sys.executable, os.path.join(HERE, "apply_cells.py"), "--check"], capture_output=True).returncode
 if rc:
     bad.append("2: brain_board.intent.json is stale: run python3.12 elec/apply_cells.py")
 

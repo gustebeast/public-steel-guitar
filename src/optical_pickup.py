@@ -523,7 +523,7 @@ SENSE_FACE_Z   = PCB_TOP + LED_PKG[2]                         # emitter faces UP
 # 2.7x the return of 2.00. What bounds it is not optics but collision -- the PD15s stand
 # 1.10 and the string's underside is 1.10 above them, of which 0.306 is the vibration
 # allowance at this station and the rest is margin.
-OPT_GAP        = STRING_BOT_MIN - SENSE_FACE_Z                # 1.22 (emitter face to string)
+OPT_GAP        = STRING_BOT_MIN - SENSE_FACE_Z                # 3.02 (emitter face to string)
 # ⚠ AND THIS IS WHAT STANDS BETWEEN THE BOARD AND THE COMB. Resting the board ON the axle
 # would let its hole become ten bearing slots with 4 mm strips between them, instead of one
 # 30 x 105 opening -- ten extra bridges across the middle of the board. The board's
@@ -1154,7 +1154,7 @@ JACK_ACCESS_XY = DL.OPT_JACK_XY                 # THE JACK'S POSITION AS THE R1 
 # corners, so M4's own clearance hole passes it with 1.5 of slop for the board's
 # positional tolerance -- and it is a number this project already has rather than one
 # invented here.
-JACK_ACCESS_D  = M4.shaft_clr_d                 # 4.4
+JACK_ACCESS_D  = M4.shaft_clr_d                 # 4.7
 # what actually has to fit past the board edge: the KEY, not its clearance hole
 _HEX25_R = 2.887 / 2.0
 # ⚠ ASKED FOR, MEASURED, AND FOUND UNNECESSARY -- DO NOT RE-CUT IT (2026-09-29). The user
@@ -3023,7 +3023,7 @@ _BRG_Y = max(max(abs(D.string_y(i)) for i in range(D.N_STRINGS)) + D.BRIDGE_BEAR
 #
 # The string segment needs no vibration allowance: the speaking length ENDS at the bearing
 # top, so past x = BRIDGE_AXLE_X the string is dead and only needs a running fit.
-_BRG_EDGE = D.BRIDGE_AXLE_X + _BRG_HALF          # -1.19, where the bearing leaves the board
+_BRG_EDGE = D.BRIDGE_AXLE_X + _BRG_HALF          # -0.37, where the bearing leaves the board
 _BRG_HY = D.BRIDGE_BEARING_W / 2 + O_SLOT_CLR    # 2.75
 _STR_HY = D.STRING_GAUGE_MAX / 2 + O_SLOT_CLR    # 1.27
 O_SLOTS = ([[O_SLOT_X0, D.string_y(i) - _BRG_HY,

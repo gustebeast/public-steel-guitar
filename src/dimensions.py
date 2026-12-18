@@ -1092,7 +1092,7 @@ assert BRIDGE_ARM_Y - BRIDGE_ARM_W / 2 > STRING_FIELD_W / 2, (
 # with it the bridge's whole X datum chain) hangs off a heat-set insert's diameter. If
 # cadkit ever re-specs M4, that should follow by itself instead of silently not.
 NUT_INSERT_D    = M4.insert_pilot_d     # 6.1  — heat-set insert install Ø, the ROUND pocket's
-NUT_SCREW_D     = M4.shaft_clr_d        # 4.4  — set-screw shaft clearance
+NUT_SCREW_D     = M4.shaft_clr_d        # 4.7  — set-screw shaft clearance
 NUT_PIN_D       = 4.0           # Ø4 break-dowel NOMINAL diameter (McMaster 91595A119; was Ø2)
 NUT_PIN_L       = 4.0           # Ø4×4 dowel length (axis Y)
 
