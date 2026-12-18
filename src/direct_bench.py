@@ -2931,7 +2931,14 @@ FLOOR_CLR = 0.5                                     # the floor under the lowest
                                                     # the motors hang on their plates; the floor never
                                                     # touches them, but no more gap than print tolerance)
 BODY_END_WALL = D.WALL_THICKNESS                    # 10.4: only the body box's X ends (the endplates are the real ends)
-BODY_FLOOR = 6 * D.BEAD                             # 4.8
+# THE LEVERS' COMB IN THE FLOOR (user, 2026-12-17: "Update the chassis to add the mortises"): src.lever_v2's slots, cut
+# up into the underside and running the body's WHOLE LENGTH along X, open at both ends, so they are in every
+# section's layers and a unit slides to any x. LEVER_COMB sites JOINT_PITCH apart across Y (lever_comb_y), hooks
+# toward the player (-Y), each with its land's scoop for a lock screw. The floor is the slot and two beads over it.
+# A UNIT GOES IN FROM THE -X END: "to install or swap Y position the user will need to remove the -x endplate and
+# body adapters" (the adapters hang under the floor's corners, across a unit's way in).
+from . import lever_v2 as _LV
+BODY_FLOOR = _LV.JOINT_H + 2 * D.BEAD               # 5.6 (was 4.8, before the comb)
 
 
 def _compound(nm, w):
@@ -3400,7 +3407,7 @@ def body_section(k: int) -> cq.Workplane:
     (_, _), (y0, y1), (z0, z1) = body_box()["outer"]
     from cadkit.kept import kept as _kept
     from . import deck_v2 as _DK                    # _body reads deck_v2 through an import kept cannot
-    w = _kept(_body, _DK.cutter_key()).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
+    w = _kept(_body, _DK.cutter_key() + _lever_key()).intersect(box_at(x1 - x0, y1 - y0 + 2, z1 - z0 + 2, x=(x0 + x1) / 2,
                                       y=(y0 + y1) / 2, z=(z0 + z1) / 2))
     for y, z in _seam_key_sites():
         if k + 1 < len(spans):                       # its +X seam
@@ -3416,6 +3423,40 @@ def body_section(k: int) -> cq.Workplane:
             elif side == "hi":
                 w = w.union(_seam_tenon(x0, y, z, -1.0))
     return w
+
+
+def lever_comb_y() -> tuple:
+    """The comb's sites across Y: all that fit between the two inboard adapter sockets, centred there. Each slot is
+    two beads off a socket, its land's scoop one."""
+    from . import body_adapter_v2 as _BA
+    L, b = _LV, D.BEAD
+    lo, hi = _BA.stations(-1)[1] + _BA.HOST_W / 2, _BA.stations(1)[1] - _BA.HOST_W / 2
+    a = lo + max(L.JOINT_MID + L.JOINT_B + L.JOINT_C + 2 * b, L.LAND_Y + L.LAND_W / 2 + b)
+    z = hi - (L.JOINT_H + L.JOINT_C * math.sqrt(2.0) + L.JOINT_TOP_IN - L.JOINT_MID) - 2 * b
+    n = int((z - a) // L.JOINT_PITCH) + 1
+    s0 = round((a + z - (n - 1) * L.JOINT_PITCH) / 2, 1)
+    return tuple(s0 + L.JOINT_PITCH * k for k in range(n))
+
+
+def lever_comb() -> cq.Workplane:
+    """The comb's cutter: each site's slot and its land's scoop, the body's length and 1 past each end."""
+    z0 = body_box()["outer"][2][0]
+    x0, xj = body_x0(), ep_x()["x_j"]
+    n = xj - x0 + 2.0
+    one = _LV._joint_half(n, True).union(_LV.land_cutter(n))
+    one = one.rotate((0, 0, 0), (0, 0, 1), 180.0)   # the hook toward -Y
+    out = None
+    for y in lever_comb_y():
+        c = one.translate((xj + 1.0, y, z0 - _LV.JOINT_C))
+        out = c if out is None else out.union(c)
+    return out
+
+
+def _lever_key() -> str:
+    """What the comb is cut from, for the body's cache (kept does not see through the import)."""
+    L = _LV
+    return repr((L.JOINT_C, L.JOINT_A, L.JOINT_B, L.JOINT_H, L.JOINT_MID, L.JOINT_TOP_IN, L.JOINT_PITCH, L.JOINT_INNER_R,
+                 L.JOINT_CORNER_R, L.LAND_Y, L.LAND_W, L.LAND_D, L.LAND_EDGE_R))
 
 
 def _body(_deck_key: str = "") -> cq.Workplane:
@@ -3493,7 +3534,7 @@ def _body(_deck_key: str = "") -> cq.Workplane:
     # floor ribs over the inboard ones (src.body_adapter_v2)
     from . import body_adapter_v2 as _BA
     w = w.union(_BA.body_add()).cut(_BA.body_cut())
-    return w
+    return w.cut(lever_comb())                       # the levers' slots, last: nothing is added into them
 
 
 # THE ENDPLATE (user, 2026-11-12): ONE printed PETG-GF part, the instrument's +X end from the

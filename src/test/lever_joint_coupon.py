@@ -1,16 +1,18 @@
 """THE LEVER JOINT'S FIT COUPONS (user, 2026-12-17): "a set of short mortise and tenons aimed at narrowing down the
 right joint size with minimal plastic. We can use that to inform a long version, then finally a multi joint version."
 
-SET 1, SHORT: one strip of the body's floor with five slots, SLOT_C apart in clearance, and TWO rails that each go in
-all five -- lever_v2's rail is fixed and only the slot carries the clearance, so nothing has to be printed per step.
+SET 5, FULL NUMBER AND FULL LENGTH (user, 2026-12-17: "a new plate with the full number and full length joints. We can
+just test the chassis size of the largest clearance from the previous plate"). lever_v2's joint as it stands: 0.40 a
+side, the comb 12 apart with its lands' grooves, every rail each unit carries, at its own length.
 
-    strip      slots 1-5 = 0.25 0.30 0.35 0.40 0.45 a side; 1 is at the end with the CUT-OFF CORNER, and at +Y on the
-               plate (the top of Bambu's view). Built along its slots, as the body is.
-    rail K     the knee levers' and pedals': built along itself. The SHORT handle.
-    rail V     the vertical lever's: built across itself, its hook ending in one bead. The TALL handle.
+    chassis    ONE piece of the body's floor, six slots: the comb is the same everywhere, so both plates go in it
+    plate K    the knee levers' and pedals': four rails, 59 long (housing and cap), the board-side one 76.8
+    plate V    the vertical lever's: across the unit, the cap's and three whole ones, then one in two cheek-long
+               pieces and one in one. ONE CORNER CUT OFF.
 
-Each is as its real part prints, 0.8 nozzle, 0.4 layers. No relief for an elephant's foot:
-the slicer takes the first layer in by itself, and a relief on top of that left the lips too thin to be laid.
+Plate K goes in any four slots next to each other, plate V in all six. Each is as its real part prints (the chassis
+and plate K along the slots, plate V across its rails), 0.8 nozzle, 0.4 layers, and stands on FINS off its back.
+(Sets 1-4, the short ones, are in this file's history: single rails tilted; set 4 picked the clearance.)
 
     python3.12 -m src.test.lever_joint_coupon            check it
     python3.12 -m src.test.lever_joint_coupon --queue    .. and put the plate in step_files/
@@ -23,54 +25,93 @@ from cadkit.orientation import PrintOrientation as PO
 from src import lever_v2 as L
 from src.helpers import box_at
 
-SLOT_C = (0.25, 0.30, 0.35, 0.40, 0.45)
-LEN = 12.0                                   # along the slot
-FLOOR = 4.8                                  # the body's floor
-PITCH = 10.0
-END = 5.4                                    # the strip past its end slots' centres
-Y0, Y1 = L.JOINT_MID + L.JOINT_B - 18 * L.JOINT_LAYER, L.JOINT_MID + L.JOINT_B + 4 * L.JOINT_LAYER
-#                                              a rail's handle, across: rail V's bed is whole layers under its hook's end
-GRIP_K, GRIP_V = 5.6, 8.0                    # the handles, off the rail: how the two are told apart
+C = L.JOINT_C
+PITCH = L.JOINT_PITCH
+BASE = 2 * L.B                               # the rails' plates, and the floor over the slots: two beads
+FLOOR = L.JOINT_H + BASE                     # 5.6: the body's floor
+UNIT = L.X_FRONT - L.X_END                   # 76.8: a unit, end to front
+N = len(L.JOINT_VERT_X) + 3                  # six: the vertical lever's places
+LEN = UNIT + 1.2                             # the chassis, along its slots
+SIDE = 2.4                                   # .. and past its end slots
+FIN = (16.0, 1.6, 1.6)                       # a fin: off the back at the bed, at the top; thick
 
 ALONG = PO(((0, 1, 0), -90), "built along the slot, as the body and the standard housings are")
-ACROSS = PO(((1, 0, 0), 90), "built across the rail, ramp first, as the vertical housing is")
+ACROSS = PO(((1, 0, 0), 90), "built across the rails, ramp first, as the vertical housing is")
 
 
-def strip() -> cq.Workplane:
-    w = 4 * PITCH + 2 * END
-    s = box_at(LEN, w, FLOOR, x=LEN / 2, z=FLOOR / 2)
-    for i, c in enumerate(SLOT_C):
-        y = (2 - i) * PITCH
-        s = s.cut(L._joint_half(LEN + 2, True, c=c).translate((-1, y, -c)))
-    e = w / 2
-    return s.cut(cq.Workplane("YZ").polyline([(e + 1, FLOOR - 1.0), (e + 1, FLOOR + 1), (e - 3.0, FLOOR + 1)]).close().extrude(LEN))
+def _fins(w, ys, top: float, back: float, away: int, bed_x: bool = True, at=None) -> cq.Workplane:
+    """Fins off the face z = `back`, toward `away` (+1/-1): for a part standing on x = 0 (ALONG), at each y of `ys`;
+    or standing on y = `at[0]` up to `at[1]` (ACROSS), at each x of `ys`."""
+    for q in ys:
+        if bed_x:
+            f = cq.Workplane("XZ", origin=(0, q + FIN[2] / 2, 0)).polyline(
+                [(0, back - away * 0.1), (0, back + away * FIN[0]), (top, back + away * FIN[1]), (top, back - away * 0.1)]).close().extrude(FIN[2])
+        else:
+            f = cq.Workplane("YZ", origin=(q - FIN[2] / 2, 0, 0)).polyline(
+                [(at[0], back - away * 0.1), (at[0], back + away * FIN[0]), (at[1], back + away * FIN[1]), (at[1], back - away * 0.1)]).close().extrude(FIN[2])
+        w = w.union(f)
+    return w
 
 
-def rail(vert: bool) -> cq.Workplane:
-    g = GRIP_V if vert else GRIP_K
-    return box_at(LEN, Y1 - Y0, g, x=LEN / 2, y=(Y0 + Y1) / 2, z=-g / 2).union(L._joint_half(LEN, False, not vert))
+def chassis() -> cq.Workplane:
+    """Slot i at y = -i PITCH, the hooks toward +Y."""
+    top = L.JOINT_MID + L.JOINT_B + C + SIDE
+    bot = L.JOINT_MID - L.JOINT_TOP_IN - L.JOINT_H - 2 * C - SIDE - (N - 1) * PITCH
+    s = box_at(LEN, top - bot, FLOOR - C, x=LEN / 2, y=(top + bot) / 2, z=(FLOOR + C) / 2)
+    for i in range(N):
+        s = s.cut(L._joint_half(LEN + 2, True).translate((-1, -i * PITCH, 0)))
+        if i:                                # its land's groove; the first's is off the piece
+            s = s.cut(L.land_cutter(LEN + 2).translate((-1, -i * PITCH, 0)))
+    return _fins(s, (top - 12.0, bot + 12.0), LEN, FLOOR, 1)
+
+
+def rails_k() -> cq.Workplane:
+    """The standard unit's four, every one from the bed (x = 0, the unit's -X end), as on the cap and the housing."""
+    n = len(L.JOINT_Y)
+    y1, y0 = L.JOINT_MID + L.JOINT_B + 1.6, L.JOINT_MID - L.JOINT_H - 1.6 - (n - 1) * PITCH
+    w = box_at(UNIT, y1 - y0, BASE, x=UNIT / 2, y=(y0 + y1) / 2, z=-BASE / 2)
+    short = L.JOINT_X1 - L.X_END
+    for i in range(n):
+        ln = UNIT if i == n - 1 else short
+        w = w.union(L._joint_half(ln, False).translate((0, -i * PITCH, 0)))
+    return _fins(w, (y1 - 10.0, y0 + 10.0), UNIT, -BASE, -1)
+
+
+def rails_v() -> cq.Workplane:
+    """The vertical unit's, its front toward +Y: place 0 is the front cheek's one piece, 1 the two cheeks', 2-4 whole,
+    5 the cap's."""
+    wide, cheek = 2 * L.HOUS_HW, L.HOUS_HW - L.BAY_HW
+    y1 = L.JOINT_MID + L.JOINT_B + (L.X_FRONT - (L.JOINT_VERT_X[-1] + 2 * PITCH + L.JOINT_MID + L.JOINT_B))
+    y0 = y1 - UNIT
+    w = box_at(wide, UNIT, BASE, x=wide / 2, y=(y0 + y1) / 2, z=-BASE / 2)
+    r = lambda ln, x, i: L._joint_half(ln, False, False).translate((x, -i * PITCH, 0))
+    for q in [r(cheek, 0, 0), r(cheek, 0, 1), r(cheek, wide - cheek, 1)] + [r(wide, 0, i) for i in (2, 3, 4, 5)]:
+        w = w.union(q)
+    w = w.cut(cq.Workplane("XY").polyline([(wide - 5, y1), (wide, y1), (wide, y1 - 5)]).close().extrude(-BASE))
+    return _fins(w, (12.0, wide - 12.0), 0, -BASE, -1, bed_x=False, at=(y0, y1))
 
 
 def plate() -> list:
-    return [("joint_strip", strip(), ALONG, "petg-gf"), ("rail_k_short_handle", rail(False), ALONG, "petg-gf"),
-            ("rail_v_tall_handle", rail(True), ACROSS, "petg-gf")]
+    return [("joint_chassis_c40", chassis(), ALONG, "petg-gf"), ("rails_k_full", rails_k(), ALONG, "petg-gf"),
+            ("rails_v_full_cut_corner", rails_v(), ACROSS, "petg-gf")]
 
 
 def check() -> bool:
-    """Each rail in each slot: nothing shared, and the gap between them on the solids."""
-    ok, s = True, strip()
-    for n, w, *_x in plate():
-        v = w.val()
+    """Each plate in the chassis, in each of its places: nothing shared, the gap, and caught when pulled off."""
+    ok, parts = True, plate()
+    for n, w, *_x in parts:
+        v, b = w.val(), w.val().BoundingBox()
         ok &= v.isValid() and w.solids().size() == 1
-        print("%-20s %5.2f cm3, %d solid, valid %s" % (n, v.Volume() / 1000, w.solids().size(), v.isValid()))
-    for kind in (False, True):
-        for i, c in enumerate(SLOT_C):
-            r = rail(kind).translate((0, (2 - i) * PITCH, -c))
-            shared, gap = s.intersect(r).val(), s.val().distance(r.val())
-            vol = shared.Volume() if shared else 0.0
-            good = vol < 1e-6 and gap > c - 0.12
+        print("%-24s %5.2f cm3, %d solid, valid %s, %.1f x %.1f x %.1f" % (n, v.Volume() / 1000, w.solids().size(), v.isValid(), b.xlen, b.ylen, b.zlen))
+    s = parts[0][1]
+    vol = lambda q: sum(x.Volume() for x in s.intersect(q).vals() if hasattr(x, "Volume"))
+    for name, w, places in ((parts[1][0], parts[1][1], range(N - len(L.JOINT_Y) + 1)), (parts[2][0], parts[2][1], (0,))):
+        for k in places:
+            r = w.translate((0.6, -k * PITCH, 0))
+            shared, gap, held = vol(r), s.val().distance(r.val()), vol(r.translate((0, 0, -1.0)))
+            good = shared < 1e-6 and gap > C - 0.12 and held > 0.5
             ok &= good
-            print("  rail %s in slot %d (%.2f): shared %.3f mm3, least gap %.3f%s" % ("KV"[kind], i + 1, c, vol, gap, "" if good else "  <-- "))
+            print("  %s from slot %d: shared %.3f mm3, least gap %.3f, pulled 1 off %.1f mm3%s" % (name, k + 1, shared, gap, held, "" if good else "  <-- "))
     return ok
 
 
@@ -79,4 +120,4 @@ if __name__ == "__main__":
     if "--queue" in sys.argv:
         assert good
         from cadkit import print_queue as Q
-        print(Q.export_plate("lever-joint-1-short", plate(), note="lever joint fit, set 1: slots 1-5 = 0.25-0.45 a side, 1 at the cut corner"))
+        print(Q.export_plate("lever-joint-5-full", plate(), note="lever joint, full number and length at 0.40 a side: one chassis piece, plate K (four rails), plate V (cut corner)"))
